@@ -131,7 +131,9 @@ npm run dev:worker:local     # loads .env, defaults EXPORT_LOCAL_DIR=./local-exp
 ```
 
 Then trigger an export for a page you own. The **Publish** button saves first, so
-if local save is unavailable, POST directly (the seeded demo page works):
+if local save is unavailable, POST directly (the seeded demo page works). For a
+mock GitHub push, first set `local-mock-repo` as that page's repository in the
+admin Advanced panel. Omit `targetRepo` to generate the site without a push:
 
 ```bash
 # From the browser console while signed in (uses your session):
@@ -139,13 +141,42 @@ await fetch("/api/v1/exports", {
   method: "POST",
   headers: { "Content-Type": "application/json",
              Authorization: `Bearer ${(await window.supabase?.auth.getSession()).data.session.access_token}` },
-  body: JSON.stringify({ pageId: "<PAGE_ID>", targetRepo: "local/mock-repo" }),
+  body: JSON.stringify({ pageId: "<PAGE_ID>", targetRepo: "local-mock-repo" }),
 }).then(r => r.json())
 ```
 
 Inspect the result under `./local-exports/<jobId>/` (`site/index.html`,
-`site/public/sitemap.xml`, and `github/local_mock-repo/…`). `target_repo` may be any
-string in local mode — no real repo is touched. `local-exports/` is git-ignored.
+`site/public/sitemap.xml`, and `github/local-mock-repo/…`). The repository name
+must match the admin-protected `pages_v2.github_repo_name` column even in local
+mode; legacy settings JSONB is not an authorization source. No real repo is
+touched when the local sink is enabled. `local-exports/` is git-ignored.
+
+## Database security regression tests
+
+Run `npm run test:db:security` to apply every migration and exercise SQL role
+permissions, whole-save rollback, and a real concurrent cross-page section
+conflict. The runner creates a disposable PostgreSQL cluster using installed
+server binaries, or an isolated `postgres:17` Docker container when those binaries
+are unavailable. Start Docker first when using that fallback. It ignores
+`DATABASE_URL`, publishes no TCP ports, and removes its own test cluster afterward;
+it never resets the local Supabase stack. The fixture supplies only Supabase's
+platform roles, explicit default grants, `auth.users`, and `auth.uid()`; application
+tables, policies, triggers, and RPCs all come from the actual migrations.
+
+## API authorization during local testing
+
+- Hosted form submissions require UUID `pageId` and `sectionId` identifying a
+  visible form on a published page. Recipient, subject, title, and field labels
+  come from the **base stored form configuration**. Submitted metadata is ignored;
+  translated content remains display content in this hosted path. Exported sites
+  keep their separate build-time recipient allowlist, including translated recipients.
+- Media deletion requires an admin session. Upload signing mints a new UUID-prefixed
+  key, so requesting an existing filename cannot obtain a PUT for that object.
+  The signed URL can still be reused for its own new key until it expires; this
+  change does not establish ownership for foreign-prefix uploads or encoder jobs.
+- Export creation and worker execution both check the protected repository column.
+  Administrators must approve any legacy repository that exists only in settings
+  JSONB before it can be used as an export destination.
 
 ## Useful commands
 

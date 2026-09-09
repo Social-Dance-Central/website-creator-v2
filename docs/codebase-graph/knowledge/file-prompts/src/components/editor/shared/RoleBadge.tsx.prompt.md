@@ -7,7 +7,12 @@
   "purpose": "The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case badge on the brand authority ramp (owner orchid → admin violet → editor blue → viewer slate). Non-interactive; says WHO you are, deliberately unlike a bordered UPPERCASE state badge.",
   "confidence": "heuristic",
   "reviewed_hash": "d9b8c64bd704",
-  "symbols": {},
+  "symbols": {
+    "RoleBadge": {
+      "purpose": "Render a noninteractive role label and decorative dot with an accessible name for the current user when requested.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RoleBadge (line 74, exported) — (purpose not filled) [heuristic]
+- [fn] RoleBadge (line 74, exported) — Render a noninteractive role label and decorative dot with an accessible name for the current user when requested. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

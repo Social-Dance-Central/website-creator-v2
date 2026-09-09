@@ -121,7 +121,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Visual check: verify all size/variant combinations in the editor toolbar and hero CTA buttons on a published page; confirm disabled state (opacity-50, no pointer-events) and focus ring (ring-3 ring-ring/50) appear correctly.

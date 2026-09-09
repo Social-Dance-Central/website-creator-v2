@@ -7,7 +7,7 @@
 
 import { createWriteStream, mkdirSync, renameSync, statSync, unlinkSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
@@ -33,6 +33,7 @@ const EXTERNAL_IMAGE_URL_PATTERN =
   /https:\/\/[^"'\s)]+\.(?:jpg|jpeg|png|gif|webp|svg|ico|bmp|tiff|avif)/gi;
 
 const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 const PAGE_IMAGE_FIELDS = [
   "logo", "favicon", "seo_image", "hero_image", "banner", "bottom_cta_bg_image",
@@ -289,14 +290,17 @@ export function rewriteMediaUrls(
  */
 async function streamToDisk(url: string, destPath: string): Promise<number> {
   const tmpPath = `${destPath}.tmp`;
+  const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal });
     if (!response.ok) {
+      await response.body?.cancel();
       throw new Error(`HTTP ${response.status.toString()}`);
     }
 
     const contentLength = response.headers.get("content-length");
     if (contentLength && parseInt(contentLength, 10) > MAX_DOWNLOAD_BYTES) {
+      await response.body?.cancel();
       throw new Error(
         `File too large (${(parseInt(contentLength, 10) / 1024 / 1024).toFixed(1)}MB > 10MB limit)`,
       );
@@ -309,9 +313,22 @@ async function streamToDisk(url: string, destPath: string): Promise<number> {
     // response.body is ReadableStream<Uint8Array> after the null check above;
     // cast to the node:stream/web type that Readable.fromWeb expects
     const body: WebReadableStream = response.body as unknown as WebReadableStream;
+    let receivedBytes = 0;
+    const limit = new Transform({
+      transform(chunk: Buffer, _encoding, callback) {
+        receivedBytes += chunk.byteLength;
+        if (receivedBytes > MAX_DOWNLOAD_BYTES) {
+          callback(new Error("File exceeds the 10MB download limit"));
+          return;
+        }
+        callback(null, chunk);
+      },
+    });
     await pipeline(
       Readable.fromWeb(body),
+      limit,
       createWriteStream(tmpPath),
+      { signal },
     );
 
     const { size } = statSync(tmpPath);
@@ -368,7 +385,10 @@ export async function downloadMediaFiles(
           }
         }
 
-        const headResponse = await fetch(mapping.originalUrl, { method: "HEAD" }).catch(() => null);
+        const headResponse = await fetch(mapping.originalUrl, {
+          method: "HEAD",
+          signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+        }).catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
         const hasImageExtension = EXTERNAL_IMAGE_URL_PATTERN.test(mapping.originalUrl);
         EXTERNAL_IMAGE_URL_PATTERN.lastIndex = 0;

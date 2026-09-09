@@ -96,7 +96,7 @@ Expose the Document the current page renders into so scroll/getElementById calls
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE directly. Indirectly exercised by any test that renders a consumer (e.g. NavigationHeader, ScrollIndicator) without a provider — the fallback to global `document` must not throw. Manual verification: open the editor preview, trigger a scroll-to-section CTA — confirm the section is found and scrolled to inside the iframe.

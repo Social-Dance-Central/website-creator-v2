@@ -149,7 +149,7 @@ Wrap @base-ui/react/alert-dialog primitives with project styling, a size variant
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: open any editor dialog (e.g. delete-section confirm in SectionsPanel, BackupRecoveryDialog) and verify overlay blur, size variants, and Cancel/Action buttons dismiss or act correctly.

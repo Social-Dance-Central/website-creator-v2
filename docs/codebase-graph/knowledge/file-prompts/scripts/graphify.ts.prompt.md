@@ -6,10 +6,10 @@
   "path": "scripts/graphify.ts",
   "purpose": "Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.",
   "confidence": "verified",
-  "reviewed_hash": "0d66d0a08cdf",
+  "reviewed_hash": "c79836bb9e15",
   "symbols": {
     "main": {
-      "purpose": "Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set.",
+      "purpose": "Parse build/check/stamp flags, scan sources, run deterministic structural and knowledge emission, and fail validation or stale-artifact checks.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" loc="67" blast_radius="low" current_hash="0d66d0a08cdf" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" loc="77" blast_radius="low" current_hash="c79836bb9e15" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Orchestrate generation of the committed codebase graph (structural layer) and se
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 26) — Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set. [verified]
+- [fn] main (line 26) — Parse build/check/stamp flags, scan sources, run deterministic structural and knowledge emission, and fail validation or stale-artifact checks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,19 +63,22 @@ Orchestrate generation of the committed codebase graph (structural layer) and se
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-graphify.ts is the orchestrator of THIS knowledge pipeline — its outputs (graph.json, CODEMAP.md, knowledge/) are committed and CI-diffed via `npm run graph:check`. The pipeline must remain deterministic (no timestamps, sorted keys/paths) so diffs are meaningful. --check mode exits non-zero only on errors or ratchet violations, not on warnings alone. --stamp updates reviewed_hash in prompt files without re-generating structure.
+- Generated graph artifacts are deterministic and committed. --check compares current bytes with the generated plan without writing, deleting, or stamping. It works before committing changes.
+- --check fails on validation errors, ratchet violations or artifact drift; warnings alone do not fail. Ordinary builds also fail on validation errors.
+- --stamp regenerates structure and updates only the specified source review hashes. Combining --stamp and --check is an error.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 43–46 (pipeline sequence): runStructural → emitStructural → scanKnowledge → buildKnowledge order is load-bearing; scan depends on structural output and build depends on scan. Lines 61–63 (exit code logic): check mode must not set exitCode=1 for warnings only, only for errors/ratchet violations.
+- Keep check propagation through both structural and knowledge emission; checking only one layer can hide stale artifacts.
+- Source scanning runs once; the semantic scan consumes the structural result.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No unit tests. Validate by running `npm run graph:build` (should complete without errors) and `npm run graph:check` (should exit 0 when graph is fresh). After any change to graphify.ts itself, run both commands and commit the resulting docs/codebase-graph/ diff.

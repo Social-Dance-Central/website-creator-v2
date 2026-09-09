@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "28113efaffbb",
+  "reviewed_hash": "09c9e38585de",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,29 +31,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="710" blast_radius="medium" current_hash="28113efaffbb" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="512" blast_radius="medium" current_hash="09c9e38585de" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Tracking and cookie-consent controls are composed by advanced/tracking-settings-groups.tsx. The factory returns direct PanelGroup children so PanelList search can inspect their titles and summaries.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 49) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField (line 82) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections (line 101) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
-- [fn] AdvancedPanel (line 121, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
+- [fn] applyThemeColorToHtml (line 48) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField (line 81) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections (line 100) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (line 120, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -69,11 +70,9 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::consentDependentSummary (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
 - -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
@@ -82,8 +81,8 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
@@ -91,8 +90,10 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -142,9 +143,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Test file: src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
-Run: `npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`
-Key scenarios: v1 import file selection triggers convertV1FullPage and shows confirmation dialog; confirming import calls updatePage with result.updates; ownership transfer shows dialog then calls transferPageOwnership; cookie toggle calls updatePage({ cookie_consent_enabled }); color maintenance apply calls storeApi.getState().updatePage with recolored sections.
+Run npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx. Coverage includes import/transfer, tracking consent dependencies, maintenance controls and accessible settings interactions.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

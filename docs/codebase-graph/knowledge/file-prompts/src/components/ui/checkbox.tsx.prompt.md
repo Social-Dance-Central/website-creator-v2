@@ -73,7 +73,7 @@ Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: verify checked/unchecked toggle, focus ring, disabled opacity, and aria-invalid styling in FormSection on the public page renderer.

@@ -4,10 +4,19 @@
 ```json
 {
   "path": "src/components/editor/shared/ChromeUpload.tsx",
-  "purpose": "The one image control (control-set 3.4): 44px box with 28px preview + drop target, sr-only native file input, Upload/URL segmented on the label row; URL mode swaps to a 34px text control. Accept/limit render once.",
-  "confidence": "heuristic",
+  "purpose": "Render a low-level image upload/drop target and URL switch while callers own uploading and persistence.",
+  "confidence": "verified",
   "reviewed_hash": "ba97f9dc8674",
-  "symbols": {},
+  "symbols": {
+    "ChromeUpload": {
+      "purpose": "Render an image picker with drag/drop, URL mode and upload status while delegating file handling to its caller.",
+      "confidence": "verified"
+    },
+    "filenameOf": {
+      "purpose": "Derive a decoded display filename from an image URL, retaining the original URL on decoding errors.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +27,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-The one image control (control-set 3.4): 44px box with 28px preview + drop target, sr-only native file input, Upload/URL segmented on the label row; URL mode swaps to a 34px text control. Accept/limit render once.
+Render a low-level image upload/drop target and URL switch while callers own uploading and persistence.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@ The one image control (control-set 3.4): 44px box with 28px preview + drop targe
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 38) — (purpose not filled) [heuristic]
-- [fn] ChromeUpload (line 47, exported) — (purpose not filled) [heuristic]
+- [fn] filenameOf (line 38) — Derive a decoded display filename from an image URL, retaining the original URL on decoding errors. [verified]
+- [fn] ChromeUpload (line 47, exported) — Render an image picker with drag/drop, URL mode and upload status while delegating file handling to its caller. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,8 +69,9 @@ The one image control (control-set 3.4): 44px box with 28px preview + drop targe
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Shared kit: the one image upload control for the editor (control-set §3.4). Reuse this before hand-rolling any file input. See docs/editor-chrome-design-system.md.
-- 44px box that is itself the drop target; the native `<input type=file>` is `sr-only` and triggered by the box click — NEVER render "Browse… No file selected." An Upload | URL segmented rides the label row (FieldRow `action`); URL mode swaps in a text control at the same width (height change ok, control-type change not). accept + size limit render once as the `help` line. Chrome-only tokens.
+- Prefer ImageUpload/VideoUpload wrappers over MediaUpload for normal media fields. ChromeUpload is the lower-level callback-based image primitive.
+- The accessible drop-box button opens an sr-only native file input. Upload/URL selection is controlled locally; callers receive the chosen file or edited URL.
+- Render help once and preserve chrome-only styling.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

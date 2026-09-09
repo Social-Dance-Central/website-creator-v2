@@ -120,7 +120,7 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Visual check: inspect Card usage in SectionsPanel (section cards), BlogPostCard (public), and PricingEditor; verify shadow-card token renders, size=sm tightens spacing, and footer muted band appears correctly.

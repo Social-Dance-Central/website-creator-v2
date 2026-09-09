@@ -737,80 +737,10 @@ export async function render(
 // the global \`window\` at import time — then renders each route into a copy of the
 // built dist/index.html shell and writes dist/<route>/index.html. A route that
 // throws falls back to the client-rendered shell so one bad route can't fail the
-// whole build.
-export const PRERENDER_MJS = `import { JSDOM } from "jsdom";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const distDir = join(__dirname, "dist");
-
-// Install the DOM globals BEFORE importing the SSR bundle (see file header).
-const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>", {
-  url: "https://example.com/",
-});
-globalThis.window = dom.window;
-globalThis.document = dom.window.document;
-globalThis.self = dom.window;
-try {
-  Object.defineProperty(globalThis, "navigator", {
-    value: dom.window.navigator,
-    configurable: true,
-  });
-} catch {
-  // Node exposes a read-only global 'navigator' on some versions — ignore if unsettable.
-}
-
-const { render, getRoutes } = await import("./dist-ssr/entry-server.js");
-
-// Read the built client shell ONCE, up front — the "/" route overwrites it below.
-const template = readFileSync(join(distDir, "index.html"), "utf8");
-const ROOT_RE = /(<div id="root">)([\\s\\S]*?)(<\\/div>)/;
-// Per-route SEO region + <html lang> — replaced for EVERY route so inner pages stop
-// inheriting the home page's <head> / lang.
-const HEAD_RE = /(<!--ROUTE_HEAD:START-->)([\\s\\S]*?)(<!--ROUTE_HEAD:END-->)/;
-const HTML_LANG_RE = /<html lang="[^"]*"/;
-
-const routes = getRoutes();
-let prerendered = 0;
-for (const route of routes) {
-  let html;
-  try {
-    const { html: appHtml, head, lang } = await render(route);
-    // Function replacers so \\\`$\\\` in appHtml/head is not treated as a special pattern.
-    html = template
-      .replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close)
-      .replace(HEAD_RE, (_m, open, _inner, close) => open + "\\n    " + head + "\\n    " + close)
-      .replace(HTML_LANG_RE, '<html lang="' + String(lang).replace(/"/g, "") + '"');
-    prerendered++;
-  } catch (err) {
-    console.error("[prerender] Failed to render " + route + " — writing CSR shell:", err);
-    html = template;
-  }
-  const outDir = route === "/" ? distDir : join(distDir, route);
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "index.html"), html);
-}
-
-// Prerender dist/404.html — the hard 404 body served by server.js for unknown paths.
-// A multi-segment sentinel path is guaranteed to fall through to the <Route path="*">
-// NotFound route, so we always render the real 404 page (not a /:slug placeholder).
-// NotFound reads no route params, so this markup matches whatever the client hydrates.
-try {
-  const { html: appHtml, head, lang } = await render("/__404__/__");
-  const html404 = template
-    .replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close)
-    .replace(HEAD_RE, (_m, open, _inner, close) => open + "\\n    " + head + "\\n    " + close)
-    .replace(HTML_LANG_RE, '<html lang="' + String(lang).replace(/"/g, "") + '"');
-  writeFileSync(join(distDir, "404.html"), html404);
-} catch (err) {
-  console.error("[prerender] Failed to render 404.html — writing CSR shell:", err);
-  writeFileSync(join(distDir, "404.html"), template);
-}
-
-console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
-`;
+// whole build. The native program lives beside this module and is copied into
+// server-dist/worker/templates by the root build script. Resolve against this
+// module, never cwd: source and compiled workers load the same asset layout.
+export const PRERENDER_MJS = readFileSync(new URL("./prerender.mjs", import.meta.url), "utf8");
 
 export const SITE_CONFIG = `/**
  * Site Configuration
@@ -1258,7 +1188,8 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
 
   // `data-schema-org="true"` so the client `useSchemaOrg` hook updates this script
   // in place (rather than appending a duplicate) if the page falls back to CSR.
-  return `<script type="application/ld+json" data-schema-org="true">${JSON.stringify(schemas)}</script>`;
+  const json = JSON.stringify(schemas).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json" data-schema-org="true">${json}</script>`;
 }
 
 // ── Crawler noscript fallback ─────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
@@ -15,11 +15,18 @@ export interface UsePageCrudResult {
   savePage: () => Promise<boolean>;
 }
 
+// More than one hook instance can save through the same editor store.
+const savingStores = new WeakSet<EditorStoreApi>();
+
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isLoadingRef = useRef(false);
+  const loadRequestRef = useRef(0);
+
+  useEffect(() => () => {
+    loadRequestRef.current += 1;
+  }, []);
 
   // Load a page into the store, then reset the undo history. Switching/loading
   // a page starts a fresh baseline — the previous page's temporal snapshots must
@@ -39,8 +46,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   );
 
   const loadPage = useCallback(async () => {
-    if (isLoadingRef.current) return;
-    isLoadingRef.current = true;
+    const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
 
@@ -56,9 +62,11 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .eq("owner_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(10);
+      if (requestId !== loadRequestRef.current) return;
 
       if (!rowsError && rows[0]) {
         const page = await fetchPage(String(rows[0].id));
+        if (requestId !== loadRequestRef.current) return;
         if (page) {
           loadPageIntoStore(page);
         } else {
@@ -86,6 +94,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .from("pages_v2")
         .select("id")
         .limit(100);
+      if (requestId !== loadRequestRef.current) return;
 
       if (anyError || anyRows.length === 0) {
         setError("There are no pages yet. Create your first page to get started.");
@@ -99,52 +108,56 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       }
 
       const page = await fetchPage(String(randomRow.id));
+      if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       const message = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
       logger.error("Failed to load page", { error: message });
       setError("Failed to load page. Please try refreshing.");
     } finally {
-      setIsLoading(false);
-      isLoadingRef.current = false;
+      if (requestId === loadRequestRef.current) setIsLoading(false);
     }
   }, [loadPageIntoStore]);
 
   const loadPageById = useCallback(async (pageId: string) => {
-    if (isLoadingRef.current) return;
-    isLoadingRef.current = true;
+    const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
     try {
       const page = await fetchPage(pageId);
+      if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       const message = err instanceof Error ? err.message : "Unknown error";
       logger.error("Failed to load page by id", { pageId, error: message });
       setError("Failed to load page. Please try refreshing.");
     } finally {
-      setIsLoading(false);
-      isLoadingRef.current = false;
+      if (requestId === loadRequestRef.current) setIsLoading(false);
     }
   }, [loadPageIntoStore]);
 
   const savePage = useCallback(async (): Promise<boolean> => {
     const { page, markSaving, markSaved, markError } = store.getState();
-    if (!page) return false;
+    if (!page || savingStores.has(store)) return false;
+    savingStores.add(store);
 
     setIsSaving(true);
     markSaving();
 
     try {
       const success = await savePageQuery(page);
+      // Never acknowledge edits or navigation that replaced the submitted snapshot.
+      if (store.getState().page !== page) return false;
       if (success) {
         markSaved();
         return true;
@@ -152,9 +165,10 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       markError();
       return false;
     } catch {
-      markError();
+      if (store.getState().page === page) markError();
       return false;
     } finally {
+      savingStores.delete(store);
       setIsSaving(false);
     }
   }, [store]);

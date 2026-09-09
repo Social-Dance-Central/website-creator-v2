@@ -66,7 +66,7 @@ Registered as `setupFiles` in `vitest.config.ts` so it runs before every test fi
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 This file is the setupFile itself — it has no dedicated test. It is consumed automatically by Vitest via `setupFiles: [path.resolve(import.meta.dirname, "./src/test/setup.ts")]` in `vitest.config.ts`. To verify it works: run `npx vitest run` and confirm that any test clicking a base-ui Switch component passes without "PointerEvent is not defined". Breakage manifests as a throw in the entire test suite, not a single test failure.

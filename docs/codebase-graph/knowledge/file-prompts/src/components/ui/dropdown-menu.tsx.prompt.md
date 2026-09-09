@@ -152,7 +152,7 @@ Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkb
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: verify open/close, keyboard navigation, destructive variant styling, checkbox/radio item indicators, sub-menu flyout, and shortcut label alignment in PageSelector and RichTextEditor toolbar.

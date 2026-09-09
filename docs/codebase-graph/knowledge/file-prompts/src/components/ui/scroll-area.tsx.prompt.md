@@ -80,7 +80,7 @@ Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRe
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: open EditorSidebar with many sections, verify custom scrollbar appears and thumb tracks scroll position.

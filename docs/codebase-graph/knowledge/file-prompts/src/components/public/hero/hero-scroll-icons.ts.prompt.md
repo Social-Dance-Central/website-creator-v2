@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/public/hero/hero-scroll-icons.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Define hero scroll-indicator icon values, Lucide component mappings and editor-facing option labels.",
+  "confidence": "inferred",
   "reviewed_hash": "16a684ad7540",
   "symbols": {},
   "edges_extra": [],
@@ -18,9 +18,10 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define hero scroll-indicator icon values, Lucide component mappings and editor-facing option labels.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- The public HeroScrollIndicator and editor controls share these persisted values. The renderer falls back to ChevronDown when a stored key is absent from the partial map.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -64,7 +65,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

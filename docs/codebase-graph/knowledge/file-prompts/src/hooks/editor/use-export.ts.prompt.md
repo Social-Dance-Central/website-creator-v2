@@ -59,8 +59,8 @@ Manage export job lifecycle: POST to create a job then poll GET status until ter
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorLayout.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -84,6 +84,7 @@ Lines 101–105 (generated-as-done shortcut): hasTargetRepo.current is set at st
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

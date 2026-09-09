@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
+  "purpose": "Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.",
   "confidence": "verified",
-  "reviewed_hash": "72efd0dfa406",
+  "reviewed_hash": "22c1e009e21c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="255" blast_radius="low" current_hash="72efd0dfa406" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="301" blast_radius="low" current_hash="22c1e009e21c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.
+Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.
 <!-- AUTO:END purpose -->
 </purpose>
 

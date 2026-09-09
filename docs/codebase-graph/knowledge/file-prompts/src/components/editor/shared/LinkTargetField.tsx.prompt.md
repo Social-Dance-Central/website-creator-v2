@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/shared/LinkTargetField.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Edit URL, WhatsApp or page/section destinations while preserving each caller’s stored scroll-type token.",
+  "confidence": "inferred",
   "reviewed_hash": "4a45e39b31cd",
-  "symbols": {},
+  "symbols": {
+    "LinkTargetField": {
+      "purpose": "Render controlled link-type and destination fields, grouping visible pages, hidden pages and sections.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edit URL, WhatsApp or page/section destinations while preserving each caller’s stored scroll-type token.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinkTargetField (line 60, exported) — (purpose not filled) [heuristic]
+- [fn] LinkTargetField (line 60, exported) — Render controlled link-type and destination fields, grouping visible pages, hidden pages and sections. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,7 +83,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

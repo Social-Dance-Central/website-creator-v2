@@ -40,6 +40,7 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- scripts/graphlib/knowledge-compile.ts (imports, medium)
 - <- scripts/graphlib/knowledge-emit.ts (imports, medium)
 - <- scripts/graphlib/prompts.ts (imports, medium)
 - <- scripts/graphlib/scan.ts (imports, medium)
@@ -70,6 +71,7 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- scripts/graphlib/__tests__/knowledge-compile.test.ts
 - scripts/graphlib/__tests__/prompts.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 - scripts/graphlib/__tests__/shared-state.test.ts

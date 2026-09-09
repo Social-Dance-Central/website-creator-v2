@@ -7,7 +7,12 @@
   "purpose": "Accessible binary on/off chip for the editor sidebar (hero display toggles etc.) — signals state via a check icon + fill/outline + aria-pressed, never colour alone (WCAG 1.4.1). Chrome-only tokens.",
   "confidence": "heuristic",
   "reviewed_hash": "2d233479d69d",
-  "symbols": {},
+  "symbols": {
+    "ToggleChip": {
+      "purpose": "Render a binary setting button with a check icon, visible selected styling and aria-pressed state.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ Accessible binary on/off chip for the editor sidebar (hero display toggles etc.)
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleChip (line 19, exported) — (purpose not filled) [heuristic]
+- [fn] ToggleChip (line 19, exported) — Render a binary setting button with a check icon, visible selected styling and aria-pressed state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

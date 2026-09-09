@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Verify button defaults, per-placement animation controls, gradient preview resolution and page-update callbacks.",
+  "confidence": "verified",
   "reviewed_hash": "7fd2636842eb",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify button defaults, per-placement animation controls, gradient preview resolution and page-update callbacks.
 <!-- AUTO:END purpose -->
 </purpose>
 

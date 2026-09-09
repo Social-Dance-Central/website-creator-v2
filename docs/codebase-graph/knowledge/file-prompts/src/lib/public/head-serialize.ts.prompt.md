@@ -8,6 +8,14 @@
   "confidence": "verified",
   "reviewed_hash": "7b1999c401bd",
   "symbols": {
+    "metaName": {
+      "purpose": "Serialize a name-based meta tag with HTML-escaped name and content.",
+      "confidence": "verified"
+    },
+    "metaProperty": {
+      "purpose": "Serialize a property-based meta tag with HTML-escaped property and content.",
+      "confidence": "verified"
+    },
     "serializeHead": {
       "purpose": "Emit title/description, canonical+og:url (or the data-dynamic-url placeholder when no base), og+twitter tags, robots, hreflang alternates + x-default (?lang= for non-default, >1 language), og:locale(+alternate), and the JSON-LD scripts.",
       "confidence": "verified"
@@ -33,8 +41,8 @@ Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exp
 <!-- AUTO:BEGIN owns -->
 - [fn] escapeHtml (line 16) — HTML-escape for attribute values and text nodes. [docstring]
 - [fn] serializeJsonLd (line 26) — Serialize a JSON-LD payload safely inside a `<script>` (escape `<`). [docstring]
-- [fn] metaName (line 30) — (purpose not filled) [heuristic]
-- [fn] metaProperty (line 34) — (purpose not filled) [heuristic]
+- [fn] metaName (line 30) — Serialize a name-based meta tag with HTML-escaped name and content. [verified]
+- [fn] metaProperty (line 34) — Serialize a property-based meta tag with HTML-escaped property and content. [verified]
 - [fn] serializeHead (line 38, exported) — Emit title/description, canonical+og:url (or the data-dynamic-url placeholder when no base), og+twitter tags, robots, hreflang alternates + x-default (?lang= for non-default, >1 language), og:locale(+alternate), and the JSON-LD scripts. [verified]
 <!-- AUTO:END owns -->
 </owns>

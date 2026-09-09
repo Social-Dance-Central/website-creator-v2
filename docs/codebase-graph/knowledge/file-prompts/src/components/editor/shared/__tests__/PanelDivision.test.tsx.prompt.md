@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/shared/__tests__/PanelDivision.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Verify independent disclosure state, accessible headers, controlled toggles and unmounted closed bodies.",
+  "confidence": "verified",
   "reviewed_hash": "384e7d5e4de5",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify independent disclosure state, accessible headers, controlled toggles and unmounted closed bodies.
 <!-- AUTO:END purpose -->
 </purpose>
 

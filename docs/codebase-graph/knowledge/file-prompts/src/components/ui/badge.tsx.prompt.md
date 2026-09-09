@@ -87,7 +87,7 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Visual check: inspect Badge in EditorSidebar (status badges), BlogPostCard (category badge), and LanguageSelectorInline to confirm all six variants render at correct size and colour.

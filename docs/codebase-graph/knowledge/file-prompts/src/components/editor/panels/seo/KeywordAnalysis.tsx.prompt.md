@@ -72,7 +72,7 @@ Render a keyword-density badge and per-location occurrence grid for a pre-comput
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No test file covers this component directly; it is exercised indirectly via SEOScorePanel.

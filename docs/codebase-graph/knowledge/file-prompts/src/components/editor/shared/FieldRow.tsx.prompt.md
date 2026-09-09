@@ -7,7 +7,12 @@
   "purpose": "The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.",
   "confidence": "heuristic",
   "reviewed_hash": "b3a415624d0b",
-  "symbols": {},
+  "symbols": {
+    "FieldRow": {
+      "purpose": "Associate a visible field label and help or error text with a child control’s accessible attributes.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FieldRow (line 41, exported) — (purpose not filled) [heuristic]
+- [fn] FieldRow (line 41, exported) — Associate a visible field label and help or error text with a child control’s accessible attributes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,6 +45,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
@@ -79,8 +85,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
-- …and 47 more — query the graph parts for the full list
+- …and 49 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

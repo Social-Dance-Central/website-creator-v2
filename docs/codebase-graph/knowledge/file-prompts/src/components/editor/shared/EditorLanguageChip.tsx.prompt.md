@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/shared/EditorLanguageChip.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Show the editor’s active language, switch among enabled languages and copy default content into a translation.",
+  "confidence": "inferred",
   "reviewed_hash": "79dfe375e494",
-  "symbols": {},
+  "symbols": {
+    "EditorLanguageChip": {
+      "purpose": "Render the multilingual editing menu and write copied default translations through the editor store.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Show the editor’s active language, switch among enabled languages and copy default content into a translation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageChip (line 41, exported) — (purpose not filled) [heuristic]
+- [fn] EditorLanguageChip (line 41, exported) — Render the multilingual editing menu and write copied default translations through the editor store. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,7 +93,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

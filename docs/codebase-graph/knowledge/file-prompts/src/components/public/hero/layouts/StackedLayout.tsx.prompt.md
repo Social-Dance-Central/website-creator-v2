@@ -91,7 +91,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Test via HeroSection integration tests with layout="stacked". Verify: (1) sr-only class applied when showTitle=false/showTagline=false, (2) FallbackVideo renders on videoFailed=false, img on videoFailed=true, (3) richTextContentClass present on tagline wrapper.

@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/shared/ChromeSwitchRow.tsx",
-  "purpose": "The one in-body switch (control-set §3.2): 34px box with On/Off state word left + 32x19 ui/switch right, role=switch, label via FieldRow. Not for the PanelGroup header switch.",
-  "confidence": "heuristic",
+  "purpose": "Render an accessible whole-row switch with a setting label and optional helper, without boxed On/Off duplication.",
+  "confidence": "verified",
   "reviewed_hash": "7f3bfd0da67a",
-  "symbols": {},
+  "symbols": {
+    "ChromeSwitchRow": {
+      "purpose": "Render a whole-row labeled switch with optional accessible help and no duplicate On/Off text.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-The one in-body switch (control-set §3.2): 34px box with On/Off state word left + 32x19 ui/switch right, role=switch, label via FieldRow. Not for the PanelGroup header switch.
+Render an accessible whole-row switch with a setting label and optional helper, without boxed On/Off duplication.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSwitchRow (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSwitchRow (line 27, exported) — Render a whole-row labeled switch with optional accessible help and no duplicate On/Off text. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,7 +45,7 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
@@ -54,7 +59,7 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)

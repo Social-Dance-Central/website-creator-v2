@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-export.ts",
-  "purpose": "Orchestrate authorized page exports: revalidate queued user/page access, generate a Vite webapp, upload and zip files, and optionally enqueue GitHub push.",
+  "purpose": "Reauthorize queued page/repository access, generate and upload exports, then optionally enqueue the approved GitHub push.",
   "confidence": "verified",
-  "reviewed_hash": "5328d2ebee74",
+  "reviewed_hash": "521bd78e82a5",
   "symbols": {
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "handleGenerateExport": {
-      "purpose": "pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed",
+      "purpose": "Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure.",
       "confidence": "verified"
     },
     "isR2Available": {
@@ -62,11 +62,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="411" blast_radius="high" current_hash="5328d2ebee74" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="424" blast_radius="high" current_hash="521bd78e82a5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Orchestrate authorized page exports: revalidate queued user/page access, generate a Vite webapp, upload and zip files, and optionally enqueue GitHub push.
+Reauthorize queued page/repository access, generate and upload exports, then optionally enqueue the approved GitHub push.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_jobs row for page_id+target_repo+user_id, (3) revalidate that user_can_edit_page(page_id,user_id), (4) call get_full_page_service RPC (service-role bypasses RLS), (5) fetch published blog_posts (optional, caught), (6) generateWebapp into tmpdir, (7) upload files/media, (7b) createZipFromFiles → site.zip key → downloadUrl, (8) updateJobStatus→generated with manifest, (9) if targetRepo: invoke the injected `enqueuePushToGitHub` callback (worker's shared pg-boss pool).
@@ -75,13 +75,13 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 32) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 41) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 50) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 64) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 118) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 166) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 184, exported) — pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed [verified]
+- [fn] getSupabaseServiceClient (line 33) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 42) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 51) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 65) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 119) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 167) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 185, exported) — Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,6 +95,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
+- -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
@@ -129,9 +130,10 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - R2 key format: `exports/{jobId}/{file.path}` for both InMemoryFiles and DiskFiles; zip key: `exports/{jobId}/site.zip`.
 - Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
 - `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
-- Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) because the service RPC does not return them.
+- Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) to apply the published-only export policy even though the service RPC includes all blog posts.
 - Upload failures per-file are caught and logged (error swallowed), but the job still proceeds to generated; only total generation failure escalates to `failed` (improvement-plan B6: asymmetry between per-file swallow and job-level rethrow).
 - push-to-github is enqueued via the injected `enqueuePushToGitHub` callback (2nd param), which the worker wires to its OWN long-lived pg-boss instance (server/worker/index.ts). The job no longer opens its own `new PgBoss` — that avoided stacking a second Postgres pool on top of the worker's against the small session pooler. If the callback is absent (never in the worker runtime), the hand-off is skipped with a console.error, not silently dropped.
+- Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo preserves download-only exports; legacy JSONB-only targets require admin configuration.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

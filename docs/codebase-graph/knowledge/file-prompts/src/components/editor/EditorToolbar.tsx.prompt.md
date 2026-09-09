@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "6d21be901546",
+  "reviewed_hash": "8a6735e052b0",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="309" blast_radius="medium" current_hash="6d21be901546" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="309" blast_radius="medium" current_hash="8a6735e052b0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -97,18 +97,16 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All editor actions (save, publish, undo, redo, fullscreen) are received as props and never initiated here; the toolbar is purely presentational/dispatch.
-- currentRole derivation (line 98-99): falls back to isAdmin ? "admin" : "owner" only when no page matches currentPageId — this keeps the badge correct during initial load before pages resolve.
-- handleLogout always redirects to /sign-in even if signOut() throws; local auth store is always reset regardless of network outcome.
-- formatTime is a local duplicate of EditorStatusBar's copy — keep both in sync or extract to a shared utility.
+- Save/publish/history actions are callbacks owned by the shell and its hooks. Keep the toolbar presentational.
+- Pass saveStatus !== clean to PageSelector, retaining discard confirmation during dirty, saving, and error states.
+- The role badge uses the selected page role, falling back to global admin or owner while unresolved.
+- Logout resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 98-100: role badge fallback — if pages array is empty and isAdmin is false, the badge silently shows "Viewer"; not a bug but can mislead during loading.
-- lines 60-68: handleLogout — always redirects; a user mid-save will lose unsaved changes without warning.
-- line 71: AI assistant URL is hardcoded; must be updated here if the URL changes.
+- Keep page-selector protection aligned with useBeforeUnload. A pending or failed save is not a persisted clean document. Role fallback can temporarily show owner before page roles load; the hardcoded AI assistant URL is maintained here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

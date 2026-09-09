@@ -216,4 +216,15 @@ export default tseslint.config(
       ],
     },
   },
+  // Exported build program is native JavaScript so it can be linted and copied
+  // unchanged to generated sites; it is intentionally outside the TS project.
+  {
+    files: ["server/worker/templates/prerender.mjs"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      globals: { ...globals.node },
+      parserOptions: { projectService: false },
+    },
+    rules: { "no-console": "off" },
+  },
 );

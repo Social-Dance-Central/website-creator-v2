@@ -74,7 +74,7 @@ Renders an absolutely-positioned gradient overlay at the bottom of the hero that
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Visual check: toggle `hero_shadow_enabled` and cycle through intensity values in the editor preview to confirm h-16/h-32/h-48 heights and correct fade color.

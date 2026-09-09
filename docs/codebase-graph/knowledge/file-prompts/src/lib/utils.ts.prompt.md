@@ -108,7 +108,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file; behaviour covered transitively by component tests. Manual check: import cn and verify conflicting classes (e.g. "p-2 p-4") collapse to the latter.

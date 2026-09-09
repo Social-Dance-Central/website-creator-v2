@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/__tests__/use-page-crud.test.ts",
   "purpose": "Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
   "confidence": "verified",
-  "reviewed_hash": "4ab3cafffbc6",
+  "reviewed_hash": "96734f65f830",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="340" blast_radius="low" current_hash="4ab3cafffbc6" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="475" blast_radius="low" current_hash="96734f65f830" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,6 +35,7 @@ Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page an
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Use deferred promises to cover snapshot-safe saves, coordination across two hook instances, both load orders, stale errors, supersession and unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

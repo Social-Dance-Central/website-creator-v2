@@ -10,8 +10,6 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
   `.agents/skills` exposes the same repository skills.
 - [x] **DX2 — Reliable section generator:** generate compatible components/tests and validate every
   typed registration point before writing.
-- [ ] **DX3 — Purpose enrichment:** reduce `max_empty_purpose` whenever substantive graph nodes are
-  documented; the ratchet prevents new debt.
 - [ ] **DX4 — Quiet test harness:** remove the repeated Node localStorage warning and install a
   JSDOM `scrollTo` test shim so successful runs contain no error-looking output.
 
@@ -32,7 +30,8 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
   validation-first scaffold planning no longer live in their dispatch/CLI files.
 - [x] **C2 — Central export manifest:** exceptional export classifications have one owner.
 - [ ] **C3 — Split export templates:** divide `server/worker/templates/scaffold.ts` into project
-  config, server/prerender, document metadata, and generated page-template modules.
+  config, generated server, document metadata, and generated page-template modules. The native
+  prerender program is now separate and exercised by generated-project build tests.
 - [ ] **C4 — Split editor panels:** separate list projection, sortable rows, detail groups, and
   commands in `SectionsPanel` and `PagesPanel` while preserving their public panel props.
 - [ ] **C5 — Store selectors:** replace whole-store subscriptions in editor shell components with
@@ -72,10 +71,10 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
   and reorders the rest of this list.
 - [ ] **A-1 — Authorize `pageId` on `POST /api/v1/exports`:** the handler never checks page access,
   and the worker then reads the page with the service-role client (RLS bypassed).
-- [ ] **A-15 — Scope `POST /delete-media`:** `keys: z.array(z.string())` with `requireAuth` as the
-  only gate deletes anything in the shared R2 bucket. Bound the array and require an owned prefix.
-- [ ] **A-16 — Derive the upload key prefix server-side:** `POST /upload-url` takes the R2 prefix
-  from the client, so a presigned PUT can overwrite any tenant's media.
+- [ ] **A-15 — Bound media cleanup:** deletion now requires admin. Add batch limits and an explicit
+  ownership model before exposing object deletion to page editors.
+- [ ] **A-16 — Derive the upload key prefix server-side:** unique server-generated object names
+  prevent requests for an existing upload key, but the caller still chooses a shared-bucket prefix.
 - [ ] **A-17 — Scope `POST /transcode-video`:** arbitrary keys are re-encoded and overwritten in
   place; add an ownership check, an `isVideoKey` guard, and queue concurrency.
 - [ ] **A-32 — Wire up `authorizeOwnership`:** it is written and unit-tested with zero call sites.
@@ -88,12 +87,10 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
 - [ ] **A-19 — Split the collaborator RLS policies:** `FOR ALL USING (user_can_access_page(...))`
   lets `viewer` collaborators write every page table. Read tier uses access, write tier uses
   `user_can_edit_page`.
-- [ ] **A-20 — Scope the section upsert:** add `WHERE sections.page_id = p_page_id` to
-  `save_full_page`'s `ON CONFLICT (id) DO UPDATE`.
 - [ ] **A-22 — Drop `import_full_page`:** `SECURITY DEFINER`, `PUBLIC`-executable, never dropped,
   and it bypasses the admin-only page-creation policy.
 - [ ] **A-18 — Guard the export-pipeline SSRF:** `media-embedder`'s `streamToDisk` has no allow-list,
-  no timeout, and follows redirects; the results are exfiltrated over a public URL. Reuse
+  and follows redirects; streaming size limits and deadlines now bound resource use. Reuse
   `ssrfBlockReason` and re-validate every hop.
 
 ### Observability — required to detect the above
@@ -113,8 +110,8 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
   `p_sections`, and the load path silently drops sections that fail even the lenient parse.
 - [ ] **A-26 — Optimistic concurrency:** no version column and no `updated_at` comparison, so
   concurrent saves destroy each other's additions. Collaborator editing is a shipped feature.
-- [ ] **A-27 — Save UX:** no autosave, failures are console-only, and the unload guard ignores
-  `saveStatus === "error"` and in-app navigation.
+- [ ] **A-27 — Save UX:** add autosave and broader in-app navigation protection. Unload and page
+  switching now protect dirty, saving and error states; saves acknowledge only their own snapshot.
 - [ ] **A-4 — Root and canvas error boundaries:** the only boundary is panel-scoped.
 - [ ] **A-23 — Rethrow in the export handlers:** `generate-export` and `push-to-github` swallow
   exceptions, so publish has zero retries. The two media handlers already do this correctly.
@@ -140,8 +137,6 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
   so CI validates a tree that never deploys.
 - [ ] **A-12 — Align the Node version:** `railpack.json` pins 24 while `.nvmrc` and CI use 22 and
   `engines` says `>=20`.
-- [ ] **A-7 — Gate pull requests on lint and a fast test pass:** both are currently push-only. See
-  the note under Intentional constraints — this revisits that tradeoff rather than ignoring it.
 - [ ] **A-13 — Lower the `npm audit` gate to `moderate`** with a reviewed allowlist; 48 moderates are
   currently invisible, including a Tiptap `mergeAttributes` prototype-pollution advisory.
 - [ ] **A-29 / A-30 — Migration application and rollback:** migrations apply manually with no drift

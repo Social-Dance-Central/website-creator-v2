@@ -90,7 +90,7 @@ Render a styled <label> that inherits disabled state from a parent group and fro
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: pair Label with a disabled Input in any editor panel and confirm pointer-events and opacity reflect disabled state via both peer-disabled and group-data-[disabled=true] paths.

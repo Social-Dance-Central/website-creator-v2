@@ -76,7 +76,7 @@ No high-risk lines. Renaming a HERO_LAYOUT key string value breaks any persisted
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Validated indirectly through any hero layout picker or editor integration test.

@@ -78,7 +78,7 @@ Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVaria
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: verify bold/italic/underline toggles in RichTextEditor show correct pressed (bg-muted) state on click.

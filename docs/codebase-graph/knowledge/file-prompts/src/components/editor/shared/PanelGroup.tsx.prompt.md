@@ -7,7 +7,12 @@
   "purpose": "The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.",
   "confidence": "heuristic",
   "reviewed_hash": "602970bd9c32",
-  "symbols": {},
+  "symbols": {
+    "PanelGroup": {
+      "purpose": "Render a summarized disclosure group using controlled or list-context state, with optional header toggle and badge.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelGroup (line 85, exported) — (purpose not filled) [heuristic]
+- [fn] PanelGroup (line 85, exported) — Render a summarized disclosure group using controlled or list-context state, with optional header toggle and badge. [verified]
 - [fn] PanelEyebrow (line 211, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
 - [fn] PanelFieldLabel (line 220, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
 <!-- AUTO:END owns -->
@@ -47,6 +52,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
@@ -75,6 +81,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
@@ -84,9 +91,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
-- <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

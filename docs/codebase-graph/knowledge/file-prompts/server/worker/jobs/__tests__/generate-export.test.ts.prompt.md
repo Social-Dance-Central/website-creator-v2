@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
+  "purpose": "Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.",
   "confidence": "verified",
-  "reviewed_hash": "38fa4fac0486",
+  "reviewed_hash": "417af297aca1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="431" blast_radius="low" current_hash="38fa4fac0486" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="466" blast_radius="low" current_hash="417af297aca1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.
+Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.
 <!-- AUTO:END purpose -->
 </purpose>
 

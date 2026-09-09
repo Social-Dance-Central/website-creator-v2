@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/editor/color-presets.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Define the editor color presets, fields written by a preset, picker swatches and initial gradient endpoints.",
+  "confidence": "verified",
   "reviewed_hash": "66a7489bc6ff",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the editor color presets, fields written by a preset, picker swatches and initial gradient endpoints.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->

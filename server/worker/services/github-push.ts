@@ -69,6 +69,7 @@ interface GitHubRecursiveTreeEntry {
 
 interface GitHubRecursiveTreeData {
   tree: GitHubRecursiveTreeEntry[];
+  truncated?: boolean;
 }
 
 type TreeEntry = {
@@ -201,38 +202,41 @@ export async function getExistingTree(
   repoFullName: string,
   commitSha: string
 ): Promise<{ treeSha: string | null; entries: Map<string, string> }> {
-  const empty = { treeSha: null, entries: new Map<string, string>() };
-  try {
-    const commitResp = await fetch(
-      `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
-      { headers: githubHeaders(token) }
-    );
-    if (!commitResp.ok) return empty;
-
-    const commitData = await commitResp.json() as GitHubCommitDetailData;
-    const treeSha = commitData.tree.sha;
-    if (!treeSha) return empty;
-
-    const treeResp = await fetch(
-      `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
-      { headers: githubHeaders(token) }
-    );
-    if (!treeResp.ok) return { treeSha, entries: new Map() };
-
-    const treeData = await treeResp.json() as GitHubRecursiveTreeData;
-    const entries = new Map<string, string>();
-    for (const entry of treeData.tree) {
-      if (entry.type === "blob") {
-        entries.set(entry.path, entry.sha);
-      }
-    }
-
-    getLogger().info({ fileCount: entries.size }, "existing tree fetched");
-    return { treeSha, entries };
-  } catch {
-    getLogger().info("could not fetch existing tree, will upload all files");
-    return empty;
+  const commitResp = await fetch(
+    `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
+    { headers: githubHeaders(token), signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }
+  );
+  if (!commitResp.ok) {
+    await commitResp.body?.cancel();
+    throw new Error(`Failed to read existing commit: HTTP ${String(commitResp.status)}`);
   }
+
+  const commitData = await commitResp.json() as GitHubCommitDetailData;
+  const treeSha = commitData.tree.sha;
+  if (!treeSha) throw new Error("GitHub returned no existing tree SHA");
+
+  const treeResp = await fetch(
+    `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
+    { headers: githubHeaders(token), signal: AbortSignal.timeout(TREE_FETCH_TIMEOUT_MS) }
+  );
+  if (!treeResp.ok) {
+    await treeResp.body?.cancel();
+    throw new Error(`Failed to read existing tree: HTTP ${String(treeResp.status)}`);
+  }
+
+  const treeData = await treeResp.json() as GitHubRecursiveTreeData;
+  if (treeData.truncated === true) {
+    throw new Error("Existing GitHub tree is truncated; publishing was stopped");
+  }
+  const entries = new Map<string, string>();
+  for (const entry of treeData.tree) {
+    if (entry.type === "blob") {
+      entries.set(entry.path, entry.sha);
+    }
+  }
+
+  getLogger().info({ fileCount: entries.size }, "existing tree fetched");
+  return { treeSha, entries };
 }
 
 /**

@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorToolbar.test.tsx",
   "purpose": "Verify EditorToolbar save status, button states, callbacks, logout dialog, fullscreen toggle, and role badge driven via real UI/auth stores.",
   "confidence": "verified",
-  "reviewed_hash": "a4b16e54be87",
+  "reviewed_hash": "6d2390639a2a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorToolbar.test.tsx" language="tsx" loc="256" blast_radius="low" current_hash="a4b16e54be87" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorToolbar.test.tsx" language="tsx" loc="266" blast_radius="low" current_hash="6d2390639a2a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Verify EditorToolbar save status, button states, callbacks, logout dialog, fulls
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+The PageSelector stub exposes its hasUnsavedChanges prop; assert dirty/saving/error protection and clean navigation.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

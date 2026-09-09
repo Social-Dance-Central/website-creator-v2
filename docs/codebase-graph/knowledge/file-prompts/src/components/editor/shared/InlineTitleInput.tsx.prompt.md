@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/shared/InlineTitleInput.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Provide a borderless chrome title input for editable list rows while forwarding standard input props.",
+  "confidence": "inferred",
   "reviewed_hash": "89c5d7472e86",
-  "symbols": {},
+  "symbols": {
+    "InlineTitleInput": {
+      "purpose": "Render the shared inline title input and merge caller classes with the fixed chrome styling.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a borderless chrome title input for editable list rows while forwarding standard input props.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] InlineTitleInput (line 18, exported) — (purpose not filled) [heuristic]
+- [fn] InlineTitleInput (line 18, exported) — Render the shared inline title input and merge caller classes with the fixed chrome styling. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,7 +81,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

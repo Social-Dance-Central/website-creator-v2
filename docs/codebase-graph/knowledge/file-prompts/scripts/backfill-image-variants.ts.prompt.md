@@ -4,10 +4,15 @@
 ```json
 {
   "path": "scripts/backfill-image-variants.ts",
-  "purpose": "One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + uploads/ (skipping variant keys) and enqueue a generate-image-variants job per key, so pre-pipeline images get precomputed WebP variants. Idempotent via the job's skip-existing.",
-  "confidence": "verified",
+  "purpose": "List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.",
+  "confidence": "inferred",
   "reviewed_hash": "fc372d7b01f4",
-  "symbols": {},
+  "symbols": {
+    "main": {
+      "purpose": "Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + uploads/ (skipping variant keys) and enqueue a generate-image-variants job per key, so pre-pipeline images get precomputed WebP variants. Idempotent via the job's skip-existing.
+List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 24) — (purpose not filled) [heuristic]
+- [fn] main (line 24) — Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +64,8 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
+
+Manual CLI defaults to pages/ and uploads/; an argument replaces those prefixes. Excludes generated variants and non-raster keys, deduplicates keys, and sends retryLimit=3/retryDelay=60 jobs.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,9 +76,10 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct CLI tests were found. Main purpose is inferred from source; do not run this queue-mutating CLI as a verification command against real infrastructure.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -83,7 +83,7 @@ function createNewSection(
 }
 
 export function createEditorStore(initialState?: Partial<EditorState>) {
-  return createStore<EditorStore>()(
+  const store = createStore<EditorStore>()(
     temporal(
       immer((set) => ({
         page: null,
@@ -415,6 +415,20 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
       },
     ),
   );
+
+  // History snapshots exclude saveStatus. Reconcile real history mutations once,
+  // for toolbar, keyboard, and rollback callers, without adding undo entries.
+  const history = store.temporal.getState();
+  const applyHistory = (action: (steps?: number) => void, steps?: number) => {
+    const before = store.getState().page;
+    action(steps);
+    if (store.getState().page !== before) store.getState().markDirty();
+  };
+  store.temporal.setState({
+    undo: (steps) => { applyHistory(history.undo, steps); },
+    redo: (steps) => { applyHistory(history.redo, steps); },
+  });
+  return store;
 }
 
 export type EditorStoreApi = ReturnType<typeof createEditorStore>;

@@ -47,9 +47,9 @@ Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
+- <- src/pages/section-page/use-section-page-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

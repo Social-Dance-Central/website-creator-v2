@@ -72,7 +72,7 @@ DEFAULT_COLORS is out of sync with SDC_DEFAULTS.colors (missing 5 tokens). Consu
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Indirectly exercised via use-effective-colors tests (src/hooks/public/__tests__/use-effective-colors.test.ts) through SDC_DEFAULTS.

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
   "confidence": "verified",
-  "reviewed_hash": "3536bdeb10a7",
+  "reviewed_hash": "03b7abd04cd5",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="421" blast_radius="high" current_hash="3536bdeb10a7" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="435" blast_radius="high" current_hash="03b7abd04cd5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -86,6 +86,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
+- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
@@ -93,6 +94,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
@@ -120,6 +122,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - shares_data_with <- src/components/editor/panels/SocialLinksEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/TypographyEditor.tsx (high)
 - shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (high)
+- shares_data_with <- src/hooks/editor/use-backup-recovery.ts (high)
+- shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
@@ -128,19 +132,18 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `createEditorStore` returns a new vanilla Zustand store instance each call — it is NOT a module-level singleton. The store is created once per editor mount and passed as a prop (via React context) to all consumers; no component may import it at module scope.
-- Undo history (zundo `temporal`) tracks only `page` state (partialize line 263), not `blogPosts` or `saveStatus`; undo does not roll back save-status transitions.
-- Every section-mutating action (`addSection`, `removeSection`, `duplicateSection`, `reorderSections`) re-indexes `sort_order` as a dense 0-based integer sequence after the mutation.
-- `changeSectionType` resets `content` to `{}` on type change (discriminated union incompatibility) and clamps `layout` via `isLayoutAllowed`/`getDefaultLayout`; stale translation keys for the old type are never cleaned up (they are simply ignored by renderers).
-- Any mutation that modifies `page` sets `saveStatus = "dirty"` immediately; `markSaved` sets it to `"clean"` and stamps `lastSavedAt`.
-- History limit is `MAX_HISTORY` (from `src/constants/limits.ts`); equality comparison uses shallow key-by-key JSON.stringify to avoid spurious undo entries.
+- createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
+- Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
+- setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline.
+- Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
+- Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY and uses per-key equality to avoid spurious snapshots.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 263–283 — zundo equality function uses `JSON.stringify` per key; deeply nested page values (e.g. large sections arrays) are serialized on every state change, which can be slow for very large pages.
-- Line 130 — `duplicateSection` deep-clones via `JSON.parse(JSON.stringify(...))`, which drops any non-JSON-serializable values (e.g. `undefined` fields); should be safe given the Zod schemas but would silently strip optional undefined keys.
+- Keep history wrappers inside the store factory so keyboard, toolbar, and rollback callers all receive the same save-state reconciliation. No-op undo/redo must preserve saveStatus and history depth.
+- Page equality serializes changed nested values, which can be expensive for large pages. Duplicate actions JSON-clone their serializable section data.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -155,14 +158,14 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/editor/__tests__/history.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- `npx vitest run src/store/__tests__/editor-store.test.ts`
-- Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
+Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-auto-backup.test.ts src/components/editor/panels/__tests__/SectionsPanel.test.tsx`. Includes save→undo/redo dirty-state protection and no extra history entries.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -311,6 +311,27 @@ describe("editor-store", () => {
   });
 
   describe("save lifecycle", () => {
+    it("marks undo and redo dirty after saving, without creating extra history", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      store.temporal.getState().clear();
+      store.getState().updatePage({ title: "Saved edit" });
+      store.getState().markSaved();
+      store.temporal.getState().undo();
+      expect(store.getState().saveStatus).toBe("dirty");
+      expect(store.temporal.getState().pastStates).toHaveLength(0);
+      expect(store.temporal.getState().futureStates).toHaveLength(1);
+      store.getState().markSaved();
+      store.temporal.getState().redo();
+      expect(store.getState().page?.title).toBe("Saved edit");
+      expect(store.getState().saveStatus).toBe("dirty");
+      expect(store.temporal.getState().pastStates).toHaveLength(1);
+      expect(store.temporal.getState().futureStates).toHaveLength(0);
+      store.getState().markSaved();
+      store.temporal.getState().redo();
+      expect(store.getState().saveStatus).toBe("clean");
+    });
+
     it("markDirty → markSaving → markSaved sets lastSavedAt", () => {
       const store = createEditorStore();
       store.getState().markDirty();

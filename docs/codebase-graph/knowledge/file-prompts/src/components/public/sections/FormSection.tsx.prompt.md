@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "9e878a18113d",
+  "reviewed_hash": "71881eb36df3",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="486" blast_radius="medium" current_hash="9e878a18113d" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="482" blast_radius="medium" current_hash="71881eb36df3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -93,13 +93,13 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `formTitle`, `formDescription`, `fields` (FormField[]: id, label, type, required, options, acceptedFileTypes), `submitLabel`, `successMessage`, `notificationEmail`, `emailSubject`, `pageId`, `sectionId`, `pageTitle`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Submits to `POST /api/v1/submit-form` — the same versioned path the editor/web server mounts form routes under (server/web/index.ts) AND the path the exported-site scaffold serves (server/worker/templates/scaffold.ts). Keep all three in sync: a bare `/api/submit-form` would 404 into the SPA catch-all in the editor preview. Security invariant: `notificationEmail` is currently client-supplied in the payload and NOT validated server-side against the page config (see inline TODO at line 136 — this is a known open security issue: arbitrary email redirect). File inputs read as data-URL via FileReader and embedded in JSON payload. `usePreviewDocument()` used to click hidden file inputs inside the preview iframe. No paired editor recorded in CODEMAP matrix.
+Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 136-156: SECURITY — `notificationEmail` and `emailSubject` are trusted from client payload; server must validate against page config before fixing (see TODO). Lines 116-128: spam-protection checks run before `validate()` — swapping order would expose validation errors to bots. Lines 176-202: file upload reads full file as data-URL into JSON — large files will cause oversized payloads.
+Client honeypot/time checks are convenience defenses, not server authorization. Hosted translated display content does not select a different delivery recipient. FileReader loads complete files into JSON, so large inputs can exceed body limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

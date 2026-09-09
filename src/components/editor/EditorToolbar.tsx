@@ -158,7 +158,7 @@ export function EditorToolbar({
             currentTitle={pageTitle}
             onSelectPage={onSelectPage}
             onCreatePage={onCreatePage}
-            hasUnsavedChanges={saveStatus === "dirty"}
+            hasUnsavedChanges={saveStatus !== "clean"}
             canCreatePage={isAdmin}
           />
           <RoleBadge role={currentRole} isSelf />

@@ -82,7 +82,7 @@ Render a CTA button label as a sanitized inline <span> supporting **bold** and *
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual verification: set a CTA label with **bold** and *italic* markdown in the editor; confirm the public button renders the correct <strong>/<em> markup and that no <a> or block elements appear even if the raw label contains them.

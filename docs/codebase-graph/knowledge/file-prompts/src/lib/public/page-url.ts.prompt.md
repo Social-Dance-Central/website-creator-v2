@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/public/page-url.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Share the routable-section predicate between editor link targets and public CTA resolution.",
+  "confidence": "inferred",
   "reviewed_hash": "83606ca5777b",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Share the routable-section predicate between editor link targets and public CTA resolution.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -65,7 +65,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

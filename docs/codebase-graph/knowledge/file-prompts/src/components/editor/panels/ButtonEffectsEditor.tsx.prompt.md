@@ -4,10 +4,19 @@
 ```json
 {
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.",
+  "confidence": "verified",
   "reviewed_hash": "06e6b17d96a7",
-  "symbols": {},
+  "symbols": {
+    "ButtonEffectsEditor": {
+      "purpose": "Render button-style and animation controls that update page defaults and preview the four CTA placements.",
+      "confidence": "verified"
+    },
+    "getBorderRadiusValue": {
+      "purpose": "Map the configured button corner style to its preview radius in pixels.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +27,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -27,10 +36,10 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] buttonEffectClass (line 45) — Maps a button effect type to its animation utility class (for the preview). [docstring]
-- [fn] getBorderRadiusValue (line 56) — (purpose not filled) [heuristic]
+- [fn] getBorderRadiusValue (line 56) — Map the configured button corner style to its preview radius in pixels. [verified]
 - [fn] getButtonPreviewStyle (line 67) — Resolves the preview button style from the page's button settings. [docstring]
 - [fn] EffectStyleSelect (line 84) — One "… Effect Style" animation-type selector, bound to a page field. [docstring]
-- [fn] ButtonEffectsEditor (line 113, exported) — (purpose not filled) [heuristic]
+- [fn] ButtonEffectsEditor (line 113, exported) — Render button-style and animation controls that update page defaults and preview the four CTA placements. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

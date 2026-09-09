@@ -115,6 +115,7 @@ router.post(
 router.post(
   "/delete-media",
   requireAuth,
+  requireAdmin,
   validate(deleteMediaSchema),
   async (req, res) => {
     const { keys } = req.body as z.infer<typeof deleteMediaSchema>;

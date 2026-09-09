@@ -121,7 +121,7 @@ Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/lef
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: trigger sheet from EditorLayout on mobile breakpoint, verify slide-in/out animation and backdrop blur render correctly for each side.

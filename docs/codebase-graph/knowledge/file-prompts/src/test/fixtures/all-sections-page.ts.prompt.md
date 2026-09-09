@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/test/fixtures/all-sections-page.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.",
+  "confidence": "verified",
   "reviewed_hash": "fdded39d6ed7",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->

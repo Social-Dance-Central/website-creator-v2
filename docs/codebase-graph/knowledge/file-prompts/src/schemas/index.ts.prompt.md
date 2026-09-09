@@ -70,7 +70,7 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file imports this barrel directly. Schema correctness is tested via the individual sub-module tests. This file itself requires no dedicated tests.

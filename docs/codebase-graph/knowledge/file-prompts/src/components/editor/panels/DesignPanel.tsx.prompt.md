@@ -107,7 +107,7 @@ Render the Design tab accordion container housing Brand, Themes, Colors, Typogra
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No tests cover this file directly. Manual verification: open the editor Design tab and confirm all accordion sections render, sub-editors receive page/storeApi props, and toggling the footer-branding switch updates the page in the store.

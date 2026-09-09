@@ -7,7 +7,12 @@
   "purpose": "Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published site: reads the pixel id advertised in the exported <head> (window.__metaPixelId), loads the base code + fires PageView only once marketing consent is granted, and tracks standard events (Lead/Contact). No-op in the editor preview.",
   "confidence": "verified",
   "reviewed_hash": "4afe296f5e57",
-  "symbols": {},
+  "symbols": {
+    "metaWindow": {
+      "purpose": "Return the browser window with the local Meta Pixel shape, or undefined during server rendering.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published si
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] metaWindow (line 30) — (purpose not filled) [heuristic]
+- [fn] metaWindow (line 30) — Return the browser window with the local Meta Pixel shape, or undefined during server rendering. [verified]
 - [fn] getMetaPixelId (line 37, exported) — The configured pixel id, injected into the exported `<head>`. [docstring]
 - [fn] isMetaPixelConfigured (line 42, exported) — True when the exported page advertises a pixel id (⇒ Meta Pixel enabled for this site). [docstring]
 - [fn] getMetaPixel (line 47, exported) — Returns the `fbq` global once the pixel has actually loaded (⇒ consent granted), else undefined. [docstring]

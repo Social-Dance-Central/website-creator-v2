@@ -78,7 +78,7 @@ Render a full-viewport centered spinner with an optional status message, used as
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual verification: render in any of its callers (Edit, PagePreview, Blog, BlogPost, SectionPage) while data is loading and confirm the spinner and message text appear centered on a full-viewport background.

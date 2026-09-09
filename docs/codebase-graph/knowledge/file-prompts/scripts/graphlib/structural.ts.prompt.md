@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/structural.ts",
   "purpose": "Collect, parse, and emit the structural codebase graph (graph.json + CODEMAP.md) using the TypeScript compiler API.",
   "confidence": "verified",
-  "reviewed_hash": "a89fe8a3bc1b",
+  "reviewed_hash": "d06321a45169",
   "symbols": {
     "buildCodemap": {
       "purpose": "Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "emitStructural": {
-      "purpose": "Write graph.json (one JSON node per line) and CODEMAP.md to docs/codebase-graph/.",
+      "purpose": "Synchronize rendered structural artifacts, or return their drift without writing in check mode.",
       "confidence": "verified"
     },
     "extractExports": {
@@ -56,6 +56,10 @@
       "purpose": "Convert an absolute path to a forward-slash repo-relative string.",
       "confidence": "verified"
     },
+    "renderStructural": {
+      "purpose": "Render deterministic graph.json and CODEMAP.md artifacts from a structural scan without filesystem writes.",
+      "confidence": "verified"
+    },
     "resolveSpecifier": {
       "purpose": "Resolve an import specifier (@/, @shared/, relative, or .js-suffixed ESM) to a repo-relative path, or null if external/unresolvable.",
       "confidence": "verified"
@@ -71,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/structural.ts" language="ts" loc="410" blast_radius="high" current_hash="a89fe8a3bc1b" review_status="verified">
+<file_context path="scripts/graphlib/structural.ts" language="ts" loc="416" blast_radius="high" current_hash="d06321a45169" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -84,26 +88,28 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] rel (line 46, exported) — Convert an absolute path to a forward-slash repo-relative string. [verified]
-- [fn] getOrCreate (line 50, exported) — Return an existing Map value or insert and return a newly constructed default. [verified]
-- [fn] collectFiles (line 59, exported) — Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files. [verified]
-- [fn] resolveSpecifier (line 65, exported) — Resolve an import specifier (@/, @shared/, relative, or .js-suffixed ESM) to a repo-relative path, or null if external/unresolvable. [verified]
-- [fn] lineOf (line 88, exported) — Return the 1-based line number of a TypeScript AST node within its source file. [verified]
-- [fn] hasExportModifier (line 92) — Test whether a statement carries the `export` modifier. [verified]
-- [fn] hasDefaultModifier (line 97) — Test whether a statement carries the `default` modifier. [verified]
-- [fn] extractExports (line 102, exported) — Walk top-level AST statements and return sorted ExportEntry records for all exported declarations. [verified]
-- [fn] extractImports (line 153, exported) — Collect static and dynamic import edges from a source file, deduped by resolved target. [verified]
-- [fn] extractRoutes (line 214, exported) — Extract Express router.<method>('/path', mw...) call sites from a route file's AST. [verified]
-- [fn] buildCodemap (line 248) — Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index. [verified]
-- [fn] isTestPath (line 350, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
-- [fn] runStructural (line 354, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
-- [fn] emitStructural (line 397, exported) — Write graph.json (one JSON node per line) and CODEMAP.md to docs/codebase-graph/. [verified]
+- [fn] rel (line 47, exported) — Convert an absolute path to a forward-slash repo-relative string. [verified]
+- [fn] getOrCreate (line 51, exported) — Return an existing Map value or insert and return a newly constructed default. [verified]
+- [fn] collectFiles (line 60, exported) — Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files. [verified]
+- [fn] resolveSpecifier (line 66, exported) — Resolve an import specifier (@/, @shared/, relative, or .js-suffixed ESM) to a repo-relative path, or null if external/unresolvable. [verified]
+- [fn] lineOf (line 89, exported) — Return the 1-based line number of a TypeScript AST node within its source file. [verified]
+- [fn] hasExportModifier (line 93) — Test whether a statement carries the `export` modifier. [verified]
+- [fn] hasDefaultModifier (line 98) — Test whether a statement carries the `default` modifier. [verified]
+- [fn] extractExports (line 103, exported) — Walk top-level AST statements and return sorted ExportEntry records for all exported declarations. [verified]
+- [fn] extractImports (line 154, exported) — Collect static and dynamic import edges from a source file, deduped by resolved target. [verified]
+- [fn] extractRoutes (line 215, exported) — Extract Express router.<method>('/path', mw...) call sites from a route file's AST. [verified]
+- [fn] buildCodemap (line 249) — Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index. [verified]
+- [fn] isTestPath (line 351, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
+- [fn] runStructural (line 355, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
+- [fn] renderStructural (line 398, exported) — Render deterministic graph.json and CODEMAP.md artifacts from a structural scan without filesystem writes. [verified]
+- [fn] emitStructural (line 413, exported) — Synchronize rendered structural artifacts, or return their drift without writing in check mode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> scripts/graphlib/artifact-io.ts::syncArtifacts (calls, medium)
+- -> scripts/graphlib/artifact-io.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -111,8 +117,8 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/graphify.ts::main (calls, medium)
-- <- scripts/graphlib/knowledge-emit.ts::computeAutoSections (calls, medium)
-- <- scripts/graphlib/knowledge-emit.ts::edgeLines (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::computeAutoSections (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::edgeLines (calls, medium)
 - <- scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
 - <- scripts/graphlib/scan.ts::extractEndpoints (calls, medium)
 - <- scripts/graphlib/scan.ts::extractSymbolNodes (calls, medium)
@@ -122,6 +128,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - <- scripts/graphlib/shared-state.ts::deriveSharedState (calls, medium)
 - <- scripts/graphlib/validate.ts::validateKnowledge (calls, medium)
 - <- scripts/graphify.ts (imports, medium)
+- <- scripts/graphlib/knowledge-compile.ts (imports, medium)
 - <- scripts/graphlib/knowledge-emit.ts (imports, medium)
 - <- scripts/graphlib/prompts.ts (imports, medium)
 - <- scripts/graphlib/scan.ts (imports, medium)
@@ -151,15 +158,16 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 403-406 (`emitStructural`): the `jsonLines` join format and the top-level JSON wrapper (`$schema-note`, `fileCount`, `files`) are byte-exact CI-diffed output. Any whitespace or key-order change will fail `graph:check`.
-- Lines 80-86 (`resolveSpecifier`): the `.js`→`.ts` candidate mapping must stay in sync with ESM output suffixes used in `server/` imports; a mismatch silently produces `external: true` edges (lost deps).
-- Lines 362-389 (`runStructural`): `ts.createSourceFile` is called for every file on every run — this is O(N) TS compiler API work; avoid calling `runStructural` more than once per process.
-- Lines 286-289 (`buildCodemap`, Hero editor key): the `"Hero"→"HeroBlock"` normalization is a special-case coupling to the hero section architecture; changes to the editor file naming break the matrix.
+- renderStructural preserves the graph.json wrapper and one-file-per-line format; downstream tools rely on these stable bytes.
+- resolveSpecifier must track TypeScript aliases and server .js-to-.ts imports.
+- runStructural parses every scanned source; avoid repeating it in one pipeline.
+- buildCodemap normalizes Hero to HeroBlock for the renderer/editor matrix.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- scripts/graphlib/__tests__/knowledge-compile.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

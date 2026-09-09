@@ -15,6 +15,10 @@
     "HeadModel": {
       "purpose": "Serializable per-route head model consumed by head-serialize.ts (title/description/canonical/og/twitter/robots/languages/schemas/blogPostSchema + lang).",
       "confidence": "verified"
+    },
+    "joinCanonical": {
+      "purpose": "Append a route path to an already normalized site base, leaving canonical undefined when the base is absent.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -37,7 +41,7 @@ Pure per-route SEO <head> model builder for the static-export prerender. buildRo
 <!-- AUTO:BEGIN owns -->
 - [fn] resolveLanguages (line 49) — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
 - [fn] findMainSection (line 59) — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
-- [fn] joinCanonical (line 69) — (purpose not filled) [heuristic]
+- [fn] joinCanonical (line 69) — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
 - [fn] buildRouteHead (line 74, exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
 - [fn] buildBlogPostSchema (line 185) — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
 <!-- AUTO:END owns -->

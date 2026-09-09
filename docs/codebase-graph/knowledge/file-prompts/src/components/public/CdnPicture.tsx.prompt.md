@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/CdnPicture.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Render responsive AVIF/WebP picture sources with an image fallback and delegated CDN error recovery.",
+  "confidence": "verified",
   "reviewed_hash": "fe00f6972ce5",
-  "symbols": {},
+  "symbols": {
+    "CdnPicture": {
+      "purpose": "Build picture sources from media URLs and widths, then render the image with caller-provided attributes.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render responsive AVIF/WebP picture sources with an image fallback and delegated CDN error recovery.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- cdnPictureSources decides eligibility and source URLs. imgProps are spread last and may override the default image error handler; fallback behavior is tested without such an override.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CdnPicture (line 38, exported) — (purpose not filled) [heuristic]
+- [fn] CdnPicture (line 38, exported) — Build picture sources from media URLs and widths, then render the image with caller-provided attributes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

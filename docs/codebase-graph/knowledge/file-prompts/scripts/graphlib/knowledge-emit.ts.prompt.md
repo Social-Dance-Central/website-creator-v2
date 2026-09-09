@@ -4,44 +4,16 @@
 ```json
 {
   "path": "scripts/graphlib/knowledge-emit.ts",
-  "purpose": "Compile structural and semantic graph data, enforce freshness and semantic-debt ratchets, and emit deterministic knowledge artifacts.",
+  "purpose": "Read agent-maintained knowledge inputs, then apply or check the artifact plan returned by the pure compiler.",
   "confidence": "verified",
-  "reviewed_hash": "d67b92f16f6c",
+  "reviewed_hash": "b0c63d7c5ad2",
   "symbols": {
     "buildKnowledge": {
-      "purpose": "Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet.",
+      "purpose": "Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts.",
       "confidence": "verified"
     },
-    "computeAutoSections": {
-      "purpose": "Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results.",
-      "confidence": "verified"
-    },
-    "countBy": {
-      "purpose": "Group an array by a string key function and return sorted count map.",
-      "confidence": "verified"
-    },
-    "edgeLines": {
-      "purpose": "Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines.",
-      "confidence": "verified"
-    },
-    "fileOf": {
-      "purpose": "Extract the file path from a node id by splitting at '::' and taking the first segment.",
-      "confidence": "verified"
-    },
-    "normalizeStampPath": {
-      "purpose": "Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative.",
-      "confidence": "verified"
-    },
-    "renderStaleness": {
-      "purpose": "Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances.",
-      "confidence": "verified"
-    },
-    "serializeEdge": {
-      "purpose": "Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output.",
-      "confidence": "verified"
-    },
-    "serializeNode": {
-      "purpose": "Serialize a KGNode to a JSON string with fixed key order for deterministic committed output.",
+    "readKnowledgeInputs": {
+      "purpose": "Snapshot existing prompt and ratchet files without reading generated graph parts.",
       "confidence": "verified"
     }
   },
@@ -51,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="653" blast_radius="medium" current_hash="d67b92f16f6c" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="40" blast_radius="medium" current_hash="b0c63d7c5ad2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compile structural and semantic graph data, enforce freshness and semantic-debt ratchets, and emit deterministic knowledge artifacts.
+Read agent-maintained knowledge inputs, then apply or check the artifact plan returned by the pure compiler.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -63,33 +35,20 @@ Compile structural and semantic graph data, enforce freshness and semantic-debt 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fileOf (line 81) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
-- [fn] buildKnowledge (line 88, exported) — Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet. [verified]
-- [fn] edgeLines (line 473) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
-- [fn] computeAutoSections (line 499) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
-- [fn] serializeNode (line 558) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] serializeEdge (line 569) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] countBy (line 580) — Group an array by a string key function and return sorted count map. [verified]
-- [fn] normalizeStampPath (line 589) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
-- [fn] renderStaleness (line 611) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
+- [fn] readKnowledgeInputs (line 13, exported) — Snapshot existing prompt and ratchet files without reading generated graph parts. [verified]
+- [fn] buildKnowledge (line 31, exported) — Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> scripts/graphlib/prompts.ts::computeBlastRadius (calls, medium)
-- -> scripts/graphlib/prompts.ts::normalizeMeta (calls, medium)
-- -> scripts/graphlib/prompts.ts::parsePromptFile (calls, medium)
-- -> scripts/graphlib/prompts.ts::promptPathFor (calls, medium)
-- -> scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
-- -> scripts/graphlib/prompts.ts::scaffoldMeta (calls, medium)
-- -> scripts/graphlib/prompts.ts::strayContentErrors (calls, medium)
-- -> scripts/graphlib/structural.ts::isTestPath (calls, medium)
-- -> scripts/graphlib/validate.ts::validateKnowledge (calls, medium)
+- -> scripts/graphlib/artifact-io.ts::syncArtifacts (calls, medium)
+- -> scripts/graphlib/knowledge-compile.ts::compileKnowledge (calls, medium)
+- -> scripts/graphlib/artifact-io.ts (imports, medium)
+- -> scripts/graphlib/knowledge-compile.ts (imports, medium)
 - -> scripts/graphlib/prompts.ts (imports, medium)
 - -> scripts/graphlib/structural.ts (imports, medium)
 - -> scripts/graphlib/types.ts (imports, medium)
-- -> scripts/graphlib/validate.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -109,30 +68,26 @@ Compile structural and semantic graph data, enforce freshness and semantic-debt 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All output files (graph.part-NN.json, graph.index.json, STALENESS.md, ratchet.json, prompt files) are written deterministically: nodes and edges are sorted by id/source/target/relationship before serialization; `serializeNode` and `serializeEdge` use fixed key order so committed bytes are stable across runs.
-- `buildKnowledge` never rewrites a prompt file if (a) it is `frozen` (parse errors), (b) the rendered text is unchanged, or (c) stray content would be dropped — protecting agent-authored META/SEMANTIC content.
-- `edges_extra` entries from agent prompt files beat scanner-derived edges on collision (same source+target+relationship key).
-- `ratchet.json` enforces maximum stale, unreviewed, empty-purpose, and import-cycle counts. Orphaned META symbols and unmatched edge overrides are hard errors rather than ratcheted debt.
-- The `PART_SCOPES` array defines shard assignment by longest-prefix match; files not matching any scope fall into the last part (graph.part-07.json).
-- Undo history and `temporal` undo are unrelated to this file — this is a build-time Node.js script, not a browser module.
+- Knowledge compilation belongs to knowledge-compile.ts; this adapter owns filesystem input discovery.
+- Check mode compares both new artifacts and planned deletions without modifying files.
+- Invalid/stray prompts are frozen by the compiler; existing ratchets are never raised. Unchanged bytes are not rewritten.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 259–265 — stray-content check: if `strayContentErrors` detects content outside AUTO/SEMANTIC/META markers it adds errors and skips rewriting that prompt; a malformed prompt file can silently block its own update until manually fixed.
-- Ratchet enforcement: never auto-raise committed allowances. Lower empty-purpose debt as nodes are documented; stale, unreviewed, and import-cycle allowances remain zero.
-- Lines 300–328 — graph part emission: the PART_SCOPES order matters for longest-prefix matching; reordering or overlapping scopes will silently reassign files to different shards, breaking grep-by-path assumptions.
+- readKnowledgeInputs must retain all existing prompts, including orphans, so deletion planning and semantic preservation remain correct.
+- syncArtifacts is the only output mutation boundary; pass check through unchanged.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- NO TESTS COVER THIS FILE directly. Verify by running `npm run graph:build` and checking `git diff docs/codebase-graph/` is clean (CI gate).
-- Manual verification: `npm run graph:check` should exit 0 after any change to this file.
+- Run npx vitest run scripts/graphlib/__tests__ for compiler fixed-point, semantic preservation, orphan planning and read-only synchronization tests.
+- Verify npm run graph:build followed by npm run graph:check; the latter must leave artifacts unchanged.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

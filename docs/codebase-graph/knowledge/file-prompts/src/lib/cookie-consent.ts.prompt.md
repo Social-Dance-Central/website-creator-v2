@@ -7,7 +7,24 @@
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
   "reviewed_hash": "94d984c40e74",
-  "symbols": {},
+  "symbols": {
+    "getBannerSeen": {
+      "purpose": "Read and schema-validate the banner-seen storage record without checking its age.",
+      "confidence": "inferred"
+    },
+    "hasBannerBeenSeen": {
+      "purpose": "Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner.",
+      "confidence": "inferred"
+    },
+    "markBannerSeen": {
+      "purpose": "Persist the supplied timestamp as the banner-seen record.",
+      "confidence": "inferred"
+    },
+    "saveCookiePreferences": {
+      "purpose": "Persist the supplied preferences through the shared storage adapter without applying tracker side effects.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -30,10 +47,10 @@ Shared cookie-consent state and PostHog consent helpers: persists the visitor's 
 - [fn] getPosthog (line 58, exported) — Returns the PostHog global if the (exported) page loaded it, else undefined. [docstring]
 - [fn] getCookiePreferences (line 64, exported) — The raw stored preference, regardless of age (null if absent/invalid). [docstring]
 - [fn] getActiveCookiePreferences (line 72, exported) — The stored preference only if it is still within the consent TTL. [docstring]
-- [fn] saveCookiePreferences (line 78, exported) — (purpose not filled) [heuristic]
-- [fn] getBannerSeen (line 82) — (purpose not filled) [heuristic]
-- [fn] hasBannerBeenSeen (line 86, exported) — (purpose not filled) [heuristic]
-- [fn] markBannerSeen (line 90, exported) — (purpose not filled) [heuristic]
+- [fn] saveCookiePreferences (line 78, exported) — Persist the supplied preferences through the shared storage adapter without applying tracker side effects. [inferred]
+- [fn] getBannerSeen (line 82) — Read and schema-validate the banner-seen storage record without checking its age. [inferred]
+- [fn] hasBannerBeenSeen (line 86, exported) — Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner. [inferred]
+- [fn] markBannerSeen (line 90, exported) — Persist the supplied timestamp as the banner-seen record. [inferred]
 - [fn] shouldShowBanner (line 99, exported) — Whether the first-visit banner should be shown. [docstring]
 - [fn] applyPosthogConsent (line 112, exported) — Push the current stored decision into PostHog. [docstring]
 <!-- AUTO:END owns -->
@@ -85,7 +102,7 @@ Shared cookie-consent state and PostHog consent helpers: persists the visitor's 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

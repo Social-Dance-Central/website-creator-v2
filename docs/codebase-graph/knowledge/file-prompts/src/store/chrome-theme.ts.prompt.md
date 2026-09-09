@@ -7,7 +7,12 @@
   "purpose": "Zustand store for the editor chrome theme (light | dark, default light, persisted to localStorage 'sdc-chrome-theme'). Never reads prefers-color-scheme; drives the `.dark` class on the [data-editor] shell. Independent of any customer/site theme.",
   "confidence": "heuristic",
   "reviewed_hash": "b97f9461f63e",
-  "symbols": {},
+  "symbols": {
+    "makeSafeStorage": {
+      "purpose": "Provide localStorage when available or a compatible in-memory fallback for persisted chrome theme state.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ Zustand store for the editor chrome theme (light | dark, default light, persiste
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeSafeStorage (line 5) — (purpose not filled) [heuristic]
+- [fn] makeSafeStorage (line 5) — Provide localStorage when available or a compatible in-memory fallback for persisted chrome theme state. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 

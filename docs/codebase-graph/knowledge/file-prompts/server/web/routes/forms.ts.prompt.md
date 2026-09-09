@@ -4,20 +4,20 @@
 ```json
 {
   "path": "server/web/routes/forms.ts",
-  "purpose": "Handle public form submissions by building an HTML notification email and dispatching it via Resend, with graceful no-op degradation when the API key is absent.",
+  "purpose": "Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.",
   "confidence": "verified",
-  "reviewed_hash": "c7a09f11e474",
+  "reviewed_hash": "36bb612aa316",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
       "confidence": "verified"
     },
     "buildFieldRows": {
-      "purpose": "Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values",
+      "purpose": "Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields.",
       "confidence": "verified"
     },
     "POST /api/v1/submit-form": {
-      "purpose": "Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent",
+      "purpose": "Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.",
       "confidence": "verified"
     }
   },
@@ -27,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="189" blast_radius="medium" current_hash="c7a09f11e474" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="186" blast_radius="medium" current_hash="36bb612aa316" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Handle public form submissions by building an HTML notification email and dispatching it via Resend, with graceful no-op degradation when the API key is absent.
+Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -39,8 +39,8 @@ Handle public form submissions by building an HTML notification email and dispat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 45) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
-- [fn] buildEmailHtml (line 76) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows (line 30) — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
+- [fn] buildEmailHtml (line 61) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,10 +51,12 @@ Handle public form submissions by building an HTML notification email and dispat
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
+- -> server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
+- -> server/web/services/form-config.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -73,25 +75,19 @@ Handle public form submissions by building an HTML notification email and dispat
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 122) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form (line 107) — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- POST /api/v1/submit-form chain: formLimiter → validate(submitFormSchema) → handler. No requireAuth — this endpoint is intentionally public so website visitors can submit forms.
-- notificationEmail must pass Zod .email() validation before Resend is called; invalid addresses are rejected at the validate middleware layer.
-- Two graceful-degrade paths: (1) missing notificationEmail → 200 success with no email sent; (2) missing RESEND_API_KEY → 200 success with warning. Neither path throws.
-- All user-supplied strings rendered into email HTML are passed through escapeHtml (lines 63, 85-86) — XSS in the notification email is prevented.
-- formData values are not length-limited by the schema; a malicious caller could send large payloads that inflate email size (no per-field max).
+Public endpoint chain: formLimiter -> validate(submitFormSchema) -> loadPublishedFormConfig -> optional Resend send. Requires pageId and sectionId UUIDs plus formData; client metadata is stripped. Stored base settings determine recipient/subject/title/field labels. Missing/unpublished/hidden/non-form section returns 404; lookup/invalid config returns 500; no email is sent in either case. A stored empty recipient returns the explicit no-email success response. Missing RESEND_API_KEY still returns the existing warning response. All labels/values rendered into HTML are escaped.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 121-183: No authentication on submit-form — rate limiting via formLimiter is the only abuse defense; if the limiter is misconfigured this endpoint is open to spam.
-- Lines 49-59: When `fields` is not supplied (the normal v2 client path), all formData keys are rendered as labels in the email. A caller can inject arbitrary key names that appear verbatim (though escaped) in the recipient's inbox.
-- Line 142: RESEND_API_KEY is read directly from process.env, not from the validated env singleton — consistent with the comment but means it is not checked at startup; misconfiguration is only discovered on the first form submission.
+Public visitors do not authenticate, so the database lookup is the delivery authorization boundary; do not reinstate client notificationEmail or emailSubject. Rate limiting bounds volume but does not replace that lookup. Hosted translated forms use base delivery metadata. Form values remain bounded only by the global request-body limit, not individual field limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -100,7 +96,7 @@ Handle public form submissions by building an HTML notification email and dispat
 - server/web/routes/__tests__/forms.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- Run: `npx vitest run server/web/routes/__tests__/forms.test.ts`
+Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Tests exercise the real configuration helper with external Supabase/Resend mocked, verify attacker metadata is ignored, and assert all lookup predicates and fail-closed paths.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

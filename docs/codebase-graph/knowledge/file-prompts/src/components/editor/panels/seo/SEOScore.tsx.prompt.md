@@ -70,7 +70,7 @@ Lines 35–58: The hard-coded `circumference = 220` must stay in sync with `r="3
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest run src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx`

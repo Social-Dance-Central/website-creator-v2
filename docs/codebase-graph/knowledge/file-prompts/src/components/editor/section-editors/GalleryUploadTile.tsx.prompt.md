@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.",
+  "confidence": "inferred",
   "reviewed_hash": "8e0e18b1aa06",
-  "symbols": {},
+  "symbols": {
+    "GalleryUploadTile": {
+      "purpose": "Render a gallery file picker that appends successful sequential uploads and reports progress or failures.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] GalleryUploadTile (line 34, exported) — (purpose not filled) [heuristic]
+- [fn] GalleryUploadTile (line 34, exported) — Render a gallery file picker that appends successful sequential uploads and reports progress or failures. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -72,7 +77,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

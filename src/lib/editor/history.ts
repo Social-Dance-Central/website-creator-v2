@@ -50,24 +50,24 @@ function summarizeChange(prev: Page | null, cur: Page | null): string {
   const p = prev as unknown as Record<string, unknown>;
   const c = cur as unknown as Record<string, unknown>;
 
-  const sa = (p.sections as unknown[] | undefined) ?? [];
-  const sb = (c.sections as unknown[] | undefined) ?? [];
+  const sa = prev.sections ?? [];
+  const sb = cur.sections ?? [];
   if (sa.length !== sb.length) {
     return sb.length > sa.length ? "Added a section" : "Removed a section";
   }
-  const ids = (arr: unknown[]) => arr.map((s) => (s as { id?: string }).id ?? "").join(",");
+  const ids = (arr: Page["sections"]) => arr?.map((s) => s.id).join(",") ?? "";
   if (sa.length > 0 && ids(sa) !== ids(sb)) return "Reordered sections";
   // A single section's content changed → name it by label.
   for (let i = 0; i < sb.length; i++) {
     if (JSON.stringify(sa[i]) !== JSON.stringify(sb[i])) {
-      const label = (sb[i] as { label?: string }).label;
+      const label = sb[i]?.label;
       return label ? `Edited ${label}` : "Edited a section";
     }
   }
 
-  const changed = (keys: string[]) =>
-    keys.some((k) => JSON.stringify(p[k]) !== JSON.stringify(c[k]));
-  if (changed(["hero_content", "hero_layout", "hero_media_url", "hero_blur", "hero_overlay_opacity", "translations"])) {
+  const changed = (keys: readonly (keyof Page)[]) =>
+    keys.some((k) => JSON.stringify(prev[k]) !== JSON.stringify(cur[k]));
+  if (changed(["title", "tagline", "location_text", "hero_layout", "hero_image", "hero_video", "hero_blur", "hero_overlay_opacity", "translations"])) {
     return "Edited hero";
   }
   if (Object.keys(c).some((k) => (k.startsWith("color") || k.includes("font") || k.includes("theme")) && JSON.stringify(p[k]) !== JSON.stringify(c[k]))) {
