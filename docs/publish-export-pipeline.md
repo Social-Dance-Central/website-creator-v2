@@ -40,10 +40,10 @@ Status lifecycle: `queued → generating → generated → pushing → done` (or
 | **web** | `railway.toml` (default) | `npm run start:web` | Editor + API; enqueues jobs |
 | **worker** | `railway.worker.toml` | `npm run start:worker` | Processes the export queue |
 
-- The worker service **must** have its Railway "config file path" set to `railway.worker.toml`, otherwise it falls back to `railway.toml` and runs a second web server (no worker → jobs sit at `queued` forever).
+- The worker service **must** have its Railway "config file path" set to `railway.worker.toml`, otherwise it falls back to `railway.toml` and runs a second web server (no worker → jobs sit at `queued` forever). Nothing inside either `.toml` can detect this fallback — the whole file is ignored when the path is unset — so verify it after deploy: the worker service's `/api/v1/health` must report `"service":"worker"`. If it reports `"service":"web"`, the config path is wrong and no jobs are being processed.
 - Builder is **Railpack** (`railpack.json` pins Node 24); Nixpacks was removed.
 - A single-container alternative exists (`npm run start:all` → `server/start-all.mjs`, which keeps web up even if the worker dies) but the deployed layout is two services.
-- The worker has **no business HTTP surface**, so it runs a tiny liveness server (`server/worker/index.ts`) answering `200` on `/api/v1/health`; `railway.worker.toml` points its healthcheck there. Without it Railway marks the deploy unhealthy and recycles it every ~5 min.
+- The worker has **no business HTTP surface**, so it runs a tiny readiness server (`server/worker/index.ts`) on `/api/v1/health`; `railway.worker.toml` points its healthcheck there. It returns `200` **only once pg-boss is connected and every job handler is registered**; until then — and in "stub mode" when required env is incomplete — it returns `503` with the missing keys in the body. This is deliberate: a worker that can't drain the queue fails its healthcheck (deploy marked unhealthy, recycled ~every 5 min) instead of sitting green while the export queue silently stalls.
 
 ## Required environment variables
 

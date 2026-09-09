@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/index.ts",
-  "purpose": "Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.",
+  "purpose": "Bootstrap the pg-boss background worker: start a readiness HTTP server (503 until fully wired, 200 once handlers are registered), validate env, and lazily register three job queues or enter stub mode if env is invalid.",
   "confidence": "verified",
-  "reviewed_hash": "51b8bf34573b",
+  "reviewed_hash": "3fbc978cd781",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "startHealthServer": {
-      "purpose": "Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken.",
+      "purpose": "Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken.",
       "confidence": "verified"
     }
   },
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="227" blast_radius="high" current_hash="51b8bf34573b" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="260" blast_radius="high" current_hash="3fbc978cd781" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.
+Bootstrap the pg-boss background worker: start a readiness HTTP server (503 until fully wired, 200 once handlers are registered), validate env, and lazily register three job queues or enter stub mode if env is invalid.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -43,7 +43,7 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 30) — Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer (line 44) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,24 +83,23 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 105) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
-- job:push-to-github (line 129) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
-- job:transcode-video (line 147) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 179) — (purpose not filled)
+- job:generate-export (line 130) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
+- job:push-to-github (line 154) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
+- job:transcode-video (line 172) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
+- job:generate-image-variants (line 204) — (purpose not filled)
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it stays alive in stub mode.
+- `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it can bind the port and answer during startup and in stub mode. It reports 200 ONLY when the module-level `workerReady` flag is true (set after all `boss.work()` registrations); otherwise 503. `workerReady` must NOT be flipped true anywhere except the end of `startWorker()` after handlers register — reporting ready before the queue can drain is the silent-stall bug this guards against.
 - Job handler modules (`generate-export.js`, `push-to-github.js`, `transcode-video.js`) must remain lazy `await import(...)` inside `startWorker()`; static imports would cause `config/env.js` to throw before stub-mode can engage (see comment lines 3–6).
 - All three pg-boss queues must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues.
 - The pg-boss pool is capped at WORKER_DB_POOL_MAX (module const). pg-boss is the only raw-PG consumer and DATABASE_URL is the Supabase SESSION-mode pooler (pool_size ~15). CONNECTION BUDGET: (WORKER_DB_POOL_MAX × railway.worker.toml numReplicas) + the web pool (WEB_DB_POOL_MAX) must stay under the pooler cap. Do not raise the cap or replica count without re-checking it.
 - The generate-export handler passes an enqueue callback (`boss.send("push-to-github", …)`) into handleGenerateExport so the job reuses THIS boss's pool instead of opening its own. Keep threading the shared boss rather than letting jobs construct their own PgBoss.
 - `generate-export` and `push-to-github` handlers swallow errors (no rethrow); `transcode-video` rethrows so pg-boss applies the retry policy (retryLimit=3). Do not change this asymmetry without understanding retry implications.
-- Every job catch, the `boss.on("error")` handler, and the top-level `startWorker().catch` call `Sentry.captureException(err, { tags: … })` alongside the existing `console.error`. Sentry is initialized by the first import, `./instrument.js` (must stay first so @sentry/node v9 can auto-instrument node:http). All Sentry calls are no-ops without `SENTRY_DSN`. `Sentry.flush(2000)` runs in graceful shutdown and before the fatal-startup `process.exit(1)`, so events survive the short-lived process.
 - Graceful shutdown calls `boss.stop({ graceful: true, timeout: 10_000 })` then `process.exit(0)` on SIGTERM/SIGINT — the timeout must not exceed the platform's shutdown grace window.
-- Stub mode keeps the process alive with `setInterval(() => {}, 60_000)` so Railway does not recycle the container; do not remove it.
+- Stub mode keeps the process alive with `setInterval(() => {}, 60_000)` (dev keep-alive) but leaves `workerReady` false and sets `notReadyStatus = { status: "stub", missing }`, so the healthcheck returns 503 and a production stub-mode deploy is surfaced instead of stalling the queue silently. Do not restore the old always-200 behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

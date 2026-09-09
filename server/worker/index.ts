@@ -21,18 +21,37 @@ getLogger().info("starting worker service");
  */
 const WORKER_DB_POOL_MAX = 4;
 
-// Liveness HTTP server so platform healthchecks (Railway /api/v1/health) pass —
-// the worker has no other HTTP surface. Started before env validation so it
-// stays healthy even in stub mode (the deploy shouldn't be recycled just
-// because worker env is incomplete; the logs explain what's missing). Binds the
-// platform-provided PORT; if that port is already taken (e.g. single-container
-// start:all where the web server owns it), log and continue without it.
+// Readiness state for the healthcheck below. The worker is "ready" only once
+// pg-boss is connected AND every job handler is registered — i.e. it can
+// actually drain the queue. Anything short of that (still starting, or stub
+// mode on incomplete env) must report NOT ready so the platform surfaces it.
+let workerReady = false;
+// Explains a non-ready health response (shown in the body + platform logs).
+let notReadyStatus: { status: string; missing?: string[] } = { status: "starting" };
+
+// Liveness/readiness HTTP server so platform healthchecks (Railway
+// /api/v1/health) have a surface — the worker has no other HTTP endpoint.
+// Started before env validation so it can hold the platform PORT and answer
+// during startup and in stub mode. It reports 200 ONLY when workerReady is true;
+// otherwise it returns 503. That is deliberate: a worker that can't process jobs
+// (incomplete env → stub mode, or startup that never finished) previously stayed
+// green here, so Railway marked the deploy healthy while the export queue stalled
+// silently. Failing the healthcheck instead makes the stall loud (the deploy is
+// marked unhealthy and the 503 body names what's missing). In dev (`dev:worker`)
+// no healthcheck runs, so stub mode there is unaffected. If PORT is already taken
+// (e.g. single-container start:all where the web server owns it), log and
+// continue without it.
 function startHealthServer(): void {
   const port = Number(process.env.PORT ?? 8080);
   const server = createServer((req, res) => {
     if (req.url === "/api/v1/health") {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ status: "ok", service: "worker" }));
+      if (workerReady) {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: "ok", service: "worker", ready: true }));
+      } else {
+        res.writeHead(503, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ service: "worker", ready: false, ...notReadyStatus }));
+      }
       return;
     }
     res.writeHead(404);
@@ -52,10 +71,16 @@ startHealthServer();
 const envResult = workerEnvSchema.safeParse(process.env);
 
 if (!envResult.success) {
+  const missing = Object.keys(envResult.error.flatten().fieldErrors);
   getLogger().warn(
-    { missing: Object.keys(envResult.error.flatten().fieldErrors) },
+    { missing },
     "environment validation failed — worker running in stub mode (no job processing)",
   );
+
+  // Stay NOT ready: the healthcheck reports 503 with the missing keys so a
+  // production deploy stuck in stub mode is surfaced instead of silently
+  // stalling the queue. (In dev no healthcheck runs; this is just a keep-alive.)
+  notReadyStatus = { status: "stub", missing };
 
   // Keep process alive for dev
   setInterval(() => {}, 60_000);
@@ -205,9 +230,17 @@ if (!envResult.success) {
       "listening for jobs",
     );
 
+    // Fully wired up: pg-boss connected and every handler registered. Flip the
+    // healthcheck to 200 — only now can this replica actually drain the queue.
+    workerReady = true;
+
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
       getLogger().info({ signal }, "shutting down gracefully");
+      // Fail the healthcheck immediately so the platform stops considering this
+      // replica ready while it drains in-flight jobs.
+      workerReady = false;
+      notReadyStatus = { status: "shutting-down" };
       await boss.stop({ graceful: true, timeout: 10_000 });
       // Flush buffered Sentry events before exit (no-op without a DSN).
       await Sentry.flush(2000);
