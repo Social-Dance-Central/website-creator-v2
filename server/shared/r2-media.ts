@@ -3,8 +3,8 @@
  * @description Cloudflare R2 client for editor media uploads (presigned PUT).
  *
  * Self-contained: reads `process.env` directly so it works without touching the
- * Zod env schemas. When R2 is not fully configured, callers fall back to
- * Supabase Storage (see `src/lib/media-upload.ts`).
+ * Zod env schemas. R2 is the sole media store; when it is not fully configured,
+ * uploads are rejected (see `src/lib/media-upload.ts`) — there is no fallback.
  *
  * Media lives in a single bucket (default `sdc-media`) under caller-supplied
  * prefixes (e.g. `pages/{pageId}/{filename}`). The browser uploads directly to
@@ -16,6 +16,7 @@ import {
   PutObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  HeadBucketCommand,
   DeleteObjectsCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
@@ -42,7 +43,7 @@ const R2_MEDIA_BUCKET_PUBLIC_URL =
  * True only when the R2 credentials needed to talk to the bucket are present.
  * The bucket name and public URL both have sensible defaults, so only the
  * endpoint + access/secret keys are required. Used to decide whether to issue
- * presigned URLs or signal the client to fall back to Supabase Storage.
+ * presigned URLs or reject the upload as unconfigured (there is no fallback store).
  */
 export function isR2MediaConfigured(): boolean {
   return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY);
@@ -72,6 +73,16 @@ export function r2MediaStatus(): {
       secretKey: Boolean(R2_SECRET_KEY),
     },
   };
+}
+
+/**
+ * Liveness probe for R2: issues a HEAD against the media bucket to confirm the
+ * store is reachable and the credentials are accepted. Rejects if unreachable.
+ * Used by the /readiness endpoint; callers should treat `!isR2MediaConfigured()`
+ * as not-configured rather than calling this (getClient throws in that case).
+ */
+export async function checkR2Connection(signal?: AbortSignal): Promise<void> {
+  await getClient().send(new HeadBucketCommand({ Bucket: R2_MEDIA_BUCKET }), { abortSignal: signal });
 }
 
 // ── S3 client (lazy singleton) ───────────────────────────────────────────────
@@ -286,8 +297,8 @@ export function mediaPublicUrlForKey(key: string): string {
 /**
  * Inverse of `mediaPublicUrlForKey`: recover the R2 object key from a public
  * media URL. Returns `null` for URLs that don't live under the media bucket's
- * public base (e.g. Supabase Storage fallback URLs), which therefore can't be
- * transcoded in place.
+ * public base (e.g. foreign or legacy externally-hosted URLs), which therefore
+ * can't be transcoded in place.
  */
 export function mediaKeyFromPublicUrl(url: string): string | null {
   const base = `${R2_MEDIA_BUCKET_PUBLIC_URL}/`;

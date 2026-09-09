@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/r2-media.test.ts",
-  "purpose": "Exercise r2-media configuration detection, presigned-upload URL generation, migrateUrlsToR2 batch download/upload, deleteMediaObjects chunking, and listKeysByPrefix pagination.",
+  "purpose": "Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.",
   "confidence": "verified",
-  "reviewed_hash": "6c5987af8f8d",
+  "reviewed_hash": "d6b612ee3f6f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="332" blast_radius="low" current_hash="6c5987af8f8d" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="356" blast_radius="low" current_hash="d6b612ee3f6f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise r2-media configuration detection, presigned-upload URL generation, migrateUrlsToR2 batch download/upload, deleteMediaObjects chunking, and listKeysByPrefix pagination.
+Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.
 <!-- AUTO:END purpose -->
 </purpose>
 
