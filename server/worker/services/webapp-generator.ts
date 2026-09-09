@@ -130,6 +130,59 @@ export function extractChildPages(
   return childPages;
 }
 
+/**
+ * Collect the site's configured form-notification recipients — one per form section's
+ * `content.notificationEmail`. Baked into the exported server.js as an allowlist so the
+ * submit-form handler only ever sends to an address the site owner configured (closing the
+ * open-relay hole). Includes per-language overrides for each form section because the public
+ * renderer merges translated section content before submitting. Normalized
+ * (trimmed/lowercased) and deduped; child-page sections are already part of the sections array.
+ */
+export function extractFormRecipients(pageData: Record<string, unknown>): string[] {
+  const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
+  if (!Array.isArray(sections)) return [];
+
+  const recipients = new Set<string>();
+  const formSectionIds = new Set<string>();
+  const addRecipient = (value: unknown) => {
+    if (typeof value === "string" && value.trim()) {
+      recipients.add(value.trim().toLowerCase());
+    }
+  };
+
+  for (const section of sections) {
+    if (section.type !== "form") continue;
+    const sectionId = section.id;
+    if (typeof sectionId === "string" || typeof sectionId === "number") {
+      formSectionIds.add(sectionId.toString());
+    }
+    const content = section.content as Record<string, unknown> | undefined;
+    addRecipient(content?.notificationEmail);
+  }
+
+  const translations = pageData.translations;
+  if (translations && typeof translations === "object" && !Array.isArray(translations)) {
+    for (const translation of Object.values(translations)) {
+      if (!translation || typeof translation !== "object" || Array.isArray(translation)) continue;
+      const translatedSections = (translation as Record<string, unknown>).sections;
+      if (!translatedSections || typeof translatedSections !== "object" || Array.isArray(translatedSections)) {
+        continue;
+      }
+      for (const [sectionId, translatedSection] of Object.entries(translatedSections)) {
+        if (!formSectionIds.has(sectionId) || !translatedSection || typeof translatedSection !== "object") {
+          continue;
+        }
+        const content = (translatedSection as Record<string, unknown>).content;
+        if (content && typeof content === "object" && !Array.isArray(content)) {
+          addRecipient((content as Record<string, unknown>).notificationEmail);
+        }
+      }
+    }
+  }
+
+  return Array.from(recipients);
+}
+
 // ── Data file generators ──────────────────────────────────────────────────────
 
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
@@ -250,9 +303,12 @@ export async function generateWebapp(
     const canonicalHostExclude = childPages
       .filter((p) => p.noindex)
       .map((p) => `/${p.slug}`);
+    // The submit-form handler will only send to one of these baked-in recipients (from each
+    // form section's notificationEmail), so it cannot be abused as an open relay.
+    const allowedRecipients = extractFormRecipients(pageDataWithChildren);
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude),
+      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients),
       encoding: "utf8",
     });
 

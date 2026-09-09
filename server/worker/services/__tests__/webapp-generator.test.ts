@@ -9,7 +9,7 @@ vi.mock("../../config/env.js", () => ({
   } as Record<string, string | undefined>,
 }));
 
-import { sanitizeForExport, extractChildPages } from "../webapp-generator.js";
+import { sanitizeForExport, extractChildPages, extractFormRecipients } from "../webapp-generator.js";
 
 describe("sanitizeForExport", () => {
   it("converts a bare null to undefined", () => {
@@ -30,6 +30,57 @@ describe("sanitizeForExport", () => {
     expect(result).toEqual({ b: { e: 2 }, d: [undefined, 1] });
     expect(result).not.toHaveProperty("a");
     expect((result as { b: Record<string, unknown> }).b).not.toHaveProperty("c");
+  });
+});
+
+describe("extractFormRecipients", () => {
+  it("returns an empty array when there are no sections", () => {
+    expect(extractFormRecipients({})).toEqual([]);
+  });
+
+  it("collects notificationEmail from form sections, normalized and deduped", () => {
+    const pageData = {
+      sections: [
+        { type: "form", content: { notificationEmail: "  Owner@Example.com " } },
+        { type: "form", content: { notificationEmail: "owner@example.com" } },
+        { type: "form", content: { notificationEmail: "sales@example.com" } },
+        { type: "hero", content: { notificationEmail: "ignored@nope.com" } },
+        { type: "form", content: {} },
+        { type: "form", content: { notificationEmail: "" } },
+      ],
+    };
+    expect(extractFormRecipients(pageData).sort()).toEqual([
+      "owner@example.com",
+      "sales@example.com",
+    ]);
+  });
+
+  it("includes translated recipients only for sections that are forms", () => {
+    const pageData = {
+      sections: [
+        { id: "contact", type: "form", content: { notificationEmail: "owner@example.com" } },
+        { id: "hero", type: "hero", content: {} },
+      ],
+      translations: {
+        es: {
+          sections: {
+            contact: { content: { notificationEmail: "  ES@Example.com " } },
+            hero: { content: { notificationEmail: "ignored@example.com" } },
+            missing: { content: { notificationEmail: "also-ignored@example.com" } },
+          },
+        },
+        fr: {
+          sections: {
+            contact: { content: { notificationEmail: "OWNER@example.com" } },
+          },
+        },
+      },
+    };
+
+    expect(extractFormRecipients(pageData).sort()).toEqual([
+      "es@example.com",
+      "owner@example.com",
+    ]);
   });
 });
 

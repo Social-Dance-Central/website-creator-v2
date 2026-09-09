@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
   "confidence": "verified",
-  "reviewed_hash": "15bb79f21bc8",
+  "reviewed_hash": "2a085fb5d0da",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -14,6 +14,10 @@
     },
     "extractChildPages": {
       "purpose": "Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section)",
+      "confidence": "verified"
+    },
+    "extractFormRecipients": {
+      "purpose": "Collect normalized form notification recipients from base content and per-language overrides for known form section IDs",
       "confidence": "verified"
     },
     "generateBlogDataFile": {
@@ -47,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="409" blast_radius="medium" current_hash="15bb79f21bc8" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="465" blast_radius="medium" current_hash="2a085fb5d0da" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -62,11 +66,12 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - [fn] getProjectRoot (line 52) — Return process.cwd() as the project root for all file-collector calls [verified]
 - [fn] sanitizeForExport (line 60, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
 - [fn] extractChildPages (line 80, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] generatePageDataFile (line 135) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 145) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 158) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Available (line 169) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
-- [fn] generateWebapp (line 183, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] extractFormRecipients (line 141, exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
+- [fn] generatePageDataFile (line 188) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile (line 198) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss (line 211) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Available (line 222) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
+- [fn] generateWebapp (line 236, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,6 +123,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - 12-step ordered pipeline: (1) scaffold files, (2) media (embedMedia when R2 absent, passthrough when R2 configured), (2b) extractChildPages → pageDataWithChildren, (3) data files (pageData.ts + blogData.ts), (4) index.html, (4b) sitemap.xml + robots.txt, (5) App.tsx + page components (Blog pages only when hasBlog), (6) public/ui/shared components, (7) lib/root-lib/shared-registry/constants, (8) hooks, (9) types, (10) index.css, (11) static branding + font assets, (12) filter BLOCKED_FILES.
 - When R2 is available, media URLs in pageData/blogData are NOT rewritten — they remain pointing to the R2/CDN origin; media download (embedMedia) is skipped entirely.
 - child_pages is injected into pageData before generating pageData.ts and index.html; sections with show===false are excluded from child pages.
+- The exported form-recipient allowlist includes normalized addresses from each base form section and its per-language content overrides. Translation-only or non-form section entries must not expand the allowlist.
 - `input.siteConfig` is threaded into generateIndexHtml AND (step 4b) into generateSitemapXml + generateRobotsTxt, so the canonical tag, sitemap `<loc>`s, and robots `Sitemap:` all resolve the SAME base (`normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url)`). Never drop the siteConfig arg on the sitemap/robots calls or they can diverge from the canonical tag.
 - `server.js` is generated AFTER `extractChildPages` (not in the Step-1 scaffold batch) because its canonical-host redirect exclude list is derived from noindexed child pages: `generateServerJs(canonicalHost, childPages.filter(p => p.noindex).map(p => "/"+p.slug))`. This keeps a noindexed ads/campaign landing serving on its own domain (e.g. `.com`) instead of 301-ing to the canonical host. Keep the `server.js` push below child-page extraction; don't move it back into Step 1.
 - BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"] — these barrel files are explicitly filtered out after collection to prevent editor-only hook re-exports reaching the export.
