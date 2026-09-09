@@ -80,8 +80,8 @@ export function r2MediaStatus(): {
  * Used by the /readiness endpoint; callers should treat `!isR2MediaConfigured()`
  * as not-configured rather than calling this (getClient throws in that case).
  */
-export async function checkR2Connection(): Promise<void> {
-  await getClient().send(new HeadBucketCommand({ Bucket: R2_MEDIA_BUCKET }));
+export async function checkR2Connection(signal?: AbortSignal): Promise<void> {
+  await getClient().send(new HeadBucketCommand({ Bucket: R2_MEDIA_BUCKET }), { abortSignal: signal });
 }
 
 // ── S3 client (lazy singleton) ───────────────────────────────────────────────

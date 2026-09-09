@@ -37,11 +37,12 @@ export interface ReadinessResult {
   checks: CheckResult[];
 }
 
-/** Reject if `p` doesn't settle within `ms`. */
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+/** Reject and cancel the transport if `p` doesn't settle within `ms`. */
+function withTimeout<T>(p: Promise<T>, ms: number, controller: AbortController): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`timed out after ${String(ms)}ms`));
+      controller.abort();
     }, ms);
     p.then(
       (value) => {
@@ -57,19 +58,39 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Live PostgREST round-trip using the service-role client. */
-async function checkSupabase(): Promise<void> {
+async function checkSupabase(signal: AbortSignal): Promise<void> {
   const url = env.VITE_SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Supabase is not configured");
-  const supabase = createClient(url, key);
-  const { error } = await supabase.from("export_jobs").select("id").limit(1);
+  const supabase = createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const { error } = await supabase.from("export_jobs").select("id").limit(1).abortSignal(signal);
   if (error) throw new Error(error.message);
 }
 
 interface ProbeSpec {
   name: string;
   configured: boolean;
-  run: () => Promise<void>;
+  run: (signal: AbortSignal) => Promise<void>;
+}
+
+// Keep even a timed-out result until the underlying operation has settled.
+// pg-boss cannot accept an AbortSignal; its pool deadlines release the work.
+const activeProbes = new Map<string, Promise<void>>();
+
+/** Share unfinished dependency work across concurrent and subsequent polls. */
+function runProbe(probe: ProbeSpec): Promise<void> {
+  const active = activeProbes.get(probe.name);
+  if (active) return active;
+
+  const controller = new AbortController();
+  const work = Promise.resolve().then(() => probe.run(controller.signal));
+  const result = withTimeout(work, PROBE_TIMEOUT_MS, controller);
+  activeProbes.set(probe.name, result);
+  const cleanup = () => { activeProbes.delete(probe.name); };
+  void work.then(cleanup, cleanup);
+  return result;
 }
 
 /**
@@ -97,7 +118,7 @@ export async function runReadinessChecks(): Promise<ReadinessResult> {
       }
       const started = process.hrtime.bigint();
       try {
-        await withTimeout(probe.run(), PROBE_TIMEOUT_MS);
+        await runProbe(probe);
         return { ...base, status: "up", latencyMs: elapsedMs(started) };
       } catch (err) {
         return {

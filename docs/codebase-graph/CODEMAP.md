@@ -13,13 +13,14 @@
 | GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:75 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:121 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:29 |
-| GET | `/health` | — | server/web/routes/health.ts:6 |
+| GET | `/health` | — | server/web/routes/health.ts:7 |
+| GET | `/readiness` | — | server/web/routes/health.ts:28 |
 | POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:84 |
-| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:113 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:141 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:195 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:251 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:284 |
+| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:114 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:142 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:196 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:252 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:285 |
 
 ## Section renderer ↔ editor matrix
 
@@ -127,7 +128,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
-- r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- r2-media.ts — 477 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -135,7 +136,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
-- r2-media.test.ts 🧪 — 332 LOC — (no exports)
+- r2-media.test.ts 🧪 — 356 LOC — (no exports)
 
 ### server/test/
 
@@ -187,8 +188,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - exports.ts — 115 LOC — exportRoutes
 - forms.ts — 187 LOC — formRoutes
 - github.ts — 64 LOC — githubRoutes
-- health.ts — 24 LOC — healthRoutes
-- media.ts — 330 LOC — mediaRoutes
+- health.ts — 39 LOC — healthRoutes
+- media.ts — 331 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
@@ -197,10 +198,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github.test.ts 🧪 — 122 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 256 LOC — (no exports)
 - media.test.ts 🧪 — 254 LOC — (no exports)
+- readiness.test.ts 🧪 — 184 LOC — (no exports)
 
 ### server/web/services/
 
-- job-queue.ts — 101 LOC — isQueueConfigured, enqueue, stopWebBoss
+- health-checks.ts — 142 LOC — CheckStatus, CheckResult, ReadinessResult, runReadinessChecks
+- job-queue.ts — 130 LOC — isQueueConfigured, enqueue, checkQueueConnection, stopWebBoss
+
+### server/web/services/__tests__/
+
+- health-checks.test.ts 🧪 — 64 LOC — (no exports)
+- job-queue.test.ts 🧪 — 43 LOC — (no exports)
 
 ### server/worker/
 
@@ -903,7 +911,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
-- queries.test.ts 🧪 — 728 LOC — (no exports)
+- queries.test.ts 🧪 — 722 LOC — (no exports)
 
 ### src/pages/
 

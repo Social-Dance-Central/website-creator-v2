@@ -25,7 +25,7 @@ const { queueMock, r2Mock, envMock, supabaseMock } = vi.hoisted(() => ({
     VITE_SUPABASE_URL: "https://proj.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "svc",
   } as Record<string, string | undefined>,
-  supabaseMock: { limit: vi.fn() },
+  supabaseMock: { abortSignal: vi.fn() },
 }));
 
 vi.mock("../../services/job-queue.js", () => queueMock);
@@ -33,7 +33,7 @@ vi.mock("../../../shared/r2-media.js", () => r2Mock);
 vi.mock("../../config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
-    from: () => ({ select: () => ({ limit: supabaseMock.limit }) }),
+    from: () => ({ select: () => ({ limit: () => ({ abortSignal: supabaseMock.abortSignal }) }) }),
   }),
 }));
 
@@ -63,7 +63,7 @@ beforeEach(() => {
   });
   envMock.VITE_SUPABASE_URL = "https://proj.supabase.co";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
-  supabaseMock.limit.mockResolvedValue({ error: null });
+  supabaseMock.abortSignal.mockResolvedValue({ error: null });
 });
 
 afterEach(() => {
@@ -109,7 +109,7 @@ describe("GET /readiness", () => {
   });
 
   it("returns 503 when Supabase returns a query error", async () => {
-    supabaseMock.limit.mockResolvedValue({ error: { message: "relation missing" } });
+    supabaseMock.abortSignal.mockResolvedValue({ error: { message: "relation missing" } });
 
     const res = await request(makeApp()).get("/api/v1/readiness");
 
@@ -139,9 +139,11 @@ describe("GET /readiness", () => {
 describe("runReadinessChecks timeout", () => {
   it("marks a probe that never settles as down once the timeout elapses", async () => {
     vi.useFakeTimers();
-    queueMock.checkQueueConnection.mockReturnValue(new Promise<void>(() => { /* never settles */ }));
+    let finish!: () => void;
+    queueMock.checkQueueConnection.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
 
     const pending = runReadinessChecks();
+    const concurrent = runReadinessChecks();
     await vi.advanceTimersByTimeAsync(3_000);
     const { ready, checks } = await pending;
 
@@ -149,6 +151,19 @@ describe("runReadinessChecks timeout", () => {
     const pg = checks.find((c) => c.name === "postgres");
     expect(pg?.status).toBe("down");
     expect(pg?.error).toMatch(/timed out/);
+    expect((await concurrent).ready).toBe(false);
+    expect(queueMock.checkQueueConnection).toHaveBeenCalledTimes(1);
+    expect((queueMock.checkQueueConnection.mock.calls[0]?.[0] as AbortSignal).aborted).toBe(true);
+
+    // A timeout must not allow later polls to pile more work onto the pool.
+    expect((await runReadinessChecks()).ready).toBe(false);
+    expect(queueMock.checkQueueConnection).toHaveBeenCalledTimes(1);
+
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    queueMock.checkQueueConnection.mockResolvedValue(undefined);
+    expect((await runReadinessChecks()).ready).toBe(true);
+    expect(queueMock.checkQueueConnection).toHaveBeenCalledTimes(2);
   });
 });
 

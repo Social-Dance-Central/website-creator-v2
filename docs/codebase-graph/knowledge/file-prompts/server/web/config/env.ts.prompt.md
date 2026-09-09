@@ -49,6 +49,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 - <- server/web/middleware/authorize.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
+- <- server/web/services/health-checks.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
