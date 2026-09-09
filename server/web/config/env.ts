@@ -31,6 +31,11 @@ const envSchema = z.object({
   ),
 
   SENTRY_DSN: optionalUrl,
+  // Errors-only by default (0). Init in server/shared/sentry.ts reads process.env
+  // directly; this entry documents + validates the var. Also exposes the public
+  // client DSN so it's recorded here even though Vite reads it via import.meta.env.
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+  VITE_SENTRY_DSN: optionalUrl,
 });
 
 export type WebEnv = z.infer<typeof envSchema>;
