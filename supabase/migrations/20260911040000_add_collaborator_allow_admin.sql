@@ -12,8 +12,11 @@
 -- role validation, email resolution, is_owner short-circuit, idempotent upsert,
 -- return shape — is unchanged.
 --
--- Idempotent: safe to re-run. APPLY MANUALLY (supabase db push or the SQL editor)
--- against the project — migrations do NOT auto-apply on deploy.
+-- Version note: first shipped as 20260911030000, which collided with
+-- 20260911030000_navigation_trigger_perf (merged independently). The runner keys
+-- on the numeric version, saw 20260911030000 already applied, and SKIPPED this
+-- one — so admins kept getting 42501. Renumbered to 20260911040000 so it applies.
+-- Idempotent (CREATE OR REPLACE): safe to re-run.
 
 CREATE OR REPLACE FUNCTION add_collaborator(
   p_page_id uuid,
