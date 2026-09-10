@@ -47,7 +47,10 @@ export default function CountdownSection({
       const now = new Date();
       const difference = targetDateTime.getTime() - now.getTime();
 
-      if (difference <= 0) {
+      // An unparseable target date/time produces NaN, which fails `<= 0` (NaN
+      // comparisons are always false) and would otherwise render literal "NaN"
+      // in every unit below — treat it as expired instead.
+      if (Number.isNaN(difference) || difference <= 0) {
         setIsExpired(true);
         setTimeLeft(null);
         return;
