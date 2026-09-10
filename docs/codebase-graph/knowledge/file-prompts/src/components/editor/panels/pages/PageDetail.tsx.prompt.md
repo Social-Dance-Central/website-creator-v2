@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
   "confidence": "verified",
-  "reviewed_hash": "b795e8f82f17",
+  "reviewed_hash": "e9da79624468",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="b795e8f82f17" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="e9da79624468" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
+- -> src/lib/page-nodes.ts::routeSlugsOf (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)

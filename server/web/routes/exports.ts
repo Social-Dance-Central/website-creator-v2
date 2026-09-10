@@ -5,6 +5,7 @@ import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { QUEUES } from "../../shared/queue-policy.js";
 import { getServiceRoleClient } from "../services/supabase.js";
 import { getLogger } from "../../shared/logger.js";
 import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
@@ -86,7 +87,7 @@ router.post(
 
       // Enqueue via the shared web pg-boss instance (single process-wide pool —
       // see server/web/services/job-queue.ts; no per-request connections).
-      try { await enqueue("generate-export", { jobId }); }
+      try { await enqueue(QUEUES.generateExport, { jobId }); }
       catch (error) {
         await supabase.from("export_jobs").update({ status: "failed", error_message: "Could not enqueue publish", completed_at: new Date().toISOString() }).eq("id", jobId);
         throw error;

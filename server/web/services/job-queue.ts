@@ -1,7 +1,8 @@
 import PgBoss from "pg-boss";
-import { queuePolicy, DEAD_LETTER_QUEUE } from "../../shared/queue-policy.js";
+import { queuePolicy, queueRowPolicy, DEAD_LETTER_QUEUE, type QueueName } from "../../shared/queue-policy.js";
 import { getLogger } from "../../shared/logger.js";
 import { releasePgBoss } from "../../shared/pg-boss-lifecycle.js";
+import { env } from "../config/env.js";
 
 /**
  * Shared web-side pg-boss instance.
@@ -45,7 +46,7 @@ const ensuredQueues = new Set<string>();
 
 /** True when a queue backend is configured (DATABASE_URL present). */
 export function isQueueConfigured(): boolean {
-  return !!process.env.DATABASE_URL;
+  return !!env.DATABASE_URL;
 }
 
 /**
@@ -54,7 +55,7 @@ export function isQueueConfigured(): boolean {
  * later request can retry rather than being stuck on a rejected promise.
  */
 function getBoss(): Promise<PgBoss> {
-  const url = process.env.DATABASE_URL;
+  const url = env.DATABASE_URL;
   if (!url) return Promise.reject(new Error("DATABASE_URL is not set"));
   // A readiness probe or enqueue landing between stopWebBoss() and process.exit
   // must not open a fresh pool against the session pooler moments before exit.
@@ -105,14 +106,14 @@ function getBoss(): Promise<PgBoss> {
  * idempotent). Reuses the single process-wide pool — no per-request connections.
  */
 export async function enqueue(
-  queue: string,
+  queue: QueueName,
   data: object,
   options?: EnqueueOptions,
 ): Promise<void> {
   const boss = await getBoss();
   if (!ensuredQueues.has(queue)) {
     await boss.createQueue(DEAD_LETTER_QUEUE);
-    await boss.createQueue(queue);
+    await boss.createQueue(queue, queueRowPolicy(queue));
     ensuredQueues.add(queue);
   }
   const id = await boss.send(queue, data, { ...queuePolicy(queue), ...options });

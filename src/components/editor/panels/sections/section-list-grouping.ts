@@ -30,7 +30,8 @@ export function buildGroups(allSections: Section[], grouped: GroupedContent): Gr
     .sort((a, b) => a.sort_order - b.sort_order);
   for (const node of pageNodes) {
     const kind = pageNodeKind(node);
-    if (kind === "submenu") continue;
+    // Submenus and external links render no content group of their own.
+    if (kind === "submenu" || kind === "external") continue;
     const slug = node.page_slug;
     let badge: string;
     if (kind === "hidden") {

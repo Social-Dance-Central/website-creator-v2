@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/section-list-grouping.ts",
   "purpose": "Pure helpers for grouping content sections by page and resolving a section's page slug.",
   "confidence": "verified",
-  "reviewed_hash": "284bc43bc6fa",
+  "reviewed_hash": "ff33e8a0c1b7",
   "symbols": {
     "buildGroups": {
       "purpose": "Build SectionsPanel's LIST-view groups (Main + one per targetable sub-page/hidden page).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/section-list-grouping.ts" language="ts" blast_radius="high" current_hash="284bc43bc6fa" review_status="verified">
+<file_context path="src/components/editor/panels/sections/section-list-grouping.ts" language="ts" blast_radius="high" current_hash="ff33e8a0c1b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

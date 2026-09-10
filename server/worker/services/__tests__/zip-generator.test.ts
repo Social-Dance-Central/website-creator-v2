@@ -4,13 +4,16 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-vi.mock("../../config/env.js", () => ({
-  env: {
+const { envMock } = vi.hoisted(() => ({
+  envMock: {
     R2_ENDPOINT: "https://r2",
     R2_ACCESS_KEY: "a",
     R2_SECRET_KEY: "b",
+    R2_MEDIA_BUCKET: "sdc-media",
   } as Record<string, string | undefined>,
 }));
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
 
 const { sendMock, putObjectCommandMock } = vi.hoisted(() => ({
   sendMock: vi.fn(),
@@ -32,12 +35,11 @@ import type { InMemoryFile, DiskFile } from "../../../shared/types.js";
 
 let tmpDir: string;
 let mediaPath: string;
-const originalBucket = process.env.R2_MEDIA_BUCKET;
 
 beforeEach(() => {
   vi.clearAllMocks();
   sendMock.mockResolvedValue(undefined);
-  delete process.env.R2_MEDIA_BUCKET;
+  envMock.R2_MEDIA_BUCKET = "sdc-media";
   tmpDir = mkdtempSync(join(tmpdir(), "zip-gen-"));
   mediaPath = join(tmpDir, "a.png");
   writeFileSync(mediaPath, Buffer.from("abc"));
@@ -45,11 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   rmSync(tmpDir, { recursive: true, force: true });
-  if (originalBucket === undefined) {
-    delete process.env.R2_MEDIA_BUCKET;
-  } else {
-    process.env.R2_MEDIA_BUCKET = originalBucket;
-  }
+  envMock.R2_MEDIA_BUCKET = "sdc-media";
 });
 
 describe("createZipFromFiles", () => {
@@ -73,7 +71,7 @@ describe("createZipFromFiles", () => {
   });
 
   it("uses the R2_MEDIA_BUCKET override for the bucket", async () => {
-    process.env.R2_MEDIA_BUCKET = "custom";
+    envMock.R2_MEDIA_BUCKET = "custom";
     const files: InMemoryFile[] = [
       { path: "index.html", content: "<h1>hi</h1>", encoding: "utf8" },
     ];

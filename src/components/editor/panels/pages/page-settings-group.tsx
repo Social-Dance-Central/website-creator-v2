@@ -7,10 +7,13 @@
  * and rendering; a wrapper component would be filtered out of both (see
  * PanelList.tsx `groups` memo).
  */
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertCircle } from "lucide-react";
 import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { pageSettingsSummary } from "@/lib/editor/panel-summaries";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import type { PageNodeKind } from "@/lib/page-nodes";
 import type { Section } from "@/types";
 import { NodeSlugInput } from "./NodeSlugInput";
@@ -43,6 +46,45 @@ export function buildPageSettingsGroup({
         </p>
       )}
 
+      {kind === "external" && (
+        <>
+          <div>
+            <PanelFieldLabel>Link URL</PanelFieldLabel>
+            <Input
+              value={(content.external_url as string | undefined) ?? ""}
+              onChange={(e) => { updateContent({ external_url: e.target.value }); }}
+              placeholder="https://example.com"
+              className="h-9"
+            />
+            {typeof content.external_url === "string" &&
+              content.external_url.trim() !== "" &&
+              // Validate the NORMALISED value so a bare domain ("example.com") —
+              // which the navbar accepts and auto-prefixes with https:// — is not
+              // flagged as an error. Mirrors NavigationHeader's render normalisation.
+              !isValidCanonicalUrl(
+                content.external_url.trim().startsWith("http")
+                  ? content.external_url.trim()
+                  : `https://${content.external_url.trim()}`,
+              ) && (
+                <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
+                  <AlertCircle className="h-3 w-3 shrink-0" />
+                  Enter a valid web address, e.g. example.com or https://example.com
+                </p>
+              )}
+            <p className="mt-1 text-[11px] text-chrome-ink-3">
+              Shown in the navigation menu. Opens this address instead of a page on
+              your site.
+            </p>
+          </div>
+          <ChromeSwitchRow
+            label="Open in a new tab"
+            help="Open the linked website in a separate browser tab."
+            checked={content.external_new_tab !== false}
+            onChange={(v) => { updateContent({ external_new_tab: v }); }}
+          />
+        </>
+      )}
+
       {hasUrl && (
         <>
           <NodeSlugInput
@@ -68,9 +110,9 @@ export function buildPageSettingsGroup({
         </>
       )}
 
-      {(kind === "submenu" || kind === "page") && (
+      {(kind === "submenu" || kind === "page" || kind === "external") && (
         <div>
-          <PanelFieldLabel>{kind === "page" ? "Nest under (optional)" : "Parent"}</PanelFieldLabel>
+          <PanelFieldLabel>{kind === "submenu" ? "Parent" : "Nest under (optional)"}</PanelFieldLabel>
           <Select
             value={node.parent_section_id ?? "__none__"}
             onValueChange={(value) => {

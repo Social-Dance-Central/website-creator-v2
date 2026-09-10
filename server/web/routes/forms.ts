@@ -6,6 +6,7 @@ import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 import { getLogger } from "../../shared/logger.js";
 import { loadPublishedFormConfig, type FormField } from "../services/form-config.js";
+import { env } from "../config/env.js";
 
 const router = Router();
 
@@ -140,11 +141,9 @@ router.post(
     }
 
     // Degrade gracefully when Resend is not configured: keep today's stub
-    // behavior (log + success), never throw, never 500. Read straight from
-    // process.env to match how other optional secrets (e.g. SUPABASE_SERVICE_ROLE_KEY)
-    // are accessed in this codebase.
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
+    // behavior (log + success), never throw, never 500.
+    const resendApiKey = env.RESEND_API_KEY;
+    const fromEmail = env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
     if (!resendApiKey) {
       getLogger().warn(
         "RESEND_API_KEY not configured - form submission logged only, email not sent",

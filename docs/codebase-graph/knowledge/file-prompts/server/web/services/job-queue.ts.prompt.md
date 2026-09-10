@@ -6,14 +6,14 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse the web pg-boss pool and enqueue every job with an explicit shared queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "7e67be4f8097",
+  "reviewed_hash": "08aefaf9f5aa",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
       "confidence": "verified"
     },
     "enqueue": {
-      "purpose": "Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options.",
+      "purpose": "Send a job on the shared instance, createQueue-ing (with queueRowPolicy) on first use (tracked in ensuredQueues); accepts a QueueName and forwards optional retry options.",
       "confidence": "verified"
     },
     "getBoss": {
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "isQueueConfigured": {
-      "purpose": "True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing.",
+      "purpose": "True when env.DATABASE_URL (server/web/config/env.ts) is set (a queue backend is available); routes use it to skip enqueue instead of throwing.",
       "confidence": "verified"
     },
     "stopWebBoss": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="7e67be4f8097" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="08aefaf9f5aa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,9 +44,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isQueueConfigured (exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
+- [fn] isQueueConfigured (exported) — True when env.DATABASE_URL (server/web/config/env.ts) is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
 - [fn] getBoss — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
-- [fn] enqueue (exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
+- [fn] enqueue (exported) — Send a job on the shared instance, createQueue-ing (with queueRowPolicy) on first use (tracked in ensuredQueues); accepts a QueueName and forwards optional retry options. [verified]
 - [fn] checkQueueConnection (exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
 - [fn] stopWebBoss (exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
 <!-- AUTO:END owns -->
@@ -57,9 +57,11 @@
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
+- -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/shared/queue-policy.ts (imports, medium)
+- -> server/web/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -86,6 +88,9 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Use main's two-connection pool, release failed starts, disable scheduler/supervision and reject new pools during shutdown. Every send retains explicit shared retry/dead-letter policy and a null job ID rejects.
+- `DATABASE_URL` is read via `env.DATABASE_URL` (server/web/config/env.ts), not `process.env.DATABASE_URL` directly — tests that vary it must either mock `../config/env.js` or set `SUPABASE_SERVICE_ROLE_KEY` too (that module's env schema requires it, so importing this file transitively validates it).
+- `enqueue()`'s first param is typed `QueueName` (server/shared/queue-policy.ts) — callers should pass `QUEUES.xxx` rather than a bare string literal so a typo'd queue name is a compile error, not a silently-created dead queue.
+- The `createQueue(queue, queueRowPolicy(queue))` call on first use means even a web-side enqueue that races ahead of the worker's own boot-time `applyQueuePolicy()` still creates the queue row with the correct policy/deadLetter, instead of pg-boss's bare "standard" default.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

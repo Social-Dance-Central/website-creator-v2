@@ -24,6 +24,7 @@ export function AddPageDialog({
   const kinds: { kind: PageNodeKind; description: string }[] = [
     { kind: "page", description: "A page with its own URL, listed in the nav" },
     { kind: "submenu", description: "A dropdown item nested under a parent" },
+    { kind: "external", description: "A link to another website, listed in the nav" },
     { kind: "hidden", description: "Reachable only by its own direct URL, not shown in the nav" },
   ];
   return (

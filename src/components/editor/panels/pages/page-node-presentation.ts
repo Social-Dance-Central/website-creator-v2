@@ -3,7 +3,7 @@
  * @description Shared, hook-free presentation helpers + the page-node kind
  * metadata table used across the Pages tab's row, detail and add-dialog views.
  */
-import { FileText, ChevronRight, EyeOff } from "lucide-react";
+import { FileText, ChevronRight, EyeOff, ExternalLink } from "lucide-react";
 import { pluralize } from "@/lib/editor/format";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
 import { MAX_DEPTH } from "@/lib/editor/page-tree";
@@ -14,6 +14,7 @@ export const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileT
   page: { label: "Sub-page", icon: FileText },
   submenu: { label: "Submenu", icon: ChevronRight },
   hidden: { label: "Hidden page", icon: EyeOff },
+  external: { label: "External link", icon: ExternalLink },
 };
 
 // Per-level tile colour (L1…L5) — the "depth ramp" defined in src/chrome.css. Fills
@@ -30,6 +31,12 @@ export function pageRowPresentation(node: Section, attachedCount: number) {
   const kind = pageNodeKind(node);
   const { label: kindLabel, icon } = KIND_META[kind];
   const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
+  if (kind === "external") {
+    // External links hold no sections and own no route — surface their destination.
+    const url = (node.content as { external_url?: string }).external_url ?? "";
+    const meta = url ? `${kindLabel} · ${url}` : kindLabel;
+    return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
+  }
   const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
   return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/NodeSlugInput.tsx",
   "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
   "confidence": "verified",
-  "reviewed_hash": "4ce799625d79",
+  "reviewed_hash": "33f4735729a3",
   "symbols": {
     "NodeSlugInput": {
       "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="4ce799625d79" review_status="verified">
+<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="33f4735729a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,9 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/lib/slug.ts::isReservedSlug (calls, medium)
+- -> src/lib/slug.ts::getPageSlugError (calls, medium)
+- -> src/lib/slug.ts::getPageSlugHint (calls, medium)
+- -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/use-page-actions.ts",
   "purpose": "Add/select/indent/outdent/duplicate callbacks for PagesPanel's page-node tree.",
   "confidence": "verified",
-  "reviewed_hash": "c87db169b9a2",
+  "reviewed_hash": "714aa9bf09b1",
   "symbols": {
     "usePageActions": {
       "purpose": "Hook: add/select/indent/outdent/duplicate callbacks for PagesPanel's page-node tree.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-actions.ts" language="ts" blast_radius="medium" current_hash="c87db169b9a2" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-actions.ts" language="ts" blast_radius="medium" current_hash="714aa9bf09b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

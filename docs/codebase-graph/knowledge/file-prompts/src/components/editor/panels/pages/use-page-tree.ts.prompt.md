@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/use-page-tree.ts",
   "purpose": "Store subscription + derived page-node tree/grouping for PagesPanel.",
   "confidence": "verified",
-  "reviewed_hash": "a1eb63c62aa8",
+  "reviewed_hash": "50991ae9bebc",
   "symbols": {
     "usePageTree": {
       "purpose": "Hook: store subscription + derived page-node tree/grouping for PagesPanel.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-tree.ts" language="ts" blast_radius="medium" current_hash="a1eb63c62aa8" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-tree.ts" language="ts" blast_radius="medium" current_hash="50991ae9bebc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

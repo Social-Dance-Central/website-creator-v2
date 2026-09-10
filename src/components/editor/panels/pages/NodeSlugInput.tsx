@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isReservedSlug } from "@/lib/slug";
+import { getPageSlugError, getPageSlugHint, normalizePageSlug } from "@/lib/slug";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 export function NodeSlugInput({
@@ -19,12 +19,10 @@ export function NodeSlugInput({
   otherSlugs: string[];
   onChange: (slug: string) => void;
 }) {
-  const error = useMemo(() => {
-    if (!value) return "A page URL is required";
-    if (isReservedSlug(value)) return `"${value}" is reserved for system use`;
-    if (otherSlugs.includes(value)) return `"${value}" is already used by another page`;
-    return null;
-  }, [value, otherSlugs]);
+  // Same rules as the DB trigger (src/lib/slug.ts is the single source of truth).
+  // An empty slug is allowed (draft page) and only gets a neutral hint.
+  const error = useMemo(() => getPageSlugError(value, otherSlugs), [value, otherSlugs]);
+  const hint = error ? null : getPageSlugHint(value);
 
   return (
     <div>
@@ -34,6 +32,11 @@ export function NodeSlugInput({
         <Input
           value={value}
           onChange={(e) => { onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
+          onBlur={() => {
+            // Tidy hyphens; never blank a typed slug (the format error stays visible).
+            const normalized = normalizePageSlug(value);
+            if (normalized && normalized !== value) onChange(normalized);
+          }}
           placeholder="page-url"
           className={cn("h-9", error && "border-chrome-danger focus-visible:ring-chrome-danger")}
         />
@@ -44,6 +47,7 @@ export function NodeSlugInput({
           <span>{error}</span>
         </div>
       )}
+      {hint && <p className="mt-1 text-xs text-chrome-ink-3">{hint}</p>}
     </div>
   );
 }

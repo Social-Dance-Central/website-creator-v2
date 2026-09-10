@@ -15,7 +15,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useUIStore } from "@/store";
-import { pageNodeKind, getParentCandidates } from "@/lib/page-nodes";
+import { pageNodeKind, getParentCandidates, routeSlugsOf } from "@/lib/page-nodes";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
@@ -85,9 +85,7 @@ export function PageDetail({
   // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
   // ignored at render time and the page falls back to the site-wide SEO.
   const advancedSeoEnabled = isAdvancedSeoEnabled(content);
-  const otherSlugs = allNodes
-    .filter((n) => n.id !== node.id && n.page_slug)
-    .map((n) => n.page_slug as string);
+  const otherSlugs = routeSlugsOf(allNodes, node.id);
   const parentCandidates = getParentCandidates(node, allNodes);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -177,7 +175,7 @@ export function PageDetail({
               nodeLabel: node.label,
             })}
 
-          {buildSectionsOnPageGroup(attachedContent)}
+          {kind !== "external" && buildSectionsOnPageGroup(attachedContent)}
         </PanelList>
       </div>
     </div>

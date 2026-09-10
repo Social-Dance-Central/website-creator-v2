@@ -16,17 +16,26 @@ export function usePageActions({
   storeApi,
   visibleTree,
   pageNodes,
+  leafIds,
   setSelectedId,
 }: {
   storeApi: EditorStoreApi;
   visibleTree: { node: Section; depth: number }[];
   pageNodes: Section[];
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). */
+  leafIds: ReadonlySet<string>;
   setSelectedId: (id: string | null) => void;
 }) {
   const handleAddKind = useCallback(
     (kind: PageNodeKind) => {
       const label =
-        kind === "page" ? "New page" : kind === "submenu" ? "New submenu" : "Hidden page";
+        kind === "page"
+          ? "New page"
+          : kind === "submenu"
+            ? "New submenu"
+            : kind === "external"
+              ? "External link"
+              : "Hidden page";
       storeApi.getState().addSection(
         "metadata" as Section["type"],
         undefined,
@@ -41,8 +50,10 @@ export function usePageActions({
   // drag frame).
   const treeRef = useRef(visibleTree);
   const nodesRef = useRef(pageNodes);
+  const leafIdsRef = useRef(leafIds);
   treeRef.current = visibleTree;
   nodesRef.current = pageNodes;
+  leafIdsRef.current = leafIds;
 
   // Open a page's detail and move the live preview to that page (if it owns a URL).
   const handleSelect = useCallback(
@@ -64,7 +75,7 @@ export function usePageActions({
   const handleIndent = useCallback(
     (id: string) => {
       const index = treeRef.current.findIndex((t) => t.node.id === id);
-      const target = getIndentTargetId(treeRef.current, index);
+      const target = getIndentTargetId(treeRef.current, index, leafIdsRef.current);
       if (target) storeApi.getState().updateSection(id, { parent_section_id: target });
     },
     [storeApi],

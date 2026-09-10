@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/use-page-dnd.ts",
   "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree.",
   "confidence": "verified",
-  "reviewed_hash": "7a4715c36601",
+  "reviewed_hash": "3bb8502fbf97",
   "symbols": {
     "usePageDnd": {
       "purpose": "Hook: drag-and-drop state + handlers (re-parent/reorder-on-drop) for PagesPanel's page-node tree.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="7a4715c36601" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="3bb8502fbf97" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

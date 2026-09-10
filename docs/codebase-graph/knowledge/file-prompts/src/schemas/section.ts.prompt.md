@@ -6,7 +6,7 @@
   "path": "src/schemas/section.ts",
   "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.",
   "confidence": "verified",
-  "reviewed_hash": "b42b960f8ca1",
+  "reviewed_hash": "bfa0b16f5849",
   "symbols": {
     "parseSection": {
       "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="b42b960f8ca1" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="bfa0b16f5849" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -31,6 +31,7 @@ export function PageTreeList({
   hiddenIds,
   flatVisible,
   pageNodes,
+  leafIds,
   grouped,
   dnd,
   onSelect,
@@ -45,6 +46,8 @@ export function PageTreeList({
   hiddenIds: string[];
   flatVisible: FlatItem[];
   pageNodes: Section[];
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). */
+  leafIds: ReadonlySet<string>;
   grouped: GroupedContent;
   dnd: ReturnType<typeof usePageDnd>;
   onSelect: (id: string) => void;
@@ -82,7 +85,7 @@ export function PageTreeList({
                     depth={depth}
                     dragDepth={activeDragId === node.id ? projected?.depth : undefined}
                     colorByLevel
-                    canIndent={getIndentTargetId(visibleTree, i) !== null}
+                    canIndent={getIndentTargetId(visibleTree, i, leafIds) !== null}
                     canOutdent={getOutdentTarget(node, pageNodes) !== null}
                     attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                     storeApi={storeApi}

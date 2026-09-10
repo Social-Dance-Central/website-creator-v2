@@ -26,10 +26,13 @@ export function usePageDnd({
   storeApi,
   visibleIds,
   flatVisible,
+  leafIds,
 }: {
   storeApi: EditorStoreApi;
   visibleIds: string[];
   flatVisible: FlatItem[];
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). */
+  leafIds: ReadonlySet<string>;
 }) {
   // Live drag state for horizontal-offset re-nesting (visible tree only).
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export function usePageDnd({
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const projected =
     activeDragId && overDragId && visibleIds.includes(activeDragId)
-      ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX)
+      ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX, leafIds)
       : null;
 
   const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
@@ -73,7 +76,9 @@ export function usePageDnd({
     const isVisible = visibleIds.includes(activeId);
     // Capture now — resetDrag clears the state computeDropOrder derives from.
     const newFlat =
-      isVisible && overId ? computeDropOrder(flatVisible, activeId, overId, dragOffsetX) : null;
+      isVisible && overId
+        ? computeDropOrder(flatVisible, activeId, overId, dragOffsetX, leafIds)
+        : null;
     resetDrag();
     if (!overId) return;
 

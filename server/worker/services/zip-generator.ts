@@ -88,7 +88,7 @@ export async function createZipFromFiles(
     new PutObjectCommand({
       // Public media bucket so the R2_MEDIA_BUCKET_PUBLIC_URL download link
       // resolves (the exports bucket is a private GitHub-push staging area).
-      Bucket: process.env.R2_MEDIA_BUCKET ?? "sdc-media",
+      Bucket: env.R2_MEDIA_BUCKET,
       Key: key,
       Body: body,
       ContentType: "application/zip",

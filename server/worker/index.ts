@@ -109,6 +109,10 @@ let notReadyStatus: {
 // no healthcheck runs, so stub mode there is unaffected. If PORT is already taken
 // (e.g. single-container start:all where the web server owns it), log and
 // continue without it.
+//
+// Reads process.env directly (PORT is also declared on workerEnvSchema below,
+// purely to document + validate it) because this runs before that schema is
+// parsed — see the "Started before env validation" note above.
 function startHealthServer(): void {
   const port = Number(process.env.PORT ?? 8080);
   const server = createServer((req, res) => {
@@ -368,7 +372,7 @@ if (!envResult.success) {
       // holds a full-resolution image in memory while encoding ~12 WebP variants.
       const variantConcurrency = Math.min(
         16,
-        Math.max(1, Number(process.env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
+        Math.max(1, Number(env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
       );
       for (let i = 0; i < variantConcurrency; i++) {
         await boss.work(

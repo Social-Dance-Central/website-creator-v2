@@ -63,6 +63,13 @@ export function usePageTree(storeApi: EditorStoreApi, query: string) {
       })),
     [visibleTree],
   );
+  // Rows that can never be a parent (external links are leaf nav items). Passed to
+  // the drag/indent tree helpers so nothing can be nested under an external link —
+  // the Select "Nest under" picker already excludes them via getParentCandidates.
+  const leafIds = useMemo(
+    () => new Set(visibleTree.filter((t) => pageNodeKind(t.node) === "external").map((t) => t.node.id)),
+    [visibleTree],
+  );
 
   return {
     page,
@@ -75,5 +82,6 @@ export function usePageTree(storeApi: EditorStoreApi, query: string) {
     visibleIds,
     hiddenIds,
     flatVisible,
+    leafIds,
   };
 }

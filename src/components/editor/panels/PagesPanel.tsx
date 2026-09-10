@@ -52,12 +52,13 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     visibleIds,
     hiddenIds,
     flatVisible,
+    leafIds,
   } = usePageTree(storeApi, query);
 
-  const dnd = usePageDnd({ storeApi, visibleIds, flatVisible });
+  const dnd = usePageDnd({ storeApi, visibleIds, flatVisible, leafIds });
 
   const { handleAddKind, handleSelect, handleIndent, handleOutdent, handleDuplicate } =
-    usePageActions({ storeApi, visibleTree, pageNodes, setSelectedId });
+    usePageActions({ storeApi, visibleTree, pageNodes, leafIds, setSelectedId });
 
   if (!page) return null;
 
@@ -149,6 +150,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           hiddenIds={hiddenIds}
           flatVisible={flatVisible}
           pageNodes={pageNodes}
+          leafIds={leafIds}
           grouped={grouped}
           dnd={dnd}
           onSelect={handleSelect}

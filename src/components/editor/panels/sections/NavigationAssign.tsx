@@ -39,7 +39,8 @@ export function NavigationAssign({
   const pageTargets = (page.sections ?? []).filter((s) => {
     if (!isPageNodeSection(s)) return false;
     const kind = pageNodeKind(s);
-    if (kind === "submenu") return false;
+    // Submenus and external links hold no page content of their own.
+    if (kind === "submenu" || kind === "external") return false;
     if (kind === "hidden") return true;
     return !!s.page_slug;
   });

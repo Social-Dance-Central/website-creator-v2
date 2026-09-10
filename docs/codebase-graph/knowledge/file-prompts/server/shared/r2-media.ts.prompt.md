@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "081ddcd5b63b",
+  "reviewed_hash": "d51a86d7dae7",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -67,11 +67,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="081ddcd5b63b" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="d51a86d7dae7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Reads env vars at module-load time into module-level consts; the lazy S3Client singleton is created on first `getClient()` call. Tests must set env vars via `vi.hoisted()` before the module is imported, since vitest isolates each test file in its own worker — there is only one shot to configure the module-level consts.
+Reads env vars at module-load time into module-level consts, sourced from `sharedEnv` (server/shared/env.ts's parsed `baseEnvSchema`) rather than raw `process.env` — this module runs in both the web process (presigned uploads) and the worker (transcode/export media embedding), so it can't depend on either process-specific env schema. The lazy S3Client singleton is created on first `getClient()` call. Tests must set env vars via `vi.hoisted()` before the module is imported, since vitest isolates each test file in its own worker — there is only one shot to configure the module-level consts (this still works because `sharedEnv` itself is computed from `process.env` at import time, same as before).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -104,6 +104,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/shared/safe-download.ts::safeFetch (calls, medium)
 - -> server/shared/sanitize-svg.ts::sanitizeSvg (calls, medium)
+- -> server/shared/env.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-client.ts (imports, medium)
@@ -138,6 +139,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: r2:bucket
+- shares_data_with -> server/shared/env.ts (medium)
 - shares_data_with <- scripts/backfill-image-variants.ts (high)
 - shares_data_with <- scripts/migrate-media-prefixes.ts (high)
 - shares_data_with <- server/web/routes/diagnostics.ts (high)
@@ -159,7 +161,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Mutation callers must authorize full page prefixes. Source migration defaults copy assets without deleting originals; old published URLs must remain valid.
-- Module-level const init: env vars are captured once at module load. Tests must use `vi.hoisted()` to set env before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
+- Module-level const init: env vars are captured once at module load (via `sharedEnv` from `server/shared/env.ts`). Tests must use `vi.hoisted()` to set `process.env` before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
 - `getClient` lazy singleton: the `client ??=` pattern means the first call wins — if env changes between calls (e.g. in tests without module isolation), the stale client is reused.
 - `ssrfBlockReason`: only hostname-pattern checks, no DNS resolution — a DNS rebinding attack could bypass this. This is documented as a "cheap backstop" for the admin-only migrate endpoint.
 - `migrateUrlsToR2` size guard: `content-length` check uses `Number()` which returns `NaN` for absent headers; `Number.isFinite(NaN)` is false so missing headers skip the declared-size guard (the post-download buffer-length check still applies).

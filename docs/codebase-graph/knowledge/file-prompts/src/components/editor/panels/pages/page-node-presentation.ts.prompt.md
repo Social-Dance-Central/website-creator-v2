@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/page-node-presentation.ts",
   "purpose": "Shared page-node presentation helpers (KIND_META, levelTileFor, pageRowPresentation, moveTo) for the Pages tab.",
   "confidence": "verified",
-  "reviewed_hash": "728914d2105b",
+  "reviewed_hash": "4d92307ab9f0",
   "symbols": {
     "levelTileFor": {
       "purpose": "Resolve depth-clamped chrome background/ink variables for a page-tree icon tile.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-node-presentation.ts" language="ts" blast_radius="medium" current_hash="728914d2105b" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-node-presentation.ts" language="ts" blast_radius="medium" current_hash="4d92307ab9f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

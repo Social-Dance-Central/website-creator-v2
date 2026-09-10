@@ -72,7 +72,7 @@ export const cardBackgroundTypeSchema = z.enum([
   "image",
   "video",
 ]);
-export const navigationModeSchema = z.enum(["menu", "submenu", "page", "hidden"]);
+export const navigationModeSchema = z.enum(["menu", "submenu", "page", "hidden", "external"]);
 
 const baseSectionFields = {
   id: z.string(),

@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "004ab8239816",
+  "reviewed_hash": "bf8e94e66306",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="004ab8239816" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="bf8e94e66306" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -95,6 +95,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/shared/sanitize-svg.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
@@ -141,6 +142,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - `shortHash` is not a security boundary: two distinct source URLs can collide and overwrite one another *within the same page prefix*. Never use it for cross-tenant separation.
 - `/cleanup-page-media` and `/delete-media` require `requireAdmin` on top of `authorizeOwnership`; `/migrate-media-to-r2` is admin-only too and caps URLs at 200.
 - Success response shapes are fixed contracts for `src/lib/media-upload.ts`: `{configured, uploadUrl, publicUrl, key}`, `{publicUrl}`, `{deleted}`, `{enqueued}`, `{enqueued: n}`, `{success, deleted}`, `{configured, urlMapping, errors, migrated}`.
+- `/transcode-video` and `/generate-image-variants` enqueue via `QUEUES.transcodeVideo` / `QUEUES.generateImageVariants` (server/shared/queue-policy.ts), not string literals, and pass NO explicit retry options — `enqueue()` in `server/web/services/job-queue.ts` already applies `queuePolicy()` (retryLimit/retryDelay/deadLetter) internally, so repeating them here would be redundant, not additive.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

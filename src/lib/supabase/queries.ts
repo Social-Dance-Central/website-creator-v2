@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "./client";
 import { pluralize } from "@/lib/editor/format";
+import { validatePageRoutes } from "@/lib/page-nodes";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
@@ -271,6 +272,10 @@ export class SaveConflictError extends Error { override name = "SaveConflictErro
 export async function savePage(page: Page, baseline: Page = page): Promise<number> {
   if (page.loadWarning || baseline.loadWarning) throw new Error(page.loadWarning ?? baseline.loadWarning);
   if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
+  // The DB trigger `validate_page_navigation` rejects the whole save for one bad
+  // page URL with no indication which; fail first with a message naming the page.
+  const routeProblems = validatePageRoutes(page.sections ?? []);
+  if (routeProblems[0]) throw new Error(`Can't save: ${routeProblems[0].message}. Fix it in the Pages tab.`);
   const supabase = getSupabaseClient();
   const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
 
