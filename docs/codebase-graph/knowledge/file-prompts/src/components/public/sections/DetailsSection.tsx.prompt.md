@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/DetailsSection.tsx",
   "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "19d08336c367",
+  "reviewed_hash": "44fa9c712e9a",
   "symbols": {
     "DetailsSection": {
       "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
-      "confidence": "verified"
-    },
-    "toDetailItems": {
-      "purpose": "Filters an unknown[] to DetailItem[] via object type guard.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="19d08336c367" review_status="verified">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="104" blast_radius="medium" current_hash="44fa9c712e9a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,15 +31,13 @@ Render event detail cards (dance styles, instructors, DJs, dress code, custom de
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDetailItems (line 19) — Filters an unknown[] to DetailItem[] via object type guard. [verified]
-- [fn] DetailsSection (line 23, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
+- [fn] DetailsSection (line 13, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/coerce.ts::toStringArray (calls, medium)
-- -> src/lib/public/coerce.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -62,7 +56,7 @@ Render event detail cards (dance styles, instructors, DJs, dress code, custom de
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). Each field is optional and defaults to empty/undefined — missing fields simply render no card. No paired editor recorded in CODEMAP renderer↔editor matrix for this section type (details editor unknown).
+Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). All five arrive already normalised (`toStringArray` / `toCustomDetails`) from the SectionRenderer boundary; this component no longer parses. Each field is optional and defaults to empty/undefined — missing fields simply render no card. No paired editor recorded in CODEMAP renderer↔editor matrix for this section type (details editor unknown).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

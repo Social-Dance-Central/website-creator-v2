@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/LinksSection.tsx",
   "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
   "confidence": "verified",
-  "reviewed_hash": "14e92e30f679",
+  "reviewed_hash": "8e40f132c44c",
   "symbols": {
     "LinksSection": {
       "purpose": "default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps",
-      "confidence": "verified"
-    },
-    "toLinkItem": {
-      "purpose": "runtime type-guard coercing unknown array elements to LinkItem",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="14e92e30f679" review_status="verified">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="8e40f132c44c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +31,7 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toLinkItem (line 29) — runtime type-guard coercing unknown array elements to LinkItem [verified]
-- [fn] LinksSection (line 42, exported) — default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps [verified]
+- [fn] LinksSection (line 23, exported) — default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +50,7 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 - -> src/components/public/shared/CtaButton.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -76,7 +72,7 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `toLinkItem` requires both `label` (string) and `target` (string); `type` defaults to `"url"` if absent; optional per-link `style`.
+- Links arrive already normalised as `PublicLinkItem[]`: `toLinkItems` (SectionRenderer boundary) requires both `label` (string) and `target` (string), defaults a missing `type` to `"url"`, and keeps the optional per-link `style`/`animate`.
 - Each link renders through the shared hook-free `CtaButtonView` (safe in the `.map()`) with `style: normalizeButtonStyle(link.style)` — unset style follows the page-global button style. Per-type icon was DROPPED to unify the button look.
 - When `buildCtaAnchorProps` returns null (e.g. empty target) `CtaButtonView` renders an inert `<button>` instead of `<a>` — no dead anchors.
 - Needs `styleSettings`/`effectiveColors`/`page`/`sections` props (from SectionRenderer) to build `getButtonStyle` via `usePublicStyles`.

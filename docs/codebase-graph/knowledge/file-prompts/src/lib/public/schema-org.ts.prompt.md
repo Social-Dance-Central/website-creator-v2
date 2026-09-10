@@ -6,7 +6,7 @@
   "path": "src/lib/public/schema-org.ts",
   "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization + WebSite + FAQPage) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "4a4b0a80d88f",
+  "reviewed_hash": "1aa666669b56",
   "symbols": {
     "buildSchemaOrgSchemas": {
       "purpose": "Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" loc="172" blast_radius="medium" current_hash="4a4b0a80d88f" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" loc="176" blast_radius="medium" current_hash="1aa666669b56" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,17 +35,22 @@ Pure shared builders for the public site's Schema.org JSON-LD (Organization + We
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stripHtmlTags (line 13) — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
-- [fn] buildFaqSchema (line 28) — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
-- [fn] buildSchemaOrgSchemas (line 71, exported) — Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields. [verified]
-- [fn] getOgLocale (line 147, exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
+- [fn] stripHtmlTags (line 15) — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
+- [fn] buildFaqSchema (line 30) — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
+- [fn] buildSchemaOrgSchemas (line 75, exported) — Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields. [verified]
+- [fn] getOgLocale (line 151, exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> src/lib/public/section-fields.ts::readArr (calls, medium)
+- -> src/lib/public/section-fields.ts::sectionFields (calls, medium)
+- -> src/lib/public/section-items.ts::toFaqItems (calls, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
+- -> src/lib/public/section-fields.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -76,6 +81,7 @@ Pure shared builders for the public site's Schema.org JSON-LD (Organization + We
   client `useSchemaOrg` hook and the export prerender (`route-head.ts`) MUST call
   `buildSchemaOrgSchemas`; the `export-route-parity`-style test asserts the baked home
   JSON-LD equals this builder's output, so keep the two callers passing the same args.
+- The FAQ payload reads the info section's `items` through `sectionFields`/`readArr` (key checked against `infoContentSchema` at compile time, value checked at runtime) and the shared `toFaqItems` normalizer, so it keeps exactly the old drop rule: an entry needs a string title AND a string content, and empty-after-stripping entries are skipped.
 - Field-presence conditions mirror the v1 editor exactly (Organization only when
   `business_name` is present, WebSite always). `origin` is injected by the caller
   (client passes `window.location.origin`; SSR passes the normalized canonical base).

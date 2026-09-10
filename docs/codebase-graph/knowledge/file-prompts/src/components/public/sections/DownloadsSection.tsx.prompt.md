@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DownloadsSection.tsx",
   "purpose": "Render a list of downloadable file links with icon, name, description, and size from content.files array.",
   "confidence": "verified",
-  "reviewed_hash": "b1f01253cbec",
+  "reviewed_hash": "03276913e30d",
   "symbols": {
     "DownloadsSection": {
       "purpose": "Public section renderer consuming content.files; renders each valid item as an anchor with download attribute.",
@@ -19,10 +19,6 @@
     "getFileIcon": {
       "purpose": "Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File).",
       "confidence": "verified"
-    },
-    "toDownloadFile": {
-      "purpose": "Coerces an unknown item to DownloadFileItem or null; requires url string.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b1f01253cbec" review_status="verified">
+<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="03276913e30d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,16 +39,15 @@ Render a list of downloadable file links with icon, name, description, and size 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDownloadFile (line 16) — Coerces an unknown item to DownloadFileItem or null; requires url string. [verified]
-- [fn] getFileIcon (line 30) — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
-- [fn] formatFileSize (line 43) — Formats byte count to human-readable B/KB/MB string. [verified]
-- [fn] DownloadsSection (line 50, exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
+- [fn] getFileIcon (line 9) — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
+- [fn] formatFileSize (line 22) — Formats byte count to human-readable B/KB/MB string. [verified]
+- [fn] DownloadsSection (line 29, exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/section-items.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -71,7 +66,7 @@ Render a list of downloadable file links with icon, name, description, and size 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (requires `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; no paired editor in CODEMAP matrix recorded.
+Consumes content field: `files` (`PublicDownloadFile[]`, already coerced by `toDownloadFiles` at the SectionRenderer boundary — an entry needs `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; no paired editor in CODEMAP matrix recorded.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

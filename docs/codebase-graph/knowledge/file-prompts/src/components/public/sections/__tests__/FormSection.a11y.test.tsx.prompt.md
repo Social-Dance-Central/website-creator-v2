@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/FormSection.a11y.test.tsx",
   "purpose": "Assert FormSection accessibility contracts: every visible form control has an accessible name and ids remain unique when the component renders multiple times on a page.",
   "confidence": "verified",
-  "reviewed_hash": "711caf69e4dc",
+  "reviewed_hash": "3c49113dc44e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.a11y.test.tsx" language="tsx" loc="73" blast_radius="low" current_hash="711caf69e4dc" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/FormSection.a11y.test.tsx" language="tsx" loc="74" blast_radius="low" current_hash="3c49113dc44e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Assert FormSection accessibility contracts: every visible form control has an ac
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/FormSection.tsx
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 

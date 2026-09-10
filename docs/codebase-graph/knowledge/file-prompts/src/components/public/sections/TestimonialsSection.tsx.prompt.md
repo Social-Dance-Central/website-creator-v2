@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/TestimonialsSection.tsx",
   "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
   "confidence": "verified",
-  "reviewed_hash": "46ba410c9a60",
+  "reviewed_hash": "48702913c39a",
   "symbols": {
     "TestimonialsSection": {
       "purpose": "default-exported public section component; renders testimonial cards grid",
-      "confidence": "verified"
-    },
-    "toTestimonialItem": {
-      "purpose": "runtime validator that narrows unknown[] items to typed TestimonialItem or null",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="46ba410c9a60" review_status="verified">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="48702913c39a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,8 +32,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toTestimonialItem (line 28) — runtime validator that narrows unknown[] items to typed TestimonialItem or null [verified]
-- [fn] TestimonialsSection (line 41, exported) — default-exported public section component; renders testimonial cards grid [verified]
+- [fn] TestimonialsSection (line 22, exported) — default-exported public section component; renders testimonial cards grid [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,6 +42,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -65,7 +61,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `toTestimonialItem` guards the `unknown[]` input; only items with a string `authorName` are rendered — the list silently drops malformed entries.
+- Testimonials arrive already normalised as `PublicTestimonial[]`: `toTestimonialItems` (SectionRenderer boundary) renders only items with a string `authorName` and silently drops malformed entries.
 - Star rating renders only when `rating > 0`; a zero rating is treated as unrated.
 - Quote is stripped of leading/trailing `"` chars before re-wrapping, so double-quoting is prevented.
 - Color values are always passed through `toCSS()` — never concatenate raw color strings into style props.

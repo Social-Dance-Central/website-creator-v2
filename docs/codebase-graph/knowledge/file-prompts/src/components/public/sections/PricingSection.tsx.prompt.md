@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PricingSection.tsx",
   "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
   "confidence": "verified",
-  "reviewed_hash": "3bbc706702d4",
+  "reviewed_hash": "578295a75705",
   "symbols": {
     "getPeriodLabel": {
       "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
@@ -14,10 +14,6 @@
     },
     "PricingSection": {
       "purpose": "default export; grid layout via pricingEffectiveColumns, mostPopular badge via t()",
-      "confidence": "verified"
-    },
-    "toTier": {
-      "purpose": "runtime coercion of unknown array element to PricingTier shape",
       "confidence": "verified"
     }
   },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="200" blast_radius="medium" current_hash="3bbc706702d4" review_status="verified">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="578295a75705" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +35,8 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getPeriodLabel (line 41) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
-- [fn] toTier (line 50) — runtime coercion of unknown array element to PricingTier shape [verified]
-- [fn] PricingSection (line 77, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
+- [fn] getPeriodLabel (line 29) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
+- [fn] PricingSection (line 45, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +62,7 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/pricing-layout.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -90,6 +86,7 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Tiers arrive already normalised as `PublicPricingTier[]` from the SectionRenderer boundary (`toPricingTiers`): no tier is ever dropped, and `features` is always a `string[]`, so the renderer no longer re-checks each feature.
 - "Most Popular" badge text comes from `t("mostPopular", lang)` via `usePublicLanguageCode` — never hardcoded; auto-translates.
 - Period labels (`/month`, `/year`, `/event`) come from `t("perMonth"/"perYear"/"perEvent", lang)` — also auto-translated.
 - Effective column count is computed by `pricingEffectiveColumns(tierCount, columns)` — it caps columns at tier count so no empty columns appear.

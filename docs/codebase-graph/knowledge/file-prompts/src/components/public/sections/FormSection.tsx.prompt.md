@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "71881eb36df3",
+  "reviewed_hash": "158c761331df",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -14,14 +14,6 @@
     },
     "FormSection": {
       "purpose": "Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection.",
-      "confidence": "verified"
-    },
-    "toFormFields": {
-      "purpose": "Filters unknown[] to FormField[] requiring an id property.",
-      "confidence": "verified"
-    },
-    "toSpamProtection": {
-      "purpose": "Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3.",
       "confidence": "verified"
     }
   },
@@ -31,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="482" blast_radius="medium" current_hash="71881eb36df3" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="457" blast_radius="medium" current_hash="158c761331df" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +35,8 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toFormFields (line 49) — Filters unknown[] to FormField[] requiring an id property. [verified]
-- [fn] toSpamProtection (line 55) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
-- [fn] cls (line 60) — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (line 64, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
+- [fn] cls (line 36) — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (line 40, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,6 +65,8 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -93,7 +85,7 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
+`fields` and `spamProtection` arrive already normalised from the SectionRenderer boundary (`toFormFields` / `toSpamProtection` in `src/lib/public/section-items.ts`); an absent `spamProtection` falls back to the shared `DEFAULT_SPAM_PROTECTION` (honeypot + time check + 3s), so changing that default changes every legacy form. Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
