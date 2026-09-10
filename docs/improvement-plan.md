@@ -200,34 +200,76 @@ points back rather than duplicating the item.
 
 ### Web service — in flight (server/web lane)
 
-- [ ] **S1–S5 — Web-surface hardening:** a single `authorizePage()` helper, server-derived media
-  keys, a rate limiter on `/readiness`, error redaction on `/check-repo`, and correcting the
-  error-middleware registration order. These map onto A-32/A-16 above. The per-ID finding text lives
-  with the owning lane and is deliberately not re-derived here.
+- [ ] **S1 — `POST /transcode-video` cross-tenant overwrite** (A-17): `requireAuth` only, any R2 key
+  accepted, and the job re-encodes and overwrites that key in place. Fix: `pageId` in the schema,
+  `authorizePage()`, key must be owned by the page and match a video extension.
+- [ ] **S2 — Error middleware registered before static/SPA:** `server/web/index.ts` mounts
+  `Sentry.setupExpressErrorHandler` and `errorHandler` at module scope, but the Vite/static/SPA
+  handlers are added later inside `start()`; Express dispatches error handlers in registration order,
+  so those paths bypass both. Also no `res.headersSent` guard. Fix: register last, add `createApp()`.
+- [ ] **S3 — `/readiness` unauthenticated and outside the rate limiter:** three live dependency
+  round-trips per call on a 2-connection pool. Fix: only `GET /health` before the limiter; a
+  dedicated `readinessLimiter`.
+- [ ] **S4 — `/check-repo` echoes raw exception text** (messages from `github-auth.ts` include a PEM
+  header fragment) and mints a GitHub App token per debounced keystroke. Fix: redacted 502 body,
+  installation-token cache.
+- [ ] **S5 — Five live authorization patterns plus one dead** (A-32): `authorizeOwnership` has tests
+  and zero call sites and enforces owner-only. Fix: one `authorizePage()` built on
+  `user_can_edit_page`, mounted on every page-scoped route; server-derived upload prefix (A-16).
 
 ### Export worker — in flight (worker lane)
 
-- [ ] **C4–C7 — Export integrity:** the generated-site correctness gaps found in the export pipeline.
-- [ ] **S6 — Export manifest coverage:** the manifest must be the only place an export exception is
-  declared, and must fail loudly when a required file is unclassified.
-- [ ] **S7 — Dependency ratchet:** a test that fails when a new editor dependency would reach the
-  export scaffold (interim guard for B-2).
-- [ ] **Prerender must exit non-zero** on failure instead of publishing a broken site.
-- [ ] **Shared `QUEUES` constant:** the worker has `WORKER_QUEUES` while `server/web/routes/*`
-  passes the same four queue names as bare string literals to `enqueue()`. One owner (prerequisite
-  for A-24).
+- [ ] **C4 — Export reports `generated` on upload failure:** `generate-export.ts` logs and drops
+  each R2 upload error, then writes success with a partial manifest; `exportDir` leaks; a failed
+  status UPDATE in `job-status.ts` is swallowed (rows stuck in `generating`).
+- [ ] **C5 — `prerender.mjs` exits 0 on total render failure,** shipping an empty CSR shell with the
+  home `<head>` on every route (the regression #330 fixed).
+- [ ] **C6 — Worker swallows handler errors** (A-23): the `boss.work` wrappers in
+  `server/worker/index.ts` catch and log, so pg-boss never retries.
+- [ ] **C7 — Duplicate concurrent pushes** (A-24): `expireInSeconds: 600` on the worker instance
+  applies to `push-to-github`, whose worst case exceeds it; no `singletonKey`; `generate-export`
+  (sent by web) has no policy at all. Fix: queue-level policy via `createQueue`, `singletonKey`,
+  dead-letter queues.
+- [ ] **S6 — Export manifest points at deleted files:** seven of the swap/exclusion targets in
+  `server/worker/config/export-manifest.ts` do not exist and `file-collector.ts` fails open. Fix:
+  remove dead entries, `manifestPathProblems()` test, throw on a missing swap target.
+- [ ] **S7 — Denylist ships server-only deps:** `pino` reaches every customer site; four listed
+  exclusions are not even in `package.json`. Fix: deps ⊆ imports ratchet test.
+- [ ] **Shared `QUEUES` constant:** queue names are bare literals in eight files. One owner in
+  `server/shared/queues.ts`.
 
 ### Editor — in flight (editor lane)
 
-- [ ] **P1, P2 — Editor persistence defects** found by the audit's store review.
-- [ ] **Save read-modify-write window and save toast:** the save path re-reads and re-writes without
-  a guard, and the toast can report success for a superseded snapshot (relates to A-27).
+- [ ] **C8 — Lost updates from read-modify-write on stale render snapshots:** `AdvancedPanel`
+  `handleApplyThemeColors` rewrites the whole sections array from the rendered prop; five
+  `updatePage({ translations })` sites do the same. Fix: RMW inside the store `set`.
+- [ ] **C9 — Green toast on total failure:** blog import reports "Imported 0 blog posts." as success
+  because `saveBlogPost` resolves `false` instead of rejecting.
+- [ ] **C10 — Silent failed save** (A-27): `queries.savePage` swallows the Postgres error and
+  `EditorLayout.handleSave` ignores the boolean; no toast. Also the A-21 floor (refuse to save an
+  empty serialized sections array for a page that has sections) and surfacing sections dropped by
+  the lenient load.
+- [ ] **P1 — Three full-page `JSON.stringify` per keystroke:** the zundo `equality` function
+  serializes every top-level key twice, and `use-auto-backup` serializes before its debounce.
+- [ ] **P2 — Hand-rolled store mirrors instead of selectors** (C5 above): ten raw `.subscribe()`
+  sites; `useStore(storeApi, selector)` everywhere; memoize the keyboard-shortcut options.
 
 ### Renderer and page shell — in flight
 
-- [ ] **T4** — see "Type and extension safety" above. *In flight:* renderer lane.
-- [ ] **R1 / R4 / C3** — see "Reuse and drift" and "Cognitive load" above. *In flight:* the visual
-  lane is collapsing the section-page shell; that PR is held for visual review before merge.
+- [ ] **T4** — see "Type and extension safety" above. *In flight:* renderer lane restores the
+  discriminant (`Section | UnknownSection` collapses it, leaving 72 unchecked content reads).
+- [ ] **R1 / R4 / C3** — see "Reuse and drift" and "Cognitive load" above, plus the audit's
+  **C3 — `enhancedGalleryOverlayText`** string-vs-boolean mismatch (owner text never renders).
+  *In flight:* the visual lane collapses `src/pages/SectionPage.tsx` (four divergences from the
+  shell that actually publishes); that PR is held for visual review before merge.
+
+### Documentation drift — landed (this change)
+
+- [x] **D1 — `improvement-plan.md` production-readiness section was 97% stale.**
+- [x] **D2 — `production-readiness-audit.md` had no supersession banner.**
+- [x] **D3 — No database runbook / `supabase/README.md`;** `db:types` script added (generated types
+  still to be adopted).
+- [x] **D4 — `server/shared` dual-compilation rule was undocumented.**
 
 ### AI readability
 
@@ -254,8 +296,6 @@ points back rather than duplicating the item.
 - [ ] **Scaffold split** — see `C3` in "Cognitive load" above.
 - [ ] **Panel splits** — see `C4` in "Cognitive load" above.
 - [ ] **`T5` types split** — see "Type and extension safety" above.
-- [ ] **C8–C10, D1–D4:** recorded by the audit but not re-verified against source for this entry.
-  Expand them from the owning lane's notes before acting on them.
 
 ## Intentional constraints
 
