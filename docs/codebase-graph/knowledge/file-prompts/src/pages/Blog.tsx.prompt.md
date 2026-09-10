@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Load the full adapted page and articles, rendering its editable blog landing or the native index with visible load errors.",
   "confidence": "verified",
-  "reviewed_hash": "d009a75d4605",
+  "reviewed_hash": "ba0b124234ef",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" loc="149" blast_radius="medium" current_hash="d009a75d4605" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="ba0b124234ef" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Load the full adapted page and articles, rendering its editable blog landing or the native index with visible load errors.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; then fetches blog_posts filtered by that page's id and published=true. Not a multi-tenant page selector — assumes a single-page workspace.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Blog (line 17) — React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent. [verified]
+- [fn] Blog — React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Run: `npx vitest run src/pages/__tests__/Blog.test.tsx`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

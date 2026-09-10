@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-schema-org.test.ts",
   "purpose": "Test useSchemaOrg: injects WebSite and conditional Organization ld+json schemas, respects seo_title/seo_description, multi-language availableLanguage, enabled=false/null suppression, and unmount cleanup.",
   "confidence": "verified",
-  "reviewed_hash": "6c5545a2744a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-schema-org.test.ts" language="ts" loc="151" blast_radius="low" current_hash="6c5545a2744a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useSchemaOrg: injects WebSite and conditional Organization ld+json schemas, respects seo_title/seo_description, multi-language availableLanguage, enabled=false/null suppression, and unmount cleanup.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-schema-org.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

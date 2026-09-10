@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "65e5ebef38fc",
+  "reviewed_hash": "2e294b618dc3",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="310" blast_radius="medium" current_hash="65e5ebef38fc" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="2e294b618dc3" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (line 38, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -121,13 +118,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

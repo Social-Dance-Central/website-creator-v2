@@ -6,7 +6,7 @@
   "path": "src/components/ui/resizable.tsx",
   "purpose": "Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, ResizablePanel, and ResizableHandle components used by the editor layout.",
   "confidence": "verified",
-  "reviewed_hash": "e3d1284572f8",
+  "reviewed_hash": "3c614fcaaf32",
   "symbols": {
     "ResizableHandle": {
       "purpose": "drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/resizable.tsx" language="tsx" loc="54" blast_radius="medium" current_hash="e3d1284572f8" review_status="verified">
+<file_context path="src/components/ui/resizable.tsx" language="tsx" blast_radius="medium" current_hash="3c614fcaaf32" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, ResizablePanel, and ResizableHandle components used by the editor layout.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ResizablePanelGroup (line 6) — flex panel container (data-slot=resizable-panel-group); direction via data-[panel-group-direction] [verified]
-- [fn] ResizablePanel (line 22) — individual panel (data-slot=resizable-panel) [verified]
-- [fn] ResizableHandle (line 28) — drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop [verified]
+- [fn] ResizablePanelGroup — flex panel container (data-slot=resizable-panel-group); direction via data-[panel-group-direction] [verified]
+- [fn] ResizablePanel — individual panel (data-slot=resizable-panel) [verified]
+- [fn] ResizableHandle — drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ No automated tests. Manual: open editor, drag the panel resize handle between si
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

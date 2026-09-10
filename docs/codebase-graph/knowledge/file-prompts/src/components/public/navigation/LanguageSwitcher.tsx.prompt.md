@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/LanguageSwitcher.tsx",
   "purpose": "Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.",
   "confidence": "verified",
-  "reviewed_hash": "ee3808459918",
+  "reviewed_hash": "6398adfef726",
   "symbols": {
     "LanguageSwitcher": {
       "purpose": "Render language switcher with four display modes; returns null when enabledLanguages.length <= 1.",
@@ -30,12 +30,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" loc="202" blast_radius="medium" current_hash="ee3808459918" review_status="verified">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="6398adfef726" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Compact mode cycles through enabledLanguages by index on each click (no dropdown). Dropdown and full-names modes share the same open/close toggle and keyboard-escape handler wired via useEffect. textColor/backgroundColor props are passed as hex strings and run through toCSS() before being applied as inline style — they are not Tailwind classes.
 <!-- SEMANTIC:END purpose-notes -->
@@ -43,7 +40,7 @@ Compact mode cycles through enabledLanguages by index on each click (no dropdown
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageSwitcher (line 18, exported) — Render language switcher with four display modes; returns null when enabledLanguages.length <= 1. [verified]
+- [fn] LanguageSwitcher (exported) — Render language switcher with four display modes; returns null when enabledLanguages.length <= 1. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -106,13 +103,7 @@ Tests cover: null render when single language; dropdown open/close/select/aria-s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

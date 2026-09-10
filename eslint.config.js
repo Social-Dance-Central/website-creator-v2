@@ -25,6 +25,53 @@ const CHROME_TOKEN_SELECTORS = [
   },
 ];
 
+// ── Module boundary: what the browser bundle may pull out of shared/ ──────────
+// `shared/` holds code used by BOTH the Vite client and the Node server. Only the
+// pure, dependency-free modules are safe to bundle for the browser and for the
+// exported static sites; the rest (e.g. shared/r2-media, which drags in @aws-sdk
+// and reads process.env) would either break the export or leak server config into
+// client JS. Allow-list style: everything under @shared/* is banned except the
+// three vetted modules. Re-included by every later block that overrides
+// no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
+const SHARED_IMPORT_PATTERNS = [
+  {
+    group: ["@shared/*", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter"],
+    message:
+      "Only @shared/color-tokens, @shared/image-variants and @shared/page-adapter are browser/export-safe. Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+  },
+];
+
+// ── Module boundary: keep public/exported code free of editor & server deps ────
+// Everything under components/public, lib/public, hooks/public and
+// components/shared is copied verbatim into generated customer sites, which have
+// no editor store, no Supabase session and no query client. Importing any of these
+// there either breaks the static export or ships editor/server code to visitors.
+const PUBLIC_BOUNDARY_MESSAGE =
+  "Public/exported code must stay free of editor, store and server-only dependencies (see AGENTS.md)";
+const PUBLIC_BOUNDARY_PATTERNS = [
+  {
+    group: [
+      "@/store",
+      "@/store/*",
+      "@/lib/editor",
+      "@/lib/editor/*",
+      "@/hooks/editor",
+      "@/hooks/editor/*",
+      "@/components/editor",
+      "@/components/editor/*",
+      "@/lib/supabase",
+      "@/lib/supabase/*",
+      "@supabase/*",
+      "zustand",
+      "zustand/*",
+      "zundo",
+      "immer",
+      "@tanstack/*",
+    ],
+    message: PUBLIC_BOUNDARY_MESSAGE,
+  },
+];
+
 export default tseslint.config(
   { ignores: ["local-exports/**","dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
   js.configs.recommended,
@@ -120,6 +167,34 @@ export default tseslint.config(
       "@typescript-eslint/require-await": "off",
     },
   },
+  // ── Module boundaries (A): client code may only use the vetted shared/ modules ──
+  // Applies to all of src/ (tests included — a test that imports a server-only
+  // shared module is the same boundary break). Blocks below that also set
+  // no-restricted-imports for src/ files must spread SHARED_IMPORT_PATTERNS back in.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [...SHARED_IMPORT_PATTERNS] }],
+    },
+  },
+  // ── Module boundaries (B): public/exported zones stay export-safe ─────────────
+  // Tests are excluded (like the token blocks above): they legitimately import the
+  // editor-side adapters to assert round-trips.
+  {
+    files: [
+      "src/components/public/**/*.{ts,tsx}",
+      "src/lib/public/**/*.{ts,tsx}",
+      "src/hooks/public/**/*.{ts,tsx}",
+      "src/components/shared/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [...SHARED_IMPORT_PATTERNS, ...PUBLIC_BOUNDARY_PATTERNS] },
+      ],
+    },
+  },
   // ── Editor Chrome Design System: keep the two token layers apart ────────────
   // Layer A (editor chrome) uses `--chrome-*` (src/chrome.css); Layer B (the
   // customer site theme) uses `--primary/--secondary/--accent/shadow-card`. A
@@ -175,6 +250,9 @@ export default tseslint.config(
         "error",
         {
           patterns: [
+            // Re-included: this block replaces the src/** shared-module boundary
+            // (A) for editor files, so the allow-list has to be repeated here.
+            ...SHARED_IMPORT_PATTERNS,
             {
               group: [
                 "@/components/ui/accordion",

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/DatePair.tsx",
   "purpose": "The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.",
   "confidence": "heuristic",
-  "reviewed_hash": "37662ea18cac",
+  "reviewed_hash": "d50700254a3d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,21 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="37662ea18cac" review_status="verified">
+<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" blast_radius="medium" current_hash="d50700254a3d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDateInputValue (line 29, exported) — Normalize any stored date string to the `YYYY-MM-DD` a native `<input type="date">` requires, so a saved value restores into the picker regardless of how it was stored. [docstring]
-- [fn] DateBox (line 58, exported) — One field-model date box. [docstring]
-- [fn] DatePair (line 137, exported) — Two date boxes with an arrow between — the canonical start→end range control. [docstring]
+- [fn] toDateInputValue (exported) — Normalize any stored date string to the `YYYY-MM-DD` a native `<input type="date">` requires, so a saved value restores into the picker regardless of how it was stored. [docstring]
+- [fn] DateBox (exported) — One field-model date box. [docstring]
+- [fn] DatePair (exported) — Two date boxes with an arrow between — the canonical start→end range control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,13 +77,7 @@ The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/HtmlBlockSection.test.tsx",
   "purpose": "Verify HtmlBlockSection empty state, title, alignment variants, isFullWidth, and SafeHtml wrapper class.",
   "confidence": "verified",
-  "reviewed_hash": "8400558961c8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/HtmlBlockSection.test.tsx" language="tsx" loc="116" blast_radius="low" current_hash="8400558961c8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify HtmlBlockSection empty state, title, alignment variants, isFullWidth, and SafeHtml wrapper class.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/HtmlBlockSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

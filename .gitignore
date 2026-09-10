@@ -13,6 +13,8 @@ local-exports/
 *.tsbuildinfo
 .DS_Store
 .omc/
-# Ignore local Claude state but keep committed, team-shared skills
+# Ignore local Claude state but keep committed, team-shared skills and settings
+# (settings.local.json stays ignored — only the shared settings.json is kept).
 .claude/*
 !.claude/skills/
+!.claude/settings.json

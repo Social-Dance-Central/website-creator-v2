@@ -10,6 +10,7 @@ import {
   collectUIComponentFiles,
   collectLibFiles,
   collectRootLibFiles,
+  collectSchemaFiles,
   collectConstantFiles,
   collectSharedComponentFiles,
   collectHookFiles,
@@ -51,6 +52,7 @@ let root: string;
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "fc-"));
+  seedManifestFiles();
 });
 
 afterEach(() => {
@@ -67,6 +69,22 @@ function writeBytes(rel: string, bytes: Buffer) {
   const p = join(root, rel);
   mkdirSync(join(p, ".."), { recursive: true });
   writeFileSync(p, bytes);
+}
+
+/**
+ * Every path declared in EXPORT_MANIFEST must exist or the collector throws by
+ * design (see resolveManifestPath). Seed placeholders for all of them into the
+ * temp root so each test only has to write the files it actually asserts on;
+ * individual tests overwrite the placeholders they care about.
+ */
+function seedManifestFiles() {
+  for (const asset of EXPORT_MANIFEST.staticAssets) writeBytes(asset.source, Buffer.from([0x00]));
+  for (const p of EXPORT_MANIFEST.rootComponentFiles) write(p, "export {};");
+  for (const p of Object.values(EXPORT_MANIFEST.uiSwaps)) write(p, "export {};");
+  for (const p of EXPORT_MANIFEST.rootLibFiles) write(p, "export {};");
+  for (const p of EXPORT_MANIFEST.rootSchemaFiles) write(p, "export {};");
+  for (const name of EXPORT_MANIFEST.sharedRegistryFiles) write(`server/shared/${name}`, "export {};");
+  for (const swap of EXPORT_MANIFEST.hookSwaps) write(swap.replacement, "export {};");
 }
 
 describe("applyImportTransforms", () => {
@@ -360,9 +378,11 @@ describe("collectStaticAssets", () => {
     expect(ico?.content).toBe(bytes.toString("base64"));
   });
 
-  it("skips missing assets without throwing", () => {
-    expect(() => collectStaticAssets(root)).not.toThrow();
-    expect(collectStaticAssets(root)).toEqual([]);
+  it("throws when a declared static asset is missing", () => {
+    rmSync(join(root, "public/branding/sdc-logo.png"));
+    expect(() => collectStaticAssets(root)).toThrow(
+      /EXPORT_MANIFEST\.staticAssets .*public\/branding\/sdc-logo\.png/,
+    );
   });
 });
 
@@ -389,20 +409,23 @@ describe("collectFontAssets", () => {
 });
 
 describe("collectSharedRegistryFiles", () => {
-  it("returns [] when the shared registry file does not exist", () => {
-    // No files written — server/shared/color-tokens.ts absent
-    expect(collectSharedRegistryFiles(root)).toEqual([]);
+  it("throws when a declared shared registry file does not exist", () => {
+    rmSync(join(root, "server/shared/color-tokens.ts"));
+    expect(() => collectSharedRegistryFiles(root)).toThrow(
+      /EXPORT_MANIFEST\.sharedRegistryFiles .*server\/shared\/color-tokens\.ts/,
+    );
   });
 
   it("collects color-tokens.ts from server/shared and emits it under src/shared/", () => {
     write("server/shared/color-tokens.ts", `export const tokens = { primary: "#fff" };`);
 
     const files = collectSharedRegistryFiles(root);
+    const tokens = files.find((f) => f.path === "src/shared/color-tokens.ts");
 
-    expect(files).toHaveLength(1);
-    expect(files[0]!.path).toBe("src/shared/color-tokens.ts");
-    expect(files[0]!.encoding).toBe("utf8");
-    expect(files[0]!.content).toContain("primary");
+    expect(files).toHaveLength(EXPORT_MANIFEST.sharedRegistryFiles.length);
+    expect(tokens).toBeDefined();
+    expect(tokens!.encoding).toBe("utf8");
+    expect(tokens!.content).toContain("primary");
   });
 
   it("applies @shared/ → @/shared/ transform to the collected file content", () => {
@@ -412,9 +435,10 @@ describe("collectSharedRegistryFiles", () => {
     );
 
     const files = collectSharedRegistryFiles(root);
+    const tokens = files.find((f) => f.path === "src/shared/color-tokens.ts");
 
-    expect(files[0]!.content).toContain('@/shared/utils');
-    expect(files[0]!.content).not.toContain('@shared/utils');
+    expect(tokens!.content).toContain('@/shared/utils');
+    expect(tokens!.content).not.toContain('@shared/utils');
   });
 });
 
@@ -428,7 +452,7 @@ describe("collectUIComponentFiles: missing swap replacement", () => {
 
     withUiSwap("widget.tsx", "src/components/ui/widget-static.tsx", () => {
       expect(() => collectUIComponentFiles(root)).toThrow(
-        /uiSwaps\["widget\.tsx"\] points at a missing file/,
+        /uiSwaps\["widget\.tsx"\] points at a file that does not exist/,
       );
     });
   });
@@ -450,9 +474,19 @@ describe("collectHookFiles: missing swap replacement", () => {
       },
       () => {
         expect(() => collectHookFiles(root)).toThrow(
-          /hookSwaps replacement is missing: src\/hooks\/export-swaps\/useFormStatic\.ts/,
+          /hookSwaps.*src\/hooks\/export-swaps\/useFormStatic\.ts/,
         );
       },
     );
+  });
+});
+
+describe("manifest source files", () => {
+  it.each([
+    ["rootLibFiles", "src/lib/section-layout-matrix.ts", collectRootLibFiles],
+    ["rootSchemaFiles", "src/schemas/button.ts", collectSchemaFiles],
+  ] as const)("fails loudly when a %s entry disappears", (field, source, collect) => {
+    rmSync(join(root, source));
+    expect(() => collect(root)).toThrow(`EXPORT_MANIFEST.${field} points at a file that does not exist: "${source}"`);
   });
 });

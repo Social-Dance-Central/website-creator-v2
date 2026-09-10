@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/media.test.ts",
   "purpose": "Exercise media API routes (/upload-url, /delete-media, /cleanup-page-media, /migrate-media-to-r2) including R2 configured/unconfigured and error paths via supertest.",
   "confidence": "verified",
-  "reviewed_hash": "e477f9272882",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media.test.ts" language="ts" loc="287" blast_radius="low" current_hash="e477f9272882" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise media API routes (/upload-url, /delete-media, /cleanup-page-media, /migrate-media-to-r2) including R2 configured/unconfigured and error paths via supertest.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/media.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

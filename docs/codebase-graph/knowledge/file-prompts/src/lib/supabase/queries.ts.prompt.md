@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "bb45015829cb",
+  "reviewed_hash": "f1e133c5bebe",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,35 +79,32 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="532" blast_radius="high" current_hash="bb45015829cb" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="f1e133c5bebe" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Read pages with loss-aware recovery and save transactional revision-checked explicit changes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mapRowToPageSummary (line 40, exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
-- [fn] resolvePageRole (line 60) — Resolve the current user's role on a page. [docstring]
-- [fn] listMyPages (line 79, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
-- [fn] createPage (line 126, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
-- [class] IncompletePageError (line 173, exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
-- [fn] fetchPage (line 179, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
-- [class] SaveConflictError (line 259, exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
-- [fn] savePage (line 271, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
-- [fn] fetchBlogPosts (line 307, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 327, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
-- [fn] deleteBlogPost (line 346, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 361, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 411, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 441, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 465, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 494, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 515, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] mapRowToPageSummary (exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
+- [fn] resolvePageRole — Resolve the current user's role on a page. [docstring]
+- [fn] listMyPages (exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
+- [fn] createPage (exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
+- [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
+- [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
+- [fn] savePage (exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
+- [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -201,13 +198,7 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

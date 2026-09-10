@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/CenteredLayout.tsx",
   "purpose": "Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "dba03ad3d51b",
+  "reviewed_hash": "f32fc88b3e57",
   "symbols": {
     "CenteredLayout": {
       "purpose": "Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" loc="86" blast_radius="medium" current_hash="dba03ad3d51b" review_status="verified">
+<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" blast_radius="medium" current_hash="f32fc88b3e57" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CenteredLayout (line 28, exported) — Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode. [verified]
+- [fn] CenteredLayout (exported) — Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ No direct test coverage. Exercised indirectly via `src/components/public/hero/__
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - New hero fields that need to appear in the centered layout must be: (1) added to heroContentSchema, (2) threaded into one of the pre-built nodes in HeroSection, OR (3) added as a new prop to CenteredLayout and plumbed through HeroSection's centered case (lines 287–307).

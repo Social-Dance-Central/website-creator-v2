@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/BlogSection.tsx",
   "purpose": "Render published site articles in editable grid, list or featured layouts with working article links and post limits.",
   "confidence": "verified",
-  "reviewed_hash": "b8ed6b36d024",
+  "reviewed_hash": "ade6de2980ec",
   "symbols": {
     "BlogCard": {
       "purpose": "verified",
@@ -31,23 +31,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" loc="244" blast_radius="medium" current_hash="b8ed6b36d024" review_status="verified">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="ade6de2980ec" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render published site articles in editable grid, list or featured layouts with working article links and post limits.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Posts are read from `section.content.posts` (array of BlogPost) — there is no Supabase integration yet; a comment in the source notes this as future work. Layout variants: "grid" (default, 3-col), "list" (BlogListCard), "featured" (first post large left + 2 smaller right, only when posts.length >= 3). onBlogNavigate is suppressed in isPreview mode (no click handlers on cards). No rich-text rendering — all text fields (title, excerpt) are plain strings from BlogPost type.
+Posts come from BlogPostsContext (published site articles), with section.content.posts retained as a legacy fallback when no provider exists. Layout variants are grid, list, and featured; featured highlights the first three posts and renders the remaining selected posts below. Cards link to /blog/:slug; preview clicks are intercepted and optional onBlogNavigate handles ordinary public clicks. Titles and excerpts render as plain text.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatDate (line 24) — verified [verified]
-- [fn] BlogCard (line 41) — verified [verified]
-- [fn] BlogListCard (line 90) — verified [verified]
-- [fn] BlogSection (line 133, exported) — verified [verified]
+- [fn] formatDate — verified [verified]
+- [fn] BlogCard — verified [verified]
+- [fn] BlogListCard — verified [verified]
+- [fn] BlogSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,10 +75,10 @@ Posts are read from `section.content.posts` (array of BlogPost) — there is no 
 <!-- SEMANTIC:BEGIN invariants -->
 - BlogPostsContext supplies real articles in editor previews and exports. A supplied empty array overrides stale inline posts. Without a provider, legacy content.posts remains supported. Only published site articles render, newest publication first; postCount defaults to 6 and clamps to 1–50. Featured layout styles the first three and retains remaining selected posts. Cards link to /blog/:slug; View All links to /blog. Preview card clicks remain intercepted.
 - Consumes content fields from section.content: `title` (string), `blogLayout` ("grid"|"list"|"featured"), `showViewAll` (boolean, default true), `posts` (BlogPost[]).
-- Paired editor: BlogSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- Paired editor: `BlogSectionEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — post title/excerpt are plain strings; SafeHtml/RichTextContent are not used.
 - "featured" layout requires posts.length >= 3; falls through to "grid" if fewer posts (the ternary checks layout === "featured" && posts.length >= 3).
-- Card click handlers are only wired when isPreview is false — in preview, cards are non-interactive.
+- Card click handlers prevent navigation in preview and preserve native modified clicks on public sites.
 - effectiveColors maps to cardBackground, cardText, heading, secondaryText, primary — these are applied as inline styles; CSS variable fallbacks handle undefined values.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -106,13 +103,7 @@ Key cases: empty posts shows empty state, grid layout renders cards, list layout
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

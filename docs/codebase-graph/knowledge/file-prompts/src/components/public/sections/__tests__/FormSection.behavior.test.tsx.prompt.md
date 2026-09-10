@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/FormSection.behavior.test.tsx",
   "purpose": "Exercise FormSection render, required-field validation, time-check spam protection, successful and failed submission flows including success state reset and network-error messaging.",
   "confidence": "verified",
-  "reviewed_hash": "77bd6a9a2fc3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.behavior.test.tsx" language="tsx" loc="274" blast_radius="low" current_hash="77bd6a9a2fc3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise FormSection render, required-field validation, time-check spam protection, successful and failed submission flows including success state reset and network-error messaging.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/FormSection.behavior.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

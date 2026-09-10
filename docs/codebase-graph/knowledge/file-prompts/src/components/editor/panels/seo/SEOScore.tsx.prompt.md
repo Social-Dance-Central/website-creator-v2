@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOScore.tsx",
   "purpose": "Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).",
   "confidence": "verified",
-  "reviewed_hash": "558ef11a9ca8",
+  "reviewed_hash": "13ae6dd8d268",
   "symbols": {
     "SEOScore": {
       "purpose": "Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="558ef11a9ca8" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" blast_radius="medium" current_hash="13ae6dd8d268" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScore (line 13, exported) — Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc. [verified]
+- [fn] SEOScore (exported) — Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -79,13 +76,7 @@ No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

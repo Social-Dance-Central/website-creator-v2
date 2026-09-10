@@ -6,7 +6,7 @@
   "path": "server/shared/queue-policy.ts",
   "purpose": "Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row.",
   "confidence": "verified",
-  "reviewed_hash": "33b1eec69dcd",
+  "reviewed_hash": "fc24c1d82c68",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,20 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/queue-policy.ts" language="ts" loc="89" blast_radius="high" current_hash="33b1eec69dcd" review_status="verified">
+<file_context path="server/shared/queue-policy.ts" language="ts" blast_radius="high" current_hash="fc24c1d82c68" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] queuePolicy (line 47, exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
-- [fn] queueRowPolicy (line 76, exported) — The same policy shaped for `createQueue`/`updateQueue`, plus the one setting that CANNOT be sent per job: `policy`. [docstring]
+- [fn] queuePolicy (exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
+- [fn] queueRowPolicy (exported) — The same policy shaped for `createQueue`/`updateQueue`, plus the one setting that CANNOT be sent per job: `policy`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ Worker constructor defaults do not govern web or CLI senders; all producers must
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

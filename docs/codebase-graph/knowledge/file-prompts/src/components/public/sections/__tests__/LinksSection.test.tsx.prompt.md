@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/LinksSection.test.tsx",
   "purpose": "Verify LinksSection renders URL, WhatsApp, and scroll link types as correct anchors with proper hrefs, shows empty state for missing or malformed links, and renders label text.",
   "confidence": "verified",
-  "reviewed_hash": "6ea1e642c3bc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/LinksSection.test.tsx" language="tsx" loc="177" blast_radius="low" current_hash="6ea1e642c3bc" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify LinksSection renders URL, WhatsApp, and scroll link types as correct anchors with proper hrefs, shows empty state for missing or malformed links, and renders label text.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/LinksSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

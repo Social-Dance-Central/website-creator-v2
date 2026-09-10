@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/section-type-sql-parity.test.ts",
   "purpose": "Assert every zod enum value save_full_page casts to SQL exists in the matching PostgreSQL enum declared under supabase/migrations.",
   "confidence": "heuristic",
-  "reviewed_hash": "b1c20a03972b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/section-type-sql-parity.test.ts" language="ts" loc="131" blast_radius="low" current_hash="b1c20a03972b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Assert every zod enum value save_full_page casts to SQL exists in the matching PostgreSQL enum declared under supabase/migrations.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/section-type-sql-parity.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

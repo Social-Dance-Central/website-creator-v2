@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "012035f89ee3",
+  "reviewed_hash": "a4ef4492d1a9",
   "symbols": {
     "job:generate-export": {
       "purpose": "Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.",
@@ -35,19 +35,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="451" blast_radius="high" current_hash="012035f89ee3" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a4ef4492d1a9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 112) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,10 +96,10 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 281) — Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.
-- job:push-to-github (line 320) — Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.
-- job:transcode-video (line 341) — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
-- job:generate-image-variants (line 374) — Process authorized image variants with explicit queue retry handling.
+- job:generate-export — Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.
+- job:push-to-github — Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.
+- job:transcode-video — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
+- job:generate-image-variants — Process authorized image variants with explicit queue retry handling.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -141,13 +138,7 @@ Cover stub mode, queue creation and policy updates, singleton push handoffs, ret
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

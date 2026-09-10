@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/section-layout-matrix.test.ts",
   "purpose": "Verify section-layout-matrix helpers including card-grid column mapping, allowed-layout matrix per section type, card-span logic, and default-layout resolution.",
   "confidence": "verified",
-  "reviewed_hash": "574861598015",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/section-layout-matrix.test.ts" language="ts" loc="217" blast_radius="low" current_hash="574861598015" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify section-layout-matrix helpers including card-grid column mapping, allowed-layout matrix per section type, card-span logic, and default-layout resolution.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/section-layout-matrix.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

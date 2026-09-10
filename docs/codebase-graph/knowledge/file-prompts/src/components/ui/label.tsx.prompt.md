@@ -6,7 +6,7 @@
   "path": "src/components/ui/label.tsx",
   "purpose": "Render a styled <label> that inherits disabled state from a parent group and from a sibling peer input.",
   "confidence": "verified",
-  "reviewed_hash": "fc58859ab5ee",
+  "reviewed_hash": "253180fbc8ce",
   "symbols": {
     "Label": {
       "purpose": "Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/label.tsx" language="tsx" loc="19" blast_radius="high" current_hash="fc58859ab5ee" review_status="verified">
+<file_context path="src/components/ui/label.tsx" language="tsx" blast_radius="high" current_hash="253180fbc8ce" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a styled <label> that inherits disabled state from a parent group and from a sibling peer input.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Label (line 5) — Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns. [verified]
+- [fn] Label — Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ No automated tests. Manual check: pair Label with a disabled Input in any editor
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

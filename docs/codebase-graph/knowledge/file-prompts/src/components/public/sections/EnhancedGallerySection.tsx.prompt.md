@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "016fdf515a64",
+  "reviewed_hash": "3ffe480ae2b8",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="478" blast_radius="medium" current_hash="016fdf515a64" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="3ffe480ae2b8" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHoverClasses (line 44) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
-- [fn] EnhancedGallerySection (line 52, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
+- [fn] getHoverClasses — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
+- [fn] EnhancedGallerySection (exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,7 +70,7 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. Paired editor: `EnhancedGalleryEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 
 INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` uses the shared `handleImgVariantError(image.url)` (from `image-cdn.ts`), which — only when a precomputed variant 404s — swaps once to the Cloudflare runtime transform of the original (guarded by `data-fell-back`, no reload loop), so a missing/not-yet-generated variant never leaves a thumbnail blank. The happy path (variant present) never fires `onError`, so Cloudflare (billed) is a fallback only, never the default. Do NOT reintroduce a homegrown `onError` that swaps to the full-resolution `image.url`. Display `<img>` (renderImage + strip) set `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
 
@@ -103,13 +100,7 @@ Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaul
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

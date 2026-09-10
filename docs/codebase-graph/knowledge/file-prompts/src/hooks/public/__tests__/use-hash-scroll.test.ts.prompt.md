@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-hash-scroll.test.ts",
   "purpose": "Test useHashScroll: scrolls to hash-matched element when ready, clamps negative top to 0, skips when ready=false or element absent, and removes event listeners on unmount.",
   "confidence": "verified",
-  "reviewed_hash": "501a0cfbc8f3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-hash-scroll.test.ts" language="ts" loc="110" blast_radius="low" current_hash="501a0cfbc8f3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useHashScroll: scrolls to hash-matched element when ready, clamps negative top to 0, skips when ready=false or element absent, and removes event listeners on unmount.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-hash-scroll.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

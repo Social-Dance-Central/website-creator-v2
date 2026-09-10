@@ -6,7 +6,7 @@
   "path": "src/lib/public/subpage-head.ts",
   "purpose": "Compute a sub-page's SEO <head> title/description AND canonical URL with precedence: the page-node's own content overrides (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO / derived site canonical. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "99f70b92c4de",
+  "reviewed_hash": "b96db13e1dbb",
   "symbols": {
     "isAdvancedSeoEnabled": {
       "purpose": "Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat).",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/subpage-head.ts" language="ts" loc="113" blast_radius="medium" current_hash="99f70b92c4de" review_status="verified">
+<file_context path="src/lib/public/subpage-head.ts" language="ts" blast_radius="medium" current_hash="b96db13e1dbb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compute a sub-page's SEO <head> title/description AND canonical URL with precedence: the page-node's own content overrides (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO / derived site canonical. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAdvancedSeoEnabled (line 35, exported) — Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat). [verified]
-- [fn] resolveSubPageCanonical (line 59, exported) — Resolve a sub-page's canonical URL: the per-page content.canonical_url override emitted verbatim (trimmed) when Advanced SEO is on, else the derived site base (page.canonical_url) + slug; undefined when neither is set. [verified]
-- [fn] subPageHeadFields (line 76, exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content). [verified]
+- [fn] isAdvancedSeoEnabled (exported) — Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat). [verified]
+- [fn] resolveSubPageCanonical (exported) — Resolve a sub-page's canonical URL: the per-page content.canonical_url override emitted verbatim (trimmed) when Advanced SEO is on, else the derived site base (page.canonical_url) + slug; undefined when neither is set. [verified]
+- [fn] subPageHeadFields (exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,13 +114,7 @@ Compute a sub-page's SEO <head> title/description AND canonical URL with precede
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

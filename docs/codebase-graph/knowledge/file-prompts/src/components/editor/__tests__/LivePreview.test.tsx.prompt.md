@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/LivePreview.test.tsx",
   "purpose": "Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.",
   "confidence": "verified",
-  "reviewed_hash": "0fc36b517cc9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" loc="257" blast_radius="low" current_hash="0fc36b517cc9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

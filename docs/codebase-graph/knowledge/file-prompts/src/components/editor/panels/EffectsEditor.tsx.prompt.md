@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/EffectsEditor.tsx",
   "purpose": "Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.",
   "confidence": "verified",
-  "reviewed_hash": "8960b4c26b53",
+  "reviewed_hash": "f20840bed9fd",
   "symbols": {
     "EffectsEditor": {
       "purpose": "Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="8960b4c26b53" review_status="verified">
+<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="f20840bed9fd" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBorderRadiusValue (line 23) — Maps border-radius token string (none/small/medium/large) to a CSS pixel value [verified]
-- [fn] getPreviewShadow (line 33) — Maps effect style string to an inline box-shadow value for non-glow styles [verified]
-- [fn] isGlowStyle (line 44) — Returns true when the effect style string starts with 'glow-' [verified]
-- [fn] EffectsEditor (line 48, exported) — Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity [verified]
+- [fn] getBorderRadiusValue — Maps border-radius token string (none/small/medium/large) to a CSS pixel value [verified]
+- [fn] getPreviewShadow — Maps effect style string to an inline box-shadow value for non-glow styles [verified]
+- [fn] isGlowStyle — Returns true when the effect style string starts with 'glow-' [verified]
+- [fn] EffectsEditor (exported) — Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,13 +105,7 @@ Run: `npx vitest run src/components/editor/panels/__tests__/EffectsEditor.test.t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

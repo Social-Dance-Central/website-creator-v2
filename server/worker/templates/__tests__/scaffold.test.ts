@@ -130,6 +130,8 @@ describe("generatePackageJson", () => {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
     };
+    // Only repository-owned dependency versions reach this test; no untrusted input.
+    // eslint-disable-next-line security/detect-unsafe-regex
     const exact = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
     const offenders: string[] = [];
     for (const map of [pkg.dependencies, pkg.devDependencies]) {

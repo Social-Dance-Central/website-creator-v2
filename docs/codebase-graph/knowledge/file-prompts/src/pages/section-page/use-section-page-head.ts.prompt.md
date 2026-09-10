@@ -6,7 +6,7 @@
   "path": "src/pages/section-page/use-section-page-head.ts",
   "purpose": "Apply hosted sub-page metadata using shared SEO precedence and translated page content.",
   "confidence": "verified",
-  "reviewed_hash": "a9dafa540c47",
+  "reviewed_hash": "07df6e2ed54e",
   "symbols": {
     "useSectionPageHead": {
       "purpose": "Configure document head and structured data from translated section/page metadata, canonical settings, languages and theme.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/section-page/use-section-page-head.ts" language="ts" loc="57" blast_radius="medium" current_hash="a9dafa540c47" review_status="verified">
+<file_context path="src/pages/section-page/use-section-page-head.ts" language="ts" blast_radius="medium" current_hash="07df6e2ed54e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Apply hosted sub-page metadata using shared SEO precedence and translated page content.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSectionPageHead (line 20, exported) — Configure document head and structured data from translated section/page metadata, canonical settings, languages and theme. [verified]
+- [fn] useSectionPageHead (exported) — Configure document head and structured data from translated section/page metadata, canonical settings, languages and theme. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,13 +86,7 @@ Run npx vitest run src/pages/__tests__/SectionPage.test.tsx src/pages/__tests__/
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -53,14 +53,16 @@ export function validateKnowledge(nodes: KGNode[], edges: KGEdge[]): ValidationR
     }
   }
 
-  // Unfilled purposes (substantive files and their symbols) — enrichment debt.
+  // Unfilled purposes — enrichment debt. Test *files* are counted (their one-line
+  // "what this covers" purpose is the whole point of a light-template prompt); the
+  // scanner emits no symbol nodes inside test files, so those are skipped.
   let unfilled = 0;
   for (const n of nodes) {
     const filePart = n.id.split("::")[0] ?? n.id;
-    if (isTestPath(filePart)) continue;
+    if (isTestPath(filePart) && n.id.includes("::")) continue;
     if (n.purpose.trim() === "") unfilled++;
   }
-  if (unfilled > 0) warnings.push(`${String(unfilled)} substantive node(s) still have an empty purpose`);
+  if (unfilled > 0) warnings.push(`${String(unfilled)} node(s) still have an empty purpose`);
 
   // Import cycles among file nodes are returned for the committed semantic-debt ratchet.
   const cycles = findCycles(importsAdj);

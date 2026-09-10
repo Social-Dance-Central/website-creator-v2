@@ -6,7 +6,7 @@
   "path": "src/components/ui/radio-group.tsx",
   "purpose": "Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup and RadioGroupItem with checked/invalid/disabled states.",
   "confidence": "verified",
-  "reviewed_hash": "e016e7ddc294",
+  "reviewed_hash": "5f6e700001d6",
   "symbols": {
     "RadioGroup": {
       "purpose": "Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="medium" current_hash="e016e7ddc294" review_status="verified">
+<file_context path="src/components/ui/radio-group.tsx" language="tsx" blast_radius="medium" current_hash="5f6e700001d6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup and RadioGroupItem with checked/invalid/disabled states.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RadioGroup (line 6) — Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'. [verified]
-- [fn] RadioGroupItem (line 16) — Circular radio button (size-4, rounded-full); uses data-checked for fill/text-primary-foreground; contains RadioPrimitive.Indicator with absolute centered dot; extended tap target via after:-inset-x-3/-inset-y-2. [verified]
+- [fn] RadioGroup — Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'. [verified]
+- [fn] RadioGroupItem — Circular radio button (size-4, rounded-full); uses data-checked for fill/text-primary-foreground; contains RadioPrimitive.Indicator with absolute centered dot; extended tap target via after:-inset-x-3/-inset-y-2. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,13 +91,7 @@ No automated tests. Manual check: open ButtonEditor or DividerSelector in the ed
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

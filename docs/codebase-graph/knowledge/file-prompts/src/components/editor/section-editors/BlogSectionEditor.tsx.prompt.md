@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/BlogSectionEditor.tsx",
   "purpose": "Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "539a4e36e42d",
+  "reviewed_hash": "6b986feb83f8",
   "symbols": {
     "BlogSectionEditor": {
       "purpose": "Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="539a4e36e42d" review_status="verified">
+<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="6b986feb83f8" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogSectionEditor (line 12, exported) — Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle. [verified]
+- [fn] BlogSectionEditor (exported) — Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ No dedicated test file. Manual test: set layout to "featured" with <3 posts and 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

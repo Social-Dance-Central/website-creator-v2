@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/lib/public/__tests__/responsive-image-css.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "129c468152ea",
+  "purpose": "Verify responsiveBgMediaCss scopes overrides below Tailwind md with an optional overlay layer and blackOverlayGradient maps 0-100 opacity to alpha.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/responsive-image-css.test.ts" language="ts" loc="40" blast_radius="low" current_hash="129c468152ea" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/responsive-image-css.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

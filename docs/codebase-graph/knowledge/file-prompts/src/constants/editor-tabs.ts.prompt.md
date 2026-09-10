@@ -6,7 +6,7 @@
   "path": "src/constants/editor-tabs.ts",
   "purpose": "Declare the editor sidebar's tab registry (EDITOR_TABS + the admin tab) and derive the EditorTab union and isEditorTab narrowing guard from it.",
   "confidence": "verified",
-  "reviewed_hash": "80e95ccf3d07",
+  "reviewed_hash": "754ffcbee1e1",
   "symbols": {
     "EDITOR_ADMIN_TAB": {
       "purpose": "The admin-only tab, rendered after a divider but still a legal activeTab value.",
@@ -31,19 +31,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/editor-tabs.ts" language="ts" loc="41" blast_radius="medium" current_hash="80e95ccf3d07" review_status="verified">
+<file_context path="src/constants/editor-tabs.ts" language="ts" blast_radius="medium" current_hash="754ffcbee1e1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Declare the editor sidebar's tab registry (EDITOR_TABS + the admin tab) and derive the EditorTab union and isEditorTab narrowing guard from it.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isEditorTab (line 38, exported) — Narrow an untyped tab value (untyped base-ui callback, stale persisted state) to a known EditorTab. [verified]
+- [fn] isEditorTab (exported) — Narrow an untyped tab value (untyped base-ui callback, stale persisted state) to a known EditorTab. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ Declare the editor sidebar's tab registry (EDITOR_TABS + the admin tab) and deri
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

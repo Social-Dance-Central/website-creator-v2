@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/MobileMenu.tsx",
   "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
   "confidence": "verified",
-  "reviewed_hash": "a18aa56e7ecb",
+  "reviewed_hash": "c66b1f415f60",
   "symbols": {
     "MobileMenu": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="a18aa56e7ecb" review_status="verified">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="c66b1f415f60" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "page" (React Router Link or preview button), and default external/anchor links. Parent items with children split their label (navigates) from a ChevronDown toggle button (expands accordion) — no duplicate self-link. Depth-based indent is computed arithmetically (16 + depth*16 px paddingLeft).
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MobileMenu (line 20, exported) — verified [verified]
+- [fn] MobileMenu (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,13 +90,7 @@ Key cases: accordion open/close, scroll-type link renders `<a href>`, page-type 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

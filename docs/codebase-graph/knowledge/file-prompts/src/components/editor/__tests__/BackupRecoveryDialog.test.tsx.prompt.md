@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/BackupRecoveryDialog.test.tsx",
   "purpose": "Verify BackupRecoveryDialog renders correctly, computes changed-section diffs, and fires onRestore/onDiscard callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "a80c4123e07d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/BackupRecoveryDialog.test.tsx" language="tsx" loc="163" blast_radius="low" current_hash="a80c4123e07d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify BackupRecoveryDialog renders correctly, computes changed-section diffs, and fires onRestore/onDiscard callbacks.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/BackupRecoveryDialog.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

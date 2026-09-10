@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx",
   "purpose": "Verify FooterInfoEditor renders all fields under EditorLanguageProvider and emits updatePage for translated and non-translated fields.",
   "confidence": "verified",
-  "reviewed_hash": "bedd106ed708",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx" language="tsx" loc="142" blast_radius="low" current_hash="bedd106ed708" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify FooterInfoEditor renders all fields under EditorLanguageProvider and emits updatePage for translated and non-translated fields.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

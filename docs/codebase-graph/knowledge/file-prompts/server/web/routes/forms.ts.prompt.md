@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "e82bf2037acf",
+  "reviewed_hash": "356495b37e72",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,20 +27,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="193" blast_radius="medium" current_hash="e82bf2037acf" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="356495b37e72" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Validate form submissions against saved section configuration and send escaped notification emails.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 33) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
-- [fn] buildEmailHtml (line 64) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
+- [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,7 +72,7 @@ Validate form submissions against saved section configuration and send escaped n
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 110) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -104,13 +101,7 @@ Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Tests exercise t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

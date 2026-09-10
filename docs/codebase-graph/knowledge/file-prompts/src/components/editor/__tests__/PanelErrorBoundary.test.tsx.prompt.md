@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/PanelErrorBoundary.test.tsx",
   "purpose": "Verify PanelErrorBoundary renders the fallback UI with the error message for throwing children and passes through the happy path.",
   "confidence": "verified",
-  "reviewed_hash": "862679806c6b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/PanelErrorBoundary.test.tsx" language="tsx" loc="92" blast_radius="low" current_hash="862679806c6b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify PanelErrorBoundary renders the fallback UI with the error message for throwing children and passes through the happy path.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/PanelErrorBoundary.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

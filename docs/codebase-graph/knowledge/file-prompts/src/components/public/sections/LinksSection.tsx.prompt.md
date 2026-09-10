@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/LinksSection.tsx",
   "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
   "confidence": "verified",
-  "reviewed_hash": "ae1f5e9d9e1b",
+  "reviewed_hash": "632c81268711",
   "symbols": {
     "LinksSection": {
       "purpose": "default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="ae1f5e9d9e1b" review_status="verified">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" blast_radius="medium" current_hash="632c81268711" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinksSection (line 23, exported) — default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps [verified]
+- [fn] LinksSection (exported) — default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

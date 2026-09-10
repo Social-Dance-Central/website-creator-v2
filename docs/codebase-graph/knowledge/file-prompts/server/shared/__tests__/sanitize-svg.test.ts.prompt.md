@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/sanitize-svg.test.ts",
   "purpose": "Verify sanitize svg behavior and regression boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "67640c0f7bba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/sanitize-svg.test.ts" language="ts" loc="23" blast_radius="low" current_hash="67640c0f7bba" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify sanitize svg behavior and regression boundaries.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/sanitize-svg.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

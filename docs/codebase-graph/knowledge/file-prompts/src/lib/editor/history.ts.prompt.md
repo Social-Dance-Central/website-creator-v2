@@ -6,7 +6,7 @@
   "path": "src/lib/editor/history.ts",
   "purpose": "Session-local read model over the zundo temporal store: trackSaveMarker/unsavedCount (wired to EditorLayout's status strip) plus a parked, unwired rollback half (trackHistory/historyEntries/changesSince/rollbackTo/historyCount).",
   "confidence": "verified",
-  "reviewed_hash": "5877c8a9b99c",
+  "reviewed_hash": "33aa76015d15",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/history.ts" language="ts" loc="212" blast_radius="medium" current_hash="5877c8a9b99c" review_status="verified">
+<file_context path="src/lib/editor/history.ts" language="ts" blast_radius="medium" current_hash="33aa76015d15" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Session-local read model over the zundo temporal store: trackSaveMarker/unsavedCount (wired to EditorLayout's status strip) plus a parked, unwired rollback half (trackHistory/historyEntries/changesSince/rollbackTo/historyCount).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - summarizeChange reads sections and known Page keys through their inferred types. Hero detection uses actual app fields (title, tagline, location_text, hero_image and hero_video), not the database-only hero_content or nonexistent hero_media_url keys. Generic record access remains only for dynamic branding-key detection.
 - Save-marker arithmetic is unchanged: this read model is not an exact revision-distance model after history eviction or rollback before a save marker.
@@ -28,14 +25,14 @@ Session-local read model over the zundo temporal store: trackSaveMarker/unsavedC
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] summarizeChange (line 56) — Top-level page diff → a short sentence. [docstring]
-- [fn] trackHistory (line 95, exported) — Start capturing per-edit timestamps + summaries for a store; idempotent, returns an unsubscribe. [docstring]
-- [fn] historyEntries (line 123, exported) — The display list, newest first. [docstring]
-- [fn] trackSaveMarker (line 156, exported) — Start tracking the save marker for a store. [docstring]
-- [fn] unsavedCount (line 174, exported) — How many unsaved changes there are right now. [docstring]
-- [fn] historyCount (line 186, exported) — Total history depth — the count the "History · N" affordance shows. [docstring]
-- [fn] changesSince (line 196, exported) — How many changes rolling back to `targetIndex` (an index into `pastStates`, where 0 is the oldest kept state) would undo. [docstring]
-- [fn] rollbackTo (line 208, exported) — Roll the page back to `targetIndex` in one logical action (a single `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the result toast can offer a working "Undo". [docstring]
+- [fn] summarizeChange — Top-level page diff → a short sentence. [docstring]
+- [fn] trackHistory (exported) — Start capturing per-edit timestamps + summaries for a store; idempotent, returns an unsubscribe. [docstring]
+- [fn] historyEntries (exported) — The display list, newest first. [docstring]
+- [fn] trackSaveMarker (exported) — Start tracking the save marker for a store. [docstring]
+- [fn] unsavedCount (exported) — How many unsaved changes there are right now. [docstring]
+- [fn] historyCount (exported) — Total history depth — the count the "History · N" affordance shows. [docstring]
+- [fn] changesSince (exported) — How many changes rolling back to `targetIndex` (an index into `pastStates`, where 0 is the oldest kept state) would undo. [docstring]
+- [fn] rollbackTo (exported) — Roll the page back to `targetIndex` in one logical action (a single `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the result toast can offer a working "Undo". [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ Session-local read model over the zundo temporal store: trackSaveMarker/unsavedC
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

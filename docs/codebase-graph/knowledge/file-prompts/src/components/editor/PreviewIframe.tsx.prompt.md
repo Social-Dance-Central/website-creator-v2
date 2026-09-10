@@ -6,7 +6,7 @@
   "path": "src/components/editor/PreviewIframe.tsx",
   "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
   "confidence": "verified",
-  "reviewed_hash": "2867983331d0",
+  "reviewed_hash": "8723f8ddbcc7",
   "symbols": {
     "IframePortal": {
       "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
@@ -35,22 +35,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" loc="172" blast_radius="medium" current_hash="2867983331d0" review_status="verified">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="8723f8ddbcc7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] keyForNode (line 32) — Compute a stable deduplication key for a head element (link href or style content hash) [verified]
-- [fn] syncHead (line 44) — Clone/remove stylesheet/preconnect/preload nodes from parent head into iframe head [verified]
-- [fn] IframePortal (line 77) — Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider [verified]
-- [fn] PreviewIframe (line 153, exported) — Public wrapper: renders IframePortal in browser, plain div in JSDOM test environment [verified]
+- [fn] keyForNode — Compute a stable deduplication key for a head element (link href or style content hash) [verified]
+- [fn] syncHead — Clone/remove stylesheet/preconnect/preload nodes from parent head into iframe head [verified]
+- [fn] IframePortal — Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider [verified]
+- [fn] PreviewIframe (exported) — Public wrapper: renders IframePortal in browser, plain div in JSDOM test environment [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -109,13 +106,7 @@ Key scenarios: in JSDOM renders plain div (no iframe element); size prop maps to
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

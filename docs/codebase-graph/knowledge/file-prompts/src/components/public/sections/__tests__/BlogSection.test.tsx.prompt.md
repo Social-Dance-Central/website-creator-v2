@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/BlogSection.test.tsx",
   "purpose": "Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "71896fdfa313",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" loc="296" blast_radius="low" current_hash="71896fdfa313" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

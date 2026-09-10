@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/lib/__tests__/full-page-transfer.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "a1398e9c2459",
+  "purpose": "Verify exportFullPageToJson wrapping and convertFullPage round-trips: settings kept, identity dropped, fresh ids, CTA targets remapped, malformed input errors.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/full-page-transfer.test.ts" language="ts" loc="167" blast_radius="low" current_hash="a1398e9c2459" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/full-page-transfer.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

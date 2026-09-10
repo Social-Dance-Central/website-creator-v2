@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/components/public/__tests__/ssg-prerender.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "f2cb0452cd57",
+  "purpose": "Verify every section type prerenders server-side, a kitchen-sink page and metadata child page render via SSG, and the section-wrapper set is a stable snapshot.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/ssg-prerender.test.tsx" language="tsx" loc="104" blast_radius="low" current_hash="f2cb0452cd57" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/ssg-prerender.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

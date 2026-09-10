@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/decode-entities.test.ts",
   "purpose": "Verify decodeEntities correctly decodes named, numeric, and hex HTML entities while processing &amp; last to prevent double-decoding.",
   "confidence": "verified",
-  "reviewed_hash": "a3ea23c5c7ef",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/decode-entities.test.ts" language="ts" loc="32" blast_radius="low" current_hash="a3ea23c5c7ef" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify decodeEntities correctly decodes named, numeric, and hex HTML entities while processing &amp; last to prevent double-decoding.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/decode-entities.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

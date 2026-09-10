@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/file-collector.ts",
-  "purpose": "Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.",
+  "purpose": "Collect public sources and manifest-declared export exceptions, rejecting missing configured source paths.",
   "confidence": "verified",
-  "reviewed_hash": "1556daa3b974",
+  "reviewed_hash": "73d3c4e00513",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -33,7 +33,7 @@
       "confidence": "verified"
     },
     "collectPublicComponentFiles": {
-      "purpose": "Collect src/components/public/ files with import transforms",
+      "purpose": "Collect public components at their original paths plus required root component files.",
       "confidence": "verified"
     },
     "collectRootLibFiles": {
@@ -57,7 +57,11 @@
       "confidence": "verified"
     },
     "collectUIComponentFiles": {
-      "purpose": "Collect src/components/ui/ files, applying EXPORT_MANIFEST.uiSwaps / excludedUiComponents (both empty today) and throwing on a missing swap target",
+      "purpose": "Collect UI components with configured exclusions and swaps, rejecting missing swap replacements.",
+      "confidence": "verified"
+    },
+    "resolveManifestPath": {
+      "purpose": "Resolve a required manifest source path and throw a diagnostic naming its field and missing file.",
       "confidence": "verified"
     }
   },
@@ -67,32 +71,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="454" blast_radius="medium" current_hash="1556daa3b974" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="73d3c4e00513" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyImportTransforms (line 36, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
-- [fn] collectFilesRecursive (line 55) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
-- [fn] collectPublicComponentFiles (line 89, exported) — Collect src/components/public/ files with import transforms [verified]
-- [fn] collectUIComponentFiles (line 129, exported) — Collect src/components/ui/ files, applying EXPORT_MANIFEST.uiSwaps / excludedUiComponents (both empty today) and throwing on a missing swap target [verified]
-- [fn] collectLibFiles (line 165, exported) — Collect src/lib/public/ files with import transforms [verified]
-- [fn] collectRootLibFiles (line 192, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
-- [fn] collectSchemaFiles (line 220, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
-- [fn] collectSharedRegistryFiles (line 250, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
-- [fn] collectConstantFiles (line 272, exported) — Collect src/constants/ files with import transforms [verified]
-- [fn] collectSharedComponentFiles (line 294, exported) — Collect src/components/shared/ files with import transforms [verified]
-- [fn] collectHookFiles (line 317, exported) — Collect src/hooks/public/ files and apply EXPORT_MANIFEST.hookSwaps (empty today), throwing when a declared replacement is missing [verified]
-- [fn] collectTypeFiles (line 360, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
-- [fn] collectStaticAssets (line 400, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
-- [fn] collectFontAssets (line 427, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
+- [fn] applyImportTransforms (exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
+- [fn] resolveManifestPath — Resolve a required manifest source path and throw a diagnostic naming its field and missing file. [verified]
+- [fn] collectFilesRecursive — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
+- [fn] collectPublicComponentFiles (exported) — Collect public components at their original paths plus required root component files. [verified]
+- [fn] collectUIComponentFiles (exported) — Collect UI components with configured exclusions and swaps, rejecting missing swap replacements. [verified]
+- [fn] collectLibFiles (exported) — Collect src/lib/public/ files with import transforms [verified]
+- [fn] collectRootLibFiles (exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
+- [fn] collectSchemaFiles (exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
+- [fn] collectSharedRegistryFiles (exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
+- [fn] collectConstantFiles (exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (exported) — Collect src/hooks/public/ files and apply EXPORT_MANIFEST.hookSwaps (empty today), throwing when a declared replacement is missing [verified]
+- [fn] collectTypeFiles (exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -121,9 +123,10 @@ Collect convention-based public sources and manifest-declared export exceptions 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Public directories are convention-based recursive collectors. All exceptional root files, exclusions, component/UI/hook swaps, static assets, and browser-safe server/shared modules are declared in `server/worker/config/export-manifest.ts`.
+- Public directories are convention-based recursive collectors. All exceptional root files, exclusions, UI/hook swaps, static assets, and browser-safe server/shared modules are declared in `server/worker/config/export-manifest.ts`.
 - @shared/* imports in collected files are rewritten to @/shared/* by applyImportTransforms so the export scaffold's `@` alias resolves them; server-only @shared/* modules deliberately absent from `EXPORT_MANIFEST.sharedRegistryFiles` surface as loud build failures in the export.
-- A manifest swap whose target is missing THROWS. A stale entry is a configuration bug, not a read error to warn about: silently skipping one used to ship the editor-only original (or nothing at all) into the export. Swap resolution therefore happens OUTSIDE the read try/catch.
+- Manifest paths are resolved through `resolveManifestPath`, which THROWS (naming the manifest key and path) when the file is absent. There is no silent fallback or skip: a dangling manifest entry fails the export job loudly. Convention-based recursive directories are deliberately not routed through it (an empty public directory is legitimate).
+- Manifest lookups are performed OUTSIDE the per-file `try` blocks so a dangling-path error escapes instead of being swallowed by the read-failure `logger.warn`.
 - collectFilesRecursive skips __tests__, test, and node_modules directories.
 - All text files are encoded utf8; binary assets (branding, fonts) are encoded base64.
 <!-- SEMANTIC:END invariants -->
@@ -133,8 +136,8 @@ Collect convention-based public sources and manifest-declared export exceptions 
 <!-- SEMANTIC:BEGIN danger-zones -->
 - New exceptional files must be classified in EXPORT_MANIFEST. Browser-safe modules imported through `@shared/*` require a sharedRegistryFiles entry.
 - All readFileSync calls are synchronous I/O on the event loop (improvement-plan B4). The collector is called during generateWebapp which is already async, but these reads block the thread for large codebases.
-- Every swap/exclusion list in `EXPORT_MANIFEST` is empty today but the code paths remain; renaming either side of a future swap without updating the manifest now fails the export loudly instead of silently.
-- Hook replacements are matched by relative path; moving a source or replacement requires updating `EXPORT_MANIFEST.hookSwaps`.
+- UI swaps use bare filenames and hook replacements use source-relative paths; their replacement paths must exist before read handling begins.
+- `uiSwaps`, `excludedUiComponents` and `hookSwaps` are currently empty, so those branches are dormant — keep them working for the next swap rather than deleting them.
 - applyImportTransforms JSX inject (lines 46-51): uses a regex replace on the first React import only; files with no React import but JSX.Element usage will not get the inject.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -144,19 +147,13 @@ Collect convention-based public sources and manifest-declared export exceptions 
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run server/worker/services/__tests__/file-collector.test.ts`
+Run: `npx vitest run server/worker/services/__tests__/file-collector.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`. The collector tests seed every EXPORT_MANIFEST path into their temp root (`seedManifestFiles`) because a missing path is now a thrown error.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Change exceptional export membership only in `server/worker/config/export-manifest.ts`; keep collector logic generic and run the manifest, browser-safety, and import-resolution tests.

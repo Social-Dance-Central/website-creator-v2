@@ -6,7 +6,7 @@
   "path": "src/lib/public/simple-markdown.ts",
   "purpose": "Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML for section descriptions and CTA labels.",
   "confidence": "verified",
-  "reviewed_hash": "7ce4fbd11181",
+  "reviewed_hash": "e083f788ea7b",
   "symbols": {
     "parseInlineLabel": {
       "purpose": "Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>.",
@@ -34,20 +34,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/simple-markdown.ts" language="ts" loc="52" blast_radius="high" current_hash="7ce4fbd11181" review_status="verified">
+<file_context path="src/lib/public/simple-markdown.ts" language="ts" blast_radius="high" current_hash="e083f788ea7b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML for section descriptions and CTA labels.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSimpleMarkdown (line 8, exported) — Parse **bold**, *italic*, [link](url), and newlines to HTML; HTML-escapes input first, then passes through sanitizeStrict. [verified]
-- [fn] parseInlineLabel (line 37, exported) — Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>. [verified]
+- [fn] parseSimpleMarkdown (exported) — Parse **bold**, *italic*, [link](url), and newlines to HTML; HTML-escapes input first, then passes through sanitizeStrict. [verified]
+- [fn] parseInlineLabel (exported) — Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -124,13 +121,7 @@ Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML f
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

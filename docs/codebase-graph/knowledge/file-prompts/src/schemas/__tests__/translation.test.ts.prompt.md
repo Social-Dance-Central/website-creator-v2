@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/translation.test.ts",
   "purpose": "Unit tests for src/schemas/translation.ts translationSchema: page-level translatable keys and the per-section {label,description,content} overrides record.",
   "confidence": "heuristic",
-  "reviewed_hash": "a9d6796650ac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/translation.test.ts" language="ts" loc="48" blast_radius="low" current_hash="a9d6796650ac" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/schemas/translation.ts translationSchema: page-level translatable keys and the per-section {label,description,content} overrides record.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/translation.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

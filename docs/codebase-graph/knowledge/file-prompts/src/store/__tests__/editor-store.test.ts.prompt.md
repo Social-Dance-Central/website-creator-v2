@@ -6,7 +6,6 @@
   "path": "src/store/__tests__/editor-store.test.ts",
   "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, layout-clamping on section type changes, replacePage dirty-marking, updatePage's live read-modify-write recipe, and the serialization-free history equality.",
   "confidence": "verified",
-  "reviewed_hash": "fd94a20ca6e7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="809" blast_radius="low" current_hash="fd94a20ca6e7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, layout-clamping on section type changes, replacePage dirty-marking, updatePage's live read-modify-write recipe, and the serialization-free history equality.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

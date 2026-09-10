@@ -1,6 +1,8 @@
 # Production remediation progress
 
-Updated 2026-09-10. The [original audit](production-readiness-audit.md) is historical: 52 findings, comprising 7 critical, 27 major and 18 minor findings. This report tracks the agreed five-stage implementation plus the 1,000-image gallery requirement; it is not a claim that hosted production has been updated.
+Updated 2026-09-10. The [original audit](history/2026-09-production-readiness-audit.md) is historical: 52 findings, comprising 7 critical, 27 major and 18 minor findings. This report tracks the agreed five-stage implementation plus the 1,000-image gallery requirement; it is not a claim that hosted production has been updated.
+
+> Historical implementation report. See [the current backlog](improvement-plan.md) for remaining work confirmed after subsequent merges.
 
 ## Completion status
 

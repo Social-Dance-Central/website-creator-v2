@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-backup-recovery.test.ts",
   "purpose": "Test useBackupRecovery: recovery banner visibility rules (stale, matching-content, newer-and-different), handleRestore merges backup into store, handleDiscard clears storage, and legacy section-only backup compat.",
   "confidence": "verified",
-  "reviewed_hash": "10d4fb5a2456",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" loc="286" blast_radius="low" current_hash="10d4fb5a2456" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useBackupRecovery: recovery banner visibility rules (stale, matching-content, newer-and-different), handleRestore merges backup into store, handleDiscard clears storage, and legacy section-only backup compat.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

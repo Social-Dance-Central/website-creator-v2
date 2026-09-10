@@ -6,7 +6,6 @@
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
   "purpose": "Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.",
   "confidence": "verified",
-  "reviewed_hash": "655236a25f63",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1328" blast_radius="low" current_hash="655236a25f63" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

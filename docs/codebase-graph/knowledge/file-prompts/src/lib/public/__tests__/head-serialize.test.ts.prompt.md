@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/head-serialize.test.ts",
   "purpose": "Unit tests for serializeHead (canonical/og/twitter/robots/hreflang/og:locale/JSON-LD emission, HTML-escaping, dynamic-url fallback) plus the JSON-LD parity gate against buildSchemaOrgSchemas.",
   "confidence": "heuristic",
-  "reviewed_hash": "3609eda82887",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/head-serialize.test.ts" language="ts" loc="159" blast_radius="low" current_hash="3609eda82887" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for serializeHead (canonical/og/twitter/robots/hreflang/og:locale/JSON-LD emission, HTML-escaping, dynamic-url fallback) plus the JSON-LD parity gate against buildSchemaOrgSchemas.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/head-serialize.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

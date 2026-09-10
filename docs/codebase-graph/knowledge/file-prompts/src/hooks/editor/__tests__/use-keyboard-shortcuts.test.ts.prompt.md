@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts",
   "purpose": "Test useKeyboardShortcuts window keydown bindings: Ctrl/Cmd+S calls onSave, Ctrl/Cmd+Z calls undo, Ctrl+Shift+Z/Ctrl+Y calls redo, Escape exits fullscreen preview, and listener is removed on unmount.",
   "confidence": "verified",
-  "reviewed_hash": "0ebad676c28e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts" language="ts" loc="136" blast_radius="low" current_hash="0ebad676c28e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useKeyboardShortcuts window keydown bindings: Ctrl/Cmd+S calls onSave, Ctrl/Cmd+Z calls undo, Ctrl+Shift+Z/Ctrl+Y calls redo, Escape exits fullscreen preview, and listener is removed on unmount.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

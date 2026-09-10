@@ -6,7 +6,7 @@
   "path": "src/components/ui/scroll-area.tsx",
   "purpose": "Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRef) and ScrollBar components used throughout the editor sidebar and section editors.",
   "confidence": "verified",
-  "reviewed_hash": "93ad2e89e508",
+  "reviewed_hash": "7c46474c2965",
   "symbols": {
     "ScrollArea": {
       "purpose": "root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/scroll-area.tsx" language="tsx" loc="60" blast_radius="medium" current_hash="93ad2e89e508" review_status="verified">
+<file_context path="src/components/ui/scroll-area.tsx" language="tsx" blast_radius="medium" current_hash="7c46474c2965" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRef) and ScrollBar components used throughout the editor sidebar and section editors.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScrollArea (line 8) — root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll [verified]
-- [fn] ScrollBar (line 35) — scrollbar+thumb (data-slot=scroll-area-scrollbar/scroll-area-thumb); orientation=vertical|horizontal [verified]
+- [fn] ScrollArea — root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll [verified]
+- [fn] ScrollBar — scrollbar+thumb (data-slot=scroll-area-scrollbar/scroll-area-thumb); orientation=vertical|horizontal [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,13 +86,7 @@ No automated tests. Manual: open EditorSidebar with many sections, verify custom
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

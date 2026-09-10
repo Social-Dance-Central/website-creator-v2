@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/BlogSectionEditor.test.tsx",
   "purpose": "Verify BlogSectionEditor title, display mode, post count, and showViewAll controls emit onContentChange payloads.",
   "confidence": "verified",
-  "reviewed_hash": "fc7fc659ca36",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/BlogSectionEditor.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="fc7fc659ca36" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify BlogSectionEditor title, display mode, post count, and showViewAll controls emit onContentChange payloads.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/BlogSectionEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

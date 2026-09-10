@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/artifact-io.ts",
   "purpose": "Synchronize planned generated artifacts or report byte drift without mutation.",
   "confidence": "verified",
-  "reviewed_hash": "025dd917afcf",
+  "reviewed_hash": "4bd298052884",
   "symbols": {
     "syncArtifacts": {
       "purpose": "Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/artifact-io.ts" language="ts" loc="29" blast_radius="medium" current_hash="025dd917afcf" review_status="verified">
+<file_context path="scripts/graphlib/artifact-io.ts" language="ts" blast_radius="medium" current_hash="4bd298052884" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Synchronize planned generated artifacts or report byte drift without mutation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] syncArtifacts (line 5, exported) — Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths. [verified]
+- [fn] syncArtifacts (exported) — Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,9 +42,7 @@ Synchronize planned generated artifacts or report byte drift without mutation.
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
-- <- scripts/graphlib/structural.ts::emitStructural (calls, medium)
 - <- scripts/graphlib/knowledge-emit.ts (imports, medium)
-- <- scripts/graphlib/structural.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -80,13 +75,7 @@ Run npx vitest run scripts/graphlib/__tests__/artifact-io.test.ts. Temporary-dir
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

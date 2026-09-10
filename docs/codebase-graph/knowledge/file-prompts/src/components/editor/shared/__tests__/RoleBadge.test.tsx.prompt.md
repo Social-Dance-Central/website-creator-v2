@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/RoleBadge.test.tsx",
   "purpose": "Unit tests for RoleBadge — four tones, accessible name contains role, isSelf adds your role, no button, data-slot + aria-hidden dot, sm variant.",
   "confidence": "heuristic",
-  "reviewed_hash": "161c6eb37725",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/RoleBadge.test.tsx" language="tsx" loc="47" blast_radius="low" current_hash="161c6eb37725" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for RoleBadge — four tones, accessible name contains role, isSelf adds your role, no button, data-slot + aria-hidden dot, sm variant.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/RoleBadge.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

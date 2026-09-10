@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/Blog.test.tsx",
   "purpose": "Verify native and editable Blog pages, adapted loading, article visibility, metadata and failure states.",
   "confidence": "verified",
-  "reviewed_hash": "1513ba3a384c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" loc="83" blast_radius="low" current_hash="1513ba3a384c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify native and editable Blog pages, adapted loading, article visibility, metadata and failure states.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

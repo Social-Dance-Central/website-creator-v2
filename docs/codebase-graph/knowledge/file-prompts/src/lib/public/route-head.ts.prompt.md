@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "a64bcc0ee39b",
+  "reviewed_hash": "ca3dfd97a34b",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,23 +27,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" loc="211" blast_radius="medium" current_hash="a64bcc0ee39b" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="ca3dfd97a34b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] resolveLanguages (line 49) — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
-- [fn] findMainSection (line 59) — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
-- [fn] joinCanonical (line 69) — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
-- [fn] buildRouteHead (line 74, exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
-- [fn] buildBlogPostSchema (line 187) — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
+- [fn] resolveLanguages — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
+- [fn] findMainSection — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
+- [fn] joinCanonical — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
+- [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
+- [fn] buildBlogPostSchema — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -110,13 +107,7 @@ Build per-route export SEO, giving editable blog landings the same metadata prec
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

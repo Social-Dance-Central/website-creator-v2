@@ -6,7 +6,7 @@
   "path": "src/components/ui/input.tsx",
   "purpose": "Wrap @base-ui/react/input as a styled full-width text field with focus-ring, disabled, and aria-invalid states.",
   "confidence": "verified",
-  "reviewed_hash": "5bfea978840f",
+  "reviewed_hash": "c2ddb78dd82a",
   "symbols": {
     "Input": {
       "purpose": "Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/input.tsx" language="tsx" loc="21" blast_radius="high" current_hash="5bfea978840f" review_status="verified">
+<file_context path="src/components/ui/input.tsx" language="tsx" blast_radius="high" current_hash="c2ddb78dd82a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/input as a styled full-width text field with focus-ring, disabled, and aria-invalid states.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Input (line 6) — Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type. [verified]
+- [fn] Input — Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -124,13 +121,7 @@ No automated tests. Manual check: verify focus ring (ring-3), disabled state (cu
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

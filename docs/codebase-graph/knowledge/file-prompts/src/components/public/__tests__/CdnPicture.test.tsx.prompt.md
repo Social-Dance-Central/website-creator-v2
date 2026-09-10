@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/components/public/__tests__/CdnPicture.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "221c3dd5cefd",
+  "purpose": "Verify CdnPicture renders avif/webp sources for media-CDN URLs, a bare img otherwise, the nearLossless logo profile, attribute passthrough and onError fallback.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CdnPicture.test.tsx" language="tsx" loc="100" blast_radius="low" current_hash="221c3dd5cefd" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/CdnPicture.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-in-view.test.tsx",
   "purpose": "Unit tests for useInView: drives a mock IntersectionObserver to assert inView flips once on intersection then disconnects, stays false while not intersecting, respects `disabled`, and falls back to inView=true when IntersectionObserver is unavailable.",
   "confidence": "heuristic",
-  "reviewed_hash": "2fc685690995",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-in-view.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="2fc685690995" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for useInView: drives a mock IntersectionObserver to assert inView flips once on intersection then disconnects, stays false while not intersecting, respects `disabled`, and falls back to inView=true when IntersectionObserver is unavailable.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-in-view.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

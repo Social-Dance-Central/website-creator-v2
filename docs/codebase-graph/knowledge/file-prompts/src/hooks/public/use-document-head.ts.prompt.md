@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "f445a8d55673",
+  "reviewed_hash": "1bcffb98ab7f",
   "symbols": {
     "updateMetaTag": {
       "purpose": "upsert helper for meta[name] and meta[property] tags",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="238" blast_radius="medium" current_hash="f445a8d55673" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" blast_radius="medium" current_hash="1bcffb98ab7f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (line 34, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
-- [fn] updateMetaTag (line 218) — upsert helper for meta[name] and meta[property] tags [verified]
+- [fn] useDocumentHead (exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] updateMetaTag — upsert helper for meta[name] and meta[property] tags [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,13 +90,7 @@ afterEach cleans all meta/link tags. Covers: title set/no-change, favicon create
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

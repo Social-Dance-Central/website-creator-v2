@@ -6,7 +6,7 @@
   "path": "src/components/editor/AddSectionDialog.tsx",
   "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
   "confidence": "verified",
-  "reviewed_hash": "d069994e3283",
+  "reviewed_hash": "51a41b26ae05",
   "symbols": {
     "AddSectionDialog": {
       "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" loc="126" blast_radius="medium" current_hash="d069994e3283" review_status="verified">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="51a41b26ae05" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AddSectionDialog (line 23, exported) — Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection. [verified]
+- [fn] AddSectionDialog (exported) — Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ Render a grouped section-type picker dialog used by both the sidebar and the pre
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - To add a new section type: update src/constants/section-types.ts only; this component requires no changes.

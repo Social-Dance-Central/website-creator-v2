@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx",
   "purpose": "Tests gallery layout-space reservation (aspect-ratio + decoding=async) and progressive windowing (initial batch only) for GallerySection and EnhancedGallerySection.",
   "confidence": "verified",
-  "reviewed_hash": "eaa70e9729dc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx" language="tsx" loc="64" blast_radius="low" current_hash="eaa70e9729dc" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests gallery layout-space reservation (aspect-ratio + decoding=async) and progressive windowing (initial batch only) for GallerySection and EnhancedGallerySection.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

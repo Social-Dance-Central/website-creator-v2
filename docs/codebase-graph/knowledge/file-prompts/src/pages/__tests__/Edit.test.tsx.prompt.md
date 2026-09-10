@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/Edit.test.tsx",
   "purpose": "Smoke-tests the Edit page loading state: verifies the component mounts without crashing and shows a loading indicator while auth resolution is pending.",
   "confidence": "verified",
-  "reviewed_hash": "dd79d7300c8e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Edit.test.tsx" language="tsx" loc="93" blast_radius="low" current_hash="dd79d7300c8e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Smoke-tests the Edit page loading state: verifies the component mounts without crashing and shows a loading indicator while auth resolution is pending.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/Edit.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

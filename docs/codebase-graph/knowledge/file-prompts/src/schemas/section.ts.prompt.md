@@ -6,7 +6,7 @@
   "path": "src/schemas/section.ts",
   "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.",
   "confidence": "verified",
-  "reviewed_hash": "8b4e5988647e",
+  "reviewed_hash": "b42b960f8ca1",
   "symbols": {
     "parseSection": {
       "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="185" blast_radius="high" current_hash="8b4e5988647e" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="b42b960f8ca1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSection (line 178, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
+- [fn] parseSection (exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,13 +90,7 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/ImageSection.test.tsx",
   "purpose": "Verify ImageSection renders an image with alt text and optional caption, wraps correctly in external/scroll/internal anchors with correct href/target/rel, and skips the anchor when target is empty.",
   "confidence": "verified",
-  "reviewed_hash": "e308361b9244",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ImageSection.test.tsx" language="tsx" loc="79" blast_radius="low" current_hash="e308361b9244" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ImageSection renders an image with alt text and optional caption, wraps correctly in external/scroll/internal anchors with correct href/target/rel, and skips the anchor when target is empty.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/ImageSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

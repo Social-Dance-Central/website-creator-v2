@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/VideoEditor.test.tsx",
   "purpose": "Verify VideoEditor youtube/vimeo/upload source branches and caption editing emit content updates (VideoUpload mocked).",
   "confidence": "verified",
-  "reviewed_hash": "c8b1188e8d73",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/VideoEditor.test.tsx" language="tsx" loc="134" blast_radius="low" current_hash="c8b1188e8d73" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify VideoEditor youtube/vimeo/upload source branches and caption editing emit content updates (VideoUpload mocked).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/VideoEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

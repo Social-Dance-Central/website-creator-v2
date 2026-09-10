@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
   "confidence": "verified",
-  "reviewed_hash": "708aab6a3e12",
+  "reviewed_hash": "3f871f0a4bab",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -47,28 +47,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1146" blast_radius="medium" current_hash="708aab6a3e12" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="3f871f0a4bab" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor (line 131) — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
-- [fn] pageRowPresentation (line 138) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo (line 147) — Move a page node to the beginning or end of the full section order through the editor store. [verified]
-- [fn] NodeSlugInput (line 159) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
-- [fn] PageDeleteDialog (line 207) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
-- [fn] PageDetail (line 376) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
-- [fn] AddPageDialog (line 701) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
-- [fn] selectPage (line 758) — Select the page currently being edited. [verified]
-- [fn] selectSections (line 760) — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
-- [fn] PagesPanel (line 762, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
+- [fn] levelTileFor — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
+- [fn] pageRowPresentation — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
+- [fn] moveTo — Move a page node to the beginning or end of the full section order through the editor store. [verified]
+- [fn] NodeSlugInput — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
+- [fn] PageDeleteDialog — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
+- [fn] PageDetail — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
+- [fn] AddPageDialog — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
+- [fn] selectPage — Select the page currently being edited. [verified]
+- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
+- [fn] PagesPanel (exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -170,13 +167,7 @@ Edit and arrange page nodes, including the blog homepage URL, content assignment
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

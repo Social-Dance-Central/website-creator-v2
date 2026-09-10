@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/FallbackVideo.test.tsx",
   "purpose": "Tests FallbackVideo: normal render attributes, onError handler calling onFail and unmounting the video, 8-second watchdog timer via fake timers, loadeddata cancellation, and src-change re-mount.",
   "confidence": "verified",
-  "reviewed_hash": "1f73b8eee90f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/FallbackVideo.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="1f73b8eee90f" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests FallbackVideo: normal render attributes, onError handler calling onFail and unmounting the video, 8-second watchdog timer via fake timers, loadeddata cancellation, and src-change re-mount.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/FallbackVideo.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

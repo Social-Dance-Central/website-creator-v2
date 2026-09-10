@@ -6,7 +6,7 @@
   "path": "server/shared/env.ts",
   "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker.",
   "confidence": "verified",
-  "reviewed_hash": "b67691d464bf",
+  "reviewed_hash": "f38bfda7f358",
   "symbols": {
     "baseEnvSchema": {
       "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry).",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" loc="47" blast_radius="medium" current_hash="b67691d464bf" review_status="verified">
+<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="f38bfda7f358" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Declare and export Zod schemas for server environment variables shared by the web server and export worker.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `workerEnvSchema` extends `baseEnvSchema` with worker-only variables. GitHub App variables (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID) are `.optional()` here because the worker boots and runs exports without them; they are validated at runtime inside `github-auth.ts` only when the push-to-GitHub step runs. `VITE_SUPABASE_PUBLISHABLE_KEY` is the anon/publishable key — it is safe to embed in exported sites and is explicitly NOT the service role key.
 <!-- SEMANTIC:END purpose-notes -->
@@ -92,13 +89,7 @@ Run npm test -- server/worker/config/__tests__/env.test.ts to exercise the share
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Adding or removing env var fields affects every consumer that destructures the parsed env object. Check `server/worker/config/env.ts` and `server/worker/index.ts` (listed in depended_on_by) before changing field names or optionality. Do not add secrets or service-role keys to `baseEnvSchema`.

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-scroll-reveal.ts",
   "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "696cf267f8f6",
+  "reviewed_hash": "0f274d2a322a",
   "symbols": {
     "useScrollReveal": {
       "purpose": "fn",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="112" blast_radius="medium" current_hash="696cf267f8f6" review_status="verified">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" blast_radius="medium" current_hash="0f274d2a322a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useScrollReveal (line 22, exported) — fn [verified]
+- [fn] useScrollReveal (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ Expose a ref-callback hook that triggers CSS entrance animations via Intersectio
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

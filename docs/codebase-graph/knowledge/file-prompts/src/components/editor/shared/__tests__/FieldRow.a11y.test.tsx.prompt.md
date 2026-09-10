@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/FieldRow.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for FieldRow — label association and help/error aria-describedby wiring.",
   "confidence": "heuristic",
-  "reviewed_hash": "59d515397ead",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/FieldRow.a11y.test.tsx" language="tsx" loc="171" blast_radius="low" current_hash="59d515397ead" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-vitest-axe a11y coverage for FieldRow — label association and help/error aria-describedby wiring.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/FieldRow.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "scripts/section-scaffold.ts",
   "purpose": "Plan and apply validation-first new-section scaffolds across every typed registration point and generated component/test file.",
   "confidence": "verified",
-  "reviewed_hash": "26062c16cb84",
+  "reviewed_hash": "c405f55dc318",
   "symbols": {
     "applySectionScaffoldPlan": {
       "purpose": "Write a fully validated scaffold plan to disk.",
@@ -39,24 +39,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/section-scaffold.ts" language="ts" loc="234" blast_radius="medium" current_hash="26062c16cb84" review_status="verified">
+<file_context path="scripts/section-scaffold.ts" language="ts" blast_radius="medium" current_hash="c405f55dc318" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Plan and apply validation-first new-section scaffolds across every typed registration point and generated component/test file.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSectionScaffoldArgs (line 42, exported) — Parse and validate section type, label, icon, category, and layout CLI arguments. [verified]
-- [fn] toPascal (line 77) — Convert an underscore-delimited section type to its PascalCase component stem. [verified]
-- [fn] insertBeforeMarker (line 83) — Require exactly one named scaffold marker and insert generated text immediately before it. [verified]
-- [fn] readRequired (line 94) — Read a required scaffold target and fail with its repository-relative path when missing. [verified]
-- [fn] createSectionScaffoldPlan (line 100, exported) — Validate all targets and build every file update in memory before any write. [verified]
-- [fn] applySectionScaffoldPlan (line 227, exported) — Write a fully validated scaffold plan to disk. [verified]
+- [fn] parseSectionScaffoldArgs (exported) — Parse and validate section type, label, icon, category, and layout CLI arguments. [verified]
+- [fn] toPascal — Convert an underscore-delimited section type to its PascalCase component stem. [verified]
+- [fn] insertBeforeMarker — Require exactly one named scaffold marker and insert generated text immediately before it. [verified]
+- [fn] readRequired — Read a required scaffold target and fail with its repository-relative path when missing. [verified]
+- [fn] createSectionScaffoldPlan (exported) — Validate all targets and build every file update in memory before any write. [verified]
+- [fn] applySectionScaffoldPlan (exported) — Write a fully validated scaffold plan to disk. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,13 @@ Plan and apply validation-first new-section scaffolds across every typed registr
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-All required source files and insertion markers are validated while constructing the in-memory plan. No filesystem write occurs until the entire plan succeeds. Existing generated files and already-registered type strings are rejected. Every scaffold updates constants, defaults, content and section schemas, exhaustive layout policy, typed public/editor registries, renderer adaptation, and the direct public test.
+All required source files and insertion markers are validated while constructing the in-memory plan. No filesystem write occurs until the entire plan succeeds. Existing generated files and already-registered type strings are rejected. Every scaffold updates constants, defaults, content and section schemas, exhaustive layout policy, typed public/editor registries, the editor section-icon map (`sectionTypeIcon.ts`), renderer adaptation, and the direct public test. The icon registration is skipped when that Lucide icon is already imported/mapped, since a duplicate import or object key would not compile.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Insertion marker names are a private protocol shared with the registered source files. Moving or duplicating a marker must fail planning rather than select an arbitrary location. Generated content starts with a minimal `text` field; callers must customize schema, editor, and renderer together.
+Insertion marker names are a private protocol shared with the registered source files. Moving or duplicating a marker must fail planning rather than select an arbitrary location. Generated content starts with a minimal `text` field; callers must customize schema, editor, and renderer together. `sectionTypeIcon.ts`'s ICON_MAP is exhaustive over the SECTION_TYPES icon literals, so omitting the icon registration breaks the app typecheck — `--icon` must name a real Lucide export.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -103,13 +100,7 @@ Run `npx vitest run scripts/__tests__/section-scaffold.test.ts` and `npm run typ
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/PanelDivision.test.tsx",
   "purpose": "Verify independent disclosure state, accessible headers, controlled toggles and unmounted closed bodies.",
   "confidence": "verified",
-  "reviewed_hash": "384e7d5e4de5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/PanelDivision.test.tsx" language="tsx" loc="87" blast_radius="low" current_hash="384e7d5e4de5" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify independent disclosure state, accessible headers, controlled toggles and unmounted closed bodies.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/PanelDivision.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

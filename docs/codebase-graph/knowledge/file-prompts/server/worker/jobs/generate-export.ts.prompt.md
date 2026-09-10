@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate complete authorized site artifacts and hand off durable references for publishing.",
   "confidence": "verified",
-  "reviewed_hash": "cc4b62ffa319",
+  "reviewed_hash": "260f2c9e4694",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
@@ -58,12 +58,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="406" blast_radius="high" current_hash="cc4b62ffa319" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="260f2c9e4694" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Generate complete authorized site artifacts and hand off durable references for publishing.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_jobs row for page_id+target_repo+user_id, (3) revalidate that user_can_edit_page(page_id,user_id), (4) call get_full_page_service RPC (service-role bypasses RLS), (5) fetch published blog_posts (optional, caught), (6) generateWebapp into tmpdir, (7) upload files/media, (7b) createZipFromFiles → site.zip key → downloadUrl, (8) updateJobStatus→generated with manifest, (9) if targetRepo: invoke the injected `enqueuePushToGitHub` callback (worker's shared pg-boss pool).
 <!-- SEMANTIC:END purpose-notes -->
@@ -71,12 +68,12 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 35) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] getR2PublicUrl (line 54) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] contentTypeForPath (line 72, exported) — Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback) [verified]
-- [fn] uploadFileToR2 (line 101) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 130) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] handleGenerateExport (line 155, exported) — pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed [verified]
+- [fn] getSupabaseServiceClient — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] getR2PublicUrl — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] contentTypeForPath (exported) — Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback) [verified]
+- [fn] uploadFileToR2 — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] handleGenerateExport (exported) — pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -166,13 +163,7 @@ Run: `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -10,18 +10,19 @@ import {
   parsePromptFile,
   renderPromptFile,
   scaffoldMeta,
+  serializeMeta,
   strayContentErrors,
+  trackingFor,
 } from "../prompts.ts";
 import type { AutoSections } from "../prompts.ts";
 import type { PromptMeta, SemanticSpanId } from "../types.ts";
 
 const AUTO: AutoSections = {
   language: "ts",
-  loc: 42,
   blastRadius: "medium",
   currentHash: "abcdef123456",
   reviewStatus: "verified",
-  owns: ["- [fn] doThing (line 3, exported) — Does the thing. [verified]"],
+  owns: ["- [fn] doThing (exported) — Does the thing. [verified]"],
   dependsOn: ["- -> src/lib/utils.ts::cn (calls, medium)"],
   dependedOnBy: ["- <- src/pages/Home.tsx::Home (calls, high)"],
   sharedState: ["- global: zustand:useThing"],
@@ -64,6 +65,32 @@ describe("prompt render/parse roundtrip", () => {
     // Fixpoint: re-render from the parsed data → identical bytes.
     const again = renderPromptFile(normalized.meta, parsed.spans, AUTO);
     expect(again).toBe(rendered);
+  });
+
+  it("does not echo META.purpose into the body and points at HANDOFF.md instead of inlining the protocol", () => {
+    const rendered = renderPromptFile(sampleMeta(), SPANS, AUTO);
+    expect(rendered.split("Compute things for the editor.")).toHaveLength(2); // META only
+    expect(rendered).not.toContain("<!-- AUTO:BEGIN purpose -->");
+    expect(rendered).toContain("<!-- SEMANTIC:BEGIN purpose-notes -->");
+    expect(rendered).toContain("HANDOFF.md` § Refactor protocol");
+    expect(rendered).not.toContain("Before editing this file, read every high-criticality entry");
+  });
+
+  it("migrates a legacy full-template prompt (AUTO purpose echo + inlined protocol) without a stray error", () => {
+    const rendered = renderPromptFile(sampleMeta(), SPANS, AUTO);
+    const legacy = rendered
+      .replace(
+        "<purpose>\n<!-- SEMANTIC:BEGIN purpose-notes -->",
+        "<purpose>\n<!-- AUTO:BEGIN purpose -->\nCompute things for the editor.\n<!-- AUTO:END purpose -->\n<!-- SEMANTIC:BEGIN purpose-notes -->",
+      )
+      .replace(
+        "Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).",
+        "Before editing this file, read every high-criticality entry in <depended_on_by>.\nIf a change would introduce an import cycle, stop and restructure instead.",
+      );
+    expect(legacy).not.toBe(rendered);
+    const parsed = parsePromptFile(legacy, "src/lib/thing.ts");
+    expect(parsed.errors).toEqual([]);
+    expect(strayContentErrors(parsed.chrome, rendered, "src/lib/thing.ts")).toEqual([]);
   });
 
   it("re-render with fresh AUTO drops no agent content (stray guard passes)", () => {
@@ -137,8 +164,10 @@ describe("grammar protection", () => {
 });
 
 describe("light template for test files", () => {
-  it("renders only purpose/covers/testing and roundtrips testing-notes", () => {
-    const meta = scaffoldMeta("src/lib/__tests__/thing.test.ts");
+  const TEST_PATH = "src/lib/__tests__/thing.test.ts";
+
+  it("renders only covers/testing and roundtrips testing-notes", () => {
+    const meta = scaffoldMeta(TEST_PATH);
     meta.purpose = "Exercise thing.ts edge cases.";
     const auto: AutoSections = { ...AUTO, covers: ["- src/lib/thing.ts"], endpoints: [] };
     const rendered = renderPromptFile(meta, { "testing-notes": "Slow: builds a fixture program." }, auto);
@@ -146,9 +175,94 @@ describe("light template for test files", () => {
     expect(rendered).toContain("<covers>");
     expect(rendered).not.toContain("<invariants_and_conventions>");
     expect(rendered).not.toContain("<owns>");
-    const parsed = parsePromptFile(rendered, "src/lib/__tests__/thing.test.ts");
+    expect(rendered).not.toContain("<purpose>");
+    const parsed = parsePromptFile(rendered, TEST_PATH);
     expect(parsed.errors).toEqual([]);
     expect(parsed.spans["testing-notes"]).toBe("Slow: builds a fixture program.");
+  });
+
+  it("is untracked: META has no reviewed_hash and file_context has no current_hash/review_status", () => {
+    expect(trackingFor(TEST_PATH)).toBe("none");
+    expect(trackingFor("src/lib/thing.ts")).toBe("hash");
+    const meta = scaffoldMeta(TEST_PATH);
+    meta.purpose = "Exercise thing.ts edge cases.";
+    meta.reviewed_hash = "abcdef123456"; // legacy value from an older prompt — must not be re-emitted
+    expect(serializeMeta(meta)).not.toContain("reviewed_hash");
+    expect(serializeMeta(meta, "hash")).toContain('"reviewed_hash": "abcdef123456"');
+    const rendered = renderPromptFile(meta, {}, { ...AUTO, covers: [], endpoints: [] });
+    const contextLine = rendered.split("\n").find((l) => l.startsWith("<file_context ")) ?? "";
+    expect(contextLine).toContain('template="light"');
+    expect(contextLine).not.toContain("current_hash=");
+    expect(contextLine).not.toContain("review_status=");
+    expect(contextLine).not.toContain("loc=");
+    expect(contextLine).not.toContain("blast_radius=");
+    // Full template keeps the freshness attrs — but no template carries a line count.
+    const full = renderPromptFile(sampleMeta(), SPANS, AUTO).split("\n").find((l) => l.startsWith("<file_context ")) ?? "";
+    expect(full).not.toContain("loc=");
+    expect(full).toContain('current_hash="abcdef123456"');
+    expect(full).toContain('review_status="verified"');
+  });
+
+  /** A light-template prompt exactly as older builds rendered it (purpose chrome + AUTO echo). */
+  const legacyLight = (extraLines: string[] = []): string =>
+    [
+      "<!-- prompt-doc v1 | generated by `npm run graph:build` (scripts/graphlib) | edit ONLY the META JSON block and SEMANTIC spans -->",
+      "",
+      "<!-- META:BEGIN -->",
+      "```json",
+      '{ "path": "src/lib/__tests__/thing.test.ts", "purpose": "Exercise thing.ts edge cases.", "confidence": "verified", "reviewed_hash": "abcdef123456", "symbols": {}, "edges_extra": [], "edge_overrides": [] }',
+      "```",
+      "<!-- META:END -->",
+      "",
+      '<file_context path="src/lib/__tests__/thing.test.ts" language="ts" loc="12" blast_radius="low" current_hash="abcdef123456" review_status="verified" template="light">',
+      "",
+      "<purpose>",
+      "<!-- AUTO:BEGIN purpose -->",
+      "Exercise thing.ts edge cases.",
+      "<!-- AUTO:END purpose -->",
+      "</purpose>",
+      "",
+      ...extraLines,
+      "<covers>",
+      "<!-- AUTO:BEGIN covers -->",
+      "- src/lib/thing.ts",
+      "<!-- AUTO:END covers -->",
+      "</covers>",
+      "",
+      "<testing>",
+      "<!-- SEMANTIC:BEGIN testing-notes -->",
+      "Slow: builds a fixture program.",
+      "<!-- SEMANTIC:END testing-notes -->",
+      "</testing>",
+      "",
+      "</file_context>",
+      "",
+    ].join("\n");
+
+  it("silently drops the legacy <purpose> chrome and AUTO purpose echo (nothing agent-authored is lost)", () => {
+    const parsed = parsePromptFile(legacyLight(), TEST_PATH);
+    expect(parsed.errors).toEqual([]);
+    // The parser already discards the AUTO echo; only the wrapper tags reach chrome.
+    expect(parsed.chrome).toContain("<purpose>");
+    expect(parsed.chrome).toContain("</purpose>");
+    expect(parsed.chrome.some((l) => l === "Exercise thing.ts edge cases.")).toBe(false);
+    const normalized = normalizeMeta(parsed.metaRaw, TEST_PATH);
+    expect(normalized.errors).toEqual([]);
+    const rerendered = renderPromptFile(normalized.meta, parsed.spans, { ...AUTO, covers: ["- src/lib/thing.ts"], endpoints: [] });
+    expect(strayContentErrors(parsed.chrome, rerendered, TEST_PATH)).toEqual([]);
+    expect(rerendered).not.toContain("<purpose>");
+    expect(rerendered).not.toContain("reviewed_hash");
+    expect(rerendered).toContain("Slow: builds a fixture program.");
+  });
+
+  it("still hard-errors on a real stray sentence in a legacy light prompt", () => {
+    const parsed = parsePromptFile(legacyLight(["This note was typed outside every span.", ""]), TEST_PATH);
+    expect(parsed.errors).toEqual([]);
+    const normalized = normalizeMeta(parsed.metaRaw, TEST_PATH);
+    const rerendered = renderPromptFile(normalized.meta, parsed.spans, { ...AUTO, covers: ["- src/lib/thing.ts"], endpoints: [] });
+    const errors = strayContentErrors(parsed.chrome, rerendered, TEST_PATH);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("This note was typed outside every span.");
   });
 });
 

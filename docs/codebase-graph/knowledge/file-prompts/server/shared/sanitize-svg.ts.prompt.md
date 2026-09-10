@@ -6,7 +6,7 @@
   "path": "server/shared/sanitize-svg.ts",
   "purpose": "Sanitize static SVG documents before storing publicly accessible vector images.",
   "confidence": "verified",
-  "reviewed_hash": "3e251d04779d",
+  "reviewed_hash": "b3ac270ce85d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sanitize-svg.ts" language="ts" loc="28" blast_radius="medium" current_hash="3e251d04779d" review_status="verified">
+<file_context path="server/shared/sanitize-svg.ts" language="ts" blast_radius="medium" current_hash="b3ac270ce85d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Sanitize static SVG documents before storing publicly accessible vector images.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sanitizeSvg (line 13, exported) — Keep static vector graphics, removing executable markup and external references. [docstring]
+- [fn] sanitizeSvg (exported) — Keep static vector graphics, removing executable markup and external references. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,13 +72,7 @@ Do not expose raw SVG presigned uploads. This policy preserves static graphics, 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

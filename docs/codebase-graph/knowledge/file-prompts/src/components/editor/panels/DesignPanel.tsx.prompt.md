@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/DesignPanel.tsx",
   "purpose": "Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.",
   "confidence": "verified",
-  "reviewed_hash": "ee9cb78dc91a",
+  "reviewed_hash": "919c7cdf275f",
   "symbols": {
     "DesignPanel": {
       "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
@@ -19,22 +19,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="223" blast_radius="medium" current_hash="ee9cb78dc91a" review_status="verified">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" blast_radius="medium" current_hash="919c7cdf275f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] animationSummary (line 58) — e.g. [docstring]
-- [fn] cardEffectSummary (line 66) — e.g. [docstring]
-- [fn] buttonStyleSummary (line 85) — The page-wide default button style, e.g. [docstring]
-- [fn] DesignPanel (line 90, exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
+- [fn] animationSummary — e.g. [docstring]
+- [fn] cardEffectSummary — e.g. [docstring]
+- [fn] buttonStyleSummary — The page-wide default button style, e.g. [docstring]
+- [fn] DesignPanel (exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -116,13 +113,7 @@ No tests cover this file directly. Manual verification: open the editor Design t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

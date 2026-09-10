@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
   "confidence": "verified",
-  "reviewed_hash": "1ceed5076947",
+  "reviewed_hash": "42e56e5238a5",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -39,12 +39,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="587" blast_radius="medium" current_hash="1ceed5076947" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="42e56e5238a5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 State machine for the panel view: `editingPost === null` shows the list, `"new"` creates a new post, and a `BlogPost` object edits an existing one. The component owns no EditorStore state — all mutations go directly to Supabase via `saveBlogPost` / `deleteBlogPost` / `fetchBlogPosts`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,12 +49,12 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 63) — Normalize a blog title into a lowercase ASCII slug separated by hyphens. [verified]
-- [fn] emptyForm (line 70) — Create the empty draft values used when editing a new blog post. [verified]
-- [fn] postToForm (line 89) — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
-- [fn] postRowMeta (line 108) — Format a blog post’s tags and valid publication or update date for its list row. [verified]
-- [fn] BlogPostDetail (line 127) — Edit and save one blog post through grouped content, image, metadata and SEO fields. [verified]
-- [fn] BlogPanel (line 386, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
+- [fn] generateSlug — Normalize a blog title into a lowercase ASCII slug separated by hyphens. [verified]
+- [fn] emptyForm — Create the empty draft values used when editing a new blog post. [verified]
+- [fn] postToForm — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
+- [fn] postRowMeta — Format a blog post’s tags and valid publication or update date for its list row. [verified]
+- [fn] BlogPostDetail — Edit and save one blog post through grouped content, image, metadata and SEO fields. [verified]
+- [fn] BlogPanel (exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -148,13 +145,7 @@ Do not replace failed reads with empty lists or hide malformed saved posts.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

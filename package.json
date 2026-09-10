@@ -18,6 +18,7 @@
     "build": "vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:changed": "vitest run --changed origin/main",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -b",
@@ -32,6 +33,9 @@
     "inventory:republish": "node scripts/republish-inventory.mjs",
     "test:db:security": "bash scripts/test-db-security.sh",
     "db:types": "supabase gen types typescript --local > src/types/database.generated.ts"
+  },
+  "simple-git-hooks": {
+    "pre-push": "bash ./scripts/pre-push.sh"
   },
   "size-limit": [
     {
@@ -121,6 +125,7 @@
     "eslint-plugin-security": "3.0.1",
     "globals": "17.5.0",
     "shadcn": "4.3.0",
+    "simple-git-hooks": "2.14.0",
     "size-limit": "11.2.0",
     "supertest": "7.2.2",
     "tailwindcss": "4.2.2",

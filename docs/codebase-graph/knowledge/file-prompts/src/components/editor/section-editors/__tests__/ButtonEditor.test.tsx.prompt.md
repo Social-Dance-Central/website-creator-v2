@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx",
   "purpose": "Test ButtonEditor fields for label, action type (url/whatsapp/scroll), alignment, style, and subtitle, verifying onContentChange is called with correct keys.",
   "confidence": "verified",
-  "reviewed_hash": "dbd5b416d59b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx" language="tsx" loc="210" blast_radius="low" current_hash="dbd5b416d59b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test ButtonEditor fields for label, action type (url/whatsapp/scroll), alignment, style, and subtitle, verifying onContentChange is called with correct keys.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

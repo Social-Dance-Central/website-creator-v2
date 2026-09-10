@@ -6,7 +6,6 @@
   "path": "server/worker/jobs/__tests__/transcode-video.test.ts",
   "purpose": "Exercise handleTranscodeVideo ffprobe probe-driven codec branching (stream-copy vs libx264 re-encode), R2 download/upload, CDN purge, temp-dir cleanup, and ffmpeg failure paths.",
   "confidence": "verified",
-  "reviewed_hash": "06d42e0acfa6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/transcode-video.test.ts" language="ts" loc="230" blast_radius="low" current_hash="06d42e0acfa6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise handleTranscodeVideo ffprobe probe-driven codec branching (stream-copy vs libx264 re-encode), R2 download/upload, CDN purge, temp-dir cleanup, and ffmpeg failure paths.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/jobs/__tests__/transcode-video.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

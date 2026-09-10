@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ColorsEditor.tsx",
   "purpose": "Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "c38b1efd5d45",
+  "reviewed_hash": "dc2e2a2038fb",
   "symbols": {
     "ColorsEditor": {
       "purpose": "Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" loc="79" blast_radius="medium" current_hash="c38b1efd5d45" review_status="verified">
+<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" blast_radius="medium" current_hash="dc2e2a2038fb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Each ColorField writes the exact `color_*` DB column name as the page field key. The `useEffectiveColors` hook downstream reads these same columns — if a picker writes to anything other than a recognized `color_*` column the renderer silently ignores it. All 15 pickers in this file map 1:1 to recognized columns.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Each ColorField writes the exact `color_*` DB column name as the page field key.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorsEditor (line 16, exported) — Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects. [verified]
+- [fn] ColorsEditor (exported) — Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,13 +83,7 @@ Writes the following page fields (all must be exact DB column names for useEffec
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "server/worker/services/export-artifact.ts",
   "purpose": "Persist ordered export manifests and load bounded files from durable local or S3 storage.",
   "confidence": "verified",
-  "reviewed_hash": "8f460e4b3193",
+  "reviewed_hash": "07a600eea33a",
   "symbols": {
     "artifactKey": {
       "purpose": "Construct and validate a job-scoped manifest key.",
@@ -31,24 +31,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/export-artifact.ts" language="ts" loc="66" blast_radius="medium" current_hash="8f460e4b3193" review_status="verified">
+<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="07a600eea33a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Persist ordered export manifests and load bounded files from durable local or S3 storage.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] safePath (line 14) — Reject traversal, absolute paths and null bytes in artifact paths. [verified]
-- [fn] artifactKey (line 15) — Construct and validate a job-scoped manifest key. [verified]
-- [fn] client (line 19) — Reuse the configured export S3 client. [verified]
-- [fn] createExportArtifact (line 22, exported) — Persist only an ordered file manifest: the actual files are already in the durable sink. [docstring]
-- [fn] readObject (line 36) — Read an artifact object under a streamed byte bound. [verified]
-- [fn] loadExportArtifact (line 50, exported) — Load the referenced artifact at execution time, retaining compatibility with old inline jobs at the caller. [docstring]
+- [fn] safePath — Reject traversal, absolute paths and null bytes in artifact paths. [verified]
+- [fn] artifactKey — Construct and validate a job-scoped manifest key. [verified]
+- [fn] client — Reuse the configured export S3 client. [verified]
+- [fn] createExportArtifact (exported) — Persist only an ordered file manifest: the actual files are already in the durable sink. [docstring]
+- [fn] readObject — Read an artifact object under a streamed byte bound. [verified]
+- [fn] loadExportArtifact (exported) — Load the referenced artifact at execution time, retaining compatibility with old inline jobs at the caller. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->
