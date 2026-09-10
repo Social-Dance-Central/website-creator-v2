@@ -15,27 +15,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
-
-interface FormField {
-  id: string;
-  label: string;
-  type: "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
-  required?: boolean;
-  options?: string[];
-  acceptedFileTypes?: string;
-}
-
-interface SpamProtection {
-  enableHoneypot?: boolean;
-  enableTimeCheck?: boolean;
-  minimumTime?: number;
-  maxSubmissionsPerHour?: number;
-}
+import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
+import type { FormField, SpamProtection } from "@/types";
 
 interface FormSectionProps {
   formTitle?: string;
   formDescription?: string;
-  fields?: unknown[];
+  /** Normalized by `toFormFields` at the SectionRenderer boundary. */
+  fields?: FormField[];
   submitLabel?: string;
   successMessage?: string;
   notificationEmail?: string;
@@ -43,18 +30,7 @@ interface FormSectionProps {
   pageId?: string;
   sectionId?: string;
   pageTitle?: string;
-  spamProtection?: unknown;
-}
-
-function toFormFields(arr: unknown[]): FormField[] {
-  return arr.filter(
-    (x): x is FormField => typeof x === "object" && x !== null && "id" in x,
-  );
-}
-
-function toSpamProtection(x: unknown): SpamProtection {
-  if (typeof x === "object" && x !== null) return x as SpamProtection;
-  return { enableHoneypot: true, enableTimeCheck: true, minimumTime: 3 };
+  spamProtection?: SpamProtection;
 }
 
 function cls(...classes: (string | false | undefined)[]): string {
@@ -64,19 +40,14 @@ function cls(...classes: (string | false | undefined)[]): string {
 export default function FormSection({
   formTitle,
   formDescription,
-  fields = [],
+  fields: normalizedFields = [],
   submitLabel = "Submit",
   successMessage = "Thank you! Your submission has been received.",
-  notificationEmail,
-  emailSubject,
   pageId,
   sectionId,
-  pageTitle,
-  spamProtection: spamProtectionRaw,
+  spamProtection = DEFAULT_SPAM_PROTECTION,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
-  const spamProtection = toSpamProtection(spamProtectionRaw);
-  const normalizedFields = toFormFields(fields);
 
   // Unique prefix so label/control ids stay distinct when the same form
   // (or multiple forms sharing field ids) renders more than once per page.
@@ -134,24 +105,7 @@ export default function FormSection({
     setErrors({});
 
     try {
-      // The hosted API resolves delivery metadata from the base stored form;
-      // translated props affect display there. Keep this metadata for exported
-      // sites, whose generated handler validates recipients against its own
-      // build-time allowlist (including translated form recipients).
-      const payload = {
-        formData,
-        notificationEmail,
-        emailSubject,
-        pageId,
-        sectionId,
-        pageTitle,
-        formTitle,
-        fields: normalizedFields.map((f) => ({
-          id: f.id,
-          label: f.label,
-          type: f.type,
-        })),
-      };
+      const payload = { formData, pageId, sectionId };
 
       const res = await fetch("/api/v1/submit-form", {
         method: "POST",

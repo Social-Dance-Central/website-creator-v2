@@ -44,7 +44,6 @@ Define the Zod schema for a per-language translation overlay that overrides page
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/schemas/index.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

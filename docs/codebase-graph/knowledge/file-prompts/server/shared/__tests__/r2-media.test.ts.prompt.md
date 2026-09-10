@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/r2-media.test.ts",
-  "purpose": "Test R2 configuration, unique upload signing, migrations, deletion, listing, and readiness cancellation.",
+  "purpose": "Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.",
   "confidence": "verified",
-  "reviewed_hash": "3f917e6eacd6",
+  "reviewed_hash": "b7509d20dbd8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="367" blast_radius="low" current_hash="3f917e6eacd6" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="368" blast_radius="low" current_hash="b7509d20dbd8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test R2 configuration, unique upload signing, migrations, deletion, listing, and readiness cancellation.
+Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@ Test R2 configuration, unique upload signing, migrations, deletion, listing, and
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/r2-media.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/github.test.ts",
   "purpose": "Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and github-auth token-acquisition errors.",
   "confidence": "verified",
-  "reviewed_hash": "67b75414c7e3",
+  "reviewed_hash": "ed216be96100",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" loc="122" blast_radius="low" current_hash="67b75414c7e3" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" loc="123" blast_radius="low" current_hash="ed216be96100" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Exercise the /check-repo route covering missing env config, repo-exists/not-exis
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/github.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

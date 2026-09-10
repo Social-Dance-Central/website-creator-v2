@@ -3,31 +3,22 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/colors.ts",
-  "purpose": "Define SDC brand fallback color tokens (HSL strings) and default asset paths re-exported through constants/index.ts.",
+  "path": "server/shared/sanitize-svg.ts",
+  "purpose": "Sanitize static SVG documents before storing publicly accessible vector images.",
   "confidence": "verified",
-  "reviewed_hash": "a11aebb0d1bb",
-  "symbols": {
-    "DEFAULT_ASSETS": {
-      "purpose": "Record of 3 brand asset paths (logo, favicon, banner) as `as const`.",
-      "confidence": "verified"
-    },
-    "DEFAULT_COLORS": {
-      "purpose": "Record of 14 HSL color tokens (primary, secondary, accent, background, gradientEnd, text, cardBackground, secondaryText, buttonText, border, heroOverlay, link, footerBg, glow) as `as const`.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "3e251d04779d",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/colors.ts" language="ts" loc="23" blast_radius="medium" current_hash="a11aebb0d1bb" review_status="verified">
+<file_context path="server/shared/sanitize-svg.ts" language="ts" loc="28" blast_radius="medium" current_hash="3e251d04779d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define SDC brand fallback color tokens (HSL strings) and default asset paths re-exported through constants/index.ts.
+Sanitize static SVG documents before storing publicly accessible vector images.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,7 +26,7 @@ Define SDC brand fallback color tokens (HSL strings) and default asset paths re-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] sanitizeSvg (line 13, exported) — Keep static vector graphics, removing executable markup and external references. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,7 +39,11 @@ Define SDC brand fallback color tokens (HSL strings) and default asset paths re-
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
+- <- server/shared/r2-media.ts::putMediaObject (calls, medium)
+- <- server/web/routes/media.ts (calls, medium)
+- <- server/shared/r2-media.ts (imports, medium)
+- <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -60,22 +55,21 @@ Define SDC brand fallback color tokens (HSL strings) and default asset paths re-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-DEFAULT_COLORS is a strict subset of SDC_DEFAULTS.colors in src/lib/public/branding-defaults.ts — branding-defaults is the authoritative brand fallback consumed by use-effective-colors. DEFAULT_COLORS is missing tokens added later (heading, cardText, surface, nav, navText) and exists primarily as a re-export convenience; prefer SDC_DEFAULTS for any color logic. DEFAULT_ASSETS paths mirror SDC_DEFAULTS asset fields exactly.
+Parse XML in a resource-disabled JSDOM. Bound input to 2 MB and reject document/entity declarations. Remove scripts, foreignObject, animation, style, handlers and external references; retain local fragment links.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-DEFAULT_COLORS is out of sync with SDC_DEFAULTS.colors (missing 5 tokens). Consumers that import from here instead of branding-defaults may silently miss nav/heading/surface/cardText tokens. Do not add new color logic here — extend SDC_DEFAULTS instead.
+Do not expose raw SVG presigned uploads. This policy preserves static graphics, not active widgets.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/shared/__tests__/sanitize-svg.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Indirectly exercised via use-effective-colors tests (src/hooks/public/__tests__/use-effective-colors.test.ts) through SDC_DEFAULTS.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

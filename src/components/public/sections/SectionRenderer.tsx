@@ -1,6 +1,52 @@
+/**
+ * @file SectionRenderer.tsx
+ * @description The dispatch hub: turns one stored section into the props of its lazy
+ * public section component. Used by the editor preview AND by the statically exported
+ * customer site, so everything here must stay browser-safe and SSR-deterministic.
+ *
+ * CONTENT TYPING (audit T4). `section` is `Section | UnknownSection`, and
+ * `UnknownSection.type` is `z.string()`, so the discriminated union collapses and a
+ * `case` narrows nothing on its own. Instead of reading `content` through blind
+ * coercers, each case tags the bag with its own schema via `sectionFields(section, type)`
+ * and reads it with `readStr` / `readNum` / `readBool` / `readArr`, which check the KEY
+ * and its DECLARED schema type at compile time while still verifying the value at
+ * runtime. See `src/lib/public/section-fields.ts` for why the narrowing is done this way
+ * (and why a render-time `sectionSchema.safeParse` would break exported sites).
+ *
+ * Consequences for the two escape hatches that remain:
+ *  - `readRaw(...)` = a declared key deliberately read without its schema type (an object
+ *    handed straight to a normalizer).
+ *  - `readLegacy(...)` = a key the schema never declared but stored data still carries
+ *    (content schemas are `.passthrough()`), e.g. the pre-rename gallery `images` key.
+ *
+ * List props are normalized ONCE here (`src/lib/public/section-items.ts`) so the section
+ * components receive typed items and never parse content themselves.
+ */
+
 import { Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
-import { str, num, bool, arr } from "@/lib/public/coerce";
+import { arr, str, toStringArray } from "@/lib/public/coerce";
+import {
+  readArr,
+  readBool,
+  readLegacy,
+  readNum,
+  readRaw,
+  readStr,
+  sectionFields,
+} from "@/lib/public/section-fields";
+import {
+  toAttributeItems,
+  toCustomDetails,
+  toDownloadFiles,
+  toFaqItems,
+  toFormFields,
+  toHighlightItems,
+  toLinkItems,
+  toPricingTiers,
+  toSpamProtection,
+  toTestimonialItems,
+} from "@/lib/public/section-items";
 import { SECTION_TYPE } from "@/constants/section-types";
 import {
   AboutSection,
@@ -55,12 +101,6 @@ function SectionFallback() {
   return <div className="py-8 animate-pulse bg-muted/20 rounded-lg" aria-hidden="true" />;
 }
 
-type SectionContent = Record<string, unknown>;
-
-function getContent(section: Section | UnknownSection): SectionContent {
-  return (section as { content?: SectionContent }).content ?? {};
-}
-
 /**
  * Maps a section type string to its corresponding React component.
  * Uses React.lazy + Suspense for code splitting.
@@ -83,7 +123,6 @@ export function SectionRenderer({
     if (!isPreview) warmSectionChunks();
   }, [isPreview]);
 
-  const c = getContent(section);
   const isFullWidth = section.layout === "full-width";
   // A section inside a card-grid row is narrower than a standard card. Keep the
   // legacy "half width" compact behavior (script/shortcode overflow handling) for
@@ -92,46 +131,62 @@ export function SectionRenderer({
   const isHalfWidth = cardColumns != null;
 
   function renderContent() {
-    switch (section.type) {
-      case SECTION_TYPE.ABOUT:
-        return <AboutSection content={str(c.text)} />;
+    // Switching on the local (not `section.type`) is what lets each case narrow the
+    // type to its literal, which in turn selects the content schema the reads below
+    // are checked against.
+    const type = section.type;
 
-      case SECTION_TYPE.LOCATION:
+    switch (type) {
+      case SECTION_TYPE.ABOUT: {
+        const c = sectionFields(section, type);
+        return <AboutSection content={readStr(c, "text")} />;
+      }
+
+      case SECTION_TYPE.LOCATION: {
+        const c = sectionFields(section, type);
         return (
           <LocationSection
-            venueName={str(c.venueName)}
-            address={str(c.address)}
-            city={str(c.city)}
-            country={str(c.country)}
+            venueName={readStr(c, "venueName")}
+            address={readStr(c, "address")}
+            city={readStr(c, "city")}
+            country={readStr(c, "country")}
           />
         );
+      }
 
-      case SECTION_TYPE.HIGHLIGHTS:
+      case SECTION_TYPE.HIGHLIGHTS: {
+        const c = sectionFields(section, type);
         return (
           <HighlightsSection
-            highlights={arr(c.highlights)}
+            highlights={toHighlightItems(readArr(c, "highlights"))}
             cardColumns={cardColumns}
-            displayMode={str(c.highlightsDisplayMode)}
-            alignment={str(c.highlightsAlignment)}
+            displayMode={readStr(c, "highlightsDisplayMode")}
+            alignment={readStr(c, "highlightsAlignment")}
           />
         );
+      }
 
-      case SECTION_TYPE.INFO:
-        return <InfoSection items={arr(c.items)} />;
+      case SECTION_TYPE.INFO: {
+        const c = sectionFields(section, type);
+        return <InfoSection items={toFaqItems(readArr(c, "items"))} />;
+      }
 
-      case SECTION_TYPE.ATTRIBUTES:
+      case SECTION_TYPE.ATTRIBUTES: {
+        const c = sectionFields(section, type);
         return (
           <AttributesSection
-            attributes={arr(c.attributes)}
+            attributes={toAttributeItems(readArr(c, "attributes"))}
             glowColor={effectiveColors.glow}
-            alignment={str(c.alignment)}
+            alignment={readStr(c, "alignment")}
           />
         );
+      }
 
-      case SECTION_TYPE.TESTIMONIALS:
+      case SECTION_TYPE.TESTIMONIALS: {
+        const c = sectionFields(section, type);
         return (
           <TestimonialsSection
-            testimonials={arr(c.testimonials)}
+            testimonials={toTestimonialItems(readArr(c, "testimonials"))}
             effectiveColors={{
               cardBackground: effectiveColors.cardBg,
               text: effectiveColors.text,
@@ -143,6 +198,7 @@ export function SectionRenderer({
             }}
           />
         );
+      }
 
       case SECTION_TYPE.BLOG:
         return (
@@ -162,173 +218,205 @@ export function SectionRenderer({
           />
         );
 
-      case SECTION_TYPE.COUNTDOWN:
+      case SECTION_TYPE.COUNTDOWN: {
+        const c = sectionFields(section, type);
         return (
           <CountdownSection
-            targetDate={str(c.countdownTargetDate)}
-            targetTime={str(c.countdownTargetTime)}
-            timezone={str(c.countdownTimezone)}
-            expiredText={str(c.countdownExpiredText)}
-            style={str(c.countdownStyle)}
-            alignment={str(c.countdownAlignment)}
+            targetDate={readStr(c, "countdownTargetDate")}
+            targetTime={readStr(c, "countdownTargetTime")}
+            timezone={readStr(c, "countdownTimezone")}
+            expiredText={readStr(c, "countdownExpiredText")}
+            style={readStr(c, "countdownStyle")}
+            alignment={readStr(c, "countdownAlignment")}
             glowColor={effectiveColors.glow}
           />
         );
+      }
 
-      case SECTION_TYPE.IMAGE:
+      case SECTION_TYPE.IMAGE: {
+        const c = sectionFields(section, type);
         return (
           <ImageSection
-            image={str(c.image)}
-            caption={str(c.caption)}
-            altText={str(c.altText)}
-            linkType={str(c.linkType)}
-            linkTarget={str(c.linkTarget)}
+            image={readStr(c, "image")}
+            caption={readStr(c, "caption")}
+            altText={readStr(c, "altText")}
+            linkType={readStr(c, "linkType")}
+            linkTarget={readStr(c, "linkTarget")}
             sections={page?.sections}
           />
         );
+      }
 
-      case SECTION_TYPE.VIDEO:
+      case SECTION_TYPE.VIDEO: {
+        const c = sectionFields(section, type);
         return (
           <VideoSection
-            videoType={str(c.videoType)}
-            videoUrl={str(c.videoUrl)}
-            caption={str(c.caption)}
+            videoType={readStr(c, "videoType")}
+            videoUrl={readStr(c, "videoUrl")}
+            caption={readStr(c, "caption")}
           />
         );
+      }
 
-      case SECTION_TYPE.DOWNLOADS:
-        return <DownloadsSection files={arr(c.files)} />;
+      case SECTION_TYPE.DOWNLOADS: {
+        const c = sectionFields(section, type);
+        return <DownloadsSection files={toDownloadFiles(readArr(c, "files"))} />;
+      }
 
-      case SECTION_TYPE.LINKS:
+      case SECTION_TYPE.LINKS: {
+        const c = sectionFields(section, type);
         return (
           <LinksSection
-            links={arr(c.links)}
+            links={toLinkItems(readArr(c, "links"))}
             styleSettings={styleSettings}
             effectiveColors={effectiveColors}
             page={page}
             sections={page?.sections}
           />
         );
+      }
 
-      case SECTION_TYPE.BUTTON:
+      case SECTION_TYPE.BUTTON: {
+        const c = sectionFields(section, type);
         return (
           <ButtonSection
-            buttonLabel={str(c.buttonLabel)}
-            buttonType={str(c.buttonType)}
-            buttonTarget={str(c.buttonTarget)}
-            buttonAlignment={str(c.buttonAlignment)}
-            buttonStyle={str(c.buttonStyle)}
-            buttonSubtitle={str(c.buttonSubtitle)}
-            buttonAnimate={str(c.buttonAnimate)}
+            buttonLabel={readStr(c, "buttonLabel")}
+            buttonType={readStr(c, "buttonType")}
+            buttonTarget={readStr(c, "buttonTarget")}
+            buttonAlignment={readStr(c, "buttonAlignment")}
+            buttonStyle={readStr(c, "buttonStyle")}
+            buttonSubtitle={readStr(c, "buttonSubtitle")}
+            // `buttonAnimate` is a passthrough key — the button content schema never
+            // declared it, so it can only be read as a legacy key.
+            buttonAnimate={str(readLegacy(c, "buttonAnimate"))}
             styleSettings={styleSettings}
             effectiveColors={effectiveColors}
             page={page}
             sections={page?.sections}
           />
         );
+      }
 
       case SECTION_TYPE.ENHANCED_GALLERY: {
-        const rawImages = arr(c.enhancedGalleryImages);
-        const images = rawImages?.length ? rawImages : arr(c.images);
+        const c = sectionFields(section, type);
+        const rawImages = readArr(c, "enhancedGalleryImages");
+        // Legacy fallback: galleries saved before the key rename still store `images`.
+        const images = rawImages?.length ? rawImages : arr(readLegacy(c, "images"));
         return (
           <EnhancedGallerySection
             images={images}
-            layout={str(c.enhancedGalleryLayout)}
-            columns={num(c.enhancedGalleryColumns)}
-            gap={str(c.enhancedGalleryGap)}
-            hoverEffect={str(c.enhancedGalleryHoverEffect)}
-            overlayText={str(c.enhancedGalleryOverlayText)}
-            borderEnabled={bool(c.enhancedGalleryBorderEnabled)}
-            borderColor={str(c.enhancedGalleryBorderColor)}
-            glowEnabled={bool(c.enhancedGalleryGlowEnabled)}
-            glowColor={str(c.enhancedGalleryGlowColor)}
-            roundness={str(c.enhancedGalleryRoundness)}
-            showCaptions={bool(c.enhancedGalleryShowCaptions)}
-            imageFit={str(c.enhancedGalleryImageFit)}
+            layout={readStr(c, "enhancedGalleryLayout")}
+            columns={readNum(c, "enhancedGalleryColumns")}
+            gap={readStr(c, "enhancedGalleryGap")}
+            hoverEffect={readStr(c, "enhancedGalleryHoverEffect")}
+            overlayText={readStr(c, "enhancedGalleryOverlayText")}
+            borderEnabled={readBool(c, "enhancedGalleryBorderEnabled")}
+            borderColor={readStr(c, "enhancedGalleryBorderColor")}
+            glowEnabled={readBool(c, "enhancedGalleryGlowEnabled")}
+            glowColor={readStr(c, "enhancedGalleryGlowColor")}
+            roundness={readStr(c, "enhancedGalleryRoundness")}
+            showCaptions={readBool(c, "enhancedGalleryShowCaptions")}
+            imageFit={readStr(c, "enhancedGalleryImageFit")}
             cardColumns={cardColumns}
           />
         );
       }
 
-      case SECTION_TYPE.DETAILS:
+      case SECTION_TYPE.DETAILS: {
+        const c = sectionFields(section, type);
         return (
           <DetailsSection
-            danceStyles={arr(c.danceStyles)}
-            instructors={arr(c.instructors)}
-            djs={arr(c.djs)}
-            dressCode={str(c.dressCode)}
-            customDetails={arr(c.customDetails)}
+            danceStyles={toStringArray(readArr(c, "danceStyles") ?? [])}
+            instructors={toStringArray(readArr(c, "instructors") ?? [])}
+            djs={toStringArray(readArr(c, "djs") ?? [])}
+            dressCode={readStr(c, "dressCode")}
+            customDetails={toCustomDetails(readArr(c, "customDetails"))}
           />
         );
+      }
 
-      case SECTION_TYPE.PRICING:
+      case SECTION_TYPE.PRICING: {
+        const c = sectionFields(section, type);
         return (
           <PricingSection
-            tiers={arr(c.tiers)}
-            columns={num(c.pricingColumns)}
+            tiers={toPricingTiers(readArr(c, "tiers"))}
+            columns={readNum(c, "pricingColumns")}
             styleSettings={styleSettings}
             effectiveColors={effectiveColors}
             page={page}
             sections={page?.sections}
           />
         );
+      }
 
-      case SECTION_TYPE.FORM:
+      case SECTION_TYPE.FORM: {
+        const c = sectionFields(section, type);
         return (
           <FormSection
-            formTitle={str(c.formTitle)}
-            formDescription={str(c.formDescription)}
-            fields={arr(c.fields)}
-            submitLabel={str(c.submitLabel)}
-            successMessage={str(c.successMessage)}
-            notificationEmail={str(c.notificationEmail)}
-            emailSubject={str(c.emailSubject)}
+            formTitle={readStr(c, "formTitle")}
+            formDescription={readStr(c, "formDescription")}
+            fields={toFormFields(readArr(c, "fields"))}
+            submitLabel={readStr(c, "submitLabel")}
+            successMessage={readStr(c, "successMessage")}
+            notificationEmail={readStr(c, "notificationEmail")}
+            emailSubject={readStr(c, "emailSubject")}
             pageId={pageId}
             sectionId={section.id}
             pageTitle={pageTitle}
-            spamProtection={c.spamProtection}
+            spamProtection={toSpamProtection(readRaw(c, "spamProtection"))}
           />
         );
+      }
 
-      case SECTION_TYPE.TICKET_TAILOR:
+      case SECTION_TYPE.TICKET_TAILOR: {
+        const c = sectionFields(section, type);
         return (
           <TicketTailorSection
-            ticketTailorShortcode={str(c.ticketTailorShortcode)}
-            alignment={str(c.ticketTailorAlignment)}
+            ticketTailorShortcode={readStr(c, "ticketTailorShortcode")}
+            alignment={readStr(c, "ticketTailorAlignment")}
           />
         );
+      }
 
-      case SECTION_TYPE.HTML_BLOCK:
+      case SECTION_TYPE.HTML_BLOCK: {
+        const c = sectionFields(section, type);
         return (
           <HtmlBlockSection
-            title={str(c.title)}
-            htmlContent={str(c.htmlContent)}
-            alignment={str(c.htmlBlockAlignment)}
+            // `title` is rendered by the section wrapper; the block keeps its own copy.
+            title={readStr(c, "title")}
+            htmlContent={readStr(c, "htmlContent")}
+            alignment={readStr(c, "htmlBlockAlignment")}
             isFullWidth={isFullWidth}
           />
         );
+      }
 
-      case SECTION_TYPE.SCRIPT:
+      case SECTION_TYPE.SCRIPT: {
+        const c = sectionFields(section, type);
         return (
           <ScriptSection
-            scriptContent={str(c.scriptContent)}
-            alignment={str(c.scriptAlignment)}
+            scriptContent={readStr(c, "scriptContent")}
+            alignment={readStr(c, "scriptAlignment")}
             isHalfWidth={isHalfWidth}
             isFullWidth={isFullWidth}
           />
         );
+      }
 
-      case SECTION_TYPE.SHORTCODE:
+      case SECTION_TYPE.SHORTCODE: {
+        const c = sectionFields(section, type);
         return (
           <ShortcodeSection
-            shortcodeContent={str(c.shortcodeContent)}
-            alignment={str(c.shortcodeAlignment)}
+            shortcodeContent={readStr(c, "shortcodeContent")}
+            alignment={readStr(c, "shortcodeAlignment")}
             isHalfWidth={isHalfWidth}
             isFullWidth={isFullWidth}
           />
         );
+      }
 
-      case SECTION_TYPE.HERO:
+      case SECTION_TYPE.HERO: {
+        const c = sectionFields(section, type);
         // Renders the page-hero visuals from the section's own config. Needs the
         // resolved page (for color/font/logo inheritance); no-op without it.
         return page ? (
@@ -340,6 +428,7 @@ export function SectionRenderer({
             isPreview={isPreview}
           />
         ) : null;
+      }
 
       // section-scaffold:render-case
       case SECTION_TYPE.EMPTY:
@@ -353,7 +442,7 @@ export function SectionRenderer({
         return null;
 
       default:
-        return <UnknownSectionFallback type={section.type} />;
+        return <UnknownSectionFallback type={type} />;
     }
   }
 

@@ -3,21 +3,17 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/hero-layouts.ts",
-  "purpose": "Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.",
+  "path": "src/components/editor/SaveRecovery.tsx",
+  "purpose": "Expose draft download, reload recovery, and unsaved in-app navigation protection.",
   "confidence": "verified",
-  "reviewed_hash": "432f559cd6c3",
+  "reviewed_hash": "ce11ed6a32df",
   "symbols": {
-    "HERO_LAYOUT": {
-      "purpose": "Enum-style `as const` object with keys CENTERED, SPLIT, LEFT, RIGHT, STACKED, MINIMAL mapping to string values.",
+    "downloadDraft": {
+      "purpose": "Download the current draft and recovery data as JSON.",
       "confidence": "verified"
     },
-    "HERO_LAYOUTS": {
-      "purpose": "Array<{ value: HeroLayoutValue; label: string; description: string }> — all 6 layouts with display metadata for pickers.",
-      "confidence": "verified"
-    },
-    "HeroLayoutValue": {
-      "purpose": "Union type derived from HERO_LAYOUT values via `typeof HERO_LAYOUT[keyof typeof HERO_LAYOUT]`.",
+    "NavigationGuard": {
+      "purpose": "Block unsaved in-app navigation pending user confirmation.",
       "confidence": "verified"
     }
   },
@@ -27,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/hero-layouts.ts" language="ts" loc="20" blast_radius="medium" current_hash="432f559cd6c3" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" loc="40" blast_radius="medium" current_hash="ce11ed6a32df" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.
+Expose draft download, reload recovery, and unsaved in-app navigation protection.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -39,20 +35,25 @@ Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] downloadDraft (line 7) — Download the current draft and recovery data as JSON. [verified]
+- [fn] NavigationGuard (line 15) — Block unsaved in-app navigation pending user confirmation. [verified]
+- [fn] SaveRecovery (line 28, exported) — Keep save/load failures visible and make the untouched draft downloadable. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -64,13 +65,13 @@ Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor a
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-HERO_LAYOUTS array must stay in sync with HERO_LAYOUT object — every key in the enum must have a corresponding descriptor entry. HeroLayoutValue is derived from HERO_LAYOUT values so adding a new layout requires updating both the object and the array. DEFAULT_HERO_LAYOUT in defaults.ts must always be a valid HeroLayoutValue.
+Show persistent save/load failures, download the draft including raw recovery data, and offer explicit reload. Use the data-router blocker only when available; guard dirty/error/saving states.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No high-risk lines. Renaming a HERO_LAYOUT key string value breaks any persisted page data that stores the layout string; always add a migration if a value changes.
+Reload discards the local draft only after the user chooses it. A router guard must not silently resolve a save conflict.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,7 +80,6 @@ No high-risk lines. Renaming a HERO_LAYOUT key string value breaks any persisted
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Validated indirectly through any hero layout picker or editor integration test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

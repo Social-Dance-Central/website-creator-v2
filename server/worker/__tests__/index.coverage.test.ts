@@ -1,4 +1,6 @@
 // @vitest-environment node
+vi.mock("../services/job-status.js", () => ({ updateJobStatus: vi.fn() }));
+vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().mockResolvedValue(true) }));
 /**
  * Additional coverage for server/worker/index.ts — targets the branches the
  * primary index.test.ts does not reach:
@@ -453,7 +455,7 @@ describe("worker/index coverage: startup connect retry (session pooler exhausted
     // Second attempt used a brand-new instance (never start() the same one twice).
     expect(pgBossCtorMock).toHaveBeenCalledTimes(2);
     expect(pgBossStartMock).toHaveBeenCalledTimes(2);
-    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 4);
+    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 5);
     expect(exitStub).not.toHaveBeenCalled();
   });
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/export-local.ts",
-  "purpose": "Create an owner-attributed export job and enqueue local generation through pg-boss.",
-  "confidence": "inferred",
-  "reviewed_hash": "0a791aa257d4",
+  "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
+  "confidence": "verified",
+  "reviewed_hash": "bf15b5aa7b8a",
   "symbols": {
     "main": {
       "purpose": "Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="91" blast_radius="low" current_hash="0a791aa257d4" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" loc="93" blast_radius="low" current_hash="bf15b5aa7b8a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Create an owner-attributed export job and enqueue local generation through pg-boss.
+Run explicit operator maintenance with shared send-side queue policy.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,14 +31,16 @@ Create an owner-attributed export job and enqueue local generation through pg-bo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 20) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
+- [fn] main (line 21) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -57,6 +59,7 @@ Create an owner-attributed export job and enqueue local generation through pg-bo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Reuse one-connection queue pools with scheduling/supervision disabled, release in finally even after failed startup, and use explicit retry/dead-letter settings. Operator media jobs identify trustedMaintenance; migration defaults preserve source assets until a separately authorized deletion after republishing.
 - The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 
 Requires Supabase service credentials and DATABASE_URL. Attributes the job to the selected page owner. Worker authorization still checks page access and the protected repository column, including local filesystem mode.
@@ -65,6 +68,7 @@ Requires Supabase service credentials and DATABASE_URL. Attributes the job to th
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+HTTP callers must never supply the operator trust flag. Preserve legacy URLs and inspect migration plans before applying deletions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

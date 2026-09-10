@@ -64,11 +64,13 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
@@ -87,9 +89,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/public/sections/BlogSection.tsx::BlogSection (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- …and 49 more — query the graph parts for the full list
+- …and 53 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -3,49 +3,54 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/index.ts",
-  "purpose": "Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.",
+  "path": "server/shared/safe-download.ts",
+  "purpose": "Download public HTTP(S) resources with DNS pinning, redirect revalidation, and byte and time bounds.",
   "confidence": "verified",
-  "reviewed_hash": "bc284b84dff8",
-  "symbols": {},
+  "reviewed_hash": "b8b9dbd36841",
+  "symbols": {
+    "isPublicAddress": {
+      "purpose": "Reject private and reserved IP destinations.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/index.ts" language="ts" loc="7" blast_radius="low" current_hash="bc284b84dff8" review_status="verified">
+<file_context path="server/shared/safe-download.ts" language="ts" loc="89" blast_radius="medium" current_hash="b8b9dbd36841" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.
+Download public HTTP(S) resources with DNS pinning, redirect revalidation, and byte and time bounds.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is empty, meaning no file imports via this barrel in the current graph snapshot; consumers likely import sub-modules directly. No tests expected.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] isPublicAddress (line 16, exported) — Reject private and reserved IP destinations. [verified]
+- [fn] resolvePublicUrl (line 23, exported) — Validate every DNS answer; callers pin the connection to one validated answer. [docstring]
+- [fn] safeFetch (line 36, exported) — Bounded download with DNS pinning and complete redirect revalidation. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/constants/colors.ts (imports, medium)
-- -> src/constants/defaults.ts (imports, medium)
-- -> src/constants/hero-layouts.ts (imports, medium)
-- -> src/constants/limits.ts (imports, medium)
-- -> src/constants/navigation.ts (imports, medium)
-- -> src/constants/section-types.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
+- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
+- <- server/worker/services/media-embedder.ts::streamToDisk (calls, medium)
+- <- server/shared/r2-media.ts (imports, medium)
+- <- server/worker/services/media-embedder.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,18 +62,20 @@ Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is e
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pure barrel re-export only — no logic or values defined here. Adding a new constants sub-module requires a corresponding `export * from` line in this file for consumers that import from `@/constants`.
+Pin public DNS addresses, revalidate redirects and bound actual bytes under an overall timeout. Combine optional caller cancellation with the downloader deadline so cancellation also terminates DNS/network work.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Private, mapped, reserved, link-local, and mixed DNS answers reject before network access. A truncated response must reject rather than resolve partial content.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/shared/__tests__/safe-download-transport.test.ts
+- server/shared/__tests__/safe-download.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

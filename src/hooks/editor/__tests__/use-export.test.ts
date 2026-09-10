@@ -211,3 +211,34 @@ describe("useExport — failure paths", () => {
     expect(result.current.error).toMatch(/not authenticated/i);
   });
 });
+
+describe("useExport — bounded monitoring", () => {
+  beforeEach(() => { vi.useFakeTimers(); mockFetch.mockReset(); mockSession(); });
+  afterEach(() => { vi.useRealTimers(); });
+  it("retains the job and checks again after the monitoring deadline", async () => {
+    mockFetchPost({ jobId: "long-job" });
+    mockFetchGet({ id: "long-job", status: "generating", result: null, error: null });
+    const { result, unmount } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+    await act(async () => { await result.current.startExport("page-1"); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600_001); });
+    expect(result.current.jobId).toBe("long-job");
+    expect(result.current.status).not.toBe("failed");
+    expect(result.current.isMonitoringPaused).toBe(true);
+    mockFetchGet({ id: "long-job", status: "done", result: { fileCount: 1000 }, error: null });
+    await act(async () => { result.current.checkAgain(); await vi.advanceTimersByTimeAsync(100); });
+    expect(result.current.status).toBe("done");
+    expect(mockFetch.mock.calls.filter(call => call[1]?.method === "POST")).toHaveLength(1);
+    unmount();
+  });
+  it("pauses on repeated polling errors without falsely failing the server job", async () => {
+    mockFetchPost({ jobId: "network-job" });
+    mockFetchGet({ error: "Unavailable" }, false);
+    const { result, unmount } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+    await act(async () => { await result.current.startExport("page-1"); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(result.current.status).not.toBe("failed");
+    expect(result.current.isMonitoringPaused).toBe(true);
+    expect(result.current.jobId).toBe("network-job");
+    unmount();
+  });
+});

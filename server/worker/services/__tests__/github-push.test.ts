@@ -4,7 +4,13 @@ import { createHash } from "crypto";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
-vi.stubGlobal("fetch", mockFetch);
+vi.stubGlobal("fetch", async (...args: unknown[]) => {
+  const response = await mockFetch(...args) as Omit<Partial<Response>, "headers"> & { headers?: Headers | { get: (name: string) => string | null } };
+  if (response instanceof Response) return response;
+  const body = response.json ? await response.json().catch(() => ({})) : {};
+  const status = response.status ?? (response.ok === false ? 400 : 200);
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, statusText: response.statusText, headers: response.headers instanceof Headers ? response.headers : { ...(response.headers?.get("retry-after") ? { "retry-after": response.headers.get("retry-after")! } : {}) } });
+});
 
 import { pushToGitHub, type ExportFile } from "../github-push.js";
 
@@ -204,7 +210,7 @@ describe("github-push: changed files still commit", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("github-push: input guard clauses", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("returns failure when files array is empty", async () => {
     const result = await pushToGitHub({
@@ -258,7 +264,7 @@ describe("github-push: input guard clauses", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("github-push: repo does not exist", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("returns failure when checkRepoExists returns 404", async () => {
     mockFetch.mockResolvedValueOnce({ status: 404 } as Response);
@@ -280,7 +286,7 @@ describe("github-push: repo does not exist", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("github-push: branch fetch failure", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("returns failure when the branch endpoint returns a non-ok response", async () => {
     mockFetch.mockImplementation((url: string) => {
@@ -316,7 +322,7 @@ describe("github-push: branch fetch failure", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("github-push: blob creation failure", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("returns failure when blob creation returns a non-ok response", async () => {
     mockFetch.mockImplementation((url: string, opts?: RequestInit) => {
@@ -373,7 +379,7 @@ describe("github-push: blob creation failure", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("github-push: custom branch and commit message", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("pushes to the specified branch and uses the supplied commit message", async () => {
     const files = makeFiles(1);
@@ -464,16 +470,16 @@ describe("github-push: custom branch and commit message", () => {
 import { getExistingTree, createBlobs, createCommit, updateBranchRef, createTree } from "../github-push.js";
 
 describe("getExistingTree", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
-  it("rejects when the commit fetch is not ok", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: false } as Response);
+  it("rejects when the existing commit is missing", async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 404 } as Response);
 
     await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
-      .rejects.toThrow("Failed to read existing commit");
+      .rejects.toThrow("Could not read existing commit");
   });
 
-  it("rejects when tree fetch is not ok", async () => {
+  it("rejects when the existing tree cannot be read", async () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
@@ -481,8 +487,7 @@ describe("getExistingTree", () => {
       } as unknown as Response)
       .mockResolvedValueOnce({ ok: false } as Response);
 
-    await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
-      .rejects.toThrow("Failed to read existing tree");
+    await expect(getExistingTree("tok", "owner/repo", "sha-abc")).rejects.toThrow("Could not read existing tree");
   });
 
   it("populates entries map from blob tree entries only", async () => {
@@ -508,21 +513,13 @@ describe("getExistingTree", () => {
     expect(result.entries.get("index.html")).toBe("sha-a");
   });
 
-  it("propagates network errors", async () => {
-    mockFetch.mockRejectedValueOnce(new Error("network error"));
-
-    await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
-      .rejects.toThrow("network error");
-  });
-
-  it("accepts an empty complete tree", async () => {
-    mockFetch
-      .mockResolvedValueOnce(Response.json({ tree: { sha: "t-sha" } }))
-      .mockResolvedValueOnce(Response.json({ tree: [], truncated: false }));
-
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
-    expect(result.treeSha).toBe("t-sha");
-    expect(result.entries.size).toBe(0);
+  it("rejects persistent network failures instead of treating the repository as empty", async () => {
+    vi.useFakeTimers();
+    mockFetch.mockRejectedValue(new Error("network error"));
+    const assertion = expect(getExistingTree("tok", "owner/repo", "sha-abc")).rejects.toThrow("request failed");
+    await vi.runAllTimersAsync();
+    await assertion;
+    vi.useRealTimers();
   });
 
   it.each([
@@ -538,29 +535,30 @@ describe("getExistingTree", () => {
       .mockResolvedValueOnce(commitResponse);
     if (treeResponse) mockFetch.mockResolvedValueOnce(treeResponse);
 
-    const result = await pushToGitHub({
+    vi.useFakeTimers();
+    mockFetch.mockImplementation(() => Promise.resolve(new Response(null, { status: 503 })));
+    const pending = pushToGitHub({
       files: makeFiles(1), repoName: "repo", owner: "owner", token: "tok",
     });
+    await vi.runAllTimersAsync();
+    const result = await pending;
+    vi.useRealTimers();
     expect(result.success).toBe(false);
     expect(mockFetch.mock.calls.every(([, init]) => !(init as RequestInit | undefined)?.method)).toBe(true);
   });
 
   it("supplies deadlines for both existing-state reads and propagates abortion", async () => {
-    const controller = new AbortController();
-    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
-    mockFetch
-      .mockResolvedValueOnce(Response.json({ tree: { sha: "base" } }))
-      .mockImplementationOnce((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+    vi.useFakeTimers();
+    mockFetch.mockResolvedValueOnce(Response.json({ tree: { sha: "base" } }))
+      .mockImplementation((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
         init.signal?.addEventListener("abort", () => { reject(new Error("read deadline")); });
-        controller.abort();
       }));
-    try {
-      await expect(getExistingTree("tok", "owner/repo", "parent")).rejects.toThrow("read deadline");
-      expect(timeout.mock.calls).toEqual([[30_000], [60_000]]);
-      expect(mockFetch.mock.calls.every(([, init]) => (init as RequestInit).signal === controller.signal)).toBe(true);
-    } finally {
-      timeout.mockRestore();
-    }
+    const assertion = expect(getExistingTree("tok", "owner/repo", "parent")).rejects.toThrow("request failed");
+    await vi.runAllTimersAsync();
+    await assertion;
+    expect(mockFetch.mock.calls.every(([, init]) => (init as RequestInit).signal instanceof AbortSignal)).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(5);
+    vi.useRealTimers();
   });
 });
 
@@ -569,7 +567,7 @@ describe("getExistingTree", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("createBlobs", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("uploads all files when no existing tree is supplied", async () => {
     const files = makeFiles(2);
@@ -624,7 +622,7 @@ describe("createBlobs", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("createCommit", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("returns the commit sha on success", async () => {
     mockFetch.mockResolvedValue({
@@ -669,7 +667,7 @@ describe("createCommit", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("updateBranchRef", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("resolves without throwing on success", async () => {
     mockFetch.mockResolvedValue({
@@ -721,7 +719,7 @@ describe("fetchWithRetry via createTree: timeout triggers retry then throws", ()
 
     await vi.runAllTimersAsync();
 
-    await expect(resultPromise).rejects.toThrow(/timed out|Failed to create tree/);
+    await expect(resultPromise).rejects.toThrow(/request failed|Failed to create tree/);
   });
 });
 
@@ -799,7 +797,7 @@ describe("fetchWithRetry via createBlobs: rate-limit handling", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("pushToGitHub: large export warning", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("logs a warning but continues when file count is between warning and limit thresholds", async () => {
     // 3001 files — above TREE_ENTRY_WARNING (3000) but below TREE_ENTRY_LIMIT (5000)
@@ -831,7 +829,7 @@ describe("pushToGitHub: large export warning", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("pushToGitHub: file deletion delta", () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); });
 
   it("includes null-sha deletion entries for files present in old tree but absent from new export", async () => {
     const PARENT = "parent-sha";

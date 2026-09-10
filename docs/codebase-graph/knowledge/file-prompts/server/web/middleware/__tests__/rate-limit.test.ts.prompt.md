@@ -6,7 +6,7 @@
   "path": "server/web/middleware/__tests__/rate-limit.test.ts",
   "purpose": "Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation, and rejection of spoofed proxy headers.",
   "confidence": "verified",
-  "reviewed_hash": "d3803c826c09",
+  "reviewed_hash": "20973a2ea138",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="214" blast_radius="low" current_hash="d3803c826c09" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="231" blast_radius="low" current_hash="20973a2ea138" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,7 +30,7 @@ Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`.
+Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

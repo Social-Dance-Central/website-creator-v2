@@ -6,7 +6,7 @@
   "path": "server/shared/__tests__/github-auth.test.ts",
   "purpose": "Exercise GitHub App JWT generation (PKCS#8/PKCS#1/OpenSSH key handling, claims, PEM normalization) and installation token/owner API flows.",
   "confidence": "verified",
-  "reviewed_hash": "3d0bb555adc5",
+  "reviewed_hash": "890dffc47a6b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/github-auth.test.ts" language="ts" loc="225" blast_radius="low" current_hash="3d0bb555adc5" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/github-auth.test.ts" language="ts" loc="233" blast_radius="low" current_hash="890dffc47a6b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Exercise GitHub App JWT generation (PKCS#8/PKCS#1/OpenSSH key handling, claims, 
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/github-auth.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

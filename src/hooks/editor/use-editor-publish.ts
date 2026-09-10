@@ -5,7 +5,7 @@ import type { EditorStoreApi } from "@/store/editor-store";
 
 /** Save the current document before exporting, and surface the export outcome. */
 export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<boolean>) {
-  const { startExport, isExporting, status, result } = useExport();
+  const { startExport, isExporting, status, result, isMonitoringPaused, error: exportError, checkAgain } = useExport();
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
   const publishingRef = useRef(false);
 
@@ -54,5 +54,5 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     }
   }, [status, result]);
 
-  return { handlePublish, isPublishing: isSavingForPublish || isExporting };
+  return { handlePublish, isPublishing: isSavingForPublish || isExporting, isMonitoringPaused, exportError, checkAgain };
 }

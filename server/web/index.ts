@@ -65,13 +65,6 @@ app.use("/api/v1", exportRoutes);
 app.use("/api/v1", mediaRoutes);
 app.use("/api/v1", githubRoutes);
 
-// Capture unhandled route errors in Sentry (no-op without a DSN). Must sit after
-// all routes and before our JSON error handler; it captures then falls through.
-Sentry.setupExpressErrorHandler(app);
-
-// Error handler (must be last before static/SPA)
-app.use(errorHandler);
-
 async function start() {
   if (isDev) {
     const { createServer } = await import("vite");
@@ -87,6 +80,10 @@ async function start() {
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
+
+  // Error middleware follows every route, including static assets and the SPA.
+  Sentry.setupExpressErrorHandler(app);
+  app.use(errorHandler);
 
   const server = app.listen(env.PORT, () => {
     getLogger().info({ port: env.PORT, mode: isDev ? "dev" : "prod" }, "web server listening");

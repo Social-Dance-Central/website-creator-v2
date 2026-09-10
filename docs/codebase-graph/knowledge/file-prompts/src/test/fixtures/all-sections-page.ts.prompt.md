@@ -66,6 +66,7 @@ Build schema-driven single-section and all-section page fixtures for renderer ex
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx
+- src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 - src/schemas/__tests__/page.test.ts
 <!-- AUTO:END test-files -->

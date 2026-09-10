@@ -6,7 +6,7 @@
   "path": "src/lib/public/pricing-layout.ts",
   "purpose": "Provide shared column-count and card-width math for the Pricing section so renderer and section-wrapper agree on layout.",
   "confidence": "verified",
-  "reviewed_hash": "60b66341815e",
+  "reviewed_hash": "2a475979a672",
   "symbols": {
     "pricingCardMaxWidthClass": {
       "purpose": "returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/pricing-layout.ts" language="ts" loc="37" blast_radius="medium" current_hash="60b66341815e" review_status="verified">
+<file_context path="src/lib/public/pricing-layout.ts" language="ts" loc="42" blast_radius="medium" current_hash="2a475979a672" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +39,15 @@ Provide shared column-count and card-width math for the Pricing section so rende
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pricingConfiguredColumns (line 11, exported) — normalises raw columns config to 2|3|4; defaults to 3 for any other value [verified]
-- [fn] pricingEffectiveColumns (line 19, exported) — caps configured columns at actual tier count (min 1) to prevent empty columns [verified]
-- [fn] pricingCardMaxWidthClass (line 31, exported) — returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown [verified]
+- [fn] pricingConfiguredColumns (line 13, exported) — normalises raw columns config to 2|3|4; defaults to 3 for any other value [verified]
+- [fn] pricingEffectiveColumns (line 21, exported) — caps configured columns at actual tier count (min 1) to prevent empty columns [verified]
+- [fn] pricingCardMaxWidthClass (line 34, exported) — returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/section-fields.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -69,7 +69,7 @@ Provide shared column-count and card-width math for the Pricing section so rende
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-The three exported functions form a single computation chain: `pricingConfiguredColumns` → `pricingEffectiveColumns` → (implicitly) `pricingCardMaxWidthClass`. All three callers (PricingSection, PublicLanding, SectionPagePreview) must use the same functions to stay consistent — any direct column arithmetic in a renderer risks disagreement with the wrapper's width class. Supported column values are exactly 2, 3, 4; any other configured value (including undefined) normalises to 3. `pricingCardMaxWidthClass` reads `content` as `unknown` and is safe to call from wrappers that do not know the section content shape.
+The three exported functions form a single computation chain: `pricingConfiguredColumns` → `pricingEffectiveColumns` → (implicitly) `pricingCardMaxWidthClass`. All three callers (PricingSection, PublicLanding, SectionPagePreview) must use the same functions to stay consistent — any direct column arithmetic in a renderer risks disagreement with the wrapper's width class. Supported column values are exactly 2, 3, 4; any other configured value (including undefined) normalises to 3. `pricingCardMaxWidthClass` takes the pricing section's declared content (`ContentOf<"pricing">`) but still reads `tiers`/`pricingColumns` defensively, because an exported site renders its stored page JSON raw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

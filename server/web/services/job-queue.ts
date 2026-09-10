@@ -1,4 +1,5 @@
 import PgBoss from "pg-boss";
+import { queuePolicy, DEAD_LETTER_QUEUE } from "../../shared/queue-policy.js";
 import { getLogger } from "../../shared/logger.js";
 import { releasePgBoss } from "../../shared/pg-boss-lifecycle.js";
 
@@ -110,14 +111,12 @@ export async function enqueue(
 ): Promise<void> {
   const boss = await getBoss();
   if (!ensuredQueues.has(queue)) {
+    await boss.createQueue(DEAD_LETTER_QUEUE);
     await boss.createQueue(queue);
     ensuredQueues.add(queue);
   }
-  if (options) {
-    await boss.send(queue, data, options);
-  } else {
-    await boss.send(queue, data);
-  }
+  const id = await boss.send(queue, data, { ...queuePolicy(queue), ...options });
+  if (!id) throw new Error("Job was not accepted by the queue");
 }
 
 /**

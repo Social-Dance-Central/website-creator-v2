@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import FormSection from "../FormSection";
+import type { FormField } from "@/types";
 
 /**
  * Guards the accessibility fix for "No label associated with a form field":
@@ -9,7 +10,7 @@ import FormSection from "../FormSection";
  * stay unique even when the same form renders more than once on a page.
  */
 
-const fields = [
+const fields: FormField[] = [
   { id: "name", label: "Nombre", type: "text", required: true },
   { id: "email", label: "Email", type: "email", required: true },
   { id: "phone", label: "Teléfono", type: "phone" },

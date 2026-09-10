@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Save the current editor snapshot before exporting and surface generic publishing outcomes with optional ZIP download.",
   "confidence": "verified",
-  "reviewed_hash": "f20c67d51ef5",
+  "reviewed_hash": "f43cbffc7a7d",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" loc="59" blast_radius="medium" current_hash="f20c67d51ef5" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" loc="59" blast_radius="medium" current_hash="f43cbffc7a7d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -67,11 +67,7 @@ Save the current editor snapshot before exporting and surface generic publishing
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Read the current Page at publish invocation. Await savePage and require both a true result and unchanged Page identity before starting export.
-- Trim the optional repository name and omit blank, whitespace-only or unset values to preserve download-only exports. The server remains authoritative for protected repository-column validation.
-- Ignore duplicate publish attempts while saving or exporting. Busy state covers both the save phase and the export job.
-- Preserve generic publish-failure text, the success toast chrome class, and optional Download .zip action. Never expose raw service or repository errors in product notifications.
-- The caller retains toolbar permission controls; this hook does not grant permissions or replace server authorization.
+Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

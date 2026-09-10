@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/adapters.roundtrip.test.ts",
-  "purpose": "Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, preventing read/write adapter drift (the cta3/cta4 & hero-scroll data-loss class).",
+  "purpose": "Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, and that the passthrough item schemas keep animate/ctaAnimate/buttonAnimate and unknown keys through pageSchema.parse.",
   "confidence": "verified",
-  "reviewed_hash": "107a71d42e2f",
+  "reviewed_hash": "64ac8b847280",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" loc="83" blast_radius="low" current_hash="107a71d42e2f" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" loc="230" blast_radius="low" current_hash="64ac8b847280" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, preventing read/write adapter drift (the cta3/cta4 & hero-scroll data-loss class).
+Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, and that the passthrough item schemas keep animate/ctaAnimate/buttonAnimate and unknown keys through pageSchema.parse.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -26,6 +26,8 @@ Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JS
 <!-- AUTO:BEGIN covers -->
 - server/shared/page-adapter.ts
 - src/lib/supabase/adapters.ts
+- src/schemas/common.ts
+- src/schemas/page.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
@@ -38,6 +40,15 @@ Builds a page with a unique sentinel (`val::<field>`) for every field in the sha
 and asserts each field survives. Values are copied verbatim by the adapters, so sentinel
 type doesn't matter. A field added to either registry is auto-covered. This test caught the
 `show_hero_scroll_indicator` / `hero_scroll_icon` write-only drift.
+A second block, `describe("item schemas survive the strict page parse")`, guards the OTHER
+half of the data-loss class: `fetchPage` (src/lib/supabase/queries.ts) hands the PARSED page
+to the editor store, so anything `pageSchema.parse` strips is gone from the next save while
+the export worker (which never parses) keeps it. It asserts a pricing tier's `ctaAnimate`, a
+link item's `animate` and a Button section's `buttonAnimate` survive, and that each of the 13
+item schemas in src/schemas/common.ts keeps an unknown future key (i.e. is still
+`.passthrough()`). Turning any of those back into a plain `z.object()` fails here — which is
+the point; do not "fix" it by deleting the case.
+
 Run: `npx vitest run src/lib/supabase/__tests__/adapters.roundtrip.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

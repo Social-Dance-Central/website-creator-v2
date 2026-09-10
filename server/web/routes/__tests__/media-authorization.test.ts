@@ -20,6 +20,7 @@ vi.mock("../../../shared/r2-media.js", () => ({
 }));
 
 // Real requireAuth and requireAdmin execute; only external Supabase/R2 are mocked.
+import { clearAuthenticationCache } from "../../middleware/auth.js";
 import { mediaRoutes } from "../media.js";
 
 function app() {
@@ -28,6 +29,7 @@ function app() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearAuthenticationCache();
   deleteMediaMock.mockResolvedValue(1);
 });
 
@@ -57,15 +59,17 @@ describe("media deletion authorization", () => {
     const client = makeSupabaseClient({
       getUserResult: { data: { user: { id: "admin-user" } }, error: null },
     });
+    client.rpc.mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: true, error: null }) });
     const roleQuery = makeQueryBuilder({ data: { role: "admin" }, error: null });
     client.from.mockReturnValue(roleQuery);
     createClientMock.mockReturnValue(client);
     const response = await request(app()).post("/api/v1/delete-media")
-      .set("Authorization", "Bearer admin-token").send({ keys: ["pages/page/logo.png"] });
+      .set("Authorization", "Bearer admin-token").send({ pageId: "11111111-1111-4111-8111-111111111111", keys: ["pages/11111111-1111-4111-8111-111111111111/logo.png"] });
     expect(response.status).toBe(200);
     expect(roleQuery.eq).toHaveBeenCalledWith("user_id", "admin-user");
     expect(roleQuery.eq).toHaveBeenCalledWith("role", "admin");
-    expect(deleteMediaMock).toHaveBeenCalledWith(["pages/page/logo.png"]);
+    expect(client.rpc).toHaveBeenCalledWith("user_can_edit_page", expect.objectContaining({ p_page_id: "11111111-1111-4111-8111-111111111111" }));
+    expect(deleteMediaMock).toHaveBeenCalledWith(["pages/11111111-1111-4111-8111-111111111111/logo.png"]);
   });
 
   it("fails closed when the admin lookup is unavailable", async () => {

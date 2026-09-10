@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/InfoSection.test.tsx",
   "purpose": "Verify InfoSection accordion renders item titles, shows empty state for missing/invalid items, respects openByDefault, filters out malformed entries, and handles click interactions without throwing.",
   "confidence": "verified",
-  "reviewed_hash": "7351c9b32e5f",
+  "reviewed_hash": "c3fbf3b8942f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/InfoSection.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="7351c9b32e5f" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/InfoSection.test.tsx" language="tsx" loc="108" blast_radius="low" current_hash="c3fbf3b8942f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Verify InfoSection accordion renders item titles, shows empty state for missing/
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/InfoSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

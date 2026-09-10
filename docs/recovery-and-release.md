@@ -1,0 +1,80 @@
+# Recovery and release operations
+
+These commands prepare and verify releases. They do not automatically deploy hosted changes or republish customer sites. Keep credentials and inventories outside Git.
+
+## Backups and isolated restoration
+
+Use daily database and media snapshots with 30-day retention. Run them from a separate scheduled backup service with restricted credentials and separate durable backup storage. Alert when a snapshot is missing for 26 hours, a command fails, or restoration verification fails. An example daily schedule is `0 2 * * *` in UTC; avoid overlapping runs.
+
+Database backup:
+
+```sh
+# BACKUP_DATABASE_URL: database connection with dump privileges, supplied securely.
+# BACKUP_DIRECTORY: private durable mount, outside the application container.
+node scripts/database-recovery.mjs backup "$BACKUP_DIRECTORY"
+```
+
+This writes a full custom-format pg_dump plus a SHA-256 manifest. Only managed snapshots older than 30 days are removed, after a new snapshot succeeds. Store the directory on encrypted durable backup storage with access independent of application credentials. Browser draft backups are separate and do not replace database snapshots.
+
+Verify at least weekly and before a release that changes stored data:
+
+```sh
+# Point BACKUP_DATABASE_URL at a disposable LOCAL Supabase cluster.
+# Its role definitions and PostgreSQL extensions must match the source stack.
+RESTORE_DATABASE_USER=supabase_admin node scripts/database-recovery.mjs verify /private/backups/snapshot.dump
+```
+
+The verifier creates a uniquely named scratch database, verifies the checksum, restores, reads the page count, and drops only that scratch database. It refuses nonlocal hosts. It omits the ACL for Supabase's generated `graphql_public.graphql` wrapper, whose definition is provisioned by Supabase rather than included in pg_dump; application grants, RLS, data, and functions are restored. Production recovery must use a provisioned Supabase target and verify that platform wrapper separately. Keep the application database untouched while inspecting the restored copy.
+
+Media backups use S3-compatible source, backup, and restore storage:
+
+```sh
+# Each prefix needs _ENDPOINT, _BUCKET, _ACCESS_KEY and _SECRET_KEY.
+# SOURCE_MEDIA: read-only application media access.
+# BACKUP_MEDIA: separate bucket/credentials with snapshot write and retention access.
+node scripts/media-recovery.mjs backup --prune
+
+# RESTORE_MEDIA: an empty isolated destination bucket; never the active customer bucket.
+node scripts/media-recovery.mjs restore 2026-09-10T02-00-00.000Z
+```
+
+Objects stream through private temporary files, and completed snapshot manifests contain per-object SHA-256 hashes. Restore validates these before upload. A failed snapshot has no completion manifest and must not count toward the daily backup target. Keep backup storage separate from source; application object deletion must not delete snapshots. Lifecycle rules on the backup bucket may remove abandoned snapshots after 30 days. This is an independent snapshot scheme and does not assume R2 supports native object versioning.
+
+Local verification performed during remediation: a database snapshot restored 11 pages into a scratch database; a separate local S3 source/backup/restore test recovered matching bytes and verified the checksum. Hosted schedules, storage durability, permissions, alerting, and restoration remain deployment verification.
+
+## Migration preflight and release
+
+1. Freeze new publishing briefly, let active exports drain, and take verified database/media snapshots. Record the deployed application commit and current migration baseline. Notify active editors to save/download drafts before the save-protocol transition.
+2. With `DATABASE_URL` set securely, run `node scripts/migration-preflight.mjs /private/release/migrations-before.json`. Supply `MIGRATION_BASELINE=/private/previous-release/migrations.json` on subsequent releases. The check rejects unknown database versions, duplicate local versions, and changes/missing versions relative to the previous release's migration checksums. With no baseline, historical content drift is explicitly unverified. This checks migration history, not arbitrary out-of-band DDL.
+3. Review pending SQL and existing invalid status/navigation values. Apply pending migrations with the normal Supabase migration workflow **before** deploying the new editor/worker. Do not merely mark unapplied migrations as applied. The local workspace's manually tested migrations have been registered in local history; that does not apply them to hosted environments.
+4. Deploy both services from the Node 24 Dockerfile. Supply the public Vite configuration at build time; service-role, R2, database and GitHub credentials are runtime-only. Keep `src/`, `public/`, shared renderer source, and `server/worker/export-package/` in the worker image for the source collector. Use `railway.toml` for web and `railway.worker.toml` for the separate worker.
+5. Check `/api/v1/health`, authenticated readiness, sign-in, owner/editor/admin writes, viewer denial, concurrent-save conflicts, SVG uploads, a partial upload retry, and a complete publish. Check Sentry with a controlled error in the hosted environment. Keep the agreed PR CI budget; run the full suite before release.
+6. Run preflight again and save the resulting applied checksum baseline with the release. Verify no pending migrations. After reviewing/repairing legacy values, validate the three `NOT VALID` checks: `pages_v2_status_check`, `sections_navigation_mode_check`, and `sections_hidden_location_check`.
+
+The versioned save RPC accepts required expected revisions and explicit deletion tombstones. The old save entrypoint returns a reload-required error; it must never regain destructive omission-based deletion. Existing open clients need a reload after preserving their draft. Existing inline export jobs remain compatible; old media jobs without authorization identity are skipped and can be regenerated by the operator tooling.
+
+## Forward recovery
+
+Prefer an additive corrective migration and redeploy the compatible application. Do not reverse enum additions or drop recovered customer data. The old editor cannot write safely against the new save protocol; an emergency code rollback must retain the new save client or pause writes and provide draft recovery. Use an isolated restored database to inspect/extract lost records before any production replacement. Restore missing media into a separate bucket, verify counts/hashes, then deliberately switch or copy references. Keep original shared media until all referring customer sites have been republished and verified.
+
+## Customer-site republishing
+
+```sh
+node scripts/republish-inventory.mjs /private/release/republish-inventory.json
+```
+
+The inventory lists published or repository-linked pages, canonical URLs, forms and trusted widgets. Review it, republish a representative site first, and then process the remaining sites in bounded batches. For each site, record the generated commit, successful lockfile/Docker build, canonical redirect, security headers, gallery count/order, expected form recipient, and working widgets. Existing deployed sites receive template/dependency/form fixes only after republishing. The inventory command is read-only; it never pushes to GitHub.
+
+## Deliberate policy exceptions
+
+- A-7 retains main's owner-approved cost policy: lint, tests and coverage run on main/prod pushes only; lightweight checks and database security remain on PRs. Run the full suite locally before handoff.
+- A-40 permits arbitrary HTTP(S) iframe hosts and trusted scripts from authorized owners/editors/admins. Non-script markup and uploaded SVGs are sanitized. Script execution shares the page origin; this is not a sandboxed multi-tenant embed policy.
+- The moderate security gate checks both manifests. Two exact advisories currently have documented exceptions through **2026-10-09** in `security-audit-exceptions.json`: the Sentry/OpenTelemetry major migration and Tiptap 2-to-3 migration. Expired exceptions or any new moderate/high/critical advisory fail the gate. The exceptions do not mean these dependencies are vulnerability-free.
+- `password_hash`, `custom_domain`, and `custom_head_html` are deprecated database fields preserved for recovery. They do not provide access protection, domain provisioning, or head injection. Use hosting configuration and the supported authorized script section where appropriate.
+
+
+## Migration history after merging main
+
+The remediation tenant-permission migration is now `20260910000002_tenant_write_permissions.sql`: main already owns version `20260910000000` for section scoping and `20260910000001` for service RPC permissions. Apply the complete ordered history; the versioned RPC also retains main's concurrent foreign-insert rejection. Disposable database validation covers the combined migrations and both security regression suites.
+
+The earlier 22-migration local verification predates this merge. If a local test stack already recorded the old tenant-permission version, compare its stored migration SQL with both files before repairing that local history and applying main's missing migrations; do not mark the new main migration applied merely because its number already exists. Hosted environments that have not applied this PR should use the new unique version normally.

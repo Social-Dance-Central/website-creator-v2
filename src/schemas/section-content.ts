@@ -111,6 +111,12 @@ export const buttonContentSchema = z.object({
   // old or new data.
   buttonStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
   buttonSubtitle: z.string().optional(),
+  /** Per-button attention-animation override ("Off / Default / On"); absent =
+   *  follow the page's `button_animation_default`. Written by
+   *  `buttonConfigToButtonSection` and read by `buttonConfigFromButtonSection`
+   *  (src/schemas/button.ts). Declared explicitly rather than relying on the
+   *  `.passthrough()` below so the field is discoverable and typed. */
+  buttonAnimate: z.enum(["on", "off"]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).passthrough();

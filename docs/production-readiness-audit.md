@@ -9,6 +9,24 @@ here is inferred from naming or convention; claims I could not verify statically
 
 ---
 
+> ## ⚠️ Superseded in part — read this before acting on any finding
+>
+> This is a **point-in-time snapshot of commit `97b9b574` (2026-09-09)**. It is not maintained and
+> is not a status ledger.
+>
+> Roughly **half of these findings have since been remediated** by PRs #372–#392, and at least one
+> was fixed *differently* from the fix prescribed here (B-4: exported sites set security headers by
+> hand in the generated `server.js`; `helmet` is deliberately kept out of exports).
+>
+> - **Current status of every finding:** [`improvement-plan.md`](improvement-plan.md) →
+>   "Production readiness".
+> - **What this document is still good for:** the attack scenarios, the evidence trails, and the
+>   worked example fixes. Those remain the best explanation of *why* each item matters.
+> - **Before acting on anything below,** verify it against the source at HEAD. Line numbers, file
+>   contents and severities are all as of `97b9b574`.
+
+---
+
 ## Read this first: the two production surfaces
 
 This repo ships **two** independently deployed products, and conflating them hides the worst risks.
@@ -824,18 +842,25 @@ One-line JSON per event makes Railway's log stream queryable and is a prerequisi
 
 ---
 
-## 🟠 A-7 — CI does not run tests, lint, or coverage on pull requests
+## ✅ A-7 — CI runs tests, lint, and coverage on `main`/`prod` push only (Accepted / won't-fix)
 
 **File:** `.github/workflows/ci.yml`
-**Severity:** 🟠 Major
+**Severity:** ✅ Accepted decision (was 🟠 Major)
 **Category:** CI/CD / Quality Gate
 
-### Problem
+> **Decision (2026-09-10): Accepted / won't-fix.** The repo owner deliberately keeps `lint`,
+> `test`, and `coverage` on `main`/`prod` pushes only, to save GitHub Actions cost, and explicitly
+> accepted the risk documented below. This is **not an open finding.** Do **not** re-enable these
+> jobs on `pull_request` or act on the "Recommended Fix" below without explicit owner sign-off. The
+> canonical statement of this policy is in `AGENTS.md` → "Continuous integration policy".
 
-The `lint`, `test`, and `coverage` jobs are all gated on `if: github.event_name == 'push'`, and
+### By design (was "Problem")
+
+The `lint`, `test`, and `coverage` jobs are gated on `if: github.event_name == 'push'`, and
 `push` only fires on `main`/`prod`. A pull request is therefore gated by typecheck, graph freshness,
-build, size-limit, and `npm audit` — **not** by the ~2,300-test suite, not by lint, and not by the
-85% coverage floor.
+build, size-limit, and `npm audit` — **not** by the full test suite, not by lint, and not by the
+85% coverage floor. This is the intended, cost-motivated behavior; the full suite is run locally
+before handoff.
 
 ### Evidence
 
@@ -867,7 +892,11 @@ changes with paying customers:
 - Combined with automatic Railway deploys from `main` and no rollback tooling in-repo, a broken
   merge reaches production before the test job finishes.
 
-### Recommended Fix
+### Recommended Fix — SUPERSEDED (do not apply)
+
+> This section is retained for history only. The owner reviewed it and chose **not** to apply it
+> (see the Accepted / won't-fix decision at the top). Do not add a `test-pr` job or re-enable lint
+> on PRs without explicit owner sign-off.
 
 The cheapest resolution keeps the budget saving and removes most of the risk: run the **fast** part
 of the suite on PRs and keep the full sharded coverage run on push. Lint is seconds and should
@@ -2200,7 +2229,7 @@ Ranked by carrying cost, not by severity.
 | 4 | **Full-replace save semantics with no versioning** (A-21/A-26). | Every new field or table in the save path inherits the delete-what-is-absent and last-write-wins behavior. |
 | 5 | **Observability was stubbed and never finished** (A-3/A-6). | Each new subsystem ships blind; incident cost grows with surface area. |
 | 6 | **Manual migrations, no down-migrations, no drift check** (A-29/A-30). | Schema/code divergence risk grows with every deploy; already forced a retroactive patch (`20260909000000`). |
-| 7 | **PR CI does not run tests** (A-7). | The cost is invisible until the first bad merge, then permanent (a red `main` blocks everyone). |
+| 7 | **PR CI does not run tests** (A-7) — ✅ Accepted (cost policy), not a fix to make. | Owner-approved 2026-09-10; the full suite runs on `main`/`prod` push and locally before handoff. |
 | 8 | **Dead columns and dead code** (A-48, A-32, A-22's `import_full_page`). | Every reader must re-derive which features are real. `import_full_page` is dead code that is also a live vulnerability. |
 | 9 | **react-query installed for one call site** (A-47). | Hand-rolled fetching accumulates bespoke race guards (`isLoadingRef`) that a library already solves. |
 
@@ -2306,7 +2335,7 @@ Sorted by impact ÷ effort. The first six are hours of work and remove four Crit
 | 16 | Explicit retry/expiry options at every `send()` site + dead-letter queues | **~15 lines** | Makes the queue policy real (A-24) |
 | 17 | Poll backoff + 10-minute give-up in `use-export.ts` | **~10 lines** | Stops infinite polling (A-8) |
 | 18 | Restrict CORS to `APP_ORIGIN`; drop localhost in prod | **~5 lines** | Removes the Railway-wide allow (A-9) |
-| 19 | Run lint + a fast test pass on PRs | **~15 lines YAML** | Restores the merge gate (A-7) |
+| ~~19~~ | ~~Run lint + a fast test pass on PRs~~ — ✅ Accepted / won't-fix (A-7 cost policy); do not apply | — | PR-time lint/test/coverage intentionally disabled (owner-approved 2026-09-10) |
 | 20 | Add `helmet` to the export scaffold | **~5 lines** | Security headers on every customer site (B-4) |
 
 ---
@@ -2380,7 +2409,8 @@ close the breach, then build the ability to see what is happening before changin
 - A-25: replace the inline base64 payload with an R2 artifact reference; add the missing `finally`
   cleanup.
 - A-12, A-14: align Node across all four files; pin build-critical deps.
-- A-7: lint + fast tests on PRs.
+- A-7: ✅ Accepted / won't-fix — PR-time lint/test/coverage intentionally disabled to save CI cost
+  (owner-approved 2026-09-10). Do not add PR-time testing.
 - A-29, A-30: a CI schema-drift check and a migration-application step.
 - **Then re-publish every customer site** — B-1, B-2, B-3 and B-4 do not take effect until you do,
   and this sweep is part of the remediation, not follow-up work. Track it to completion per site.

@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/InfoSection.tsx",
   "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
   "confidence": "verified",
-  "reviewed_hash": "4b2900f8cf79",
+  "reviewed_hash": "51305862d3c5",
   "symbols": {
     "InfoSection": {
       "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
-      "confidence": "verified"
-    },
-    "toInfoItem": {
-      "purpose": "runtime type-guard that coerces unknown array elements to InfoItem",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="4b2900f8cf79" review_status="verified">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="53" blast_radius="medium" current_hash="51305862d3c5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +31,7 @@ Render a FAQ-style accordion section where each item has a title (simple-markdow
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toInfoItem (line 20) — runtime type-guard that coerces unknown array elements to InfoItem [verified]
-- [fn] InfoSection (line 27, exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
+- [fn] InfoSection (line 16, exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,6 +46,7 @@ Render a FAQ-style accordion section where each item has a title (simple-markdow
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -69,7 +65,7 @@ Render a FAQ-style accordion section where each item has a title (simple-markdow
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `toInfoItem` silently drops any element missing a string `title` or `content` — never throws.
+- Items arrive already normalised: `toFaqItems` (SectionRenderer boundary) silently drops any element missing a string `title` or `content` — never throws.
 - The Accordion is keyed on `defaultValue[0]` so changing the `openByDefault` flag in the editor forces a remount and re-applies the default open state.
 - Accordion is uncontrolled (`defaultValue`) — after mount the user can freely open/close items; the live-preview remount pattern is intentional.
 - Item content is rendered via `SafeHtml mode="permissive"` — rich HTML including links and headings is allowed.

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/error-handler.ts",
-  "purpose": "Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.",
+  "purpose": "Return safe correlated JSON errors or delegate after response headers were sent.",
   "confidence": "verified",
-  "reviewed_hash": "a31e571db60e",
+  "reviewed_hash": "fac178806b10",
   "symbols": {
     "errorHandler": {
       "purpose": "Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="23" blast_radius="medium" current_hash="a31e571db60e" review_status="verified">
+<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="24" blast_radius="medium" current_hash="fac178806b10" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.
+Return safe correlated JSON errors or delegate after response headers were sent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -57,16 +57,13 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- No auth guard — this is a catch-all error handler, intentionally public; auth errors reach it from upstream middleware.
-- 5xx responses always return the generic string "Internal server error" to avoid leaking implementation detail; 4xx responses echo the original error message.
-- The `next` parameter is intentionally unused but must be present; omitting it would demote this to a regular middleware and break Express error routing.
+Validate status codes as integers from 400 through 599. Hide 5xx messages and include request identity. Once headers are sent, delegate to Express instead of writing another response.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 11: conditional on `statusCode >= 500` hides detail — ensure all intentionally-public error messages are attached to errors with a statusCode < 500 (e.g. 400/401/403/404), otherwise they will be swallowed.
-- Line 6: `statusCode` is cast from `unknown` with no runtime guard beyond `??`; a thrown non-Error object with a non-numeric `statusCode` field would silently produce 500 rather than a type error.
+Raw exceptions stay in server logs; do not expose implementation details in public 5xx responses.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

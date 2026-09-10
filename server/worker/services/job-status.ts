@@ -23,6 +23,9 @@ export async function updateJobStatus(
     // The export_jobs table stores these as `error_message` and `metadata`
     // (see greenfield_schema.sql) — there are no `error`/`result` columns.
     const update: Record<string, unknown> = { status };
+    if (status === "generating" || status === "pushing") { update.started_at = new Date().toISOString(); update.completed_at = null; }
+    if (status === "done" || status === "failed") update.completed_at = new Date().toISOString();
+    if (!extra?.error) update.error_message = null;
     if (extra?.error !== undefined) update.error_message = extra.error;
     if (extra?.result !== undefined) update.metadata = extra.result;
 
@@ -32,9 +35,10 @@ export async function updateJobStatus(
       .eq("id", jobId);
 
     if (error) {
-      getLogger().error({ jobId, err: error }, "failed to update job");
+      throw new Error("Failed to persist job status", { cause: error });
     }
   } catch (err) {
     getLogger().error({ jobId, err }, "unexpected error updating job");
+    throw err;
   }
 }
