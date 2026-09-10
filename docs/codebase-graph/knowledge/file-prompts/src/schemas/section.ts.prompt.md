@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/schemas/section.ts",
-  "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.",
+  "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, the two-pass parseSection helper, and the never-drop quarantine fallback for sections that fail even lenient parsing.",
   "confidence": "verified",
-  "reviewed_hash": "bfa0b16f5849",
+  "reviewed_hash": "8d5f90050cbd",
   "symbols": {
+    "isQuarantinedSection": {
+      "purpose": "Narrow an arbitrary section-ish value to a quarantined section by checking the __quarantined flag.",
+      "confidence": "verified"
+    },
     "parseSection": {
       "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
+      "confidence": "verified"
+    },
+    "quarantineSection": {
+      "purpose": "Wrap a section row that failed parseSection in a quarantined shape, preserving the raw row verbatim under __rawSection so a load never drops data.",
       "confidence": "verified"
     }
   },
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="bfa0b16f5849" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="8d5f90050cbd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +37,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] parseSection (exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
+- [fn] isQuarantinedSection (exported) — Narrow an arbitrary section-ish value to a quarantined section by checking the __quarantined flag. [verified]
+- [fn] quarantineSection (exported) — Wrap a section row that failed parseSection in a quarantined shape, preserving the raw row verbatim under __rawSection so a load never drops data. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,10 +52,15 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
+- <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
+- <- src/lib/supabase/queries.ts::savePage (calls, medium)
+- <- src/store/editor-store.ts::createEditorStore (calls, medium)
 - <- src/lib/section-transfer.ts (imports, medium)
+- <- src/lib/supabase/adapters.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
+- <- src/store/editor-store.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
 - <- src/types/section.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -62,6 +77,8 @@
 - Every entry in `sectionTypeSchema` must have a corresponding discriminated branch in `sectionSchema`; the section generator updates the import, enum, and union markers together.
 - For the "hero" type specifically, new fields must also be added to `heroContentSchema` in `section-content.ts` and the HeroBlockSection adaptation.
 - `parseSection` never throws: it tries strict `sectionSchema.safeParse` then falls back to `unknownSectionSchema.parse` (which will throw only if the row lacks the base fields — id, label, show, sort_order, layout, type).
+- Never-drop quarantine (D2): a section that fails even `parseSection`'s lenient fallback is NOT dropped — the caller (`fetchPage` in `queries.ts`) wraps it via `quarantineSection` into a `quarantinedSectionSchema` blob carrying `__quarantined: true` and the untouched raw row under `__rawSection`. Quarantined sections render read-only and are held OUT of the save payload (`savePage`/`appPageToDbWrites` both check `isQuarantinedSection`) so the untouched server row survives rather than being tombstoned.
+- `quarantineSection` synthesizes only what the raw value truly lacks (a stable `quarantined-section-<index>` id when there is no string id, `full-width` layout when the raw layout isn't a valid `sectionLayoutSchema` member) so the salvaged shape still flows through the store/renderer; it keeps a valid original id/layout when present.
 - `baseSectionFields` is a plain object spread (not a Zod schema), so every discriminated branch receives the same fields.
 - Every value in `sectionTypeSchema` and `sectionLayoutSchema` must also exist in the SQL enums `section_type_v2` / `section_layout_v2` (supabase/migrations), because `save_full_page` casts straight to them — a missing value aborts the WHOLE save with `22P02 invalid input value for enum ...` rather than degrading. Adding a value here REQUIRES an `ALTER TYPE ... ADD VALUE IF NOT EXISTS '<value>';` migration in the same change. Enforced by `src/schemas/__tests__/section-type-sql-parity.test.ts`. (This is how `empty` shipped broken; fixed by supabase/migrations/20260911000000_add_empty_section_type.sql.)
 - `divider_type` is intentionally an open `z.string()`, not the `none|wave|slant|curve|triangle|glow|shadow` union SectionWrapper consumes. The editor's DividerSelector only emits that union, but `src/lib/v1-import.ts` copies `divider_type` verbatim from v1 pages, so unknown tokens can be persisted; `SectionDivider` already normalizes anything outside `VALID_TYPES` to "none". Narrowing it would gain no safety and would knock legacy pages out of the strict `pageSchema` parse.

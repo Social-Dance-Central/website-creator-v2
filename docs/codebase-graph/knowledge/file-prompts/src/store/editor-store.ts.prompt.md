@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates and conflict/error state across concurrent editing.",
+  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates, conflict/error state, and transient (never-persisted) load diagnostics for degraded/quarantined sections.",
   "confidence": "verified",
-  "reviewed_hash": "2dbfac8c72ff",
+  "reviewed_hash": "1affea32f1fc",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="2dbfac8c72ff" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="1affea32f1fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,10 +46,12 @@
 - -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
+- -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
+- -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -145,7 +147,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and resets recovery state.
+Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and recomputes `loadDiagnostics`.
+- `loadDiagnostics` (D4) is transient, load-time-only state: `setPage` derives `{ quarantinedSectionIds }` (or `null` when clean) by filtering the loaded page's sections through `isQuarantinedSection` — it is NEVER written back onto the `Page`/persisted anywhere, and it drives only the passive advisory in `SaveRecovery`. It does not block `saveStatus`, saving, or autosave.
 - createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
 - setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.

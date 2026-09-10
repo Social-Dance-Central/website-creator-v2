@@ -6,10 +6,10 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "d4043dbc927f",
+  "reviewed_hash": "e56cf497298d",
   "symbols": {
     "appPageToDbWrites": {
-      "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
+      "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object.",
       "confidence": "verified"
     },
     "appSectionToDb": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="d4043dbc927f" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="e56cf497298d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - [fn] dbSectionToApp (exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
 - [fn] appSectionToDb (exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
 - [fn] rpcResponseToAppPage (exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
-- [fn] appPageToDbWrites (exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
+- [fn] appPageToDbWrites (exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,7 +56,9 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::dbSectionToApp (calls, medium)
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
+- -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
+- -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -84,6 +86,8 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - rpcResponseToAppPage prefers the pages_v2.github_repo_name column over the legacy settings jsonb value when the column is non-null (migration compatibility).
 - appPageToDbWrites sets custom_css and custom_head_html to undefined (not null) so save_full_page's COALESCE guard leaves those columns unchanged.
 - appSectionToDb packs the `sections.design` jsonb by looping the shared `SECTION_DESIGN_FIELDS` registry (server/shared/page-adapter.ts) — the same registry-driven pattern as HERO_CONTENT_FIELDS/SETTINGS_JSONB_FIELDS. `dbSectionToApp` (in the shared adapter) unpacks the identical array, so this file never maintains its own separate design-field list.
+- `appPageToDbWrites` filters `appPage.sections` through `isQuarantinedSection` (from `@/schemas/section`) before mapping to DB rows: a quarantined opaque blob is never sent to `save_full_page_v2`. Since the RPC is tombstone-only, omitting it (rather than sending a bogus row) keeps the untouched server row intact — this must stay symmetric with the same filter applied to the baseline in `savePage` (queries.ts), or a quarantined section could be misdiagnosed as "absent" and tombstoned.
+- The translation-serialization loop (D3) guards each `rawTranslation` with `rawTranslation === null || typeof rawTranslation !== "object"` before destructuring, because `lenientPageSchema`'s `translations` field is a passthrough `z.record(z.unknown())` — a malformed override (e.g. a string or `null`) must be skipped, not thrown, so one bad translation can never fail the whole save.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

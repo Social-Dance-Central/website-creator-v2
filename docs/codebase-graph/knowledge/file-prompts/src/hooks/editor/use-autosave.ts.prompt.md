@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-autosave.ts",
-  "purpose": "Serialize idle and maximum-wait autosaves without overwriting conflicts or incomplete loads.",
+  "purpose": "Serialize idle and maximum-wait autosaves, skipping only a real save conflict or a missing baseline revision — a degraded/quarantined load no longer suppresses autosave (D4).",
   "confidence": "verified",
-  "reviewed_hash": "a94457d885f7",
+  "reviewed_hash": "a9400212c58a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-autosave.ts" language="ts" blast_radius="medium" current_hash="a94457d885f7" review_status="verified">
+<file_context path="src/hooks/editor/use-autosave.ts" language="ts" blast_radius="medium" current_hash="a9400212c58a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +49,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Save after 30 seconds idle or 60 seconds continuous editing. Skip missing revisions, incomplete loads and conflicts; cancel timers on cleanup. Edits during a save remain dirty.
+Save after 30 seconds idle or 60 seconds continuous editing. `schedule()` skips only when `saveStatus !== "dirty"`, `saveConflict` is true, or `persistedPage.version` is undefined (missing baseline revision); cancel timers on cleanup. Edits during a save remain dirty. A degraded/quarantined load (D4) is NOT a skip condition — only a real save conflict or a missing baseline revision blocks scheduling.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
