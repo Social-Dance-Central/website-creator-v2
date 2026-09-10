@@ -12,7 +12,10 @@ import express from "express";
 import request from "supertest";
 
 const { envMock } = vi.hoisted(() => ({
-  envMock: { CLOUDFLARE_ORIGIN_SECRET: undefined as string | undefined },
+  envMock: {
+    CLOUDFLARE_ORIGIN_SECRET: undefined as string | undefined,
+    RAILWAY_ENVIRONMENT_ID: undefined as string | undefined,
+  },
 }));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
@@ -53,20 +56,17 @@ function makeApp(limiter: RateLimitMiddleware, injectUser?: { id: string }) {
 
 describe("rate-limit middleware", () => {
   let savedNodeEnv: string | undefined;
-  let savedRailwayEnvironmentId: string | undefined;
 
   beforeEach(() => {
     savedNodeEnv = process.env.NODE_ENV;
-    savedRailwayEnvironmentId = process.env.RAILWAY_ENVIRONMENT_ID;
-    delete process.env.RAILWAY_ENVIRONMENT_ID;
+    envMock.RAILWAY_ENVIRONMENT_ID = undefined;
     envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
   afterEach(() => {
     if (savedNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = savedNodeEnv;
-    if (savedRailwayEnvironmentId === undefined) delete process.env.RAILWAY_ENVIRONMENT_ID;
-    else process.env.RAILWAY_ENVIRONMENT_ID = savedRailwayEnvironmentId;
+    envMock.RAILWAY_ENVIRONMENT_ID = undefined;
     envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
@@ -121,7 +121,7 @@ describe("rate-limit middleware", () => {
     });
 
     it("keeps Railway clients separate when X-Forwarded-For contains multiple proxy hops", async () => {
-      process.env.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
       const { formLimiter } = await freshModule();
       const app = makeApp(formLimiter);
       const forwardedFor = "198.51.100.10, 157.52.116.77, 100.64.0.2";
@@ -148,7 +148,7 @@ describe("rate-limit middleware", () => {
     });
 
     it("keys Cloudflare-proxied Railway requests by CF-Connecting-IP", async () => {
-      process.env.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      envMock.RAILWAY_ENVIRONMENT_ID = "environment-id";
       envMock.CLOUDFLARE_ORIGIN_SECRET = "test-cloudflare-origin-secret-123456789";
       const { formLimiter } = await freshModule();
       const app = makeApp(formLimiter);

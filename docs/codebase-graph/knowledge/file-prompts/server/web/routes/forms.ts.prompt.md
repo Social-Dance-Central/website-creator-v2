@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "1527e1144a8e",
+  "reviewed_hash": "19b7e49c402b",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="1527e1144a8e" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="19b7e49c402b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
 - -> server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/web/config/env.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
@@ -79,6 +80,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Resolve saved published visible forms through loadPublishedFormConfig. Ignore client delivery metadata. Bound values, validate configured required/unknown fields and escape HTML. Legacy forms without field definitions retain bounded key fallback; configured delivery without a mail provider returns 503.
+- `RESEND_API_KEY`/`RESEND_FROM_EMAIL` are read via `env` (server/web/config/env.ts), not `process.env` directly — tests must mutate the mocked `env` object, not `process.env`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

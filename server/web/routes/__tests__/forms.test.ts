@@ -40,8 +40,6 @@ function makeApp() {
   return app;
 }
 
-let savedApiKey: string | undefined;
-let savedFromEmail: string | undefined;
 let formQuery: QueryBuilderMock;
 const PAGE_ID = "11111111-1111-4111-8111-111111111111";
 const SECTION_ID = "22222222-2222-4222-8222-222222222222";
@@ -54,8 +52,8 @@ beforeEach(() => {
     return { emails: { send: sendMock } };
   });
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
-  savedApiKey = process.env.RESEND_API_KEY;
-  savedFromEmail = process.env.RESEND_FROM_EMAIL;
+  envMock.RESEND_API_KEY = undefined;
+  envMock.RESEND_FROM_EMAIL = undefined;
   envMock.VITE_SUPABASE_URL = "https://test.supabase.co";
   formQuery = makeQueryBuilder({
     data: { content: { notificationEmail: "owner@example.com", emailSubject: "Stored subject" } },
@@ -66,15 +64,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  if (savedApiKey === undefined) delete process.env.RESEND_API_KEY;
-  else process.env.RESEND_API_KEY = savedApiKey;
-  if (savedFromEmail === undefined) delete process.env.RESEND_FROM_EMAIL;
-  else process.env.RESEND_FROM_EMAIL = savedFromEmail;
+  envMock.RESEND_API_KEY = undefined;
+  envMock.RESEND_FROM_EMAIL = undefined;
 });
 
 describe("POST /submit-form", () => {
   it("uses stored notification settings and ignores all submitted metadata", async () => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     formQuery.maybeSingle.mockResolvedValue({ data: { content: {
       notificationEmail: "owner@example.com",
       emailSubject: "Stored subject",
@@ -111,7 +107,7 @@ describe("POST /submit-form", () => {
   });
 
   it("does not send when the page/visible published form lookup finds no match", async () => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     formQuery.maybeSingle.mockResolvedValue({ data: null, error: null });
     const response = await request(makeApp()).post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
@@ -123,7 +119,7 @@ describe("POST /submit-form", () => {
     { data: null, error: { message: "database unavailable" } },
     { data: { content: { notificationEmail: "invalid" } }, error: null },
   ])("fails closed on lookup errors or invalid stored configuration", async (result) => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     formQuery.maybeSingle.mockResolvedValue(result);
     const response = await request(makeApp()).post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
@@ -162,7 +158,7 @@ describe("POST /submit-form", () => {
   });
 
   it("503s when RESEND_API_KEY is unset", async () => {
-    delete process.env.RESEND_API_KEY;
+    envMock.RESEND_API_KEY = undefined;
     const res = await request(makeApp())
       .post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
@@ -173,7 +169,7 @@ describe("POST /submit-form", () => {
   });
 
   it("500s when Resend returns an error", async () => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     sendMock.mockResolvedValue({ error: { message: "x" } });
     const res = await request(makeApp())
       .post("/api/v1/submit-form")
@@ -184,7 +180,7 @@ describe("POST /submit-form", () => {
   });
 
   it("200s and sends when Resend resolves without an error", async () => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     sendMock.mockResolvedValue({ error: null });
     const res = await request(makeApp())
       .post("/api/v1/submit-form")
@@ -196,7 +192,7 @@ describe("POST /submit-form", () => {
   });
 
   it("500s when Resend throws", async () => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     sendMock.mockRejectedValue(new Error("network down"));
     const res = await request(makeApp())
       .post("/api/v1/submit-form")
@@ -210,7 +206,7 @@ describe("POST /submit-form", () => {
 
 describe("form submission bounds", () => {
   it.each([{}, { unknown: "value" }, { name: "" }, { name: "x".repeat(10001) }])("rejects invalid values %j", async (formData) => {
-    process.env.RESEND_API_KEY = "re_key";
+    envMock.RESEND_API_KEY = "re_key";
     formQuery.maybeSingle.mockResolvedValue({ data: { content: {
       notificationEmail: "owner@example.com", fields: [{ id: "name", label: "Name", type: "text", required: true }],
     } }, error: null });

@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { createServer, type Socket } from "node:net";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// job-queue.ts imports the web env module (server/web/config/env.ts), which
+// requires SUPABASE_SERVICE_ROLE_KEY. Stub it so the module's own env
+// validation succeeds; the tests below only care about DATABASE_URL.
+beforeEach(() => {
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "svc-key");
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();

@@ -6,7 +6,7 @@
   "path": "server/worker/services/zip-generator.ts",
   "purpose": "Stream generated files into bounded site archives using the shared S3 transport.",
   "confidence": "verified",
-  "reviewed_hash": "8374aeb959d0",
+  "reviewed_hash": "a1ddb4c917c9",
   "symbols": {
     "createZipFromFiles": {
       "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" blast_radius="medium" current_hash="8374aeb959d0" review_status="verified">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" blast_radius="medium" current_hash="a1ddb4c917c9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Reuse the configured R2 client and existing archive size limits. Large files remain stream-backed. Missing or oversized secondary archives must be reported without pretending a ZIP exists.
+- The upload `Bucket` comes from `env.R2_MEDIA_BUCKET` (worker's validated env, defaulted to `"sdc-media"` on `baseEnvSchema` in server/shared/env.ts), not `process.env.R2_MEDIA_BUCKET` directly — tests must mutate the mocked `env` object, not `process.env`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

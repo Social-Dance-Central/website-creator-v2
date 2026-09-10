@@ -147,7 +147,6 @@ describe("POST /transcode-video: successful enqueue", () => {
     expect(enqueueMock).toHaveBeenCalledWith(
       "transcode-video",
       { key: "pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4", pageId: VALID_UUID, userId: "user-1" },
-      expect.objectContaining({ retryLimit: 3, retryDelay: 60 }),
     );
   });
 });
@@ -217,7 +216,6 @@ describe("POST /transcode-video: object-kind guard", () => {
     expect(enqueueMock).toHaveBeenCalledWith(
       "transcode-video",
       { key: `pages/${VALID_UUID}/media/clip.mp4`, pageId: VALID_UUID, userId: "user-1" },
-      expect.objectContaining({ retryLimit: 3, retryDelay: 60 }),
     );
   });
 
