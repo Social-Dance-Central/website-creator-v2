@@ -326,8 +326,8 @@ describe("generateIndexHtml — dynamic URL resolution script", () => {
   it("inlines the generate-time base from pageData.canonical_url when siteConfig is absent", () => {
     // The real export path (generate-export.ts) calls this without a siteConfig.
     const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com/" }, {});
-    // Trailing slash stripped, injected into the classic script.
-    expect(html).toContain("var base = 'https://example.com';");
+    // Trailing slash stripped, injected into the classic script as a JSON string literal.
+    expect(html).toContain('var base = "https://example.com";');
   });
 
   it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
@@ -335,12 +335,12 @@ describe("generateIndexHtml — dynamic URL resolution script", () => {
       { title: "T", canonical_url: "https://from-page.com" },
       { canonicalUrl: "https://from-config.com" },
     );
-    expect(html).toContain("var base = 'https://from-config.com';");
+    expect(html).toContain('var base = "https://from-config.com";');
   });
 
   it("emits an empty base (window.location.origin fallback) when no canonical is available", () => {
     const html = generateIndexHtml({ title: "T" }, {});
-    expect(html).toContain("var base = '';");
+    expect(html).toContain('var base = "";');
     expect(html).toContain("window.location.origin");
   });
 
@@ -352,7 +352,48 @@ describe("generateIndexHtml — dynamic URL resolution script", () => {
 
   it("normalizes a malformed canonical base for the dynamic-url script", () => {
     const html = generateIndexHtml({ title: "T", canonical_url: "https:/example.com" }, {});
-    expect(html).toContain("var base = 'https://example.com';");
+    expect(html).toContain('var base = "https://example.com";');
+  });
+
+  // W-C1: a canonical_url crafted with a literal `</script>` (a legal URL path segment)
+  // used to break out of the inline <script> at the HTML-tokenizer level once
+  // normalizeSiteBaseUrl returned the raw input and the sink only `'`-escaped it —
+  // corrupting every exported index.html while the export was reported as a success.
+  it("neutralizes a </script> breakout attempt in canonical_url, with no raw </script> in the payload", () => {
+    const malicious = "https://x.com/</script><script>alert(1)</script>";
+    const html = generateIndexHtml({ title: "T", canonical_url: malicious }, {});
+
+    // The dynamic-url script block must stay intact — parseable as a single classic
+    // <script>, not truncated/split by an injected close tag.
+    const scriptOpen = html.indexOf("<script>\n      (function() {");
+    const scriptClose = html.indexOf("</script>", scriptOpen);
+    expect(scriptOpen).toBeGreaterThan(-1);
+    const scriptBody = html.slice(scriptOpen, scriptClose);
+    expect(scriptBody).not.toContain("</script");
+    expect(scriptBody).not.toContain("<script>alert(1)");
+
+    // JSDOM must parse the document without the attacker's script becoming its own
+    // sibling <script> node injected into <head> (which would prove the breakout
+    // succeeded) — "alert(1)" merely appearing as inert text *inside* the legitimate
+    // base-URL script's quoted JSON string is expected and harmless.
+    const document = new JSDOM(html).window.document;
+    const scripts = Array.from(document.querySelectorAll("script"));
+    expect(scripts.some((s) => s.textContent?.trim() === "alert(1)")).toBe(false);
+
+    // The base URL still round-trips as a real, well-formed origin+path (percent-encoded
+    // angle brackets, no raw "<"/">") rather than being dropped entirely.
+    expect(html).toMatch(/var base = "https:\/\/x\.com\/%3C\/script%3E[^"]*";/);
+    expect(html).not.toMatch(/var base = "[^"]*[<>][^"]*";/);
+  });
+
+  it("neutralizes a trailing backslash in canonical_url without breaking the script sink", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com/path\\" }, {});
+    const scriptOpen = html.indexOf("<script>\n      (function() {");
+    const scriptClose = html.indexOf("</script>", scriptOpen);
+    expect(scriptOpen).toBeGreaterThan(-1);
+    const scriptBody = html.slice(scriptOpen, scriptClose);
+    expect(scriptBody).not.toContain("</script");
+    expect(html).toMatch(/var base = "https:\/\/example\.com\/[^"]*";/);
   });
 });
 
@@ -520,7 +561,10 @@ describe("generateSitemapXml", () => {
   });
 
   it("escapes HTML entities in the canonical URL", () => {
-    const pageData = { canonical_url: "https://example.com/?a=1&b=2" };
+    // normalizeSiteBaseUrl now serializes to origin+pathname only (query/hash dropped —
+    // a sitemap/canonical base has no business carrying a query string), so exercise
+    // entity-escaping via a literal "&" in the path instead of a "?a=1&b=2" query.
+    const pageData = { canonical_url: "https://example.com/a&b" };
     const xml = generateSitemapXml(pageData, []);
     expect(xml).toContain("&amp;");
   });

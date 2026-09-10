@@ -2,6 +2,14 @@ import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { getLogger } from "../../shared/logger.js";
 
+// State machine (see generate-export.ts + push-to-github.ts for the transitions):
+//   "queued"     intermediate — waiting to run, or requeued after a transient/retryable error.
+//   "generating" intermediate — generate-export job is running.
+//   "generated"  terminal for generate-only exports (no repo push requested); also the
+//                hand-off point into push-to-github, which immediately moves it to "pushing".
+//   "pushing"    intermediate — push-to-github job is running.
+//   "done"       terminal — pushed to the repo successfully.
+//   "failed"     terminal — a non-retryable (or retries-exhausted) error; see userFacingJobError.
 export type JobStatus = "queued" | "generating" | "generated" | "pushing" | "done" | "failed";
 
 function getSupabaseServiceClient() {

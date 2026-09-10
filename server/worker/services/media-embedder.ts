@@ -331,6 +331,10 @@ async function streamToDisk(url: string, destPath: string): Promise<number> {
         callback(null, chunk);
       },
     });
+    // Belt-and-suspenders only: `response.body` here is already a fully-buffered,
+    // maxBytes-capped Uint8Array produced by safeFetch (it collects the whole response
+    // into memory before returning), so this `limit` Transform never actually sees an
+    // unbounded stream — don't treat it as the sole guard or "optimize" it away.
     await pipeline(
       Readable.fromWeb(body),
       limit,

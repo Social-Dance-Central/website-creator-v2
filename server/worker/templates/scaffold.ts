@@ -588,9 +588,16 @@ function normalizeFaviconPath(faviconPath: string): string {
  * protocol (`https:/host` → `https://host`) and a bare host (`host` →
  * `https://host`).
  *
- * NOTE: byte-identical to `src/lib/public/normalize-site-base-url.ts`
+ * NOTE: derived from (but NOT byte-identical to) `src/lib/public/normalize-site-base-url.ts`
  * (`normalizeSiteBaseUrl`), duplicated because server code (rootDir `server`, no
- * `@/*` path alias) cannot import from `src`. Keep the two in sync — both tested.
+ * `@/*` path alias) cannot import from `src`. This copy additionally returns the
+ * *parsed and re-serialized* URL (`origin + pathname`) rather than the raw input
+ * string — the raw string can still contain literal `<`/`>` (e.g. a `canonical_url`
+ * crafted with a `</script>` path segment), which would break out of the inline
+ * `<script>` this value gets injected into at generateIndexHtml's `var base = ...`
+ * sink. `URL#pathname` percent-encodes those characters, so re-serializing through
+ * it neutralizes the injection. Keep both copies' repair behavior in sync — both
+ * tested — but do not re-collapse this one back to returning the raw string.
  */
 function normalizeSiteBaseUrl(url: string | null | undefined): string {
   if (typeof url !== "string") return "";
@@ -607,11 +614,10 @@ function normalizeSiteBaseUrl(url: string | null | undefined): string {
   try {
     const parsed = new URL(value);
     if (!parsed.hostname) return "";
+    return parsed.origin + parsed.pathname.replace(/\/+$/, "");
   } catch {
     return "";
   }
-
-  return value;
 }
 
 // The <link rel="icon"> type must match the actual asset — a hardcoded image/png on
@@ -941,7 +947,7 @@ export function generateIndexHtml(
     : "";
   const canonicalBase = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
-  ).replace(/'/g, "\\'");
+  );
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
@@ -990,7 +996,7 @@ ${ticketTailorHead}
     <!-- Dynamic URL Resolution Script -->
     <script>
       (function() {
-        var base = '${canonicalBase}';
+        var base = ${JSON.stringify(canonicalBase).replace(/</g, "\\u003c")};
         if (!base && typeof window !== 'undefined' && window.location && window.location.origin) {
           base = window.location.origin;
         }
@@ -1198,6 +1204,8 @@ export default function SectionPage() {
   return <SectionPagePreview page={pageData} slug={slug} />;
 }`;
 
+// This is emitted source for the exported customer site, NOT compiled by this repo's
+// tsc — do not refactor its `as any`/syntax as if it were live code here.
 export const BLOG_PAGE = `import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
@@ -1295,6 +1303,8 @@ function DefaultBlog() {
   );
 }`;
 
+// This is emitted source for the exported customer site, NOT compiled by this repo's
+// tsc — do not refactor its `as any`/syntax as if it were live code here.
 export const BLOG_POST_PAGE = `import { useEffect } from "react";
 import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
