@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911020000_page_route_rules.sql` (27 migrations, including the remediation additions below).
+Current as of migration `20260911020001_page_route_rules.sql` (28 migrations, including the remediation additions below).
 
 ---
 
@@ -31,7 +31,7 @@ precedence over its function and RLS rows:
 | `20260910030000_section_page_identity.sql` | Rejects moving existing section IDs between pages. |
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
-| `20260911020000_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260911020001_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
