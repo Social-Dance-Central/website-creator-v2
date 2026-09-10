@@ -545,7 +545,7 @@ describe("fetchPage", () => {
       string,
       { sections: Record<string, { content: unknown }> }
     >;
-    expect(translations.es.sections["sec-0"].content).toBe("not-an-object");
+    expect(translations.es?.sections["sec-0"]?.content).toBe("not-an-object");
   });
 });
 
