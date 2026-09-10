@@ -123,6 +123,7 @@ const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileText }> 
   page: { label: "Sub-page", icon: FileText },
   submenu: { label: "Submenu", icon: ChevronRight },
   hidden: { label: "Hidden page", icon: EyeOff },
+  external: { label: "External link", icon: ExternalLink },
 };
 
 // Per-level tile colour (L1…L5) — the "depth ramp" defined in src/chrome.css. Fills
@@ -139,6 +140,12 @@ function pageRowPresentation(node: Section, attachedCount: number) {
   const kind = pageNodeKind(node);
   const { label: kindLabel, icon } = KIND_META[kind];
   const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
+  if (kind === "external") {
+    // External links hold no sections and own no route — surface their destination.
+    const url = (node.content as { external_url?: string }).external_url ?? "";
+    const meta = url ? `${kindLabel} · ${url}` : kindLabel;
+    return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
+  }
   const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
   return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
 }
@@ -511,6 +518,45 @@ function PageDetail({
               </p>
             )}
 
+            {kind === "external" && (
+              <>
+                <div>
+                  <PanelFieldLabel>Link URL</PanelFieldLabel>
+                  <Input
+                    value={(content.external_url as string | undefined) ?? ""}
+                    onChange={(e) => { updateContent({ external_url: e.target.value }); }}
+                    placeholder="https://example.com"
+                    className="h-9"
+                  />
+                  {typeof content.external_url === "string" &&
+                    content.external_url.trim() !== "" &&
+                    // Validate the NORMALISED value so a bare domain ("example.com") —
+                    // which the navbar accepts and auto-prefixes with https:// — is not
+                    // flagged as an error. Mirrors NavigationHeader's render normalisation.
+                    !isValidCanonicalUrl(
+                      content.external_url.trim().startsWith("http")
+                        ? content.external_url.trim()
+                        : `https://${content.external_url.trim()}`,
+                    ) && (
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
+                        <AlertCircle className="h-3 w-3 shrink-0" />
+                        Enter a valid web address, e.g. example.com or https://example.com
+                      </p>
+                    )}
+                  <p className="mt-1 text-[11px] text-chrome-ink-3">
+                    Shown in the navigation menu. Opens this address instead of a page on
+                    your site.
+                  </p>
+                </div>
+                <ChromeSwitchRow
+                  label="Open in a new tab"
+                  help="Open the linked website in a separate browser tab."
+                  checked={content.external_new_tab !== false}
+                  onChange={(v) => { updateContent({ external_new_tab: v }); }}
+                />
+              </>
+            )}
+
             {hasUrl && (
               <>
                 <NodeSlugInput
@@ -536,9 +582,9 @@ function PageDetail({
               </>
             )}
 
-            {(kind === "submenu" || kind === "page") && (
+            {(kind === "submenu" || kind === "page" || kind === "external") && (
               <div>
-                <PanelFieldLabel>{kind === "page" ? "Nest under (optional)" : "Parent"}</PanelFieldLabel>
+                <PanelFieldLabel>{kind === "submenu" ? "Parent" : "Nest under (optional)"}</PanelFieldLabel>
                 <Select
                   value={node.parent_section_id ?? "__none__"}
                   onValueChange={(value) => {
@@ -652,6 +698,7 @@ function PageDetail({
             </PanelGroup>
           )}
 
+          {kind !== "external" && (
           <PanelGroup
             title="Sections on this page"
             summary={assignedSectionsSummary(attachedContent.length)}
@@ -690,6 +737,7 @@ function PageDetail({
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </PanelGroup>
+          )}
         </PanelList>
       </div>
     </div>
@@ -710,6 +758,7 @@ function AddPageDialog({
   const kinds: { kind: PageNodeKind; description: string }[] = [
     { kind: "page", description: "A page with its own URL, listed in the nav" },
     { kind: "submenu", description: "A dropdown item nested under a parent" },
+    { kind: "external", description: "A link to another website, listed in the nav" },
     { kind: "hidden", description: "Reachable only by its own direct URL, not shown in the nav" },
   ];
   return (
@@ -805,6 +854,13 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
       })),
     [visibleTree],
   );
+  // Rows that can never be a parent (external links are leaf nav items). Passed to
+  // the drag/indent tree helpers so nothing can be nested under an external link —
+  // the Select "Nest under" picker already excludes them via getParentCandidates.
+  const leafIds = useMemo(
+    () => new Set(visibleTree.filter((t) => pageNodeKind(t.node) === "external").map((t) => t.node.id)),
+    [visibleTree],
+  );
 
   // Live drag state for horizontal-offset re-nesting (visible tree only).
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -812,13 +868,19 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const projected =
     activeDragId && overDragId && visibleIds.includes(activeDragId)
-      ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX)
+      ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX, leafIds)
       : null;
 
   const handleAddKind = useCallback(
     (kind: PageNodeKind) => {
       const label =
-        kind === "page" ? "New page" : kind === "submenu" ? "New submenu" : "Hidden page";
+        kind === "page"
+          ? "New page"
+          : kind === "submenu"
+            ? "New submenu"
+            : kind === "external"
+              ? "External link"
+              : "Hidden page";
       storeApi.getState().addSection(
         "metadata" as Section["type"],
         undefined,
@@ -861,7 +923,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     const isVisible = visibleIds.includes(activeId);
     // Capture now — resetDrag clears the state computeDropOrder derives from.
     const newFlat =
-      isVisible && overId ? computeDropOrder(flatVisible, activeId, overId, dragOffsetX) : null;
+      isVisible && overId ? computeDropOrder(flatVisible, activeId, overId, dragOffsetX, leafIds) : null;
     resetDrag();
     if (!overId) return;
 
@@ -906,8 +968,10 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
   // drag frame).
   const treeRef = useRef(visibleTree);
   const nodesRef = useRef(pageNodes);
+  const leafIdsRef = useRef(leafIds);
   treeRef.current = visibleTree;
   nodesRef.current = pageNodes;
+  leafIdsRef.current = leafIds;
 
   // Open a page's detail and move the live preview to that page (if it owns a URL).
   const handleSelect = useCallback(
@@ -929,7 +993,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
   const handleIndent = useCallback(
     (id: string) => {
       const index = treeRef.current.findIndex((t) => t.node.id === id);
-      const target = getIndentTargetId(treeRef.current, index);
+      const target = getIndentTargetId(treeRef.current, index, leafIdsRef.current);
       if (target) storeApi.getState().updateSection(id, { parent_section_id: target });
     },
     [storeApi],
@@ -1063,7 +1127,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                         depth={depth}
                         dragDepth={activeDragId === node.id ? projected?.depth : undefined}
                         colorByLevel
-                        canIndent={getIndentTargetId(visibleTree, i) !== null}
+                        canIndent={getIndentTargetId(visibleTree, i, leafIds) !== null}
                         canOutdent={getOutdentTarget(node, pageNodes) !== null}
                         attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                         storeApi={storeApi}

@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "5602f8e64022",
+  "reviewed_hash": "f36a06701988",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="5602f8e64022" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="f36a06701988" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -26,7 +26,7 @@
 - [fn] isPageNodeSection (exported) — True when the section is a page node (structure), not page content. [docstring]
 - [fn] pageNodeKind (exported) — The node's kind, derived from its navigation_mode (single source of truth). [docstring]
 - [fn] getDescendantIds (exported) — All transitive descendant ids of `sectionId` following `parent_section_id` (children, grandchildren, …). [docstring]
-- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, and not any descendant of self (prevents cycles at every nesting depth). [docstring]
+- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not an external link (both are leaves that hold no children), and not any descendant of self (prevents cycles at every nesting depth). [docstring]
 - [fn] getHiddenParentCandidates (exported) — Sections that can serve as a hidden-parent page (must own a URL slug). [docstring]
 - [fn] makeUniquePageSlug (exported) — Derive a unique page slug from `base`, avoiding both `taken` slugs and reserved system slugs. [docstring]
 - [fn] newPageNodeOverrides (exported) — Overrides for a freshly created page node of a given kind. [docstring]

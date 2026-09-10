@@ -948,7 +948,8 @@ function NavigationAssign({
   const pageTargets = (page.sections ?? []).filter((s) => {
     if (!isPageNodeSection(s)) return false;
     const kind = pageNodeKind(s);
-    if (kind === "submenu") return false;
+    // Submenus and external links hold no page content of their own.
+    if (kind === "submenu" || kind === "external") return false;
     if (kind === "hidden") return true;
     return !!s.page_slug;
   });
@@ -1034,7 +1035,8 @@ function buildGroups(allSections: Section[], grouped: GroupedContent): GroupDef[
     .sort((a, b) => a.sort_order - b.sort_order);
   for (const node of pageNodes) {
     const kind = pageNodeKind(node);
-    if (kind === "submenu") continue;
+    // Submenus and external links render no content group of their own.
+    if (kind === "submenu" || kind === "external") continue;
     const slug = node.page_slug;
     let badge: string;
     if (kind === "hidden") {

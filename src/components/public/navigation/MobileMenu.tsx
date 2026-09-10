@@ -57,7 +57,18 @@ export function MobileMenu({
         paddingRight: "8px",
       };
       const labelNode =
-        item.type === "scroll" ? (
+        item.type === "external" ? (
+          <a
+            href={item.target}
+            target={item.newTab !== false ? "_blank" : undefined}
+            rel={item.newTab !== false ? "noopener noreferrer" : undefined}
+            onClick={onClose}
+            className={labelClassName}
+            style={labelStyle}
+          >
+            {item.label}
+          </a>
+        ) : item.type === "scroll" ? (
           <a
             href={sectionHref(item.target, sections)}
             onClick={(e) => {
@@ -119,6 +130,26 @@ export function MobileMenu({
     }
 
     // Leaf node
+    if (item.type === "external") {
+      return (
+        <a
+          key={item.id}
+          href={item.target}
+          target={item.newTab !== false ? "_blank" : undefined}
+          rel={item.newTab !== false ? "noopener noreferrer" : undefined}
+          onClick={onClose}
+          className="block w-full text-left py-3 hover:bg-white/10 transition-colors font-medium"
+          style={{
+            color: toCSS(textColor),
+            paddingLeft: `${pl}px`,
+            paddingRight: "16px",
+            opacity: depth > 0 ? 0.9 : 1,
+          }}
+        >
+          {item.label}
+        </a>
+      );
+    }
     if (item.type === "page") {
       if (isPreview && onPreviewNavigate) {
         return (

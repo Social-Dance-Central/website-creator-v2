@@ -6,7 +6,7 @@
   "path": "src/lib/editor/page-tree.ts",
   "purpose": "Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.",
   "confidence": "heuristic",
-  "reviewed_hash": "f67392d1d9a5",
+  "reviewed_hash": "69f835f2514b",
   "symbols": {
     "clampDepth": {
       "purpose": "Clamp a proposed tree depth to the inclusive allowed range.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="medium" current_hash="f67392d1d9a5" review_status="verified">
+<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="medium" current_hash="69f835f2514b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
