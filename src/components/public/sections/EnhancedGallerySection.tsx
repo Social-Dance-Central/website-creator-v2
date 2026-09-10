@@ -15,7 +15,10 @@ interface EnhancedGallerySectionProps {
   columns?: number;
   gap?: string;
   hoverEffect?: string;
-  overlayText?: boolean;
+  /** Owner-authored label shown over an image on hover (hoverEffect="overlay").
+   *  Already language-resolved by the translation merge — NEVER routed through
+   *  ui-strings, and never defaulted to an English string. Blank = no label. */
+  overlayText?: string;
   borderEnabled?: boolean;
   borderColor?: string;
   glowEnabled?: boolean;
@@ -55,7 +58,7 @@ export default function EnhancedGallerySection({
   columns = 3,
   gap = "normal",
   hoverEffect = "zoom",
-  overlayText = false,
+  overlayText = "",
   borderEnabled = false,
   borderColor,
   glowEnabled = false,
@@ -295,7 +298,7 @@ export default function EnhancedGallerySection({
               {hoverEffect === "overlay" && (
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
                   <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    {overlayText ? "View Photo" : ""}
+                    {overlayText}
                   </span>
                 </div>
               )}

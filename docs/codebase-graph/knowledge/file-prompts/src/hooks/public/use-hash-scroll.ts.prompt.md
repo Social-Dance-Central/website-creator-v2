@@ -45,9 +45,9 @@ Scrolls to the URL-hash section on initial load, compensating for late layout sh
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

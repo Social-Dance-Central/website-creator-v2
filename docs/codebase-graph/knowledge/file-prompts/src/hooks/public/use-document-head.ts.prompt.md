@@ -54,11 +54,9 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- <- src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
-- <- src/pages/section-page/use-section-page-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

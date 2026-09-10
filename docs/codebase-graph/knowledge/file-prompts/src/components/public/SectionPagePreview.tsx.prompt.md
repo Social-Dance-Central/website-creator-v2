@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "939309abe5fa",
+  "reviewed_hash": "47d3a7a02366",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,20 +19,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="321" blast_radius="medium" current_hash="939309abe5fa" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="287" blast_radius="medium" current_hash="47d3a7a02366" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-SectionPagePreview is ONE OF THREE near-triplicated public renderers, together with `src/components/public/PublicLanding.tsx` and `src/pages/SectionPage.tsx`. Approximately 500 LOC of structural logic is shared across all three (improvement-plan task D1). Any rendering change here almost always needs the same change in the other two.
+The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` route (via the thin `src/pages/SectionPage.tsx` wrapper) and the exported site's `/:slug` template. The former third copy in `src/pages/SectionPage.tsx` was collapsed into a wrapper, so only TWO shells remain — this one and `src/components/public/PublicLanding.tsx` (home) — and they share `PageChrome`, `buildSectionBlocks` and `src/lib/public/cta-props.ts`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 48, exported) — verified [verified]
+- [fn] SectionPagePreview (line 50, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,16 +48,19 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
+- -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
+- -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
+- -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
+- -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
-- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -68,15 +71,14 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/hooks/public/use-cta-handlers.ts (imports, medium)
 - -> src/hooks/public/use-document-head.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/hooks/public/use-hash-scroll.ts (imports, medium)
 - -> src/hooks/public/use-public-language.ts (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
+- -> src/hooks/public/use-schema-org.ts (imports, medium)
 - -> src/hooks/public/use-style-settings.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/cta-link.ts (imports, medium)
-- -> src/lib/public/simple-markdown.ts (imports, medium)
-- -> src/lib/public/subpage-head.ts (imports, medium)
-- -> src/schemas/button.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/lib/public/cta-props.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -84,7 +86,9 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -96,24 +100,26 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `mainSection` is the section whose `page_slug === slug` and `navigation_mode === "page"` (or `"hidden"` with `hidden_location === "page"`). If not found, renders a "Section not found" error div instead of crashing.
+- `mainSection` is resolved by the shared `findSubPageSection` (src/lib/public/section-navigation.ts): a shown section whose `page_slug === slug` and which is either `navigation_mode === "page"` or hidden with `hidden_location === "page"`. If not found, renders a "Section not found" error div instead of crashing. The hosted route uses the same helper to decide its 404.
 - `childSections` are sections with `navigation_mode === "hidden"`, `hidden_location === "parent"`, and `hidden_parent_id === mainSection.id`. They are rendered after `mainSection` in sort order, effectively as sub-content of the page.
 - Editor-only: new sections inserted via `AddSectionGap` on a sub-page automatically receive `childOverrides` (`navigation_mode: "hidden"`, `hidden_location: "parent"`, `hidden_parent_id: mainSection.id`) so they are anchored to the correct parent and do not leak to the main landing page.
-- BottomCTA and FloatingCTA are only shown on sub-pages when `page.bottom_cta_all_pages` / `page.floating_cta_all_pages` are truthy (lines 365, 388). This differs from `PublicLanding` where the CTAs show unconditionally when enabled.
-- `buildThemeVars` (line 343) emits the same CSS custom properties as `PublicLanding`. Both must be kept in sync with the same `buildThemeVars` call signature.
+- BottomCTA / FloatingCTA DISPLAY props come from `buildBottomCtaProps` / `buildFloatingCtaProps` (src/lib/public/cta-props.ts) — identical to PublicLanding's. Only the VISIBILITY gate differs: sub-pages additionally require `page.bottom_cta_all_pages` / `page.floating_cta_all_pages`. Never re-inline a prop bag here (that is how the blue→purple CTA gradient drift happened); the three-shell parity test (`__tests__/cta-parity.test.tsx`) enforces it.
+- `buildThemeVars` is applied by the shared `PageChrome`, so the home and sub-page shells cannot drift on CSS custom properties.
 - `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
 - `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
-- Sets the sub-page's SEO <head> via `useDocumentHead` using `subPageHeadFields(page, mainSection)` (`page` is already language-resolved). This is the ONLY place the exported/published sub-page head is set — the exported `SectionPage` scaffold just renders this component. Guarded with `enabled: !isPreview` so it never mutates the editor's own document (preview renders via createPortal into an iframe, so `document` is the parent editor doc). The live `/:slug` route (`src/pages/SectionPage.tsx`) mirrors the same precedence via the shared helper.
-- Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag (`mainSection.content`), honored only when `anchorIsMetadata`; they gate the `<NavigationHeader>` / `<FooterSection>` render. Must mirror `src/pages/SectionPage.tsx`. PublicLanding is exempt (Main is a virtual node with no metadata section).
+- Sets the sub-page's SEO <head> via `useDocumentHead` using `subPageHeadFields(page, mainSection)` (`page` is already language-resolved). This is the ONLY place the exported/published sub-page head is set. Guarded with `enabled: !isPreview` so it never mutates the editor's own document (preview renders via createPortal into an iframe, so `document` is the parent editor doc).
+- Emits Schema.org JSON-LD via `useSchemaOrg` with the same `enabled: !isPreview` guard as PublicLanding — a single `[data-schema-org]` script tag, so it cannot duplicate the one baked at prerender.
+- Calls `useHashScroll(!isPreview && !!mainSection)` so `/slug#section-<id>` deep links (emitted by `section-navigation`) land on the section. Never inside the preview iframe, where `window.location` belongs to the editor.
+- Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag, honored only when the anchor is a metadata node; they gate the `<NavigationHeader>` / `<FooterSection>` render. PublicLanding is exempt (Main is a virtual node with no metadata section).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 146–156 (`mainSection` lookup): the `find` matches on `page_slug === slug`. If a page has two sections with the same `page_slug`, the first one wins silently. This is not validated.
-- Lines 277–329 (card-grid packing loop): mirrors the same logic as `PublicLanding` lines 251–301. Changes to the packing algorithm must be applied identically in both files.
-- Lines 260–266 (`childOverrides`): the overrides object is constructed once per render and captured by all `AddSectionGap` closures. If `mainSection` changes between renders, old closures may reference a stale `hidden_parent_id`. This is safe in practice because `mainSection` only changes when `slug` changes (full remount).
-- Line 332 (`PreviewNavProvider value={onPreviewNavigate ?? null}`): unlike `PublicLanding`, this does not gate on `isPreview`. Ensure callers do not pass a non-null `onPreviewNavigate` on the published site.
+- The `mainSection` lookup matches on `page_slug === slug`. If a page has two sections with the same `page_slug`, the first one wins silently. This is not validated.
+- Body packing is delegated to `buildSectionBlocks` (span-unit row packing, `fullWidthInset`, pricing card width). Do not re-implement it locally — a divergent packer was exactly the bug that made the hosted route lay wide cards out differently from the published site.
+- `childOverrides` is constructed once per render and captured by all `AddSectionGap` closures. Safe in practice because `mainSection` only changes when `slug` changes (full remount).
+- `PreviewNavProvider value={onPreviewNavigate ?? null}` does not gate on `isPreview`. Ensure callers do not pass a non-null `onPreviewNavigate` on the published site.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -122,6 +128,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
+- src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
@@ -142,7 +149,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
-TRIPLICATION SYNC RULE: This file is one of three near-identical public renderers. Before committing any change, check whether the same change is required in `src/components/public/PublicLanding.tsx` and `src/pages/SectionPage.tsx`. Structural changes (section filtering, card-grid packing, SectionWrapper props, theme-vars, CTA logic, context providers) almost always require identical edits in all three files. Reference improvement-plan task D1 in PRs that touch this file.
+TWO-SHELL SYNC RULE: this file (sub-page) and `src/components/public/PublicLanding.tsx` (home) are the only public shells. Structural changes (section filtering, chrome, CTA props, providers) usually need the mirror change there — or, better, belong in the shared pieces: `PageChrome.tsx`, `build-section-blocks.tsx`, `src/lib/public/cta-props.ts`. `src/pages/SectionPage.tsx` is now a thin data wrapper and needs no rendering changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

@@ -59,11 +59,9 @@ Compute a sub-page's SEO <head> title/description AND canonical URL with precede
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
-- <- src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
-- <- src/pages/section-page/use-section-page-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

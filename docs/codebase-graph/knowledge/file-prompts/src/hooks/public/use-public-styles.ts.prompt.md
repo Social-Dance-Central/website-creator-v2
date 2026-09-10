@@ -59,7 +59,6 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
@@ -69,7 +68,6 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "016fdf515a64",
+  "reviewed_hash": "8a488fb9546e",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="478" blast_radius="medium" current_hash="016fdf515a64" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="481" blast_radius="medium" current_hash="8a488fb9546e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHoverClasses (line 44) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
-- [fn] EnhancedGallerySection (line 52, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
+- [fn] getHoverClasses (line 47) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
+- [fn] EnhancedGallerySection (line 55, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,7 +73,9 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (STRING — the owner-authored hover label, already language-resolved; blank means no label), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+
+INVARIANT — overlay label: with `hoverEffect="overlay"` the scrim always renders and the `overlayText` STRING is rendered verbatim. It is owner-authored content that the translation merge has already resolved, so it must NEVER be routed through `ui-strings`/`t()` and must NEVER fall back to an English default. It was previously typed `boolean` and printed a hardcoded "View Photo", while the schema (`enhancedGalleryOverlayText`) and the editor both stored a string — so `bool(...)` coerced it to `undefined` and the authored label never appeared at all.
 
 INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` uses the shared `handleImgVariantError(image.url)` (from `image-cdn.ts`), which — only when a precomputed variant 404s — swaps once to the Cloudflare runtime transform of the original (guarded by `data-fell-back`, no reload loop), so a missing/not-yet-generated variant never leaves a thumbnail blank. The happy path (variant present) never fires `onError`, so Cloudflare (billed) is a fallback only, never the default. Do NOT reintroduce a homegrown `onError` that swaps to the full-resolution `image.url`. Display `<img>` (renderImage + strip) set `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
 

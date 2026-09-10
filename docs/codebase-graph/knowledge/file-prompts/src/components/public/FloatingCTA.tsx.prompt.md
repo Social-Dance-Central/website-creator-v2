@@ -65,11 +65,9 @@ Render a fixed bottom-right floating call-to-action button with configurable ani
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

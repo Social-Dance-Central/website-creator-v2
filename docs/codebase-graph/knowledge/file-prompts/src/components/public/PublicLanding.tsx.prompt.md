@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "21022e224611",
+  "reviewed_hash": "2fc47e6cbf3f",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,20 +19,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="285" blast_radius="medium" current_hash="21022e224611" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="245" blast_radius="medium" current_hash="2fc47e6cbf3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-PublicLanding is ONE OF THREE near-triplicated public renderers, together with `src/pages/SectionPage.tsx` and `src/components/public/SectionPagePreview.tsx`. These three share approximately 500 LOC of structural logic. Any rendering change here — section iteration, card-grid row packing, SectionWrapper prop set, theme-vars application, CTA resolution, language/context wiring — almost certainly needs the same change in the other two (improvement-plan task D1).
+PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed into a data-lifecycle wrapper, only two public shells remain: this one and `src/components/public/SectionPagePreview.tsx` (sub-page / exported `/:slug`). They already share `PageChrome` (chrome + providers), `build-section-blocks` (body packing) and `src/lib/public/cta-props.ts` (CTA prop bags).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PublicLanding (line 46, exported) — verified [verified]
+- [fn] PublicLanding (line 45, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,8 +53,8 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
-- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
+- -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -70,8 +70,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/hooks/public/use-schema-org.ts (imports, medium)
 - -> src/hooks/public/use-style-settings.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/cta-link.ts (imports, medium)
-- -> src/schemas/button.ts (imports, medium)
+- -> src/lib/public/cta-props.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -99,7 +98,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - `PreviewNavProvider` and `PublicLanguageProvider` are both wrapped at the root of the JSX. Consumers of either context anywhere in the tree rely on these providers being present. Do not remove either wrapper.
 - `buildThemeVars` (line 384) emits the CSS custom properties (`--primary`, `--accent`, `--shadow-card-custom`, `--border-radius-card`, etc.) on the root div. All section renderers and `SectionWrapper` read these vars; the same call must be present in `SectionPage` and `SectionPagePreview` to avoid drift.
 - `useHashScroll` is only enabled in the non-preview, non-null-page path (line 325). Do not call it unconditionally; the hook reads `window.location.hash` which is meaningless inside the editor preview iframe.
-- Floating language switcher is suppressed in preview mode (`!isPreview` at line 454). Preview language is driven by `previewLanguage` prop instead.
+- Floating language switcher is suppressed in preview mode (`!isPreview`). Preview language is driven by the `previewLanguage` prop instead.
+- Bottom / floating CTA props come from `buildBottomCtaProps` / `buildFloatingCtaProps` (src/lib/public/cta-props.ts), NOT from inline expressions — the sub-page shell builds the identical bag, and `__tests__/cta-parity.test.tsx` fails if they diverge. The home page's only extra rule is that it does not require `*_cta_all_pages`.
+- The CTA label falls back main-CTA-first with `||` (an empty stored label counts as unset), matching the sub-page shell; the visibility gate is that resolved label being truthy.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -116,6 +117,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx
+- src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

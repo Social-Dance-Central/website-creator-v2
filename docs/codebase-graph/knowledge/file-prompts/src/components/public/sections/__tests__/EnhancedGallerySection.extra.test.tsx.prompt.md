@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx",
   "purpose": "Test EnhancedGallerySection extra branches: lightbox keyboard navigation and wrap-around, border/glow props, imageFit=contain, hoverEffect variants, gap/roundness options, cardColumns, captions, and masonry columns.",
   "confidence": "verified",
-  "reviewed_hash": "188b1328a09a",
+  "reviewed_hash": "986d20bbab87",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx" language="tsx" loc="250" blast_radius="low" current_hash="188b1328a09a" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx" language="tsx" loc="253" blast_radius="low" current_hash="986d20bbab87" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

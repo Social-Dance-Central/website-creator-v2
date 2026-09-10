@@ -120,11 +120,14 @@ describe("EnhancedGallerySection — hoverEffect variants", () => {
     expect(getAllByRole("img")).toHaveLength(3);
   });
 
-  it("renders without error with hoverEffect=overlay in strip layout", () => {
-    const { getAllByRole } = render(
-      <EnhancedGallerySection images={IMAGES} layout="strip" hoverEffect="overlay" overlayText={true} />,
+  it("renders the owner's overlay label with hoverEffect=overlay in strip layout", () => {
+    const { getAllByRole, getAllByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="strip" hoverEffect="overlay" overlayText="Ver la foto" />,
     );
     expect(getAllByRole("img")).toHaveLength(3);
+    // The authored (already language-resolved) label is rendered verbatim — the
+    // hardcoded English "View Photo" is gone.
+    expect(getAllByText("Ver la foto")).toHaveLength(3);
   });
 
   it("renders without error with hoverEffect=glow in strip layout", () => {

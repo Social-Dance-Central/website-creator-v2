@@ -104,7 +104,6 @@ Define and enforce allowed layout combinations per section type, providing helpe
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/store/editor-store.ts::createEditorStore (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
@@ -114,7 +113,6 @@ Define and enforce allowed layout combinations per section type, providing helpe
 - <- src/components/public/SectionDivider.tsx (imports, medium)
 - <- src/components/public/SectionWrapper.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -237,7 +237,7 @@ export function SectionRenderer({
             columns={num(c.enhancedGalleryColumns)}
             gap={str(c.enhancedGalleryGap)}
             hoverEffect={str(c.enhancedGalleryHoverEffect)}
-            overlayText={bool(c.enhancedGalleryOverlayText)}
+            overlayText={str(c.enhancedGalleryOverlayText)}
             borderEnabled={bool(c.enhancedGalleryBorderEnabled)}
             borderColor={str(c.enhancedGalleryBorderColor)}
             glowEnabled={bool(c.enhancedGalleryGlowEnabled)}

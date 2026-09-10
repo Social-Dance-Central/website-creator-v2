@@ -82,7 +82,6 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
@@ -101,7 +100,6 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/TestimonialsSection.tsx (imports, medium)
 - <- src/components/shared/RichButtonLabel.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

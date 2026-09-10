@@ -551,13 +551,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 285 LOC — PublicLanding
+- PublicLanding.tsx — 245 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 321 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 287 LOC — SectionPagePreview
 - SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -571,6 +571,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CdnPicture.test.tsx 🧪 — 100 LOC — (no exports)
 - CookieBanner.test.tsx 🧪 — 238 LOC — (no exports)
 - CookieConsent.test.tsx 🧪 — 253 LOC — (no exports)
+- cta-parity.test.tsx 🧪 — 163 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
 - FooterSection.test.tsx 🧪 — 207 LOC — (no exports)
@@ -650,7 +651,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 114 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 478 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 481 LOC — EnhancedGallerySection
 - FormSection.tsx — 482 LOC — FormSection
 - HeroBlockSection.tsx — 118 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
@@ -677,8 +678,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.test.tsx 🧪 — 127 LOC — (no exports)
 - DetailsSection.test.tsx 🧪 — 147 LOC — (no exports)
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
-- EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
-- EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
+- EnhancedGallerySection.branches.test.tsx 🧪 — 467 LOC — (no exports)
+- EnhancedGallerySection.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 64 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 223 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
@@ -893,6 +894,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - coerce.ts — 40 LOC — str, num, bool, arr, toStr, toStringArray
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 328 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
+- cta-props.ts — 120 LOC — BottomCtaProps, FloatingCtaProps, buildBottomCtaProps, buildFloatingCtaProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - gallery.ts — 32 LOC — normalizeGalleryImages
 - head-serialize.ts — 124 LOC — serializeHead
@@ -907,7 +909,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
 - route-head.ts — 209 LOC — HeadModel, buildRouteHead
 - schema-org.ts — 172 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
-- section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
+- section-navigation.ts — 192 LOC — SectionRoute, sectionRoute, findSubPageSection, sectionHref, goToSection
 - section-spacing.ts — 59 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass, FullWidthInset, fullWidthInsetClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
 - subpage-head.ts — 110 LOC — SubPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical, subPageHeadFields
@@ -963,7 +965,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 464 LOC — SectionPage
+- SectionPage.tsx — 83 LOC — SectionPageProps, SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -978,15 +980,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.test.tsx 🧪 — 33 LOC — (no exports)
 - NotFound.test.tsx 🧪 — 28 LOC — (no exports)
 - PagePreview.test.tsx 🧪 — 107 LOC — (no exports)
-- SectionPage.coverage.test.tsx 🧪 — 241 LOC — (no exports)
+- SectionPage.coverage.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionPage.extra.test.tsx 🧪 — 316 LOC — (no exports)
-- SectionPage.test.tsx 🧪 — 210 LOC — (no exports)
+- SectionPage.test.tsx 🧪 — 286 LOC — (no exports)
 - SignIn.test.tsx 🧪 — 131 LOC — (no exports)
 
 ### src/pages/section-page/
 
 - use-section-page-data.ts — 54 LOC — useSectionPageData
-- use-section-page-head.ts — 57 LOC — useSectionPageHead
 
 ### src/pages/section-page/__tests__/
 

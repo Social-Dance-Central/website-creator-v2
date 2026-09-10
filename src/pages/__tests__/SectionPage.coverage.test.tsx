@@ -1,7 +1,9 @@
 /**
- * SectionPage coverage gaps — FloatingCTA on sub-page, BottomCTA on sub-page,
- * language switcher floating, cookie_consent_enabled=false, card-grid layout child.
- * Complements SectionPage.test.tsx and SectionPage.extra.test.tsx.
+ * Hosted `/:slug` route integration — FloatingCTA on sub-page, BottomCTA on
+ * sub-page, cookie_consent_enabled=false, card-grid layout child. SectionPage is
+ * now a thin wrapper, so these assert the route wires the real sub-page renderer
+ * (SectionPagePreview) end-to-end. Complements SectionPage.test.tsx (the wrapper
+ * contract) and SectionPage.extra.test.tsx (the fetch lifecycle).
  */
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
@@ -188,10 +190,20 @@ describe("SectionPage — cookie_consent_enabled=false", () => {
       owner_id: "owner-1",
       title: "Site",
       sections: [section],
+      // A tracker IS enabled, so only the explicit opt-out suppresses the banner.
+      posthog_enabled: true,
       cookie_consent_enabled: false,
     } as unknown as Page;
 
-    const { queryByRole } = renderWithSlug(page, "events");
+    // Rendered as the PUBLISHED route (not isPreview): the editor preview never
+    // mounts the consent UI at all, which would make this assertion vacuous.
+    const { queryByRole } = render(
+      <MemoryRouter initialEntries={["/events"]}>
+        <Routes>
+          <Route path="/:slug" element={<SectionPage page={page} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
     expect(queryByRole("button", { name: /accept/i })).toBeNull();
   });
 });

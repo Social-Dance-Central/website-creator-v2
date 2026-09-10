@@ -41,10 +41,8 @@ Map optional section text alignment to public Tailwind classes, defaulting to le
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/SectionBlock.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

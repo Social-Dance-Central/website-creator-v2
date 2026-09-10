@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "4649d7a19917",
+  "reviewed_hash": "5d5eaf945919",
   "symbols": {
     "getContent": {
       "purpose": "safely extracts section.content as Record<string,unknown>",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="362" blast_radius="medium" current_hash="4649d7a19917" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="362" blast_radius="medium" current_hash="5d5eaf945919" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -70,9 +70,7 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/section-render-content.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -84,6 +82,8 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content coercion is type-exact: `str`/`num`/`bool`/`arr` return `undefined` when the stored value has a different type. Coercing a field with the WRONG helper silently drops it — `enhancedGalleryOverlayText` is a `z.string()` but was read with `bool(...)`, so the authored gallery overlay label never reached the renderer. Match the helper to the schema type.
+
 - SectionRenderer is THE dispatch hub: every value in `SECTION_TYPE` must have a corresponding `case` in the `renderContent` switch; missing cases silently fall to `UnknownSectionFallback`.
 - Adding a new section type requires: section component file, editor component, Zod schema, SECTION_TYPE constant entry, AND a new case here — the full chain.
 - All section components are loaded via `React.lazy` — never imported eagerly here (code-splitting invariant).

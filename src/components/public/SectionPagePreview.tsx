@@ -13,6 +13,8 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { useSchemaOrg } from "@/hooks/public/use-schema-org";
+import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { renderSectionContent } from "./section-render-content";
@@ -21,8 +23,8 @@ import { PageChrome } from "./PageChrome";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
-import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { normalizeButtonStyle } from "@/schemas/button";
+import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
+import { findSubPageSection } from "@/lib/public/section-navigation";
 import type { Page, Section } from "@/types";
 
 interface SectionPagePreviewProps {
@@ -107,14 +109,6 @@ export function SectionPagePreview({
     onPreviewNavigate,
   });
 
-  // Bottom / floating CTAs inherit the main CTA when their own target is blank.
-  const bottomCta = resolveInheritedCta(
-    page?.bottom_cta_type, page?.bottom_cta_target, page?.main_cta_type, page?.main_cta_target,
-  );
-  const floatingCta = resolveInheritedCta(
-    page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
-  );
-
   const sections = useMemo(
     () => page?.sections ?? [],
     [page],
@@ -125,17 +119,7 @@ export function SectionPagePreview({
     [sections],
   );
 
-  const mainSection = useMemo(
-    () =>
-      sections.find(
-        (s) =>
-          s.page_slug === slug &&
-          s.show &&
-          (s.navigation_mode === "page" ||
-            (s.navigation_mode === "hidden" && s.hidden_location === "page")),
-      ),
-    [sections, slug],
-  );
+  const mainSection = useMemo(() => findSubPageSection(sections, slug), [sections, slug]);
 
   const childSections = useMemo(() => {
     if (!mainSection) return [];
@@ -159,10 +143,7 @@ export function SectionPagePreview({
   // Mirror the live `/:slug` route: a sub-page can opt out of indexing via its
   // metadata page-node `noindex` flag (only when Advanced SEO is enabled). This is
   // the only place the exported/published SPA sets a sub-page's robots meta.
-  const mainSectionContent =
-    mainSection?.type === "metadata"
-      ? (mainSection.content as Record<string, unknown> | undefined)
-      : undefined;
+  const mainSectionContent = mainSection?.type === "metadata" ? mainSection.content : undefined;
   const subPageNoindex =
     isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
   useDocumentHead({
@@ -188,6 +169,20 @@ export function SectionPagePreview({
     fontBody: styleSettings.fontBody,
     themeColor: toCSS(colors.background),
   });
+  // Structured data, exactly as the home shell emits it (single
+  // [data-schema-org] tag, skipped in the editor preview). The hosted `/:slug`
+  // route renders this component, so without it a sub-page would ship no JSON-LD.
+  useSchemaOrg({
+    page,
+    logo: colors.logo,
+    currentLanguage,
+    enabledLanguages,
+    enabled: !isPreview,
+  });
+  // Deep links into a sub-page section ("/slug#section-<id>", emitted by
+  // section-navigation) need the same ready-gated scroll the home page does.
+  // Never in the preview iframe, where window.location is the editor's.
+  useHashScroll(!isPreview && !!mainSection);
 
   const renderHalfContent = useCallback(
     (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
@@ -209,14 +204,18 @@ export function SectionPagePreview({
   }
 
   const resolvedPage = page;
+  // Shared CTA display props — identical on the home page and every sub-page
+  // (see src/lib/public/cta-props.ts); only the visibility gate differs.
+  const bottomCtaProps = buildBottomCtaProps(page, colors, styleSettings);
+  const floatingCtaProps = buildFloatingCtaProps(page, colors, styleSettings);
   // A "metadata" page-node anchor renders nothing; drop it from the body and emit a
   // lightweight page <h1> from its label (metadataHeader below), mirroring SectionPage.
   const anchorIsMetadata = mainSection.type === "metadata";
   // Per-page overrides live in the metadata page-node's content bag. Campaign
   // landings can hide the shared nav header / footer on this page only.
-  const nodeContent = mainSection.content as { hide_nav?: boolean; hide_footer?: boolean };
-  const hideNav = anchorIsMetadata && nodeContent.hide_nav === true;
-  const hideFooter = anchorIsMetadata && nodeContent.hide_footer === true;
+  const nodeContent = mainSection.type === "metadata" ? mainSection.content : undefined;
+  const hideNav = nodeContent?.hide_nav === true;
+  const hideFooter = nodeContent?.hide_footer === true;
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
   // Editor-only: inserting in a sub-page gap must link the new section as a
   // child of this page's main section, otherwise it would land on the main page.
@@ -273,46 +272,13 @@ export function SectionPagePreview({
         </>
       }
       afterMain={
-        page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
-          <BottomCTA
-            label={page.bottom_cta_label || page.main_cta_label || ""}
-            ctaType={bottomCta.type}
-            ctaTarget={bottomCta.target}
-            sections={page.sections ?? []}
-            onCTAClick={handleBottomCTA}
-            primaryColor={toCSS(colors.accent)}
-            buttonTextColor={colors.buttonText}
-            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-            buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-            gradientDirection={styleSettings.gradientDirection}
-            heading={page.bottom_cta_heading || "Ready to Join?"}
-            description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
-            bgType={page.bottom_cta_bg_type || "default"}
-            bgColor={page.bottom_cta_bg_color || "#1F2937"}
-            bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
-            bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
-            bgImage={page.bottom_cta_bg_image}
-          />
+        page.show_bottom_cta !== false && page.bottom_cta_all_pages && bottomCtaProps.label && (
+          <BottomCTA {...bottomCtaProps} onCTAClick={handleBottomCTA} />
         )
       }
       floatingCta={
-        page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
-          <FloatingCTA
-            label={page.floating_cta_label || page.main_cta_label || ""}
-            ctaType={floatingCta.type}
-            ctaTarget={floatingCta.target}
-            sections={page.sections ?? []}
-            onCTAClick={handleFloatingCTA}
-            primaryColor={toCSS(colors.accent)}
-            buttonTextColor={colors.buttonText}
-            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-            buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-            gradientDirection={styleSettings.gradientDirection}
-          />
+        page.show_floating_cta && page.floating_cta_all_pages && floatingCtaProps.label && (
+          <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
         )
       }
     />
