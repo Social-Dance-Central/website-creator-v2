@@ -194,8 +194,94 @@ export function extractFormRecipients(pageData: Record<string, unknown>): string
 
 // ── Data file generators ──────────────────────────────────────────────────────
 
+/** Recursively rebuilds arrays/objects so the result shares no references with `value`. */
+function deepClone(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => deepClone(item));
+  if (value && typeof value === "object") {
+    const result: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = deepClone(val);
+    }
+    return result;
+  }
+  return value;
+}
+
+/** Returns `content` with the submit-only fields (recipient email, email subject)
+ * omitted — resolved server-side instead, from server.js's own
+ * ALLOWED_RECIPIENTS/FORM_CONFIGS (see extractFormRecipients above). Non-mutating:
+ * rebuilds a new object rather than deleting keys in place. */
+function stripSubmitOnlyFields(content: unknown): unknown {
+  if (!content || typeof content !== "object" || Array.isArray(content)) return content;
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(content as Record<string, unknown>)) {
+    if (key === "notificationEmail" || key === "emailSubject") continue;
+    result[key] = value;
+  }
+  return result;
+}
+
+/**
+ * Deep-clone `pageData` and strip submit-only form config (recipient email,
+ * email subject) from every form section's `content` — including per-language
+ * translation overrides and the raw section copies carried on `child_pages` —
+ * before it is serialized into the PUBLIC client bundle (src/data/pageData.ts).
+ * The client only ever needs to POST `{ sectionId, formData }`; the server
+ * resolves the recipient from server.js's own ALLOWED_RECIPIENTS/FORM_CONFIGS
+ * (built separately from the un-stripped page data, see Step 2b above).
+ */
+export function stripFormSubmitOnlyFields(pageData: Record<string, unknown>): Record<string, unknown> {
+  const cloned = deepClone(pageData) as Record<string, unknown>;
+
+  const sections = cloned.sections as Array<Record<string, unknown>> | undefined;
+  const formSectionIds = new Set<string>();
+  if (Array.isArray(sections)) {
+    for (const section of sections) {
+      if (section.type !== "form") continue;
+      const sectionId = section.id;
+      if (typeof sectionId === "string" || typeof sectionId === "number") {
+        formSectionIds.add(sectionId.toString());
+      }
+      section.content = stripSubmitOnlyFields(section.content);
+    }
+  }
+
+  const translations = cloned.translations;
+  if (translations && typeof translations === "object" && !Array.isArray(translations)) {
+    for (const translation of Object.values(translations)) {
+      if (!translation || typeof translation !== "object" || Array.isArray(translation)) continue;
+      const translatedSections = (translation as Record<string, unknown>).sections;
+      if (!translatedSections || typeof translatedSections !== "object" || Array.isArray(translatedSections)) {
+        continue;
+      }
+      for (const [sectionId, translatedSection] of Object.entries(translatedSections as Record<string, unknown>)) {
+        if (!formSectionIds.has(sectionId) || !translatedSection || typeof translatedSection !== "object") {
+          continue;
+        }
+        const translatedRecord = translatedSection as Record<string, unknown>;
+        translatedRecord.content = stripSubmitOnlyFields(translatedRecord.content);
+      }
+    }
+  }
+
+  // child_pages carry a raw copy of their originating section (see extractChildPages);
+  // strip there too in case a form section is ever extracted as a child page.
+  const childPages = cloned.child_pages as Array<Record<string, unknown>> | undefined;
+  if (Array.isArray(childPages)) {
+    for (const child of childPages) {
+      const section = child.section as Record<string, unknown> | undefined;
+      if (section && section.type === "form") {
+        section.content = stripSubmitOnlyFields(section.content);
+      }
+    }
+  }
+
+  return cloned;
+}
+
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
-  const sanitized = sanitizeForExport(pageData) as Record<string, unknown>;
+  const stripped = stripFormSubmitOnlyFields(pageData);
+  const sanitized = sanitizeForExport(stripped) as Record<string, unknown>;
   const content = `// Auto-generated - do not edit
 import type { Page } from "@/types";
 

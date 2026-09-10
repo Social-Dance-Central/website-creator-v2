@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "43c3b4efdc05",
+  "reviewed_hash": "bf2f68f1c70d",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="43c3b4efdc05" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="bf2f68f1c70d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,9 @@
 - [fn] sanitizeForExport (exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
 - [fn] extractChildPages (exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
 - [fn] extractFormRecipients (exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
+- [fn] deepClone — Recursively rebuilds arrays/objects so the result shares no references with `value`. [docstring]
+- [fn] stripSubmitOnlyFields — Returns `content` with the submit-only fields (recipient email, email subject) omitted — resolved server-side instead, from server.js's own ALLOWED_RECIPIENTS/FORM_CONFIGS (see extractFormRecipients above). [docstring]
+- [fn] stripFormSubmitOnlyFields (exported) — Deep-clone `pageData` and strip submit-only form config (recipient email, email subject) from every form section's `content` — including per-language translation overrides and the raw section copies carried on `child_… [docstring]
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]

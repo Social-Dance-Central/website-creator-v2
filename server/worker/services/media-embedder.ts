@@ -264,10 +264,16 @@ export function rewriteMediaUrls(
   pageData: Record<string, unknown>,
   urlMapping: Map<string, string>,
 ): Record<string, unknown> {
+  // Longest original URL first: when one mapped URL is a strict prefix of another
+  // (e.g. Supabase render/transform variants sharing a base path with differing
+  // `?width=` query strings), replacing the shorter one first would mangle the
+  // longer URL into a path that was never downloaded, breaking that <img src>.
+  const sortedMappings = Array.from(urlMapping).sort(([a], [b]) => b.length - a.length);
+
   function rewrite(obj: unknown): unknown {
     if (typeof obj === "string") {
       let result = obj;
-      for (const [originalUrl, localPath] of urlMapping) {
+      for (const [originalUrl, localPath] of sortedMappings) {
         result = result.split(originalUrl).join(localPath);
       }
       return result;
