@@ -15,7 +15,7 @@
  *
  * Consequences for the two escape hatches that remain:
  *  - `readRaw(...)` = a declared key deliberately read without its schema type (an object
- *    handed straight to a normalizer, or a known schema/renderer disagreement).
+ *    handed straight to a normalizer).
  *  - `readLegacy(...)` = a key the schema never declared but stored data still carries
  *    (content schemas are `.passthrough()`), e.g. the pre-rename gallery `images` key.
  *
@@ -25,7 +25,7 @@
 
 import { Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
-import { arr, bool, str, toStringArray } from "@/lib/public/coerce";
+import { arr, str, toStringArray } from "@/lib/public/coerce";
 import {
   readArr,
   readBool,
@@ -309,11 +309,7 @@ export function SectionRenderer({
             columns={readNum(c, "enhancedGalleryColumns")}
             gap={readStr(c, "enhancedGalleryGap")}
             hoverEffect={readStr(c, "enhancedGalleryHoverEffect")}
-            // Known disagreement: the schema declares `enhancedGalleryOverlayText` as a
-            // string while the renderer reads a boolean, so a stored caption string reads
-            // as `undefined` here. Fixing the visual behavior is owned elsewhere; this
-            // keeps today's exact runtime result (a stored boolean still wins).
-            overlayText={bool(readRaw(c, "enhancedGalleryOverlayText"))}
+            overlayText={readStr(c, "enhancedGalleryOverlayText")}
             borderEnabled={readBool(c, "enhancedGalleryBorderEnabled")}
             borderColor={readStr(c, "enhancedGalleryBorderColor")}
             glowEnabled={readBool(c, "enhancedGalleryGlowEnabled")}

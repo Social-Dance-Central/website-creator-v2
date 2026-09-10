@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/health.test.ts",
-  "purpose": "Test minimal public liveness and admin-only process and R2 diagnostics using real auth middleware with mocked Supabase responses.",
+  "purpose": "Test minimal public liveness plus the admin-only process and R2 diagnostics router, using real auth middleware with mocked Supabase responses.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -20,6 +20,7 @@
 - server/shared/r2-media.ts
 - server/test/supabase-mock.ts
 - server/web/middleware/auth.ts
+- server/web/routes/diagnostics.ts
 - server/web/routes/health.ts
 <!-- AUTO:END covers -->
 </covers>

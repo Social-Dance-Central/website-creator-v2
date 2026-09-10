@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "356495b37e72",
+  "reviewed_hash": "1527e1144a8e",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "POST /api/v1/submit-form": {
-      "purpose": "Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent",
+      "purpose": "Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="356495b37e72" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="1527e1144a8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,7 +44,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
@@ -60,7 +60,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -72,7 +72,7 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form — Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send
 <!-- AUTO:END endpoints -->
 </endpoints>
 

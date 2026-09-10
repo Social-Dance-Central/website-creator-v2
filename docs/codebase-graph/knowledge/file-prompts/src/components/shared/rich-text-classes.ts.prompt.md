@@ -46,7 +46,6 @@
 - <- src/components/public/hero/layouts/MinimalLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

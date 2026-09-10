@@ -19,6 +19,7 @@ import express from "express";
 import request from "supertest";
 import { clearAuthenticationCache } from "../../middleware/auth.js";
 import { healthRoutes } from "../health.js";
+import { diagnosticsRoutes } from "../diagnostics.js";
 import { r2MediaStatus } from "../../../shared/r2-media.js";
 
 beforeEach(() => {
@@ -29,7 +30,10 @@ beforeEach(() => {
 function makeApp() {
   const app = express();
   app.use(express.json());
+  // Production wiring: liveness in front of the global limiter, the
+  // not-constant-cost endpoints (readiness, diagnostics) behind it.
   app.use("/api/v1", healthRoutes);
+  app.use("/api/v1", diagnosticsRoutes);
   return app;
 }
 

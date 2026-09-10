@@ -4,17 +4,30 @@
 ```json
 {
   "path": "server/shared/media-keys.ts",
-  "purpose": "Validate canonical media keys within an authorized page prefix.",
+  "purpose": "Own the R2 media key layout: the per-page prefix, the upload path, and the canonical-key ownership check.",
   "confidence": "verified",
-  "reviewed_hash": "e3f3075fda97",
-  "symbols": {},
+  "reviewed_hash": "049b69004dc4",
+  "symbols": {
+    "isPageMediaKey": {
+      "purpose": "Return true only for a canonical, traversal-free key under the page's complete prefix.",
+      "confidence": "verified"
+    },
+    "mediaKeyPrefixForPage": {
+      "purpose": "Return `pages/{pageId}/` — the whole subtree a page owns, used for cleanup and ownership checks.",
+      "confidence": "verified"
+    },
+    "mediaUploadPathForPage": {
+      "purpose": "Return `pages/{pageId}/media` (no trailing slash) — the `path` argument generateMediaUploadUrl appends a filename to.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="e3f3075fda97" review_status="verified">
+<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="049b69004dc4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,7 +36,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isPageMediaKey (exported) — Require a canonical key under the complete authorized page prefix. [docstring]
+- [fn] mediaKeyPrefixForPage (exported) — Return `pages/{pageId}/` — the whole subtree a page owns, used for cleanup and ownership checks. [verified]
+- [fn] mediaUploadPathForPage (exported) — Return `pages/{pageId}/media` (no trailing slash) — the `path` argument generateMediaUploadUrl appends a filename to. [verified]
+- [fn] isPageMediaKey (exported) — Return true only for a canonical, traversal-free key under the page's complete prefix. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -36,9 +51,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
+- <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
+- <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -51,7 +69,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Require the full pages/<pageId>/ prefix and nonempty path segments; reject traversal, encoded paths, separators, queries, fragments, and control bytes.
+- All page media shares one bucket, so this key layout IS the tenant boundary. Every producer (presign, migration, SVG upload) and consumer (cleanup, transcode/variant authorization) must derive its strings from here rather than re-writing `pages/${pageId}/…` inline.
+- `mediaUploadPathForPage` has NO trailing slash on purpose: `generateMediaUploadUrl` appends `/{uuid}-{filename}`. `mediaKeyPrefixForPage` DOES have one, so a neighbouring page id cannot prefix-match.
+- `isPageMediaKey` must keep rejecting empty segments, `.`/`..`, and keys containing backslash, `%`, `?`, `#` or control bytes: R2 stores such keys verbatim while some clients normalize them.
+- The module stays dependency-free and browser-safe (no node builtins, no env reads), so the worker and any client bundle can import it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -63,7 +84,7 @@ Use this check before storage mutation, not only when forming a presigned URL.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/shared/__tests__/media-keys.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

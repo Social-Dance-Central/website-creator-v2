@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/readiness.test.ts",
-  "purpose": "Test public readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, and liveness.",
+  "purpose": "Test readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, the dedicated readiness limiter, and unrestricted liveness.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -18,6 +18,8 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/logger.ts
+- server/web/middleware/rate-limit.ts
+- server/web/routes/diagnostics.ts
 - server/web/routes/health.ts
 - server/web/services/health-checks.ts
 <!-- AUTO:END covers -->

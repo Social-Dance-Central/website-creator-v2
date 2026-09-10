@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { createServer } from "node:http";
-import express from "express";
+import { createServer, type Server } from "node:http";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { envMock } = vi.hoisted(() => ({
   envMock: {
@@ -14,33 +13,32 @@ const { envMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("../config/env.js", () => ({ env: envMock }));
-vi.mock("../instrument.js", () => ({}));
-vi.mock("@sentry/node", () => ({ setupExpressErrorHandler: vi.fn() }));
+
+import { createApp } from "../app.js";
+import { resetRateLimiters } from "../middleware/rate-limit.js";
 
 describe("editor server middleware ordering", () => {
-  let app: express.Express;
-  const signals = ["SIGTERM", "SIGINT"] as const;
-  const originalListeners = signals.map((signal) => process.listeners(signal));
+  // One listening server per test, driven by supertest. Handing supertest an
+  // *already listening* server matters here: given a bare app it opens and
+  // closes an ephemeral server per request, and the 500-request quota test
+  // below then churns 500 of them — which is what made this file flake with
+  // `socket hang up` when the whole suite runs in parallel.
+  let app: Server;
 
-  beforeAll(async () => {
-    // Exercise the actual bootstrap and routers without opening its production
-    // listener. Supertest creates its own ephemeral server for each request.
-    const listen = vi.spyOn(express.application, "listen").mockImplementation(() => createServer());
-    try {
-      await import("../index.js");
-      expect(listen).toHaveBeenCalledOnce();
-      app = listen.mock.contexts[0] as express.Express;
-    } finally {
-      listen.mockRestore();
-    }
+  beforeEach(async () => {
+    // The rate limiters are module-scoped singletons shared by every app built
+    // from this factory. Without a reset, the 500-request test below poisons the
+    // quota for whatever runs next and the observed boundary wanders (this file
+    // was intermittently red on `404 to be 401` / `429 to be 401`).
+    resetRateLimiters();
+    // A fresh app per test keeps route state out of the picture too; only the
+    // limiter stores are genuinely shared.
+    app = createServer(createApp());
+    await new Promise<void>((resolve) => { app.listen(0, resolve); });
   });
 
-  afterAll(() => {
-    signals.forEach((signal, i) => {
-      for (const listener of process.listeners(signal)) {
-        if (!originalListeners[i]?.includes(listener)) process.removeListener(signal, listener);
-      }
-    });
+  afterEach(async () => {
+    await new Promise<void>((resolve) => { app.close(() => { resolve(); }); });
   });
 
   it("charges one global quota slot per request across router fallthroughs", async () => {
@@ -78,6 +76,24 @@ describe("editor server middleware ordering", () => {
 
     const railwayHealth = await request(app).get("/api/v1/health");
     expect(railwayHealth.status).toBe(200);
+  });
+
+  it("mounts /readiness behind the quota and /health in front of it", async () => {
+    // Readiness costs a live round-trip per hit, so unlike liveness it is inside
+    // the global quota (and carries its own tighter limiter — see
+    // routes/__tests__/readiness.test.ts).
+    const readiness = await request(app)
+      .get("/api/v1/readiness")
+      .set("x-sdc-origin-verify", envMock.CLOUDFLARE_ORIGIN_SECRET)
+      .set("cf-connecting-ip", "198.51.100.40");
+    expect(readiness.headers).toHaveProperty("ratelimit-limit");
+
+    const health = await request(app)
+      .get("/api/v1/health")
+      .set("x-sdc-origin-verify", envMock.CLOUDFLARE_ORIGIN_SECRET)
+      .set("cf-connecting-ip", "198.51.100.40");
+    expect(health.status).toBe(200);
+    expect(health.headers).not.toHaveProperty("ratelimit-limit");
   });
 
   it("rejects direct-origin requests before parsing their bodies", async () => {

@@ -41,15 +41,13 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/app.ts (imports, medium)
 - <- server/web/config/cors-origins.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
-- <- server/web/middleware/auth.ts (imports, medium)
-- <- server/web/middleware/authorize.ts (imports, medium)
 - <- server/web/middleware/cloudflare-origin.ts (imports, medium)
-- <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
-- <- server/web/services/form-config.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
+- <- server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -4,86 +4,51 @@
 ```json
 {
   "path": "src/pages/SectionPage.tsx",
-  "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
+  "purpose": "Own the hosted /:slug data lifecycle (slug, fetch, loading, 404) and delegate all rendering to SectionPagePreview.",
   "confidence": "verified",
-  "reviewed_hash": "772e1d0dfa1b",
+  "reviewed_hash": "a030321b1f84",
   "symbols": {
     "SectionPage": {
-      "purpose": "default export section sub-page renderer",
+      "purpose": "default export /:slug route wrapper around SectionPagePreview",
       "confidence": "verified"
     }
   },
   "edges_extra": [],
-  "edge_overrides": [
-    {
-      "target": "src/lib/public/theme-vars.ts::buildThemeVars",
-      "relationship": "calls",
-      "criticality": "high"
-    }
-  ]
+  "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" blast_radius="medium" current_hash="772e1d0dfa1b" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" blast_radius="medium" current_hash="a030321b1f84" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-- Resolves the owning page by querying sections on `design->>page_slug` (JSONB filter), then hydrates via `get_full_page` RPC — not a raw pages_v2 select.
-- Renders both the main section (navigation_mode="page") and child sections (navigation_mode="hidden", hidden_location="parent") in sort order.
-- Card-grid layouts are collapsed into CardGridRow groups using the layout-matrix; non-grid layouts use renderWrappedSection.
+- Thin wrapper, NOT a renderer. It resolves the slug (`previewSlug` or the route param), fetches through `useSectionPageData`, shows `LoadingScreen`, decides 404, and then mounts `SectionPagePreview` — the same component the exported site mounts on `/:slug` (`SECTION_PAGE` in server/worker/templates/scaffold.ts).
+- It used to be a THIRD hand-maintained copy of the sub-page shell and had silently drifted from the one that publishes: `ctaAnimationType` instead of bottom/floating CTA types (and no "animations off" honouring), `usePublicStyles` without the button-gradient overrides, a `SectionWrapper` prop set missing `fullWidthInset` and the pricing `cardMaxWidthClass`, a card-row packer that broke rows by COUNT instead of span units, `useEffectiveColors` on the untranslated page, and a consent block missing PageChrome's `!isPreview` guard.
+- The page lookup still resolves via `sections.design->>page_slug` then the `get_full_page` RPC (in `useSectionPageData`).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPage — default export section sub-page renderer [verified]
+- [fn] SectionPage — default export /:slug route wrapper around SectionPagePreview [verified]
+- [fn] SectionNotFoundPlaceholder — Preview-only stand-in when there is no page data at all to render chrome from. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
-- -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
-- -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
-- -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
-- -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
-- -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
-- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
+- -> src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
-- -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
-- -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
-- -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
-- -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
-- -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
-- -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
-- -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
-- -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
-- -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
-- -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
-- -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
+- -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
 - -> src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
-- -> src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
-- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
-- -> src/components/public/BottomCTA.tsx (imports, medium)
-- -> src/components/public/CardGridRow.tsx (imports, medium)
-- -> src/components/public/CookieBanner.tsx (imports, medium)
-- -> src/components/public/CookieConsent.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FooterSection.tsx (imports, medium)
-- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- -> src/components/public/SectionPagePreview.tsx (imports, medium)
+- -> src/components/shared/LoadingScreen.tsx (imports, medium)
+- -> src/lib/public/section-navigation.ts (imports, medium)
+- -> src/pages/NotFound.tsx (imports, medium)
+- -> src/pages/section-page/use-section-page-data.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -97,40 +62,38 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
-- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Compose the hosted sub-page renderer from section selection, child sections, chrome and CTAs. useSectionPageData owns hosted lookup and cancellation; useSectionPageHead owns document metadata.
-- PublicLanding and SectionPagePreview share renderer primitives. Preserve relevant theme, CTA and language behavior across hosted and exported rendering, and run parity tests for rendering changes.
-- Supplied page data skips database lookup. Hosted routing resolves sections.design.page_slug then hydrates via fetchPage.
-- Missing sections show inline feedback in preview mode and NotFound in public mode.
-- hide_nav/hide_footer only apply to metadata anchors; preserve this behavior in SectionPagePreview. The virtual home page has no such anchor.
+- NO rendering logic here. Anything visual belongs in `SectionPagePreview` so the hosted route, the editor preview and the published page cannot disagree.
+- Unknown slug in route mode → the real `NotFound` (hard 404), matching the exported template, which gates on the bundled valid-slug set. Only the editor preview falls through to SectionPagePreview's inline "Section not found" message.
+- `findSubPageSection` (src/lib/public/section-navigation.ts) is the shared definition of "this slug has a sub-page"; the route and the renderer must agree, so both call it.
+- Supplied `page` data skips the database lookup entirely (preview / test path).
+- The exported `SectionPageProps` shape is the contract for `src/App.tsx`; keep the prop names when changing anything.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Keep route-private data loading outside src/hooks/public: that directory is automatically collected into exports.
-- The card-grid grouping loop manages its own index; grouping changes require child-section and layout coverage.
-- renderWrappedSection closes over page colors, translated content and callbacks; keep useCallback dependencies complete.
-- Metadata precedence lives in the shared subpage-head helpers; the hook must retain preview schema suppression.
+- Keep route-private data loading out of `src/hooks/public/`: that directory is auto-collected into exports.
+- Do not swap the hard 404 for a soft placeholder in route mode — it would desync the hosted route from `server.js`'s 404 response and from the exported client.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/cta-parity.test.tsx
 - src/pages/__tests__/SectionPage.coverage.test.tsx
 - src/pages/__tests__/SectionPage.extra.test.tsx
 - src/pages/__tests__/SectionPage.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- Test files: `src/pages/__tests__/SectionPage.test.tsx`, `SectionPage.extra.test.tsx`, `SectionPage.coverage.test.tsx`
-- Run: `npx vitest run src/pages/__tests__/SectionPage.test.tsx src/pages/__tests__/SectionPage.extra.test.tsx src/pages/__tests__/SectionPage.coverage.test.tsx`
-- Key scenarios: slug resolves to section → renders content; section not found in preview mode → inline message; section not found in public → NotFound; child sections rendered in sort order; card-grid grouping.
+- Test files: `src/pages/__tests__/SectionPage.test.tsx` (wrapper contract: slug, loading, 404, delegation), `SectionPage.extra.test.tsx` (fetch lifecycle), `SectionPage.coverage.test.tsx` (route → renderer integration: CTAs, consent, card grids).
+- Run: `npx vitest run src/pages/__tests__/SectionPage.test.tsx src/pages/__tests__/SectionPage.extra.test.tsx src/pages/__tests__/SectionPage.coverage.test.tsx src/components/public/__tests__/cta-parity.test.tsx`
+- Key scenarios: loading screen while fetching; NotFound on a failed lookup; NotFound when the slug has no sub-page anchor; preview mode keeps the inline message; props (page/slug/isPreview/callbacks) forwarded to SectionPagePreview.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -139,10 +102,7 @@
 Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
-TRIPLICATION SYNC RULE: SectionPage.tsx is one of three near-identical public renderers. Any change to rendering logic, color/theme wiring, CTA props, footer props, language provider, or SEO hooks MUST be applied identically to:
-1. `src/components/public/PublicLanding.tsx`
-2. `src/components/public/SectionPagePreview.tsx`
-Failure to mirror changes will cause visual/behavioral drift between the landing page, sub-page previews, and published sub-pages. Reference improvement-plan task D1 for the planned de-duplication.
+This file is no longer one of the three near-identical renderers — it is a data-lifecycle wrapper. The sub-page shell now lives ONLY in `src/components/public/SectionPagePreview.tsx`; the home shell in `src/components/public/PublicLanding.tsx`. If you find yourself adding JSX, colors, CTA props or SEO hooks here, put them in SectionPagePreview instead (and check whether PublicLanding needs the mirror change).
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

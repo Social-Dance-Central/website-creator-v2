@@ -14,8 +14,8 @@
  * hung dependency can't hang the endpoint.
  */
 
-import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
+import { getServiceRoleClient } from "./supabase.js";
 import { checkQueueConnection, isQueueConfigured } from "./job-queue.js";
 import { checkR2Connection, isR2MediaConfigured } from "../../shared/r2-media.js";
 
@@ -59,12 +59,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, controller: AbortController):
 
 /** Live PostgREST round-trip using the service-role client. */
 async function checkSupabase(signal: AbortSignal): Promise<void> {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase is not configured");
-  const supabase = createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-  });
+  const supabase = getServiceRoleClient();
   const { error } = await supabase.from("export_jobs").select("id").limit(1).abortSignal(signal);
   if (error) throw new Error(error.message);
 }

@@ -6,10 +6,10 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Check installation repository existence with authentication, bounded retries, and a per-user probe quota.",
   "confidence": "verified",
-  "reviewed_hash": "7fa01e96abb5",
+  "reviewed_hash": "2eb90ab5120f",
   "symbols": {
     "POST /api/v1/check-repo": {
-      "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
+      "purpose": "Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="7fa01e96abb5" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="2eb90ab5120f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/shared/github-request.ts::fetchWithRetry (calls, medium)
@@ -54,7 +54,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -66,7 +66,7 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
+- POST /api/v1/check-repo — Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503
 <!-- AUTO:END endpoints -->
 </endpoints>
 

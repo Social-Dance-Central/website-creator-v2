@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
+  "purpose": "Exercise export-job creation (shared page-authorization middleware, uuid validation, repository matching, Supabase insert errors, pg-boss conditional enqueue) and uuid-guarded job-status retrieval via supertest.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/exports.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

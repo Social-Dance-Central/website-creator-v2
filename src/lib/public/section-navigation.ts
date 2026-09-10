@@ -63,6 +63,27 @@ export function sectionRoute(sectionId: string, sections: Section[]): SectionRou
   return { slug: null, pageTop: false };
 }
 
+/**
+ * The section that anchors the sub-page at `slug` — the inverse of
+ * {@link sectionRoute}. A sub-page exists when a shown section claims the slug
+ * either as a "page"-mode section or as a hidden section located on its own page.
+ * Shared so the sub-page renderer and the hosted `/:slug` route (which must 404
+ * instead of soft-rendering an empty shell) agree on what a valid sub-page is.
+ */
+export function findSubPageSection(
+  sections: Section[],
+  slug: string | undefined,
+): Section | undefined {
+  if (!slug) return undefined;
+  return sections.find(
+    (s) =>
+      s.page_slug === slug &&
+      s.show &&
+      (s.navigation_mode === "page" ||
+        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+  );
+}
+
 /** Build the published href for scrolling to a section (page-aware, deep-linkable). */
 export function sectionHref(sectionId: string, sections: Section[]): string {
   const { slug } = sectionRoute(sectionId, sections);

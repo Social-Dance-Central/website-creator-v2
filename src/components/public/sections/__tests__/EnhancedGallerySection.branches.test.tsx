@@ -436,11 +436,19 @@ describe("EnhancedGallerySection — hover effects in strip", () => {
         images={IMAGES}
         layout="strip"
         hoverEffect="overlay"
-        overlayText={true}
+        overlayText="View gallery"
       />,
     );
     // The overlay div with bg-black/0 class should be present in each strip figure
     expect(container.querySelector(".bg-black\\/0")).not.toBeNull();
+  });
+
+  it("renders the hover scrim but no label when no overlay text is authored", () => {
+    const { container, queryByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="strip" hoverEffect="overlay" />,
+    );
+    expect(container.querySelector(".bg-black\\/0")).not.toBeNull();
+    expect(queryByText("View Photo")).toBeNull();
   });
 
   it("renders glow div for hoverEffect=glow in strip", () => {

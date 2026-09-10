@@ -1,0 +1,119 @@
+/**
+ * @file cta-props.ts
+ * @description Single source of truth for the DISPLAY props of the page-level
+ * bottom / floating CTAs. The home shell (PublicLanding) and the sub-page shell
+ * (SectionPagePreview, which the exported site renders on `/:slug`) used to build
+ * these prop bags independently and had drifted: the sub-page hardcoded a
+ * blue→purple CTA background gradient (`#3B82F6`/`#8B5CF6`) instead of the theme
+ * tokens, so the SAME page showed a themed band on `/` and a blue band on
+ * `/<slug>`. Both now call these builders, so a CTA looks identical on every route.
+ *
+ * Pure (no hooks, no DOM) and dependency-light so it ships to exports via the
+ * `src/lib/public` collector. The shells keep what genuinely differs: the
+ * VISIBILITY gate (sub-pages additionally require `*_cta_all_pages`) and the
+ * `onCTAClick` handler from `useCTAHandlers`.
+ */
+
+import { toCSS } from "@/lib/colors";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { normalizeButtonStyle } from "@/schemas/button";
+import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
+
+/** Props shared by BottomCTA and FloatingCTA (everything except `onCTAClick`). */
+interface SharedCtaProps {
+  label: string;
+  ctaType: string | undefined;
+  ctaTarget: string | undefined;
+  sections: Section[];
+  primaryColor: string;
+  buttonTextColor: string;
+  animationType: string;
+  buttonStyle: string;
+  gradientStart: string;
+  gradientEnd: string;
+  gradientDirection: string;
+}
+
+/** BottomCTA display props (adds the CTA band's heading/description/background). */
+export interface BottomCtaProps extends SharedCtaProps {
+  heading: string;
+  description: string;
+  bgType: string;
+  bgColor: string;
+  bgGradientStart: string;
+  bgGradientEnd: string;
+  bgImage: string | undefined;
+}
+
+export type FloatingCtaProps = SharedCtaProps;
+
+/** The button look shared by both CTAs (colors, style, gradient, animation). */
+function buttonProps(
+  page: Page,
+  colors: EffectiveColors,
+  styleSettings: StyleSettings,
+  ownStyle: string | undefined,
+  ownAnimationType: string,
+): Omit<SharedCtaProps, "label" | "ctaType" | "ctaTarget" | "sections"> {
+  return {
+    primaryColor: toCSS(colors.accent),
+    buttonTextColor: colors.buttonText,
+    // "Animations off" is a page-wide switch; it must silence the CTA too.
+    animationType: styleSettings.animationStyle === "none" ? "none" : ownAnimationType,
+    buttonStyle: normalizeButtonStyle(ownStyle) ?? styleSettings.buttonStyle,
+    gradientStart: toCSS(page.button_gradient_start ?? colors.gradientStart),
+    gradientEnd: toCSS(page.button_gradient_end ?? colors.gradientEnd),
+    gradientDirection: styleSettings.gradientDirection,
+  };
+}
+
+/**
+ * Display props for the bottom CTA band. `label` is empty when neither the bottom
+ * CTA nor the main CTA has one — callers use that as (part of) the visibility gate.
+ */
+export function buildBottomCtaProps(
+  page: Page,
+  colors: EffectiveColors,
+  styleSettings: StyleSettings,
+): BottomCtaProps {
+  // The bottom CTA inherits the main CTA when its own target is blank (type +
+  // target as a pair, so a blank target can't be paired with a mismatched type).
+  const cta = resolveInheritedCta(
+    page.bottom_cta_type, page.bottom_cta_target, page.main_cta_type, page.main_cta_target,
+  );
+  return {
+    label: page.bottom_cta_label || page.main_cta_label || "",
+    ctaType: cta.type,
+    ctaTarget: cta.target,
+    sections: page.sections ?? [],
+    heading: page.bottom_cta_heading || "Ready to Join?",
+    description:
+      page.bottom_cta_description ||
+      "Don't miss out on this amazing experience. Secure your spot now!",
+    bgType: page.bottom_cta_bg_type || "default",
+    bgColor: page.bottom_cta_bg_color || "#1F2937",
+    // Theme tokens, never a hardcoded palette — the band must follow the site.
+    bgGradientStart: page.bottom_cta_bg_gradient_start || "var(--primary)",
+    bgGradientEnd: page.bottom_cta_bg_gradient_end || "var(--accent)",
+    bgImage: page.bottom_cta_bg_image,
+    ...buttonProps(page, colors, styleSettings, page.bottom_cta_style, styleSettings.bottomCtaAnimationType),
+  };
+}
+
+/** Display props for the floating CTA button (same rules as the bottom CTA). */
+export function buildFloatingCtaProps(
+  page: Page,
+  colors: EffectiveColors,
+  styleSettings: StyleSettings,
+): FloatingCtaProps {
+  const cta = resolveInheritedCta(
+    page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
+  );
+  return {
+    label: page.floating_cta_label || page.main_cta_label || "",
+    ctaType: cta.type,
+    ctaTarget: cta.target,
+    sections: page.sections ?? [],
+    ...buttonProps(page, colors, styleSettings, page.floating_cta_style, styleSettings.floatingCtaAnimationType),
+  };
+}
