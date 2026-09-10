@@ -299,9 +299,11 @@ points back rather than duplicating the item.
 
 ## Intentional constraints
 
-- Pull-request CI is **not** budget-limited (an earlier note here claimed it was).
-  `.github/workflows/ci.yml` runs lint, typecheck, graph freshness, build, size-limit, `npm audit`,
-  the database-security suite, and four test shards plus a merged-coverage gate on every pull
-  request. Run the same commands locally before handoff so review starts from a green tree.
+- **Standing policy (owner-approved 2026-09-10) — do not revert:** pull-request CI intentionally
+  excludes `lint`, `test`, and `coverage` to conserve GitHub Actions budget; those run on
+  `main`/`prod` push only. PRs keep the lightweight gate (`checks` + `database-security`). Run the
+  full validation suite locally before handoff. This is the resolution of audit finding A-7
+  (Accepted / won't-fix), not an open gap. Canonical statement: `AGENTS.md` → "Continuous
+  integration policy". Do not re-enable PR-time testing without explicit owner sign-off.
 - Small visual clone groups are not automatically extraction candidates. Prefer abstractions only
   when behavior is expected to evolve together.

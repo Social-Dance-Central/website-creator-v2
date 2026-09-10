@@ -3,6 +3,28 @@
 This is the canonical contributor guide for every coding agent. Agent-specific files such as
 `CLAUDE.md` must point here instead of duplicating these instructions.
 
+## Continuous integration policy
+
+**`lint`, `test`, and `coverage` run on `main`/`prod` pushes only — never on pull requests.**
+This is a deliberate, owner-approved cost decision (2026-09-10): CI minutes for the sharded test
+matrix, the coverage merge, and lint are spent post-merge, not on every PR push. Pull requests are
+still gated by the lightweight `checks` job (typecheck, `graph:check`, build, size-limit, `npm
+audit`) and by `database-security`.
+
+Rules for agents:
+
+- **Do not re-enable `lint`, `test`, or `coverage` on `pull_request`.** The owner accepted the
+  trade-off that PRs don't run these; run the full suite locally before handoff instead.
+- The gating is job-level `if: github.event_name == 'push'` in `.github/workflows/ci.yml`, chosen
+  on purpose: a job skipped by a job-level `if:` still reports a check run that branch protection
+  treats as success, so PRs stay mergeable. Do not convert this to `on:`/`paths` filtering, which
+  would leave required checks pending and block merges.
+- `docs/production-readiness-audit.md` finding **A-7** and `docs/improvement-plan.md`'s PR-CI note
+  describe this as **Accepted / won't-fix**, not an open finding. Do not "fix" them by adding
+  PR-time testing.
+- If a task genuinely appears to require PR-time testing, surface it to the owner for sign-off
+  rather than silently reverting this policy.
+
 ## Running the app locally
 
 The editor runs against a local Supabase stack (Postgres, Auth, Storage, Studio, and Mailpit):
