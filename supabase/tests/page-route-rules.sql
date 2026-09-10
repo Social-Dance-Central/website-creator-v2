@@ -95,3 +95,35 @@ BEGIN
   END;
 END $$;
 ROLLBACK;
+
+-- Deferred-flush dedupe (perf): a single save_full_page_v2 call that upserts many
+-- sections fires the deferred navigation validation once per row. The dedupe collapses
+-- those consecutive firings to one full-page check — it must still catch a duplicate
+-- route introduced within that one save, not skip it.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','66666666-6666-4666-8666-666666666666',true);
+DO $$
+DECLARE revision bigint; payload jsonb; existing jsonb;
+BEGIN
+  SELECT version INTO revision FROM pages_v2 WHERE id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  -- Keep the page's real sections and add two new ones claiming the SAME url in one save.
+  SELECT jsonb_agg(jsonb_build_object('id',id,'type',type,'layout',layout,'label',label,
+    'design',design,'content',content))
+    INTO existing FROM sections WHERE page_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  payload := existing
+    || jsonb_build_object('id',gen_random_uuid(),'type','metadata','layout','full-width',
+         'label','Dup A','design','{"navigation_mode":"page","page_slug":"dup"}'::jsonb,'content','{}'::jsonb)
+    || jsonb_build_object('id',gen_random_uuid(),'type','metadata','layout','full-width',
+         'label','Dup B','design','{"navigation_mode":"page","page_slug":"dup"}'::jsonb,'content','{}'::jsonb);
+  BEGIN
+    PERFORM save_full_page_v2('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}',revision,'{}');
+    SET CONSTRAINTS ALL IMMEDIATE; -- force the deferred validation to run now
+    RAISE EXCEPTION 'Duplicate route within one save accepted';
+  EXCEPTION WHEN check_violation THEN
+    IF position('"/dup"' in SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'unexpected message: %', SQLERRM;
+    END IF;
+  END;
+END $$;
+ROLLBACK;
