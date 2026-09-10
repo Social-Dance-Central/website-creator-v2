@@ -262,6 +262,18 @@ export const heroContentSchema = z.object({
 }).passthrough();
 
 // section-scaffold:content-schema
+/**
+ * "empty" = the deliberate blank/spacer section type (see EMPTY in
+ * src/constants/section-types.ts — "Blank borderless spacer for alignment").
+ * Unlike every other content schema, this one is INTENTIONALLY NOT
+ * `.passthrough()`: an empty section is defined as carrying zero content, so
+ * `pageSchema.parse` stripping any stray/legacy keys out of its `content` on
+ * every read is the correct behavior, not a bug. (`changeSectionType` in
+ * src/store/editor-store.ts already resets `content` to `{}` in-memory when a
+ * section is switched to "empty", so this schema is a second, read-time
+ * enforcement of the same invariant — not the mechanism that causes the reset.)
+ * Do not "fix" this to `.passthrough()`.
+ */
 export const emptyContentSchema = z.object({});
 
 /**

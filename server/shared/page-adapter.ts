@@ -194,6 +194,53 @@ export const SETTINGS_JSONB_FIELDS = [
   "og_title", "og_description", "og_image_alt", "twitter_card_type",
 ] as const;
 
+/**
+ * Flat `Section` fields packed into the `sections.design` jsonb. Single source
+ * of truth for BOTH the write side (`appSectionToDb` in
+ * src/lib/supabase/adapters.ts) and the read side (`dbSectionToApp`, below) so
+ * the two lists can never silently diverge — adding a field here makes it
+ * round-trip on both sides automatically. A round-trip guard test
+ * (src/lib/supabase/__tests__/adapters.roundtrip.test.ts) enforces the
+ * invariant. (Background fields that participate in the legacy card-grid
+ * migration below — gradient_start/end, overlay_opacity, and the card_* pair —
+ * are still listed here since they DO live in the design jsonb; the read side
+ * just overrides their raw values with the post-migration ones afterward.)
+ */
+export const SECTION_DESIGN_FIELDS = [
+  "card_style",
+  "card_span",
+  "title_alignment",
+  "title_heading_level",
+  "title_color",
+  "subtitle_color",
+  "show_title",
+  "show_subtitle",
+  "gradient_start",
+  "gradient_end",
+  "overlay_opacity",
+  // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
+  "background_image_mobile",
+  // Card background (paints the card box; the line background stays in bg_type/bg_value).
+  "card_background_type",
+  "card_background_color",
+  "card_gradient_start",
+  "card_gradient_end",
+  "card_background_image",
+  "card_background_video",
+  "card_overlay_opacity",
+  "card_hide_border",
+  "navigation_mode",
+  "parent_section_id",
+  "page_slug",
+  "hidden_location",
+  "hidden_parent_id",
+  "divider_type",
+  "divider_color",
+  "divider_intensity",
+  "spacing_to_next",
+  "full_width_inset",
+] as const;
+
 // ---------------------------------------------------------------------------
 // Section DB → App
 // ---------------------------------------------------------------------------
@@ -332,18 +379,14 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
-    background_image_mobile: design["background_image_mobile"],
     background_video,
     content: db.content,
-    // Extract from design jsonb
-    card_style: design["card_style"],
-    card_span: design["card_span"],
-    title_alignment: design["title_alignment"],
-    title_heading_level: design["title_heading_level"],
-    title_color: design["title_color"],
-    subtitle_color: design["subtitle_color"],
-    show_title: design["show_title"],
-    show_subtitle: design["show_subtitle"],
+    // Every `sections.design` jsonb field, driven by the shared
+    // SECTION_DESIGN_FIELDS registry above so read and write can't silently
+    // diverge (see the registry's doc comment). The card-grid-migration
+    // overrides below take precedence for the subset they touch, since a raw
+    // `design[key]` read here would be the pre-migration value.
+    ...Object.fromEntries(SECTION_DESIGN_FIELDS.map((key) => [key, design[key]])),
     gradient_start,
     gradient_end,
     overlay_opacity,
@@ -355,17 +398,6 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_background_image,
     card_background_video,
     card_overlay_opacity,
-    card_hide_border: design["card_hide_border"],
-    navigation_mode: design["navigation_mode"],
-    parent_section_id: design["parent_section_id"],
-    page_slug: design["page_slug"],
-    hidden_location: design["hidden_location"],
-    hidden_parent_id: design["hidden_parent_id"],
-    divider_type: design["divider_type"],
-    divider_color: design["divider_color"],
-    divider_intensity: design["divider_intensity"],
-    spacing_to_next: design["spacing_to_next"],
-    full_width_inset: design["full_width_inset"],
   };
 
   // Remove undefined keys to keep the object clean (no dynamic delete — use filter)

@@ -18,10 +18,16 @@
  * stay `.passthrough()`.
  */
 import { describe, it, expect } from "vitest";
-import { appPageToDbWrites, rpcResponseToAppPage } from "@/lib/supabase/adapters";
-import type { RpcFullPage } from "@/lib/supabase/adapters";
-import { HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
+import {
+  appPageToDbWrites,
+  rpcResponseToAppPage,
+  appSectionToDb,
+  dbSectionToApp,
+} from "@/lib/supabase/adapters";
+import type { RpcFullPage, DbSection, DbSectionForSave } from "@/lib/supabase/adapters";
+import { HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SECTION_DESIGN_FIELDS } from "@shared/page-adapter";
 import { pageSchema } from "@/schemas/page";
+import type { Section } from "@/types";
 import {
   attributeItemSchema,
   customDetailSchema,
@@ -98,6 +104,58 @@ describe("page adapter round-trip: every registry field survives save → load",
   ) as unknown as Record<string, unknown>;
 
   it.each([...REGISTRY_FIELDS])("round-trips %s", (field) => {
+    expect(roundTripped[field]).toBe(`val::${field}`);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Section-level `design` jsonb round-trip.
+//
+// The `design` jsonb is a second, independent field registry
+// (`SECTION_DESIGN_FIELDS`, server/shared/page-adapter.ts) covering the same
+// class of risk as HERO_CONTENT_FIELDS/SETTINGS_JSONB_FIELDS above: the write
+// side (`appSectionToDb`) and read side (`dbSectionToApp`) must stay in sync or
+// a field silently stops round-tripping. This builds a section with a unique
+// sentinel value for every registry field and runs it through the real
+// save -> (reconstructed DB row) -> load cycle.
+// ---------------------------------------------------------------------------
+
+/** A section with a unique sentinel for every SECTION_DESIGN_FIELDS entry.
+ *  Layout "card" is not a card-grid layout, so the legacy card-grid background
+ *  migration in dbSectionToApp is a no-op and every field passes through
+ *  verbatim — irrelevant to this guard's sentinel-typed values. */
+function buildFullyPopulatedSection(): Section {
+  const s: Record<string, unknown> = {
+    id: "sect-1",
+    type: "about",
+    layout: "card",
+    sort_order: 0,
+    show: true,
+    label: "Section",
+    content: {},
+  };
+  for (const f of SECTION_DESIGN_FIELDS) s[f] = `val::${f}`;
+  return s as unknown as Section;
+}
+
+/** Reconstruct the DB `sections` row shape from the decomposed save write,
+ *  exactly as the DB would return it — so we exercise the real save->load cycle. */
+function writeToDbSection(write: DbSectionForSave): DbSection {
+  return {
+    ...write,
+    page_id: "page-1",
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+  } as DbSection;
+}
+
+describe("section adapter round-trip: every SECTION_DESIGN_FIELDS field survives save → load", () => {
+  const original = buildFullyPopulatedSection();
+  const roundTripped = dbSectionToApp(
+    writeToDbSection(appSectionToDb(original)),
+  ) as unknown as Record<string, unknown>;
+
+  it.each([...SECTION_DESIGN_FIELDS])("round-trips %s", (field) => {
     expect(roundTripped[field]).toBe(`val::${field}`);
   });
 });
