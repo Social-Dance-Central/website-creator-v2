@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/github-auth.ts",
-  "purpose": "Exchange GitHub App credentials and cache installation tokens with expiry and concurrent-request deduplication.",
+  "purpose": "Mint GitHub App JWTs and cache installation access tokens, converting PKCS#1 keys to PKCS#8 and keeping credential-shaped detail out of info logs.",
   "confidence": "verified",
-  "reviewed_hash": "14fd29584c23",
+  "reviewed_hash": "670693adce8c",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="14fd29584c23" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="670693adce8c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -115,7 +115,9 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-JWT key normalization and PKCS#1 conversion remain supported. Token exchanges share one pending promise per hashed credential set; successful tokens expire one minute before provider expiry, capped at 55 minutes and 50 cache entries. All GitHub HTTP calls use the bounded retry transport.
+- Nothing that echoes key material — the PEM header line, JWT lifecycle chatter — may be logged above `debug`. Those lines identify the credential's format and are noise on every export.
+- Error messages thrown from this module can embed the PEM header; callers must not forward them to clients (see `/check-repo`, which returns a fixed string).
+- Installation tokens are cached per (appId, installationId, key) with a safety margin before `expires_at`, and concurrent exchanges share one in-flight promise.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

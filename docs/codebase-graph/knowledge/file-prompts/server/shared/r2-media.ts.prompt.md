@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "083e2e67fed1",
+  "reviewed_hash": "081ddcd5b63b",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="083e2e67fed1" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="081ddcd5b63b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,10 +100,12 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/media-keys.ts::mediaUploadPathForPage (calls, medium)
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/shared/safe-download.ts::safeFetch (calls, medium)
 - -> server/shared/sanitize-svg.ts::sanitizeSvg (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-client.ts (imports, medium)
 - -> server/shared/safe-download.ts (imports, medium)
 - -> server/shared/sanitize-svg.ts (imports, medium)
@@ -117,14 +119,15 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - <- scripts/migrate-media-prefixes.ts::main (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::runDelete (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
-- <- server/web/routes/health.ts (calls, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/routes/media.ts::keyFromUrl (calls, medium)
 - <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
-- <- server/web/routes/health.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
@@ -137,7 +140,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - global: r2:bucket
 - shares_data_with <- scripts/backfill-image-variants.ts (high)
 - shares_data_with <- scripts/migrate-media-prefixes.ts (high)
-- shares_data_with <- server/web/routes/health.ts (high)
+- shares_data_with <- server/web/routes/diagnostics.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
@@ -147,26 +150,20 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Presigned upload paths remain server-derived. Raw SVG presigning rejects; server-side SVG writes and migrations sanitize first. Remote migrations use safeFetch with a 25 MB limit, at most 200 items and a 60-second whole-batch deadline. S3 transports are reused. Legacy URLs remain readable.
-- `isR2MediaConfigured()` checks only `R2_ENDPOINT`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`; bucket name and public URL both have defaults and are never required for the configured check.
-- `r2MediaStatus()` must never expose credential values — only boolean presence flags (`vars.endpoint`, `vars.accessKey`, `vars.secretKey`).
-- `sanitizeFilename` replaces any character outside `[a-zA-Z0-9._-]` with `_`; callers must not bypass this for keys written to R2.
-- `generateMediaUploadUrl` mints a randomUUID-prefixed sanitized filename under the supplied prefix and returns that key/public URL. The 600-second presigned PUT binds ContentType, not CacheControl. A signed URL remains reusable for its own newly minted key until expiry.
-- `migrateUrlsToR2` never aborts the batch on per-item failure; errors are collected in `errors[]` and missing URL mappings are simply omitted from `urlMapping`.
-- `ssrfBlockReason` permits HTTPS and filters listed hostname/IP patterns; it performs no DNS resolution and is only a backstop on admin migration.
-- `listKeysByPrefix` follows S3 continuation tokens until `IsTruncated` is false; callers must not assume a single page.
-- `deleteMediaObjects` chunks in batches of exactly 1000 (S3 `DeleteObjects` hard limit); returned count is keys submitted, not confirmed-deleted.
+- Migration writes under `mediaUploadPathForPage(pageId)` from `server/shared/media-keys.ts`; keep every `pages/{pageId}/…` string derived from that module so the tenant prefix cannot drift.
+- `generateMediaUploadUrl(path, …)` takes a path WITHOUT a trailing slash and appends `/{uuid}-{filename}` itself.
+- Only `ContentType` may be bound on the presigned PutObjectCommand: every signed header must be replayed exactly by the browser PUT, which sends only `Content-Type`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Mutation callers must authorize full page prefixes. Source migration defaults copy assets without deleting originals; old published URLs must remain valid.
-- Lines 25-37 (module-level const init): env vars are captured once at module load. Tests must use `vi.hoisted()` to set env before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
-- Lines 85-95 (`getClient` lazy singleton): the `client ??=` pattern means the first call wins — if env changes between calls (e.g. in tests without module isolation), the stale client is reused.
-- Lines 162-187 (`ssrfBlockReason`): only hostname-pattern checks, no DNS resolution — a DNS rebinding attack could bypass this. This is documented as a "cheap backstop" for the admin-only migrate endpoint.
-- Lines 229-231 (`migrateUrlsToR2`): `content-length` check uses `Number()` which returns `NaN` for absent headers; `Number.isFinite(NaN)` is false so missing headers skip the declared-size guard (the actual buffer check at line 244 still applies).
-- Lines 346-377 (`purgeMediaCdnCache`): silently no-ops when CF credentials are absent, logging only a `console.warn`. A failed purge means overwritten objects (e.g. after transcode) may serve stale CDN copies until TTL expiry.
+- Module-level const init: env vars are captured once at module load. Tests must use `vi.hoisted()` to set env before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
+- `getClient` lazy singleton: the `client ??=` pattern means the first call wins — if env changes between calls (e.g. in tests without module isolation), the stale client is reused.
+- `ssrfBlockReason`: only hostname-pattern checks, no DNS resolution — a DNS rebinding attack could bypass this. This is documented as a "cheap backstop" for the admin-only migrate endpoint.
+- `migrateUrlsToR2` size guard: `content-length` check uses `Number()` which returns `NaN` for absent headers; `Number.isFinite(NaN)` is false so missing headers skip the declared-size guard (the post-download buffer-length check still applies).
+- `purgeMediaCdnCache`: silently no-ops when CF credentials are absent, logging only a `console.warn`. A failed purge means overwritten objects (e.g. after transcode) may serve stale CDN copies until TTL expiry.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

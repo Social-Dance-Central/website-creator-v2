@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/media-transcode.test.ts",
-  "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.",
+  "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, page ownership, video-key guard, cache-busted URLs, missing DATABASE_URL, enqueue success and failure) and /migrate-media-to-r2 filename derivation/validation.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

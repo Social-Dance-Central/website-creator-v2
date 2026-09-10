@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/form-config.ts",
-  "purpose": "Load and validate base notification settings for a visible form section on its published page.",
+  "purpose": "Resolve a visible published form section's notification settings through the shared service-role Supabase client.",
   "confidence": "verified",
-  "reviewed_hash": "862bb11766e3",
+  "reviewed_hash": "78a4f60f9434",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="862bb11766e3" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="78a4f60f9434" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/config/env.ts (imports, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
