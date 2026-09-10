@@ -25,7 +25,7 @@ import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEdito
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
-import type { EditorStoreApi } from "@/store";
+import type { EditorStoreApi, UpdatePage } from "@/store";
 
 interface CTAPanelProps {
   page: Page;
@@ -53,7 +53,7 @@ const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
-  const up = (updates: Partial<Page>) => {
+  const up: UpdatePage = (updates) => {
     storeApi.getState().updatePage(updates);
   };
 
@@ -65,7 +65,12 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
     if (isDefaultLanguage) {
       up({ [field]: value });
     } else {
-      up({ translations: updateTranslation(page, field, value).translations });
+      // Derive the whole `translations` object from the LIVE page, not this
+      // render's snapshot — otherwise a concurrent edit to another language (or
+      // another field) is reverted by this write (C8).
+      up((live) => ({
+        translations: updateTranslation(live, field, value).translations,
+      }));
     }
   };
 
