@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
-import type { ExportFile } from "./github-push.js";
+import type { ExportFile } from "./export-file.js";
 
 /**
  * Resolved absolute path of the local export sink, or null when disabled.
