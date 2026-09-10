@@ -46,8 +46,8 @@ import { isQuarantinedSection } from "@/schemas/section";
 import { applyPageToYDoc, yDocToPage, yMapToSection } from "@/lib/editor/yjs/page-ydoc";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
 
-import type { EditorState, EditorStore, EditorStoreApi } from "./editor-store";
-import { ensureItemIds } from "./editor-store";
+import type { EditorState, EditorStore, EditorStoreApi } from "./editor-store.shared";
+import { ensureItemIds } from "./editor-store.shared";
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
