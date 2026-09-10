@@ -6,7 +6,7 @@
   "path": "server/shared/github-request.ts",
   "purpose": "Bound GitHub API requests, response bodies, redirects, and transient-failure retries.",
   "confidence": "verified",
-  "reviewed_hash": "abcfad756ab1",
+  "reviewed_hash": "a854458a91d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-request.ts" language="ts" blast_radius="medium" current_hash="abcfad756ab1" review_status="verified">
+<file_context path="server/shared/github-request.ts" language="ts" blast_radius="medium" current_hash="a854458a91d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
