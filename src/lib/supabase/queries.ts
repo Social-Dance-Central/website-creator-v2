@@ -244,10 +244,21 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     // Cast: the lenient schema's `sections` union includes the unknown-section
     // shape, which the app `Section` type doesn't enumerate. Section content is
     // read defensively downstream, so a degraded section is safe to surface.
-    return { ...lenientResult.data,
-      loadWarning: "Some saved content could not be loaded safely. Download the original data and reload before saving.",
-      recoveryData: rpcData,
-    } as unknown as Page;
+    //
+    // Only block (via `loadWarning`, which raises the recovery banner and makes
+    // `savePage` refuse) when a section was ACTUALLY dropped — that is the real
+    // data-loss case, because the dropped section would be deleted server-side by
+    // a save. A page that merely missed the strict `pageSchema` but kept every
+    // section through the lenient parse is safe to edit and save; loading it
+    // silently restores the pre-#393 behavior (the strict/lenient scaffolding
+    // predates #393; only the blocking `loadWarning` stamp was added by it).
+    if (droppedSectionIds.length > 0) {
+      return { ...lenientResult.data,
+        loadWarning: "Some saved content could not be loaded safely. Download the original data and reload before saving.",
+        recoveryData: rpcData,
+      } as unknown as Page;
+    }
+    return lenientResult.data as unknown as Page;
   }
 
   logger.error("Page data failed validation even after lenient section parse", {
@@ -268,6 +279,11 @@ export class SaveConflictError extends Error { override name = "SaveConflictErro
  * showing an "error" dot with no explanation (A-27). Refuses outright when the
  * page loaded degraded, when there is no baseline revision, or when the
  * serializer lost every section (A-21).
+ *
+ * `loadWarning` is now only set by `fetchPage` when a section was genuinely
+ * dropped (real data loss), so this refusal is correctly scoped to that case — a
+ * benign strict-parse miss that kept every section carries no `loadWarning` and
+ * saves normally.
  */
 export async function savePage(page: Page, baseline: Page = page): Promise<number> {
   if (page.loadWarning || baseline.loadWarning) throw new Error(page.loadWarning ?? baseline.loadWarning);

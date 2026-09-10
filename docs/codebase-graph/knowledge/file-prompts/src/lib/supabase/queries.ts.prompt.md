@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "807f33f88862",
+  "reviewed_hash": "7460d4ed6456",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="807f33f88862" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7460d4ed6456" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -176,6 +176,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error. Incomplete loads retain raw RPC data and block saves. Page/blog request failures are distinct from empty results; malformed blog records reject.
 - A section that fails BOTH parse passes is dropped from the loaded page. Because the save deletes every baseline section absent from the payload, a dropped section would be DELETED by the next save — so the drop is logged at error level WITH the section ids, and the load returns a `loadWarning`, which raises the SaveRecovery banner and makes `savePage` refuse outright. Never downgrade that back to a silent `logger.warn`, and never let a `loadWarning` page reach the RPC.
+- `loadWarning` is set ONLY when a section was actually dropped (`droppedSectionIds.length > 0`). A page that merely misses the STRICT `pageSchema` but survives the lenient reparse with EVERY section intact loads silently (no banner) and saves normally — this is the pre-#393 behavior; #393 had stamped `loadWarning` on any strict miss, which hard-locked editors (banner + save refusal + autosave off + silent Publish no-op) out of otherwise-fine pages. Keep the block scoped to genuine data loss; do not re-broaden it to every strict-parse failure.
 - `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
 - `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row.
 <!-- SEMANTIC:END invariants -->
