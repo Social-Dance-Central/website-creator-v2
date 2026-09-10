@@ -331,7 +331,12 @@ export async function handleGenerateExport(
 
     // 7b. Bundle the generated files into a downloadable site.zip on R2.
     //     Skipped silently when R2 is not configured (no public URL to serve).
+    //     A zip failure does NOT fail the job (the site itself already uploaded
+    //     successfully) but must not be swallowed either — record it in the
+    //     manifest's errors so the missing download link is explainable instead
+    //     of silently absent.
     let downloadUrl: string | undefined;
+    const zipErrors: string[] = [];
     if (isR2Configured() && result.files.length > 0) {
       try {
         const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
@@ -342,7 +347,9 @@ export async function handleGenerateExport(
           getLogger().info("skipped site.zip (inputs too large)");
         }
       } catch (err) {
+        const zipErrMsg = err instanceof Error ? err.message : String(err);
         getLogger().error({ err }, "failed to create site.zip");
+        zipErrors.push(`Failed to create downloadable site.zip: ${zipErrMsg}`);
       }
     }
 
@@ -351,7 +358,7 @@ export async function handleGenerateExport(
       fileCount: result.files.length,
       mediaFileCount: result.mediaFiles.length,
       uploadedKeys,
-      errors: result.errors ?? [],
+      errors: [...(result.errors ?? []), ...zipErrors],
       ...(downloadUrl ? { downloadUrl } : {}),
       ...(localSiteDir ? { localSiteDir } : {}),
     };

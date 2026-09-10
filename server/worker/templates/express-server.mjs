@@ -166,9 +166,6 @@ app.post("/api/v1/submit-form", async (req, res) => {
       fields.some(f => f.required && (formData[f.id] == null || formData[f.id] === "" || formData[f.id] === false))) {
       return res.status(400).json({ error: "Invalid form values" });
     }
-    if (fields != null && !Array.isArray(fields)) {
-      return res.status(400).json({ error: "Invalid fields" });
-    }
 
     // Only ever send to an address this site configured. An empty allowlist means no form
     // recipient is configured, so we log and succeed without sending (same as before).

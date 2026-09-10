@@ -256,10 +256,16 @@ export function generateServerJs(
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  return EXPRESS_SERVER_TEMPLATE.replace('/*SCAFFOLD:CANONICAL_HOST*/ ""', JSON.stringify(canonicalHost))
-    .replace("/*SCAFFOLD:CANONICAL_HOST_EXCLUDE*/ []", JSON.stringify(excludePaths))
-    .replace("/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []", JSON.stringify(normalizedRecipients))
-    .replace("/*SCAFFOLD:FORM_CONFIGS*/ {}", JSON.stringify(formConfigs));
+  // Function replacers below are load-bearing: String.prototype.replace() interprets
+  // $$, $&, $`, $', $n as substitution patterns in a REPLACEMENT STRING (even for a
+  // plain-string search), so a JSON.stringify'd value containing one of those sequences
+  // (e.g. a user-editable form field label like "Price in $'s") would otherwise corrupt
+  // the generated server.js. A function replacer's return value is inserted literally,
+  // with no pattern interpretation.
+  return EXPRESS_SERVER_TEMPLATE.replace('/*SCAFFOLD:CANONICAL_HOST*/ ""', () => JSON.stringify(canonicalHost))
+    .replace("/*SCAFFOLD:CANONICAL_HOST_EXCLUDE*/ []", () => JSON.stringify(excludePaths))
+    .replace("/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []", () => JSON.stringify(normalizedRecipients))
+    .replace("/*SCAFFOLD:FORM_CONFIGS*/ {}", () => JSON.stringify(formConfigs));
 }
 
 // Client entry. The site is prerendered to static HTML at build time (see

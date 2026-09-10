@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -478,6 +478,26 @@ describe("collectHookFiles: missing swap replacement", () => {
         );
       },
     );
+  });
+});
+
+// R1: a file that IS scanned (present on disk, matching extension) but cannot
+// be read must fail the export loudly, matching resolveManifestPath's
+// fail-loud behavior for missing manifest entries — it must never be silently
+// dropped from the export (fail-open).
+describe("file-collector: fail loud on unreadable files", () => {
+  it("throws instead of silently skipping a scanned-but-unreadable lib file", () => {
+    // Permission bits don't gate root; skip there rather than flake.
+    if (process.getuid && process.getuid() === 0) return;
+
+    write("src/lib/public/broken.ts", "export const ok = true;");
+    const target = join(root, "src/lib/public/broken.ts");
+    chmodSync(target, 0o000);
+    try {
+      expect(() => collectLibFiles(root)).toThrow(/failed to read lib file/);
+    } finally {
+      chmodSync(target, 0o644);
+    }
   });
 });
 

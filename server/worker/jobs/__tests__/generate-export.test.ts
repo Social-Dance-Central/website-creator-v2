@@ -396,6 +396,27 @@ describe("handleGenerateExport: success without target_repo", () => {
     const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string } })?.result;
     expect(manifest?.downloadUrl).toBeUndefined();
   });
+
+  // R4 (nice-to-have): createZipFromFiles throwing used to be swallowed —
+  // the job still succeeded (correctly, since the site itself already
+  // uploaded), but the missing download link went unexplained. It must now
+  // surface in the manifest's errors instead of vanishing silently.
+  it("records a zip failure in manifest errors instead of swallowing it, without failing the job", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+    createZipFromFilesMock.mockRejectedValue(new Error("R2 upload failed"));
+
+    await expect(handleGenerateExport("job-zip-fail")).resolves.toBeUndefined();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
+    const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string; errors?: string[] } })?.result;
+    expect(manifest?.downloadUrl).toBeUndefined();
+    expect(manifest?.errors).toEqual(
+      expect.arrayContaining([expect.stringContaining("Failed to create downloadable site.zip: R2 upload failed")]),
+    );
+  });
 });
 
 describe("handleGenerateExport: success with target_repo", () => {
