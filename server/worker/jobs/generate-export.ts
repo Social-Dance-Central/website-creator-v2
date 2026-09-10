@@ -7,7 +7,7 @@ import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
-import { generateWebapp } from "../services/webapp-generator.js";
+import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
 import { createExportArtifact } from "../services/export-artifact.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
@@ -39,10 +39,11 @@ function getSupabaseServiceClient() {
 }
 
 // ── R2 availability check ─────────────────────────────────────────────────────
-
-function isR2Available(): boolean {
-  return !!(env.R2_ENDPOINT && env.R2_ACCESS_KEY && env.R2_SECRET_KEY);
-}
+// The single source of truth lives in webapp-generator.ts (isR2Configured /
+// shouldEmbedMedia) so the sink decision here and the media-embedding decision
+// there can never disagree: when R2 is configured the generator does NOT embed
+// media and the exported site keeps pointing at R2 URLs, so the upload below is
+// the only thing that makes those URLs resolve.
 
 /**
  * Public base URL for download links. Mirrors the resolution in
@@ -58,6 +59,39 @@ function getR2PublicUrl(): string {
 }
 
 // ── File streaming ────────────────────────────────────────────────────────────
+
+/**
+ * Content-Type for an exported object, keyed off its extension.
+ *
+ * ONE table for both the in-memory text files and the on-disk media files —
+ * they used to have separate inline ladders that disagreed (the text ladder
+ * emitted the invalid `image/jpg` for `.jpg`, which some CDNs pass through
+ * verbatim). Anything unrecognized falls back to `application/octet-stream`.
+ */
+export function contentTypeForPath(path: string): string {
+  const ext = path.toLowerCase().split(".").pop() ?? "";
+  switch (ext) {
+    case "html": return "text/html";
+    case "css": return "text/css";
+    case "js":
+    case "mjs": return "application/javascript";
+    case "json": return "application/json";
+    case "xml": return "application/xml";
+    case "ts":
+    case "tsx":
+    case "txt": return "text/plain";
+    case "jpg":
+    case "jpeg": return "image/jpeg";
+    case "png": return "image/png";
+    case "webp": return "image/webp";
+    case "gif": return "image/gif";
+    case "svg": return "image/svg+xml";
+    case "ico": return "image/x-icon";
+    case "mp4": return "video/mp4";
+    case "webm": return "video/webm";
+    default: return "application/octet-stream";
+  }
+}
 
 /**
  * Stream a single InMemoryFile to R2 (or log path if R2 unavailable).
@@ -77,30 +111,12 @@ async function uploadFileToR2(
       ? Buffer.from(file.content, "base64")
       : Buffer.from(file.content, "utf8");
 
-  const contentType = file.path.endsWith(".html")
-    ? "text/html"
-    : file.path.endsWith(".css")
-      ? "text/css"
-      : file.path.endsWith(".js") || file.path.endsWith(".mjs")
-        ? "application/javascript"
-        : file.path.endsWith(".ts") || file.path.endsWith(".tsx")
-          ? "text/plain"
-          : file.path.endsWith(".json")
-            ? "application/json"
-            : file.path.endsWith(".xml")
-              ? "application/xml"
-              : file.path.endsWith(".txt")
-                ? "text/plain"
-                : file.path.match(/\.(png|jpg|jpeg|gif|webp|ico)$/)
-                  ? `image/${file.path.split(".").pop() ?? "png"}`
-                  : "application/octet-stream";
-
   await client.send(
     new PutObjectCommand({
       Bucket: env.R2_EXPORTS_BUCKET,
       Key: key,
       Body: body,
-      ContentType: contentType,
+      ContentType: contentTypeForPath(file.path),
     }),
   );
 
@@ -121,23 +137,12 @@ async function uploadDiskFileToR2(
 
   const key = `exports/${jobId}/${file.path}`;
   const body = readFileSync(file.diskPath);
-  const ext = file.diskPath.split(".").pop() ?? "";
-  const contentType = ["jpg", "jpeg"].includes(ext)
-    ? "image/jpeg"
-    : ext === "png"
-      ? "image/png"
-      : ext === "webp"
-        ? "image/webp"
-        : ext === "gif"
-          ? "image/gif"
-          : "application/octet-stream";
-
   await client.send(
     new PutObjectCommand({
       Bucket: env.R2_EXPORTS_BUCKET,
       Key: key,
       Body: body,
-      ContentType: contentType,
+      ContentType: contentTypeForPath(file.diskPath),
     }),
   );
 
@@ -277,7 +282,7 @@ export async function handleGenerateExport(
         { fileCount: written, dir: localSiteDir },
         "local sink: wrote files",
       );
-    } else if (isR2Available()) {
+    } else if (isR2Configured()) {
       getLogger().info({ fileCount: result.files.length }, "uploading files to R2");
 
       const BATCH_SIZE = 10;
@@ -317,7 +322,7 @@ export async function handleGenerateExport(
     // 7b. Bundle the generated files into a downloadable site.zip on R2.
     //     Skipped silently when R2 is not configured (no public URL to serve).
     let downloadUrl: string | undefined;
-    if (isR2Available() && result.files.length > 0) {
+    if (isR2Configured() && result.files.length > 0) {
       try {
         const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
         if (zipKey) {

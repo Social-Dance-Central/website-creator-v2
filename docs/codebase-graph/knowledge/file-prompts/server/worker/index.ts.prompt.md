@@ -6,10 +6,10 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "0d50a166ad2b",
+  "reviewed_hash": "07c6972d0d8a",
   "symbols": {
     "job:generate-export": {
-      "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
+      "purpose": "pg-boss worker for the 'generate-export' queue: calls handleGenerateExport(jobId) per job, hands the push off on this worker's pool with a per-job singletonKey, and rethrows so pg-boss retries and eventually dead-letters.",
       "confidence": "verified"
     },
     "job:generate-image-variants": {
@@ -17,11 +17,11 @@
       "confidence": "verified"
     },
     "job:push-to-github": {
-      "purpose": "pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.",
+      "purpose": "pg-boss worker for the 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, artifactKeyOrFiles) per job and rethrows so pg-boss retries.",
       "confidence": "verified"
     },
     "job:transcode-video": {
-      "purpose": "pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).",
+      "purpose": "pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.",
       "confidence": "verified"
     },
     "startHealthServer": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="385" blast_radius="high" current_hash="0d50a166ad2b" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="443" blast_radius="high" current_hash="07c6972d0d8a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,7 +47,7 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 99) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer (line 111) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +59,7 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
+- -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - -> server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
@@ -96,16 +97,20 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 244) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
-- job:push-to-github (line 269) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
-- job:transcode-video (line 288) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 321) — Process authorized image variants with explicit queue retry handling.
+- job:generate-export (line 280) — pg-boss worker for the 'generate-export' queue: calls handleGenerateExport(jobId) per job, hands the push off on this worker's pool with a per-job singletonKey, and rethrows so pg-boss retries and eventually dead-letters.
+- job:push-to-github (line 314) — pg-boss worker for the 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, artifactKeyOrFiles) per job and rethrows so pg-boss retries.
+- job:transcode-video (line 333) — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
+- job:generate-image-variants (line 366) — Process authorized image variants with explicit queue retry handling.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Retain bounded connection pools, fresh-instance startup retries and release on startup failure from main. Create failed-jobs before other queues, register all five handlers before readiness, propagate errors and recheck media authorization. Artifact references and legacy inline export files remain accepted.
+- Queue names come from `QUEUES` (server/shared/queue-policy.ts), never from literals.
+- Every boot applies `queueRowPolicy()` to each job queue with BOTH `createQueue` and `updateQueue`: `create_queue` is ON CONFLICT DO NOTHING and returns early for an existing queue, so only `updateQueue` migrates a pre-existing deployment's row.
+- The pg-boss constructor deliberately carries NO retryLimit/retryDelay/expireInSeconds: those only default jobs this instance sends, so they never governed the web service's enqueues.
+- Shutdown races `boss.stop()` against a hard deadline; a wedged in-flight query must not hold the process open until SIGKILL.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

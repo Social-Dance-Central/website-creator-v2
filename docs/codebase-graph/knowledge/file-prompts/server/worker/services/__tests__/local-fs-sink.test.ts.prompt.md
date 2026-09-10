@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/local-fs-sink.test.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "c28b2093d007",
+  "reviewed_hash": "8ed1bc60f333",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/local-fs-sink.test.ts" language="ts" loc="80" blast_radius="low" current_hash="c28b2093d007" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/local-fs-sink.test.ts" language="ts" loc="81" blast_radius="low" current_hash="8ed1bc60f333" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

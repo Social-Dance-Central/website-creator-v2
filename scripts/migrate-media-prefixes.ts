@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, queuePolicy } from "../server/shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queuePolicy } from "../server/shared/queue-policy.js";
 /**
  * One-off migration: re-home a page's "foreign-prefix" media into that page's
  * OWN `pages/{pageId}/` folder.
@@ -800,12 +800,12 @@ async function runMigrate(
   try {
     await boss.start();
     await boss.createQueue(DEAD_LETTER_QUEUE);
-    await boss.createQueue("generate-image-variants");
+    await boss.createQueue(QUEUES.generateImageVariants);
     for (const m of resolved) {
       await boss.send(
-        "generate-image-variants",
+        QUEUES.generateImageVariants,
         { key: m.newKey, trustedMaintenance: true },
-        queuePolicy("generate-image-variants"),
+        queuePolicy(QUEUES.generateImageVariants),
       );
     }
   } finally {

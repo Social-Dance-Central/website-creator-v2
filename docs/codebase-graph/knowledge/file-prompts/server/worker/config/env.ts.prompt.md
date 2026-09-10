@@ -53,6 +53,7 @@ Load and validate worker process environment variables at startup using workerEn
 - <- server/worker/services/export-artifact.ts (imports, medium)
 - <- server/worker/services/job-status.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

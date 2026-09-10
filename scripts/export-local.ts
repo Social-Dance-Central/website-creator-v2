@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, queuePolicy } from "../server/shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queuePolicy } from "../server/shared/queue-policy.js";
 /**
  * Enqueue a generate-export job for a page — the CLI equivalent of
  * `POST /api/v1/exports`, so the export/publish worker can pick it up locally.
@@ -76,8 +76,8 @@ async function main(): Promise<void> {
   try {
     await boss.start();
     await boss.createQueue(DEAD_LETTER_QUEUE);
-    await boss.createQueue("generate-export");
-    await boss.send("generate-export", { jobId }, queuePolicy("generate-export"));
+    await boss.createQueue(QUEUES.generateExport);
+    await boss.send(QUEUES.generateExport, { jobId }, queuePolicy(QUEUES.generateExport));
   } finally {
     // Also runs on a failed start()/send(): pg-boss's own stop() is a no-op
     // after a failed start, so this closes the pool directly (bounded).

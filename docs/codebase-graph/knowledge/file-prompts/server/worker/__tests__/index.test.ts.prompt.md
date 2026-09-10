@@ -6,7 +6,7 @@
   "path": "server/worker/__tests__/index.test.ts",
   "purpose": "Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).",
   "confidence": "verified",
-  "reviewed_hash": "aa0d17d381e5",
+  "reviewed_hash": "bac4d617e9f2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="329" blast_radius="low" current_hash="aa0d17d381e5" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="381" blast_radius="low" current_hash="bac4d617e9f2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -24,6 +24,7 @@ Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/queue-policy.ts
 - server/worker/index.ts
 - server/worker/services/job-status.ts
 <!-- AUTO:END covers -->
