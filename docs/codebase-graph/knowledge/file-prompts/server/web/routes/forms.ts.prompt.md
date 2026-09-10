@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.",
   "confidence": "verified",
-  "reviewed_hash": "36bb612aa316",
+  "reviewed_hash": "9ec0add4d68c",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="186" blast_radius="medium" current_hash="36bb612aa316" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="183" blast_radius="medium" current_hash="9ec0add4d68c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +39,15 @@ Accept public form submissions, resolve trusted published-form configuration, an
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 30) — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
-- [fn] buildEmailHtml (line 61) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows (line 28) — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
+- [fn] buildEmailHtml (line 59) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
@@ -63,7 +63,7 @@ Accept public form submissions, resolve trusted published-form configuration, an
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -75,7 +75,7 @@ Accept public form submissions, resolve trusted published-form configuration, an
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 107) — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
+- POST /api/v1/submit-form (line 105) — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
 <!-- AUTO:END endpoints -->
 </endpoints>
 

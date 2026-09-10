@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/media-upload.ts",
-  "purpose": "Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.",
+  "purpose": "Upload images, videos and generic files browser-to-R2 via server-issued presigned URLs, enforcing MIME/size limits and a required owning pageId. No Supabase Storage fallback.",
   "confidence": "verified",
-  "reviewed_hash": "2ef273c720cf",
+  "reviewed_hash": "c251a1b09463",
   "symbols": {
+    "enqueueImageVariants": {
+      "purpose": "Fire-and-forget POST of {pageId, urls} to precompute resized variants; a no-op without a pageId.",
+      "confidence": "verified"
+    },
     "enqueueTranscode": {
-      "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
+      "purpose": "Fire-and-forget POST of {pageId, url} to transcode a just-uploaded video to H.264+faststart.",
       "confidence": "verified"
     },
     "isAllowedFileType": {
@@ -20,24 +24,28 @@
       "purpose": "Return true if a MIME type is in the allowed-image set.",
       "confidence": "verified"
     },
+    "requirePageId": {
+      "purpose": "Throw a user-facing UploadError when no pageId is present — the server derives the R2 prefix from the page, so a page-less upload has nowhere to go.",
+      "confidence": "verified"
+    },
     "sanitizeFilename": {
       "purpose": "Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars.",
       "confidence": "verified"
     },
     "uploadFile": {
-      "purpose": "Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2.",
+      "purpose": "Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, …) to R2 under the given page.",
       "confidence": "verified"
     },
     "uploadImage": {
-      "purpose": "Validate MIME type and size, then upload an image to R2.",
+      "purpose": "Validate MIME type and size, then upload an image to R2 under the given page.",
       "confidence": "verified"
     },
     "uploadToR2": {
-      "purpose": "Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message.",
+      "purpose": "Upload a file browser-to-R2 via a server-issued presigned URL keyed to pageId; throws a user-facing message on any failure, mapping 403 to a permission message and 429 to a rate-limit one.",
       "confidence": "verified"
     },
     "uploadVideo": {
-      "purpose": "Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode.",
+      "purpose": "Validate MIME type and size, upload a video to R2 under the given page, and enqueue an H.264 transcode for it.",
       "confidence": "verified"
     }
   },
@@ -47,11 +55,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" loc="301" blast_radius="high" current_hash="2ef273c720cf" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" loc="330" blast_radius="high" current_hash="c251a1b09463" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.
+Upload images, videos and generic files browser-to-R2 via server-issued presigned URLs, enforcing MIME/size limits and a required owning pageId. No Supabase Storage fallback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -62,14 +70,15 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 - [class] UploadError (line 12, exported) — Error thrown by the upload pipeline. [docstring]
 - [fn] uploadErrorMessage (line 28, exported) — The message to show a user for a failed upload: the friendly `userMessage` from an {@link UploadError}, or a generic fallback for anything unexpected (never the raw technical message — that stays in the logs). [docstring]
 - [fn] sanitizeFilename (line 68) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
-- [fn] uploadToR2 (line 94) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
-- [fn] enqueueTranscode (line 177) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
-- [fn] enqueueImageVariants (line 205, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
-- [fn] uploadImage (line 227, exported) — Validate MIME type and size, then upload an image to R2. [verified]
-- [fn] uploadVideo (line 248, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
-- [fn] uploadFile (line 273, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
-- [fn] isAllowedFileType (line 294, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (line 298, exported) — Return true if a MIME type is in the allowed-image set. [verified]
+- [fn] requirePageId (line 95) — Throw a user-facing UploadError when no pageId is present — the server derives the R2 prefix from the page, so a page-less upload has nowhere to go. [verified]
+- [fn] uploadToR2 (line 112) — Upload a file browser-to-R2 via a server-issued presigned URL keyed to pageId; throws a user-facing message on any failure, mapping 403 to a permission message and 429 to a rate-limit one. [verified]
+- [fn] enqueueTranscode (line 202) — Fire-and-forget POST of {pageId, url} to transcode a just-uploaded video to H.264+faststart. [verified]
+- [fn] enqueueImageVariants (line 230, exported) — Fire-and-forget POST of {pageId, urls} to precompute resized variants; a no-op without a pageId. [verified]
+- [fn] uploadImage (line 255, exported) — Validate MIME type and size, then upload an image to R2 under the given page. [verified]
+- [fn] uploadVideo (line 276, exported) — Validate MIME type and size, upload a video to R2 under the given page, and enqueue an H.264 transcode for it. [verified]
+- [fn] uploadFile (line 302, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, …) to R2 under the given page. [verified]
+- [fn] isAllowedFileType (line 323, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
+- [fn] isAllowedImageType (line 327, exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -107,12 +116,9 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- R2 is the ONLY upload path. There is no Supabase Storage fallback: `uploadToR2` throws a user-facing Error on every failure (not signed in, 429 rate limit, `configured:false`, or a failed PUT) and the three public fns propagate it. Callers must surface it (toast) rather than swallow it.
-- MIME type and size are validated before any network call; unsupported types or oversized files throw immediately.
-- sanitizeFilename is applied to every filename before it reaches storage, preventing path-traversal or special-char issues.
-- enqueueTranscode is fire-and-forget (errors swallowed); the upload URL is valid and returned immediately regardless.
-- Video uploads automatically enqueue an H.264+faststart transcode for Android/iOS compatibility.
-- A 429 from `/api/v1/upload-url` (the per-user `uploadLimiter`) is mapped to a friendly "too many uploads" message — batch gallery uploads fire one presign request per file, so the limiter ceiling must stay well above realistic batch sizes.
+- Every upload endpoint now takes `pageId`, never a caller-chosen bucket `path`: the server derives the R2 key prefix from the page and authorizes the caller against it.
+- There is no `"uploads"` / `"shared"` fallback prefix any more. It belonged to nobody and was writable by everyone; callers without a page must fail loudly instead.
+- 403 from `/upload-url` means "not allowed to add media to this page" and gets its own user-facing message, distinct from the 429 rate-limit one.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

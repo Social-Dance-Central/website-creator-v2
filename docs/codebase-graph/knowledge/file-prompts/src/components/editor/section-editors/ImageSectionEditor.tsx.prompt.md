@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "db4d608a1e61",
+  "reviewed_hash": "9c30e31acffc",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="61" blast_radius="medium" current_hash="db4d608a1e61" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="9c30e31acffc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the editor panel for image sections, writing image, caption, altText, lin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageSectionEditor (line 14, exported) — verified [verified]
+- [fn] ImageSectionEditor (line 15, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,7 +65,7 @@ Render the editor panel for image sections, writing image, caption, altText, lin
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional string), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. Paired renderer: `src/components/public/sections/ImageSection.tsx`.
+- Media is stored and authorized per PAGE. This editor takes `pageId` (supplied by SectionEditorRegistry) and passes it to the upload helpers; it must never pass its `sectionId` as an upload path — that produced keys under a non-existent page and now fails page authorization.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

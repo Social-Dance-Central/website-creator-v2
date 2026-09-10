@@ -52,13 +52,14 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
+- <- server/web/middleware/authorize.ts::authorizePage (calls, medium)
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
 - <- server/web/middleware/request-context.ts::requestContext (calls, medium)
 - <- server/web/middleware/request-logger.ts::requestLogger (calls, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
-- <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
@@ -86,8 +87,7 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

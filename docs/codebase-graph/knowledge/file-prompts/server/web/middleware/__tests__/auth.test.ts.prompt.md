@@ -6,7 +6,7 @@
   "path": "server/web/middleware/__tests__/auth.test.ts",
   "purpose": "Exercise requireAuth Bearer-token validation and requireAdmin role-check middleware including missing-env, Supabase error, and throw paths.",
   "confidence": "verified",
-  "reviewed_hash": "7e20303c172d",
+  "reviewed_hash": "f1614c0b8896",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/auth.test.ts" language="ts" loc="208" blast_radius="low" current_hash="7e20303c172d" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/auth.test.ts" language="ts" loc="212" blast_radius="low" current_hash="f1614c0b8896" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,6 +26,7 @@ Exercise requireAuth Bearer-token validation and requireAdmin role-check middlew
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/middleware/auth.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

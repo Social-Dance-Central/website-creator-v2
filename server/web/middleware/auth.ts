@@ -1,20 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
-import { env } from "../config/env.js";
 import type { Request, Response, NextFunction } from "express";
-
-function createTokenValidationClient() {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Supabase not configured");
-  return createClient(url, key);
-}
-
-function createServiceRoleClient() {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase service client not configured");
-  return createClient(url, key);
-}
+import { createUserScopedClient, getServiceRoleClient } from "../services/supabase.js";
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
@@ -27,7 +12,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   const token = authHeader.slice(7);
 
   try {
-    const supabase = createTokenValidationClient();
+    const supabase = createUserScopedClient(token);
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {
@@ -58,7 +43,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
 
   let supabase;
   try {
-    supabase = createServiceRoleClient();
+    supabase = getServiceRoleClient();
   } catch {
     res.status(500).json({ error: "Server not configured for admin checks" });
     return;

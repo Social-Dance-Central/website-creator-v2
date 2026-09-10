@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
-import { validate } from "../middleware/validate.js";
+import { validated } from "../middleware/validate.js";
 import {
   getInstallationAccessToken,
   getInstallationOwner,
@@ -27,8 +27,8 @@ const checkRepoSchema = z.object({
  * returns { exists: false, error: "GitHub not configured" } (HTTP 200) rather
  * than failing, mirroring the v1 behaviour.
  */
-router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, res) => {
-  const { repoName } = req.body as z.infer<typeof checkRepoSchema>;
+router.post("/check-repo", requireAuth, validated(checkRepoSchema, async (req, res) => {
+  const { repoName } = req.body;
 
   const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
   if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
@@ -56,9 +56,13 @@ router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, r
     getLogger().info({ owner, repoName, exists }, "check-repo result");
     res.json({ exists, owner });
   } catch (error) {
+    // Never echo the exception text: the GitHub App auth path throws messages
+    // that embed the private key's PEM header ("Header was: -----BEGIN …") and
+    // other credential shape. The full error stays in the log, correlated by
+    // request id; the client gets a fixed string.
     getLogger().error({ err: error }, "check-repo failed");
-    res.json({ exists: false, error: error instanceof Error ? error.message : String(error) });
+    res.status(502).json({ exists: false, error: "Repository check unavailable" });
   }
-});
+}));
 
 export { router as githubRoutes };

@@ -6,7 +6,7 @@
   "path": "server/shared/__tests__/image-variants.test.ts",
   "purpose": "Unit tests for the pure image-variant helpers: variant key/URL derivation across pages/uploads/media prefixes, extension replacement (incl. uppercase), non-raster (svg/gif) pass-through, query-string preservation, and srcset string shape.",
   "confidence": "verified",
-  "reviewed_hash": "93808ef6b684",
+  "reviewed_hash": "802f475158d9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/image-variants.test.ts" language="ts" loc="244" blast_radius="low" current_hash="93808ef6b684" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/image-variants.test.ts" language="ts" loc="245" blast_radius="low" current_hash="802f475158d9" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

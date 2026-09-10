@@ -140,7 +140,9 @@ describe("ImageUpload", () => {
       await userEvent.upload(fileInput, file);
 
       await waitFor(() => {
-        expect(mockUploadImage).toHaveBeenCalledWith(file, "pages/page-42");
+        // The server derives the R2 key prefix from the page id now; the client
+        // no longer builds a path string.
+        expect(mockUploadImage).toHaveBeenCalledWith(file, "page-42");
         expect(onChange).toHaveBeenCalledWith(
           "https://cdn.example.com/uploaded.jpg",
         );

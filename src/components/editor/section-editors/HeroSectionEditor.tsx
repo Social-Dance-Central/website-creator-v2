@@ -32,9 +32,9 @@ import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { DatePair, toDateInputValue } from "@/components/editor/shared/DatePair";
 
 interface HeroSectionEditorProps {
-  sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** Owning page — media is stored and authorized per page, never per section. */
   pageId?: string;
   sections?: { id: string; label: string }[];
 }
@@ -58,13 +58,11 @@ const HERO_DISPLAY_CHIPS: { key: string; label: string; def: boolean }[] = [
 ];
 
 export default function HeroSectionEditor({
-  sectionId,
   content,
   onContentChange,
   pageId,
   sections = [],
 }: HeroSectionEditorProps) {
-  const uploadPageId = pageId ?? sectionId;
   const str = (k: string): string => toStr(content[k]);
   const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? content[k] : d);
 
@@ -172,7 +170,7 @@ export default function HeroSectionEditor({
               content={str("tagline")}
               onChange={(html) => { set({ tagline: html }); }}
               minHeight="90px"
-              pageId={uploadPageId}
+              pageId={pageId}
             />
           </FieldRow>
 

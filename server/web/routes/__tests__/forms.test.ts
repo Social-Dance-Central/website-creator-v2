@@ -32,6 +32,7 @@ vi.mock("resend", () => ({ Resend: ResendMock }));
 import express from "express";
 import request from "supertest";
 import { formRoutes } from "../forms.js";
+import { resetSupabaseClients } from "../../services/supabase.js";
 
 function makeApp() {
   const app = express();
@@ -48,6 +49,7 @@ const SECTION_ID = "22222222-2222-4222-8222-222222222222";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetSupabaseClients();
   // clearAllMocks wipes the constructor's implementation; restore it so
   // `new Resend(key)` keeps returning an object with our send spy.
   ResendMock.mockImplementation(function () {

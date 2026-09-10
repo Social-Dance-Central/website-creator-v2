@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/error-handler.ts",
-  "purpose": "Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.",
+  "purpose": "Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON with statusCode and requestId, delegating once a response has already started.",
   "confidence": "verified",
-  "reviewed_hash": "a31e571db60e",
+  "reviewed_hash": "eaa688592140",
   "symbols": {
     "errorHandler": {
-      "purpose": "Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId",
+      "purpose": "Express error handler; forwards to next(err) when res.headersSent, otherwise maps Error.statusCode → HTTP status, hides 5xx detail and echoes requestId.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="23" blast_radius="medium" current_hash="a31e571db60e" review_status="verified">
+<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="31" blast_radius="medium" current_hash="eaa688592140" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.
+Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON with statusCode and requestId, delegating once a response has already started.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] errorHandler (line 4, exported) — Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId [verified]
+- [fn] errorHandler (line 4, exported) — Express error handler; forwards to next(err) when res.headersSent, otherwise maps Error.statusCode → HTTP status, hides 5xx detail and echoes requestId. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,9 +57,8 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- No auth guard — this is a catch-all error handler, intentionally public; auth errors reach it from upstream middleware.
-- 5xx responses always return the generic string "Internal server error" to avoid leaking implementation detail; 4xx responses echo the original error message.
-- The `next` parameter is intentionally unused but must be present; omitting it would demote this to a regular middleware and break Express error routing.
+- Registered LAST in server/web/index.ts — after the Vite / static / SPA middleware — because Express only walks handlers registered after the one that failed.
+- Because it now sits behind streaming middleware, the `res.headersSent` guard is required: writing a second set of headers on a half-sent `sendFile` throws ERR_HTTP_HEADERS_SENT and masks the real error. Delegating hands it to Express's default handler, which destroys the socket.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

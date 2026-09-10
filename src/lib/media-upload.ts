@@ -85,13 +85,32 @@ interface UploadUrlResponse {
 }
 
 /**
+ * Guard the pageId every upload endpoint now requires.
+ *
+ * The server derives the R2 key prefix from the page and authorizes the caller
+ * against it, so an upload with no page has nowhere to go. Callers used to fall
+ * back to a shared `"uploads"` / `"shared"` prefix; that prefix belonged to
+ * nobody and was writable by everyone.
+ */
+function requirePageId(pageId: string | undefined): string {
+  if (!pageId) {
+    throw new UploadError(
+      "Upload attempted without a page id.",
+      "Open a page before uploading media.",
+    );
+  }
+  return pageId;
+}
+
+/**
  * Upload a file directly from the browser → Cloudflare R2 via a server-issued
  * presigned URL. This is the sole upload path — there is no Supabase Storage
  * fallback. Throws with a user-facing message on every failure (not signed in,
  * rate limited, R2 not configured, or the PUT itself failing) so callers can
  * surface it instead of silently doing nothing.
  */
-async function uploadToR2(file: File, path: string): Promise<UploadResult> {
+async function uploadToR2(file: File, pageId: string | undefined): Promise<UploadResult> {
+  const page = requirePageId(pageId);
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -111,12 +130,18 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      path,
+      pageId: page,
       filename: safeName,
       contentType: file.type,
     }),
   });
 
+  if (res.status === 403) {
+    throw new UploadError(
+      "Upload rejected: no permission to add media to this page.",
+      "You don't have permission to add media to this page.",
+    );
+  }
   if (res.status === 429) {
     throw new UploadError(
       "Too many uploads right now — please wait a minute and try again.",
@@ -174,7 +199,7 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
  * is swallowed — at worst the original bytes are served. Only meaningful for
  * R2-hosted uploads; the server no-ops other URLs.
  */
-async function enqueueTranscode(url: string): Promise<void> {
+async function enqueueTranscode(pageId: string, url: string): Promise<void> {
   try {
     const supabase = getSupabaseClient();
     const { data } = await supabase.auth.getSession();
@@ -186,7 +211,7 @@ async function enqueueTranscode(url: string): Promise<void> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ pageId, url }),
     });
   } catch (error) {
     logger.warn("Transcode enqueue failed (non-fatal)", {
@@ -202,8 +227,11 @@ async function enqueueTranscode(url: string): Promise<void> {
  * failure is swallowed — at worst the renderer falls back to Cloudflare. Only
  * meaningful for R2-hosted raster uploads; the server drops other URLs.
  */
-export async function enqueueImageVariants(urls: string[]): Promise<void> {
-  if (urls.length === 0) return;
+export async function enqueueImageVariants(
+  pageId: string | undefined,
+  urls: string[],
+): Promise<void> {
+  if (!pageId || urls.length === 0) return;
   try {
     const supabase = getSupabaseClient();
     const { data } = await supabase.auth.getSession();
@@ -215,7 +243,7 @@ export async function enqueueImageVariants(urls: string[]): Promise<void> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ urls }),
+      body: JSON.stringify({ pageId, urls }),
     });
   } catch (error) {
     logger.warn("Image variant enqueue failed (non-fatal)", {
@@ -226,7 +254,7 @@ export async function enqueueImageVariants(urls: string[]): Promise<void> {
 
 export async function uploadImage(
   file: File,
-  path: string,
+  pageId: string | undefined,
 ): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new UploadError(
@@ -242,12 +270,12 @@ export async function uploadImage(
     );
   }
 
-  return uploadToR2(file, path);
+  return uploadToR2(file, pageId);
 }
 
 export async function uploadVideo(
   file: File,
-  path: string,
+  pageId: string | undefined,
 ): Promise<UploadResult> {
   if (!ALLOWED_VIDEO_TYPES.has(file.type)) {
     throw new UploadError(
@@ -263,16 +291,17 @@ export async function uploadVideo(
     );
   }
 
-  const result = await uploadToR2(file, path);
+  const result = await uploadToR2(file, pageId);
   // Optimize for cross-browser playback in the background (HEVC → H.264,
-  // faststart). Non-blocking; the URL is already usable.
-  void enqueueTranscode(result.url);
+  // faststart). Non-blocking; the URL is already usable. `uploadToR2` has
+  // already proven pageId is present.
+  void enqueueTranscode(requirePageId(pageId), result.url);
   return result;
 }
 
 export async function uploadFile(
   file: File,
-  path: string,
+  pageId: string | undefined,
 ): Promise<UploadResult> {
   if (!ALLOWED_FILE_TYPES.has(file.type)) {
     throw new UploadError(
@@ -288,7 +317,7 @@ export async function uploadFile(
     );
   }
 
-  return uploadToR2(file, path);
+  return uploadToR2(file, pageId);
 }
 
 export function isAllowedFileType(type: string): boolean {

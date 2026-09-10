@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TestimonialsEditor.tsx",
   "purpose": "Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.",
   "confidence": "verified",
-  "reviewed_hash": "b0c3ed9e1d9c",
+  "reviewed_hash": "0577090610ca",
   "symbols": {
     "TestimonialsEditor": {
       "purpose": "Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="b0c3ed9e1d9c" review_status="verified">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="0577090610ca" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Each testimonial is stored inline as an element of the content.testimonials arra
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TestimonialsEditor (line 23, exported) — Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange. [verified]
+- [fn] TestimonialsEditor (line 24, exported) — Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,7 +68,7 @@ Each testimonial is stored inline as an element of the content.testimonials arra
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-content.testimonials must be a valid array at all times; the guard on line 24 (`Array.isArray`) normalises undefined/null to []. Every mutation (add/update/remove) produces a new array reference and calls onContentChange once — no partial updates. The ImageUpload on line 98 receives `sectionId` (not `pageId`) as its `pageId` prop; this is intentional and keeps uploads scoped to the section.
+- Media is stored and authorized per PAGE. This editor takes `pageId` (supplied by SectionEditorRegistry) and passes it to the upload helpers; it must never pass its `sectionId` as an upload path — that produced keys under a non-existent page and now fails page authorization.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

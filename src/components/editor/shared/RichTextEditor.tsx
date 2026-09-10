@@ -343,10 +343,12 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     setUploading(true);
     try {
       const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
-      const result = await uploadImage(file, pageId ?? "shared");
+      // No `?? "shared"` fallback: the server derives the R2 prefix from the
+      // page and authorizes against it, so a page-less upload has no home.
+      const result = await uploadImage(file, pageId);
       editor.chain().focus().setImage({ src: result.url }).run();
       // Fire-and-forget: precompute resized variants for the new upload.
-      void enqueueImageVariants([result.url]);
+      void enqueueImageVariants(pageId, [result.url]);
       toast.success("Image uploaded");
     } catch (error) {
       toast.error(uploadErrorMessage(error, "Failed to upload image"));

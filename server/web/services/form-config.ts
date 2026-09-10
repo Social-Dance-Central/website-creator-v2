@@ -1,6 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { env } from "../config/env.js";
+import { getServiceRoleClient } from "./supabase.js";
 
 const formFieldSchema = z.object({
   id: z.string(),
@@ -19,11 +18,7 @@ export type FormField = z.infer<typeof formFieldSchema>;
 
 /** Resolve notification settings for a visible form on its published page. */
 export async function loadPublishedFormConfig(pageId: string, sectionId: string) {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase service client not configured");
-
-  const supabase = createClient(url, key);
+  const supabase = getServiceRoleClient();
   const { data, error } = await supabase
     .from("sections")
     .select("content, pages_v2!inner(id)")

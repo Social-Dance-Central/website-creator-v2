@@ -304,7 +304,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
       const result = await uploadImage(file, page.id);
       up({ [field]: result.url });
-      void enqueueImageVariants([result.url]);
+      void enqueueImageVariants(page.id, [result.url]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to upload image");
     } finally {

@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/web/middleware/validate.ts",
-  "purpose": "Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.",
-  "confidence": "inferred",
-  "reviewed_hash": "37461cc16a45",
+  "purpose": "Provide validated(schema, handler): parse req.body with Zod, hand the handler a typed request, and forward async rejections to next(err).",
+  "confidence": "verified",
+  "reviewed_hash": "da069460af9a",
   "symbols": {
-    "validate": {
-      "purpose": "Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next().",
+    "rejectInvalid": {
+      "purpose": "Write the single 400 body shape every validation failure returns.",
+      "confidence": "verified"
+    },
+    "validated": {
+      "purpose": "Wrap a route handler with its schema: 400 `{error:\"Validation failed\", details}` on parse failure, otherwise replace req.body with the parsed data and route any thrown/rejected error to next(err).",
       "confidence": "verified"
     }
   },
@@ -19,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" loc="19" blast_radius="high" current_hash="37461cc16a45" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" loc="65" blast_radius="high" current_hash="da069460af9a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.
+Provide validated(schema, handler): parse req.body with Zod, hand the handler a typed request, and forward async rejections to next(err).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +35,8 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validate (line 4, exported) — Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next(). [verified]
+- [fn] rejectInvalid (line 5) — Write the single 400 body shape every validation failure returns. [verified]
+- [fn] validated (line 43, exported) — Wrap a route handler with its schema: 400 `{error:"Validation failed", details}` on parse failure, otherwise replace req.body with the parsed data and route any thrown/rejected error to next(err). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -72,9 +77,9 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `validate` must only call `next()` after replacing `req.body` with `result.data` (the Zod-coerced value), never with the raw unvalidated body.
-- On validation failure, respond with HTTP 400 and `{ error, details }` shape; do not call `next()`.
-- The middleware must return `void` from the outer factory — callers depend on the Express `RequestHandler` signature.
+- The 400 shape is `{ error: "Validation failed", details: <flattened fieldErrors> }` and is relied on by the editor; `authorizePage` deliberately mirrors it.
+- Pairing the schema with the handler is the point. The previous detached `validate(schema)` middleware could not narrow `req.body`, so all 11 handlers re-asserted the type with `req.body as z.infer<…>` casts, free to name the wrong schema. Do not reintroduce a standalone `validate`.
+- Handlers are wrapped, so a rejected promise reaches `next(err)` here instead of escaping as an unhandled rejection and hanging the request.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

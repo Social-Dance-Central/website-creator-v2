@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/__tests__/index.test.ts",
-  "purpose": "Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.",
+  "purpose": "Verify the createApp() middleware order: single-count API quotas, unlimited liveness, readiness behind the quota, origin rejection before body parsing, and CORS preflights.",
   "confidence": "verified",
-  "reviewed_hash": "b24b02ee1d19",
+  "reviewed_hash": "d11d9b2586d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,17 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="108" blast_radius="low" current_hash="b24b02ee1d19" review_status="verified" template="light">
+<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="124" blast_radius="low" current_hash="d11d9b2586d4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.
+Verify the createApp() middleware order: single-count API quotas, unlimited liveness, readiness behind the quota, origin rejection before body parsing, and CORS preflights.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/web/index.ts
+- server/web/app.ts
+- server/web/middleware/rate-limit.ts
 <!-- AUTO:END covers -->
 </covers>
 

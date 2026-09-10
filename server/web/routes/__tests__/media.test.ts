@@ -14,6 +14,12 @@ vi.mock("../../middleware/auth.js", () => ({
   },
   requireAdmin: (_req: any, _res: any, next: any) => next(),
 }));
+vi.mock("../../middleware/authorize.js", () => ({
+  // Page authorization is exercised for real in media-authorization.test.ts and
+  // middleware/__tests__/authorize.test.ts; here it is a pass-through so the
+  // route bodies can be tested in isolation.
+  authorizePage: () => (_q: any, _s: any, n: any) => { n(); },
+}));
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
   formLimiter: (_q: any, _s: any, n: any) => n(),
@@ -27,6 +33,7 @@ vi.mock("../../../shared/r2-media.js", () => ({
   deleteMediaObjects: vi.fn(),
   listKeysByPrefix: vi.fn(),
   migrateUrlsToR2: vi.fn(),
+  mediaKeyFromPublicUrl: vi.fn(),
 }));
 
 import express from "express";
@@ -58,16 +65,50 @@ describe("POST /upload-url", () => {
   it("400s on an invalid contentType", async () => {
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "text/plain" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "text/plain" });
 
     expect(res.status).toBe(400);
+  });
+
+  it("400s when pageId is missing", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/upload-url")
+      .send({ filename: "a.jpg", contentType: "image/jpeg" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("ignores a caller-supplied path and derives the key prefix from pageId", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(generateMediaUploadUrl).mockResolvedValue({
+      uploadUrl: "u",
+      publicUrl: "p",
+      key: "k",
+    });
+    const res = await request(makeApp())
+      .post("/api/v1/upload-url")
+      // `path` used to let any authenticated caller mint a presigned PUT
+      // anywhere in the shared bucket. It is no longer part of the contract.
+      .send({
+        pageId: VALID_UUID,
+        path: "pages/victim-page",
+        filename: "a.jpg",
+        contentType: "image/jpeg",
+      });
+
+    expect(res.status).toBe(200);
+    expect(vi.mocked(generateMediaUploadUrl)).toHaveBeenCalledWith(
+      `pages/${VALID_UUID}/media/`,
+      "a.jpg",
+      "image/jpeg",
+    );
   });
 
   it("200s with configured:false when R2 is not configured", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(false);
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: false });
@@ -82,7 +123,7 @@ describe("POST /upload-url", () => {
     });
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: true, uploadUrl: "u", publicUrl: "p", key: "k" });
@@ -93,7 +134,7 @@ describe("POST /upload-url", () => {
     vi.mocked(generateMediaUploadUrl).mockRejectedValue(new Error("boom"));
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to create upload URL" });
@@ -152,6 +193,8 @@ describe("POST /cleanup-page-media", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, deleted: 1 });
+    // The prefix comes from the shared key layout, never a hand-written literal.
+    expect(vi.mocked(listKeysByPrefix)).toHaveBeenCalledWith(`pages/${VALID_UUID}/`);
   });
 });
 

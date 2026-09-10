@@ -5,13 +5,14 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { toStr } from "@/lib/public/coerce";
 
 interface ImageSectionEditorProps {
-  sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** Owning page — media is stored and authorized per page, never per section. */
+  pageId?: string;
   sections?: LinkTargetOption[];
 }
 
-export default function ImageSectionEditor({ sectionId, content, onContentChange, sections }: ImageSectionEditorProps) {
+export default function ImageSectionEditor({ content, onContentChange, pageId, sections }: ImageSectionEditorProps) {
   const str = (key: string): string => toStr(content[key]);
 
   return (
@@ -20,7 +21,7 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
         label="Image"
         value={str("image")}
         onChange={(url) => { onContentChange({ image: url }); }}
-        pageId={sectionId}
+        pageId={pageId}
       />
 
       <FieldRow label="Caption (optional)">

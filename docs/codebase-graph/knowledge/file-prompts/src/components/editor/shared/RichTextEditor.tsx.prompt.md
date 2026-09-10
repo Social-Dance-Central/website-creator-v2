@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "5d9fd2f8d3a5",
+  "reviewed_hash": "27237fb505f8",
   "symbols": {
     "RichTextEditor": {
       "purpose": "Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="560" blast_radius="high" current_hash="5d9fd2f8d3a5" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="562" blast_radius="high" current_hash="27237fb505f8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -100,12 +100,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The editor's `editorProps.attributes.class` must include `rich-text` — this class in `index.css` restores Tailwind v4 Preflight-stripped `ul`/`ol` list markers so bullets in the editor match published output (WYSIWYG contract).
-- `parseOptions: { preserveWhitespace: "full" }` must be set on both `useEditor` and `setContent` calls; removing it silently collapses multi-space runs and newlines on load/reload.
-- `InlineImage` renders sizing via an inline `style` attribute (`max-width: ...`) — not CSS classes — so the markup renders identically in the editor and via public `dangerouslySetInnerHTML` with no external CSS required.
-- `themeTextColor` re-color logic (lines 241–263) only swaps text runs whose stored color equals the OLD theme color; user-picked custom colors are not touched. The effect must guard `from === to` before calling `setColor` so it never clobbers a highlighted selection.
-- Image uploads in `handleImageUpload` enforce file type (`image/*`) and size (≤5 MB) before calling `uploadImage`; do not remove these guards.
-- `sizeToMaxWidth` uses a `switch`, not object indexing, to avoid the `security/detect-object-injection` eslint sink on DOM-derived keys.
+- Inline image uploads pass `pageId` through unchanged. The former `pageId ?? "shared"` fallback is gone: the server derives the R2 prefix from the page and authorizes against it, so a page-less upload has no home and must fail.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

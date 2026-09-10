@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/web/middleware/authorize.ts",
-  "purpose": "Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.",
+  "purpose": "Provide authorizePage(), the API's single page-level authorization gate, resolving a pageId and asking the user_can_edit_page RPC whether the caller may edit it.",
   "confidence": "verified",
-  "reviewed_hash": "f17cc6ad15be",
+  "reviewed_hash": "c78263bdd9d5",
   "symbols": {
-    "authorizeOwnership": {
-      "purpose": "fn",
+    "authorizePage": {
+      "purpose": "Return middleware that resolves a uuid pageId from the body or route params and calls user_can_edit_page through the service-role client: 401 without a user, 400 without a valid pageId, 403 when denied, 500 (logged) when the RPC errors.",
+      "confidence": "verified"
+    },
+    "extractPageId": {
+      "purpose": "Read a candidate pageId from req.body.pageId, falling back to req.params.pageId.",
       "confidence": "verified"
     }
   },
@@ -19,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" loc="50" blast_radius="low" current_hash="f17cc6ad15be" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" loc="77" blast_radius="high" current_hash="c78263bdd9d5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.
+Provide authorizePage(), the API's single page-level authorization gate, resolving a pageId and asking the user_can_edit_page RPC whether the caller may edit it.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `depended_on_by` AUTO span is empty — the graph does not detect dynamic route-level middleware wiring. This middleware is applied per-route, not globally. The deep-analysis memo (docs/improvement-plan.md) flags IDOR risk on exports/media routes — this middleware is the primary countermeasure; any route that mutates page data must apply it.
@@ -32,20 +36,32 @@ Guard routes by verifying the authenticated user owns the requested page via a S
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (line 5, exported) — fn [verified]
+- [fn] extractPageId (line 23) — Read a candidate pageId from req.body.pageId, falling back to req.params.pageId. [verified]
+- [fn] authorizePage (line 31, exported) — Return middleware that resolves a uuid pageId from the body or route params and calls user_can_edit_page through the service-role client: 401 without a user, 400 without a valid pageId, 403 when denied, 500 (logged) when the RPC errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/config/env.ts (imports, medium)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
+- <- server/web/routes/exports.ts (calls, medium)
+- <- server/web/routes/media.ts (calls, medium)
+- <- server/web/routes/exports.ts (imports, medium)
+- <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,17 +73,17 @@ Guard routes by verifying the authenticated user owns the requested page via a S
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- If `pageId` is absent from both body and `req.params`, the middleware calls `next()` without any ownership check — routes that always require a page must supply pageId or apply a separate guard.
-- Ownership is verified by querying `pages_v2` with both `id = pageId` AND `owner_id = req.user.id`; a missing row returns 403, not 404, to avoid leaking existence.
-- The Supabase client is constructed per-request with the caller's Bearer token so the RLS context matches the authenticated user.
-- `req.user` must be populated by an upstream auth middleware before this runs; missing user → 401 (not 403).
+- Authority is the `user_can_edit_page(p_page_id, p_user_id)` SECURITY DEFINER function — the same predicate the editor's save/publish path uses — so owners, accepted owner/editor collaborators and admins all pass. Never re-implement it as an `owner_id` comparison.
+- It is called through the service-role client because RLS would hide the rows the check needs; the function authorizes its own `p_user_id` argument, so the elevated key does not weaken it.
+- Fails CLOSED. This replaced a dead owner-only `authorizeOwnership` whose no-pageId branch called `next()`; a request without a valid pageId must be rejected, never waved through.
+- Mounted BEFORE `validated(...)` on every route that uses it, so it reads the raw parsed JSON body and does its own uuid check.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 7–11 (`pageId` extraction): if both `body.pageId` and `req.params.pageId` are absent the middleware calls `next()` unconditionally — any route that relies on this middleware for access control MUST supply pageId or the check is silently skipped (IDOR risk flagged in improvement plan).
-- Lines 33–41 (Supabase client per request): a new client is instantiated on every call. Under high load this may exhaust connection limits; consider pooling or caching the client.
+- Every route reached with the service-role client and a caller-supplied id needs this gate: POST /exports, /upload-url, /transcode-video, /generate-image-variants, /cleanup-page-media.
+- The middleware runs its async work in a detached IIFE (Express middleware is synchronous), so tests must yield to the microtask queue before asserting.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

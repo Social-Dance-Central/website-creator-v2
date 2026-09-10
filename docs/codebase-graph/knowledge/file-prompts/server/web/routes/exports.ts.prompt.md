@@ -4,20 +4,16 @@
 ```json
 {
   "path": "server/web/routes/exports.ts",
-  "purpose": "Authorize page and protected repository access, enqueue export jobs, and expose per-user status polling.",
+  "purpose": "Authorize the page, validate any protected repository destination, enqueue export jobs, and expose per-user status polling.",
   "confidence": "verified",
-  "reviewed_hash": "3a9433e695f4",
+  "reviewed_hash": "86667b3b069a",
   "symbols": {
     "GET /api/v1/exports/:id": {
-      "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
-      "confidence": "verified"
-    },
-    "getSupabaseServiceClient": {
-      "purpose": "Factory that builds a Supabase service-role client from env; throws if not configured",
+      "purpose": "Poll export job status: requireAuth → reject a non-uuid :id with 400 → fetch the export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error.",
       "confidence": "verified"
     },
     "POST /api/v1/exports": {
-      "purpose": "Authorize page editing, compare any requested repository to pages_v2.github_repo_name, insert an export row, and enqueue generation.",
+      "purpose": "requireAuth → exportLimiter → authorizePage → validated: compare any requested repository to pages_v2.github_repo_name, insert an export row at the initial JobStatus, and enqueue generation.",
       "confidence": "verified"
     }
   },
@@ -40,11 +36,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="156" blast_radius="medium" current_hash="3a9433e695f4" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" loc="149" blast_radius="medium" current_hash="86667b3b069a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Authorize page and protected repository access, enqueue export jobs, and expose per-user status polling.
+Authorize the page, validate any protected repository destination, enqueue export jobs, and expose per-user status polling.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,33 +48,37 @@ Authorize page and protected repository access, enqueue export jobs, and expose 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 21) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
+- -> server/web/middleware/authorize.ts::authorizePage (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/worker/index.ts::job:generate-export (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
-- -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
+- -> server/web/middleware/authorize.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
+- -> server/worker/services/job-status.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -91,19 +91,16 @@ Authorize page and protected repository access, enqueue export jobs, and expose 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 28) — Authorize page editing, compare any requested repository to pages_v2.github_repo_name, insert an export row, and enqueue generation.
-- GET /api/v1/exports/:id (line 116) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports (line 30) — requireAuth → exportLimiter → authorizePage → validated: compare any requested repository to pages_v2.github_repo_name, insert an export row at the initial JobStatus, and enqueue generation.
+- GET /api/v1/exports/:id (line 100) — Poll export job status: requireAuth → reject a non-uuid :id with 400 → fetch the export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- POST /api/v1/exports chain: requireAuth → exportLimiter → validate(createExportSchema) → handler. Auth is enforced before rate-limiting.
-- GET /api/v1/exports/:id chain: requireAuth → handler. The DB query filters `.eq("user_id", userId)` so the status poll is ownership-safe.
-- POST /api/v1/exports verifies the caller may edit the pageId BEFORE inserting the export_jobs row, via the `user_can_edit_page(p_page_id, p_user_id)` SECURITY DEFINER RPC (owner + accepted owner/editor collaborator + admin). The worker repeats this check against the exact page_id+user_id snapshot it consumes, preventing client-side mutation of a queued row from bypassing the route gate.
-- pg-boss enqueue is gated on `isQueueConfigured()` (DATABASE_URL set). If DATABASE_URL is absent, the export_jobs row is inserted but no worker job is enqueued; the handler still returns 202. This is the B1 silent-skip issue.
-- Enqueue goes through the shared web pg-boss singleton (`enqueue` from server/web/services/job-queue.ts) — one pool-capped instance per process, NOT a `new PgBoss` per request. This replaced the old B2 per-request instantiation that leaked pools and exhausted the session pooler.
-- A requested targetRepo must be a repository-only name matching the protected pages_v2.github_repo_name column after trimming. Reject missing/mismatched protected configuration, even if legacy settings JSONB contains that name. Lookup errors fail closed before job insertion. Download-only exports omit targetRepo.
+- The inline `user_can_edit_page` call this route used to own now lives in `authorizePage()` (server/web/middleware/authorize.ts) and is shared with the media routes. A denied caller therefore sees that middleware's `{error:"Access denied"}` / `{error:"Authorization check failed"}` bodies, not this route's.
+- The initial row status comes from the worker's `JobStatus` union (`INITIAL_JOB_STATUS`), not a bare string that can drift out of it.
+- The Supabase client comes from services/supabase.ts; there is no local service-role factory.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

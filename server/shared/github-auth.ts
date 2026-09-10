@@ -115,8 +115,10 @@ export async function generateGitHubAppJWT(
   const lines = pemKey.split("\n");
   const header = (lines[0] ?? "").trim();
 
-  getLogger().info("importing private key for GitHub App JWT");
-  getLogger().info({ header }, "private key header");
+  // debug, not info: the header line identifies the key format and is noise on
+  // every export in production logs.
+  getLogger().debug("importing private key for GitHub App JWT");
+  getLogger().debug({ header }, "private key header");
 
   if (header.includes("BEGIN OPENSSH PRIVATE KEY")) {
     throw new Error(
@@ -138,7 +140,7 @@ export async function generateGitHubAppJWT(
 
   let pkcs8Pem = pemKey;
   if (header.includes("BEGIN RSA PRIVATE KEY")) {
-    getLogger().info("detected PKCS#1 RSA private key; converting to PKCS#8");
+    getLogger().debug("detected PKCS#1 RSA private key; converting to PKCS#8");
     const pkcs1Der = pemToDer(pemKey);
     const pkcs8Der = pkcs1DerToPkcs8Der(pkcs1Der);
     pkcs8Pem = derToPem(pkcs8Der, "PRIVATE KEY");
@@ -155,7 +157,7 @@ export async function generateGitHubAppJWT(
       .setIssuer(appId)
       .sign(privateKeyObj);
 
-    getLogger().info("GitHub App JWT generated successfully");
+    getLogger().debug("GitHub App JWT generated successfully");
     return jwt;
   } catch (err) {
     getLogger().error({ err }, "failed to import private key");
@@ -169,11 +171,43 @@ export async function generateGitHubAppJWT(
 // Installation Access Token
 // =============================================================================
 
+/**
+ * Process-wide cache of installation tokens, keyed by app + installation.
+ *
+ * GitHub installation tokens are valid for an hour, but every call used to mint
+ * a fresh JWT (an RSA import + sign) and burn a GitHub API round-trip — on the
+ * repo-name check that runs as the user types. Entries are keyed on the
+ * response's own `expires_at` and retired {@link TOKEN_REFRESH_MARGIN_MS} early
+ * so a token can never expire mid-flight on a slow push.
+ */
+interface CachedInstallationToken {
+  token: string;
+  /** Epoch ms, from the API's `expires_at`. */
+  expiresAt: number;
+}
+
+const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;
+const installationTokenCache = new Map<string, CachedInstallationToken>();
+
+/** Test-only: drop cached tokens so each case starts from a cold cache. */
+export function resetInstallationTokenCache(): void {
+  installationTokenCache.clear();
+}
+
 export async function getInstallationAccessToken(
   appId: string,
   privateKey: string,
   installationId: string
 ): Promise<string> {
+  const cacheKey = `${appId}:${installationId}`;
+  const cached = installationTokenCache.get(cacheKey);
+  if (cached && cached.expiresAt - TOKEN_REFRESH_MARGIN_MS > Date.now()) {
+    return cached.token;
+  }
+  // Stale or absent: drop it now so a failed refresh cannot leave an expired
+  // token behind for the next caller to reuse.
+  installationTokenCache.delete(cacheKey);
+
   const jwt = await generateGitHubAppJWT(appId, privateKey);
 
   const controller = new AbortController();
@@ -206,6 +240,14 @@ export async function getInstallationAccessToken(
   }
 
   const data = await response.json() as GitHubInstallationToken;
+
+  const expiresAt = Date.parse(data.expires_at);
+  // Only cache when the API gave a parseable expiry; otherwise re-mint each
+  // time rather than guessing a lifetime.
+  if (Number.isFinite(expiresAt)) {
+    installationTokenCache.set(cacheKey, { token: data.token, expiresAt });
+  }
+
   return data.token;
 }
 

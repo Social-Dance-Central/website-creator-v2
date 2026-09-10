@@ -15,12 +15,13 @@ interface Testimonial {
 }
 
 interface TestimonialsEditorProps {
-  sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** Owning page — media is stored and authorized per page, never per section. */
+  pageId?: string;
 }
 
-export default function TestimonialsEditor({ sectionId, content, onContentChange }: TestimonialsEditorProps) {
+export default function TestimonialsEditor({ content, onContentChange, pageId }: TestimonialsEditorProps) {
   const testimonials: Testimonial[] = Array.isArray(content.testimonials)
     ? (content.testimonials as Testimonial[])
     : [];
@@ -104,7 +105,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
               label="Author photo"
               value={testimonial.authorImage ?? ""}
               onChange={(url) => { updateTestimonial(index, "authorImage", url); }}
-              pageId={sectionId}
+              pageId={pageId}
             />
           </div>
         ),

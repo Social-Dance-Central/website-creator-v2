@@ -1,49 +1,76 @@
-import { createClient } from "@supabase/supabase-js";
-import { env } from "../config/env.js";
-import type { Request, Response, NextFunction } from "express";
+import { z } from "zod";
+import type { Request, Response, NextFunction, RequestHandler } from "express";
+import { getServiceRoleClient } from "../services/supabase.js";
+import { getLogger } from "../../shared/logger.js";
 
-export async function authorizeOwnership(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const body = req.body as Record<string, unknown>;
-  const pageId = (body.pageId as string | undefined) ?? req.params.pageId;
+/**
+ * The one page-level authorization gate for the API.
+ *
+ * Authority is the `user_can_edit_page(p_page_id, p_user_id)` SECURITY DEFINER
+ * function — the same predicate the editor's save/publish path uses, so owners,
+ * accepted owner/editor collaborators and admins all pass. It is called through
+ * the service-role client because RLS would otherwise hide the very rows the
+ * check needs; the function authorizes its `p_user_id` argument itself, so the
+ * elevated key does not weaken it.
+ *
+ * This replaced an owner-only `authorizeOwnership` that had zero call sites and
+ * a fail-open shape (no pageId → `next()`). This one fails closed: a request
+ * without a valid pageId is rejected, never waved through.
+ */
+const pageIdSchema = z.string().uuid();
 
-  if (!pageId) {
-    next();
-    return;
+/** Where a pageId may come from, in priority order: validated body, then route params. */
+function extractPageId(req: Request): unknown {
+  const body: unknown = req.body;
+  if (body !== null && typeof body === "object" && "pageId" in body) {
+    return (body as { pageId: unknown }).pageId;
   }
+  return req.params.pageId;
+}
 
-  if (!req.user) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
+export function authorizePage(): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    void (async () => {
+      const userId = req.user?.id;
+      if (!userId) {
+        res.status(401).json({ error: "Not authenticated" });
+        return;
+      }
 
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    res.status(500).json({ error: "Server not configured" });
-    return;
-  }
+      const pageId = pageIdSchema.safeParse(extractPageId(req));
+      if (!pageId.success) {
+        res.status(400).json({
+          error: "Validation failed",
+          details: { pageId: ["A valid pageId is required"] },
+        });
+        return;
+      }
 
-  const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
-  if (!token) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
+      try {
+        const supabase = getServiceRoleClient();
+        const { data: canEdit, error } = (await supabase.rpc("user_can_edit_page", {
+          p_page_id: pageId.data,
+          p_user_id: userId,
+        })) as { data: boolean | null; error: { message: string } | null };
 
-  const supabase = createClient(url, key, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data } = await supabase
-    .from("pages_v2")
-    .select("id")
-    .eq("id", pageId)
-    .eq("owner_id", req.user.id)
-    .single();
+        if (error) {
+          getLogger().error({ err: error }, "page authorization check failed");
+          res.status(500).json({ error: "Authorization check failed" });
+          return;
+        }
 
-  if (!data) {
-    res.status(403).json({ error: "Access denied" });
-    return;
-  }
+        if (!canEdit) {
+          // 403 rather than 404: existence is not leaked either way, and the
+          // caller genuinely is authenticated.
+          res.status(403).json({ error: "Access denied" });
+          return;
+        }
 
-  next();
+        next();
+      } catch (err) {
+        getLogger().error({ err }, "page authorization check failed");
+        res.status(500).json({ error: "Authorization check failed" });
+      }
+    })();
+  };
 }

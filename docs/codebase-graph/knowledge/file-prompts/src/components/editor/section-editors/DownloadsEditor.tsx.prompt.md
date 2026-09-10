@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "c28d731b0dd2",
+  "reviewed_hash": "e5c5fce0bb08",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="226" blast_radius="medium" current_hash="c28d731b0dd2" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="226" blast_radius="medium" current_hash="e5c5fce0bb08" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatFileSize (line 28) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
-- [fn] DownloadsEditor (line 36, exported) — Default-exported editor component for the downloads section type. [verified]
+- [fn] formatFileSize (line 29) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
+- [fn] DownloadsEditor (line 37, exported) — Default-exported editor component for the downloads section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,7 +84,7 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content field: `files` (DownloadFile[]: {name, url, fileName, fileSize, fileType, description?}). Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is an explicit MIME-type list (not `image/*`) to match server-side ALLOWED_FILE_TYPES. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
+- Media is stored and authorized per PAGE. This editor takes `pageId` (supplied by SectionEditorRegistry) and passes it to the upload helpers; it must never pass its `sectionId` as an upload path — that produced keys under a non-existent page and now fails page authorization.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

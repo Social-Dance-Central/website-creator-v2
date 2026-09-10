@@ -14,8 +14,14 @@ vi.mock("../../config/env.js", () => ({
 }));
 
 import { runReadinessChecks } from "../health-checks.js";
+import { resetSupabaseClients } from "../supabase.js";
 
-beforeEach(() => { vi.useFakeTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  // The service-role client is memoized and captures `globalThis.fetch` when it
+  // is built; each case stubs its own fetch, so start from a fresh client.
+  resetSupabaseClients();
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();

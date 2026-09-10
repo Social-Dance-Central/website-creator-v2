@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.",
+  "purpose": "Verify page authorization via authorizePage, protected repository destinations, invalid inputs including a non-uuid job id, conditional enqueue, and per-user status retrieval.",
   "confidence": "verified",
-  "reviewed_hash": "22c1e009e21c",
+  "reviewed_hash": "6b1f1e80cc83",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="301" blast_radius="low" current_hash="22c1e009e21c" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="314" blast_radius="low" current_hash="6b1f1e80cc83" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.
+Verify page authorization via authorizePage, protected repository destinations, invalid inputs including a non-uuid job id, conditional enqueue, and per-user status retrieval.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -26,6 +26,7 @@ Verify page and protected repository authorization, invalid destinations, condit
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/exports.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -107,15 +107,21 @@ describe("POST /check-repo", () => {
     expect(res.body).toEqual({ exists: false, owner: "acme" });
   });
 
-  it("returns exists:false with the error message when github-auth throws", async () => {
+  it("502s with a fixed message when github-auth throws (never echoes the exception)", async () => {
     setGithubEnv();
-    vi.mocked(getInstallationAccessToken).mockRejectedValue(new Error("boom"));
+    // The real failure mode: github-auth embeds the private key's PEM header in
+    // its message. That must never reach the client.
+    vi.mocked(getInstallationAccessToken).mockRejectedValue(
+      new Error("GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8. Header was: -----BEGIN RSA PRIVATE KEY-----"),
+    );
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
       .send({ repoName: "myrepo" });
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: false, error: "boom" });
+    expect(res.status).toBe(502);
+    expect(res.body).toEqual({ exists: false, error: "Repository check unavailable" });
+    expect(JSON.stringify(res.body)).not.toContain("PRIVATE KEY");
+    expect(JSON.stringify(res.body)).not.toContain("PKCS#8");
   });
 });

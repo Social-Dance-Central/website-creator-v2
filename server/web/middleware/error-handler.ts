@@ -2,7 +2,15 @@ import type { Request, Response, NextFunction } from "express";
 import { getLogger } from "../../shared/logger.js";
 
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
-  void next; // required signature for Express error handler
+  // The handler now sits after the static/SPA middleware, so a stream that
+  // already started (sendFile, a Vite asset) can fail mid-flight. Writing a
+  // second set of headers there throws ERR_HTTP_HEADERS_SENT and masks the real
+  // error; hand it to Express's default handler, which destroys the socket.
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
   const message = err instanceof Error ? err.message : "Internal server error";
   const statusCode = (err as { statusCode?: number }).statusCode ?? 500;
 

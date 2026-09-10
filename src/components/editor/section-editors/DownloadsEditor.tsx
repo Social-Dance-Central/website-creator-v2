@@ -20,9 +20,10 @@ const FILE_UPLOAD_ACCEPT =
   "image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,audio/mpeg,audio/wav,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv";
 
 interface DownloadsEditorProps {
-  sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** Owning page — downloads are stored and authorized per page, never per section. */
+  pageId?: string;
 }
 
 function formatFileSize(bytes: number): string {
@@ -33,7 +34,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i] ?? "B"}`;
 }
 
-export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
+export default function DownloadsEditor({ content, onContentChange, pageId }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"upload" | "url">("upload");
@@ -50,8 +51,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
     setIsUploading(true);
     setUploadError(null);
     try {
-      const path = `pages/${sectionId}/downloads`;
-      const result = await uploadFile(file, path);
+      const result = await uploadFile(file, pageId);
       save([...files, {
         name: file.name,
         url: result.url,

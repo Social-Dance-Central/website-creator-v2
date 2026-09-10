@@ -11,6 +11,7 @@ import {
   generateGitHubAppJWT,
   getInstallationAccessToken,
   getInstallationOwner,
+  resetInstallationTokenCache,
 } from "../github-auth.js";
 
 // ── Key fixtures (generated once for the entire suite) ────────────────────────
@@ -26,6 +27,9 @@ beforeAll(async () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Installation tokens are cached process-wide; every case starts cold so it
+  // controls whether a fetch happens.
+  resetInstallationTokenCache();
 });
 
 // ── generateGitHubAppJWT: valid PKCS#8 key ────────────────────────────────────
@@ -179,6 +183,90 @@ describe("getInstallationAccessToken: API error", () => {
     await expect(
       getInstallationAccessToken("app-1", pkcs8Pem, "install-1"),
     ).rejects.toThrow(/Internal Server Error/);
+  });
+});
+
+// ── getInstallationAccessToken: caching ───────────────────────────────────────
+
+describe("getInstallationAccessToken: token cache", () => {
+  function tokenResponse(token: string, expiresAt: Date) {
+    return {
+      ok: true,
+      json: () => Promise.resolve({ token, expires_at: expiresAt.toISOString() }),
+    } as unknown as Response;
+  }
+
+  it("reuses a still-valid token instead of re-minting a JWT", async () => {
+    const inAnHour = new Date(Date.now() + 60 * 60 * 1000);
+    mockFetch.mockResolvedValueOnce(tokenResponse("ghs_cached", inAnHour));
+
+    const first = await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+    const second = await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+
+    expect(first).toBe("ghs_cached");
+    expect(second).toBe("ghs_cached");
+    expect(mockFetch).toHaveBeenCalledOnce();
+  });
+
+  it("keeps separate entries per app/installation pair", async () => {
+    const inAnHour = new Date(Date.now() + 60 * 60 * 1000);
+    mockFetch
+      .mockResolvedValueOnce(tokenResponse("ghs_one", inAnHour))
+      .mockResolvedValueOnce(tokenResponse("ghs_two", inAnHour));
+
+    const one = await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+    const two = await getInstallationAccessToken("app-1", pkcs8Pem, "install-2");
+
+    expect(one).toBe("ghs_one");
+    expect(two).toBe("ghs_two");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("re-mints inside the 5-minute refresh margin, before the token actually expires", async () => {
+    const almostExpired = new Date(Date.now() + 60 * 1000);
+    const inAnHour = new Date(Date.now() + 60 * 60 * 1000);
+    mockFetch
+      .mockResolvedValueOnce(tokenResponse("ghs_stale", almostExpired))
+      .mockResolvedValueOnce(tokenResponse("ghs_fresh", inAnHour));
+
+    expect(await getInstallationAccessToken("app-1", pkcs8Pem, "install-1")).toBe("ghs_stale");
+    expect(await getInstallationAccessToken("app-1", pkcs8Pem, "install-1")).toBe("ghs_fresh");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache when the API omits a parseable expiry", async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ token: "ghs_no_expiry", expires_at: "whenever" }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ token: "ghs_no_expiry", expires_at: "whenever" }),
+      } as unknown as Response);
+
+    await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+    await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not leave a token behind after a failed refresh", async () => {
+    const inAnHour = new Date(Date.now() + 60 * 60 * 1000);
+    mockFetch
+      .mockResolvedValueOnce(tokenResponse("ghs_first", inAnHour))
+      .mockResolvedValueOnce({
+        ok: false,
+        statusText: "Unauthorized",
+        json: () => Promise.resolve({ message: "Bad credentials" }),
+      } as unknown as Response);
+
+    await getInstallationAccessToken("app-1", pkcs8Pem, "install-1");
+    resetInstallationTokenCache();
+
+    await expect(
+      getInstallationAccessToken("app-1", pkcs8Pem, "install-1"),
+    ).rejects.toThrow(/Bad credentials/);
   });
 });
 

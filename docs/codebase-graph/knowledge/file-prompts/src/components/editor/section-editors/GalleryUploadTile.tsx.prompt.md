@@ -5,8 +5,8 @@
 {
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
   "purpose": "Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.",
-  "confidence": "inferred",
-  "reviewed_hash": "8e0e18b1aa06",
+  "confidence": "verified",
+  "reviewed_hash": "6a447b7eaacd",
   "symbols": {
     "GalleryUploadTile": {
       "purpose": "Render a gallery file picker that appends successful sequential uploads and reports progress or failures.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" loc="112" blast_radius="medium" current_hash="8e0e18b1aa06" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" loc="111" blast_radius="medium" current_hash="6a447b7eaacd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -67,6 +67,7 @@ Upload gallery images sequentially with progress, partial-success retention, var
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `pageId` is the owning page: the server derives the R2 key prefix from it and authorizes the caller against it. There is no `"uploads"` fallback prefix; without a pageId the upload fails.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,10 +6,10 @@
   "path": "server/web/services/health-checks.ts",
   "purpose": "Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.",
   "confidence": "verified",
-  "reviewed_hash": "70444353078e",
+  "reviewed_hash": "7400e57848ba",
   "symbols": {
     "checkSupabase": {
-      "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
+      "purpose": "Query export_jobs through the shared memoized service-role client with an abort signal; the client is built with no auth-refresh timers.",
       "confidence": "verified"
     },
     "elapsedMs": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" loc="142" blast_radius="medium" current_hash="70444353078e" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" loc="137" blast_radius="medium" current_hash="7400e57848ba" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -48,10 +48,10 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] withTimeout (line 41) — Reject at the response deadline and abort the HTTP transport; clear the timer when work settles. [verified]
-- [fn] checkSupabase (line 61) — Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers. [verified]
-- [fn] runProbe (line 83) — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
-- [fn] runReadinessChecks (line 102, exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
-- [fn] elapsedMs (line 139) — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
+- [fn] checkSupabase (line 61) — Query export_jobs through the shared memoized service-role client with an abort signal; the client is built with no auth-refresh timers. [verified]
+- [fn] runProbe (line 78) — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
+- [fn] runReadinessChecks (line 97, exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
+- [fn] elapsedMs (line 134) — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,17 +59,19 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/health.ts (calls, medium)
-- <- server/web/routes/health.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -81,10 +83,8 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All three dependencies gate readiness; absent configuration skips network work and returns not_configured.
-- Each response waits at most 2500ms per probe. Supabase and R2 receive AbortSignals.
-- activeProbes retains timed-out results until underlying work settles, preventing repeated polls from filling the shared queue pool.
-- Supabase probe clients disable autoRefreshToken, persistSession, and detectSessionInUrl.
+- The Supabase client comes from ./supabase.ts. It is memoized process-wide, so a suite that stubs `globalThis.fetch` per case must call `resetSupabaseClients()` in `beforeEach` — the client captures fetch when it is built.
+- Server clients must keep `autoRefreshToken:false`; this suite asserts the pending-timer count stays at zero.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

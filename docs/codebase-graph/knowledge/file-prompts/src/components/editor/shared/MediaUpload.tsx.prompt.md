@@ -5,8 +5,8 @@
 {
   "path": "src/components/editor/shared/MediaUpload.tsx",
   "purpose": "Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.",
-  "confidence": "inferred",
-  "reviewed_hash": "8c72ef4ba435",
+  "confidence": "verified",
+  "reviewed_hash": "5f1b73e5bda6",
   "symbols": {
     "filenameOf": {
       "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" loc="223" blast_radius="medium" current_hash="8c72ef4ba435" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" loc="224" blast_radius="medium" current_hash="5f1b73e5bda6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -78,8 +78,7 @@ Own the shared image/video upload field, URL mode, upload errors and image-varia
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Shared kit: the one image/video upload field for the sidebar (§3.4), parameterized by `kind` ("image" | "video"). `ImageUpload`/`VideoUpload` are thin wrappers over this — reuse those call-site wrappers before duplicating drop-box logic. See docs/editor-chrome-design-system.md.
-- The kind differences are only the icon/preview, accept/help copy, and the upload call (image also fire-and-forgets `enqueueImageVariants`). 44px drop box with Upload|URL segmented in FieldRow's action slot, inline error, drag-drop. Chrome-only tokens.
+- `pageId` is threaded straight through to `uploadImage`/`uploadVideo`/`enqueueImageVariants`. It is the page the media is authorized and stored under; never substitute a section id, and never fall back to a shared prefix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

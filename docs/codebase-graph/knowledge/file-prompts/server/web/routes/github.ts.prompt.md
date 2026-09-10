@@ -6,10 +6,10 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.",
   "confidence": "verified",
-  "reviewed_hash": "c89fa2488efc",
+  "reviewed_hash": "6218deb0384d",
   "symbols": {
     "POST /api/v1/check-repo": {
-      "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
+      "purpose": "Verify a repo exists: requireAuth → validated(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to 200 {exists:false} when creds are absent and returns 502 with a fixed message on failure.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" loc="65" blast_radius="medium" current_hash="c89fa2488efc" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" loc="69" blast_radius="medium" current_hash="6218deb0384d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
@@ -53,7 +53,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -65,7 +65,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo (line 30) — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
+- POST /api/v1/check-repo (line 30) — Verify a repo exists: requireAuth → validated(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to 200 {exists:false} when creds are absent and returns 502 with a fixed message on failure.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -80,8 +80,8 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 46-52: repoName is interpolated directly into the GitHub API URL path (`/repos/${owner}/${repoName}`). Although Zod enforces min(1) and trim(), there is no character-allowlist validation — a repoName containing `/` or `?` could alter the request path or add query parameters. Unlikely in practice (GitHub would 404) but worth noting.
-- Line 57: Error details from the GitHub API (including token-related messages) are forwarded to the client in the catch block `error.message`. Ensure these do not leak sensitive information.
+- Never echo the exception text. server/shared/github-auth.ts throws messages that embed the private key's PEM header ("Header was: -----BEGIN …") and other credential shape; this route used to return `error: err.message` with HTTP 200. The full error stays in the log, correlated by request id; the client gets `502 {exists:false, error:"Repository check unavailable"}`.
+- The editor's Advanced panel treats any non-ok response as "unknown" and shows no badge, so the status change is safe for the UI.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

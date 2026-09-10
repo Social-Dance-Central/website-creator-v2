@@ -70,6 +70,7 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/web/routes/exports.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

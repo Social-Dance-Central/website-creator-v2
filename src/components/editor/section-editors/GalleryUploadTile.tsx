@@ -19,7 +19,7 @@ import { pluralize } from "@/lib/editor/format";
 import type { GalleryImage } from "@/types";
 
 export interface GalleryUploadTileProps {
-  /** Page id → upload path prefix (`pages/<id>`), or "uploads" when absent. */
+  /** Owning page; the server derives the R2 key prefix from it. Uploads without one fail. */
   pageId?: string;
   /** The current images; new uploads are appended and handed back via `apply`. */
   existing: GalleryImage[];
@@ -40,7 +40,6 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
     if (!files || files.length === 0) return;
     const arr = Array.from(files);
     setUpload({ done: 0, total: arr.length });
-    const path = pageId ? `pages/${pageId}` : "uploads";
     const newImages: GalleryImage[] = [];
     let failure: string | null = null;
     try {
@@ -48,7 +47,7 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
         const file = arr[i];
         if (!file) continue;
         try {
-          const result = await uploadImage(file, path);
+          const result = await uploadImage(file, pageId);
           newImages.push({ url: result.url, altText: "", caption: "" });
           setUpload({ done: i + 1, total: arr.length });
         } catch (error) {
@@ -64,7 +63,7 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
         apply([...existing, ...newImages]);
         // Fire-and-forget: precompute resized variants for the new uploads.
         // Does not block or alter the upload progress bar.
-        void enqueueImageVariants(newImages.map((img) => img.url));
+        void enqueueImageVariants(pageId, newImages.map((img) => img.url));
       }
       if (failure) {
         toast.error(failure);

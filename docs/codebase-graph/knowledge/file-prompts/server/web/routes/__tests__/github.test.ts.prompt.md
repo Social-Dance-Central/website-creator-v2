@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/github.test.ts",
-  "purpose": "Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and github-auth token-acquisition errors.",
+  "purpose": "Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and the redacted 502 returned when github-auth throws a credential-bearing error.",
   "confidence": "verified",
-  "reviewed_hash": "67b75414c7e3",
+  "reviewed_hash": "fd21168e3621",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" loc="122" blast_radius="low" current_hash="67b75414c7e3" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" loc="128" blast_radius="low" current_hash="fd21168e3621" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and github-auth token-acquisition errors.
+Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and the redacted 502 returned when github-auth throws a credential-bearing error.
 <!-- AUTO:END purpose -->
 </purpose>
 

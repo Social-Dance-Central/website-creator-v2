@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/forms.test.ts",
   "purpose": "Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.",
   "confidence": "verified",
-  "reviewed_hash": "ea66d44f0661",
+  "reviewed_hash": "22e95167edf6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="209" blast_radius="low" current_hash="ea66d44f0661" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="211" blast_radius="low" current_hash="22e95167edf6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,6 +26,7 @@ Verify published-form lookup, trusted notification metadata, fail-closed deliver
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/forms.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

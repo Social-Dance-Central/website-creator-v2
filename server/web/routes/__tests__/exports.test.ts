@@ -41,6 +41,7 @@ vi.mock("../../services/job-queue.js", () => ({
 import express from "express";
 import request from "supertest";
 import { exportRoutes } from "../exports.js";
+import { resetSupabaseClients } from "../../services/supabase.js";
 
 function makeApp() {
   const app = express();
@@ -54,6 +55,7 @@ let savedDatabaseUrl: string | undefined;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetSupabaseClients();
   envMock.VITE_SUPABASE_URL = "https://x.supabase.co";
   envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
@@ -105,8 +107,10 @@ describe("POST /exports", () => {
       .post("/api/v1/exports")
       .send({ pageId: VALID_UUID });
 
+    // The check now lives in the shared authorizePage middleware, which owns
+    // this message; the route never runs.
     expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Failed to create export job" });
+    expect(res.body).toEqual({ error: "Authorization check failed" });
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
@@ -179,7 +183,7 @@ describe("GET /exports/:id", () => {
         },
       }),
     );
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${VALID_UUID}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -191,13 +195,20 @@ describe("GET /exports/:id", () => {
     });
   });
 
+  it("400s when the export job id is not a uuid", async () => {
+    createClientMock.mockReturnValue(makeSupabaseClient());
+    const res = await request(makeApp()).get("/api/v1/exports/not-a-uuid");
+
+    expect(res.status).toBe(400);
+  });
+
   it("404s when the export job is not found", async () => {
     createClientMock.mockReturnValue(
       makeSupabaseClient({
         tableResults: { export_jobs: { data: null, error: { message: "missing" } } },
       }),
     );
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${VALID_UUID}`);
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Export job not found" });
@@ -209,7 +220,7 @@ describe("GET /exports/:id", () => {
       from: () => { throw new Error("supabase internal crash"); },
     });
 
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${VALID_UUID}`);
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to fetch export job" });
@@ -219,7 +230,9 @@ describe("GET /exports/:id", () => {
 describe("POST /exports: with targetRepo field", () => {
   it.each(["owner/repo", "../repo", ".", "..", "repo?x=1", "repo#fragment", " "])(
     "rejects invalid repository destination %j before any database or queue work", async (targetRepo) => {
-      const client = makeSupabaseClient();
+      // Authorization runs first now (authorizePage), so let it pass and assert
+      // the schema still rejects the destination before any table read/enqueue.
+      const client = makeSupabaseClient({ rpcResult: { data: true, error: null } });
       createClientMock.mockReturnValue(client);
       const response = await request(makeApp()).post("/api/v1/exports")
         .send({ pageId: VALID_UUID, targetRepo });

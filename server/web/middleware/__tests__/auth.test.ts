@@ -4,8 +4,8 @@ import type { Request, Response, NextFunction } from "express";
 import { makeSupabaseClient, makeQueryBuilder } from "../../../test/supabase-mock.js";
 
 // Mutable env so individual tests can drop a key to hit the "not configured"
-// branches. `createServiceRoleClient` reads `env.SUPABASE_SERVICE_ROLE_KEY` at
-// call time, so mutating this object before invoking the middleware works.
+// branches. `getServiceRoleClient` reads `env.SUPABASE_SERVICE_ROLE_KEY` at
+// call time, so mutating this object (plus resetSupabaseClients) works.
 const { envMock } = vi.hoisted(() => ({
   envMock: {
     VITE_SUPABASE_URL: "https://proj.supabase.co",
@@ -19,6 +19,7 @@ vi.mock("../../config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 
 import { requireAuth, requireAdmin } from "../auth.js";
+import { resetSupabaseClients } from "../../services/supabase.js";
 
 function mockRes() {
   const res = {} as Response & { status: Mock; json: Mock };
@@ -30,6 +31,9 @@ type Mock = ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The service-role client is memoized process-wide; drop it so each case sees
+  // the client (and env) it just configured.
+  resetSupabaseClients();
   envMock.VITE_SUPABASE_URL = "https://proj.supabase.co";
   envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon-key";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "service-key";

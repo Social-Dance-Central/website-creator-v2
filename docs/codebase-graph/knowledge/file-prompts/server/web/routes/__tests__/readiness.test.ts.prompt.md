@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/readiness.test.ts",
-  "purpose": "Test public readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, and liveness.",
+  "purpose": "Test readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, its dedicated per-IP limiter, and unrestricted liveness.",
   "confidence": "verified",
-  "reviewed_hash": "45e444819e0d",
+  "reviewed_hash": "36dfbd4bac7b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,17 +14,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="211" blast_radius="low" current_hash="45e444819e0d" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="241" blast_radius="low" current_hash="36dfbd4bac7b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test public readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, and liveness.
+Test readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, its dedicated per-IP limiter, and unrestricted liveness.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/logger.ts
+- server/web/middleware/rate-limit.ts
+- server/web/routes/diagnostics.ts
 - server/web/routes/health.ts
 - server/web/services/health-checks.ts
 <!-- AUTO:END covers -->

@@ -4,12 +4,24 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.",
+  "purpose": "Export the editor's rate limiters — global, readiness, form, export and upload — keyed by authenticated user or a non-spoofable client IP, over resettable stores.",
   "confidence": "verified",
-  "reviewed_hash": "76b498a573d0",
+  "reviewed_hash": "00b3f80d87e2",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
+      "confidence": "verified"
+    },
+    "limiterStore": {
+      "purpose": "Construct a MemoryStore and register it for resetRateLimiters.",
+      "confidence": "verified"
+    },
+    "readinessLimiter": {
+      "purpose": "Small per-IP limiter (10 requests / 10 s) for GET /readiness, whose every hit costs a live Postgres, Supabase and R2 round-trip.",
+      "confidence": "verified"
+    },
+    "resetRateLimiters": {
+      "purpose": "Test-only: clear every limiter's hit counts so module-scoped stores do not leak a quota from one test into the next.",
       "confidence": "verified"
     }
   },
@@ -19,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="68" blast_radius="high" current_hash="76b498a573d0" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="113" blast_radius="high" current_hash="00b3f80d87e2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.
+Export the editor's rate limiters — global, readiness, form, export and upload — keyed by authenticated user or a non-spoofable client IP, over resettable stores.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (1000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
@@ -33,6 +45,8 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] clientIpKey (line 11) — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
+- [fn] limiterStore (line 36) — Construct a MemoryStore and register it for resetRateLimiters. [verified]
+- [fn] resetRateLimiters (line 46, exported) — Test-only: clear every limiter's hit counts so module-scoped stores do not leak a quota from one test into the next. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,13 +60,15 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/routes/diagnostics.ts::GET /api/v1/readiness (calls, high)
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
@@ -67,12 +83,9 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
-- `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
-- `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
-- `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
-- `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
-- Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
+- Every limiter is constructed with an explicit `MemoryStore` registered in the module's `stores` list; a limiter created without `limiterStore()` silently opts out of `resetRateLimiters()`.
+- `clientIpKey` must stay non-spoofable: verified Cloudflare IP → Railway client IP → direct socket peer, in that order.
+- Production limiters expire naturally by window; `resetRateLimiters` exists only so suites (notably server/web/__tests__/index.test.ts, which spends the whole 500-request global quota) start from a clean counter.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -84,7 +97,9 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/__tests__/index.test.ts
 - server/web/middleware/__tests__/rate-limit.test.ts
+- server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, authenticated keys, Cloudflare visitor separation, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.

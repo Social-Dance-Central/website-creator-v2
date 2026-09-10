@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/__tests__/authorize.test.ts",
-  "purpose": "Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.",
+  "purpose": "Exercise authorizePage: 401 without a user, 400 for a missing/non-uuid pageId, 403 on denial, 500 on RPC or client-construction failure, and success for owners and collaborators alike.",
   "confidence": "verified",
-  "reviewed_hash": "425369602fe7",
+  "reviewed_hash": "25b77294ccae",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="138" blast_radius="low" current_hash="425369602fe7" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="183" blast_radius="low" current_hash="25b77294ccae" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.
+Exercise authorizePage: 401 without a user, 400 for a missing/non-uuid pageId, 403 on denial, 500 on RPC or client-construction failure, and success for owners and collaborators alike.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -26,6 +26,7 @@ Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthent
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/middleware/authorize.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

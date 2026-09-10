@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/media-authorization.test.ts",
-  "purpose": "Verify media deletion with real authentication/admin middleware and mocked external Supabase/R2 boundaries.",
+  "purpose": "Verify media deletion and page-media authorization end to end with the real auth/admin/authorizePage middleware and mocked Supabase/R2 boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "bc953554bfac",
+  "reviewed_hash": "62e1cad014bb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" loc="82" blast_radius="low" current_hash="bc953554bfac" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" loc="202" blast_radius="low" current_hash="62e1cad014bb" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify media deletion with real authentication/admin middleware and mocked external Supabase/R2 boundaries.
+Verify media deletion and page-media authorization end to end with the real auth/admin/authorizePage middleware and mocked Supabase/R2 boundaries.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -26,6 +26,7 @@ Verify media deletion with real authentication/admin middleware and mocked exter
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/media.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 

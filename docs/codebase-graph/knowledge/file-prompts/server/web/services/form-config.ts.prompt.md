@@ -6,7 +6,7 @@
   "path": "server/web/services/form-config.ts",
   "purpose": "Load and validate base notification settings for a visible form section on its published page.",
   "confidence": "verified",
-  "reviewed_hash": "a165d1fd98d4",
+  "reviewed_hash": "9b40626f678f",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" loc="40" blast_radius="medium" current_hash="a165d1fd98d4" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" loc="35" blast_radius="medium" current_hash="9b40626f678f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Load and validate base notification settings for a visible form section on its p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadPublishedFormConfig (line 21, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
+- [fn] loadPublishedFormConfig (line 20, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/config/env.ts (imports, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -57,7 +58,7 @@ Load and validate base notification settings for a visible form section on its p
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Use the service-role client with ALL filters: section id, owning page id, type=form, visible=true, joined pages_v2.status=published. Return null for no matching form; reject database errors and invalid stored metadata. Hosted recipient, subject, title, and field labels come from base sections.content; translated content affects display only in this hosted path.
+- The service-role client comes from ./supabase.ts (`getServiceRoleClient`); the previous local `createClient` factory is gone. A missing key still throws, and the caller still turns that into a 500.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

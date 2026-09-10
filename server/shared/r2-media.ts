@@ -23,13 +23,14 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { getLogger } from "./logger.js";
+import { MEDIA_BUCKET_DEFAULT, uploadKeyPrefixForPage } from "./media-keys.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
 const R2_ENDPOINT = process.env.R2_ENDPOINT;
 const R2_ACCESS_KEY = process.env.R2_ACCESS_KEY;
 const R2_SECRET_KEY = process.env.R2_SECRET_KEY;
-const R2_MEDIA_BUCKET = process.env.R2_MEDIA_BUCKET ?? "sdc-media";
+const R2_MEDIA_BUCKET = process.env.R2_MEDIA_BUCKET ?? MEDIA_BUCKET_DEFAULT;
 // Public base URL of the media bucket. Canonical name is
 // R2_MEDIA_BUCKET_PUBLIC_URL (pairs with R2_MEDIA_BUCKET); the legacy
 // R2_PUBLIC_URL is still accepted. Defaults to the SDC media domain — that
@@ -118,7 +119,9 @@ function sanitizeFilename(name: string): string {
 /**
  * Generate a presigned PUT URL for a direct browser → R2 upload.
  *
- * @param path        Object key prefix (e.g. `pages/{pageId}` or `uploads`).
+ * @param path        Object key prefix, with or without a trailing slash —
+ *                    callers derive it from `uploadKeyPrefixForPage` in
+ *                    server/shared/media-keys.ts, which yields a trailing one.
  * @param filename    Original filename; sanitized before use as the key suffix.
  * @param contentType MIME type to bind to the upload.
  * @returns `{ uploadUrl, publicUrl, key }`
@@ -130,8 +133,9 @@ export async function generateMediaUploadUrl(
 ): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {
   const s3 = getClient();
   const safeName = sanitizeFilename(filename);
-  // A caller can name a new upload, but cannot mint a PUT for an existing key.
-  const key = `${path}/${randomUUID()}-${safeName}`;
+  // A caller can name a new upload, but cannot mint a PUT for an existing key:
+  // the random uuid makes every issued key new.
+  const key = `${path.replace(/\/+$/, "")}/${randomUUID()}-${safeName}`;
 
   // NB: only `ContentType` is bound here. Every header set on a presigned
   // PutObjectCommand becomes a *signed* header the browser must replay exactly,
@@ -267,7 +271,7 @@ export async function migrateUrlsToR2(
           `File too large after download (${(buffer.length / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
         );
       }
-      const key = `pages/${pageId}/media/${sanitizeFilename(filename)}`;
+      const key = `${uploadKeyPrefixForPage(pageId)}${sanitizeFilename(filename)}`;
 
       await s3.send(
         new PutObjectCommand({

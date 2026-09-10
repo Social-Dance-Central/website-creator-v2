@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Resend } from "resend";
-import { validate } from "../middleware/validate.js";
+import { validated } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 import { getLogger } from "../../shared/logger.js";
@@ -16,8 +16,6 @@ const submitFormSchema = z.object({
   sectionId: z.string().uuid(),
   formData: z.record(z.string(), z.unknown()),
 });
-
-type SubmitFormBody = z.infer<typeof submitFormSchema>;
 
 const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
 
@@ -107,9 +105,8 @@ function buildEmailHtml(params: {
 router.post(
   "/submit-form",
   formLimiter,
-  validate(submitFormSchema),
-  async (req, res) => {
-    const { pageId, sectionId, formData } = req.body as SubmitFormBody;
+  validated(submitFormSchema, async (req, res) => {
+    const { pageId, sectionId, formData } = req.body;
     let config;
     try {
       config = await loadPublishedFormConfig(pageId, sectionId);
@@ -179,7 +176,7 @@ router.post(
       getLogger().error({ err }, "error sending submission email");
       res.status(500).json({ success: false, error: "Failed to send notification email" });
     }
-  },
+  }),
 );
 
 export { router as formRoutes };

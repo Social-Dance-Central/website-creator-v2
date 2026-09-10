@@ -9,19 +9,19 @@
 
 | Method | Path | Middleware | File |
 |---|---|---|---|
-| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:28 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:116 |
-| POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:107 |
-| POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:30 |
-| GET | `/health` | — | server/web/routes/health.ts:13 |
-| GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:26 |
-| GET | `/readiness` | — | server/web/routes/health.ts:46 |
-| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:85 |
-| POST | `/delete-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:115 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:144 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:198 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:254 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:287 |
+| GET | `/readiness` | readinessLimiter | server/web/routes/diagnostics.ts:28 |
+| GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/diagnostics.ts:48 |
+| POST | `/exports` | requireAuth, exportLimiter, authorizePage(…) | server/web/routes/exports.ts:30 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:100 |
+| POST | `/submit-form` | formLimiter | server/web/routes/forms.ts:105 |
+| POST | `/check-repo` | requireAuth | server/web/routes/github.ts:30 |
+| GET | `/health` | — | server/web/routes/health.ts:15 |
+| POST | `/upload-url` | requireAuth, uploadLimiter, authorizePage(…) | server/web/routes/media.ts:110 |
+| POST | `/delete-media` | requireAuth, requireAdmin | server/web/routes/media.ts:144 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, authorizePage(…) | server/web/routes/media.ts:175 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, authorizePage(…) | server/web/routes/media.ts:241 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, authorizePage(…) | server/web/routes/media.ts:298 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter | server/web/routes/media.ts:332 |
 
 ## Section renderer ↔ editor matrix
 
@@ -131,20 +131,21 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 47 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
-- github-auth.ts — 249 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
+- github-auth.ts — 291 LOC — generateGitHubAppJWT, resetInstallationTokenCache, getInstallationAccessToken, getInstallationOwner
 - github-repository.ts — 11 LOC — githubRepositoryNameSchema, exportPageRepositorySchema
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
+- media-keys.ts — 48 LOC — MEDIA_BUCKET_DEFAULT, mediaKeyPrefixForPage, uploadKeyPrefixForPage, isKeyOwnedByPage
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - pg-boss-lifecycle.ts — 222 LOC — LifecycleLog, isTransientDbError, BackoffPolicy, STARTUP_BACKOFF, backoffDelayMs, RELEASE_STEP_TIMEOUT_MS, releasePgBoss, RetryInfo, ConnectWithRetryOptions, connectWithRetry
-- r2-media.ts — 482 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
+- r2-media.ts — 486 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
 
-- github-auth.test.ts 🧪 — 225 LOC — (no exports)
-- image-variants.test.ts 🧪 — 244 LOC — (no exports)
+- github-auth.test.ts 🧪 — 313 LOC — (no exports)
+- image-variants.test.ts 🧪 — 245 LOC — (no exports)
 - logger.test.ts 🧪 — 72 LOC — (no exports)
 - page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - pg-boss-lifecycle.test.ts 🧪 — 263 LOC — (no exports)
@@ -158,12 +159,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 125 LOC — (no exports)
+- app.ts — 74 LOC — createApp
+- index.ts — 81 LOC — (no exports)
 - instrument.ts — 6 LOC — (no exports)
 
 ### server/web/__tests__/
 
-- index.test.ts 🧪 — 108 LOC — (no exports)
+- index.test.ts 🧪 — 124 LOC — (no exports)
 
 ### server/web/config/
 
@@ -185,20 +187,20 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/middleware/
 
-- auth.ts — 90 LOC — requireAuth, requireAdmin
-- authorize.ts — 50 LOC — authorizeOwnership
+- auth.ts — 75 LOC — requireAuth, requireAdmin
+- authorize.ts — 77 LOC — authorizePage
 - cloudflare-origin.ts — 59 LOC — CLOUDFLARE_ORIGIN_HEADER, validIp, trustedCloudflareClientIp, enforceCloudflareOrigin
-- error-handler.ts — 23 LOC — errorHandler
-- rate-limit.ts — 68 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- error-handler.ts — 31 LOC — errorHandler
+- rate-limit.ts — 113 LOC — resetRateLimiters, globalLimiter, readinessLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
 - request-logger.ts — 45 LOC — requestLogger
-- validate.ts — 19 LOC — validate
+- validate.ts — 65 LOC — ValidatedRequest, ValidatedHandler, validated
 
 ### server/web/middleware/__tests__/
 
-- auth.test.ts 🧪 — 208 LOC — (no exports)
-- authorize.test.ts 🧪 — 138 LOC — (no exports)
+- auth.test.ts 🧪 — 212 LOC — (no exports)
+- authorize.test.ts 🧪 — 183 LOC — (no exports)
 - cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
 - rate-limit.test.ts 🧪 — 214 LOC — (no exports)
@@ -207,32 +209,34 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/
 
-- exports.ts — 156 LOC — exportRoutes
-- forms.ts — 186 LOC — formRoutes
-- github.ts — 65 LOC — githubRoutes
-- health.ts — 62 LOC — healthRoutes
-- media.ts — 333 LOC — mediaRoutes
+- diagnostics.ts — 65 LOC — diagnosticsRoutes
+- exports.ts — 149 LOC — exportRoutes
+- forms.ts — 183 LOC — formRoutes
+- github.ts — 69 LOC — githubRoutes
+- health.ts — 24 LOC — healthRoutes
+- media.ts — 377 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
-- exports.test.ts 🧪 — 301 LOC — (no exports)
-- forms.test.ts 🧪 — 209 LOC — (no exports)
-- github.test.ts 🧪 — 122 LOC — (no exports)
-- health.test.ts 🧪 — 112 LOC — (no exports)
-- media-authorization.test.ts 🧪 — 82 LOC — (no exports)
-- media-transcode.test.ts 🧪 — 256 LOC — (no exports)
-- media.test.ts 🧪 — 254 LOC — (no exports)
-- readiness.test.ts 🧪 — 211 LOC — (no exports)
+- exports.test.ts 🧪 — 314 LOC — (no exports)
+- forms.test.ts 🧪 — 211 LOC — (no exports)
+- github.test.ts 🧪 — 128 LOC — (no exports)
+- health.test.ts 🧪 — 118 LOC — (no exports)
+- media-authorization.test.ts 🧪 — 202 LOC — (no exports)
+- media-transcode.test.ts 🧪 — 380 LOC — (no exports)
+- media.test.ts 🧪 — 297 LOC — (no exports)
+- readiness.test.ts 🧪 — 241 LOC — (no exports)
 
 ### server/web/services/
 
-- form-config.ts — 40 LOC — FormField, loadPublishedFormConfig
-- health-checks.ts — 142 LOC — CheckStatus, CheckResult, ReadinessResult, runReadinessChecks
+- form-config.ts — 35 LOC — FormField, loadPublishedFormConfig
+- health-checks.ts — 137 LOC — CheckStatus, CheckResult, ReadinessResult, runReadinessChecks
 - job-queue.ts — 168 LOC — isQueueConfigured, enqueue, checkQueueConnection, stopWebBoss
+- supabase.ts — 76 LOC — getServiceRoleClient, createUserScopedClient, resetSupabaseClients
 
 ### server/web/services/__tests__/
 
-- health-checks.test.ts 🧪 — 64 LOC — (no exports)
+- health-checks.test.ts 🧪 — 70 LOC — (no exports)
 - job-queue.test.ts 🧪 — 116 LOC — (no exports)
 
 ### server/worker/
@@ -428,12 +432,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DownloadsEditor.tsx — 226 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 250 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 381 LOC — FormEditor
-- GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
-- HeroSectionEditor.tsx — 260 LOC — HeroSectionEditor
+- GalleryUploadTile.tsx — 111 LOC — GalleryUploadTileProps, GalleryUploadTile
+- HeroSectionEditor.tsx — 258 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 61 LOC — ImageSectionEditor
+- ImageSectionEditor.tsx — 62 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
 - LinksEditor.tsx — 64 LOC — LinksEditor
 - LocationEditor.tsx — 52 LOC — LocationEditor
@@ -441,7 +445,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 83 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 59 LOC — ShortcodeEditor
-- TestimonialsEditor.tsx — 115 LOC — TestimonialsEditor
+- TestimonialsEditor.tsx — 116 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 84 LOC — TicketTailorEditor
 - VideoEditor.tsx — 69 LOC — VideoEditor
 
@@ -493,7 +497,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 75 LOC — KineticDecorBackground
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
-- MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
+- MediaUpload.tsx — 224 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
@@ -501,7 +505,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 560 LOC — RichTextEditor
+- RichTextEditor.tsx — 562 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
@@ -519,7 +523,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DatePair.a11y.test.tsx 🧪 — 93 LOC — (no exports)
 - DividerSelector.test.tsx 🧪 — 193 LOC — (no exports)
 - FieldRow.a11y.test.tsx 🧪 — 171 LOC — (no exports)
-- ImageUpload.test.tsx 🧪 — 197 LOC — (no exports)
+- ImageUpload.test.tsx 🧪 — 199 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
 - PanelDivision.test.tsx 🧪 — 87 LOC — (no exports)
@@ -531,7 +535,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RoleBadge.test.tsx 🧪 — 47 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 190 LOC — (no exports)
 - ToggleChip.test.tsx 🧪 — 31 LOC — (no exports)
-- VideoUpload.test.tsx 🧪 — 166 LOC — (no exports)
+- VideoUpload.test.tsx 🧪 — 168 LOC — (no exports)
 
 ### src/components/public/
 
@@ -830,7 +834,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
 - logger.ts — 54 LOC — logger
-- media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
+- media-upload.ts — 330 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
 - report-error.ts — 32 LOC — reportError
@@ -851,7 +855,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
 - logger.test.ts 🧪 — 127 LOC — (no exports)
-- media-upload.test.ts 🧪 — 415 LOC — (no exports)
+- media-upload.test.ts 🧪 — 476 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 302 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)

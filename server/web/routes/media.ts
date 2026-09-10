@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
-import { validate } from "../middleware/validate.js";
+import { authorizePage } from "../middleware/authorize.js";
+import { validated } from "../middleware/validate.js";
 import { uploadLimiter } from "../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
@@ -11,6 +12,11 @@ import {
   migrateUrlsToR2,
   mediaKeyFromPublicUrl,
 } from "../../shared/r2-media.js";
+import {
+  isKeyOwnedByPage,
+  mediaKeyPrefixForPage,
+  uploadKeyPrefixForPage,
+} from "../../shared/media-keys.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 import { getLogger } from "../../shared/logger.js";
@@ -18,9 +24,14 @@ import { getLogger } from "../../shared/logger.js";
 const router = Router();
 
 /**
- * Derive a short, stable hex token (8 chars) from a string. Used to prefix
- * migrated filenames so two source URLs that share a basename (e.g. two
- * `image.jpg`s under different folders) never collide in R2.
+ * Derive a short hex token (8 chars) from a string. Used to prefix migrated
+ * filenames so two source URLs that share a basename (e.g. two `image.jpg`s
+ * under different folders) are unlikely to collide in R2.
+ *
+ * A 32-bit non-cryptographic hash: stable for a given input, but NOT
+ * collision-free and not a security boundary. Two distinct URLs can produce the
+ * same token; the practical consequence is one migrated file overwriting
+ * another within the same page prefix.
  */
 function shortHash(input: string): string {
   let hash = 0;
@@ -48,6 +59,19 @@ function deriveMigrationFilename(url: string): string {
   return `${shortHash(url)}-${basename}`;
 }
 
+/**
+ * Object keys the transcode job is allowed to touch. The job re-encodes IN
+ * PLACE, so pointing it at anything else (an image, a PDF, an exported bundle)
+ * would destroy that object. Extension-based on purpose: the key is all the
+ * job has before it downloads.
+ */
+const VIDEO_KEY_PATTERN = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
+
+/** Strip any `?query`/`#hash` so a cache-busted URL resolves the stored key. */
+function keyFromUrl(url: string): string | null {
+  return mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null;
+}
+
 // Restrict uploads to a safe set of media MIME types.
 const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
@@ -63,11 +87,10 @@ const ALLOWED_CONTENT_TYPES = [
 ] as const;
 
 const uploadUrlSchema = z.object({
-  path: z
-    .string()
-    .min(1)
-    .max(200)
-    .regex(/^[a-zA-Z0-9/_-]+$/, "Invalid path"),
+  // The caller names the page, never the key prefix: the server derives that.
+  // A caller-chosen `path` let any authenticated user mint a presigned PUT
+  // anywhere in the shared bucket, including over another tenant's objects.
+  pageId: z.string().uuid(),
   filename: z.string().min(1).max(255),
   contentType: z.enum(ALLOWED_CONTENT_TYPES),
 });
@@ -77,8 +100,10 @@ const deleteMediaSchema = z.object({
 });
 
 const transcodeVideoSchema = z.object({
-  // Public CDN URL returned by the upload flow; the worker resolves it to an R2
-  // key. Non-R2 (foreign/legacy) URLs are accepted but no-op.
+  pageId: z.string().uuid(),
+  // Public CDN URL returned by the upload flow; resolved to an R2 key here and
+  // checked against the page before the worker is allowed near it. Non-R2
+  // (foreign/legacy) URLs are accepted but no-op.
   url: z.string().url(),
 });
 
@@ -86,9 +111,9 @@ router.post(
   "/upload-url",
   requireAuth,
   uploadLimiter,
-  validate(uploadUrlSchema),
-  async (req, res) => {
-    const { path, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
+  authorizePage(),
+  validated(uploadUrlSchema, async (req, res) => {
+    const { pageId, filename, contentType } = req.body;
 
     if (!isR2MediaConfigured()) {
       // Signal the client that media storage is unavailable; it surfaces an error
@@ -98,7 +123,11 @@ router.post(
     }
 
     try {
-      const out = await generateMediaUploadUrl(path, filename, contentType);
+      const out = await generateMediaUploadUrl(
+        uploadKeyPrefixForPage(pageId),
+        filename,
+        contentType,
+      );
       res.json({
         configured: true,
         uploadUrl: out.uploadUrl,
@@ -109,16 +138,15 @@ router.post(
       getLogger().error({ err: error }, "failed to create upload URL");
       res.status(500).json({ error: "Failed to create upload URL" });
     }
-  },
+  }),
 );
 
 router.post(
   "/delete-media",
   requireAuth,
   requireAdmin,
-  validate(deleteMediaSchema),
-  async (req, res) => {
-    const { keys } = req.body as z.infer<typeof deleteMediaSchema>;
+  validated(deleteMediaSchema, async (req, res) => {
+    const { keys } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ configured: false });
@@ -132,7 +160,7 @@ router.post(
       getLogger().error({ err: error }, "failed to delete media");
       res.status(500).json({ error: "Failed to delete media" });
     }
-  },
+  }),
 );
 
 /**
@@ -140,24 +168,37 @@ router.post(
  * H.264 + faststart (overwriting it in place). Fire-and-forget from the client:
  * a missing/failed enqueue only means the original bytes are served (which may
  * not play on Android/iOS), never a failed upload. No-op for non-R2 URLs.
+ *
+ * Because the job is a destructive in-place overwrite, the resolved key must
+ * both belong to the authorized page and look like a video.
  */
 router.post(
   "/transcode-video",
   requireAuth,
   uploadLimiter,
-  validate(transcodeVideoSchema),
-  async (req, res) => {
-    const { url } = req.body as z.infer<typeof transcodeVideoSchema>;
+  authorizePage(),
+  validated(transcodeVideoSchema, async (req, res) => {
+    const { pageId, url } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: false, reason: "r2-not-configured" });
       return;
     }
 
-    const key = mediaKeyFromPublicUrl(url);
+    const key = keyFromUrl(url);
     if (!key) {
       // Foreign or legacy externally-hosted URL — can't overwrite in R2.
       res.json({ enqueued: false, reason: "not-an-r2-object" });
+      return;
+    }
+
+    if (!isKeyOwnedByPage(key, pageId)) {
+      res.status(403).json({ error: "Access denied" });
+      return;
+    }
+
+    if (!VIDEO_KEY_PATTERN.test(key)) {
+      res.status(400).json({ error: "Not a video object" });
       return;
     }
 
@@ -178,10 +219,11 @@ router.post(
       getLogger().error({ err: error }, "failed to enqueue transcode-video job");
       res.status(500).json({ error: "Failed to enqueue transcode" });
     }
-  },
+  }),
 );
 
 const generateVariantsSchema = z.object({
+  pageId: z.string().uuid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
   // R2 key. Non-R2 / non-raster URLs are dropped. Batched so a big gallery drop
   // enqueues in a single pg-boss connection.
@@ -193,29 +235,31 @@ const generateVariantsSchema = z.object({
  * images. Fire-and-forget from the client (batched once per drop): a
  * missing/failed enqueue only means the public renderer falls back to
  * Cloudflare runtime transforms, never a failed upload. Non-R2 (foreign/legacy)
- * and non-raster (svg/gif) URLs are silently dropped.
+ * and non-raster (svg/gif) URLs are silently dropped — as is anything outside
+ * the authorized page's prefix.
  */
 router.post(
   "/generate-image-variants",
   requireAuth,
   uploadLimiter,
-  validate(generateVariantsSchema),
-  async (req, res) => {
-    const { urls } = req.body as z.infer<typeof generateVariantsSchema>;
+  authorizePage(),
+  validated(generateVariantsSchema, async (req, res) => {
+    const { pageId, urls } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: 0 });
       return;
     }
 
-    // Resolve each URL → R2 key, keeping only raster objects that live in R2.
-    // Strip any ?query/#hash so a URL with a cache-buster resolves the SAME key
-    // the renderer would target (mediaKeyFromPublicUrl otherwise keeps it).
+    // Resolve each URL → R2 key, keeping only raster objects that live in R2
+    // under this page's prefix. The job writes sibling `-{width}.webp` objects,
+    // so a foreign key would mean writing into another tenant's prefix.
     const keys = Array.from(
       new Set(
         urls
-          .map((url) => mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null)
-          .filter((key): key is string => key !== null && isRasterKey(key)),
+          .map((url) => keyFromUrl(url))
+          .filter((key): key is string =>
+            key !== null && isKeyOwnedByPage(key, pageId) && isRasterKey(key)),
       ),
     );
 
@@ -244,7 +288,7 @@ router.post(
       getLogger().error({ err: error }, "failed to enqueue generate-image-variants jobs");
       res.status(500).json({ error: "Failed to enqueue image variants" });
     }
-  },
+  }),
 );
 
 const cleanupPageMediaSchema = z.object({
@@ -256,11 +300,12 @@ router.post(
   requireAuth,
   // Admin-only: this bulk-deletes ALL media under a page prefix and takes only a
   // pageId, so it must not be callable by arbitrary authenticated users
-  // (mirrors the admin gate on migrate-media-to-r2).
+  // (mirrors the admin gate on migrate-media-to-r2). `authorizePage` is layered
+  // on top so even an admin can only wipe a page they may edit.
   requireAdmin,
-  validate(cleanupPageMediaSchema),
-  async (req, res) => {
-    const { pageId } = req.body as z.infer<typeof cleanupPageMediaSchema>;
+  authorizePage(),
+  validated(cleanupPageMediaSchema, async (req, res) => {
+    const { pageId } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ success: true, message: "R2 not configured" });
@@ -269,14 +314,14 @@ router.post(
 
     try {
       const deleted = await deleteMediaObjects(
-        await listKeysByPrefix(`pages/${pageId}/`),
+        await listKeysByPrefix(mediaKeyPrefixForPage(pageId)),
       );
       res.json({ success: true, deleted });
     } catch (error) {
       getLogger().error({ err: error }, "failed to clean up page media");
       res.status(500).json({ error: "Failed to clean up page media" });
     }
-  },
+  }),
 );
 
 const migrateMediaSchema = z.object({
@@ -289,9 +334,8 @@ router.post(
   requireAuth,
   requireAdmin,
   uploadLimiter,
-  validate(migrateMediaSchema),
-  async (req, res) => {
-    const { pageId, urls } = req.body as z.infer<typeof migrateMediaSchema>;
+  validated(migrateMediaSchema, async (req, res) => {
+    const { pageId, urls } = req.body;
 
     if (!isR2MediaConfigured()) {
       // Signal the client that the R2 env vars are not set.
@@ -326,7 +370,7 @@ router.post(
       getLogger().error({ err: error }, "failed to migrate media to R2");
       res.status(500).json({ error: "Migration failed" });
     }
-  },
+  }),
 );
 
 export { router as mediaRoutes };

@@ -80,14 +80,15 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
     setIsUploading(true);
     setUploadError(null);
     try {
-      const path = pageId ? `pages/${pageId}` : "uploads";
+      // The R2 key prefix is derived server-side from the page, so uploads
+      // without one are rejected rather than landing in a shared prefix.
       if (kind === "image") {
-        const result = await uploadImage(file, path);
+        const result = await uploadImage(file, pageId);
         onChange(result.url);
         // Fire-and-forget: precompute resized variants for the new upload.
-        void enqueueImageVariants([result.url]);
+        void enqueueImageVariants(pageId, [result.url]);
       } else {
-        const result = await uploadVideo(file, path);
+        const result = await uploadVideo(file, pageId);
         onChange(result.url);
       }
     } catch (error) {

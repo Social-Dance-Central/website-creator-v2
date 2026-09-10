@@ -18,16 +18,22 @@ vi.mock("../../config/env.js", () => ({
 import express from "express";
 import request from "supertest";
 import { healthRoutes } from "../health.js";
+import { diagnosticsRoutes } from "../diagnostics.js";
 import { r2MediaStatus } from "../../../shared/r2-media.js";
+import { resetSupabaseClients } from "../../services/supabase.js";
 
 beforeEach(() => {
   createClientMock.mockReset();
+  resetSupabaseClients();
 });
 
 function makeApp() {
   const app = express();
   app.use(express.json());
+  // Mirrors production wiring: liveness is mounted ahead of the quota, the rest
+  // (diagnostics, readiness) behind it.
   app.use("/api/v1", healthRoutes);
+  app.use("/api/v1", diagnosticsRoutes);
   return app;
 }
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "eaee52516fac",
+  "reviewed_hash": "47c5559ea606",
   "symbols": {
     "HeroSectionEditor": {
       "purpose": "Default-exported editor component for the hero-block section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="eaee52516fac" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="258" blast_radius="medium" current_hash="47c5559ea606" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -90,7 +90,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields using the same names as the page-level heroContentSchema: `hero_layout` (centered|split|left|right|stacked|minimal), `hero_height` (full|large|medium|small), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates` (booleans), `title` (string, markdown-flavored), `hero_title_color`, `hero_tagline_color`, `hero_info_color` (hex via ColorPickerPopover), `tagline` (rich-text HTML), `location_text`, `start_date`, `end_date` (ISO strings), `show_hero_buttons` (boolean), `main_cta_label`, `main_cta_type` (url|whatsapp|scroll-to-section), `main_cta_target`, and the optional extra hero buttons `secondary_cta_*`, `cta3_*`, `cta4_*` (label/type/target each; up to 4 buttons total, managed by the module-level `EXTRA_CTA_SLOTS` array with "Add button" / trash-icon add-remove). Any new hero field must be added to both heroContentSchema AND the HeroBlockSection spread. Paired public renderer: `HeroBlockSection` (src/components/public/sections/HeroBlockSection.tsx). No test file covers this editor directly (see prompt testing block).
+- Media is stored and authorized per PAGE. This editor takes `pageId` (supplied by SectionEditorRegistry) and passes it to the upload helpers; it must never pass its `sectionId` as an upload path — that produced keys under a non-existent page and now fails page authorization.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

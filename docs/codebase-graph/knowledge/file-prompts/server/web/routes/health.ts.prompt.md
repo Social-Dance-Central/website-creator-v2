@@ -4,20 +4,12 @@
 ```json
 {
   "path": "server/web/routes/health.ts",
-  "purpose": "Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.",
+  "purpose": "Serve the minimal public liveness probe — the only router mounted ahead of the global rate limiter.",
   "confidence": "verified",
-  "reviewed_hash": "084c1988fad8",
+  "reviewed_hash": "471af80adf51",
   "symbols": {
     "GET /api/v1/health": {
-      "purpose": "Return only status, service, and timestamp for unauthenticated liveness probes.",
-      "confidence": "verified"
-    },
-    "GET /api/v1/health/diagnostics": {
-      "purpose": "Require an authenticated admin before returning process memory, uptime, and R2 configuration.",
-      "confidence": "verified"
-    },
-    "GET /api/v1/readiness": {
-      "purpose": "Return 200 ready or 503 not_ready with per-dependency status and latency.",
+      "purpose": "Return only status, service and timestamp for unauthenticated liveness probes; constant-cost and never rate limited.",
       "confidence": "verified"
     }
   },
@@ -27,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="62" blast_radius="high" current_hash="084c1988fad8" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" loc="24" blast_radius="high" current_hash="471af80adf51" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.
+Serve the minimal public liveness probe — the only router mounted ahead of the global rate limiter.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -45,15 +37,7 @@ Serve minimal public liveness, admin-only process and R2 configuration diagnosti
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/middleware/auth.ts::requireAdmin (calls, high)
-- -> server/web/middleware/auth.ts::requireAuth (calls, high)
-- -> server/shared/logger.ts::getLogger (calls, medium)
-- -> server/shared/r2-media.ts::r2MediaStatus (calls, medium)
-- -> server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
-- -> server/shared/logger.ts (imports, medium)
-- -> server/shared/r2-media.ts (imports, medium)
-- -> server/web/middleware/auth.ts (imports, medium)
-- -> server/web/services/health-checks.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -61,31 +45,26 @@ Serve minimal public liveness, admin-only process and R2 configuration diagnosti
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/MediaMigrationSection.tsx (calls, high) — Fetches /api/v1/health/diagnostics with the session bearer token; repair requires r2Media.publicUrl.
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> server/shared/r2-media.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 13) — Return only status, service, and timestamp for unauthenticated liveness probes.
-- GET /api/v1/health/diagnostics (line 26) — Require an authenticated admin before returning process memory, uptime, and R2 configuration.
-- GET /api/v1/readiness (line 46) — Return 200 ready or 503 not_ready with per-dependency status and latency.
+- GET /api/v1/health (line 15) — Return only status, service and timestamp for unauthenticated liveness probes; constant-cost and never rate limited.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- GET `/api/v1/health` is unauthenticated and returns only status, service, and timestamp for platform health checks.
-- GET `/api/v1/health/diagnostics` runs requireAuth followed by requireAdmin before exposing memory, uptime, and r2MediaStatus().
-- GET `/api/v1/readiness` performs live dependency round-trips (Postgres, Supabase, R2) and returns 503 when a gating dependency is unreachable; it must never restart on transient blips.
-- `r2MediaStatus()` reports credential presence booleans rather than secret values.
-- The editor media-repair action consumes diagnostics `r2Media.publicUrl` with a bearer token.
+- This router must stay constant-cost and disclose nothing: it is mounted before `globalLimiter` so Railway's platform healthcheck keeps succeeding while a noisy visitor from the same edge IP has spent the API quota.
+- Readiness and admin diagnostics moved to server/web/routes/diagnostics.ts, which is mounted after the limiter. Do not move them back here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
