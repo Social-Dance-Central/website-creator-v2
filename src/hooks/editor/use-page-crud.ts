@@ -15,6 +15,19 @@ export interface UsePageCrudResult {
   recoveryData: unknown;
   loadPage: () => Promise<void>;
   loadPageById: (pageId: string) => Promise<void>;
+  /**
+   * Save the live page. Returns `false` for two distinct reasons a caller may
+   * need to tell apart: a hard failure (network/validation/version-conflict
+   * error — `error`/`saveConflict` state is set, a toast already fired), OR a
+   * "soft" false where the save itself succeeded but `store.getState().page`
+   * had already moved on to a newer edit by the time the RPC resolved (no
+   * error, nothing to surface — the newer edit's own save is what matters).
+   * Also resolves `false` synchronously with no error when there is no page
+   * to save or a prior conflict is still unresolved. Callers that only care
+   * about "did my in-flight save actually persist" (e.g. publish, which
+   * re-checks `store.getState().page !== page` itself) should not treat every
+   * `false` as an error to report.
+   */
   savePage: () => Promise<boolean>;
 }
 
@@ -110,6 +123,10 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
+      // Deliberately non-deterministic: there is no admin page-picker UI yet, so
+      // this is a stopgap to land admins on *some* real page rather than a dead
+      // end. Don't "fix" this into a stable/first-row pick without adding a
+      // proper picker — the randomness itself isn't the bug.
       const randomRow = anyRows[Math.floor(Math.random() * anyRows.length)];
       if (!randomRow) {
         setError("Failed to load page data. Please try refreshing.");

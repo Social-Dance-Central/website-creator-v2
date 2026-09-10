@@ -60,17 +60,21 @@ export interface DbSection {
  *                  theme_id, published_at
  *   page_settings: favicon_url, google_analytics_id, custom_domain
  *
- * Several are actively written (`appPageToDbWrites` in
- * src/lib/supabase/adapters.ts writes `favicon_url`, and explicitly writes
- * `undefined` for nav_mode / nav_links / custom_css / custom_head_html), so a
- * value can be stored and then be invisible forever. Reading one of them
- * "because the column is right there" is how silent read/write asymmetry gets
- * introduced: the field must be added to `pageSchema`, unpacked here, packed by
- * the write side, and covered by the round-trip guard
- * (src/lib/supabase/__tests__/adapters.roundtrip.test.ts) — all four, or not at
- * all. (A related column, `page_settings.password_hash`, is deliberately NOT
- * declared here: both RPCs strip it with `to_jsonb(ps.*) - 'password_hash'`, and
- * it must stay off the client payload.)
+ * Some are actively written (`appPageToDbWrites` in src/lib/supabase/adapters.ts
+ * explicitly writes `undefined` for nav_mode / nav_links / custom_css /
+ * custom_head_html), so a value can be stored and then be invisible forever.
+ * Reading one of them "because the column is right there" is how silent
+ * read/write asymmetry gets introduced: the field must be added to
+ * `pageSchema`, unpacked here, packed by the write side, and covered by the
+ * round-trip guard (src/lib/supabase/__tests__/adapters.roundtrip.test.ts) —
+ * all four, or not at all. (A related column, `page_settings.password_hash`, is
+ * deliberately NOT declared here: both RPCs strip it with
+ * `to_jsonb(ps.*) - 'password_hash'`, and it must stay off the client payload.)
+ *
+ * `favicon_url` is no longer written either: `favicon` is the canonical copy,
+ * packed into `hero_content` via `HERO_CONTENT_FIELDS` below — the
+ * `page_settings.favicon_url` column was a legacy mirror that nothing read
+ * (see `RpcSettingsRow` below), so the write side stopped populating it.
  */
 export interface RpcPageRow {
   version?: number;

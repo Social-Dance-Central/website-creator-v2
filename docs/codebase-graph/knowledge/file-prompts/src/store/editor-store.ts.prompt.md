@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates and conflict/error state across concurrent editing.",
   "confidence": "verified",
-  "reviewed_hash": "8ba474b5f44a",
+  "reviewed_hash": "2dbfac8c72ff",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="8ba474b5f44a" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="2dbfac8c72ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,14 +90,14 @@
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/SaveRecovery.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- <- src/hooks/editor/use-autosave.ts (imports, medium)
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -136,7 +136,6 @@
 - shares_data_with <- src/components/editor/panels/sections/use-section-selection.ts (high)
 - shares_data_with <- src/components/editor/panels/sections/use-sections-dnd.ts (high)
 - shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (high)
-- shares_data_with <- src/hooks/editor/use-backup-recovery.ts (high)
 - shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (high)

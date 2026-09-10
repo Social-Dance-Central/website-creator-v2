@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "dcf476d76014",
+  "reviewed_hash": "d4043dbc927f",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="dcf476d76014" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="d4043dbc927f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,6 +98,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
