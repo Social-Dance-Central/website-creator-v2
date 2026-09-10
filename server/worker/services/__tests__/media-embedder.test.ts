@@ -312,6 +312,43 @@ describe("rewriteMediaUrls", () => {
     // returns a new object
     expect(result).not.toBe(input);
   });
+
+  it("rewrites correctly when one mapped URL is a strict prefix of another (W-H2)", () => {
+    // Regression: Supabase render/transform variants commonly share a base URL that
+    // differs only by a trailing query string. Replacing the shorter (prefix) URL
+    // first used to corrupt the longer URL into a path that was never downloaded.
+    const shortUrl = "https://cdn.test/render/image/a.jpg";
+    const longUrl = "https://cdn.test/render/image/a.jpg?width=800";
+    const input = {
+      thumb: shortUrl,
+      full: longUrl,
+    };
+    const map = new Map([
+      [shortUrl, "/media/a_small.jpg"],
+      [longUrl, "/media/a_large.jpg"],
+    ]);
+
+    const result = rewriteMediaUrls(input, map) as typeof input;
+
+    expect(result.thumb).toBe("/media/a_small.jpg");
+    expect(result.full).toBe("/media/a_large.jpg");
+  });
+
+  it("still rewrites correctly regardless of Map insertion order", () => {
+    const shortUrl = "https://cdn.test/render/image/a.jpg";
+    const longUrl = "https://cdn.test/render/image/a.jpg?width=800";
+    const input = { thumb: shortUrl, full: longUrl };
+    // insertion order reversed vs. the previous test
+    const map = new Map([
+      [longUrl, "/media/a_large.jpg"],
+      [shortUrl, "/media/a_small.jpg"],
+    ]);
+
+    const result = rewriteMediaUrls(input, map) as typeof input;
+
+    expect(result.thumb).toBe("/media/a_small.jpg");
+    expect(result.full).toBe("/media/a_large.jpg");
+  });
 });
 
 // ── downloadMediaFiles (IO) ─────────────────────────────────────────────────

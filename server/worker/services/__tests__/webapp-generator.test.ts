@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("../../config/env.js", () => ({
@@ -9,7 +12,13 @@ vi.mock("../../config/env.js", () => ({
   } as Record<string, string | undefined>,
 }));
 
-import { sanitizeForExport, extractChildPages, extractFormRecipients } from "../webapp-generator.js";
+import {
+  sanitizeForExport,
+  extractChildPages,
+  extractFormRecipients,
+  stripFormSubmitOnlyFields,
+  generateWebapp,
+} from "../webapp-generator.js";
 
 describe("sanitizeForExport", () => {
   it("converts a bare null to undefined", () => {
@@ -81,6 +90,118 @@ describe("extractFormRecipients", () => {
       "es@example.com",
       "owner@example.com",
     ]);
+  });
+});
+
+describe("stripFormSubmitOnlyFields", () => {
+  it("strips notificationEmail and emailSubject from form sections, leaves other content intact", () => {
+    const pageData = {
+      sections: [
+        {
+          id: "contact",
+          type: "form",
+          content: { notificationEmail: "owner@example.com", emailSubject: "New lead", formTitle: "Contact us" },
+        },
+        { id: "hero", type: "hero", content: { notificationEmail: "should-stay@example.com" } },
+      ],
+    };
+
+    const result = stripFormSubmitOnlyFields(pageData);
+    const sections = result.sections as Array<Record<string, unknown>>;
+
+    expect(sections[0]!.content).toEqual({ formTitle: "Contact us" });
+    // non-form sections are untouched, even if they happen to share a field name
+    expect(sections[1]!.content).toEqual({ notificationEmail: "should-stay@example.com" });
+  });
+
+  it("strips translated overrides for form sections only, and does not mutate the input", () => {
+    const pageData = {
+      sections: [
+        { id: "contact", type: "form", content: { notificationEmail: "owner@example.com" } },
+        { id: "hero", type: "hero", content: {} },
+      ],
+      translations: {
+        es: {
+          sections: {
+            contact: { content: { notificationEmail: "es@example.com", formTitle: "Contáctanos" } },
+            hero: { content: { notificationEmail: "ignored@example.com" } },
+          },
+        },
+      },
+    };
+    const before = JSON.parse(JSON.stringify(pageData));
+
+    const result = stripFormSubmitOnlyFields(pageData);
+    const translations = result.translations as Record<string, { sections: Record<string, { content: unknown }> }>;
+
+    expect(translations.es!.sections.contact!.content).toEqual({ formTitle: "Contáctanos" });
+    expect(translations.es!.sections.hero!.content).toEqual({ notificationEmail: "ignored@example.com" });
+    // original input object is untouched
+    expect(pageData).toEqual(before);
+  });
+
+  it("strips fields from a form section carried onto child_pages", () => {
+    const pageData = {
+      child_pages: [
+        { id: 1, slug: "contact", section: { type: "form", content: { notificationEmail: "owner@example.com" } } },
+      ],
+    };
+
+    const result = stripFormSubmitOnlyFields(pageData);
+    const childPages = result.child_pages as Array<{ section: { content: unknown } }>;
+    expect(childPages[0]!.section.content).toEqual({});
+  });
+});
+
+describe("generateWebapp form data leak (W-H1)", () => {
+  it("keeps notificationEmail/emailSubject out of the client pageData.ts while server.js still gets them", async () => {
+    const project = mkdtempSync(join(tmpdir(), "form-leak-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: {
+            id: "site",
+            slug: "site",
+            title: "Form leak fixture",
+            default_language: "en",
+            sections: [
+              {
+                id: "contact",
+                type: "form",
+                show: true,
+                layout: "full",
+                label: "Contact",
+                content: {
+                  notificationEmail: "owner@example.com",
+                  emailSubject: "New lead",
+                  formTitle: "Contact us",
+                  fields: [],
+                },
+              },
+            ],
+          },
+          supabaseUrl: "https://example.supabase.co",
+          supabaseAnonKey: "fixture",
+        },
+        project,
+      );
+
+      expect(output.success).toBe(true);
+      const pageDataFile = output.files.find((f) => f.path === "src/data/pageData.ts");
+      const serverFile = output.files.find((f) => f.path === "server.js");
+
+      expect(pageDataFile?.content).not.toContain("notificationEmail");
+      expect(pageDataFile?.content).not.toContain("owner@example.com");
+      expect(pageDataFile?.content).not.toContain("emailSubject");
+      expect(pageDataFile?.content).toContain("Contact us");
+
+      // server.js's baked-in allowlist/config is unaffected — it is built separately
+      // from the un-stripped page data (see Step 2b in generateWebapp).
+      expect(serverFile?.content).toContain("owner@example.com");
+      expect(serverFile?.content).toContain("New lead");
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
   });
 });
 
