@@ -15,7 +15,6 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**", "server/**"],
-      exclude: ["oldeditor/**"],
       // Global lines floor — fails `test:coverage` (and therefore CI) on
       // regression. Set ~3pts under the measured ~88.9% so routine refactors
       // have headroom; raise it as coverage grows. Lines only (not per-file):
@@ -25,7 +24,7 @@ export default defineConfig({
     },
     // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
     // them during typecheck/build); exclude it or every server test runs twice.
-    exclude: ["oldeditor/**", "**/node_modules/**", "server-dist/**", ".context/**", "local-exports/**"],
+    exclude: ["**/node_modules/**", "server-dist/**", ".context/**", "local-exports/**"],
     // Worker forks accumulate heap across jsdom-heavy test files; with ~2,300
     // tests a fork can exceed node's ~4GB default old-space cap and die with
     // "Worker exited unexpectedly", failing the run even when every test

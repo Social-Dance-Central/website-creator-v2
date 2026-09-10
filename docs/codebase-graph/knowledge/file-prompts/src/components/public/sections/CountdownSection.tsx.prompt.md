@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/CountdownSection.tsx",
   "purpose": "Renders a live countdown timer section in six visual styles (cards, simple, flip, minimal, circles, underline) with timezone-aware target resolution.",
   "confidence": "verified",
-  "reviewed_hash": "cbb71bbc65e7",
+  "reviewed_hash": "f35141b7f001",
   "symbols": {
     "CountdownSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" blast_radius="medium" current_hash="cbb71bbc65e7" review_status="verified">
+<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" blast_radius="medium" current_hash="f35141b7f001" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,7 @@
 - Consumes content fields: `targetDate` (YYYY-MM-DD string), `targetTime` (HH:MM, default "00:00"), `timezone` (IANA tz string, optional), `expiredText`, `style`, `alignment`, `glowColor` — all passed from SectionRenderer.
 - Paired editor: `CountdownEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — all text is plain strings.
-- `resolveTargetMoment` is pure (no hooks); its timezone offset algorithm relies on `toLocaleString` which requires a valid IANA timezone string — invalid timezones will produce NaN and the countdown will show expired.
+- `resolveTargetMoment` is pure (no hooks); its timezone offset algorithm relies on `toLocaleString` which requires a valid IANA timezone string. An unparseable `targetDate`/`targetTime`, or an invalid timezone, produces a NaN target moment; `calculateTimeLeft` has an explicit `Number.isNaN(difference)` check (NaN fails a plain `<= 0` comparison) that treats this as expired, so the section renders `expiredText` rather than "NaN" units.
 - The setInterval is set up in useEffect with [targetDate, targetTime, timezone] deps — changes to these props restart the timer cleanly.
 - `timeLeft` is null on first render before the effect fires; `if (!timeLeft) return null` prevents a flash of the expired state.
 - style="circles" uses SVG arc progress with `circumference * (1 - progress)` stroke-dashoffset — progress is unit.value / unit.max (e.g. seconds/60).
@@ -71,7 +71,8 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 13-21 (resolveTargetMoment): timezone offset calculation via toLocaleString is a polyfill-style approach — it silently produces wrong results for invalid IANA timezone strings (NaN difference → immediate expiry).
+- Lines 13-21 (resolveTargetMoment): timezone offset calculation via toLocaleString is a polyfill-style approach — it returns an Invalid Date (NaN) for invalid IANA timezone strings rather than throwing.
+- calculateTimeLeft's `Number.isNaN(difference) || difference <= 0` guard is load-bearing: NaN comparisons are always `false`, so a plain `difference <= 0` check alone lets a NaN target (unparseable date/time or invalid timezone) fall through to `setTimeLeft`, rendering literal "NaN" in every unit forever. Do not drop the `Number.isNaN` half of that guard.
 - Lines 42-68 (useEffect/setInterval): the effect returns a cleanup that clears the interval — do not remove the return or add async logic without re-verifying cleanup.
 - Lines 95 (`if (!timeLeft) return null`): this null-guard must remain; removing it causes the expired state to flash on first render before targetDate is validated.
 - Lines 197-246 (circles style): SVG circumference math uses fixed size=90 and strokeWidth=4 — changing these constants without updating the formula breaks the arc rendering.
@@ -85,7 +86,7 @@
 <!-- SEMANTIC:BEGIN testing-notes -->
 Test file: `src/components/public/sections/__tests__/CountdownSection.test.tsx`
 Run: `npx vitest run src/components/public/sections/__tests__/CountdownSection.test.tsx`
-Key cases: no targetDate shows placeholder, expired target shows expiredText, each style variant renders correct DOM structure, glowColor applied as inline style, timer updates on interval (use fake timers), timezone offset applied correctly (use a fixed date).
+Key cases: no targetDate shows placeholder, expired target shows expiredText, an unparseable targetDate renders expiredText (not "NaN"), each style variant renders correct DOM structure, glowColor applied as inline style, timer updates on interval (use fake timers), timezone offset applied correctly (use a fixed date).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

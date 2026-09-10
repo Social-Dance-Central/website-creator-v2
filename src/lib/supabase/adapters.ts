@@ -5,6 +5,7 @@ import {
   rpcResponseToAppPage as sharedRpcResponseToAppPage,
   HERO_CONTENT_FIELDS,
   SETTINGS_JSONB_FIELDS,
+  SECTION_DESIGN_FIELDS,
 } from "@shared/page-adapter";
 import type { DbSection, RpcFullPage } from "@shared/page-adapter";
 
@@ -65,43 +66,11 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     bgValue = section.background_video ?? null;
   }
 
+  // Driven by the shared SECTION_DESIGN_FIELDS registry (server/shared/page-adapter.ts)
+  // so this stays symmetric with the read side (dbSectionToApp) — see that
+  // registry's doc comment for why a single shared list matters here.
   const design: Record<string, unknown> = {};
-  const designFields = [
-    "card_style",
-    "card_span",
-    "title_alignment",
-    "title_heading_level",
-    "title_color",
-    "subtitle_color",
-    "show_title",
-    "show_subtitle",
-    "gradient_start",
-    "gradient_end",
-    "overlay_opacity",
-    // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
-    "background_image_mobile",
-    // Card background (paints the card box; the line background stays in bg_type/bg_value).
-    "card_background_type",
-    "card_background_color",
-    "card_gradient_start",
-    "card_gradient_end",
-    "card_background_image",
-    "card_background_video",
-    "card_overlay_opacity",
-    "card_hide_border",
-    "navigation_mode",
-    "parent_section_id",
-    "page_slug",
-    "hidden_location",
-    "hidden_parent_id",
-    "divider_type",
-    "divider_color",
-    "divider_intensity",
-    "spacing_to_next",
-    "full_width_inset",
-  ] as const;
-
-  for (const field of designFields) {
+  for (const field of SECTION_DESIGN_FIELDS) {
     const val = (section as Record<string, unknown>)[field];
     if (val !== undefined) {
       design[field] = val;
