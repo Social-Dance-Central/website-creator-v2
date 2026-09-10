@@ -2,8 +2,10 @@
  * @file server/shared/r2-media.ts
  * @description Cloudflare R2 client for editor media uploads (presigned PUT).
  *
- * Self-contained: reads `process.env` directly so it works without touching the
- * Zod env schemas. R2 is the sole media store; when it is not fully configured,
+ * Config comes from `sharedEnv` (server/shared/env.ts's `baseEnvSchema`)
+ * rather than either process-specific schema: this module runs in both the
+ * web process (presigned uploads) and the worker (transcode/export media
+ * embedding). R2 is the sole media store; when it is not fully configured,
  * uploads are rejected (see `src/lib/media-upload.ts`) — there is no fallback.
  *
  * Media lives in a single bucket (default `sdc-media`) under caller-supplied
@@ -26,21 +28,22 @@ import { getR2Client } from "./r2-client.js";
 import { safeFetch } from "./safe-download.js";
 import { getLogger } from "./logger.js";
 import { mediaUploadPathForPage } from "./media-keys.js";
+import { sharedEnv } from "./env.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
-const R2_ENDPOINT = process.env.R2_ENDPOINT;
-const R2_ACCESS_KEY = process.env.R2_ACCESS_KEY;
-const R2_SECRET_KEY = process.env.R2_SECRET_KEY;
-const R2_MEDIA_BUCKET = process.env.R2_MEDIA_BUCKET ?? "sdc-media";
+const R2_ENDPOINT = sharedEnv.R2_ENDPOINT;
+const R2_ACCESS_KEY = sharedEnv.R2_ACCESS_KEY;
+const R2_SECRET_KEY = sharedEnv.R2_SECRET_KEY;
+const R2_MEDIA_BUCKET = sharedEnv.R2_MEDIA_BUCKET;
 // Public base URL of the media bucket. Canonical name is
 // R2_MEDIA_BUCKET_PUBLIC_URL (pairs with R2_MEDIA_BUCKET); the legacy
 // R2_PUBLIC_URL is still accepted. Defaults to the SDC media domain — that
 // domain must be attached to the R2 media bucket as a custom domain in
 // Cloudflare for the resulting URLs to actually resolve.
 const R2_MEDIA_BUCKET_PUBLIC_URL =
-  process.env.R2_MEDIA_BUCKET_PUBLIC_URL ??
-  process.env.R2_PUBLIC_URL ??
+  sharedEnv.R2_MEDIA_BUCKET_PUBLIC_URL ??
+  sharedEnv.R2_PUBLIC_URL ??
   "https://media.socialdancecentral.com";
 
 /**
@@ -396,8 +399,8 @@ export async function putMediaObject(
  */
 export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
   if (urls.length === 0) return;
-  const token = process.env.CLOUDFLARE_API_TOKEN;
-  const zoneId = process.env.CLOUDFLARE_ZONE_ID;
+  const token = sharedEnv.CLOUDFLARE_API_TOKEN;
+  const zoneId = sharedEnv.CLOUDFLARE_ZONE_ID;
   if (!token || !zoneId) {
     getLogger().warn(
       "CDN purge skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID unset); " +

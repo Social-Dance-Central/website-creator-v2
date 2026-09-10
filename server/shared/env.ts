@@ -5,6 +5,10 @@ const optionalUrl = z.preprocess(
   z.string().url().optional(),
 );
 
+// Empty string -> undefined, but no URL-format enforcement (matches the
+// pre-existing plain-string reads in server/shared/r2-media.ts).
+const optionalString = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
+
 export const baseEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   VITE_SUPABASE_URL: optionalUrl,
@@ -14,12 +18,32 @@ export const baseEnvSchema = z.object({
   // Errors-only by default (0). Init in server/shared/sentry.ts reads process.env
   // directly; this entry documents + validates the var.
   SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+  // Railway's deploy commit SHA. Init in server/shared/sentry.ts reads process.env
+  // directly (same reason as SENTRY_DSN above); this entry documents + validates it.
+  RAILWAY_GIT_COMMIT_SHA: z.string().optional(),
   // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
   // server/shared/logger.ts); set explicitly to override on a deploy.
   LOG_LEVEL: z.preprocess(
     (v) => (v === "" ? undefined : v),
     z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
   ),
+
+  // R2 media store (server/shared/r2-media.ts) — used by both the web process
+  // (presigned uploads) and the worker (transcode/export media embedding), so
+  // it lives here rather than in either process-specific schema. Separate from
+  // the worker's own R2_EXPORTS_BUCKET below (same credentials, different bucket).
+  R2_ENDPOINT: optionalUrl,
+  R2_ACCESS_KEY: z.string().optional(),
+  R2_SECRET_KEY: z.string().optional(),
+  R2_MEDIA_BUCKET: z.string().default("sdc-media"),
+  // Canonical public base URL of the media bucket; legacy R2_PUBLIC_URL is still
+  // accepted. Both default (in code) to the SDC media domain when unset.
+  R2_MEDIA_BUCKET_PUBLIC_URL: optionalString,
+  R2_PUBLIC_URL: optionalString,
+  // Cloudflare CDN cache purge (server/shared/r2-media.ts purgeMediaCdnCache).
+  // Best-effort: purge is skipped (with a warning) when either is unset.
+  CLOUDFLARE_API_TOKEN: z.string().optional(),
+  CLOUDFLARE_ZONE_ID: z.string().optional(),
 });
 
 export const workerEnvSchema = baseEnvSchema.extend({
@@ -33,14 +57,44 @@ export const workerEnvSchema = baseEnvSchema.extend({
   GITHUB_APP_INSTALLATION_ID: z.string().optional(),
   // Not used by the worker at all — only baked into exported sites' own runtime.
   RESEND_API_KEY: z.string().optional(),
-  R2_ENDPOINT: optionalUrl,
-  R2_ACCESS_KEY: z.string().optional(),
-  R2_SECRET_KEY: z.string().optional(),
   R2_EXPORTS_BUCKET: z.string().default("sdc-exports"),
   // Local-only: when set, the generated site and the "GitHub push" are written to
   // this directory instead of Cloudflare R2 / the GitHub API (a filesystem mock of
   // both sinks, for end-to-end local testing). See docs/LOCAL_DEVELOPMENT.md.
   EXPORT_LOCAL_DIR: z.string().optional(),
+  // Worker's own health-check HTTP port. Read directly from process.env in
+  // server/worker/index.ts's startHealthServer() because that must run BEFORE
+  // this schema is validated (it has to hold the platform PORT even in stub
+  // mode); this entry documents + validates it. Defaults match server/web's PORT.
+  PORT: z.coerce.number().default(8080),
+  // Tunable concurrency for the image-variant encoder (server/worker/index.ts).
+  // Kept as a raw string (not coerced) so an unset/invalid value falls back to
+  // "1" exactly like the pre-existing `Number(...) || 1` parsing, instead of
+  // failing env validation outright.
+  VARIANT_WORKER_CONCURRENCY: z.string().optional(),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
+
+export type BaseEnv = z.infer<typeof baseEnvSchema>;
+
+function loadBaseEnv(): BaseEnv {
+  const result = baseEnvSchema.safeParse(process.env);
+  if (!result.success) {
+    const formatted = result.error.flatten().fieldErrors as Record<string, string[]>;
+    const message = Object.entries(formatted)
+      .map(([key, errors]) => `  ${key}: ${errors.join(", ")}`)
+      .join("\n");
+    throw new Error(`Invalid shared environment variables:\n${message}`);
+  }
+  return result.data;
+}
+
+/**
+ * Parsed env for modules under server/shared/* that run in BOTH the web and
+ * worker processes (e.g. r2-media.ts) and therefore can't depend on either
+ * process-specific schema — importing the worker's would wrongly require
+ * DATABASE_URL from the web process, and vice versa. Safe to parse eagerly:
+ * every field in baseEnvSchema is optional or defaulted.
+ */
+export const sharedEnv = loadBaseEnv();

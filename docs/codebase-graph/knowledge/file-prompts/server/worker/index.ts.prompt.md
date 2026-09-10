@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "a4ef4492d1a9",
+  "reviewed_hash": "c74301b3c4a3",
   "symbols": {
     "job:generate-export": {
       "purpose": "Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a4ef4492d1a9" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="c74301b3c4a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -110,6 +110,8 @@ Retain bounded connection pools, fresh-instance startup retries and release on s
 - Every boot applies `queueRowPolicy()` to each job queue with BOTH `createQueue` and `updateQueue`: `create_queue` is ON CONFLICT DO NOTHING and returns early for an existing queue, so only `updateQueue` migrates a pre-existing deployment's row.
 - The pg-boss constructor deliberately carries NO retryLimit/retryDelay/expireInSeconds: those only default jobs this instance sends, so they never governed the web service's enqueues.
 - Shutdown races `boss.stop()` against a hard deadline; a wedged in-flight query must not hold the process open until SIGKILL.
+- `VARIANT_WORKER_CONCURRENCY` is read via `env.VARIANT_WORKER_CONCURRENCY` (declared as a raw optional string on `workerEnvSchema`, not coerced) so an unset/invalid value still falls back to `1` through the existing `Number(...) || 1` parsing, matching pre-existing behavior exactly.
+- `startHealthServer()`'s PORT read is INTENTIONALLY `process.env.PORT` directly, not `env.PORT` — it runs (and must keep working) before `workerEnvSchema` is parsed, including in stub mode. PORT is also declared on `workerEnvSchema` purely so it's documented/validated when parsing does succeed; do not "fix" this call site to use the parsed `env`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -53,8 +53,8 @@ function getSupabaseServiceClient() {
  */
 function getR2PublicUrl(): string {
   return (
-    process.env.R2_MEDIA_BUCKET_PUBLIC_URL ??
-    process.env.R2_PUBLIC_URL ??
+    env.R2_MEDIA_BUCKET_PUBLIC_URL ??
+    env.R2_PUBLIC_URL ??
     "https://media.socialdancecentral.com"
   );
 }

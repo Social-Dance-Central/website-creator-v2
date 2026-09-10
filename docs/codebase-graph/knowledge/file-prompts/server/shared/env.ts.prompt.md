@@ -4,12 +4,24 @@
 ```json
 {
   "path": "server/shared/env.ts",
-  "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker.",
+  "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker, plus an eagerly-parsed sharedEnv for modules used by both processes.",
   "confidence": "verified",
-  "reviewed_hash": "f38bfda7f358",
+  "reviewed_hash": "02be91d35443",
   "symbols": {
+    "BaseEnv": {
+      "purpose": "Inferred TypeScript type for the fully-parsed base (cross-process) environment.",
+      "confidence": "verified"
+    },
     "baseEnvSchema": {
-      "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry).",
+      "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry, Railway release SHA, R2 media store, Cloudflare CDN purge).",
+      "confidence": "verified"
+    },
+    "loadBaseEnv": {
+      "purpose": "Parse baseEnvSchema against process.env once at module load; throws a formatted error listing every failing field (mirrors loadEnv in server/web/config/env.ts and server/worker/config/env.ts).",
+      "confidence": "verified"
+    },
+    "sharedEnv": {
+      "purpose": "Parsed baseEnvSchema singleton for server/shared/* modules (e.g. r2-media.ts) that run in both the web and worker processes and cannot depend on either process-specific env schema.",
       "confidence": "verified"
     },
     "WorkerEnv": {
@@ -17,7 +29,7 @@
       "confidence": "verified"
     },
     "workerEnvSchema": {
-      "purpose": "Zod schema extending baseEnvSchema with worker-specific variables (DB, R2, GitHub App, Resend).",
+      "purpose": "Zod schema extending baseEnvSchema with worker-specific variables (DB, R2 exports bucket, GitHub App, Resend, health-check PORT, variant concurrency).",
       "confidence": "verified"
     }
   },
@@ -27,17 +39,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="f38bfda7f358" review_status="verified">
+<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="02be91d35443" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `workerEnvSchema` extends `baseEnvSchema` with worker-only variables. GitHub App variables (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID) are `.optional()` here because the worker boots and runs exports without them; they are validated at runtime inside `github-auth.ts` only when the push-to-GitHub step runs. `VITE_SUPABASE_PUBLISHABLE_KEY` is the anon/publishable key — it is safe to embed in exported sites and is explicitly NOT the service role key.
+
+`baseEnvSchema` also carries the R2 media store (R2_ENDPOINT/R2_ACCESS_KEY/R2_SECRET_KEY/R2_MEDIA_BUCKET/R2_MEDIA_BUCKET_PUBLIC_URL/R2_PUBLIC_URL) and Cloudflare CDN purge (CLOUDFLARE_API_TOKEN/CLOUDFLARE_ZONE_ID) variables, plus RAILWAY_GIT_COMMIT_SHA. These are read by BOTH the web process (presigned uploads) and the worker (transcode/export media embedding), which is why they live in the base schema instead of either process-specific one — `sharedEnv` (this file) is the resulting parsed singleton `server/shared/r2-media.ts` imports directly, rather than either process's `env`. `workerEnvSchema` inherits R2_ENDPOINT/R2_ACCESS_KEY/R2_SECRET_KEY from base (not redeclared) alongside its own R2_EXPORTS_BUCKET — same credentials, different bucket, used by `server/worker/services/zip-generator.ts` / `server/worker/jobs/generate-export.ts` via the worker's own `env`. SENTRY_DSN/SENTRY_TRACES_SAMPLE_RATE/RAILWAY_GIT_COMMIT_SHA/NODE_ENV are documented+validated here but `server/shared/sentry.ts` still reads `process.env` directly for them (must run before any schema parses, and must still report during worker stub mode) — do not "fix" that call site to use `env`/`sharedEnv` without re-reading that file's own doc comment first. Likewise `server/worker/index.ts`'s health-check PORT is read directly from `process.env` because it runs before `workerEnvSchema` is parsed; PORT is declared on `workerEnvSchema` purely for documentation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] loadBaseEnv — Parse baseEnvSchema against process.env once at module load; throws a formatted error listing every failing field (mirrors loadEnv in server/web/config/env.ts and server/worker/config/env.ts). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,6 +64,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/r2-media.ts (imports, medium)
 - <- server/worker/config/env.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -58,6 +73,7 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: env:server
+- shares_data_with <- server/shared/r2-media.ts (medium)
 - shares_data_with <- server/worker/config/env.ts (medium)
 - shares_data_with <- server/worker/index.ts (medium)
 <!-- AUTO:END shared_state -->
@@ -70,11 +86,14 @@
 - `workerEnvSchema` extends `baseEnvSchema` — all base fields are present in the worker's parsed env. Adding a new shared field belongs in `baseEnvSchema`; worker-only fields go in the `.extend({})` block.
 - GitHub App env vars are `.optional()` intentionally: the worker boots and runs exports without them; presence is checked at call time in `github-auth.ts`.
 - LOG_LEVEL normalizes empty strings to undefined; nonempty values must be a supported log level.
+- `sharedEnv` is safe to parse eagerly at module load only because every field on `baseEnvSchema` is optional or defaulted; adding a required field to `baseEnvSchema` would make `sharedEnv` throw at import time for BOTH processes (including any script that transitively imports `server/shared/r2-media.ts`).
+- New env vars read by a module under `server/shared/*` that is imported by both the web process and the worker belong on `baseEnvSchema` (consumed via `sharedEnv`), never duplicated ad hoc into just one process's schema.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not import `server/web/config/env.ts` or `server/worker/config/env.ts` from a module under `server/shared/*` that both processes load — the worker's schema requires `DATABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` and would throw in the web process, and vice versa. Use `sharedEnv` from this file instead (see `server/shared/r2-media.ts`).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

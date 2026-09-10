@@ -25,6 +25,15 @@ const envSchema = z.object({
     z.string().min(32).optional(),
   ),
 
+  // Set by Railway's own runtime; used as a signal that the process is running
+  // there (server/web/middleware/rate-limit.ts trusts X-Real-IP only then).
+  RAILWAY_ENVIRONMENT_ID: z.string().optional(),
+
+  // Backs the shared web pg-boss instance (server/web/services/job-queue.ts).
+  // Optional: enqueue routes degrade to "queue unavailable" when unset (e.g.
+  // local dev without Postgres).
+  DATABASE_URL: z.string().optional(),
+
   // GitHub App — optional on the web server; only used by the repo-existence
   // check (/api/v1/check-repo). The worker requires these for the actual push.
   GITHUB_APP_ID: z.string().optional(),

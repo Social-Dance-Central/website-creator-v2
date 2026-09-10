@@ -45,6 +45,8 @@
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/export-local.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
+- <- server/web/routes/exports.ts (imports, medium)
+- <- server/web/routes/media.ts (imports, medium)
 - <- server/web/services/job-queue.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

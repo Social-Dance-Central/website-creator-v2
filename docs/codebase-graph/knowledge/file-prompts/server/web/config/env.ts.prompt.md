@@ -6,7 +6,7 @@
   "path": "server/web/config/env.ts",
   "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
   "confidence": "verified",
-  "reviewed_hash": "bf048925c4c8",
+  "reviewed_hash": "69155b80c450",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="bf048925c4c8" review_status="verified">
+<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="69155b80c450" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,8 +45,11 @@
 - <- server/web/config/cors-origins.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/cloudflare-origin.ts (imports, medium)
+- <- server/web/middleware/rate-limit.ts (imports, medium)
+- <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
+- <- server/web/services/job-queue.ts (imports, medium)
 - <- server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -66,6 +69,8 @@
 - `CLOUDFLARE_ORIGIN_SECRET` is optional during rollout, but when set it must contain at least 32 characters; the editor origin guard then requires Cloudflare to overwrite `X-SDC-Origin-Verify` with the same value.
 - `WebEnv` is exported as a type alias of `z.infer<typeof envSchema>` — consumers must import `env` (the value) not re-parse `process.env` themselves.
 - LOG_LEVEL normalizes empty strings to undefined; nonempty values must be a supported log level.
+- `RAILWAY_ENVIRONMENT_ID` is a plain optional string used only as a "running on Railway" signal (`server/web/middleware/rate-limit.ts` trusts `X-Real-IP` only when it is set) — not validated for format.
+- `DATABASE_URL` is optional here (unlike the worker's required `z.string().url()`): the web process only enqueues via the shared pg-boss instance (`server/web/services/job-queue.ts`) and degrades to "queue unavailable" when unset; it is intentionally NOT `.url()`-validated so a malformed value still fails at pg-boss connect time (matching pre-existing behavior) rather than at boot.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
