@@ -64,7 +64,7 @@ export function useBackupRecovery(
 
   const handleRestore = useCallback(() => {
     if (!backup || skipRecovery) return;
-    const { page, setPage } = store.getState();
+    const { page, replacePage } = store.getState();
     if (!page || page.id !== backup.pageId) return;
     // Merge the snapshot onto the current page: a full backup restores
     // palette/hero/SEO + sections; a normalized legacy backup restores sections.
@@ -72,8 +72,14 @@ export function useBackupRecovery(
     // updated_at) — the backup can carry a stale version captured before a
     // later save bumped the DB row, and spreading that stale value here would
     // make every subsequent save fail with a version-conflict error forever.
-    setPage({ ...page, ...backup.page, version: page.version, updated_at: page.updated_at });
-    store.getState().markDirty();
+    // Use replacePage, NOT setPage: setPage resets `persistedPage` — the save
+    // RPC's deletion baseline (`p_deletions` diffs persistedPage against the
+    // live page). If the restored backup dropped sections or page nodes the DB
+    // still has, resetting persistedPage to this snapshot would make that diff
+    // compute empty, so the next save never tombstones them and the "deleted"
+    // content silently resurrects on reload. replacePage swaps `page` and
+    // marks the store dirty without touching persistedPage.
+    replacePage({ ...page, ...backup.page, version: page.version, updated_at: page.updated_at });
     setBackup(null);
     onResolved?.();
   }, [backup, store, skipRecovery, onResolved]);
