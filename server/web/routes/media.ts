@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
-import { uploadLimiter } from "../middleware/rate-limit.js";
+import { uploadLimiter, deleteMediaLimiter } from "../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -72,8 +72,22 @@ const uploadUrlSchema = z.object({
   contentType: z.enum(ALLOWED_CONTENT_TYPES),
 });
 
+/** Max object keys per delete request (matches the migrate endpoint's URL cap). */
+const MAX_DELETE_KEYS = 200;
+
+/**
+ * An R2 object key as this app mints them: page prefixes (`pages/<id>/…`),
+ * legacy section-id download prefixes, and `uploads/…`. Same charset as the
+ * upload path plus `.` for filenames; must not start with `/` or `.`.
+ */
+const mediaKeySchema = z
+  .string()
+  .min(1)
+  .max(1024) // R2/S3 key limit
+  .regex(/^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/, "Invalid media key");
+
 const deleteMediaSchema = z.object({
-  keys: z.array(z.string()),
+  keys: z.array(mediaKeySchema).min(1).max(MAX_DELETE_KEYS),
 });
 
 const transcodeVideoSchema = z.object({
@@ -116,6 +130,7 @@ router.post(
   "/delete-media",
   requireAuth,
   requireAdmin,
+  deleteMediaLimiter,
   validate(deleteMediaSchema),
   async (req, res) => {
     const { keys } = req.body as z.infer<typeof deleteMediaSchema>;

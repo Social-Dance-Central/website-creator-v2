@@ -26,6 +26,7 @@ vi.mock("../../middleware/auth.js", () => ({
 
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
+  deleteMediaLimiter: (_q: any, _s: any, n: any) => n(),
   formLimiter: (_q: any, _s: any, n: any) => n(),
   exportLimiter: (_q: any, _s: any, n: any) => n(),
   globalLimiter: (_q: any, _s: any, n: any) => n(),
