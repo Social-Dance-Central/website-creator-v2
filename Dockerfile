@@ -17,9 +17,12 @@ FROM node:24.21.0-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 # The export worker publishes sites with a git smart-HTTP packfile push
-# (server/worker/services/github-push.ts). The slim base has no git binary.
+# (server/worker/services/github-push.ts). The slim base has no git binary, and
+# git's HTTPS transport verifies GitHub's cert against the system CA store — so
+# ca-certificates is required too (it is only a Recommends of git, which
+# --no-install-recommends would otherwise skip, leaving "CAfile: none").
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends git \
+  && apt-get install -y --no-install-recommends git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
