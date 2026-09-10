@@ -6,7 +6,7 @@
   "path": "server/web/services/__tests__/job-queue.test.ts",
   "purpose": "Verify the real pg-boss pool releases stalled startup connections and skips already-aborted readiness calls; with a mocked pg-boss, verify the web instance's budgeted options (max 2, schedule/supervise off) and that a failed start() closes the orphaned pool before a fresh instance is built.",
   "confidence": "verified",
-  "reviewed_hash": "745912910c40",
+  "reviewed_hash": "be7461ef4f5e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/__tests__/job-queue.test.ts" language="ts" loc="116" blast_radius="low" current_hash="745912910c40" review_status="verified" template="light">
+<file_context path="server/web/services/__tests__/job-queue.test.ts" language="ts" loc="116" blast_radius="low" current_hash="be7461ef4f5e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,7 +30,7 @@ Verify the real pg-boss pool releases stalled startup connections and skips alre
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Uses a local ephemeral TCP port with no real database or credentials. Allows 10 seconds for the configured 5-second connection deadline; always closes sockets and server.
+Run `npx vitest run server/web/services/__tests__/job-queue.test.ts`; preserve merged queue policy, repository authorization and publish monitoring contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

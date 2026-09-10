@@ -17,11 +17,13 @@ vi.mock("../../config/env.js", () => ({
 
 import express from "express";
 import request from "supertest";
+import { clearAuthenticationCache } from "../../middleware/auth.js";
 import { healthRoutes } from "../health.js";
 import { r2MediaStatus } from "../../../shared/r2-media.js";
 
 beforeEach(() => {
   createClientMock.mockReset();
+  clearAuthenticationCache();
 });
 
 function makeApp() {

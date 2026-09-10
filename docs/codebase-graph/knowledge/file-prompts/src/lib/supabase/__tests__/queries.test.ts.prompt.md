@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/__tests__/queries.test.ts",
   "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
   "confidence": "verified",
-  "reviewed_hash": "6c641b8a51db",
+  "reviewed_hash": "4dda82719d0b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="722" blast_radius="low" current_hash="6c641b8a51db" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="714" blast_radius="low" current_hash="4dda82719d0b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,7 +30,7 @@ Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabas
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Uses table-dispatched query builders and auth mocks; no Supabase Storage mock remains because media uploads use R2. Run npx vitest run src/lib/supabase/__tests__/queries.test.ts.
+Run `npx vitest run src/lib/supabase/__tests__/queries.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

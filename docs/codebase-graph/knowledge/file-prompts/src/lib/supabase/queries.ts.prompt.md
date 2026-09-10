@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/queries.ts",
-  "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
+  "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "c071c440c245",
+  "reviewed_hash": "e3e3eee47a21",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -36,6 +36,10 @@
       "purpose": "Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC.",
       "confidence": "verified"
     },
+    "IncompletePageError": {
+      "purpose": "Preserve original RPC data when a page cannot be loaded safely.",
+      "confidence": "verified"
+    },
     "listCollaborators": {
       "purpose": "List page_collaborators rows for a page, oldest invite first.",
       "confidence": "verified"
@@ -56,6 +60,10 @@
       "purpose": "Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs).",
       "confidence": "verified"
     },
+    "SaveConflictError": {
+      "purpose": "Identify optimistic-concurrency conflicts requiring explicit recovery.",
+      "confidence": "verified"
+    },
     "savePage": {
       "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success.",
       "confidence": "verified"
@@ -71,11 +79,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="477" blast_radius="high" current_hash="c071c440c245" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" loc="495" blast_radius="high" current_hash="e3e3eee47a21" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.
+Read pages with loss-aware recovery and save transactional revision-checked explicit changes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -87,17 +95,19 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - [fn] resolvePageRole (line 59) — Resolve the current user's role on a page. [docstring]
 - [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
 - [fn] createPage (line 125, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
-- [fn] fetchPage (line 172, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
-- [fn] savePage (line 233, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
-- [fn] fetchBlogPosts (line 253, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 272, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
-- [fn] deleteBlogPost (line 291, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 306, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 356, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 386, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 410, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 439, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 460, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [class] IncompletePageError (line 172, exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
+- [fn] fetchPage (line 178, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [class] SaveConflictError (line 244, exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
+- [fn] savePage (line 246, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [fn] fetchBlogPosts (line 270, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (line 290, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
+- [fn] deleteBlogPost (line 309, exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (line 324, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (line 374, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (line 404, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (line 428, exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (line 457, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (line 478, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -125,6 +135,9 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
@@ -134,6 +147,7 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/pages/section-page/use-section-page-data.ts (imports, medium)
@@ -148,18 +162,13 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` and re-validates against `lenientPageSchema` (whose `sections` accept the strict-or-`unknownSectionSchema` union) before giving up. This means a single section with invalid `content` degrades to a pass-through shape instead of nulling the whole page — do NOT re-validate the recovered page against strict `pageSchema` or the recovery is defeated.
-- `savePage` calls the `save_full_page` RPC (p_page_id, p_page, p_settings, p_sections) which does a clean-replace of all sections — no incremental patch.
-- `addCollaborator` uses the `add_collaborator` RPC (p_page_id, p_email, p_role); `getPageOwnerEmail` uses `get_page_owner_email` (p_page_id); `transferPageOwnership` uses `transfer_page_ownership` (p_page_id, p_email) — all are SECURITY DEFINER RPCs.
-- All functions call `getSupabaseClient()` on entry; they never cache the client reference themselves.
-- Error-returning functions (fetchPage, fetchBlogPosts, listMyPages, listCollaborators) return null/[] on error rather than throwing; RPC-mutation functions (addCollaborator, transferPageOwnership) throw a user-friendly Error so callers can surface a toast.
+save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error. Incomplete loads retain raw RPC data and block saves. Page/blog request failures are distinct from empty results; malformed blog records reject.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 189–228 — two-pass lenient parse in `fetchPage`: the recovery pass validates against `lenientPageSchema`, so a section that only satisfies `unknownSectionSchema` (bad `content`) is carried through degraded; only a section that fails BOTH strict and unknown parsing is silently dropped. A bad schema migration could still silently discard such sections without surfacing an error to the user.
-- Line 230 — `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included.
+Missing payload entries must not imply deletion. Never silently discard malformed saved content or automatically overwrite a conflicting revision.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

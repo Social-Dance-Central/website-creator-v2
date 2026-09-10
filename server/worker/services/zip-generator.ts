@@ -14,6 +14,7 @@
 import { readFileSync, statSync } from "node:fs";
 import JSZip from "jszip";
 import { env } from "../config/env.js";
+import { getR2Client } from "../../shared/r2-client.js";
 import { getLogger } from "../../shared/logger.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 
@@ -61,7 +62,7 @@ export async function createZipFromFiles(
     return null;
   }
 
-  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
 
   const zip = new JSZip();
 
@@ -79,14 +80,7 @@ export async function createZipFromFiles(
 
   const body = await zip.generateAsync({ type: "nodebuffer" });
 
-  const client = new S3Client({
-    region: "auto",
-    endpoint: env.R2_ENDPOINT,
-    credentials: {
-      accessKeyId: env.R2_ACCESS_KEY ?? "",
-      secretAccessKey: env.R2_SECRET_KEY ?? "",
-    },
-  });
+  const client = getR2Client(env.R2_ENDPOINT, env.R2_ACCESS_KEY, env.R2_SECRET_KEY);
 
   const key = `exports/${jobId}/site.zip`;
 

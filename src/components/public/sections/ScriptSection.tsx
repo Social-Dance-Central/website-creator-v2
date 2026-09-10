@@ -25,8 +25,7 @@ export default function ScriptSection({
 
     containerEl.innerHTML = "";
 
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = scriptContent;
+    const tempDiv = new DOMParser().parseFromString(scriptContent, "text/html");
 
     const appendedScripts: HTMLScriptElement[] = [];
     const scripts = tempDiv.querySelectorAll("script");

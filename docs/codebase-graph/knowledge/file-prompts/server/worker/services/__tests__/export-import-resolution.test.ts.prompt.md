@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/export-import-resolution.test.ts",
   "purpose": "Guard against uncollected-dependency export bugs by running the real webapp generator and asserting every runtime @/ import in exported TS/TSX files resolves to a collected file.",
   "confidence": "verified",
-  "reviewed_hash": "97378fe7f479",
+  "reviewed_hash": "a1f353182e5a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="187" blast_radius="low" current_hash="97378fe7f479" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="207" blast_radius="low" current_hash="a1f353182e5a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Guard against uncollected-dependency export bugs by running the real webapp gene
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Slow: beforeAll runs the real generateWebapp() against the live filesystem and then esbuild-strips every collected TS/TSX file; intended as a CI regression guard, not a fast unit test.
+Run `npx vitest run server/worker/services/__tests__/export-import-resolution.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

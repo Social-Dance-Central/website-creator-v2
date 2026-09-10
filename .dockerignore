@@ -14,3 +14,9 @@ coverage/
 .omc/
 *.log
 .DS_Store
+
+# Never bake workspace credentials or local output into service images.
+.env
+.env.*
+!.env.example
+local-exports/

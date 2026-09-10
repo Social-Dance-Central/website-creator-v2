@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/auth.ts",
-  "purpose": "Provide Express middleware that enforces Supabase Bearer-token authentication and admin-role authorization for API routes.",
+  "purpose": "Authenticate requests with reused Supabase clients and bounded successful-token caching.",
   "confidence": "verified",
-  "reviewed_hash": "e3966d2726db",
+  "reviewed_hash": "2a678eb7be4e",
   "symbols": {
     "createServiceRoleClient": {
       "purpose": "Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing.",
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" loc="90" blast_radius="high" current_hash="e3966d2726db" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" loc="116" blast_radius="high" current_hash="2a678eb7be4e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide Express middleware that enforces Supabase Bearer-token authentication and admin-role authorization for API routes.
+Authenticate requests with reused Supabase clients and bounded successful-token caching.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Two Supabase clients are created on every request (not cached): one anon-key client for token validation via `getUser`, one service-role client for the `user_roles` RLS-bypass lookup. `requireAdmin` must always be composed after `requireAuth` — it reads `req.user.id` which is only set by `requireAuth`.
@@ -44,10 +44,11 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createTokenValidationClient (line 5) — Create a per-request anon-key Supabase client used to validate the Bearer token via getUser. [verified]
-- [fn] createServiceRoleClient (line 12) — Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing. [verified]
-- [fn] requireAuth (line 19, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
-- [fn] requireAdmin (line 52, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
+- [fn] clearAuthenticationCache (line 11, exported) — Clear short-lived verification state after an explicit local invalidation. [docstring]
+- [fn] createTokenValidationClient (line 19) — Create a per-request anon-key Supabase client used to validate the Bearer token via getUser. [verified]
+- [fn] createServiceRoleClient (line 24) — Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing. [verified]
+- [fn] requireAuth (line 30, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
+- [fn] requireAdmin (line 78, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,6 +70,7 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
@@ -85,25 +87,21 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `requireAuth` must run before `requireAdmin` in any middleware chain; `requireAdmin` does not re-validate the token, only checks `req.user.id`.
-- `requireAuth` attaches `req.user = { id: user.id, email: user.email }` — downstream handlers may assume both fields are present when `requireAuth` has passed.
-- `requireAdmin` uses a service-role Supabase client (bypasses RLS) to query `user_roles` with `.eq("role", "admin").maybeSingle()` — the role string must be exactly `"admin"`.
-- A missing `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` causes `createTokenValidationClient` to throw, resulting in a 401 "Token validation failed" response.
-- A missing `SUPABASE_SERVICE_ROLE_KEY` causes `createServiceRoleClient` to throw, resulting in a 500 "Server not configured for admin checks" response (verified by test at line 135).
+Remote verification precedes caching. Cache at most 1000 successful tokens for 30 seconds or JWT expiry, whichever is earlier. Distinguish invalid credentials (401) from provider outages (503). Bound Supabase requests to 10 seconds.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 5-17: Supabase clients are created on every `requireAuth` / `requireAdmin` invocation (no singleton caching) — high-traffic routes will pay the construction cost on each request.
-- Lines 30-31 (`requireAuth`): `supabase.auth.getUser(token)` validates the JWT remotely; any network failure hits the catch block and returns 401 "Token validation failed" — callers cannot distinguish a bad token from a Supabase outage.
-- Lines 68-86 (`requireAdmin`): the service-role client has full DB access; a bug in the query (e.g. dropping the `.eq("role", "admin")` filter) would grant admin to all authenticated users.
+Authorization is rechecked separately per page and at worker execution. Brief authentication caching is not a permission cache.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/auth.test.ts
+- server/web/routes/__tests__/health.test.ts
+- server/web/routes/__tests__/media-authorization.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/web/middleware/__tests__/auth.test.ts`

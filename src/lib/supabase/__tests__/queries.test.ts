@@ -170,12 +170,10 @@ describe("listMyPages", () => {
     expect(pages[0]).toMatchObject({ id: "p1", title: "My Page", slug: "my-slug", userRole: "owner" });
   });
 
-  it("returns [] when the pages query errors", async () => {
+  it("rejects when the pages query errors", async () => {
     orderPages.mockResolvedValueOnce({ data: null, error: { message: "access denied" } });
 
-    const pages = await listMyPages();
-
-    expect(pages).toEqual([]);
+    await expect(listMyPages()).rejects.toThrow("Could not load pages");
   });
 
   it("assigns collaborator role from page_collaborators when user is not the owner", async () => {
@@ -486,6 +484,7 @@ describe("fetchPage", () => {
 
 describe("savePage", () => {
   const minimalPage = {
+    version: 0,
     id: "p1",
     owner_id: "u1",
     slug: "my-slug",
@@ -496,24 +495,22 @@ describe("savePage", () => {
     default_language: "en",
   };
 
-  it("calls save_full_page RPC and returns true on success", async () => {
-    rpc.mockResolvedValueOnce({ error: null });
+  it("calls versioned save RPC and returns the new revision", async () => {
+    rpc.mockResolvedValueOnce({ data: 1, error: null });
 
     const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
 
     expect(rpc).toHaveBeenCalledWith(
-      "save_full_page",
+      "save_full_page_v2",
       expect.objectContaining({ p_page_id: "p1" }),
     );
-    expect(ok).toBe(true);
+    expect(ok).toBe(1);
   });
 
-  it("returns false when the RPC errors", async () => {
+  it("throws when the RPC errors", async () => {
     rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
 
-    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
-
-    expect(ok).toBe(false);
+    await expect(savePage(minimalPage as Parameters<typeof savePage>[0])).rejects.toThrow("save failed");
   });
 });
 
@@ -549,22 +546,17 @@ describe("fetchBlogPosts", () => {
     expect(posts[0]).toMatchObject({ id: "bp1", title: "Hello World" });
   });
 
-  it("returns [] when the query errors", async () => {
+  it("rejects when the query errors", async () => {
     orderBlog.mockResolvedValueOnce({ data: null, error: { message: "rls denied" } });
 
-    const posts = await fetchBlogPosts("p1");
-
-    expect(posts).toEqual([]);
+    await expect(fetchBlogPosts("p1")).rejects.toThrow("Could not load blog posts");
   });
 
-  it("silently drops rows that fail schema validation", async () => {
+  it("rejects incomplete blog data instead of silently dropping posts", async () => {
     const badRow = { ...validPost, id: 999 }; // id must be string
     orderBlog.mockResolvedValueOnce({ data: [badRow, validPost], error: null });
 
-    const posts = await fetchBlogPosts("p1");
-
-    expect(posts).toHaveLength(1);
-    expect(posts[0]?.id).toBe("bp1");
+    await expect(fetchBlogPosts("p1")).rejects.toThrow("Some blog posts could not be loaded safely");
   });
 });
 

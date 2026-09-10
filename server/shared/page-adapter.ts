@@ -73,6 +73,7 @@ export interface DbSection {
  * it must stay off the client payload.)
  */
 export interface RpcPageRow {
+  version?: number;
   id: string;
   owner_id: string;
   slug: string;
@@ -438,6 +439,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     status: page.status,
     created_at: page.created_at,
     updated_at: page.updated_at,
+    version: page.version,
 
     // Hero layout (dedicated column)
     hero_layout: page.hero_layout,

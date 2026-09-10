@@ -50,7 +50,7 @@ Run `npm test`, `npm run typecheck`, `npm run build`, and `npm run lint` before 
   committed semantic graph; [`INSIGHTS.md`](docs/codebase-graph/knowledge/INSIGHTS.md) is the
   architecture overview + known risks.
 - [`supabase/README.md`](supabase/README.md) — which migration currently owns each database
-  function, RLS policy, and enum, plus the `save_full_page` full-replace contract.
+  function, RLS policy, and enum, plus the versioned save and explicit-deletion contract.
 - [Publish / Export pipeline](docs/publish-export-pipeline.md) — how Publish generates a site and pushes it to GitHub, the two-service Railway topology, required env vars, and the operational gotchas (read before touching the export worker, GitHub integration, or deploy config).
 
 ## Status

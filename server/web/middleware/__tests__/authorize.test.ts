@@ -1,137 +1,35 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { Request, Response, NextFunction } from "express";
-import { makeSupabaseClient } from "../../../test/supabase-mock.js";
-
-const { envMock } = vi.hoisted(() => ({
-  envMock: {
-    VITE_SUPABASE_URL: "https://proj.supabase.co",
-    VITE_SUPABASE_PUBLISHABLE_KEY: "anon-key",
-  } as Record<string, string | undefined>,
-}));
-const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
-
-vi.mock("../../config/env.js", () => ({ env: envMock }));
-vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
-
-import { authorizeOwnership } from "../authorize.js";
-
-type Mock = ReturnType<typeof vi.fn>;
-function mockRes() {
-  const res = {} as Response & { status: Mock; json: Mock };
-  res.status = vi.fn(() => res);
-  res.json = vi.fn(() => res);
-  return res;
+import type { Request, Response } from "express";
+const { rpc, abortSignal } = vi.hoisted(() => ({ rpc: vi.fn(), abortSignal: vi.fn() }));
+vi.mock("../../config/env.js", () => ({ env: { VITE_SUPABASE_URL: "https://example.test", VITE_SUPABASE_PUBLISHABLE_KEY: "test" } }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc }) }));
+import { authorizeOwnership, isPageMediaKey } from "../authorize.js";
+const pageId = "123e4567-e89b-12d3-a456-426614174000";
+beforeEach(() => { vi.clearAllMocks(); rpc.mockReturnValue({ abortSignal }); abortSignal.mockResolvedValue({ data: true, error: null }); });
+async function check(body: object = { pageId }, user: Request["user"] = { id: "editor" }) {
+  const req = { body, user, params: {}, headers: { authorization: "Bearer test" } } as Request;
+  const res = { status: vi.fn(), json: vi.fn() }; res.status.mockReturnValue(res);
+  const next = vi.fn(); await authorizeOwnership(req, res as unknown as Response, next); return { res, next };
 }
-function makeReq(over: Partial<Request>): Request {
-  return { headers: {}, body: {}, params: {}, ...over } as Request;
-}
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  envMock.VITE_SUPABASE_URL = "https://proj.supabase.co";
-  envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon-key";
-});
-
-describe("authorizeOwnership", () => {
-  it("passes through (next) when no pageId is present", async () => {
-    const req = makeReq({ body: {}, params: {} });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(next).toHaveBeenCalledOnce();
-    expect(res.status).not.toHaveBeenCalled();
+describe("page write authorization", () => {
+  it("uses the effective write permission RPC with the authenticated identity", async () => {
+    const { next } = await check(); expect(next).toHaveBeenCalledOnce();
+    expect(rpc).toHaveBeenCalledWith("user_can_edit_page", { p_page_id: pageId, p_user_id: "editor" });
   });
-
-  it("401s when a pageId is present but the user is unauthenticated", async () => {
-    const req = makeReq({ body: { pageId: "page-1" } });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
+  it("never bypasses authorization for absent or malformed page IDs", async () => {
+    for (const body of [{}, { pageId: "wrong" }]) { const { res, next } = await check(body); expect(res.status).toHaveBeenCalledWith(400); expect(next).not.toHaveBeenCalled(); }
   });
-
-  it("500s when Supabase env is not configured", async () => {
-    envMock.VITE_SUPABASE_URL = undefined;
-    const req = makeReq({ body: { pageId: "page-1" }, user: { id: "user-1" } });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({ error: "Server not configured" });
-    expect(next).not.toHaveBeenCalled();
+  it("hides pages when write permission is denied or revoked", async () => {
+    abortSignal.mockResolvedValue({ data: false, error: null });
+    const { res, next } = await check(); expect(res.status).toHaveBeenCalledWith(404); expect(next).not.toHaveBeenCalled();
   });
-
-  it("401s when there is no Bearer token", async () => {
-    const req = makeReq({ body: { pageId: "page-1" }, user: { id: "user-1" }, headers: {} });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
+  it("distinguishes provider outages from denial", async () => {
+    abortSignal.mockRejectedValue(new Error("timeout"));
+    const { res, next } = await check(); expect(res.status).toHaveBeenCalledWith(503); expect(next).not.toHaveBeenCalled();
   });
-
-  it("calls next when the user owns the page", async () => {
-    createClientMock.mockReturnValue(
-      makeSupabaseClient({ tableResults: { pages_v2: { data: { id: "page-1" }, error: null } } }),
-    );
-    const req = makeReq({
-      body: { pageId: "page-1" },
-      user: { id: "user-1" },
-      headers: { authorization: "Bearer tok" },
-    });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(next).toHaveBeenCalledOnce();
-    expect(res.status).not.toHaveBeenCalled();
-  });
-
-  it("403s when the user does not own the page", async () => {
-    createClientMock.mockReturnValue(
-      makeSupabaseClient({ tableResults: { pages_v2: { data: null, error: null } } }),
-    );
-    const req = makeReq({
-      body: { pageId: "page-1" },
-      user: { id: "user-1" },
-      headers: { authorization: "Bearer tok" },
-    });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.json).toHaveBeenCalledWith({ error: "Access denied" });
-    expect(next).not.toHaveBeenCalled();
-  });
-
-  it("reads pageId from route params when absent from the body", async () => {
-    createClientMock.mockReturnValue(
-      makeSupabaseClient({ tableResults: { pages_v2: { data: { id: "page-9" }, error: null } } }),
-    );
-    const req = makeReq({
-      body: {},
-      params: { pageId: "page-9" },
-      user: { id: "user-1" },
-      headers: { authorization: "Bearer tok" },
-    });
-    const res = mockRes();
-    const next = vi.fn() as NextFunction;
-
-    await authorizeOwnership(req, res, next);
-
-    expect(next).toHaveBeenCalledOnce();
+  it("rejects cross-page, shared and ambiguous keys", () => {
+    expect(isPageMediaKey(`pages/${pageId}/media/photo.jpg`, pageId)).toBe(true);
+    for (const key of ["shared/a.jpg", `pages/${pageId}0/a.jpg`, `pages/${pageId}/../a`, `pages/${pageId}/%2e%2e/a`, `pages/${pageId}//a`]) expect(isPageMediaKey(key, pageId)).toBe(false);
   });
 });

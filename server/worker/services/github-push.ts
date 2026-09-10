@@ -4,6 +4,7 @@
  * Ported from oldeditor/server/lib/github-push.ts.
  */
 
+import { fetchWithRetry } from "../../shared/github-request.js";
 import { createHash } from "crypto";
 import { getLogger } from "../../shared/logger.js";
 
@@ -68,8 +69,8 @@ interface GitHubRecursiveTreeEntry {
 }
 
 interface GitHubRecursiveTreeData {
-  tree: GitHubRecursiveTreeEntry[];
   truncated?: boolean;
+  tree: GitHubRecursiveTreeEntry[];
 }
 
 type TreeEntry = {
@@ -83,7 +84,6 @@ type TreeEntry = {
 // Constants
 // =============================================================================
 
-const FETCH_TIMEOUT_MS = 30_000;
 const TREE_FETCH_TIMEOUT_MS = 60_000;
 const TREE_MAX_RETRIES = 3;
 const TREE_RETRY_BASE_DELAY_MS = 5_000;
@@ -92,8 +92,6 @@ const TREE_ENTRY_WARNING = 3_000;
 const TREE_CHUNK_SIZE = 100;
 const BLOB_CONCURRENCY = 10;
 const BATCH_DELAY_MS = 1500;
-const MAX_RETRIES = 3;
-const BASE_DELAY_MS = 1000;
 
 // =============================================================================
 // GitHub API Helpers
@@ -110,71 +108,6 @@ function githubHeaders(token: string): Record<string, string> {
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => { setTimeout(resolve, ms); });
-}
-
-/**
- * Fetch wrapper with exponential backoff retry and request timeout.
- * Retries up to 3 times on 5xx and 429/403+Retry-After.
- */
-async function fetchWithRetry(
-  url: string,
-  options: RequestInit,
-  label: string,
-  timeoutMs: number = FETCH_TIMEOUT_MS
-): Promise<Response> {
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => { controller.abort(); }, timeoutMs);
-
-    let response: Response;
-    try {
-      response = await fetch(url, { ...options, signal: controller.signal });
-    } catch (err) {
-      clearTimeout(timeoutHandle);
-      if (err instanceof DOMException && err.name === "AbortError") {
-        if (attempt < MAX_RETRIES) {
-          const backoff = BASE_DELAY_MS * Math.pow(2, attempt);
-          const secs = Math.round(backoff / 1000);
-          getLogger().info(
-            { attempt: attempt + 1, maxRetries: MAX_RETRIES, label, reason: "timeout", waitSecs: secs },
-            "retrying request",
-          );
-          await delay(backoff);
-          continue;
-        }
-        throw new Error(`Request timed out after ${String(timeoutMs / 1000)}s for ${label}`);
-      }
-      throw err;
-    } finally {
-      clearTimeout(timeoutHandle);
-    }
-
-    const { status } = response;
-    const isServerError = status >= 500;
-    const retryAfter = response.headers.get("retry-after");
-    const isRateLimited = status === 429 || (status === 403 && retryAfter !== null);
-
-    if ((!isServerError && !isRateLimited) || attempt === MAX_RETRIES) {
-      return response;
-    }
-
-    let backoff: number;
-    if (isRateLimited && retryAfter !== null) {
-      backoff = (parseInt(retryAfter, 10) || 60) * 1000;
-    } else {
-      backoff = BASE_DELAY_MS * Math.pow(2, attempt);
-    }
-
-    const reason = isRateLimited ? "rate limited" : `HTTP ${String(status)}`;
-    getLogger().info(
-      { attempt: attempt + 1, maxRetries: MAX_RETRIES, label, reason, waitSecs: Math.round(backoff / 1000) },
-      "retrying request",
-    );
-    await response.text().catch(() => undefined);
-    await delay(backoff);
-  }
-
-  throw new Error("fetchWithRetry: unreachable");
 }
 
 /**
@@ -202,41 +135,38 @@ export async function getExistingTree(
   repoFullName: string,
   commitSha: string
 ): Promise<{ treeSha: string | null; entries: Map<string, string> }> {
-  const commitResp = await fetch(
-    `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
-    { headers: githubHeaders(token), signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }
-  );
-  if (!commitResp.ok) {
-    await commitResp.body?.cancel();
-    throw new Error(`Failed to read existing commit: HTTP ${String(commitResp.status)}`);
-  }
+  try {
+    const commitResp = await fetchWithRetry(
+      `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
+      { headers: githubHeaders(token) }
+    );
+    if (!commitResp.ok) throw new Error("Could not read existing commit");
 
-  const commitData = await commitResp.json() as GitHubCommitDetailData;
-  const treeSha = commitData.tree.sha;
-  if (!treeSha) throw new Error("GitHub returned no existing tree SHA");
+    const commitData = await commitResp.json() as GitHubCommitDetailData;
+    const treeSha = commitData.tree.sha;
+    if (!treeSha) throw new Error("Existing commit has no tree");
 
-  const treeResp = await fetch(
-    `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
-    { headers: githubHeaders(token), signal: AbortSignal.timeout(TREE_FETCH_TIMEOUT_MS) }
-  );
-  if (!treeResp.ok) {
-    await treeResp.body?.cancel();
-    throw new Error(`Failed to read existing tree: HTTP ${String(treeResp.status)}`);
-  }
+    const treeResp = await fetchWithRetry(
+      `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
+      { headers: githubHeaders(token) }
+    );
+    if (!treeResp.ok) throw new Error("Could not read existing tree");
 
-  const treeData = await treeResp.json() as GitHubRecursiveTreeData;
-  if (treeData.truncated === true) {
-    throw new Error("Existing GitHub tree is truncated; publishing was stopped");
-  }
-  const entries = new Map<string, string>();
-  for (const entry of treeData.tree) {
-    if (entry.type === "blob") {
-      entries.set(entry.path, entry.sha);
+    const treeData = await treeResp.json() as GitHubRecursiveTreeData;
+    if (treeData.truncated) throw new Error("Existing tree is truncated; refusing an incomplete comparison");
+    const entries = new Map<string, string>();
+    for (const entry of treeData.tree) {
+      if (entry.type === "blob") {
+        entries.set(entry.path, entry.sha);
+      }
     }
-  }
 
-  getLogger().info({ fileCount: entries.size }, "existing tree fetched");
-  return { treeSha, entries };
+    getLogger().info({ fileCount: entries.size }, "existing tree fetched");
+    return { treeSha, entries };
+  } catch (error) {
+    getLogger().error({ err: error }, "could not read existing tree");
+    throw error;
+  }
 }
 
 /**
@@ -450,7 +380,7 @@ export async function updateBranchRef(
   branch: string,
   commitSha: string
 ): Promise<void> {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `https://api.github.com/repos/${repoFullName}/git/refs/heads/${branch}`,
     {
       method: "PATCH",
@@ -470,10 +400,12 @@ export async function updateBranchRef(
 // =============================================================================
 
 async function checkRepoExists(token: string, repoFullName: string): Promise<boolean> {
-  const response = await fetch(`https://api.github.com/repos/${repoFullName}`, {
+  const response = await fetchWithRetry(`https://api.github.com/repos/${repoFullName}`, {
     headers: githubHeaders(token),
   });
-  return response.status === 200;
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error("Could not check repository availability");
+  return true;
 }
 
 async function getBranchParentSha(
@@ -481,7 +413,7 @@ async function getBranchParentSha(
   repoFullName: string,
   branch: string
 ): Promise<string> {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `https://api.github.com/repos/${repoFullName}/branches/${branch}`,
     { headers: githubHeaders(token) }
   );

@@ -6,7 +6,7 @@
   "path": "server/web/services/form-config.ts",
   "purpose": "Load and validate base notification settings for a visible form section on its published page.",
   "confidence": "verified",
-  "reviewed_hash": "a165d1fd98d4",
+  "reviewed_hash": "240b946d2263",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" loc="40" blast_radius="medium" current_hash="a165d1fd98d4" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" loc="42" blast_radius="medium" current_hash="240b946d2263" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Load and validate base notification settings for a visible form section on its p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadPublishedFormConfig (line 21, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
+- [fn] loadPublishedFormConfig (line 22, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,7 +57,7 @@ Load and validate base notification settings for a visible form section on its p
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Use the service-role client with ALL filters: section id, owning page id, type=form, visible=true, joined pages_v2.status=published. Return null for no matching form; reject database errors and invalid stored metadata. Hosted recipient, subject, title, and field labels come from base sections.content; translated content affects display only in this hosted path.
+Require the visible form to join its published page. Validate bounded subject/title/field definitions, retaining required flags; lookup has a 10-second deadline. Missing forms return null and malformed configuration/provider failures throw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

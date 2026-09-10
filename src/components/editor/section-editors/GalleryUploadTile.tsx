@@ -1,111 +1,179 @@
 /**
- * @file GalleryUploadTile.tsx
- * @description The shared multi-file image upload control for the two gallery editors
- * (GallerySection + EnhancedGallery). Extracted from a near-verbatim tile + async upload
- * loop that lived in both. Owns its own progress state; uploads each file in order,
- * keeps whatever succeeded if a later one fails (partial batch), fire-and-forgets the
- * resized-variant precompute, and reports via toast. The two call sites differ only in
- * the idle label, the log label, and which content key the result is written back to
- * (`apply`). Chrome-only; delegates the actual store write to the caller.
+ * Multi-image gallery uploader. Four files transfer at a time; each successful
+ * image is committed immediately in selection order. Failed files remain available
+ * for retry until this editor unmounts. Originals are never buffered/decoded here.
  */
-
-import { useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Upload, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
-import { toast } from "sonner";
-import { pluralize } from "@/lib/editor/format";
 import type { GalleryImage } from "@/types";
 
 export interface GalleryUploadTileProps {
-  /** Page id → upload path prefix (`pages/<id>`), or "uploads" when absent. */
   pageId?: string;
-  /** The current images; new uploads are appended and handed back via `apply`. */
   existing: GalleryImage[];
-  /** Write the merged image list back to the section content. */
   apply: (next: GalleryImage[]) => void;
-  /** logger.error label for a failed upload (per section type). */
   logLabel: string;
-  /** Idle button text, e.g. "Choose files" / "Upload images". */
   idleLabel: string;
 }
 
-export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel }: GalleryUploadTileProps) {
-  const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
-  const isUploading = upload !== null;
+interface UploadItem {
+  file?: File;
+  name: string;
+  filename: string;
+  image?: GalleryImage;
+  error?: string;
+}
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
-    const arr = Array.from(files);
-    setUpload({ done: 0, total: arr.length });
-    const path = pageId ? `pages/${pageId}` : "uploads";
-    const newImages: GalleryImage[] = [];
-    let failure: string | null = null;
-    try {
-      for (let i = 0; i < arr.length; i++) {
-        const file = arr[i];
-        if (!file) continue;
-        try {
-          const result = await uploadImage(file, path);
-          newImages.push({ url: result.url, altText: "", caption: "" });
-          setUpload({ done: i + 1, total: arr.length });
-        } catch (error) {
-          failure = uploadErrorMessage(error);
-          logger.error(logLabel, { error });
-          break;
-        }
-      }
-    } finally {
-      // Keep any images that did upload, even if a later one failed (e.g. a
-      // rate limit partway through a large batch).
-      if (newImages.length > 0) {
-        apply([...existing, ...newImages]);
-        // Fire-and-forget: precompute resized variants for the new uploads.
-        // Does not block or alter the upload progress bar.
-        void enqueueImageVariants(newImages.map((img) => img.url));
-      }
-      if (failure) {
-        toast.error(failure);
-      } else if (newImages.length > 0) {
-        toast.success(`Uploaded ${pluralize(newImages.length, "image")}`);
-      }
-      setUpload(null);
-      event.target.value = "";
+export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel }: GalleryUploadTileProps) {
+  const [busy, setBusy] = useState(false);
+  const [summary, setSummary] = useState({ total: 0, uploaded: 0, failed: 0 });
+  const [failures, setFailures] = useState<string[]>([]);
+  const [processingFailures, setProcessingFailures] = useState<string[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const itemsRef = useRef<UploadItem[]>([]);
+  const controllerRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const latest = useRef({ existing, apply });
+
+  // Read current gallery data rather than the selection-time snapshot: edits,
+  // removals, and URL additions made during a long upload must survive.
+  useLayoutEffect(() => { latest.current = { existing, apply }; }, [existing, apply]);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      controllerRef.current?.abort();
+    };
+  }, []);
+
+  const report = () => {
+    const items = itemsRef.current;
+    setSummary({ total: items.length, uploaded: items.filter((i) => i.image).length, failed: items.filter((i) => i.error).length });
+    setFailures(items.filter((i) => i.error).map((i) => `${i.name}: ${i.error ?? ""}`));
+  };
+
+  const prepareImages = async (urls: string[], signal: AbortSignal) => {
+    if (!urls.length || signal.aborted) return;
+    setPreparing(true);
+    const failed = await enqueueImageVariants(urls, signal);
+    if (mountedRef.current) {
+      setProcessingFailures(failed);
+      setPreparing(false);
     }
   };
 
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    void handleFileUpload(e);
+  const run = async (pending: UploadItem[]) => {
+    if (controllerRef.current) return;
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setBusy(true);
+    pending.forEach((item) => { item.error = undefined; });
+    report();
+    let cursor = 0;
+    const completedUrls: string[] = [];
+    const path = pageId ? `pages/${pageId}` : "uploads";
+    const worker = async () => {
+      while (cursor < pending.length && !controller.signal.aborted) {
+        const item = pending[cursor++];
+        if (!item?.file) continue;
+        try {
+          const result = await uploadImage(item.file, path, {
+            filename: item.filename,
+            signal: controller.signal,
+            retryRateLimit: true,
+          });
+          if (!mountedRef.current) return;
+          const image: GalleryImage = { url: result.url, altText: "", caption: "" };
+          // Insert ahead of the next completed selection, including on retry.
+          // Keep the current objects so captions/reorders/removals aren't reset.
+          const following = itemsRef.current.slice(itemsRef.current.indexOf(item) + 1);
+          const nextUrl = following.find((entry) => entry.image && latest.current.existing.some((img) => img.url === entry.image?.url))?.image?.url;
+          const index = nextUrl ? latest.current.existing.findIndex((img) => img.url === nextUrl) : -1;
+          const next = [...latest.current.existing];
+          next.splice(index < 0 ? next.length : index, 0, image);
+          latest.current.apply(next);
+          latest.current.existing = next;
+          item.image = image;
+          item.file = undefined; // release the original File after success
+          completedUrls.push(result.url);
+        } catch (error) {
+          if (!mountedRef.current) return;
+          item.error = uploadErrorMessage(error);
+          logger.error(logLabel, { error });
+        }
+        report();
+      }
+    };
+    try {
+      await Promise.all(Array.from({ length: Math.min(4, pending.length) }, worker));
+      await prepareImages([...processingFailures, ...completedUrls], controller.signal);
+    } finally {
+      controllerRef.current = null;
+      if (mountedRef.current) setBusy(false);
+    }
+  };
+
+  const chooseFiles = (files: FileList | null) => {
+    if (!files?.length || controllerRef.current) return;
+    const pending = Array.from(files, (file): UploadItem => ({
+      file,
+      name: file.name,
+      // Same-named images in one selection (or a later selection) must not
+      // overwrite one another. Keep the generated name stable across retries.
+      filename: `${crypto.randomUUID()}-${file.name.slice(-200)}`,
+    }));
+    itemsRef.current.push(...pending);
+    void run(pending);
   };
 
   return (
-    <label className="cursor-pointer">
-      <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
-        {upload ? (
-          <div className="flex-1 space-y-1.5">
-            <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Uploading {String(Math.min(upload.done + 1, upload.total))} of {String(upload.total)}…</span>
-            </div>
-            <Progress value={(upload.done / upload.total) * 100} />
+    <FieldRow htmlFor={inputId} label="Add images" help="Select 1,000 images at once. Up to 10 MB per image. Keep this editor open until uploads finish.">
+      <div className="space-y-2">
+        <Button type="button" variant="outline" disabled={busy} onClick={() => { inputRef.current?.click(); }}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          {idleLabel}
+        </Button>
+        <input
+          ref={inputRef}
+          id={inputId}
+          aria-describedby={`${inputId}-desc`}
+          type="file"
+          aria-label={idleLabel}
+          accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+          multiple
+          onChange={(event) => { chooseFiles(event.target.files); event.target.value = ""; }}
+          disabled={busy}
+          className="sr-only"
+          tabIndex={-1}
+        />
+        {summary.total > 0 && (
+          <div role="status" aria-live="polite" className="text-sm text-chrome-ink-2">
+            {String(summary.uploaded)} of {String(summary.total)} uploaded{summary.failed ? ` · ${String(summary.failed)} failed` : ""}
+            {preparing && <span> · Preparing images…</span>}
+            <Progress aria-label="Image upload progress" value={((summary.uploaded + summary.failed) / summary.total) * 100} />
           </div>
-        ) : (
-          <>
-            <Upload className="h-4 w-4" />
-            <span>{idleLabel}</span>
-          </>
+        )}
+        {!busy && failures.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm text-chrome-danger">{failures[0]}{failures.length > 1 ? ` (+${String(failures.length - 1)} more)` : ""}</p>
+            <Button type="button" variant="outline" onClick={() => { void run(itemsRef.current.filter((item) => item.error)); }}>
+              Retry {String(failures.length)} failed {failures.length === 1 ? "image" : "images"}
+            </Button>
+          </div>
+        )}
+        {!busy && processingFailures.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm text-chrome-ink-2">Images uploaded. Some optimized previews could not be queued.</p>
+            <Button type="button" variant="outline" onClick={() => { void run([]); }}>Retry image processing</Button>
+          </div>
         )}
       </div>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
-        multiple
-        onChange={onFileChange}
-        disabled={isUploading}
-        className="sr-only"
-      />
-    </label>
+    </FieldRow>
   );
 }

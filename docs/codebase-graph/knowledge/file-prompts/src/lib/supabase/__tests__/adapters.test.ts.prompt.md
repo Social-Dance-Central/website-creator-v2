@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/__tests__/adapters.test.ts",
   "purpose": "Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrites bidirectional mapping contracts including background-type routing, design-jsonb packing, and new parity field placement.",
   "confidence": "verified",
-  "reviewed_hash": "c87cab21b239",
+  "reviewed_hash": "32ccc3593df0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" loc="1205" blast_radius="low" current_hash="c87cab21b239" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" loc="1222" blast_radius="low" current_hash="32ccc3593df0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,13 +25,14 @@ Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrite
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/supabase/adapters.ts
+- src/schemas/page.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Includes explicit round-trip suites (dbSectionToApp → appSectionToDb and appPageToDbWrites → rpcResponseToAppPage) to guard against field-placement regressions; extended parity field tests cover SEO, color, and hero fields added after the initial schema.
+Run `npx vitest run src/lib/supabase/__tests__/adapters.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

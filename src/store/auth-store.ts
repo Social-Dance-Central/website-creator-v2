@@ -1,3 +1,4 @@
+import { queryClient } from "@/lib/query-client";
 import { create } from "zustand";
 import type { User } from "@supabase/supabase-js";
 
@@ -29,6 +30,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
   ...initialState,
 
   setUser: (user) => {
+    if (useAuthStore.getState().user?.id !== user?.id) queryClient.clear();
     set({ user });
   },
   setAdmin: (isAdmin) => {
@@ -41,6 +43,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
     set({ isInitialized: true, isLoading: false });
   },
   reset: () => {
+    queryClient.clear();
     set(initialState);
   },
 }));

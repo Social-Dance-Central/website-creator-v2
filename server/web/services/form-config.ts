@@ -6,13 +6,14 @@ const formFieldSchema = z.object({
   id: z.string(),
   label: z.string(),
   type: z.string(),
+  required: z.boolean().optional(),
 });
 
 const storedFormSchema = z.object({
   notificationEmail: z.union([z.string().email(), z.literal("")]).optional(),
-  emailSubject: z.string().optional(),
-  formTitle: z.string().optional(),
-  fields: z.array(formFieldSchema).optional(),
+  emailSubject: z.string().max(200).optional(),
+  formTitle: z.string().max(200).optional(),
+  fields: z.array(formFieldSchema).max(100).optional(),
 });
 
 export type FormField = z.infer<typeof formFieldSchema>;
@@ -32,6 +33,7 @@ export async function loadPublishedFormConfig(pageId: string, sectionId: string)
     .eq("type", "form")
     .eq("visible", true)
     .eq("pages_v2.status", "published")
+    .abortSignal(AbortSignal.timeout(10_000))
     .maybeSingle();
 
   if (error) throw error;

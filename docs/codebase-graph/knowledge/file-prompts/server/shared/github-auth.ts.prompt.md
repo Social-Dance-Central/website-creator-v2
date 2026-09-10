@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/github-auth.ts",
-  "purpose": "Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.",
+  "purpose": "Exchange GitHub App credentials and cache installation tokens with expiry and concurrent-request deduplication.",
   "confidence": "verified",
-  "reviewed_hash": "93fdd0c335dc",
+  "reviewed_hash": "e182091c8ddb",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -16,12 +16,20 @@
       "purpose": "Encode an ASN.1 length field in DER form.",
       "confidence": "verified"
     },
+    "clearGitHubTokenCache": {
+      "purpose": "Clear installation credential caches for explicit invalidation.",
+      "confidence": "verified"
+    },
     "concatBytes": {
       "purpose": "Concatenate multiple Uint8Array buffers into one.",
       "confidence": "verified"
     },
     "derToPem": {
       "purpose": "Encode a DER byte array to PEM format with the given header label.",
+      "confidence": "verified"
+    },
+    "exchangeInstallationAccessToken": {
+      "purpose": "Exchange a signed App JWT through the bounded GitHub transport.",
       "confidence": "verified"
     },
     "generateGitHubAppJWT": {
@@ -55,11 +63,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" loc="249" blast_radius="medium" current_hash="93fdd0c335dc" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" loc="254" blast_radius="medium" current_hash="e182091c8ddb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.
+Exchange GitHub App credentials and cache installation tokens with expiry and concurrent-request deduplication.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope.
@@ -68,22 +76,26 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pemNormalize (line 35) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
-- [fn] pemToDer (line 46) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
-- [fn] derToPem (line 55) — Encode a DER byte array to PEM format with the given header label. [verified]
-- [fn] asn1Len (line 61) — Encode an ASN.1 length field in DER form. [verified]
-- [fn] asn1 (line 72) — Encode a tag-length-value ASN.1 TLV structure. [verified]
-- [fn] concatBytes (line 81) — Concatenate multiple Uint8Array buffers into one. [verified]
-- [fn] pkcs1DerToPkcs8Der (line 92) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
-- [fn] generateGitHubAppJWT (line 108, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
-- [fn] getInstallationAccessToken (line 172, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
-- [fn] getInstallationOwner (line 216, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] pemNormalize (line 37) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
+- [fn] pemToDer (line 48) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
+- [fn] derToPem (line 57) — Encode a DER byte array to PEM format with the given header label. [verified]
+- [fn] asn1Len (line 63) — Encode an ASN.1 length field in DER form. [verified]
+- [fn] asn1 (line 74) — Encode a tag-length-value ASN.1 TLV structure. [verified]
+- [fn] concatBytes (line 83) — Concatenate multiple Uint8Array buffers into one. [verified]
+- [fn] pkcs1DerToPkcs8Der (line 94) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
+- [fn] generateGitHubAppJWT (line 110, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
+- [fn] exchangeInstallationAccessToken (line 174) — Exchange a signed App JWT through the bounded GitHub transport. [verified]
+- [fn] getInstallationOwner (line 206, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] clearGitHubTokenCache (line 229, exported) — Clear installation credential caches for explicit invalidation. [verified]
+- [fn] getInstallationAccessToken (line 235, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/github-request.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -106,19 +118,13 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- No secrets are stored in module scope — all three exported functions receive `appId`, `privateKey`, and/or `installationId` as call-time parameters sourced from env vars (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID).
-- `generateGitHubAppJWT` rejects OpenSSH keys and encrypted PKCS#8 keys with explicit errors before attempting import; PKCS#1 keys (BEGIN RSA PRIVATE KEY) are converted to PKCS#8 in-process via `pkcs1DerToPkcs8Der`.
-- JWT claims: `iat = now - 60` (60-second clock-skew tolerance), `exp = now + 600` (10-minute GitHub App JWT maximum), `iss = appId`. Algorithm is always RS256.
-- Both `getInstallationAccessToken` and `getInstallationOwner` set a 15-second `AbortController` timeout and always call `clearTimeout` in a `finally` block.
-- `pemNormalize` strips surrounding single or double quotes to handle env vars that arrive JSON-encoded; it also normalizes `\r\n` and literal `\n` escape sequences to real newlines.
+JWT key normalization and PKCS#1 conversion remain supported. Token exchanges share one pending promise per hashed credential set; successful tokens expire one minute before provider expiry, capped at 55 minutes and 50 cache entries. All GitHub HTTP calls use the bounded retry transport.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 107–165 (`generateGitHubAppJWT`): the function logs `"[github-auth] Private key header: ..."` to stdout at every call. This log line includes the PEM header text (e.g., `-----BEGIN RSA PRIVATE KEY-----`) but not the key body — safe, but review any log aggregation pipeline before adding further diagnostic logging that touches key material.
-- Lines 91–101 (`pkcs1DerToPkcs8Der`): the ASN.1 wrapping is hand-rolled using hardcoded RSA OID bytes. If GitHub ever issues non-RSA App keys, this conversion path will produce corrupt PKCS#8 and `jose.importPKCS8` will throw an opaque error.
-- Lines 171–208 (`getInstallationAccessToken`): the 15-second timeout aborts the fetch but does not retry. A transient GitHub API blip will surface as a hard failure in the export pipeline.
+Token caches are process-local and contain credentials; never log tokens or private keys. Owner lookup must reject unavailable providers.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

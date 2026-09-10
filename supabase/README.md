@@ -9,19 +9,30 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911000000_add_empty_section_type.sql` (20 migrations).
+Current as of migration `20260911000000_add_empty_section_type.sql` (25 migrations, including the remediation additions below).
 
 ---
 
-## ⚠️ `save_full_page` is full-replace
+## Versioned saves and remediation overrides
 
-`save_full_page(p_page_id uuid, p_page jsonb, p_settings jsonb, p_sections jsonb, p_translations
-jsonb DEFAULT '{}')` **deletes every section that is absent from `p_sections`** and overwrites the
-settings row wholesale. There is no merge and no partial update. Any caller that does not first
-read the current document and send it back in full destroys the parts it omitted. `import_full_page` behaves the same way.
+The editor calls `save_full_page_v2` with an expected revision and explicit deletion tombstones.
+Missing sections/translations are preserved; stale revisions and foreign section IDs abort the
+transaction, including concurrent foreign inserts. Settings still replace their complete row.
+The legacy `save_full_page` raises a reload-required error; `import_full_page` is removed.
 
-This is why the editor's save path reads before it writes, and why a "just update one field" RPC
-call is never correct.
+The generated inventory below predates the remediation migrations; these later definitions take
+precedence over its function and RLS rows:
+
+| Migration | Current changes |
+| --- | --- |
+| `20260910000002_tenant_write_permissions.sql` | Removes import and email-bootstrap functions; splits viewer read/write policies, adds consistent admin policies and foreign-key indexes; updates page-access authorization. |
+| `20260910010000_versioned_page_saves.sql` | Defines versioned saves and revision triggers; retires the unsafe legacy save entrypoint. |
+| `20260910020000_page_navigation_constraints.sql` | Enforces page status and navigation-tree validity. |
+| `20260910030000_section_page_identity.sql` | Rejects moving existing section IDs between pages. |
+| `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
+
+See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
+local history reconciliation and compatibility requirements.
 
 ---
 

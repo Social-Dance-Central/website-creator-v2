@@ -58,7 +58,7 @@ jobs:
       - name: Size limit
         run: npm run size
       - name: Audit
-        run: npm audit --audit-level=high
+        run: npm run audit:security
 
   database-security:
     runs-on: ubuntu-latest

@@ -25,8 +25,7 @@ export default function ShortcodeSection({
 
     containerEl.innerHTML = "";
 
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = shortcodeContent;
+    const tempDiv = new DOMParser().parseFromString(shortcodeContent, "text/html");
 
     const appendedScripts: HTMLScriptElement[] = [];
     const scripts = tempDiv.querySelectorAll("script");

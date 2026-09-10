@@ -53,7 +53,7 @@ async function probeVideo(inputPath: string): Promise<ProbeResult> {
     "-of",
     "json",
     inputPath,
-  ]);
+  ], { timeout: 30_000, killSignal: "SIGKILL" });
   try {
     const parsed = JSON.parse(stdout) as {
       streams?: { codec_name?: string; pix_fmt?: string }[];
@@ -126,7 +126,7 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
           outputPath,
         ];
 
-    await execFileAsync(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 16 });
+    await execFileAsync(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 16, timeout: 10 * 60_000, killSignal: "SIGKILL" });
 
     const out = readFileSync(outputPath);
     await putMediaObject(key, out, "video/mp4");

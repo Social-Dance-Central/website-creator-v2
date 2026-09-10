@@ -47,7 +47,8 @@ import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectR
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
-import { fetchBlogPosts, deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
+import { fetchEditorPosts, invalidateEditorData } from "@/lib/editor/server-state";
+import { deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 import type { BlogPost } from "@/types";
@@ -384,15 +385,17 @@ function BlogPostDetail({
 export function BlogPanel({ pageId }: BlogPanelProps) {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<BlogPost | null | "new">(null);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
   const [query, setQuery] = useState("");
 
   const loadPosts = useCallback(async () => {
     setLoading(true);
-    const data = await fetchBlogPosts(pageId);
-    setPosts(data);
-    setLoading(false);
+    setLoadError(null);
+    try { setPosts(await fetchEditorPosts(pageId)); }
+    catch { setLoadError("Could not load blog posts. Please try again."); }
+    finally { setLoading(false); }
   }, [pageId]);
 
   useEffect(() => {
@@ -407,6 +410,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     };
     const ok = await saveBlogPost(updated);
     if (ok) {
+      void invalidateEditorData();
       setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)));
       toast.success(updated.published ? "Post published" : "Post unpublished");
     } else {
@@ -418,6 +422,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
   const handleDelete = useCallback(async (postId: string) => {
     const ok = await deleteBlogPost(postId);
     if (ok) {
+      void invalidateEditorData();
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       toast.success("Post deleted");
     } else {
@@ -427,6 +432,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
   }, []);
 
   const handleSaved = useCallback((saved: BlogPost) => {
+    void invalidateEditorData();
     setPosts((prev) => {
       const idx = prev.findIndex((p) => p.id === saved.id);
       if (idx >= 0) {
@@ -449,9 +455,11 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     ? posts.filter((p) => (p.title || "").toLowerCase().includes(q))
     : posts;
 
+  if (loadError) return <div role="alert" className="p-4 text-sm">{loadError} <Button variant="outline" onClick={() => { void loadPosts(); }}>Try again</Button></div>;
+
   if (editingPost !== null) {
     const initial = editingPost === "new" ? undefined : editingPost;
-    return (
+  return (
       <BlogPostDetail
         pageId={pageId}
         initialPost={initial}
