@@ -121,6 +121,53 @@ export async function enqueue(
 }
 
 /**
+ * Enqueue many jobs on the SAME queue in a single round-trip, via pg-boss
+ * v10's `insert()` (a single `INSERT ... SELECT * FROM json_to_recordset($1)`
+ * against the queue table, unlike `send()`'s one-row-at-a-time `insertJob`).
+ * Used where a single request needs N same-queue jobs (e.g. one gallery
+ * drop's worth of image keys) — awaiting one `enqueue()` per item would
+ * serialize N round-trips against the small 2-connection web pool.
+ *
+ * Applies the SAME retry/expiry/dead-letter policy `enqueue()` applies per
+ * item via {@link queuePolicy}, spelled out on every job row so it does not
+ * depend on the queue-row fallback `insertJobs` would otherwise COALESCE onto
+ * (`retryLimit`/`retryDelay`/`retryBackoff`/`expireInSeconds`/`deadLetter` are
+ * columns `json_to_recordset` accepts directly — verified against pg-boss
+ * 10.4.2's `insertJobs` SQL in node_modules/pg-boss/src/plans.js).
+ *
+ * Only safe for `standard`-policy queues: `insert()` has no singleton/`short`
+ * dedup handling (that's `send()`-only), so a `short`-policy queue routed
+ * through here could double-enqueue instead of collapsing onto one slot.
+ */
+export async function enqueueMany(
+  queue: QueueName,
+  items: object[],
+): Promise<void> {
+  if (items.length === 0) return;
+  const rowPolicy = queueRowPolicy(queue);
+  if (rowPolicy.policy !== "standard") {
+    throw new Error(`enqueueMany only supports standard-policy queues, got "${queue}" (${String(rowPolicy.policy)})`);
+  }
+  const boss = await getBoss();
+  if (!ensuredQueues.has(queue)) {
+    await boss.createQueue(DEAD_LETTER_QUEUE);
+    await boss.createQueue(queue, rowPolicy);
+    ensuredQueues.add(queue);
+  }
+  const policy = queuePolicy(queue);
+  const jobs: PgBoss.JobInsert[] = items.map((data) => ({
+    name: queue,
+    data,
+    retryLimit: policy.retryLimit,
+    retryDelay: policy.retryDelay,
+    retryBackoff: policy.retryBackoff,
+    expireInSeconds: policy.expireInSeconds,
+    deadLetter: policy.deadLetter,
+  }));
+  await boss.insert(jobs);
+}
+
+/**
  * Liveness probe for the Postgres backend, reusing the shared pg-boss pool.
  *
  * pg-boss is the only thing that opens raw Postgres connections here, and it

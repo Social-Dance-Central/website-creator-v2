@@ -46,12 +46,14 @@ vi.mock("../../../shared/r2-media.js", () => ({
 
 // The route enqueues via the shared web job-queue service; mock it so we can
 // assert the enqueue call. isQueueConfigured mirrors the real DATABASE_URL gate.
-const { enqueueMock } = vi.hoisted(() => ({
+const { enqueueMock, enqueueManyMock } = vi.hoisted(() => ({
   enqueueMock: vi.fn().mockResolvedValue(undefined),
+  enqueueManyMock: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../../services/job-queue.js", () => ({
   enqueue: enqueueMock,
+  enqueueMany: enqueueManyMock,
   isQueueConfigured: () => !!process.env.DATABASE_URL,
 }));
 
@@ -253,6 +255,58 @@ describe("POST /transcode-video: validation", () => {
       .send({ pageId: VALID_UUID, url: "not-a-url" });
 
     expect(res.status).toBe(400);
+  });
+});
+
+// ── POST /generate-image-variants ────────────────────────────────────────────
+// M1 perf fix: all resolved keys must be enqueued via a single enqueueMany()
+// call (one pg-boss round-trip), not one enqueue() call per key.
+
+describe("POST /generate-image-variants: batched enqueue", () => {
+  it("enqueues all resolved keys in a single enqueueMany() call, not one enqueue() per key", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(mediaKeyFromPublicUrl).mockImplementation(
+      (url: string) => new URL(url).pathname.slice(1),
+    );
+    process.env.DATABASE_URL = "postgres://localhost/test";
+
+    const urls = [
+      `https://cdn.example.com/pages/${VALID_UUID}/media/a.jpg`,
+      `https://cdn.example.com/pages/${VALID_UUID}/media/b.png`,
+    ];
+
+    const res = await request(makeApp())
+      .post("/api/v1/generate-image-variants")
+      .send({ pageId: VALID_UUID, urls });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ enqueued: 2 });
+
+    expect(enqueueMock).not.toHaveBeenCalled();
+    expect(enqueueManyMock).toHaveBeenCalledTimes(1);
+    expect(enqueueManyMock).toHaveBeenCalledWith(
+      "generate-image-variants",
+      [
+        { key: `pages/${VALID_UUID}/media/a.jpg`, pageId: VALID_UUID, userId: "user-1" },
+        { key: `pages/${VALID_UUID}/media/b.png`, pageId: VALID_UUID, userId: "user-1" },
+      ],
+    );
+  });
+
+  it("500s when the batched enqueue fails", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(mediaKeyFromPublicUrl).mockImplementation(
+      (url: string) => new URL(url).pathname.slice(1),
+    );
+    process.env.DATABASE_URL = "postgres://localhost/test";
+    enqueueManyMock.mockRejectedValueOnce(new Error("DB connection refused"));
+
+    const res = await request(makeApp())
+      .post("/api/v1/generate-image-variants")
+      .send({ pageId: VALID_UUID, urls: [`https://cdn.example.com/pages/${VALID_UUID}/media/a.jpg`] });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to enqueue image variants" });
   });
 });
 
