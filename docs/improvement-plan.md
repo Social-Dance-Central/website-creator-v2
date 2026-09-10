@@ -150,7 +150,11 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
 
 ## Intentional constraints
 
-- Pull-request CI remains limited to conserve GitHub Actions budget; run the full validation suite
-  locally before handoff.
+- **Standing policy (owner-approved 2026-09-10) — do not revert:** pull-request CI intentionally
+  excludes `lint`, `test`, and `coverage` to conserve GitHub Actions budget; those run on
+  `main`/`prod` push only. PRs keep the lightweight gate (`checks` + `database-security`). Run the
+  full validation suite locally before handoff. This is the resolution of audit finding A-7
+  (Accepted / won't-fix), not an open gap. Canonical statement: `AGENTS.md` → "Continuous
+  integration policy". Do not re-enable PR-time testing without explicit owner sign-off.
 - Small visual clone groups are not automatically extraction candidates. Prefer abstractions only
   when behavior is expected to evolve together.
