@@ -34,4 +34,5 @@ if [ -z "$changed_files" ]; then
   exit 0
 fi
 
-printf '%s\n' "$changed_files" | tr '\n' '\0' | xargs -0 npx eslint --max-warnings 0
+# Respect configured ignores without counting skipped files as lint warnings.
+printf '%s\n' "$changed_files" | tr '\n' '\0' | xargs -0 npx eslint --no-warn-ignored --max-warnings 0
