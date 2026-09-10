@@ -103,7 +103,18 @@ interface TemporalFacade {
   futureStates: unknown[];
 }
 
-/** Length-only placeholder arrays: consumers read `.length`, never elements. */
+/**
+ * Length-only placeholder arrays: every WIRED `.temporal` consumer reads only
+ * `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`).
+ *
+ * PRE-FLIP CAVEAT: the PARKED History-popover path in `src/lib/editor/history.ts`
+ * (`trackHistory`/`summarizeChange`) reads `pastStates[last].page` to diff states.
+ * Under this façade those elements are `{}`, so per-entry summaries would degrade to
+ * the generic "Edited page". This is inert today (that popover is unshipped) — but if
+ * `VITE_YJS_EDITOR` is flipped on AND the History popover is shipped, source the
+ * summaries from a real snapshot (e.g. Y.UndoManager stack-item metadata) instead of
+ * these placeholders. See history.ts summarizeChange.
+ */
 function lenArray(n: number): unknown[] {
   return Array.from({ length: n }, () => ({}));
 }
