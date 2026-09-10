@@ -88,9 +88,9 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
         <PanelFieldLabel>Pricing tiers</PanelFieldLabel>
         <ChromeItemList
           items={tiers}
-          getKey={(_, i) => String(i)}
+          getKey={(tier, i) => tier.id ?? String(i)}
           reorderable={false}
-          onAdd={() => { updateTiers([...tiers, { ...DEFAULT_TIER }]); }}
+          onAdd={() => { updateTiers([...tiers, { ...DEFAULT_TIER, id: crypto.randomUUID() }]); }}
           addLabel="Add pricing tier"
           emptyLabel="No pricing tiers yet."
           renderItem={(tier, index) => ({

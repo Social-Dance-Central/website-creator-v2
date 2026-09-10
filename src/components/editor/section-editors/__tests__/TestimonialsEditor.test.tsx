@@ -89,7 +89,7 @@ describe("TestimonialsEditor", () => {
       const { onContentChange } = setup({ testimonials: [] });
       await user.click(screen.getByRole("button", { name: /Add Testimonial/i }));
       expect(onContentChange).toHaveBeenCalledWith({
-        testimonials: [{ quote: "", authorName: "" }],
+        testimonials: [{ id: expect.any(String), quote: "", authorName: "" }],
       });
     });
 

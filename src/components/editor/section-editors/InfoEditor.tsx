@@ -7,6 +7,7 @@ import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 interface InfoItem {
+  id?: string;
   title: string;
   content: string;
   openByDefault?: boolean;
@@ -23,7 +24,7 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
 
   const update = (updated: InfoItem[]) => { onContentChange({ items: updated }); };
 
-  const addItem = () => { update([...items, { title: "", content: "" }]); };
+  const addItem = () => { update([...items, { id: crypto.randomUUID(), title: "", content: "" }]); };
 
   const updateItem = (index: number, field: keyof InfoItem, value: string) => {
     const updated = items.map((item, i) => (i === index ? { ...item, [field]: value } : item));
@@ -41,7 +42,7 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
       <PanelFieldLabel>Information Items (Accordion)</PanelFieldLabel>
       <ChromeItemList
         items={items}
-        getKey={(_, i) => String(i)}
+        getKey={(item, i) => item.id ?? String(i)}
         reorderable={false}
         onAdd={addItem}
         addLabel="Add item"

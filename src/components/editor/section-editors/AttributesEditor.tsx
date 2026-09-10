@@ -49,7 +49,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
     if (!label || attributes.some((a) => a.label === label)) return;
     const url = urlValue.trim();
     const normalizedUrl = url && !url.match(/^https?:\/\//) ? `https://${url}` : url;
-    save([...attributes, { label, icon: selectedIcon, url: normalizedUrl || undefined }]);
+    save([...attributes, { id: crypto.randomUUID(), label, icon: selectedIcon, url: normalizedUrl || undefined }]);
     setInputValue("");
     setUrlValue("");
     setSelectedIcon("check");
@@ -125,7 +125,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
           {attributes.map((attr, index) => {
             const IconComponent = getIconComponent(attr.icon);
             return (
-              <Badge key={index} variant="secondary" className="gap-2 pr-1">
+              <Badge key={attr.id ?? index} variant="secondary" className="gap-2 pr-1">
                 <Popover open={editingIndex === index} onOpenChange={(open) => { setEditingIndex(open ? index : null); }}>
                   <PopoverTrigger
                     render={<button type="button" className="hover:text-chrome-accent transition-colors" />}
