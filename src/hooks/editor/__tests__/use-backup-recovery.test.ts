@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
 import { createEditorStore } from "@/store/editor-store";
+import { saveBackup } from "@/lib/backup";
 import type { Page, Section } from "@/types";
 import type { BackupEntry } from "@/lib/backup";
 import type * as BackupModule from "@/lib/backup";
@@ -281,5 +282,49 @@ describe("useBackupRecovery — editor shell lifecycle", () => {
     expect(store.getState().page?.id).toBe("second");
     expect(store.getState().saveStatus).toBe("clean");
     expect(result.current.showRecovery).toBe(false);
+  });
+});
+
+describe("useBackupRecovery — restore preserves the freshly-loaded version (regression E-H1)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("does not resurrect a stale version, so the recovered page can still be saved", () => {
+    // Reproduces the data-recovery bug: a page loads at v0, an edit autosaves
+    // (markSaved bumps persistedPage to v1 but never touches the live
+    // page.version), a crash backup captures that stale live page, and then a
+    // later session reloads the true DB row at v1. Restoring the backup must
+    // keep v1 -- resurrecting v0 would make every subsequent save submit an
+    // outdated p_expected_version and fail forever with a save conflict.
+    const store = createEditorStore();
+    const loadedV0 = makePage("page-1", [makeSection("s1")], "2026-06-01T10:00:00.000Z");
+    loadedV0.version = 0;
+    store.getState().setPage(loadedV0);
+
+    // Autosave completes: persistedPage moves to v1, live page.version stays frozen.
+    store.getState().markSaved({ ...loadedV0 }, 1);
+    expect(store.getState().page?.version).toBe(0);
+    expect(store.getState().persistedPage?.version).toBe(1);
+
+    // A crash backup is written from the (stale-version) live page.
+    const staleBackup = saveBackup("page-1", store.getState().page!);
+    expect(staleBackup).not.toBeNull();
+    // Defense in depth: saveBackup must strip version/updated_at so a stale
+    // value can never travel in a backup at all.
+    expect(staleBackup?.page.version).toBeUndefined();
+    expect(staleBackup?.page.updated_at).toBeUndefined();
+
+    // A fresh reload of the page returns the true DB version (v1).
+    const reloadedV1 = makePage("page-1", [makeSection("s1")], "2026-06-01T10:05:00.000Z");
+    reloadedV1.version = 1;
+    mockGetLatestBackup.mockReturnValue(staleBackup);
+    store.getState().setPage(reloadedV1);
+
+    const { result } = renderHook(() => useBackupRecovery(store));
+    expect(result.current.showRecovery).toBe(true);
+
+    act(() => { result.current.handleRestore(); });
+
+    expect(store.getState().page?.version).toBe(1);
+    expect(store.getState().page?.updated_at).toBe(reloadedV1.updated_at);
   });
 });
