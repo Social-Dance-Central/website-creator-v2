@@ -58,15 +58,16 @@ describe("prerender.mjs route traversal guard", () => {
         cwd: project,
         maxBuffer: 8 * 1024 * 1024,
       }).then(
-        (r) => r,
+        () => undefined,
         (err: unknown) => err as { code?: number; stderr?: string; stdout?: string },
       );
 
       // The malicious route must not slip through as a successful build.
-      expect(result.code).toBe(1);
-      expect(result.stderr).toContain("Refusing to write outside dist dir");
-      expect(result.stderr).toContain("/../evil");
-      expect(result.stderr).toContain("[prerender] BUILD FAILED");
+      expect(result, "prerender must exit non-zero for a route escaping dist/").toBeDefined();
+      expect(result?.code).toBe(1);
+      expect(result?.stderr).toContain("Refusing to write outside dist dir");
+      expect(result?.stderr).toContain("/../evil");
+      expect(result?.stderr).toContain("[prerender] BUILD FAILED");
 
       // Nothing was written outside dist/ (the traversal target) or as a
       // sibling `evil` directory inside dist/ itself.
