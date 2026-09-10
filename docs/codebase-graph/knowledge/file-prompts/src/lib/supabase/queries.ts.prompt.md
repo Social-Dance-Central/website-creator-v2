@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "b340fd1f73a3",
+  "reviewed_hash": "807f33f88862",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="b340fd1f73a3" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="807f33f88862" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

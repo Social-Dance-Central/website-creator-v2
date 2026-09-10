@@ -445,8 +445,8 @@ export async function listCollaborators(pageId: string): Promise<Collaborator[]>
  */
 function describeAddCollaboratorError(error: { code?: string; message: string }): string {
   switch (error.code) {
-    case "42501": // raised by the RPC when the caller is not the page owner
-      return "Only the page owner can add collaborators.";
+    case "42501": // caller is neither the page owner nor an app-admin
+      return "You don't have permission to add collaborators to this page.";
     case "22023": // invalid role / empty email
       return "Enter a valid email and pick a role.";
     case "P0002": // page not found

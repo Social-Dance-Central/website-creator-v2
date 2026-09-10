@@ -104,10 +104,10 @@ describe("addCollaborator", () => {
     );
   });
 
-  it("maps a 42501 owner-only error to a clear message", async () => {
+  it("maps a 42501 permission error to a clear message", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: "42501", message: "not authorized" } });
     await expect(addCollaborator("page-1", "x@y.com", "editor")).rejects.toThrow(
-      /Only the page owner can add collaborators/,
+      /don't have permission to add collaborators/,
     );
   });
 
