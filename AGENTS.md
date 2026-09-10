@@ -161,7 +161,7 @@ skipped, so the RPC kept its old owner-only gate and admins hit `42501`. Fixed b
   on a version collision — confirm with the command above and the deployed project's applied-migrations
   list (Studio → Database → Migrations) before assuming the SQL is wrong.
 
-**Functions are redefined by `CREATE OR REPLACE` across many migrations.** `save_full_page` has six
+**Functions are redefined by `CREATE OR REPLACE` across many migrations.** `save_full_page` has seven
 definitions, `get_full_page` three. Never read the oldest one and assume it is live. Find the
 current definition first:
 

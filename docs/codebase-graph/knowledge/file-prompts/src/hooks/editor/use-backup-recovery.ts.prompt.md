@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-backup-recovery.ts",
   "purpose": "Own live editor backup eligibility, restore/discard actions, and startup-recovery completion across page loads and shell retries.",
   "confidence": "verified",
-  "reviewed_hash": "97f1fce7d2d1",
+  "reviewed_hash": "3cf6a6931af6",
   "symbols": {
     "useBackupRecovery": {
       "purpose": "Check loaded pages for recoverable local snapshots and expose guarded restore/discard actions to EditorLayout.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="97f1fce7d2d1" review_status="verified">
+<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="3cf6a6931af6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +49,6 @@
 - -> src/lib/backup.ts::clearBackups (calls, medium)
 - -> src/lib/backup.ts::getLatestBackup (calls, medium)
 - -> src/lib/backup.ts::isBackupNewer (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
 - -> src/lib/backup.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -67,7 +66,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/hooks/editor/use-auto-backup.ts (high) — use-auto-backup writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; this hook reads them via getLatestBackup to decide whether to surface the recovery dialog.
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog.
 <!-- AUTO:END shared_state -->
 </shared_state>

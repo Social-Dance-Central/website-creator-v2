@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "d51a86d7dae7",
+  "reviewed_hash": "8e893002b1cc",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="d51a86d7dae7" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="8e893002b1cc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,7 +84,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - [fn] sanitizeFilename — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
 - [fn] generateMediaUploadUrl (exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
 - [fn] isAllowedMigrateContentType — True for a MIME type we're willing to store. [docstring]
-- [fn] ssrfBlockReason — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
+- [fn] httpsSchemeGate — Reject non-`https` URLs and hosts whose literal hostname string names the local machine or a private network range. [docstring]
 - [fn] migrateUrlsToR2 (exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
 - [fn] mediaPublicUrlForKey (exported) — Construct the public CDN URL for a given R2 object key. [verified]
 - [fn] mediaKeyFromPublicUrl (exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]

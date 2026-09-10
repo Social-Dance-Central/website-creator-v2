@@ -36,7 +36,7 @@
         "src/hooks/"
       ],
       "node_count": 84,
-      "edge_count": 151
+      "edge_count": 150
     },
     {
       "file": "graph.part-05.json",
@@ -72,10 +72,10 @@
       "function": 1134
     },
     "edges_by_relationship": {
-      "calls": 1970,
-      "imports": 2280,
+      "calls": 1969,
+      "imports": 2281,
       "instantiates": 1,
-      "shares_data_with": 134
+      "shares_data_with": 133
     },
     "review_status": {
       "untracked": 326,
