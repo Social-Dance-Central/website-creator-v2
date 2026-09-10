@@ -30,6 +30,14 @@ describe("CountdownSection — expired", () => {
     );
     expect(getByText("Event Started!")).toBeTruthy();
   });
+
+  it("treats an unparseable target date as expired instead of rendering NaN", () => {
+    const { getByText, queryByText } = render(
+      <CountdownSection targetDate="not-a-date" targetTime="00:00" expiredText="done" />,
+    );
+    expect(getByText("done")).toBeTruthy();
+    expect(queryByText("NaN")).toBeNull();
+  });
 });
 
 describe("CountdownSection — active countdown (cards style)", () => {

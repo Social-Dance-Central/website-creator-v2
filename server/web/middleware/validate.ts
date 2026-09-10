@@ -15,10 +15,19 @@ export type ValidatedRequest<S extends z.ZodType> = Request<
   z.infer<S>
 >;
 
+/**
+ * Deliberately NOT given a `next: NextFunction` parameter. `validated(...)`
+ * is a terminal request handler, not ordinary chainable middleware: it owns
+ * the response for the rest of the request's life, and error forwarding is
+ * already handled automatically below (sync throw and rejected promise both
+ * route to the real `next(err)`). A handler has no legitimate reason to call
+ * `next()` itself, so the type doesn't offer it — this is what keeps a
+ * future handler from reaching for `next()` to "continue the chain" and
+ * discovering only at runtime that nothing is listening.
+ */
 export type ValidatedHandler<S extends z.ZodType> = (
   req: ValidatedRequest<S>,
   res: Response,
-  next: NextFunction,
 ) => void | Promise<void>;
 
 /**
@@ -32,9 +41,19 @@ export type ValidatedHandler<S extends z.ZodType> = (
  * routed to `next(err)` here instead of escaping as an unhandled rejection and
  * hanging the request instead of reaching the JSON error handler.
  *
- * NB: validation runs inside the handler position, so any middleware mounted
- * AFTER `validated(...)` never runs. Route-level gates (auth, limiters,
- * `authorizeOwnership`) must be listed before it.
+ * FOOTGUN — `validated(...)` MUST be the last argument passed to
+ * `router.METHOD(...)`. It is a terminal handler, not ordinary Express
+ * middleware: on both the validation-failure and success paths it ends the
+ * response itself and never calls `next()`, so anything registered after it
+ * in the same route is silently unreachable — including auth/ownership
+ * gates, which is how this class of mistake turns into a security hole, not
+ * just dead code.
+ *
+ *   // WRONG — authorizeOwnership never runs; validated() already responded.
+ *   router.post(path, validated(schema, handler), authorizeOwnership);
+ *
+ *   // RIGHT — every gate goes BEFORE validated(...).
+ *   router.post(path, requireAuth, authorizeOwnership, validated(schema, handler));
  */
 export function validated<S extends z.ZodType>(
   schema: S,
@@ -55,7 +74,7 @@ export function validated<S extends z.ZodType>(
     typedReq.body = result.data;
 
     try {
-      void Promise.resolve(handler(typedReq, res, next)).catch(next);
+      void Promise.resolve(handler(typedReq, res)).catch(next);
     } catch (err) {
       next(err);
     }

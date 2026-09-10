@@ -205,7 +205,7 @@ async function exchangeInstallationAccessToken(
 // Installation Owner
 // =============================================================================
 
-export async function getInstallationOwner(token: string): Promise<string> {
+async function fetchInstallationOwner(token: string): Promise<string> {
   const response = await fetchWithRetry(
     "https://api.github.com/installation/repositories?per_page=1",
     { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json",
@@ -228,9 +228,39 @@ export async function getInstallationOwner(token: string): Promise<string> {
 const installationTokens = new Map<string, { token: string; expiresAt: number }>();
 const tokenRequests = new Map<string, Promise<string>>();
 
+/** Same short-TTL keyed-by-token cache shape as the installation-token cache below. */
+const installationOwners = new Map<string, { owner: string; expiresAt: number }>();
+const ownerRequests = new Map<string, Promise<string>>();
+const INSTALLATION_OWNER_TTL_MS = 5 * 60_000;
+
 export function clearGitHubTokenCache(): void {
   installationTokens.clear();
   tokenRequests.clear();
+  installationOwners.clear();
+  ownerRequests.clear();
+}
+
+/**
+ * The installation owner never changes for the life of an access token, so
+ * a per-request GitHub API call here is pure waste — cache it, keyed by the
+ * token itself, sharing concurrent lookups the same way
+ * `getInstallationAccessToken` shares concurrent token exchanges.
+ */
+export async function getInstallationOwner(token: string): Promise<string> {
+  const key = createHash("sha256").update(token).digest("hex");
+  const cached = installationOwners.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.owner;
+  const pending = ownerRequests.get(key);
+  if (pending) return pending;
+  if (ownerRequests.size >= 50) throw new Error("Too many installation-owner lookups");
+  const request = fetchInstallationOwner(token).then(owner => {
+    const oldest = installationOwners.keys().next().value;
+    if (installationOwners.size >= 50 && oldest) installationOwners.delete(oldest);
+    installationOwners.set(key, { owner, expiresAt: Date.now() + INSTALLATION_OWNER_TTL_MS });
+    return owner;
+  }).finally(() => ownerRequests.delete(key));
+  ownerRequests.set(key, request);
+  return request;
 }
 
 /** Share concurrent token exchanges and reuse only tokens with a minute of life left. */

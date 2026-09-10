@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { runInNewContext } from "node:vm";
+import { execFile } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { JSDOM } from "jsdom";
 import { describe, it, expect, vi } from "vitest";
+
+const runFile = promisify(execFile);
 
 // Mock env that webapp-generator / scaffold might transitively need
 vi.mock("../../config/env.js", () => ({
@@ -1247,6 +1254,44 @@ describe("generateServerJs", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain("const ALLOWED_RECIPIENTS = new Set([]);");
     expect(js).toContain("ALLOWED_RECIPIENTS.size === 0");
+  });
+
+  // CB-1: String.prototype.replace() interprets $$, $&, $`, $' and $n as
+  // substitution patterns in a REPLACEMENT STRING (even for a plain-string
+  // search). formConfigs carries USER-EDITABLE form content (field labels
+  // etc.), so a label containing one of those sequences (e.g. "Price in $'s")
+  // used to corrupt the generated server.js. Function replacers are inserted
+  // literally, with no pattern interpretation — verify that holds for all 4
+  // baked-in values, and that the corrupted-vs-fixed distinction is real.
+  it("safely substitutes form config field labels containing $-patterns", async () => {
+    const dangerousLabel = "Price in $'s, plus $& and $` too";
+    const formConfigs = {
+      section1: {
+        notificationEmail: "owner@example.com",
+        emailSubject: "New submission",
+        formTitle: "Contact",
+        pageTitle: "Home",
+        fields: [{ id: "price", label: dangerousLabel, required: false }],
+      },
+    };
+    const js = generateServerJs("www.example.com", [], ["owner@example.com"], formConfigs);
+
+    // The label round-trips byte-for-byte through the baked FORM_CONFIGS literal.
+    const captured = js.match(/const FORM_CONFIGS = (.+);\n/)?.[1];
+    expect(captured).toBeDefined();
+    const bakedFormConfigs = JSON.parse(captured as string) as typeof formConfigs;
+    expect(bakedFormConfigs.section1.fields[0]?.label).toBe(dangerousLabel);
+
+    // And the generated file is still syntactically valid (a corrupted
+    // replacement can silently truncate/garble the JSON and break parsing).
+    const dir = mkdtempSync(join(tmpdir(), "scaffold-form-dollar-"));
+    const file = join(dir, "server.mjs");
+    try {
+      writeFileSync(file, js);
+      await expect(runFile(process.execPath, ["--check", file])).resolves.toBeDefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

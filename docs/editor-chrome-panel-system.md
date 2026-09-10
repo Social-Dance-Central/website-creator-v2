@@ -537,61 +537,58 @@ Reuse the real constants: `SECTION_TYPES` / `getSectionTypeLabel`
 
 ---
 
-## 5. PR 3 — Pages (reference implementation)
+## 5. PR 3 — Pages (reference implementation) — shipped in #412
 
-`panels/PagesPanel.tsx`:
+`panels/PagesPanel.tsx` was split into `panels/pages/`: the local `AccordionCard`,
+`FieldLabel`, `GroupHeader`, `MenuItem`, `PageTile`, `PageRow` were deleted in favor of
+`PanelGroup`, `PanelEyebrow`, `PanelList`, `ObjectRow`, `PanelFieldLabel` from `shared/`.
+As built:
 
-1. Delete the local `AccordionCard`, `FieldLabel`, `GroupHeader`, `MenuItem`,
-   `PageTile`, `PageRow` → import `PanelGroup`, `PanelEyebrow`, `PanelList`,
-   `ObjectRow`, `PanelFieldLabel` from `shared/`.
-2. Keep the dnd-kit tree logic (`orderTree`, `getProjection`, `INDENT_WIDTH`,
-   `MAX_DEPTH`) exactly as-is — it is correct and not in scope.
-3. Detail view: back link `← All pages`, identity header (34px tile + name
-   `Input`, `h-8 text-[14px] font-bold`), status strip (`rounded-[10px] border
-   border-chrome-line bg-chrome-surface-2 px-2.5 py-2`: kind badge, spacer,
-   `Preview`, `Delete`), then `PanelList scope="pages-detail"`:
-   - `Page settings` — summary `pageSettingsSummary(node)`; body: Page URL
-     (`NodeSlugInput` unchanged), "Nest under (optional)" select, hairline, the
-     two switches (Hide navigation header, Hide footer).
-   - `Advanced SEO` — summary `"On"`/`"Off"`, header `toggle` bound to
-     `advanced_seo`; body: Page Title (60) + Meta Description (160) with the
-     existing `n/60 chars • Recommended: 50–60` counters, and "Hide from search
-     engines". Disabled-not-hidden when off.
-   - `Sections on this page` — summary `assignedSectionsSummary`; body: the
-     assigned list + "Go to the Sections tab →".
+1. The dnd-kit tree logic (`orderTree`, `getProjection`, `INDENT_WIDTH`, `MAX_DEPTH`) moved
+   into `panels/pages/use-page-tree.ts` / `use-page-dnd.ts`, unchanged in behavior.
+2. Detail view (`panels/pages/PageDetail.tsx`): back link `← All pages`, identity header
+   (34px tile + name `Input`, `h-8 text-[14px] font-bold`), status strip (`rounded-[10px]
+   border border-chrome-line bg-chrome-surface-2 px-2.5 py-2`: kind badge, spacer, `Preview`,
+   `Delete`), then `PanelList scope="pages-detail"` with three groups:
+   - `Page settings` (`panels/pages/page-settings-group.tsx`) — summary
+     `pageSettingsSummary(node)`; body: Page URL (`NodeSlugInput` unchanged), "Nest under
+     (optional)" select, hairline, the two switches (Hide navigation header, Hide footer).
+   - `Advanced SEO` (`panels/pages/advanced-seo-group.tsx`) — summary `"On"`/`"Off"`, header
+     `toggle` bound to `advanced_seo`; body: Page Title (60) + Meta Description (160) with the
+     `n/60 chars • Recommended: 50–60` counters, and "Hide from search engines".
+     Disabled-not-hidden when off.
+   - `Sections on this page` (`panels/pages/sections-on-page-group.tsx`) — summary
+     `assignedSectionsSummary`; body: the assigned list + "Go to the Sections tab →".
    Default open: `Page settings`.
-4. List view unchanged in behaviour: header ("Pages" + count pill + `＋ Add
-   page`), sub-line, Main-page row, `Pages & submenus` / `Hidden pages` group
+3. List view (`panels/pages/PageTreeList.tsx`) is behavior-unchanged: header ("Pages" + count
+   pill + `＋ Add page`), sub-line, Main-page row, `Pages & submenus` / `Hidden pages` group
    headers, the drag hint.
-
-The file should get **shorter**. Nothing about page-node data shape changes.
 
 ---
 
-## 6. PR 4 — Sections
+## 6. PR 4 — Sections — shipped in #412
 
-`panels/SectionsPanel.tsx` — the biggest win and the biggest file (53 KB).
+`panels/SectionsPanel.tsx` (the biggest file, 53 KB) was split into `panels/sections/`:
 
-1. List: `ObjectRow` per section; toolbar = filter select (the existing
-   `pageFilter` sentinels + `PAGE_FILTER_PREFIX`), collapse-all, `＋ Add`;
-   import/export move into the toolbar kebab.
-2. Detail (the "section view"): identity header (34px type tile + label
-   `Input`), status strip (type badge, visibility `Switch`, `Duplicate`,
-   `Delete` — the `AlertDialog` copy stays as written today), then
-   `PanelList scope="sections-detail"`:
+1. List (`panels/sections/SectionGroupList.tsx`, `SortableSectionRow.tsx`): `ObjectRow` per
+   section; toolbar = filter select (the existing `pageFilter` sentinels +
+   `PAGE_FILTER_PREFIX`), collapse-all, `＋ Add`; import/export live in the toolbar kebab.
+2. Detail (`panels/sections/DetailView.tsx`, the "section view"): identity header (34px type
+   tile + label `Input`), status strip (type badge, visibility `Switch`, `Duplicate`,
+   `Delete` — the `AlertDialog` copy is unchanged), then `PanelList scope="sections-detail"`:
 
 | Group | Summary | Body |
 | --- | --- | --- |
-| `Content` (default open) | e.g. `6 images` | `SectionEditorRegistry` **flat** — delete the `border rounded-lg p-3 sm:p-4 bg-muted/30` wrapper and the `<h4>Content</h4>` |
-| `Type & layout` | `sectionTypeSummary` | the grouped type `Select` (category `SelectLabel` + per-type icon) and the layout `Select` gated by `getAllowedLayouts`; `Borderless` switch for card layouts; the type-change `AlertDialog` is unchanged |
-| `Title & subtitle` | `H2 · left` | title `Input`; **colour + heading level + alignment + show/hide collapse into one "Title style" `Popover`** (they are 7 controls on one line today and unusable under 260px); the "supports **bold**, *italic*, [link](url)" hint becomes the input's placeholder + a `Tooltip`; then the subtitle `RichTextEditor` |
-| `Navigation` | `In menu` / `Submenu` / `Hidden` | `NavigationModeSelector`, edited to stop rendering its own "Navigation" heading |
-| `Card background` | `Default` / `Gradient` / `Image` | `SectionBackgroundEditor` flat — drop its bordered wrapper and `<h4>Background</h4>` |
+| `Content` (default open) | e.g. `6 images` | `SectionEditorRegistry` **flat** — no bordered wrapper or `<h4>Content</h4>` (`content-group.tsx`) |
+| `Type & layout` | `sectionTypeSummary` | the grouped type `Select` (category `SelectLabel` + per-type icon) and the layout `Select` gated by `getAllowedLayouts`; `Borderless` switch for card layouts; the type-change `AlertDialog` (`type-layout-group.tsx`) |
+| `Title & subtitle` | `H2 · left` | title `Input`; colour + heading level + alignment + show/hide collapsed into one "Title style" `Popover`; the "supports **bold**, *italic*, [link](url)" hint is the input's placeholder + a `Tooltip`; then the subtitle `RichTextEditor` (`title-subtitle-group.tsx`) |
+| `Navigation` | `In menu` / `Submenu` / `Hidden` | `NavigationModeSelector`, without its own "Navigation" heading (`navigation-group.tsx`) |
+| `Card background` | `Default` / `Gradient` / `Image` | `SectionBackgroundEditor` flat, no bordered wrapper or `<h4>Background</h4>` (`background-group.tsx`, `card-background-group.tsx`) |
 
-3. Language chip inside the content group stays (it is real state), restyled with
-   `chrome-accent-bg` for non-default languages.
-4. Keep `visibleSectionIds` move logic, dnd-kit reorder, and the card-span /
-   preview-gap integrations untouched.
+3. The language chip inside the content group is real state, restyled with `chrome-accent-bg`
+   for non-default languages.
+4. `visibleSectionIds` move logic, dnd-kit reorder, and the card-span / preview-gap
+   integrations are unchanged (`section-order.ts`, `use-sections-dnd.ts`).
 
 ---
 
