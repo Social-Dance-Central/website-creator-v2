@@ -49,7 +49,6 @@ Define the authoritative Zod schema for a Page record, including all color token
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
-- <- src/schemas/index.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -74,7 +73,9 @@ Lines 10–12 (colorFields): generated from COLOR_TOKENS; any change to the toke
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/schemas/__tests__/page.test.ts
+- src/schemas/__tests__/section-type-sql-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Validate with `npx tsc --noEmit` after changes. Integration-test by loading a page in the editor and confirming all fields round-trip through the Supabase query in queries.ts.

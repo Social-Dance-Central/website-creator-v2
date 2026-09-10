@@ -135,7 +135,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-repository.ts — 11 LOC — githubRepositoryNameSchema, exportPageRepositorySchema
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
-- page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
+- page-adapter.ts — 477 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SectionBackgroundSlots, +3 more
 - pg-boss-lifecycle.ts — 222 LOC — LifecycleLog, isTransientDbError, BackoffPolicy, STARTUP_BACKOFF, backoffDelayMs, RELEASE_STEP_TIMEOUT_MS, releasePgBoss, RetryInfo, ConnectWithRetryOptions, connectWithRetry
 - r2-media.ts — 482 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - sentry.ts — 49 LOC — initSentry
@@ -146,7 +146,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
 - logger.test.ts 🧪 — 72 LOC — (no exports)
-- page-adapter.test.ts 🧪 — 397 LOC — (no exports)
+- page-adapter.test.ts 🧪 — 535 LOC — (no exports)
 - pg-boss-lifecycle.test.ts 🧪 — 263 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 367 LOC — (no exports)
@@ -751,12 +751,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/constants/
 
-- colors.ts — 23 LOC — DEFAULT_COLORS, DEFAULT_ASSETS
 - defaults.ts — 51 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
-- hero-layouts.ts — 20 LOC — HERO_LAYOUT, HeroLayoutValue, HERO_LAYOUTS
-- index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
-- navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
 - section-types.ts — 94 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
 
 ### src/constants/__tests__/
@@ -951,7 +947,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/__tests__/
 
-- adapters.roundtrip.test.ts 🧪 — 83 LOC — (no exports)
+- adapters.roundtrip.test.ts 🧪 — 230 LOC — (no exports)
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
@@ -1000,11 +996,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - blog.ts — 24 LOC — blogPostSchema
 - button.ts — 230 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
-- common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
-- index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
+- common.ts — 137 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - page.ts — 246 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 325 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
-- section.ts — 178 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
+- section-content.ts — 331 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
+- section.ts — 185 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
@@ -1014,6 +1009,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.test.ts 🧪 — 66 LOC — (no exports)
 - page.test.ts 🧪 — 76 LOC — (no exports)
 - section-content.test.ts 🧪 — 57 LOC — (no exports)
+- section-type-sql-parity.test.ts 🧪 — 131 LOC — (no exports)
 - section.test.ts 🧪 — 85 LOC — (no exports)
 - translation.test.ts 🧪 — 48 LOC — (no exports)
 

@@ -1,15 +1,28 @@
 import { z } from "zod";
 
+/**
+ * Every item schema in this file is `.passthrough()`.
+ *
+ * These objects are stored inside section `content` jsonb and are read
+ * DEFENSIVELY everywhere downstream (renderers coerce with `str()`/optional
+ * chaining, editors patch key-by-key), so an unknown key is harmless — while
+ * STRIPPING one is real data loss: `fetchPage` (src/lib/supabase/queries.ts)
+ * hands the *parsed* page to the editor store, so any key zod drops here is
+ * gone from the next save. The export worker does not parse, so a stripped key
+ * also produces editor/worker drift ("it looks right published, it vanishes on
+ * reload"). Keep new fields declared AND keep `.passthrough()`.
+ */
+
 export const socialLinkSchema = z.object({
   platform: z.string(),
   url: z.string(),
-});
+}).passthrough();
 
 export const footerLinkSchema = z.object({
   label: z.string(),
   type: z.enum(["url", "internal"]),
   target: z.string(),
-});
+}).passthrough();
 
 export const galleryImageSchema = z.object({
   url: z.string(),
@@ -17,7 +30,7 @@ export const galleryImageSchema = z.object({
   caption: z.string().optional(),
   width: z.number().optional(),
   height: z.number().optional(),
-});
+}).passthrough();
 
 export const downloadFileSchema = z.object({
   url: z.string(),
@@ -26,7 +39,7 @@ export const downloadFileSchema = z.object({
   fileSize: z.number().optional(),
   fileType: z.string().optional(),
   description: z.string().optional(),
-});
+}).passthrough();
 
 export const formFieldSchema = z.object({
   id: z.string(),
@@ -35,31 +48,31 @@ export const formFieldSchema = z.object({
   required: z.boolean().optional(),
   options: z.array(z.string()).optional(),
   acceptedFileTypes: z.string().optional(),
-});
+}).passthrough();
 
 export const spamProtectionSchema = z.object({
   enableHoneypot: z.boolean().optional(),
   enableTimeCheck: z.boolean().optional(),
   minimumTime: z.number().optional(),
   maxSubmissionsPerHour: z.number().optional(),
-});
+}).passthrough();
 
 export const highlightItemSchema = z.object({
   text: z.string(),
   icon: z.string().optional(),
-});
+}).passthrough();
 
 export const faqItemSchema = z.object({
   title: z.string(),
   content: z.string(),
   openByDefault: z.boolean().optional(),
-});
+}).passthrough();
 
 export const attributeItemSchema = z.object({
   label: z.string(),
   icon: z.string().optional(),
   url: z.string().optional(),
-});
+}).passthrough();
 
 export const linkItemSchema = z.object({
   label: z.string(),
@@ -69,8 +82,14 @@ export const linkItemSchema = z.object({
   // read); unset means "follow the page's global button style". Never rejects
   // old data (which had no style at all).
   style: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  /** Per-link attention-animation override ("Off / Default / On"); absent =
+   *  follow the page's `button_animation_default`. Written by LinksEditor via
+   *  `linkItemFromButtonConfig` (src/schemas/button.ts) and read back by
+   *  `buttonConfigFromLinkItem` — it MUST be declared here or the strict parse
+   *  in `fetchPage` drops it and the toggle silently resets on reload. */
+  animate: z.enum(["on", "off"]).optional(),
   showInHero: z.boolean().optional(),
-});
+}).passthrough();
 
 export const testimonialItemSchema = z.object({
   quote: z.string(),
@@ -80,7 +99,7 @@ export const testimonialItemSchema = z.object({
   photo: z.string().optional(),
   authorImage: z.string().optional(),
   rating: z.number().optional(),
-});
+}).passthrough();
 
 export const pricingTierSchema = z.object({
   name: z.string(),
@@ -98,14 +117,20 @@ export const pricingTierSchema = z.object({
   // Optional per-tier button style. Unset keeps today's behavior (highlighted →
   // secondary); an explicit style overrides. Superset + legacy "primary".
   ctaStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
-});
+  /** Per-tier CTA attention-animation override ("Off / Default / On"); absent =
+   *  follow the page's `button_animation_default`. Written by PricingEditor via
+   *  `pricingTierFromButtonConfig` (src/schemas/button.ts) and read back by
+   *  `buttonConfigFromPricingTier` — it MUST be declared here or the strict
+   *  parse in `fetchPage` drops it and the toggle silently resets on reload. */
+  ctaAnimate: z.enum(["on", "off"]).optional(),
+}).passthrough();
 
 export const customDetailSchema = z.object({
   label: z.string().optional(),
   value: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
-});
+}).passthrough();
 
 export const alignmentSchema = z.enum(["left", "center", "right"]).optional();
 export const blockAlignmentSchema = z.enum(["none", "left", "center", "right"]).optional();
