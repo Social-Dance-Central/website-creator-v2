@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "b3d4cfe38e98",
+  "reviewed_hash": "2f2d44952c03",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; shared by getAncestorCount and the O(n) depth cap in getParentCandidates.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="b3d4cfe38e98" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="2f2d44952c03" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 - [fn] getAncestorCount (exported) — Number of `parent_section_id` hops from `sectionId` up to a root (0 for a root). [docstring]
 - [fn] countAncestors — Cycle-safe parent-hop counter over a prebuilt id map; shared by getAncestorCount and the O(n) depth cap in getParentCandidates. [verified]
 - [fn] getSubtreeHeight (exported) — Longest `parent_section_id` chain BELOW `sectionId` (0 for a leaf). [docstring]
-- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not any descendant of self (prevents cycles at every nesting depth), and not so deep that the moved subtree would exceed `MAX_PAGE_DEPTH` levels… [docstring]
+- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not an external link (both are leaves that hold no children), not any descendant of self (prevents cycles at every nesting depth), and not so de… [docstring]
 - [fn] getHiddenParentCandidates (exported) — Sections that can serve as a hidden-parent page: any route-owning page node, including a draft page with no URL yet (its content simply renders nowhere until the owner sets one — e.g. [docstring]
 - [fn] sectionRequiresValidSlug (exported) — The DB's notion of "route-owning": navigation_mode `page`, or `hidden` located on its own page — REGARDLESS of whether a slug is set. [docstring]
 - [fn] routeSlugsOf (exported) — Non-empty slugs of every route-owning section (all of them, not just page nodes). [docstring]

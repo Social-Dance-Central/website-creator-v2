@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
   "confidence": "verified",
-  "reviewed_hash": "8b32c8141a5d",
+  "reviewed_hash": "525fc1cff58d",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="8b32c8141a5d" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="525fc1cff58d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

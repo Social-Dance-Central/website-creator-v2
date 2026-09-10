@@ -140,6 +140,27 @@ export function NavigationHeader({
       // unless it is the parent of a submenu, in which case it stays as the dropdown.
       if (navMode === "page" && !section.page_slug && !hasNavChildren(section.id)) return;
 
+      if (navMode === "external") {
+        // An external link owns no route: its destination + open-in-new-tab live in
+        // the metadata section's content. Skip it entirely when no URL is set.
+        const content = section.content as { external_url?: string; external_new_tab?: boolean };
+        const rawUrl = (content.external_url ?? "").trim();
+        if (!rawUrl) return;
+        // Same normalisation as Footer Links (FooterSection): bare domains gain an
+        // https:// scheme, and this also neutralises a `javascript:`/`data:` target
+        // (it becomes an inert `https://javascript:…` URL rather than executing).
+        const externalUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+        navItemMap.set(section.id, {
+          id: section.id,
+          label: section.label,
+          type: "external",
+          target: externalUrl,
+          newTab: content.external_new_tab !== false,
+          children: [],
+        });
+        return;
+      }
+
       navItemMap.set(section.id, {
         id: section.id,
         label: section.label,
@@ -161,17 +182,19 @@ export function NavigationHeader({
       if (!navItem) return;
 
       if (
-        (navMode === "submenu" || navMode === "page") &&
+        (navMode === "submenu" || navMode === "page" || navMode === "external") &&
         section.parent_section_id
       ) {
         const parent = navItemMap.get(section.parent_section_id);
         if (parent) {
           parent.children = parent.children ?? [];
           parent.children.push(navItem);
-        } else if (navMode === "page") {
+        } else if (navMode === "page" || navMode === "external") {
+          // A page/external whose parent is missing still shows at the top level
+          // (a submenu with no parent has no destination, so it's dropped).
           rootItems.push(navItem);
         }
-      } else if (navMode === "menu" || navMode === "page") {
+      } else if (navMode === "menu" || navMode === "page" || navMode === "external") {
         rootItems.push(navItem);
       }
     });
@@ -275,7 +298,18 @@ export function NavigationHeader({
       // The trigger navigates to the item's own destination on click, while
       // hover reveals the dropdown of children (no duplicate "self link").
       const trigger =
-        item.type === "page" ? (
+        item.type === "external" ? (
+          <a
+            href={item.target}
+            target={item.newTab !== false ? "_blank" : undefined}
+            rel={item.newTab !== false ? "noopener noreferrer" : undefined}
+            className={triggerClassName}
+            style={triggerStyle}
+          >
+            {item.label}
+            {chevron}
+          </a>
+        ) : item.type === "page" ? (
           isPreview && onPreviewNavigate ? (
             <button
               onClick={() => {
@@ -325,6 +359,22 @@ export function NavigationHeader({
     }
 
     // Leaf node
+    if (item.type === "external") {
+      const newTab = item.newTab !== false;
+      return (
+        <a
+          key={item.id}
+          href={item.target}
+          target={newTab ? "_blank" : undefined}
+          rel={newTab ? "noopener noreferrer" : undefined}
+          onClick={() => { setMobileMenuOpen(false); }}
+          className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
+          style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
+        >
+          {item.label}
+        </a>
+      );
+    }
     if (item.type === "page") {
       if (isPreview && onPreviewNavigate) {
         return (
