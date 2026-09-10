@@ -19,7 +19,15 @@ export async function handlePushToGitHub(
   await updateJobStatus(jobId, "pushing");
 
   try {
+    // TIMING: the ~30s slow-publish stall lives in this pre-clone phase (git
+    // itself is ~2s — see github-push timing logs). Time each step to pin it:
+    // R2 artifact load vs the two GitHub App API calls (token / owner).
+    const artifactStartedAt = Date.now();
     const files = typeof artifact === "string" ? await loadExportArtifact(jobId, artifact) : artifact;
+    getLogger().info(
+      { durationMs: Date.now() - artifactStartedAt, fromArtifact: typeof artifact === "string", fileCount: files.length },
+      "artifact loaded",
+    );
     // Local sink: mock the GitHub push by writing the repo files to disk. Lets the
     // full publish pipeline run end-to-end locally without GitHub credentials.
     const localSinkDir = getLocalSinkDir();
@@ -50,15 +58,19 @@ export async function handlePushToGitHub(
 
     // Get installation access token
     getLogger().info("getting installation access token");
+    const tokenStartedAt = Date.now();
     const token = await getInstallationAccessToken(
       GITHUB_APP_ID,
       GITHUB_APP_PRIVATE_KEY,
       GITHUB_APP_INSTALLATION_ID
     );
+    getLogger().info({ durationMs: Date.now() - tokenStartedAt }, "installation token acquired");
 
     // Get owner from installation
     getLogger().info("getting installation owner");
+    const ownerStartedAt = Date.now();
     const owner = await getInstallationOwner(token);
+    getLogger().info({ durationMs: Date.now() - ownerStartedAt }, "installation owner resolved");
 
     // Push files to GitHub
     const result = await pushToGitHub({
