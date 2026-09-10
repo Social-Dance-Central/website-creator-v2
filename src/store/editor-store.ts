@@ -145,11 +145,11 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.persistedPage = page;
             state.saveError = null;
             state.saveConflict = false;
-            const original = page.sections ?? [];
-            const migrated = ensurePageNodes(original);
-            state.page = migrated === original ? page : { ...page, sections: migrated };
+            const existingSections = page.sections ?? [];
+            const migrated = ensurePageNodes(existingSections);
+            state.page = migrated === existingSections ? page : { ...page, sections: migrated };
             // If we normalised anything, mark dirty so a Save persists the migration.
-            state.saveStatus = migrated === original ? "clean" : "dirty";
+            state.saveStatus = migrated === existingSections ? "clean" : "dirty";
           });
         },
 

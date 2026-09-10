@@ -3,6 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
 import { createEditorStore } from "@/store/editor-store";
 import { saveBackup } from "@/lib/backup";
+import { appPageToDbWrites } from "@/lib/supabase/adapters";
 import type { Page, Section } from "@/types";
 import type { BackupEntry } from "@/lib/backup";
 import type * as BackupModule from "@/lib/backup";
@@ -326,5 +327,50 @@ describe("useBackupRecovery — restore preserves the freshly-loaded version (re
 
     expect(store.getState().page?.version).toBe(1);
     expect(store.getState().page?.updated_at).toBe(reloadedV1.updated_at);
+  });
+});
+
+describe("useBackupRecovery — restore must not erase the save's deletion baseline (regression E-C1)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("keeps persistedPage as the pre-restore DB row so a restore that drops a section still tombstones it on save", () => {
+    // DB page (the freshly-loaded baseline) has two sections.
+    const dbPage = makePage("page-1", [makeSection("s1"), makeSection("s2")], "2026-06-01T10:00:00.000Z");
+    dbPage.version = 3;
+    const store = createEditorStore();
+    store.getState().setPage(dbPage);
+    expect(store.getState().persistedPage?.sections?.map((s) => s.id)).toEqual(["s1", "s2"]);
+
+    // A backup captured before s2 existed only has s1. Restoring it must not
+    // silently drop s2 from the save's tombstone diff.
+    const backupPage = makePage("page-1", [makeSection("s1")], "2026-06-01T09:00:00.000Z");
+    const backup = makeBackup(backupPage, "2026-06-01T11:00:00.000Z");
+    mockGetLatestBackup.mockReturnValue(backup);
+
+    const { result } = renderHook(() => useBackupRecovery(store));
+    expect(result.current.showRecovery).toBe(true);
+
+    act(() => { result.current.handleRestore(); });
+
+    // The restored live page only has s1 (the backup's content).
+    expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["s1"]);
+
+    // Critical: persistedPage must still be the pre-restore DB row (still has
+    // s2). If restore used setPage instead of replacePage, this baseline would
+    // get overwritten to the restored (s2-less) snapshot, the deletion diff
+    // below would compute empty, and s2 would silently resurrect on the next
+    // save + reload instead of being tombstoned.
+    expect(store.getState().persistedPage?.sections?.map((s) => s.id)).toEqual(["s1", "s2"]);
+    expect(store.getState().saveStatus).toBe("dirty");
+
+    // Reproduce the save RPC's own p_deletions.sections diff (queries.ts
+    // savePage): baseline (persistedPage) sections absent from the live page.
+    const { page, persistedPage } = store.getState();
+    const previous = appPageToDbWrites(persistedPage!);
+    const next = appPageToDbWrites(page!);
+    const deletedSectionIds = previous.sections
+      .filter((s) => !next.sections.some((n) => n.id === s.id))
+      .map((s) => s.id);
+    expect(deletedSectionIds).toContain("s2");
   });
 });

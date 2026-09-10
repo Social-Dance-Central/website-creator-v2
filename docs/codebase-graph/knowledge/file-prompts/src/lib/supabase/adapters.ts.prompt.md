@@ -98,6 +98,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
