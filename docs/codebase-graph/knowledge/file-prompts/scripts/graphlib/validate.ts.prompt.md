@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/validate.ts",
   "purpose": "Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.",
   "confidence": "verified",
-  "reviewed_hash": "f8aef127c247",
+  "reviewed_hash": "d58eae898a56",
   "symbols": {
     "findCycles": {
       "purpose": "Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/validate.ts" language="ts" loc="101" blast_radius="medium" current_hash="f8aef127c247" review_status="verified">
+<file_context path="scripts/graphlib/validate.ts" language="ts" loc="103" blast_radius="medium" current_hash="d58eae898a56" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,8 +36,8 @@ Schema violations are hard errors. Empty purposes and import cycles are returned
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validateKnowledge (line 21, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
-- [fn] findCycles (line 74, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
+- [fn] validateKnowledge (line 22, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
+- [fn] findCycles (line 76, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -74,6 +74,7 @@ Schema violations are hard errors. Empty purposes and import cycles are returned
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `emptyPurposeCount` skips nodes under a test path, so test file nodes (whose purpose is generated, never agent-authored) can never trip the empty-purpose ratchet. If `isTestPath` narrows, that exemption narrows with it.
 - Lines 72–98 (`findCycles`): the DFS uses a shared mutable `stack` and `color` map across recursive calls. The function is synchronous and single-threaded, so this is safe, but any refactor to async or parallel traversal would introduce race conditions.
 - Lines 63–65 (cycle cap): only the first 10 cycles are shown in warnings. A repo with many cycles will underreport; do not rely on the count alone for cycle remediation — run a dedicated cycle-analysis tool.
 <!-- SEMANTIC:END danger-zones -->

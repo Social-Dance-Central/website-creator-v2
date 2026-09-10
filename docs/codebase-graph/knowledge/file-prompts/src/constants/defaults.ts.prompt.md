@@ -113,7 +113,6 @@ Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/store/editor-store.ts (imports, medium)
-- <- src/test/fixtures/all-sections-page.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -138,6 +137,7 @@ DEFAULT_SECTION_LABELS (lines 24–49): adding a SECTION_TYPE without a label br
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/store/__tests__/editor-store.test.ts
+- src/test/fixtures/all-sections-page.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Indirectly covered via src/store/__tests__/editor-store.test.ts which exercises store initialisation using these defaults. Run: `npx vitest run src/store/__tests__/editor-store.test.ts`.

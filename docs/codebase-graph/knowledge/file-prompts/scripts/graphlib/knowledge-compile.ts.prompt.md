@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-compile.ts",
   "purpose": "Compile deterministic semantic graph artifacts and validation results from source scans and agent-maintained prompt inputs.",
   "confidence": "verified",
-  "reviewed_hash": "35b391d5cd4f",
+  "reviewed_hash": "8f476a35f7e3",
   "symbols": {
     "compileKnowledge": {
       "purpose": "Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" loc="651" blast_radius="medium" current_hash="35b391d5cd4f" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" loc="735" blast_radius="medium" current_hash="8f476a35f7e3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -63,15 +63,16 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fileOf (line 68) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
-- [fn] compileKnowledge (line 87, exported) — Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes. [verified]
-- [fn] edgeLines (line 471) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
-- [fn] computeAutoSections (line 497) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
-- [fn] serializeNode (line 556) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] serializeEdge (line 567) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] countBy (line 578) — Group an array by a string key function and return sorted count map. [verified]
-- [fn] normalizeStampPath (line 587) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
-- [fn] renderStaleness (line 609) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
+- [fn] fileOf (line 83) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
+- [fn] compileKnowledge (line 102, exported) — Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes. [verified]
+- [fn] edgeLines (line 528) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
+- [fn] computeAutoSections (line 554) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
+- [fn] testFilePurpose (line 607) — Deterministic purpose for a test file node. [docstring]
+- [fn] serializeNode (line 619) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] serializeEdge (line 631) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] countBy (line 642) — Group an array by a string key function and return sorted count map. [verified]
+- [fn] normalizeStampPath (line 651) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
+- [fn] renderStaleness (line 676) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,6 +84,7 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 - -> scripts/graphlib/prompts.ts::promptPathFor (calls, medium)
 - -> scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
 - -> scripts/graphlib/prompts.ts::scaffoldMeta (calls, medium)
+- -> scripts/graphlib/prompts.ts::semanticProseBytes (calls, medium)
 - -> scripts/graphlib/prompts.ts::strayContentErrors (calls, medium)
 - -> scripts/graphlib/structural.ts::isTestPath (calls, medium)
 - -> scripts/graphlib/validate.ts::validateKnowledge (calls, medium)
@@ -114,12 +116,15 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 - Agent edges_extra override scanner-derived edges on identical source/target/relationship. Orphaned META symbols and unmatched edge overrides are errors.
 - Existing ratchet bytes are preserved and allowances are never raised automatically. The caller decides whether violations fail the CLI.
 - Source hashes establish freshness only; META confidence and semantic descriptions establish the limits of reviewed behavior. Direct test imports do not measure transitive coverage.
+- Test files (`isTestPath`) are compiled into nodes (`kind: "test"`, purpose derived from their imports) and edges, but are excluded from `sourceNodes` — the set that owns prompts and every review count. Any legacy prompt for a test path is therefore planned for deletion, not regenerated.
+- Prompt-quality debt is measured separately from freshness: a source prompt is thin when `semanticProseBytes` of its preserved spans falls under `THIN_PROSE_MIN_BYTES`. Files with no prompt yet count as thin (zero bytes), so a new source file cannot be added without either prose or a deliberate ratchet bump.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Stamp requests only acknowledge explicitly selected scanned files; invalid targets must fail.
+- Stamp requests only acknowledge explicitly selected scanned files; an unscanned target is an error, while a scanned *test* target is a deliberate no-op notice (agents habitually stamp the test they just edited, and failing there would train them to distrust the tool).
+- Every review count, the STALENESS totals, and `stats.files` must stay keyed to `sourceNodes`. Reintroducing `structural.nodes` in any of those places silently re-adds hundreds of promptless test files to the unreviewed count and makes `graph:check` unsatisfiable.
 - Prompt inputs include orphans for deletion planning. Never silently drop stray agent notes during rendering.
 - PART_SCOPES uses longest-prefix assignment. Scope changes alter graph shard placement.
 <!-- SEMANTIC:END danger-zones -->

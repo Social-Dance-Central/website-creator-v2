@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/artifact-io.ts",
   "purpose": "Synchronize planned generated artifacts or report byte drift without mutation.",
   "confidence": "verified",
-  "reviewed_hash": "025dd917afcf",
+  "reviewed_hash": "2778189a43a4",
   "symbols": {
     "syncArtifacts": {
       "purpose": "Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/artifact-io.ts" language="ts" loc="29" blast_radius="medium" current_hash="025dd917afcf" review_status="verified">
+<file_context path="scripts/graphlib/artifact-io.ts" language="ts" loc="46" blast_radius="medium" current_hash="2778189a43a4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,8 @@ Synchronize planned generated artifacts or report byte drift without mutation.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] syncArtifacts (line 5, exported) — Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths. [verified]
+- [fn] pruneEmptyDirs (line 10) — Remove directories left empty by a deletion (git does not track them, but a stale `…/__tests__/` shell in the prompt tree misleads anyone browsing the graph). [docstring]
+- [fn] syncArtifacts (line 19, exported) — Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,6 +62,7 @@ Synchronize planned generated artifacts or report byte drift without mutation.
 <!-- SEMANTIC:BEGIN invariants -->
 - check=true never creates directories, writes files or removes files. Unchanged artifacts are never rewritten.
 - Only trusted repository-relative artifact paths from the graph compilers reach this adapter; this is not a general untrusted-path API.
+- Deleting an artifact also prunes the directories it leaves empty, stopping at `root` and at the first non-empty directory. Git does not track empty directories, so this is cosmetic for the diff but load-bearing for anyone browsing `file-prompts/` — a leftover `__tests__/` shell implies prompts that no longer exist.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

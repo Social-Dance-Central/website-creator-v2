@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/types.ts",
   "purpose": "Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).",
   "confidence": "verified",
-  "reviewed_hash": "66abb1267e2c",
+  "reviewed_hash": "a107ed8195ba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/types.ts" language="ts" loc="103" blast_radius="high" current_hash="66abb1267e2c" review_status="verified">
+<file_context path="scripts/graphlib/types.ts" language="ts" loc="110" blast_radius="high" current_hash="a107ed8195ba" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -61,6 +61,7 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 - `SEMANTIC_SPAN_IDS` is a `const` tuple — its order and values determine which prompt-file spans survive a rebuild. Adding a span ID here requires corresponding builder support in knowledge-emit.ts; removing one silently discards existing agent content.
 - `Confidence` type must always include `"verified"` and `"inferred"` as the two agent-settable values; `"docstring"` and `"heuristic"` are scanner-assigned and must not be used by agents.
 - `PromptMeta.symbols` values are `{ purpose: string; confidence: Confidence }` objects OR the string shorthand accepted by the builder — keep both forms compatible.
+- `KGNode.kind` is additive and optional: only test file nodes carry `kind: "test"`. It marks nodes that are graphed for their edges but excluded from prompts and review accounting, so consumers can filter them out; consumers that do not know the field must keep working, which is why it is not part of `NodeType`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

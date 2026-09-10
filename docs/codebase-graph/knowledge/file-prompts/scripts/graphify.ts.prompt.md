@@ -6,7 +6,7 @@
   "path": "scripts/graphify.ts",
   "purpose": "Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.",
   "confidence": "verified",
-  "reviewed_hash": "c79836bb9e15",
+  "reviewed_hash": "5e9805aece4b",
   "symbols": {
     "main": {
       "purpose": "Parse build/check/stamp flags, scan sources, run deterministic structural and knowledge emission, and fail validation or stale-artifact checks.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" loc="77" blast_radius="low" current_hash="c79836bb9e15" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" loc="78" blast_radius="low" current_hash="5e9805aece4b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -64,7 +64,7 @@ Orchestrate generation of the committed codebase graph (structural layer) and se
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Generated graph artifacts are deterministic and committed. --check compares current bytes with the generated plan without writing, deleting, or stamping. It works before committing changes.
-- --check fails on validation errors, ratchet violations or artifact drift; warnings alone do not fail. Ordinary builds also fail on validation errors.
+- --check fails on validation errors, ratchet violations or artifact drift; warnings and notices alone never fail. Notices carry the deliberate no-ops (for example `--stamp` on a test path, which owns no prompt) and go to stdout, not stderr.
 - --stamp regenerates structure and updates only the specified source review hashes. Combining --stamp and --check is an error.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

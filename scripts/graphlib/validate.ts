@@ -10,6 +10,7 @@ const NODE_TYPES = new Set(["file", "class", "function", "api_endpoint"]);
 const RELATIONSHIPS = new Set(["calls", "inherits", "imports", "instantiates", "shares_data_with"]);
 const CRITICALITY = new Set(["high", "medium", "low"]);
 const CONFIDENCE = new Set(["docstring", "heuristic", "verified", "inferred"]);
+const NODE_KINDS = new Set(["test"]);
 
 export interface ValidationResult {
   errors: string[];
@@ -33,6 +34,7 @@ export function validateKnowledge(nodes: KGNode[], edges: KGEdge[]): ValidationR
     if (n.confidence !== undefined && !CONFIDENCE.has(n.confidence)) {
       errors.push(`node ${n.id}: invalid confidence "${n.confidence}"`);
     }
+    if (n.kind !== undefined && !NODE_KINDS.has(n.kind)) errors.push(`node ${n.id}: invalid kind "${n.kind}"`);
     const filePart = n.id.split("::")[0] ?? "";
     if (n.id.includes("::") && n.parent !== filePart) {
       errors.push(`node ${n.id}: parent "${n.parent ?? ""}" does not match id`);

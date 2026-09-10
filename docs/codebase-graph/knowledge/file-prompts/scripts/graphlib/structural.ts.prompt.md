@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/structural.ts",
   "purpose": "Collect, parse, and emit the structural codebase graph (graph.json + CODEMAP.md) using the TypeScript compiler API.",
   "confidence": "verified",
-  "reviewed_hash": "d06321a45169",
+  "reviewed_hash": "78c3c42419ae",
   "symbols": {
     "buildCodemap": {
       "purpose": "Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/structural.ts" language="ts" loc="416" blast_radius="high" current_hash="d06321a45169" review_status="verified">
+<file_context path="scripts/graphlib/structural.ts" language="ts" loc="428" blast_radius="high" current_hash="78c3c42419ae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -99,10 +99,10 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - [fn] extractImports (line 154, exported) — Collect static and dynamic import edges from a source file, deduped by resolved target. [verified]
 - [fn] extractRoutes (line 215, exported) — Extract Express router.<method>('/path', mw...) call sites from a route file's AST. [verified]
 - [fn] buildCodemap (line 249) — Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index. [verified]
-- [fn] isTestPath (line 351, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
-- [fn] runStructural (line 355, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
-- [fn] renderStructural (line 398, exported) — Render deterministic graph.json and CODEMAP.md artifacts from a structural scan without filesystem writes. [verified]
-- [fn] emitStructural (line 413, exported) — Synchronize rendered structural artifacts, or return their drift without writing in check mode. [verified]
+- [fn] isTestPath (line 358, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
+- [fn] runStructural (line 367, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
+- [fn] renderStructural (line 410, exported) — Render deterministic graph.json and CODEMAP.md artifacts from a structural scan without filesystem writes. [verified]
+- [fn] emitStructural (line 425, exported) — Synchronize rendered structural artifacts, or return their drift without writing in check mode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,9 +117,10 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/graphify.ts::main (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::compileKnowledge (calls, medium)
 - <- scripts/graphlib/knowledge-compile.ts::computeAutoSections (calls, medium)
 - <- scripts/graphlib/knowledge-compile.ts::edgeLines (calls, medium)
-- <- scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::testFilePurpose (calls, medium)
 - <- scripts/graphlib/scan.ts::extractEndpoints (calls, medium)
 - <- scripts/graphlib/scan.ts::extractSymbolNodes (calls, medium)
 - <- scripts/graphlib/scan.ts::resolveDynamicImportBinding (calls, medium)
@@ -130,7 +131,6 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - <- scripts/graphify.ts (imports, medium)
 - <- scripts/graphlib/knowledge-compile.ts (imports, medium)
 - <- scripts/graphlib/knowledge-emit.ts (imports, medium)
-- <- scripts/graphlib/prompts.ts (imports, medium)
 - <- scripts/graphlib/scan.ts (imports, medium)
 - <- scripts/graphlib/shared-state.ts (imports, medium)
 - <- scripts/graphlib/validate.ts (imports, medium)
@@ -153,6 +153,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - `emitStructural` writes graph.json with exactly one `{"path": ...}` JSON object per line (the two-space indent + key-rewrite are load-bearing for grep-ability).
 - `runStructural` fills `importedBy` in a second pass after all nodes are created; consuming code must not read `importedBy` before `runStructural` returns.
 - `INCLUDE_DIRS` = `["src", "server", "scripts"]` and `EXCLUDES` include `oldeditor/**` — never scan `oldeditor/`.
+- `isTestPath` is the single definition of "test file" for the whole pipeline: specs (`*.test.*`, `*.spec.*`), `__tests__/` anywhere, and the shared harness roots `src/test/` and `server/test/`. It gates four separate behaviours — symbol scanning, edge resolution, import criticality, and (in knowledge-compile) prompt emission plus review accounting. Widening it silently deletes prompts and drops symbol nodes; narrowing it re-creates them as unreviewed. Change it only with the regenerated graph in the same commit.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -162,6 +163,7 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 - resolveSpecifier must track TypeScript aliases and server .js-to-.ts imports.
 - runStructural parses every scanned source; avoid repeating it in one pipeline.
 - buildCodemap normalizes Hero to HeroBlock for the renderer/editor matrix.
+- buildCodemap keeps its own `/\.test\.tsx?$/` checks for the 🧪 marker and the stores/hooks/contexts lists rather than calling `isTestPath`; they are a byte-level CODEMAP contract, so re-pointing them at `isTestPath` rewrites committed CODEMAP bytes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

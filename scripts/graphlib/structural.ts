@@ -348,8 +348,20 @@ export interface StructuralResult {
   fileSet: Set<string>;
 }
 
+/**
+ * Test-ish paths: specs plus the shared harness/fixture directories they import.
+ *
+ * These files are still scanned — they keep file nodes and `imports` edges, so every
+ * subject file's `<testing>` covered-by list and the CODEMAP stay complete — but they
+ * carry no `.prompt.md` and no review/staleness bookkeeping (see knowledge-compile).
+ */
 export function isTestPath(relPath: string): boolean {
-  return /\.test\.tsx?$/.test(relPath) || relPath.includes("__tests__");
+  return (
+    /\.(test|spec)\.tsx?$/.test(relPath) ||
+    relPath.includes("__tests__") ||
+    relPath.startsWith("src/test/") ||
+    relPath.startsWith("server/test/")
+  );
 }
 
 export function runStructural(): StructuralResult {

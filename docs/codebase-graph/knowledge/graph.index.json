@@ -43,7 +43,7 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 476,
+      "node_count": 473,
       "edge_count": 553
     },
     {
@@ -51,7 +51,7 @@
       "scopes": [
         "server/"
       ],
-      "node_count": 337,
+      "node_count": 335,
       "edge_count": 447
     },
     {
@@ -59,31 +59,33 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 124,
-      "edge_count": 110
+      "node_count": 127,
+      "edge_count": 111
     }
   ],
   "stats": {
-    "files": 711,
+    "files": 389,
+    "test_files": 322,
     "nodes_by_type": {
       "api_endpoint": 18,
       "class": 6,
       "file": 711,
-      "function": 1053
+      "function": 1051
     },
     "edges_by_relationship": {
-      "calls": 1830,
-      "imports": 2037,
+      "calls": 1832,
+      "imports": 2036,
       "shares_data_with": 111
     },
     "review_status": {
-      "verified": 711
+      "verified": 389
     },
     "semantic_debt": {
       "empty_purposes": 0,
       "import_cycles": 0,
       "orphaned_symbols": 0,
-      "unmatched_edge_overrides": 0
+      "unmatched_edge_overrides": 0,
+      "thin_source_prompts": 25
     }
   }
 }

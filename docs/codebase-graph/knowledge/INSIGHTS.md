@@ -63,9 +63,14 @@ exercise the actual public and editor dispatch paths for every schema type.
 
 - Structural imports, exports, routes, line locations, callers, and shards are generated from source.
 - META and SEMANTIC prose is agent-maintained. Hash freshness detects source drift, not prose quality.
+- Prompts exist for source files only. Test files stay in the graph as `kind: "test"` nodes with
+  their `imports` edges, so subjects keep complete covered-by lists, but they carry no prompt and
+  no review state: their prompts restated the subject and only added merge surface.
 - Stale and unreviewed prompts must remain at zero.
 - Orphaned META symbols and unmatched edge overrides are build errors.
-- Empty purposes and import cycles have committed non-increasing ratchets in `ratchet.json`.
+- Empty purposes, import cycles, and thin prompts have committed non-increasing ratchets in
+  `ratchet.json`. A thin prompt is a fresh one that explains too little — the counterweight to a
+  freshness gate that a bare re-stamp can satisfy.
 - `STALENESS.md` is generated and is the authoritative health summary.
 
 ## Change protocol
@@ -73,7 +78,9 @@ exercise the actual public and editor dispatch paths for every schema type.
 1. Read `HANDOFF.md`, the target prompt, its high-criticality inbound edges, and relevant tests.
 2. Confirm semantic claims against source.
 3. Make the smallest cohesive change without introducing a cycle.
-4. Update affected prompt META/SEMANTIC regions.
-5. Stamp changed sources and run `graph:check` plus the prompt's listed tests.
+4. Update affected prompt META/SEMANTIC regions, writing the invariant and why it holds rather
+   than the minimum that clears the gate.
+5. Stamp changed sources and run `graph:check` plus the prompt's listed tests. Test paths have
+   no prompt to stamp; record what a test proved in the subject's prompt instead.
 
 Current improvement work lives in `docs/improvement-plan.md`; completed history lives in Git.

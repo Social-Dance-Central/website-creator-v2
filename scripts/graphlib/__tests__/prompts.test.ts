@@ -1,7 +1,7 @@
 /**
  * Grammar tests for .prompt.md parse/render: roundtrip preservation of META +
  * SEMANTIC spans, marker-abuse rejection, stray-content protection, and the
- * light test-file template.
+ * prose-quality measurement behind the thin-prompt ratchet.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -10,7 +10,9 @@ import {
   parsePromptFile,
   renderPromptFile,
   scaffoldMeta,
+  semanticProseBytes,
   strayContentErrors,
+  THIN_PROSE_MIN_BYTES,
 } from "../prompts.ts";
 import type { AutoSections } from "../prompts.ts";
 import type { PromptMeta, SemanticSpanId } from "../types.ts";
@@ -27,7 +29,6 @@ const AUTO: AutoSections = {
   sharedState: ["- global: zustand:useThing"],
   endpoints: [],
   testFiles: ["- src/lib/__tests__/thing.test.ts"],
-  covers: [],
 };
 
 function sampleMeta(): PromptMeta {
@@ -136,19 +137,36 @@ describe("grammar protection", () => {
   });
 });
 
-describe("light template for test files", () => {
-  it("renders only purpose/covers/testing and roundtrips testing-notes", () => {
-    const meta = scaffoldMeta("src/lib/__tests__/thing.test.ts");
-    meta.purpose = "Exercise thing.ts edge cases.";
-    const auto: AutoSections = { ...AUTO, covers: ["- src/lib/thing.ts"], endpoints: [] };
-    const rendered = renderPromptFile(meta, { "testing-notes": "Slow: builds a fixture program." }, auto);
-    expect(rendered).toContain('template="light"');
-    expect(rendered).toContain("<covers>");
-    expect(rendered).not.toContain("<invariants_and_conventions>");
-    expect(rendered).not.toContain("<owns>");
-    const parsed = parsePromptFile(rendered, "src/lib/__tests__/thing.test.ts");
-    expect(parsed.errors).toEqual([]);
-    expect(parsed.spans["testing-notes"]).toBe("Slow: builds a fixture program.");
+describe("semanticProseBytes (thin-prompt ratchet input)", () => {
+  it("counts only the explanatory spans, so command lines cannot pad a prompt", () => {
+    expect(semanticProseBytes({})).toBe(0);
+    expect(semanticProseBytes({ "testing-notes": "x".repeat(500), "change-protocol": "y".repeat(500) })).toBe(0);
+    expect(semanticProseBytes({ invariants: "  ab  " })).toBe(2);
+    expect(
+      semanticProseBytes({ "purpose-notes": "ab", invariants: "cde", "danger-zones": "f" }),
+    ).toBe(6);
+  });
+
+  it("measures bytes rather than characters so non-ASCII prose is not over-credited", () => {
+    expect(semanticProseBytes({ invariants: "é" })).toBe(2);
+  });
+
+  it("treats a real prompt's spans as substantive and an empty one as thin", () => {
+    expect(semanticProseBytes(SPANS)).toBeGreaterThan(0);
+    expect(semanticProseBytes(SPANS)).toBeLessThan(THIN_PROSE_MIN_BYTES);
+    const fat = { invariants: "i".repeat(THIN_PROSE_MIN_BYTES) };
+    expect(semanticProseBytes(fat)).toBeGreaterThanOrEqual(THIN_PROSE_MIN_BYTES);
+  });
+});
+
+describe("test files own no prompt template", () => {
+  it("renders the full template for any path — test paths never reach the renderer", () => {
+    const meta = scaffoldMeta("src/lib/thing.ts");
+    const rendered = renderPromptFile(meta, {}, AUTO);
+    expect(rendered).not.toContain('template="light"');
+    expect(rendered).not.toContain("<covers>");
+    expect(rendered).toContain("<invariants_and_conventions>");
+    expect(rendered).toContain("<owns>");
   });
 });
 

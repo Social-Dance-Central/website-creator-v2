@@ -20,13 +20,15 @@ the skill's semantic layer into the pre-existing Graphify structural graph.
 | `docs/codebase-graph/knowledge/INSIGHTS.md` | Architecture review + per-module wikipedia (agent-authored) |
 | `docs/codebase-graph/knowledge/graph.index.json` | Part manifest + stats; maps path scopes → part files |
 | `docs/codebase-graph/knowledge/graph.part-NN.json` | `codebase-knowledge-graph/v1` nodes+edges, one JSON object per line — `grep '"id": "<repo-path>'` |
-| `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` | Per-file context prompt: load before editing that file |
-| `docs/codebase-graph/knowledge/STALENESS.md` + `ratchet.json` | Review-state report + committed allowance (CI gate) |
+| `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` | Per-**source**-file context prompt: load before editing that file (test files have none) |
+| `docs/codebase-graph/knowledge/STALENESS.md` + `ratchet.json` | Review-state + prose-quality report + committed allowances (CI gate) |
 | `docs/codebase-graph/CODEMAP.md` + `graph.json` | Structural layer (exports/imports/importedBy, route table) |
 
 ## Graph model
 
 - **Nodes** `{id, type: file|class|function|api_endpoint, purpose, shared_globals[], confidence, …}`.
+  Test files are nodes too, tagged `kind: "test"` with a generated purpose — they carry edges and
+  keep every subject's covered-by list complete, but own no prompt and no review state.
   Containment is in the id: `src/lib/colors.ts`, `src/lib/colors.ts::sanitizeHex`,
   `server/web/routes/media.ts::POST /api/v1/upload-url`, `server/worker/index.ts::job:transcode-video`.
 - **Edges** `{source, target, relationship: calls|inherits|imports|instantiates|shares_data_with, criticality}`.
@@ -51,7 +53,13 @@ Rules:
 - Never edit AUTO spans or the `<file_context …>` line — regenerated every build.
 - Content typed anywhere else is a **hard build error** (never silently dropped).
 - Only claim `verified` after reading the file AND its tests. Use `inferred` otherwise.
-- Test files use a light template (purpose + covers + testing-notes only).
+- **Test files have no prompt.** Nothing to read, nothing to write, nothing to stamp —
+  `--stamp <test-path>` is an explicit no-op, not an error. Everything you learned while
+  reading a test belongs in the *subject's* prompt (`invariants`, `danger-zones`,
+  `testing-notes`); the subject already lists its tests in its generated `<testing>` span.
+- Say something. A prompt whose `purpose-notes` + `invariants` + `danger-zones` carry too
+  little prose is counted as **thin** and ratcheted: re-stamping proves freshness, not value.
+  The threshold and the current thin list are in `STALENESS.md`.
 - After changing a source file's behavior: update its META/SEMANTIC content, then
   `npm run graph:build -- --stamp <path…>` to record the review; commit
   `docs/codebase-graph/` together with the code change.
@@ -65,8 +73,9 @@ npm run graph:check                      # CI gate: validation + ratchet + fresh
 ```
 
 CI fails when: outputs are stale vs. commit, the graph is invalid (dangling edges, bad enums,
-stray prompt content), or stale/unreviewed counts exceed `knowledge/ratchet.json`. Lowering the
-allowance is a deliberate one-line PR edit; raising it needs justification in the PR.
+stray prompt content), or the stale / unreviewed / empty-purpose / import-cycle / thin-prompt
+counts exceed `knowledge/ratchet.json`. Lowering an allowance is a deliberate one-line PR edit;
+raising it needs justification in the PR.
 
 ## Original skill
 

@@ -56,8 +56,9 @@ function main() {
     `graphify: ${check ? "checked" : "wrote"} ${String(structural.nodes.length)} file nodes and ${String(structural.routes.length)} routes in ${rel(OUT_DIR)}/\n`,
   );
   process.stdout.write(
-    `knowledge: ${String(outcome.nodeCount)} nodes, ${String(outcome.edgeCount)} edges; prompts written ${String(outcome.promptsWritten)}, deleted ${String(outcome.promptsDeleted)}; review: ${String(outcome.fileCount - outcome.staleCount - outcome.unreviewedCount)} verified / ${String(outcome.staleCount)} stale / ${String(outcome.unreviewedCount)} unreviewed\n`,
+    `knowledge: ${String(outcome.nodeCount)} nodes, ${String(outcome.edgeCount)} edges; prompts written ${String(outcome.promptsWritten)}, deleted ${String(outcome.promptsDeleted)}; review: ${String(outcome.fileCount - outcome.staleCount - outcome.unreviewedCount)} verified / ${String(outcome.staleCount)} stale / ${String(outcome.unreviewedCount)} unreviewed / ${String(outcome.thinCount)} thin (${String(outcome.testFileCount)} test files graphed without prompts)\n`,
   );
+  for (const n of outcome.notices) process.stdout.write(`note: ${n}\n`);
   for (const w of outcome.warnings.slice(0, 15)) process.stderr.write(`warn: ${w}\n`);
   if (outcome.warnings.length > 15) {
     process.stderr.write(`warn: …and ${String(outcome.warnings.length - 15)} more warnings\n`);

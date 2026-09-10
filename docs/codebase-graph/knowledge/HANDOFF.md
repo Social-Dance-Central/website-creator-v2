@@ -9,7 +9,7 @@ confirm against real code before asserting details the graph doesn't contain.
 - `graph.index.json` lists the parts and their directory scopes; load a part by matching the
   path you care about against `scopes` (longest prefix wins).
 - Each part is `{nodes: […], edges: […]}` with **one JSON object per line**.
-- Nodes: `{id, type: file|class|function|api_endpoint, purpose, shared_globals[], language,
+- Nodes: `{id, type: file|class|function|api_endpoint, purpose, shared_globals[], kind?, language,
   parent?, line?, exported?, confidence?, loc?}`. Containment is encoded in the id:
   `src/lib/colors.ts::sanitizeHex` lives in `src/lib/colors.ts`;
   `server/web/routes/media.ts::POST /api/v1/upload-url` and
@@ -22,6 +22,10 @@ confirm against real code before asserting details the graph doesn't contain.
   - `shares_data_with` = coupling through shared mutable state (zustand stores, React contexts,
     supabase client, `server/shared/env.ts`, R2, pg-boss queues).
   - Recall is deliberately < 100%: dynamic dispatch the checker can't resolve emits no edge.
+- Test files are first-class **nodes** (`kind: "test"`, generated purpose) but second-class
+  **documents**: they own no `.prompt.md` and no review state. Deliberate trade — a per-test
+  prompt restated the subject's own `<testing>` span, so it added merge conflicts and tokens
+  without adding knowledge. Query a test through its subject, or read the test itself.
 - Purpose `confidence`: `docstring`/`heuristic` are machine drafts; `verified` means an agent
   read the code and its tests; `inferred` means reasoned-from-context.
 
@@ -45,6 +49,9 @@ confirm against real code before asserting details the graph doesn't contain.
    edges. Changes to these names ripple silently — check every coupled file.
 7. **Whole-file briefing**: read `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md`
    — purpose, owned symbols, dependents, shared state, invariants, danger zones, test commands.
+   Source files only; if the path has no prompt, check whether it is a test path.
+8. **Which tests cover X**: the `<testing>` span of `X`'s prompt (generated from `importedBy`),
+   or inbound `imports` edges from `kind: "test"` nodes in the shards.
 
 ## Refactor protocol (mandatory before proposing any diff)
 
@@ -61,6 +68,11 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
    `npm run graph:build -- --stamp <path…>`, run `npm run graph:check`, and commit
    `docs/codebase-graph/` with the code. Check mode is read-only: it compares planned artifact
    bytes (including missing files and orphan deletions) and never rewrites the worktree.
+h. Touched only tests? There is nothing to stamp — passing a test path to `--stamp` prints a
+   no-op note and changes nothing. Put what the test taught you in the subject's prompt.
+i. Write prose worth reading. `STALENESS.md` lists **thin** prompts (too little
+   `purpose-notes` + `invariants` + `danger-zones`) against a non-increasing ratchet; a fresh
+   hash on an empty prompt is a lie of omission the freshness check cannot catch.
 
 ## Repo facts
 
@@ -79,8 +91,9 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
 - Structural layer (exports with line numbers, imports, `importedBy`, route table,
   section renderer ↔ editor matrix): `docs/codebase-graph/CODEMAP.md` + `graph.json`.
 - Improvement backlog with stable task IDs: `docs/improvement-plan.md`.
-- Coverage caveats: test files carry file nodes and `imports` edges only — their coverage
-  relationship is surfaced in each subject file's `<testing>` section instead.
+- Coverage caveats: test files carry file nodes (`kind: "test"`) and `imports` edges only — they
+  have no prompt, and their coverage relationship is surfaced in each subject file's `<testing>`
+  section instead.
 
 ## Common change recipes
 

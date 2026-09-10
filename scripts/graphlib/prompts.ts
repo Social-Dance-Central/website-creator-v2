@@ -13,10 +13,10 @@
  *     on parse. Content anywhere else is a hard build error (never silently
  *     dropped) — the guard tells the agent which line to move into a span.
  *
- * Test files use a light template (purpose + covers + testing-notes only).
+ * Test files get no prompt at all: their subjects already list them in the
+ * generated <testing> span, so a per-test prompt only added merge surface.
  */
 import path from "node:path";
-import { isTestPath } from "./structural.ts";
 import { SEMANTIC_SPAN_IDS } from "./types.ts";
 import type { Confidence, Criticality, PromptMeta, Relationship, SemanticSpanId } from "./types.ts";
 
@@ -350,8 +350,6 @@ export interface AutoSections {
   sharedState: string[];
   endpoints: string[];
   testFiles: string[];
-  /** Light template only: internal files this test imports. */
-  covers: string[];
 }
 
 function autoSpan(id: string, body: string[]): string[] {
@@ -379,7 +377,6 @@ export function renderPromptFile(
   auto: AutoSections,
 ): string {
   const relPath = meta.path;
-  const light = isTestPath(relPath);
   const purposeLine = meta.purpose || "[FILL: one verb-first sentence — what does this file do?]";
   const attrs = [
     `path="${relPath}"`,
@@ -388,7 +385,6 @@ export function renderPromptFile(
     `blast_radius="${auto.blastRadius}"`,
     `current_hash="${auto.currentHash}"`,
     `review_status="${auto.reviewStatus}"`,
-    ...(light ? ['template="light"'] : []),
   ].join(" ");
 
   const out: string[] = [HEADER, ""];
@@ -396,19 +392,8 @@ export function renderPromptFile(
   out.push(`<file_context ${attrs}>`, "");
   out.push("<purpose>");
   out.push(...autoSpan("purpose", [purposeLine]));
-  if (!light) out.push(...semanticSpan("purpose-notes", spans));
+  out.push(...semanticSpan("purpose-notes", spans));
   out.push("</purpose>", "");
-
-  if (light) {
-    out.push("<covers>");
-    out.push(...autoSpan("covers", auto.covers));
-    out.push("</covers>", "");
-    out.push("<testing>");
-    out.push(...semanticSpan("testing-notes", spans));
-    out.push("</testing>", "");
-    out.push("</file_context>");
-    return out.join("\n") + "\n";
-  }
 
   out.push("<owns>");
   out.push(...autoSpan("owns", auto.owns));
@@ -469,6 +454,32 @@ export function strayContentErrors(inputChrome: string[], renderedText: string, 
     );
   }
   return errors;
+}
+
+// ---------------------------------------------------------------------------
+// Prose-quality measurement (the ratchet the hash freshness check cannot see)
+// ---------------------------------------------------------------------------
+
+/**
+ * Spans that carry human explanation an agent could not have regenerated.
+ * `testing-notes` and `change-protocol` are excluded: they are usually a command
+ * line or a restatement of the default protocol, so counting them would let a
+ * prompt look substantive while explaining nothing.
+ */
+export const PROSE_SPAN_IDS: readonly SemanticSpanId[] = ["purpose-notes", "invariants", "danger-zones"];
+
+/**
+ * A source prompt is "thin" below this many bytes of prose. 200 bytes ≈ two full
+ * sentences — under that a prompt cannot state both an invariant and why it holds,
+ * which is the minimum that makes reading the prompt cheaper than reading the file.
+ */
+export const THIN_PROSE_MIN_BYTES = 200;
+
+/** Bytes of agent-authored semantic prose in a prompt (see PROSE_SPAN_IDS). */
+export function semanticProseBytes(spans: Partial<Record<SemanticSpanId, string>>): number {
+  let total = 0;
+  for (const id of PROSE_SPAN_IDS) total += Buffer.byteLength((spans[id] ?? "").trim(), "utf8");
+  return total;
 }
 
 export function computeBlastRadius(inboundNonTest: { criticality: Criticality; source: string }[]): "high" | "medium" | "low" {

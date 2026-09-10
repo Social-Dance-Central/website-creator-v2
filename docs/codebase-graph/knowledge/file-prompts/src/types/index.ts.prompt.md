@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
-- …and 78 more — query the graph parts for the full list
+- …and 77 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -211,6 +211,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/pages/__tests__/SectionPage.test.tsx
 - src/pages/section-page/__tests__/use-section-page-data.test.ts
 - src/store/__tests__/editor-store.test.ts
+- src/test/fixtures/all-sections-page.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct tests; the types are validated indirectly by every test that constructs Page/Section/etc. objects.

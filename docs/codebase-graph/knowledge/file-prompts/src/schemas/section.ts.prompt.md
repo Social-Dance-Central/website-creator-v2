@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="185" blast_radius="high" current_hash="8b4e5988647e" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" loc="185" blast_radius="medium" current_hash="8b4e5988647e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -49,7 +49,6 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 - <- src/lib/section-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
-- <- src/test/fixtures/all-sections-page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -84,6 +83,7 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
 - src/schemas/__tests__/section-type-sql-parity.test.ts
 - src/schemas/__tests__/section.test.ts
+- src/test/fixtures/all-sections-page.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - `npx vitest run src/components/public/sections/__tests__/HeroBlockSection.test.tsx`

@@ -2,6 +2,12 @@
  * Compile source structure, semantic prompts, and review ratchets into an artifact
  * plan. Inputs and outputs are explicit; filesystem effects belong to knowledge-emit.
  * Agent-authored regions remain intact and artifact bytes stay deterministic.
+ *
+ * Test files (see `isTestPath`) are half-citizens on purpose: they keep file nodes
+ * (`kind: "test"`) and `imports` edges so subjects keep their covered-by lists and the
+ * shards stay navigable, but they own no `.prompt.md` and are excluded from every
+ * review count (verified/stale/unreviewed/thin). Prompt-worthy prose belongs on the
+ * subject, not on 300-odd near-empty spec prompts.
  */
 import path from "node:path";
 import { ROOT, isTestPath } from "./structural.ts";
@@ -16,7 +22,9 @@ import {
   promptPathFor,
   renderPromptFile,
   scaffoldMeta,
+  semanticProseBytes,
   strayContentErrors,
+  THIN_PROSE_MIN_BYTES,
 } from "./prompts.ts";
 import type { AutoSections } from "./prompts.ts";
 import { validateKnowledge } from "./validate.ts";
@@ -38,11 +46,16 @@ export interface BuildOptions {
 export interface BuildOutcome {
   errors: string[];
   warnings: string[];
+  /** Informational, non-failing messages (e.g. `--stamp` on a test path). */
+  notices: string[];
   nodeCount: number;
   edgeCount: number;
+  /** Source (prompt-owning) files only; test files are counted separately. */
   fileCount: number;
+  testFileCount: number;
   staleCount: number;
   unreviewedCount: number;
+  thinCount: number;
   ratchet: KnowledgeRatchet;
   ratchetViolations: string[];
   promptsWritten: number;
@@ -54,6 +67,8 @@ interface KnowledgeRatchet {
   max_unreviewed: number;
   max_empty_purpose: number;
   max_import_cycles: number;
+  /** Source prompts with < THIN_PROSE_MIN_BYTES of semantic prose. Ratchets down only. */
+  max_thin_source_prompts: number;
 }
 
 interface PromptState {
@@ -92,16 +107,28 @@ export function compileKnowledge(
 ): KnowledgeCompilation {
   const errors: string[] = [];
   const warnings: string[] = [...scan.warnings];
+  const notices: string[] = [];
   const artifacts = new Map<string, string>();
   const deletions: string[] = [];
 
+  // Test files stay in the graph but own no prompt and no review bookkeeping.
+  const sourceNodes = structural.nodes.filter((n) => !isTestPath(n.path));
+  const testNodeCount = structural.nodes.length - sourceNodes.length;
+
+  const scannedPaths = new Set(structural.nodes.map((n) => n.path));
   const stampSet = new Set(opts.stampPaths.map(normalizeStampPath));
-  const badStamps = [...stampSet].filter((p) => !structural.nodes.some((n) => n.path === p));
-  for (const p of badStamps) errors.push(`--stamp: "${p}" is not a scanned source file`);
+  for (const p of stampSet) {
+    if (!scannedPaths.has(p)) {
+      errors.push(`--stamp: "${p}" is not a scanned source file`);
+    } else if (isTestPath(p)) {
+      // Deliberate no-op: agents habitually stamp the test they just touched.
+      notices.push(`--stamp: "${p}" is a test file — test files carry no prompt, nothing to stamp (no-op)`);
+    }
+  }
 
   // ---- Phase 1: load/parse existing prompts (or scaffold) -----------------
   const prompts = new Map<string, PromptState>();
-  for (const node of structural.nodes) {
+  for (const node of sourceNodes) {
     const text = inputs.files.get(promptPathFor(node.path));
     let state: PromptState;
     if (text !== undefined) {
@@ -134,15 +161,17 @@ export function compileKnowledge(
   };
 
   const fileNodes: KGNode[] = structural.nodes.map((n) => {
+    const test = isTestPath(n.path);
     const meta = prompts.get(n.path)?.meta;
     return {
       id: n.path,
       type: "file",
-      purpose: meta?.purpose ?? "",
+      purpose: test ? testFilePurpose(n) : (meta?.purpose ?? ""),
       shared_globals: scan.sharedGlobalsByFile.get(n.path) ?? [],
+      ...(test ? { kind: "test" as const } : {}),
       language: n.path.endsWith(".tsx") ? "tsx" : "ts",
       loc: n.loc,
-      confidence: meta?.confidence ?? "heuristic",
+      confidence: test ? ("heuristic" as const) : (meta?.confidence ?? "heuristic"),
     };
   });
 
@@ -257,7 +286,7 @@ export function compileKnowledge(
 
   const structuralByPath = new Map(structural.nodes.map((n) => [n.path, n]));
   let promptsWritten = 0;
-  for (const node of structural.nodes) {
+  for (const node of sourceNodes) {
     const state = prompts.get(node.path);
     if (!state) continue;
     const auto = computeAutoSections(node, {
@@ -282,8 +311,8 @@ export function compileKnowledge(
     if (state.existedText !== rendered) promptsWritten++;
   }
 
-  // ---- Phase 6: delete orphaned prompts ------------------------------------
-  const expected = new Set(structural.nodes.map((n) => promptPathFor(n.path)));
+  // ---- Phase 6: delete orphaned prompts (incl. every legacy test prompt) ----
+  const expected = new Set(sourceNodes.map((n) => promptPathFor(n.path)));
   for (const p of inputs.files.keys()) {
     if (p.startsWith(`${PROMPTS_DIR_REL}/`) && p.endsWith(".prompt.md") && !expected.has(p)) {
       deletions.push(p);
@@ -338,9 +367,18 @@ export function compileKnowledge(
 
   const nodesByType = countBy(allNodes, (n) => n.type);
   const edgesByRel = countBy(allEdges, (e) => e.relationship);
-  const reviewCounts = countBy(structural.nodes, (n) => reviewStatusOf(n.path));
-  const staleFiles = structural.nodes.filter((n) => reviewStatusOf(n.path) === "stale").map((n) => n.path);
-  const unreviewedFiles = structural.nodes.filter((n) => reviewStatusOf(n.path) === "unreviewed").map((n) => n.path);
+  const reviewCounts = countBy(sourceNodes, (n) => reviewStatusOf(n.path));
+  const staleFiles = sourceNodes.filter((n) => reviewStatusOf(n.path) === "stale").map((n) => n.path);
+  const unreviewedFiles = sourceNodes.filter((n) => reviewStatusOf(n.path) === "unreviewed").map((n) => n.path);
+
+  // Prose quality: hash freshness proves a prompt was re-stamped, not that it says
+  // anything. Measure the agent-authored spans a reader actually gains from.
+  const proseBytesOf = new Map<string, number>(
+    sourceNodes.map((n) => [n.path, semanticProseBytes(prompts.get(n.path)?.spans ?? {})]),
+  );
+  const thinFiles = sourceNodes
+    .map((n) => n.path)
+    .filter((p) => (proseBytesOf.get(p) ?? 0) < THIN_PROSE_MIN_BYTES);
 
   const index = {
     schema: "codebase-knowledge-graph/v1-sharded",
@@ -356,7 +394,9 @@ export function compileKnowledge(
       edge_count: (edgesByPart.get(p.file) ?? []).length,
     })),
     stats: {
-      files: structural.nodes.length,
+      /** Prompt-owning source files; test files are graphed but not reviewed. */
+      files: sourceNodes.length,
+      test_files: testNodeCount,
       nodes_by_type: nodesByType,
       edges_by_relationship: edgesByRel,
       review_status: reviewCounts,
@@ -365,6 +405,7 @@ export function compileKnowledge(
         import_cycles: validation.importCycles.length,
         orphaned_symbols: orphanSymbols.length,
         unmatched_edge_overrides: unmatchedOverrides.length,
+        thin_source_prompts: thinFiles.length,
       },
     },
   };
@@ -378,6 +419,7 @@ export function compileKnowledge(
     max_unreviewed: unreviewedFiles.length,
     max_empty_purpose: validation.emptyPurposeCount,
     max_import_cycles: validation.importCycles.length,
+    max_thin_source_prompts: thinFiles.length,
   };
   if (ratchetText !== undefined) {
     try {
@@ -393,6 +435,10 @@ export function compileKnowledge(
           typeof raw.max_import_cycles === "number"
             ? raw.max_import_cycles
             : validation.importCycles.length,
+        max_thin_source_prompts:
+          typeof raw.max_thin_source_prompts === "number"
+            ? raw.max_thin_source_prompts
+            : thinFiles.length,
       };
     } catch {
       errors.push(`${KNOWLEDGE_DIR_REL}/ratchet.json: invalid JSON`);
@@ -421,12 +467,18 @@ export function compileKnowledge(
       `import cycles: ${String(validation.importCycles.length)} > allowed ${String(ratchet.max_import_cycles)} — extract the shared dependency instead`,
     );
   }
+  if (thinFiles.length > ratchet.max_thin_source_prompts) {
+    ratchetViolations.push(
+      `thin source prompts: ${String(thinFiles.length)} > allowed ${String(ratchet.max_thin_source_prompts)} — a new or edited prompt has under ${String(THIN_PROSE_MIN_BYTES)} bytes of purpose-notes/invariants/danger-zones prose (see STALENESS.md); write the semantics instead of only re-stamping`,
+    );
+  }
 
   artifacts.set(
     `${KNOWLEDGE_DIR_REL}/STALENESS.md`,
     renderStaleness({
       staleFiles,
       unreviewedFiles,
+      thinFiles,
       orphanSymbols,
       unmatchedOverrides,
       ratchet,
@@ -434,18 +486,23 @@ export function compileKnowledge(
       importCycleCount: validation.importCycles.length,
       reviewedHashOf: (p) => prompts.get(p)?.meta.reviewed_hash ?? "unreviewed",
       currentHashOf: (p) => scan.hashes.get(p) ?? "unknown",
-      totalFiles: structural.nodes.length,
+      proseBytesOf: (p) => proseBytesOf.get(p) ?? 0,
+      totalFiles: sourceNodes.length,
+      testFiles: testNodeCount,
     }),
   );
 
   const outcome: BuildOutcome = {
     errors,
     warnings,
+    notices,
     nodeCount: allNodes.length,
     edgeCount: allEdges.length,
-    fileCount: structural.nodes.length,
+    fileCount: sourceNodes.length,
+    testFileCount: testNodeCount,
     staleCount: staleFiles.length,
     unreviewedCount: unreviewedFiles.length,
+    thinCount: thinFiles.length,
     ratchet,
     ratchetViolations,
     promptsWritten,
@@ -523,12 +580,8 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
   }
   const dedupedShared = [...new Set(sharedState)].sort();
 
+  // The covered-by list is the only place test files are documented — they own no prompt.
   const testFiles = (inputs.structuralNode?.importedBy ?? []).filter((p) => isTestPath(p));
-  const covers = isTestPath(relPath)
-    ? (inputs.structuralNode?.imports ?? [])
-        .filter((i) => !i.external && !isTestPath(i.from))
-        .map((i) => `- ${i.from}`)
-    : [];
 
   return {
     language: relPath.endsWith(".tsx") ? "tsx" : "ts",
@@ -544,8 +597,18 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
     testFiles: testFiles.length
       ? testFiles.map((p) => `- ${p}`)
       : ["No direct test imports detected; transitive coverage is not measured here."],
-    covers,
   };
+}
+
+/**
+ * Deterministic purpose for a test file node. Test files own no prompt, so their
+ * purpose is derived from what they import rather than maintained by an agent.
+ */
+function testFilePurpose(node: FileNode): string {
+  const subjects = node.imports.filter((i) => !i.external && !isTestPath(i.from)).map((i) => i.from);
+  if (subjects.length === 0) return "Test file; no internal subject imports resolved.";
+  const extra = subjects.length > 3 ? `, +${String(subjects.length - 3)} more` : "";
+  return `Test file covering ${subjects.slice(0, 3).join(", ")}${extra}.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -555,6 +618,7 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
 /** Fixed key order so committed bytes are stable; `{"id": "` spacing keeps nodes grep-able. */
 function serializeNode(n: KGNode): string {
   const ordered: Record<string, unknown> = { id: n.id, type: n.type, purpose: n.purpose, shared_globals: n.shared_globals };
+  if (n.kind !== undefined) ordered["kind"] = n.kind;
   if (n.language !== undefined) ordered["language"] = n.language;
   if (n.parent !== undefined) ordered["parent"] = n.parent;
   if (n.line !== undefined) ordered["line"] = n.line;
@@ -596,6 +660,7 @@ function normalizeStampPath(p: string): string {
 interface StalenessInputs {
   staleFiles: string[];
   unreviewedFiles: string[];
+  thinFiles: string[];
   orphanSymbols: string[];
   unmatchedOverrides: string[];
   ratchet: KnowledgeRatchet;
@@ -603,7 +668,9 @@ interface StalenessInputs {
   importCycleCount: number;
   reviewedHashOf: (p: string) => string;
   currentHashOf: (p: string) => string;
+  proseBytesOf: (p: string) => number;
   totalFiles: number;
+  testFiles: number;
 }
 
 function renderStaleness(s: StalenessInputs): string {
@@ -617,13 +684,18 @@ function renderStaleness(s: StalenessInputs): string {
     "> and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:",
   );
   lines.push("> `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.");
+  lines.push(">");
+  lines.push(
+    "> Counts cover **source files only**. Test files are graphed (`kind: \"test\"` nodes + `imports` edges,",
+  );
+  lines.push("> listed in each subject's `<testing>` span) but own no prompt and no review state.");
   lines.push("");
   const verified = s.totalFiles - s.staleFiles.length - s.unreviewedFiles.length;
   lines.push(
-    `**${String(verified)}** verified · **${String(s.staleFiles.length)}** stale (allowed ${String(s.ratchet.max_stale)}) · **${String(s.unreviewedFiles.length)}** unreviewed (allowed ${String(s.ratchet.max_unreviewed)}) · ${String(s.totalFiles)} files total`,
+    `**${String(verified)}** verified · **${String(s.staleFiles.length)}** stale (allowed ${String(s.ratchet.max_stale)}) · **${String(s.unreviewedFiles.length)}** unreviewed (allowed ${String(s.ratchet.max_unreviewed)}) · ${String(s.totalFiles)} source files total (+ ${String(s.testFiles)} test files, no prompts)`,
   );
   lines.push(
-    `**Semantic debt:** ${String(s.emptyPurposeCount)} empty purposes (allowed ${String(s.ratchet.max_empty_purpose)}) · ${String(s.importCycleCount)} import cycles (allowed ${String(s.ratchet.max_import_cycles)})`,
+    `**Semantic debt:** ${String(s.emptyPurposeCount)} empty purposes (allowed ${String(s.ratchet.max_empty_purpose)}) · ${String(s.importCycleCount)} import cycles (allowed ${String(s.ratchet.max_import_cycles)}) · ${String(s.thinFiles.length)} thin prompts (allowed ${String(s.ratchet.max_thin_source_prompts)})`,
   );
   lines.push("");
   lines.push("## Stale");
@@ -635,6 +707,18 @@ function renderStaleness(s: StalenessInputs): string {
   lines.push("");
   if (s.unreviewedFiles.length === 0) lines.push("(none)");
   for (const p of s.unreviewedFiles) lines.push(`- ${p}`);
+  lines.push("");
+  lines.push(
+    `## Thin prompts (under ${String(THIN_PROSE_MIN_BYTES)} bytes of purpose-notes + invariants + danger-zones)`,
+  );
+  lines.push("");
+  lines.push(
+    "These prompts are fresh but say little: reading them is not yet cheaper than reading the file.",
+  );
+  lines.push("Fixing one is a ratchet-lowering PR — write the semantics, then lower `max_thin_source_prompts`.");
+  lines.push("");
+  if (s.thinFiles.length === 0) lines.push("(none)");
+  for (const p of s.thinFiles) lines.push(`- ${p} (${String(s.proseBytesOf(p))} bytes)`);
   lines.push("");
   lines.push("## Orphaned META.symbols entries (symbol no longer in scan)");
   lines.push("");

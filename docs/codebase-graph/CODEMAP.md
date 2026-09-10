@@ -94,7 +94,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - backfill-image-variants.ts — 95 LOC — (no exports)
 - export-local.ts — 93 LOC — (no exports)
-- graphify.ts — 77 LOC — (no exports)
+- graphify.ts — 78 LOC — (no exports)
 - migrate-media-prefixes.ts — 1066 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 33 LOC — (no exports)
 - section-scaffold.ts — 234 LOC — SectionScaffoldOptions, PlannedFile, SectionScaffoldPlan, parseSectionScaffoldArgs, createSectionScaffoldPlan, applySectionScaffoldPlan
@@ -106,21 +106,21 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/graphlib/
 
-- artifact-io.ts — 29 LOC — syncArtifacts
-- knowledge-compile.ts — 651 LOC — BuildOptions, BuildOutcome, KnowledgeInputs, KnowledgeCompilation, compileKnowledge
+- artifact-io.ts — 46 LOC — syncArtifacts
+- knowledge-compile.ts — 735 LOC — BuildOptions, BuildOutcome, KnowledgeInputs, KnowledgeCompilation, compileKnowledge
 - knowledge-emit.ts — 40 LOC — readKnowledgeInputs, buildKnowledge
-- prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
+- prompts.ts — 501 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +7 more
 - scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
-- structural.ts — 416 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +9 more
-- types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
-- validate.ts — 101 LOC — ValidationResult, validateKnowledge, findCycles
+- structural.ts — 428 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +9 more
+- types.ts — 110 LOC — NodeType, Relationship, Criticality, Confidence, NodeKind, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, +3 more
+- validate.ts — 103 LOC — ValidationResult, validateKnowledge, findCycles
 
 ### scripts/graphlib/__tests__/
 
 - artifact-io.test.ts 🧪 — 46 LOC — (no exports)
-- knowledge-compile.test.ts 🧪 — 68 LOC — (no exports)
-- prompts.test.ts 🧪 — 165 LOC — (no exports)
+- knowledge-compile.test.ts 🧪 — 166 LOC — (no exports)
+- prompts.test.ts 🧪 — 183 LOC — (no exports)
 - scan.test.ts 🧪 — 365 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
 - validate.test.ts 🧪 — 33 LOC — (no exports)

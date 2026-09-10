@@ -2,5 +2,6 @@
   "max_stale": 0,
   "max_unreviewed": 0,
   "max_empty_purpose": 0,
-  "max_import_cycles": 0
+  "max_import_cycles": 0,
+  "max_thin_source_prompts": 25
 }

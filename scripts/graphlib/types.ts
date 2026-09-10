@@ -26,12 +26,19 @@ export type Criticality = "high" | "medium" | "low";
  */
 export type Confidence = "docstring" | "heuristic" | "verified" | "inferred";
 
+/**
+ * Optional node classification. `test` marks spec/harness files: they stay in the graph
+ * for edges and covered-by lists, but own no `.prompt.md` and no review bookkeeping.
+ */
+export type NodeKind = "test";
+
 export interface KGNode {
   id: string;
   type: NodeType;
   purpose: string;
   shared_globals: string[];
   // Optional additive fields (consumers must ignore fields they don't recognize).
+  kind?: NodeKind;
   language?: string;
   parent?: string;
   line?: number;

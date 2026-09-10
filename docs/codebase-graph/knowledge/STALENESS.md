@@ -3,9 +3,12 @@
 > A file is **stale** when its source changed after its prompt was last verified (`reviewed_hash` ≠ current),
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
+>
+> Counts cover **source files only**. Test files are graphed (`kind: "test"` nodes + `imports` edges,
+> listed in each subject's `<testing>` span) but own no prompt and no review state.
 
-**711** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 711 files total
-**Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
+**389** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 389 source files total (+ 322 test files, no prompts)
+**Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0) · 25 thin prompts (allowed 25)
 
 ## Stale
 
@@ -14,6 +17,37 @@
 ## Unreviewed
 
 (none)
+
+## Thin prompts (under 200 bytes of purpose-notes + invariants + danger-zones)
+
+These prompts are fresh but say little: reading them is not yet cheaper than reading the file.
+Fixing one is a ratchet-lowering PR — write the semantics, then lower `max_thin_source_prompts`.
+
+- server/web/config/cors-origins.ts (0 bytes)
+- server/web/middleware/request-context.ts (0 bytes)
+- server/worker/services/local-fs-sink.ts (182 bytes)
+- src/components/editor/panels/ButtonEffectsEditor.tsx (0 bytes)
+- src/components/editor/panels/FaviconDimensionHint.tsx (0 bytes)
+- src/components/editor/panels/sectionVisual.ts (0 bytes)
+- src/components/editor/panels/seo/SEOChecklist.tsx (193 bytes)
+- src/components/editor/shared/panel-list-context.ts (0 bytes)
+- src/components/public/build-section-blocks.tsx (154 bytes)
+- src/components/public/CdnPicture.tsx (185 bytes)
+- src/components/public/hero/hero-scroll-icons.ts (171 bytes)
+- src/components/public/navigation/language-switcher-slots.tsx (0 bytes)
+- src/components/public/navigation/navigation-types.ts (120 bytes)
+- src/components/public/PageChrome.tsx (157 bytes)
+- src/components/public/ScrollManager.tsx (111 bytes)
+- src/components/public/section-render-content.tsx (118 bytes)
+- src/components/public/SectionBlock.tsx (127 bytes)
+- src/lib/editor/color-presets.ts (0 bytes)
+- src/lib/editor/format.ts (0 bytes)
+- src/lib/public/alignment-classes.ts (0 bytes)
+- src/lib/public/page-url.ts (0 bytes)
+- src/lib/public/translatable-fields.ts (0 bytes)
+- src/lib/query-client.ts (182 bytes)
+- src/sentry.client.ts (0 bytes)
+- src/store/chrome-theme.ts (0 bytes)
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 

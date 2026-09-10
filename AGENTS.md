@@ -48,7 +48,8 @@ Treat the graph as a map, not as source. Confirm behavioral claims against the r
 1. Read `docs/codebase-graph/knowledge/HANDOFF.md` for queries and the refactor protocol.
 2. Use `docs/codebase-graph/knowledge/graph.index.json` to select a graph shard.
 3. Before editing a source file, read its matching prompt under
-   `docs/codebase-graph/knowledge/file-prompts/`.
+   `docs/codebase-graph/knowledge/file-prompts/`. Test files have no prompt — read the
+   subject's prompt (its `<testing>` span lists the covering tests) and the test itself.
 4. Use `docs/codebase-graph/CODEMAP.md` and `graph.json` for structural navigation.
 5. Open only the source and tests needed to confirm the graph's claims.
 
@@ -58,6 +59,11 @@ After changing source behavior, update the prompt's editable META/SEMANTIC regio
 npm run graph:build -- --stamp <changed-source-paths...>
 npm run graph:check
 ```
+
+Passing a test path to `--stamp` is a harmless no-op; put what the test taught you into the
+subject's prompt. Prompts are also gated on substance, not just freshness: a prompt with too
+little `purpose-notes`/`invariants`/`danger-zones` prose counts as thin in `STALENESS.md` and
+the count may only go down.
 
 Never edit generated AUTO spans. The maintenance contract is in
 `.agents/skills/codebase-knowledge-graph/SKILL.md`.

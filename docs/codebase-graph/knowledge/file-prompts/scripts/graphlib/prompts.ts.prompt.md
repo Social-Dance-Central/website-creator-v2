@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/prompts.ts",
   "purpose": "Parse, normalize, render, and validate the .prompt.md grammar that governs the knowledge-layer prompt files.",
   "confidence": "verified",
-  "reviewed_hash": "a55b5de1e38c",
+  "reviewed_hash": "17e61a2025db",
   "symbols": {
     "asRecord": {
       "purpose": "Cast unknown to a non-array object record, or null.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/prompts.ts" language="ts" loc="490" blast_radius="medium" current_hash="a55b5de1e38c" review_status="verified">
+<file_context path="scripts/graphlib/prompts.ts" language="ts" loc="501" blast_radius="medium" current_hash="17e61a2025db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -90,21 +90,20 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 - [fn] normalizeMeta (line 72, exported) — Validate and normalize a raw parsed META object, collecting errors. [verified]
 - [fn] serializeMeta (line 190, exported) — Serialize a PromptMeta to deterministic JSON (fixed key order, sorted symbols). [verified]
 - [fn] parsePromptFile (line 229, exported) — Parse a prompt file text into metaRaw, spans, chrome, and errors. [verified]
-- [fn] autoSpan (line 357) — Render a named AUTO span block with its body lines. [verified]
-- [fn] semanticSpan (line 361) — Render a named SEMANTIC span block, preserving agent-written body. [verified]
-- [fn] renderPromptFile (line 376, exported) — Render a canonical prompt file from meta, semantic spans, and auto sections. [verified]
-- [fn] isFileContextLine (line 453) — Return true when a chrome line is the <file_context …> opening tag. [verified]
-- [fn] strayContentErrors (line 460, exported) — Report errors for chrome lines that would be silently lost by a re-render. [verified]
-- [fn] computeBlastRadius (line 474, exported) — Derive blast-radius label from inbound non-test edge set. [verified]
-- [fn] sourcePathOfPrompt (line 482, exported) — Derive the source file repo-relative path from a prompt file path, or null. [verified]
-- [fn] promptDirFor (line 487, exported) — Return the directory path that will contain the prompt file for a source path. [verified]
+- [fn] autoSpan (line 355) — Render a named AUTO span block with its body lines. [verified]
+- [fn] semanticSpan (line 359) — Render a named SEMANTIC span block, preserving agent-written body. [verified]
+- [fn] renderPromptFile (line 374, exported) — Render a canonical prompt file from meta, semantic spans, and auto sections. [verified]
+- [fn] isFileContextLine (line 438) — Return true when a chrome line is the <file_context …> opening tag. [verified]
+- [fn] strayContentErrors (line 445, exported) — Report errors for chrome lines that would be silently lost by a re-render. [verified]
+- [fn] semanticProseBytes (line 479, exported) — Bytes of agent-authored semantic prose in a prompt (see PROSE_SPAN_IDS). [docstring]
+- [fn] computeBlastRadius (line 485, exported) — Derive blast-radius label from inbound non-test edge set. [verified]
+- [fn] sourcePathOfPrompt (line 493, exported) — Derive the source file repo-relative path from a prompt file path, or null. [verified]
+- [fn] promptDirFor (line 498, exported) — Return the directory path that will contain the prompt file for a source path. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> scripts/graphlib/structural.ts::isTestPath (calls, medium)
-- -> scripts/graphlib/structural.ts (imports, medium)
 - -> scripts/graphlib/types.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -130,7 +129,8 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 - `serializeMeta` always emits a fixed key order: path, purpose, confidence, reviewed_hash, symbols, edges_extra, edge_overrides. Symbols are sorted by name; edge arrays sorted by target then relationship. This determinism is required so `graph:check` diffs are stable.
 - `parsePromptFile` treats any non-empty line outside META/SEMANTIC/AUTO regions as chrome. Chrome lines that survive into the rendered output are allowed; any that would be dropped are reported as hard errors by `strayContentErrors`.
 - `normalizeMeta` enforces: `confidence` in {docstring|heuristic|verified|inferred}; `edges_extra`/`edge_overrides` items must be objects with {target, relationship, criticality}; `relationship` in {calls|inherits|imports|instantiates|shares_data_with}; `criticality` in {high|medium|low}. Unknown META keys are errors.
-- `renderPromptFile` uses a "light" template (purpose + covers + testing-notes only) for test paths and the full template for all other files.
+- `renderPromptFile` emits one template for every file it is given. It is never called for a test path: `knowledge-compile.ts` filters test files out before rendering, so tests have no prompt at all (the earlier "light" test template was removed — it only restated the subject's `<testing>` span).
+- `semanticProseBytes` measures agent prose in bytes (not characters) across `PROSE_SPAN_IDS` only — `purpose-notes`, `invariants`, `danger-zones`. `testing-notes` and `change-protocol` are deliberately excluded: they are usually a command line or the default protocol, so counting them would let an empty prompt look substantive. Adding a span to `PROSE_SPAN_IDS` retroactively un-thins prompts and must come with a ratchet review.
 - `META_BEGIN`/`META_END` delimiters are exact string matches; `SEMANTIC_BEGIN/END` and `AUTO_BEGIN/END` are regex-matched on the id. Nested markers inside a SEMANTIC span are errors.
 - `reviewed_hash` must equal the `current_hash` attribute of the `<file_context>` line for `review_status` to show "verified"; a mismatch shows "stale".
 <!-- SEMANTIC:END invariants -->
@@ -141,6 +141,7 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 - Lines 229–335 (`parsePromptFile`): the state-machine parser is the single point of truth for what counts as "chrome". Any change to delimiter strings (META_BEGIN/META_END, SEMANTIC_BEGIN/END regex, AUTO_BEGIN/END regex) will silently alter what is considered stray content for all existing prompt files — run `graph:build` and inspect diffs before committing.
 - Lines 460–472 (`strayContentErrors`): calls `parsePromptFile` on the rendered output for comparison. If `renderPromptFile` ever emits new chrome lines, those lines will be added to `allowed` and previously-stray content may no longer be caught — verify with the test suite after any render template change.
 - Lines 190–209 (`serializeMeta`): changing sort order or key inclusion breaks `graph:check` diffs for every committed prompt file simultaneously.
+- Lowering `THIN_PROSE_MIN_BYTES` would silently retire the prose ratchet for a batch of prompts without anyone writing a word; raising it makes `graph:check` fail for branches that never touched a prompt. Either direction is a deliberate PR with the new `max_thin_source_prompts` computed in the same commit.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
