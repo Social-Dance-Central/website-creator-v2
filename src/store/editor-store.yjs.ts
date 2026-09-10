@@ -1,0 +1,500 @@
+/**
+ * @file editor-store.yjs.ts
+ * @description Y.Doc-backed editor store (C1b) — the flag-ON alternative to the
+ * Immer+Zundo store in {@link ./editor-store}. Behind `VITE_YJS_EDITOR="true"`
+ * (see `src/lib/editor/yjs/flag.ts`); the default build never loads this path.
+ *
+ * ## Shape
+ * Returns the SAME `EditorStoreApi` surface (EditorState + EditorActions + a
+ * `.temporal` façade) so every consumer — panels, `use-page-crud`,
+ * `use-editor-publish`, `use-keyboard-shortcuts`, `EditorLayout`, `history.ts` —
+ * works UNMODIFIED.
+ *
+ * ## Model
+ * - A `Y.Doc` is authoritative for the edited page (`meta` map + `sections`
+ *   array, via the pure C1a layer in `src/lib/editor/yjs/page-ydoc`).
+ * - A plain (NON-immer, NON-zundo) Zustand store is a synced *view*: `observeDeep`
+ *   drives the incremental materializer (`src/lib/editor/yjs/materialize`), which
+ *   reuses object references for untouched sections — reproducing Immer's
+ *   structural-sharing identity that `markSaved` and the save-race guards depend
+ *   on.
+ * - Every mutating action is ONE `doc.transact(..., LOCAL_ORIGIN)`. Save-status
+ *   and other non-doc fields are plain `setState` writes (out of undo scope, like
+ *   the Immer store's `partialize`).
+ * - Undo/redo is a `Y.UndoManager` over the two doc roots; `.temporal` is a thin
+ *   Zustand store mirroring its stacks. Hydration uses a distinct origin excluded
+ *   from the manager, so loading a page is never undoable.
+ */
+
+import * as Y from "yjs";
+import { createStore } from "zustand/vanilla";
+import type { StoreApi } from "zustand/vanilla";
+
+import type { Section, SectionType } from "@/types";
+import { MAX_HISTORY } from "@/constants/limits";
+import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
+import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
+import {
+  MAIN_PAGE_ID,
+  assignToMainPatch,
+  assignToPageNodePatch,
+  ensurePageNodes,
+  isPageNodeSection,
+  makeUniquePageSlug,
+} from "@/lib/page-nodes";
+import { isQuarantinedSection } from "@/schemas/section";
+import { applyPageToYDoc, yDocToPage, yMapToSection } from "@/lib/editor/yjs/page-ydoc";
+import { createMaterializer } from "@/lib/editor/yjs/materialize";
+
+import type { EditorState, EditorStore, EditorStoreApi } from "./editor-store";
+import { ensureItemIds } from "./editor-store";
+
+const META_KEY = "meta" as const;
+const SECTIONS_KEY = "sections" as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/** Build one detached section `Y.Map` (own keys, undefined skipped — rule 1). */
+function sectionToYMap(section: Section): Y.Map<unknown> {
+  const sy = new Y.Map<unknown>();
+  for (const [key, value] of Object.entries(section as Record<string, unknown>)) {
+    if (value === undefined) continue;
+    sy.set(key, value);
+  }
+  return sy;
+}
+
+/** Apply a partial patch INTO a section map: `undefined` deletes, else sets.
+ * Mirrors `Object.assign(section, patch)` where the Immer store would leave an
+ * `undefined`-valued key that serialization drops — here the key is removed. */
+function applyPatchToYMap(sy: Y.Map<unknown>, patch: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) sy.delete(key);
+    else sy.set(key, value);
+  }
+}
+
+function createNewSection(
+  type: SectionType,
+  sortOrder: number,
+  overrides?: Partial<Omit<Section, "type" | "id">>,
+): Section {
+  const baseSection = {
+    id: crypto.randomUUID(),
+    label: DEFAULT_SECTION_LABELS[type],
+    show: true,
+    sort_order: sortOrder,
+    layout: DEFAULT_SECTION_LAYOUT,
+    content: {},
+  };
+  return { ...baseSection, ...overrides, type } as Section;
+}
+
+/** The `.temporal` façade state — the subset of the zundo temporal surface the
+ * editor actually consumes (`EditorLayout`, `use-keyboard-shortcuts`,
+ * `use-page-crud`, `history.ts`). `pastStates`/`futureStates` carry only length. */
+interface TemporalFacade {
+  undo: (steps?: number) => void;
+  redo: (steps?: number) => void;
+  clear: () => void;
+  pastStates: unknown[];
+  futureStates: unknown[];
+}
+
+/** Length-only placeholder arrays: consumers read `.length`, never elements. */
+function lenArray(n: number): unknown[] {
+  return Array.from({ length: n }, () => ({}));
+}
+
+export function createYjsEditorStore(initialState?: Partial<EditorState>): EditorStoreApi {
+  const doc = new Y.Doc();
+  const ymeta = doc.getMap<unknown>(META_KEY);
+  const ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
+
+  // Origins: LOCAL edits are undoable; HYDRATE (page load) is excluded so a load
+  // never becomes an undo step (replaces the Immer store's `temporal.clear()`).
+  const LOCAL_ORIGIN = { local: true } as const;
+  const HYDRATE_ORIGIN = { hydrate: true } as const;
+
+  const undoManager = new Y.UndoManager([ymeta, ysections], {
+    captureTimeout: 250,
+    trackedOrigins: new Set([LOCAL_ORIGIN]),
+  });
+
+  const materializer = createMaterializer(doc);
+
+  // ── The `.temporal` façade store ──────────────────────────────────────────
+  const temporal = createStore<TemporalFacade>(() => ({
+    undo: (steps = 1) => { doUndo(steps); },
+    redo: (steps = 1) => { doRedo(steps); },
+    clear: () => { doClear(); },
+    pastStates: [],
+    futureStates: [],
+  }));
+
+  function syncTemporal(): void {
+    temporal.setState({
+      pastStates: lenArray(undoManager.undoStack.length),
+      futureStates: lenArray(undoManager.redoStack.length),
+    });
+  }
+
+  // ── The view store ────────────────────────────────────────────────────────
+  const store = createStore<EditorStore>()((set, get) => {
+    const findIndex = (sectionId: string): number => {
+      for (let i = 0; i < ysections.length; i++) {
+        if (ysections.get(i).get("id") === sectionId) return i;
+      }
+      return -1;
+    };
+    const reindex = (): void => {
+      for (let i = 0; i < ysections.length; i++) ysections.get(i).set("sort_order", i);
+    };
+    /** After a local edit: split the undo item, cap history, sync façade, dirty. */
+    const commitLocalEdit = (): void => {
+      undoManager.stopCapturing();
+      const overflow = undoManager.undoStack.length - MAX_HISTORY;
+      if (overflow > 0) undoManager.undoStack.splice(0, overflow);
+      syncTemporal();
+      set({ saveStatus: "dirty" });
+    };
+
+    return {
+      page: null,
+      blogPosts: [],
+      persistedPage: initialState?.page ?? null,
+      saveError: null,
+      saveConflict: false,
+      saveStatus: "clean",
+      lastSavedAt: null,
+      loadDiagnostics: null,
+      ...initialState,
+
+      setPage: (page) => {
+        // Migrate legacy pages + backfill stable item ids (same idempotent chain
+        // as the Immer store) BEFORE hydrating the doc.
+        const existingSections = page.sections ?? [];
+        const nodesMigrated = ensurePageNodes(existingSections);
+        const itemsMigrated = ensureItemIds(nodesMigrated);
+        const anyMigration =
+          nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated;
+        const migratedPage = anyMigration ? { ...page, sections: itemsMigrated } : page;
+        const quarantinedSectionIds = (page.sections ?? [])
+          .filter((s) => isQuarantinedSection(s))
+          .map((s) => s.id);
+
+        // Hydrate under the HYDRATE origin so it is not undoable; observeDeep sets
+        // `page` synchronously during the transact.
+        doc.transact(() => { applyPageToYDoc(doc, migratedPage); }, HYDRATE_ORIGIN);
+        undoManager.clear();
+        syncTemporal();
+        set({
+          persistedPage: page,
+          saveError: null,
+          saveConflict: false,
+          loadDiagnostics:
+            quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null,
+          saveStatus: anyMigration ? "dirty" : "clean",
+        });
+      },
+
+      replacePage: (page) => {
+        doc.transact(() => { applyPageToYDoc(doc, page); }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      setBlogPosts: (posts) => { set({ blogPosts: posts }); },
+
+      addSection: (type, afterSectionId, overrides) => {
+        if (!get().page) return;
+        doc.transact(() => {
+          let insertIndex = ysections.length;
+          if (afterSectionId !== undefined) {
+            const idx = findIndex(afterSectionId);
+            if (idx !== -1) insertIndex = idx + 1;
+          }
+          const newSection = createNewSection(type, insertIndex, overrides);
+          ysections.insert(insertIndex, [sectionToYMap(newSection)]);
+          reindex();
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      removeSection: (sectionId) => {
+        if (!get().page) return;
+        doc.transact(() => {
+          const idx = findIndex(sectionId);
+          if (idx !== -1) ysections.delete(idx, 1);
+          reindex();
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      duplicateSection: (sectionId) => {
+        if (!get().page) return null;
+        const idx = findIndex(sectionId);
+        if (idx === -1) return null;
+        let newId: string | null = null;
+        doc.transact(() => {
+          const original = yMapToSection(ysections.get(idx));
+          const copy = JSON.parse(JSON.stringify(original)) as Section;
+          copy.id = crypto.randomUUID();
+          copy.label = `${original.label} (copy)`;
+          newId = copy.id;
+          ysections.insert(idx + 1, [sectionToYMap(copy)]);
+          reindex();
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+        return newId;
+      },
+
+      updateSection: (sectionId, updates) => {
+        const idx = findIndex(sectionId);
+        if (idx === -1) return;
+        doc.transact(() => {
+          applyPatchToYMap(ysections.get(idx), updates as Record<string, unknown>);
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      changeSectionType: (sectionId, newType) => {
+        const idx = findIndex(sectionId);
+        if (idx === -1) return;
+        const sy = ysections.get(idx);
+        const oldType = sy.get("type") as SectionType;
+        if (oldType === newType) return;
+        doc.transact(() => {
+          sy.set("type", newType);
+          // Content is a discriminated union keyed on `type`: the old content is
+          // meaningless for the new type — reset to the empty shape.
+          sy.set("content", {});
+          if (!isLayoutAllowed(newType, sy.get("layout") as string)) {
+            sy.set("layout", getDefaultLayout(newType));
+          }
+          if (sy.get("label") === DEFAULT_SECTION_LABELS[oldType]) {
+            sy.set("label", DEFAULT_SECTION_LABELS[newType]);
+          }
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      updateSectionContent: (sectionId, contentUpdates) => {
+        const idx = findIndex(sectionId);
+        if (idx === -1) return;
+        doc.transact(() => {
+          const sy = ysections.get(idx);
+          const current = sy.get("content");
+          const base = isRecord(current) ? current : {};
+          // Opaque whole-blob replace (by reference), mirroring C1a semantics.
+          sy.set("content", { ...base, ...contentUpdates });
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      reorderSections: (sectionIds) => {
+        if (!get().page) return;
+        doc.transact(() => {
+          const current = ysections.toArray().map((sy) => yMapToSection(sy));
+          const sectionMap = new Map(current.map((s) => [s.id, s]));
+          const reordered: Section[] = [];
+          for (const id of sectionIds) {
+            const section = sectionMap.get(id);
+            if (section) reordered.push(section);
+          }
+          for (const section of current) {
+            if (!sectionIds.includes(section.id)) reordered.push(section);
+          }
+          reordered.forEach((s, i) => { s.sort_order = i; });
+          // Y.Array has no atomic move: delete all then reinsert as fresh maps.
+          ysections.delete(0, ysections.length);
+          ysections.insert(0, reordered.map(sectionToYMap));
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      toggleSectionVisibility: (sectionId) => {
+        if (!get().page) return;
+        const idx = findIndex(sectionId);
+        if (idx === -1) return;
+        doc.transact(() => {
+          const sy = ysections.get(idx);
+          sy.set("show", !(sy.get("show") as boolean));
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      assignSectionToPage: (sectionId, target, inNav = true) => {
+        if (!get().page) return;
+        const idx = findIndex(sectionId);
+        if (idx === -1) return;
+        const patch =
+          target === MAIN_PAGE_ID ? assignToMainPatch(inNav) : assignToPageNodePatch(target);
+        doc.transact(() => {
+          applyPatchToYMap(ysections.get(idx), patch as Record<string, unknown>);
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      deletePageNode: (nodeId, deleteChildren = false) => {
+        if (!get().page) return;
+        doc.transact(() => {
+          const sections = ysections.toArray().map((sy) => yMapToSection(sy));
+
+          const isAttachedChild = (s: Section) =>
+            s.navigation_mode === "hidden" &&
+            s.hidden_location === "parent" &&
+            s.hidden_parent_id === nodeId;
+
+          const grandparentId = sections.find((s) => s.id === nodeId)?.parent_section_id;
+
+          for (const s of sections) {
+            if (isAttachedChild(s) && !deleteChildren) {
+              Object.assign(s, assignToMainPatch(true));
+            }
+            if (s.parent_section_id === nodeId) {
+              s.parent_section_id = grandparentId;
+            }
+          }
+
+          const next = sections.filter((s) => {
+            if (s.id === nodeId) return false;
+            if (deleteChildren && isAttachedChild(s)) return false;
+            return true;
+          });
+          next.forEach((s, i) => { s.sort_order = i; });
+
+          ysections.delete(0, ysections.length);
+          ysections.insert(0, next.map(sectionToYMap));
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      duplicatePageNode: (nodeId) => {
+        if (!get().page) return null;
+        const sections = ysections.toArray().map((sy) => yMapToSection(sy));
+        const idx = sections.findIndex((s) => s.id === nodeId);
+        if (idx === -1) return null;
+        const original = sections[idx];
+        if (!original || !isPageNodeSection(original)) return null;
+
+        let newNodeId: string | null = null;
+        doc.transact(() => {
+          const nodeCopy = JSON.parse(JSON.stringify(original)) as Section;
+          nodeCopy.id = crypto.randomUUID();
+          nodeCopy.label = `${original.label} (copy)`;
+          newNodeId = nodeCopy.id;
+          if (original.page_slug) {
+            const taken = sections
+              .filter((s) => s.id !== nodeId && s.page_slug)
+              .map((s) => s.page_slug as string);
+            nodeCopy.page_slug = makeUniquePageSlug(original.page_slug, taken);
+          }
+
+          const isAttachedChild = (s: Section) =>
+            s.navigation_mode === "hidden" &&
+            s.hidden_location === "parent" &&
+            s.hidden_parent_id === nodeId;
+          const childCopies = sections.filter(isAttachedChild).map((child) => {
+            const copy = JSON.parse(JSON.stringify(child)) as Section;
+            copy.id = crypto.randomUUID();
+            copy.hidden_parent_id = nodeCopy.id;
+            return copy;
+          });
+
+          const next = [...sections];
+          next.splice(idx + 1, 0, nodeCopy, ...childCopies);
+          next.forEach((s, i) => { s.sort_order = i; });
+
+          ysections.delete(0, ysections.length);
+          ysections.insert(0, next.map(sectionToYMap));
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+        return newNodeId;
+      },
+
+      updatePage: (updates) => {
+        // Resolve the recipe against the LIVE materialized page, exactly like the
+        // Immer store resolves it outside the draft.
+        const live = get().page;
+        if (!live) return;
+        const patch = typeof updates === "function" ? updates(live) : updates;
+        doc.transact(() => {
+          for (const [key, value] of Object.entries(patch as Record<string, unknown>)) {
+            if (key === SECTIONS_KEY) {
+              const arr = (value as Section[] | undefined) ?? [];
+              ysections.delete(0, ysections.length);
+              ysections.insert(0, arr.map(sectionToYMap));
+            } else if (value === undefined) {
+              ymeta.delete(key);
+            } else {
+              ymeta.set(key, value);
+            }
+          }
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
+      },
+
+      markDirty: () => { set({ saveStatus: "dirty" }); },
+      markSaving: () => { set({ saveStatus: "saving" }); },
+      markSaved: (snapshot, version) => {
+        const state = get();
+        if (snapshot && state.page?.id !== snapshot.id) return;
+        // The incremental materializer keeps `page` reference-stable between doc
+        // mutations, and a save never mutates the doc — so `state.page === snapshot`
+        // is clean iff no edit landed since the snapshot was captured at save start
+        // (the direct analog of the Immer `original(page) === snapshot` check).
+        set({
+          saveStatus: !snapshot || state.page === snapshot ? "clean" : "dirty",
+          ...(snapshot ? { persistedPage: { ...snapshot, version } } : {}),
+          saveError: null,
+          lastSavedAt: new Date(),
+        });
+      },
+      markError: () => { set({ saveStatus: "error" }); },
+    };
+  });
+
+  // ── Wire the doc → view sync ──────────────────────────────────────────────
+  // observeDeep lives on the shared types, not the Doc. Observing both roots
+  // deeply catches meta changes and every section Y.Map's key changes (including
+  // maps inserted later). A transaction touching both roots fires the handler
+  // once per root; each rebuild reuses caches, so the final `page` is correct.
+  const handleChange = (events: Y.YEvent<Y.AbstractType<unknown>>[]): void => {
+    materializer.invalidate(events);
+    store.setState({ page: materializer.materialize() });
+  };
+  ysections.observeDeep(handleChange);
+  ymeta.observeDeep(handleChange);
+
+  // ── Undo/redo drivers (mark dirty on a real change, no new history) ────────
+  function doUndo(steps: number): void {
+    const before = store.getState().page;
+    for (let i = 0; i < steps; i++) undoManager.undo();
+    syncTemporal();
+    if (store.getState().page !== before) store.getState().markDirty();
+  }
+  function doRedo(steps: number): void {
+    const before = store.getState().page;
+    for (let i = 0; i < steps; i++) undoManager.redo();
+    syncTemporal();
+    if (store.getState().page !== before) store.getState().markDirty();
+  }
+  function doClear(): void {
+    undoManager.clear();
+    syncTemporal();
+  }
+
+  // Attach the `.temporal` façade so the returned api matches EditorStoreApi.
+  const api = store as StoreApi<EditorStore> & { temporal: StoreApi<TemporalFacade> };
+  api.temporal = temporal;
+
+  // The Yjs store and the Immer store are structurally different runtime objects
+  // (a manual `.temporal` store vs zundo's). They expose the identical surface the
+  // app consumes; this single boundary cast reconciles the nominal types.
+  return api as unknown as EditorStoreApi;
+}
+
+// Re-export so callers can obtain the same round-trip helper the store uses.
+export { yDocToPage };
