@@ -271,6 +271,27 @@ describe("handleGenerateImageVariants", () => {
     ).rejects.toThrow("R2 down");
   });
 
+  // W-R2: sharp types `metadata.width` as a required number, but it can come
+  // back `undefined` at runtime for some inputs. The old guard was
+  // `origWidth <= 0`, and `undefined <= 0` is `false`, so it slipped through
+  // to `Math.min(width, undefined)` → `NaN` → a throwing `resize({width: NaN})`
+  // — a "corrupt" image that decodes fine but reports no width used to burn
+  // all 3 pg-boss retries and dead-letter instead of being skipped gracefully.
+  it("skips gracefully (does NOT throw) when sharp metadata reports no width", async () => {
+    const body = await makeImage(600, 400);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+    const metadataSpy = vi
+      .spyOn(sharp.prototype, "metadata")
+      .mockResolvedValueOnce({} as Awaited<ReturnType<typeof sharp.prototype.metadata>>);
+
+    await expect(
+      handleGenerateImageVariants("pages/abc/no-width.jpg"),
+    ).resolves.toBeUndefined();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+
+    metadataSpy.mockRestore();
+  });
+
   it("skips (does NOT retry) when the source object is missing (NoSuchKey)", async () => {
     const err = Object.assign(new Error("The specified key does not exist."), {
       name: "NoSuchKey",

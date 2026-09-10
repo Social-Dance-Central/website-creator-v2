@@ -51,7 +51,7 @@
       "scopes": [
         "server/"
       ],
-      "node_count": 356,
+      "node_count": 357,
       "edge_count": 487
     },
     {
@@ -64,11 +64,11 @@
     }
   ],
   "stats": {
-    "files": 780,
+    "files": 781,
     "nodes_by_type": {
       "api_endpoint": 18,
       "class": 7,
-      "file": 780,
+      "file": 781,
       "function": 1135
     },
     "edges_by_relationship": {
@@ -78,7 +78,7 @@
       "shares_data_with": 133
     },
     "review_status": {
-      "untracked": 326,
+      "untracked": 327,
       "verified": 454
     },
     "semantic_debt": {
