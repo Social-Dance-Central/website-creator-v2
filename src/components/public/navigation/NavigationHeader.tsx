@@ -127,12 +127,18 @@ export function NavigationHeader({
   // Build navigation tree from sections (pure — depends only on `sections`)
   const navItems = useMemo<NavItem[]>(() => {
     const navItemMap = new Map<string, NavItem>();
+    const hasNavChildren = (id: string) =>
+      sections.some((s) => s.show && s.parent_section_id === id &&
+        (s.navigation_mode === "submenu" || s.navigation_mode === "page"));
 
     sections.forEach((section) => {
       if (!section.show) return;
       if (isSpacerSection(section.type)) return; // spacer cards are never nav targets
       const navMode = section.navigation_mode ?? "menu";
       if (navMode === "hidden") return;
+      // A page without a URL is a draft: it renders nowhere, so it gets no link —
+      // unless it is the parent of a submenu, in which case it stays as the dropdown.
+      if (navMode === "page" && !section.page_slug && !hasNavChildren(section.id)) return;
 
       navItemMap.set(section.id, {
         id: section.id,

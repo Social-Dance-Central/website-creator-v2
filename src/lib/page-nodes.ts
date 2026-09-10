@@ -15,7 +15,7 @@
 
 import type { Section } from "@/types";
 import { sectionOwnsPageUrl } from "@/lib/public/page-url";
-import { isReservedSlug } from "@/lib/slug";
+import { MAX_PAGE_DEPTH, getPageSlugError, isReservedSlug } from "@/lib/slug";
 
 // Re-exported so editor consumers can keep importing it from the Pages model.
 // The canonical definition lives in the export-safe `src/lib/public` zone because
@@ -79,21 +79,153 @@ export function getDescendantIds(sectionId: string, allSections: Section[]): Set
   return out;
 }
 
-/** Sections that can parent a submenu/nested page: not self, not a submenu, and not
- *  any descendant of self (prevents cycles at every nesting depth). */
+/**
+ * Number of `parent_section_id` hops from `sectionId` up to a root (0 for a root).
+ * Cycle-safe; a dangling parent id ends the walk. The DB trigger walks the same
+ * chain and raises once the hop count exceeds `MAX_PAGE_DEPTH - 1`.
+ */
+export function getAncestorCount(sectionId: string, allSections: Section[]): number {
+  return countAncestors(sectionId, new Map(allSections.map((s) => [s.id, s])));
+}
+
+function countAncestors(sectionId: string, byId: ReadonlyMap<string, Section>): number {
+  const visited = new Set<string>([sectionId]);
+  let count = 0;
+  let parent = byId.get(sectionId)?.parent_section_id;
+  while (parent && !visited.has(parent) && byId.has(parent)) {
+    visited.add(parent);
+    count++;
+    parent = byId.get(parent)?.parent_section_id;
+  }
+  return count;
+}
+
+/** Longest `parent_section_id` chain BELOW `sectionId` (0 for a leaf). Cycle-safe. */
+export function getSubtreeHeight(sectionId: string, allSections: Section[]): number {
+  const childrenOf = new Map<string, string[]>();
+  for (const s of allSections) {
+    if (!s.parent_section_id) continue;
+    const arr = childrenOf.get(s.parent_section_id) ?? [];
+    arr.push(s.id);
+    childrenOf.set(s.parent_section_id, arr);
+  }
+  const visited = new Set<string>([sectionId]);
+  const walk = (id: string): number => {
+    let best = 0;
+    for (const child of childrenOf.get(id) ?? []) {
+      if (visited.has(child)) continue;
+      visited.add(child);
+      best = Math.max(best, 1 + walk(child));
+    }
+    return best;
+  };
+  return walk(sectionId);
+}
+
+/** Sections that can parent a submenu/nested page: not self, not a submenu, not any
+ *  descendant of self (prevents cycles at every nesting depth), and not so deep that
+ *  the moved subtree would exceed `MAX_PAGE_DEPTH` levels — the DB rejects that save. */
 export function getParentCandidates(section: Section, allSections: Section[]): Section[] {
   const descendants = getDescendantIds(section.id, allSections);
+  const height = getSubtreeHeight(section.id, allSections);
+  // Built once: this runs unmemoized in editor render bodies (large pages).
+  const byId = new Map(allSections.map((s) => [s.id, s]));
   return allSections.filter((s) => {
     if (s.id === section.id) return false;
     if ((s.navigation_mode ?? "menu") === "submenu") return false;
     if (descendants.has(s.id)) return false;
+    // Levels after the move: candidate's ancestors + candidate + section + its subtree.
+    if (countAncestors(s.id, byId) + 2 + height > MAX_PAGE_DEPTH) return false;
     return true;
   });
 }
 
-/** Sections that can serve as a hidden-parent page (must own a URL slug). */
+/** Sections that can serve as a hidden-parent page: any route-owning page node,
+ *  including a draft page with no URL yet (its content simply renders nowhere
+ *  until the owner sets one — e.g. Bachata Sphere's "Contest" page). */
 export function getHiddenParentCandidates(section: Section, allSections: Section[]): Section[] {
-  return allSections.filter((s) => s.id !== section.id && sectionOwnsPageUrl(s));
+  return allSections.filter((s) => s.id !== section.id && sectionRequiresValidSlug(s));
+}
+
+// ── Route rules (mirror of the DB trigger `validate_page_navigation`) ─────────
+
+/**
+ * The DB's notion of "route-owning": navigation_mode `page`, or `hidden` located on
+ * its own page — REGARDLESS of whether a slug is set. Distinct from
+ * `sectionOwnsPageUrl`, which additionally needs a slug (i.e. "has a reachable
+ * URL"). A route-owning section with no slug is a draft page: valid, renders nowhere.
+ */
+export function sectionRequiresValidSlug(
+  s: { navigation_mode?: string; hidden_location?: string },
+): boolean {
+  return (
+    s.navigation_mode === "page" ||
+    (s.navigation_mode === "hidden" && s.hidden_location === "page")
+  );
+}
+
+/** Non-empty slugs of every route-owning section (all of them, not just page nodes). */
+export function routeSlugsOf(sections: readonly Section[], excludeId?: string): string[] {
+  return sections
+    .filter((s) => s.id !== excludeId && sectionRequiresValidSlug(s) && !!s.page_slug)
+    .map((s) => s.page_slug as string);
+}
+
+export interface PageRouteProblem {
+  id: string;
+  label: string;
+  message: string;
+}
+
+/**
+ * Every rule the DB trigger `validate_page_navigation` raises for, evaluated
+ * client-side so a save fails fast with a message that names the page (the
+ * trigger is the backstop, never the first line of defence):
+ * - a present slug must match the format and not be reserved (empty is fine)
+ * - present slugs are unique per page (exact match; empties never collide)
+ * - `parent_section_id` / `hidden_parent_id` must be another section of this page
+ * - the parent chain has no cycle and at most `MAX_PAGE_DEPTH` levels
+ * Returns [] when the page will save.
+ */
+export function validatePageRoutes(sections: readonly Section[]): PageRouteProblem[] {
+  const problems: PageRouteProblem[] = [];
+  const byId = new Map(sections.map((s) => [s.id, s]));
+  const seenSlugs = new Set<string>();
+  const pageName = (s: Section) => s.label || "Untitled page";
+
+  for (const s of sections) {
+    if (sectionRequiresValidSlug(s) && s.page_slug) {
+      const slug = s.page_slug;
+      const error = getPageSlugError(slug, seenSlugs.has(slug) ? [slug] : []);
+      if (error) {
+        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" has an invalid URL "/${slug}": ${error}` });
+      }
+      seenSlugs.add(slug);
+    }
+    let parentInvalid = false;
+    for (const parent of [s.parent_section_id, s.hidden_parent_id]) {
+      if (!parent) continue;
+      if (parent === s.id || !byId.has(parent)) {
+        parentInvalid = true;
+        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" points at itself or at a parent page that doesn't exist on this page` });
+        break;
+      }
+    }
+    if (parentInvalid) continue; // one problem per page; the chain walk would repeat it
+    const visited = new Set<string>([s.id]);
+    let depth = 0;
+    let parent = s.parent_section_id;
+    while (parent) {
+      depth++;
+      if (visited.has(parent) || depth > MAX_PAGE_DEPTH - 1) {
+        problems.push({ id: s.id, label: pageName(s), message: `Page "${pageName(s)}" is nested in a loop or deeper than ${String(MAX_PAGE_DEPTH)} levels` });
+        break;
+      }
+      visited.add(parent);
+      parent = byId.get(parent)?.parent_section_id;
+    }
+  }
+  return problems;
 }
 
 // ── Slug helpers ─────────────────────────────────────────────────────────────

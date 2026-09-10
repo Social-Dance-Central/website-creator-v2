@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/slug.ts",
-  "purpose": "Validate system-reserved page routes while allowing the editable blog landing.",
+  "purpose": "Single source of truth for page-route (slug) rules — format regex, reserved routes, depth cap, normalisation and the shared validation message — mirrored verbatim by the DB trigger validate_page_navigation and pinned by a parity test.",
   "confidence": "verified",
-  "reviewed_hash": "e6a42f287127",
+  "reviewed_hash": "d1c1d5b07f08",
   "symbols": {
     "generateSlug": {
       "purpose": "fn",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="e6a42f287127" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="d1c1d5b07f08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,10 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isReservedSlug (exported) — fn [verified]
+- [fn] isValidPageSlug (exported) — True when `slug` matches the format AND is not reserved. [docstring]
+- [fn] normalizePageSlug (exported) — Best-effort conversion of free text into a valid slug: strips accents, lowercases, turns every run of non-alphanumerics into a single hyphen and trims hyphens. [docstring]
+- [fn] getPageSlugError (exported) — Validation message for a slug, or null when it is acceptable. [docstring]
+- [fn] getPageSlugHint (exported) — Non-blocking nudge shown when a page has no URL yet. [docstring]
 - [fn] generateSlug (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -53,6 +57,7 @@
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
+- <- src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
@@ -69,7 +74,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `blog` is allowed: the editable landing owns /blog while articles own /blog/:slug. Reserved routes are api, assets, media, edit, sign-in, auth and p; keep the SQL navigation validator in sync.
+- `blog` is allowed: the editable landing owns /blog while articles own /blog/:slug. Reserved routes are api, assets, media, edit, sign-in, auth and p.
+- PARITY: `PAGE_SLUG_PATTERN.source`, the `RESERVED_SLUGS` list (order included) and `MAX_PAGE_DEPTH - 1` must appear verbatim in the newest migration defining `validate_page_navigation` — `src/lib/__tests__/page-route-sql-parity.test.ts` greps for them. Changing any of them means a new migration (see docs/page-routing-rules.md).
+- An EMPTY slug is acceptable everywhere (`getPageSlugError("")` is null): a page with no URL is a draft that renders nowhere. Only `getPageSlugHint` nudges about it.
+- `normalizePageSlug` output is always `""` or a `PAGE_SLUG_PATTERN` match, and is idempotent. It is applied only on blur / new-page defaults, never silently to stored data.
 - `generateSlug` pipeline: lowercase → trim → strip non-word/non-space/non-hyphen chars (`[^\w\s-]`) → collapse whitespace to hyphens → collapse repeated hyphens → strip leading/trailing hyphens.
 - Output is lowercase ASCII-word-safe but does NOT strip non-ASCII letters (e.g. accented chars survive `\w` in JS since `\w` = `[A-Za-z0-9_]` — Unicode letters are stripped). Result may be empty string for all-symbol input.
 - Pure functions, no state, no I/O.
@@ -78,7 +86,8 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 1 (RESERVED_SLUGS): must stay in sync with actual Express/Vite router routes; adding a new top-level route without adding it here allows users to create pages that shadow it.
+- The `eslint-disable security/detect-unsafe-regex` on PAGE_SLUG_PATTERN is deliberate: keep the regex byte-identical to the SQL rather than rewriting it to appease the linter.
+- RESERVED_SLUGS: must stay in sync with actual Express/Vite router routes; adding a new top-level route without adding it here allows users to create pages that shadow it.
 - Lines 9–17 (generateSlug): `\w` in JS does not match Unicode letters — non-ASCII input (e.g. Arabic, CJK) is fully stripped, yielding an empty string. Callers should validate the result is non-empty before saving.
 - Empty-string output is a silent edge case — no error is thrown for all-punctuation or CJK input.
 <!-- SEMANTIC:END danger-zones -->
@@ -86,6 +95,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/__tests__/page-route-sql-parity.test.ts
 - src/lib/__tests__/slug.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

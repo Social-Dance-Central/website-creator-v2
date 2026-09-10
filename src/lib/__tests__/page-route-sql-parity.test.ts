@@ -1,0 +1,61 @@
+/**
+ * @file page-route-sql-parity.test.ts
+ * @description Guard that the page-route rules the editor enforces
+ * (`src/lib/slug.ts`) are the SAME rules the database trigger
+ * `validate_page_navigation` raises for. The trigger runs at commit of every
+ * `save_full_page_v2` call over all sections of the page, so any drift means the
+ * editor accepts a page the database then rejects wholesale (the Bachata Sphere
+ * incident: two draft pages with no URL blocked every save of the site).
+ *
+ * Reads the migrations as text (no database required), picks the NEWEST file that
+ * (re)defines the function, and asserts the slug regex, the reserved list and the
+ * depth cap appear verbatim in its body. Rules and rationale:
+ * docs/page-routing-rules.md.
+ */
+import { describe, expect, it } from "vitest";
+
+import { MAX_PAGE_DEPTH, PAGE_SLUG_PATTERN, RESERVED_SLUGS } from "@/lib/slug";
+
+const MIGRATION_SOURCES = import.meta.glob("../../../supabase/migrations/*.sql", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function newestTriggerDefinition(): { file: string; sql: string } {
+  const files = Object.keys(MIGRATION_SOURCES)
+    .filter((f) => /FUNCTION public\.validate_page_navigation\(\)/.test(MIGRATION_SOURCES[f]!))
+    .sort();
+  const file = files.at(-1);
+  if (!file) throw new Error("No migration defines validate_page_navigation()");
+  return { file, sql: MIGRATION_SOURCES[file]!.replace(/^\s*--[^\n]*/gm, "") };
+}
+
+describe("page-route rules: editor ⇔ database trigger parity", () => {
+  const { file, sql } = newestTriggerDefinition();
+
+  it("finds the trigger definition in the migrations", () => {
+    expect(file).toMatch(/supabase\/migrations\/\d{14}_.+\.sql$/);
+  });
+
+  it("uses the same slug format regex, verbatim", () => {
+    expect(sql).toContain(`'${PAGE_SLUG_PATTERN.source}'`);
+  });
+
+  it("reserves exactly the same slugs, in the same order", () => {
+    const list = RESERVED_SLUGS.map((s) => `'${s}'`).join(",");
+    expect(sql).toContain(`IN (${list})`);
+  });
+
+  it("caps nesting at the same depth", () => {
+    // The trigger counts parent hops and raises once they exceed MAX_PAGE_DEPTH - 1.
+    expect(sql).toContain(`depth > ${String(MAX_PAGE_DEPTH - 1)}`);
+  });
+
+  it("treats an empty slug as a draft page, not an error", () => {
+    // The slug rule must only fire for a NON-empty slug (draft pages have none).
+    expect(sql).toMatch(/slug\s*<>\s*''/);
+    // …and the uniqueness check must leave empty/missing slugs out entirely.
+    expect(sql).toContain("NULLIF(trim(design->>'page_slug'),'') IS NOT NULL");
+  });
+});

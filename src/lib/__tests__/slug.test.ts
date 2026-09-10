@@ -44,3 +44,85 @@ describe("isReservedSlug", () => {
     expect(isReservedSlug("")).toBe(false);
   });
 });
+
+// ── Page-route rules (mirror of the DB trigger) ──────────────────────────────
+import {
+  MAX_PAGE_DEPTH,
+  PAGE_SLUG_FORMAT_HINT,
+  PAGE_SLUG_PATTERN,
+  RESERVED_SLUGS,
+  getPageSlugError,
+  getPageSlugHint,
+  isValidPageSlug,
+  normalizePageSlug,
+} from "@/lib/slug";
+
+describe("PAGE_SLUG_PATTERN / isValidPageSlug", () => {
+  it.each(["a", "a-b", "a1-b2", "about-us", "2026", "blog"])("accepts %s", (slug) => {
+    expect(PAGE_SLUG_PATTERN.test(slug)).toBe(true);
+    expect(isValidPageSlug(slug)).toBe(true);
+  });
+
+  it.each(["", "-a", "a-", "a--b", "a_b", "A", "Ab", "a b", "próximos", "a/b", " a"])(
+    "rejects %j",
+    (slug) => {
+      expect(isValidPageSlug(slug)).toBe(false);
+    },
+  );
+
+  it("rejects every reserved slug even though it matches the format", () => {
+    for (const slug of RESERVED_SLUGS) {
+      expect(PAGE_SLUG_PATTERN.test(slug)).toBe(true);
+      expect(isValidPageSlug(slug)).toBe(false);
+    }
+  });
+
+  it("caps nesting at five levels (the trigger raises at depth > 4)", () => {
+    expect(MAX_PAGE_DEPTH).toBe(5);
+  });
+});
+
+describe("normalizePageSlug", () => {
+  it.each([
+    ["Próximos Eventos", "proximos-eventos"],
+    ["my_page", "my-page"],
+    [" -Hello--World- ", "hello-world"],
+    ["ñandú", "nandu"],
+    ["Contacto--", "contacto"],
+    ["a--b", "a-b"],
+    ["日本", ""],
+    ["", ""],
+  ])("%j → %j", (input, expected) => {
+    expect(normalizePageSlug(input)).toBe(expected);
+  });
+
+  it("is idempotent and its output is always valid or empty", () => {
+    for (const input of ["Próximos Eventos", "my_page", "a--b", "x"]) {
+      const once = normalizePageSlug(input);
+      expect(normalizePageSlug(once)).toBe(once);
+      expect(once === "" || PAGE_SLUG_PATTERN.test(once)).toBe(true);
+    }
+  });
+});
+
+describe("getPageSlugError / getPageSlugHint", () => {
+  it("accepts an empty slug (draft page) and only hints", () => {
+    expect(getPageSlugError("")).toBeNull();
+    expect(getPageSlugHint("")).toMatch(/no url yet/i);
+    expect(getPageSlugHint("about")).toBeNull();
+  });
+
+  it("names the reserved slug", () => {
+    expect(getPageSlugError("edit")).toBe('"/edit" is reserved for system use');
+  });
+
+  it("explains the format", () => {
+    expect(getPageSlugError("a--b")).toBe(PAGE_SLUG_FORMAT_HINT);
+    expect(getPageSlugError("-a")).toBe(PAGE_SLUG_FORMAT_HINT);
+  });
+
+  it("flags duplicates by exact match only", () => {
+    expect(getPageSlugError("about", ["about"])).toBe('"/about" is already used by another page');
+    expect(getPageSlugError("about", ["about-us"])).toBeNull();
+  });
+});

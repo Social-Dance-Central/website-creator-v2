@@ -206,3 +206,54 @@ describe("NavigationModeSelector", () => {
     });
   });
 });
+
+describe("NavigationModeSelector — page URL rules (same as the DB trigger)", () => {
+  it("allows an empty slug and shows the draft hint instead of an error", () => {
+    setup(makeSection({ navigation_mode: "page", page_slug: "" }));
+    expect(screen.getByText(/no url yet/i)).toBeInTheDocument();
+    expect(screen.queryByText(/reserved|hyphens|already used/i)).not.toBeInTheDocument();
+  });
+
+  it("explains the format for double or edge hyphens", () => {
+    setup(makeSection({ navigation_mode: "page", page_slug: "a--b" }));
+    expect(screen.getByText(/single hyphens/i)).toBeInTheDocument();
+  });
+
+  it("flags a slug already used by another route-owning section (not only page nodes)", () => {
+    const section = makeSection({ navigation_mode: "page", page_slug: "events" });
+    const legacy = makeSection({
+      id: "legacy",
+      type: "countdown",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "events",
+    });
+    setup(section, [section, legacy]);
+    expect(screen.getByText(/already used by another page/i)).toBeInTheDocument();
+  });
+
+  it("normalises the slug on blur", async () => {
+    const user = userEvent.setup();
+    const { onUpdate } = setup(makeSection({ navigation_mode: "page", page_slug: "a--b-" }));
+    const input = screen.getByDisplayValue("a--b-");
+    await user.click(input);
+    await user.tab();
+    expect(onUpdate).toHaveBeenCalledWith({ page_slug: "a-b" });
+  });
+
+  it("never blanks a typed slug on blur; the format error stays instead", async () => {
+    const user = userEvent.setup();
+    const { onUpdate } = setup(makeSection({ navigation_mode: "page", page_slug: "-" }));
+    await user.click(screen.getByDisplayValue("-"));
+    await user.tab();
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(screen.getByText(/single hyphens/i)).toBeInTheDocument();
+  });
+
+  it("offers a draft page (no URL yet) as a hidden-content parent", () => {
+    const section = makeSection({ navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "contest" });
+    const contest = makeSection({ id: "contest", type: "metadata", label: "Contest", navigation_mode: "hidden", hidden_location: "page", page_slug: "" });
+    setup(section, [section, contest]);
+    expect(screen.getByText(/Contest/)).toBeInTheDocument();
+  });
+});

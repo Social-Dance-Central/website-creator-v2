@@ -16,7 +16,7 @@
  * ("scroll" for section editors, "scroll-to-section" for CTA/Hero) — pass it via
  * `scrollType` so stored data stays byte-compatible (no migration).
  */
-import { sectionOwnsPageUrl } from "@/lib/page-nodes";
+import { sectionOwnsPageUrl, sectionRequiresValidSlug } from "@/lib/page-nodes";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -76,7 +76,9 @@ export function LinkTargetField({
   const visible = sections.filter((s) => s.show !== false);
   const pages = visible.filter((s) => sectionOwnsPageUrl(s) && s.navigation_mode === "page");
   const hiddenPages = visible.filter((s) => sectionOwnsPageUrl(s) && s.navigation_mode === "hidden");
-  const others = visible.filter((s) => !sectionOwnsPageUrl(s));
+  // Route-owning sections without a URL yet (draft pages) render nowhere, so
+  // they are neither a page link nor an in-page anchor.
+  const others = visible.filter((s) => !sectionRequiresValidSlug(s));
   const labelFor = (id: string) => sections.find((s) => s.id === id)?.label || id;
 
   const handleTypeChange = (value: string | null) => {
