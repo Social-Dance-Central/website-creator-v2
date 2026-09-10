@@ -20,6 +20,10 @@ vi.mock("@/lib/supabase/queries", () => ({
   getPageOwnerEmail: vi.fn().mockResolvedValue("owner@example.com"),
   transferPageOwnership: vi.fn().mockResolvedValue({ status: "ok", email: "new@example.com", user_id: "uid-2" }),
   saveBlogPost: vi.fn().mockResolvedValue(true),
+  listCollaborators: vi.fn().mockResolvedValue([]),
+  addCollaborator: vi.fn().mockResolvedValue({ status: "ok" }),
+  removeCollaborator: vi.fn().mockResolvedValue(true),
+  updateCollaboratorRole: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
