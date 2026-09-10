@@ -24,10 +24,19 @@ function NavigationGuard({ store }: { store: EditorStoreApi }) {
   return null;
 }
 
-/** Keep save/load failures visible and make the untouched draft downloadable. */
+/**
+ * Keep save/load failures visible and make the untouched draft downloadable.
+ * A save error is a hard failure; a degraded load surfaces a PASSIVE, non-blocking
+ * advisory (D4) — the quarantined sections stay editable/saveable, they're just
+ * shown read-only and preserved as-is on save.
+ */
 export function SaveRecovery({ store }: { store: EditorStoreApi }) {
   const router = useContext(UNSAFE_DataRouterContext);
-  const message = useStore(store, state => state.page?.loadWarning ?? state.saveError);
+  const saveError = useStore(store, state => state.saveError);
+  const quarantinedCount = useStore(store, state => state.loadDiagnostics?.quarantinedSectionIds.length ?? 0);
+  const message = saveError ?? (quarantinedCount > 0
+    ? `${String(quarantinedCount)} ${quarantinedCount === 1 ? "section" : "sections"} couldn't be fully loaded; shown read-only and preserved as-is when you save.`
+    : null);
   return <>
     {router && <NavigationGuard store={store} />}
     {message && <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-line bg-chrome-surface px-4 py-2 text-sm text-chrome-ink">

@@ -1,5 +1,6 @@
 import type { Section } from "@/types";
 import type { Page } from "@/types";
+import { isQuarantinedSection } from "@/schemas/section";
 import {
   dbSectionToApp as sharedDbSectionToApp,
   rpcResponseToAppPage as sharedRpcResponseToAppPage,
@@ -156,19 +157,26 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   // round-trip automatically. Mirrors import_full_page's INSERT column shapes.
   const pageTranslations: Array<Record<string, unknown>> = [];
   const sectionTranslations: Array<Record<string, unknown>> = [];
-  const translations = (appPage.translations ?? {}) as Record<
-    string,
-    {
-      sections?: Record<
-        string,
-        { label?: string; description?: string; content?: Record<string, unknown> }
-      >;
-      seo_title?: string;
-      seo_description?: string;
-      [key: string]: unknown;
-    }
-  >;
-  for (const [locale, translation] of Object.entries(translations)) {
+  // Typed as `unknown` values because the tolerant load path (lenientPageSchema)
+  // accepts any translation blob so a malformed one never nulls the page (D3); each
+  // entry is narrowed below before use.
+  const translations = (appPage.translations ?? {}) as Record<string, unknown>;
+  type LocaleTranslation = {
+    sections?: Record<
+      string,
+      { label?: string; description?: string; content?: Record<string, unknown> }
+    >;
+    seo_title?: string;
+    seo_description?: string;
+    [key: string]: unknown;
+  };
+  for (const [locale, rawTranslation] of Object.entries(translations)) {
+    // Guard the destructure: a null or primitive locale value would throw a raw
+    // TypeError and fail the whole save, undercutting D4's "a degraded load is still
+    // saveable". Skip such entries — they are preserved in-memory; the tombstone-only
+    // RPC leaves the stored row untouched.
+    if (rawTranslation === null || typeof rawTranslation !== "object") continue;
+    const translation = rawTranslation as LocaleTranslation;
     const { sections: sectionOverrides, seo_title, seo_description, ...heroContentFields } =
       translation;
     pageTranslations.push({
@@ -220,7 +228,14 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
       // second, never-read copy here was a dead write.
       settings: settingsJsonb,
     },
-    sections: (appPage.sections ?? []).map((s) => appSectionToDb(s)),
+    // Quarantined sections (opaque blobs that failed load-time parse) are held out
+    // of the write payload: save_full_page_v2 is tombstone-only, so an absent
+    // section keeps its untouched server row rather than being deleted. Excluding
+    // them here — symmetrically for the page and its save baseline — also keeps them
+    // out of the baseline-vs-payload deletion diff computed in `savePage`.
+    sections: (appPage.sections ?? [])
+      .filter((s) => !isQuarantinedSection(s))
+      .map((s) => appSectionToDb(s)),
     translations: { page: pageTranslations, sections: sectionTranslations },
   };
 }

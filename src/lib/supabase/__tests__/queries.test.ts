@@ -488,11 +488,12 @@ describe("fetchPage", () => {
     expect(degraded.content.highlights).toEqual([{ text: 123 }]);
   });
 
-  it("flags a load whose sections were dropped, so a save cannot silently delete them", async () => {
+  it("quarantines (never drops) a section that fails even lenient parse, and still saves", async () => {
     // A section whose `content` is not an object survives neither the strict nor
-    // the lenient schema, so it is dropped from the loaded page — and a save
-    // would then delete it server-side. The page must come back carrying the
-    // loadWarning that raises the recovery banner and makes savePage refuse.
+    // the lenient section schema. Loss-free load (D2) preserves it verbatim as a
+    // quarantined opaque blob instead of dropping it — the load is non-blocking
+    // and a save is ALLOWED, holding the blob out of the payload so the untouched
+    // server row is preserved (never deleted).
     rpc.mockResolvedValueOnce({
       data: rpcPageWithSections([
         { type: "about", content: { text: "Fine section" } },
@@ -503,11 +504,48 @@ describe("fetchPage", () => {
 
     const page = await fetchPage("p1");
 
+    // Both sections preserved — the bad one is quarantined, not dropped.
+    expect(page?.sections).toHaveLength(2);
+    const quarantined = page?.sections?.[1] as Record<string, unknown>;
+    expect(quarantined.__quarantined).toBe(true);
+    // Raw row preserved verbatim (content byte-for-byte).
+    expect((quarantined.__rawSection as { content: unknown }).content).toBe("not-an-object");
+    // No blocking warning is stamped on the Page (D4).
+    expect((page as Record<string, unknown>).loadWarning).toBeUndefined();
+
+    // The load is non-blocking: saving a degraded/quarantined page succeeds.
+    rpc.mockResolvedValueOnce({ data: 7, error: null });
+    await expect(
+      savePage({ ...(page as NonNullable<typeof page>), version: 0 }),
+    ).resolves.toBe(7);
+
+    // The quarantined section was held out of p_sections (preserved server-side,
+    // never sent) and never tombstoned; the healthy section was sent.
+    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
+    const args = call?.[1] as { p_sections: Array<{ id: string }>; p_deletions: { sections: string[] } };
+    expect(args.p_sections.map((s) => s.id)).toEqual(["sec-0"]);
+    expect(args.p_deletions.sections).not.toContain("sec-1");
+  });
+
+  it("preserves a malformed translation blob instead of nulling the page", async () => {
+    // A section translation whose `content` is not an object is invalid under the
+    // strict translationSchema, which used to throw IncompletePageError and null
+    // the whole page. The tolerant load path now keeps it verbatim (D3).
+    const data = rpcPageWithSections([{ type: "about", content: { text: "Fine" } }]);
+    (data.sections[0] as { translations: Array<Record<string, unknown>> }).translations = [
+      { section_id: "sec-0", locale: "es", content: "not-an-object", label: null, description: null },
+    ];
+    rpc.mockResolvedValueOnce({ data, error: null });
+
+    const page = await fetchPage("p1");
+
+    expect(page).not.toBeNull();
     expect(page?.sections).toHaveLength(1);
-    expect(page?.loadWarning).toEqual(expect.any(String));
-    await expect(savePage(page as NonNullable<typeof page>)).rejects.toThrow(
-      page?.loadWarning,
-    );
+    const translations = page?.translations as Record<
+      string,
+      { sections: Record<string, { content: unknown }> }
+    >;
+    expect(translations.es.sections["sec-0"].content).toBe("not-an-object");
   });
 });
 
@@ -559,6 +597,60 @@ describe("savePage", () => {
 
     await expect(savePage(page)).rejects.toThrow(/Refusing to save/);
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  // Enum-safety: save_full_page_v2 hard-casts type/layout/bg_type to Postgres enums;
+  // a non-enum value would raise 22P02 and roll back the whole save. Such a section
+  // is held OUT of p_sections (preserved server-side, tombstone-only) instead of
+  // crashing the transaction — and is NOT added to the deletions set.
+  it("holds a section with a non-enum type/layout/bg_type out of the save instead of crashing", async () => {
+    rpc.mockResolvedValueOnce({ data: 3, error: null });
+    const page = {
+      version: 0,
+      id: "p1",
+      owner_id: "u1",
+      slug: "s",
+      status: "published",
+      hero_layout: "centered" as const,
+      social_links: [],
+      default_language: "en",
+      sections: [
+        { id: "ok", type: "about", label: "Ok", show: true, sort_order: 0, layout: "card", background_type: "default", content: {} },
+        { id: "bad", type: "not-a-real-type", label: "Bad", show: true, sort_order: 1, layout: "weird-layout", background_type: "nope", content: {} },
+      ],
+    } as unknown as Parameters<typeof savePage>[0];
+
+    await expect(savePage(page)).resolves.toBe(3);
+
+    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
+    const args = call?.[1] as { p_sections: Array<{ id: string }>; p_deletions: { sections: string[] } };
+    expect(args.p_sections.map((s) => s.id)).toEqual(["ok"]);
+    expect(args.p_deletions.sections).not.toContain("bad");
+  });
+
+  // Regression guard for the version-churn ("9083") storm: the quarantine + enum
+  // hold-out filters MUST be exact no-ops on a clean page, so the serialized
+  // p_sections/p_deletions payload is byte-identical to the plain serialization and
+  // the RPC's md5 digest short-circuit still fires. If a future edit reorders or
+  // rewrites the payload for a clean page, this test fails.
+  it("sends a byte-identical p_sections/empty p_deletions for a clean page (no-op digest invariant)", async () => {
+    rpc.mockResolvedValueOnce({ data: 5, error: null });
+    const page = {
+      ...minimalPage,
+      sections: [
+        { id: "a", type: "about", label: "A", show: true, sort_order: 0, layout: "card", background_type: "default", content: {} },
+        { id: "b", type: "info", label: "B", show: true, sort_order: 1, layout: "full-width", background_type: "solid", content: {} },
+      ],
+    } as unknown as Parameters<typeof savePage>[0];
+
+    await savePage(page);
+
+    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
+    const args = call?.[1] as { p_sections: unknown[]; p_deletions: { sections: string[] } };
+    // The plain (unfiltered) serialization — what the payload must equal untouched.
+    const expected = appPageToDbWrites(page).sections;
+    expect(args.p_sections).toEqual(expected);
+    expect(args.p_deletions.sections).toEqual([]);
   });
 });
 

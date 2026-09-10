@@ -182,3 +182,73 @@ export function parseSection(
   if (result.success) return result.data;
   return unknownSectionSchema.parse(raw);
 }
+
+// ---------------------------------------------------------------------------
+// Quarantined sections (loss-free load — D2)
+// ---------------------------------------------------------------------------
+
+/** Stamped `true` on a section that failed even the lenient {@link unknownSectionSchema}
+ *  parse at load (non-object content, missing base fields, etc.). */
+export const QUARANTINE_FLAG_KEY = "__quarantined" as const;
+/** Holds the raw section row verbatim so nothing is lost, and a later "Download
+ *  draft" can surface the original bytes. */
+export const QUARANTINE_RAW_KEY = "__rawSection" as const;
+
+/**
+ * The shape of a quarantined section: an {@link unknownSectionSchema} augmented with
+ * a `__quarantined` flag and the raw row (`__rawSection`) verbatim. Rather than DROP
+ * a section that fails every other parse — silent data loss a save would make
+ * permanent — the loader wraps it in this shape. It renders read-only (the renderer
+ * reads content defensively) and is held OUT of the save payload (see `savePage`), so
+ * the untouched server row is preserved rather than tombstoned.
+ */
+export const quarantinedSectionSchema = z.object({
+  ...baseSectionFields,
+  type: z.string(),
+  content: z.record(z.unknown()),
+  [QUARANTINE_FLAG_KEY]: z.literal(true),
+  [QUARANTINE_RAW_KEY]: z.unknown(),
+});
+
+/** Narrow an arbitrary section-ish value to a quarantined section. */
+export function isQuarantinedSection(section: unknown): boolean {
+  return (
+    section !== null &&
+    typeof section === "object" &&
+    (section as Record<string, unknown>)[QUARANTINE_FLAG_KEY] === true
+  );
+}
+
+/**
+ * Wrap a section row that failed {@link parseSection} in a quarantined shape,
+ * preserving the raw verbatim under {@link QUARANTINE_RAW_KEY}. Keeps the original
+ * (enum-valid) id/type/layout when present; synthesizes only what the raw truly
+ * lacks — a stable index-based id when there is no string id — so the section still
+ * flows through the store and renderer without being lost.
+ */
+export function quarantineSection(
+  raw: unknown,
+  fallbackIndex: number,
+): z.infer<typeof quarantinedSectionSchema> {
+  const obj = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const rawId = obj.id;
+  const id = typeof rawId === "string" && rawId.length > 0 ? rawId : `quarantined-section-${String(fallbackIndex)}`;
+  const layout = sectionLayoutSchema.safeParse(obj.layout).success
+    ? (obj.layout as z.infer<typeof sectionLayoutSchema>)
+    : "full-width";
+  const content =
+    obj.content !== null && typeof obj.content === "object" && !Array.isArray(obj.content)
+      ? (obj.content as Record<string, unknown>)
+      : {};
+  return {
+    id,
+    label: typeof obj.label === "string" ? obj.label : "Unreadable section",
+    show: typeof obj.show === "boolean" ? obj.show : true,
+    sort_order: typeof obj.sort_order === "number" ? obj.sort_order : fallbackIndex,
+    layout,
+    type: typeof obj.type === "string" ? obj.type : "empty",
+    content,
+    [QUARANTINE_FLAG_KEY]: true,
+    [QUARANTINE_RAW_KEY]: raw,
+  };
+}
