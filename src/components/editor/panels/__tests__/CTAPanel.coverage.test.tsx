@@ -18,12 +18,25 @@
  * - non-default language: setT writes to translations
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CTAPanel } from "../CTAPanel";
-import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { createEditorStore } from "@/store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+/** Test-only trigger that switches the shared EditorLanguageContext to a
+ * non-default language, so a sibling component's `setT` exercises its
+ * translations-write branch. */
+function LanguageSwitcher() {
+  const { setLanguage } = useEditorLanguage();
+  return (
+    <button type="button" onClick={() => { setLanguage("es"); }}>
+      Switch to ES
+    </button>
+  );
+}
 
 // ── Mocks (verbatim from CTAPanel.behavior.test.tsx) ─────────────────────────
 
@@ -339,6 +352,52 @@ describe("CTAPanel coverage gaps", () => {
       await waitFor(() => {
         expect(document.getElementById("cta-floating_cta-label")).toBeInTheDocument();
       });
+    });
+  });
+
+  // C8 regression: setT's non-default-language branch used to derive the whole
+  // `translations` blob from the `page` render-prop snapshot and write it back,
+  // reverting any translation edit made by another surface since that render.
+  describe("C8 regression — non-default-language stale-snapshot writes", () => {
+    it("does not revert a concurrent translation edit when a sibling translated field is written", async () => {
+      const user = userEvent.setup();
+      const store = createEditorStore();
+      store.getState().setPage(
+        makePage({
+          show_bottom_cta: true,
+          bottom_cta_heading: "Base heading",
+          bottom_cta_description: "Base description",
+        }),
+      );
+      const rendered = store.getState().page as Page;
+
+      render(
+        <EditorLanguageProvider>
+          <LanguageSwitcher />
+          <CTAPanel page={rendered} storeApi={store} />
+        </EditorLanguageProvider>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Switch to ES" }));
+
+      // Another surface writes a DIFFERENT translated field for the same
+      // language after this component rendered — simulating a concurrent edit.
+      act(() => {
+        store.getState().updatePage({
+          translations: { es: { bottom_cta_description: "Concurrent ES description" } },
+        });
+      });
+
+      // Now edit the heading field while still on the non-default language,
+      // using the (still stale) `rendered` page prop captured at render time.
+      await user.type(screen.getByPlaceholderText("Ready to Join?"), "!");
+
+      const page = store.getState().page as Page;
+      // The concurrent edit to the sibling translation key survives …
+      expect(page.translations?.es?.bottom_cta_description).toBe("Concurrent ES description");
+      // … and this field's edit was applied on top of the LIVE translations,
+      // not written from the stale render snapshot.
+      expect(page.translations?.es?.bottom_cta_heading).toContain("!");
     });
   });
 });
