@@ -44,8 +44,12 @@ Status lifecycle: `queued → generating → generated → pushing → done` (or
   worker repeats the check because queued job rows are client-writable. Writable settings
   JSONB and the adapted page are not repository authorization sources. Administrators must
   approve and populate the protected column for legacy JSONB-only configurations.
-- Publishing requires a complete read of the current GitHub commit/tree. Read failures,
-  deadlines, missing tree SHAs, and truncated recursive trees fail the job before tree writes.
+- Publishing shallow-clones the target branch via the `git` CLI, replaces the working tree
+  with the generated files, and pushes a single commit as one packfile (`server/worker/services/github-push.ts`) —
+  not a sequence of per-file REST Git-Data-API calls. Clone failures (bad credentials, missing
+  repo, missing branch) and push failures (e.g. a concurrent push moving the branch) fail the
+  job before any commit is made; a no-op diff (generated output already matches the branch) is
+  detected and skips the commit/push entirely.
 - Fallback media embedding enforces its 10 MiB limit during streaming and applies 30-second
   deadlines separately to HEAD and GET/body operations. Failed temporary files are removed;
   other batch members may still succeed. R2-configured generation bypasses this embedding
@@ -112,7 +116,7 @@ The API/worker map these to `result`/`error` in code. Don't reintroduce the mism
 
 ### The GitHub App cannot create repositories
 "SDC-Landing Editor" has `Contents: Read & Write` + "All repositories" but **no `Administration`** permission. So:
-- **Target repos must already exist** (create them in the org first), with an initialized `main` branch + at least one commit — an empty repo fails at `getBranchParentSha`. Auto-creation was removed; a missing repo fails the job with a clear message.
+- **Target repos must already exist** (create them in the org first), with an initialized `main` branch + at least one commit — the push shallow-clones `--branch <branch>`, so a brand-new repo with no branches (or a repo where the target branch doesn't exist yet) fails at that initial `git clone` step. Auto-creation was removed; a missing repo/branch fails the job with a clear message.
 - The editor's **Advanced panel** shows a green ✓ / red ✗ repo-existence check (`POST /api/v1/check-repo`) so users target existing repos.
 - The repo name is **trimmed** at every boundary — a pasted leading space once made the green tick pass (it trimmed) while the push 404'd (it didn't).
 - The publish **toast is intentionally generic** (no commit URLs, repo names, or raw errors — repos are private). Real errors live in the worker logs and `export_jobs.error_message`.
@@ -154,7 +158,7 @@ This is an **export-only** failure — the editor builds fine because it has the
 
 How the export now handles it (`file-collector.ts` + `webapp-generator.ts`):
 - **`applyImportTransforms` rewrites `@shared/` → `@/shared/`** so the import resolves through the `@` alias the export already ships (no scaffold change).
-- **`collectSharedRegistryFiles`** copies an allowlist of **frontend-safe, dependency-free** `server/shared/*` modules (currently just `color-tokens.ts`) to `src/shared/*`. **Never** add server-only modules (`env`, `r2-media`, `page-adapter`, `github-auth`, server-coupled `types`) to that allowlist — they'd drag server deps into the static bundle.
+- **`collectSharedRegistryFiles`** copies an allowlist of **frontend-safe, dependency-free** `server/shared/*` modules — `EXPORT_MANIFEST.sharedRegistryFiles`, currently `color-tokens.ts` and `image-variants.ts` — to `src/shared/*`. **Never** add server-only modules (`env`, `r2-media`, `page-adapter`, `github-auth`, server-coupled `types`) to that allowlist — they'd drag server deps into the static bundle.
 - A module is only addable if it's pure/browser-safe. `color-tokens.ts` is intentionally **dependency-free** (it must not import `SDC_DEFAULTS` from `src/`), which is exactly why it can live in `server/shared/` and be shipped to both the editor and the export.
 
 > **Rule of thumb:** anything the **public** renderers (`PublicLanding`, `SectionPagePreview`, collected hooks/components) import from `@shared/*` must be added to `EXPORT_MANIFEST.sharedRegistryFiles`. If it isn't export-safe, it doesn't belong in the public render path.
