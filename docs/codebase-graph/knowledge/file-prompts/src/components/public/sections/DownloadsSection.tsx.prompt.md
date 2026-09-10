@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DownloadsSection.tsx",
   "purpose": "Render a list of downloadable file links with icon, name, description, and size from content.files array.",
   "confidence": "verified",
-  "reviewed_hash": "03276913e30d",
+  "reviewed_hash": "d3dbb8f2e3ad",
   "symbols": {
     "DownloadsSection": {
       "purpose": "Public section renderer consuming content.files; renders each valid item as an anchor with download attribute.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="03276913e30d" review_status="verified">
+<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="79" blast_radius="medium" current_hash="d3dbb8f2e3ad" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

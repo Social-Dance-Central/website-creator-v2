@@ -26,9 +26,7 @@ function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function DownloadsSection({ files = [] }: DownloadsSectionProps) {
-  const items = files;
-
+export default function DownloadsSection({ files: items = [] }: DownloadsSectionProps) {
   if (!items.length) {
     return (
       <p className="text-muted-foreground text-center py-8">No files available for download.</p>

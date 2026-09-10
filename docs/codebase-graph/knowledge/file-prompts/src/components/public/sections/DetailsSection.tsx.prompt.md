@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DetailsSection.tsx",
   "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "44fa9c712e9a",
+  "reviewed_hash": "0d12cecdc1f0",
   "symbols": {
     "DetailsSection": {
       "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="104" blast_radius="medium" current_hash="44fa9c712e9a" review_status="verified">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="99" blast_radius="medium" current_hash="0d12cecdc1f0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

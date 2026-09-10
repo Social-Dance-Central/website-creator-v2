@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "158c761331df",
+  "reviewed_hash": "286cf61b547a",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="457" blast_radius="medium" current_hash="158c761331df" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="456" blast_radius="medium" current_hash="286cf61b547a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

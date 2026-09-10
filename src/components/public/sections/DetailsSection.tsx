@@ -11,17 +11,12 @@ interface DetailsSectionProps {
 }
 
 export default function DetailsSection({
-  danceStyles = [],
-  instructors = [],
-  djs = [],
+  danceStyles: styles = [],
+  instructors: instructorList = [],
+  djs: djList = [],
   dressCode,
-  customDetails = [],
+  customDetails: details = [],
 }: DetailsSectionProps) {
-  const styles = danceStyles;
-  const instructorList = instructors;
-  const djList = djs;
-  const details = customDetails;
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       {styles.length > 0 && (

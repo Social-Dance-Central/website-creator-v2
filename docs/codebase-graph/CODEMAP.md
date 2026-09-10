@@ -645,27 +645,27 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/sections/
 
 - AboutSection.tsx — 12 LOC — AboutSection
-- AttributesSection.tsx — 90 LOC — AttributesSection
+- AttributesSection.tsx — 89 LOC — AttributesSection
 - BlogSection.tsx — 220 LOC — BlogSection
 - ButtonSection.tsx — 95 LOC — ButtonSection
 - CountdownSection.tsx — 304 LOC — CountdownSection
-- DetailsSection.tsx — 104 LOC — DetailsSection
-- DownloadsSection.tsx — 81 LOC — DownloadsSection
+- DetailsSection.tsx — 99 LOC — DetailsSection
+- DownloadsSection.tsx — 79 LOC — DownloadsSection
 - EnhancedGallerySection.tsx — 478 LOC — EnhancedGallerySection
-- FormSection.tsx — 457 LOC — FormSection
+- FormSection.tsx — 456 LOC — FormSection
 - HeroBlockSection.tsx — 119 LOC — HeroBlockSection
-- HighlightsSection.tsx — 110 LOC — HighlightsSection
+- HighlightsSection.tsx — 108 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 59 LOC — ImageSection
-- InfoSection.tsx — 55 LOC — InfoSection
-- LinksSection.tsx — 78 LOC — LinksSection
+- InfoSection.tsx — 53 LOC — InfoSection
+- LinksSection.tsx — 77 LOC — LinksSection
 - LocationSection.tsx — 36 LOC — LocationSection
-- PricingSection.tsx — 168 LOC — PricingSection
+- PricingSection.tsx — 166 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
 - section-loaders.ts — 84 LOC — SECTION_LOADERS, AboutSection, HighlightsSection, InfoSection, AttributesSection, TestimonialsSection, BlogSection, CountdownSection, ImageSection, VideoSection, +14 more
 - SectionRenderer.tsx — 455 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
-- TestimonialsSection.tsx — 147 LOC — TestimonialsSection
+- TestimonialsSection.tsx — 145 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 191 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 

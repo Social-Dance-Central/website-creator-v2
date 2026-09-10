@@ -12,13 +12,11 @@ interface HighlightsSectionProps {
 }
 
 export default function HighlightsSection({
-  highlights = [],
+  highlights: items = [],
   cardColumns,
   displayMode,
   alignment = "left",
 }: HighlightsSectionProps) {
-  const items = highlights;
-
   if (!items.length) {
     return <p className="text-muted-foreground">No highlights added yet</p>;
   }

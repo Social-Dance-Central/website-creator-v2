@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/InfoSection.tsx",
   "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
   "confidence": "verified",
-  "reviewed_hash": "4579a24a7280",
+  "reviewed_hash": "51305862d3c5",
   "symbols": {
     "InfoSection": {
       "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="55" blast_radius="medium" current_hash="4579a24a7280" review_status="verified">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="53" blast_radius="medium" current_hash="51305862d3c5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

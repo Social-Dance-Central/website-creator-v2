@@ -20,11 +20,9 @@ interface TestimonialsSectionProps {
 }
 
 export default function TestimonialsSection({
-  testimonials = [],
+  testimonials: items = [],
   effectiveColors,
 }: TestimonialsSectionProps) {
-  const items = testimonials;
-
   if (!items.length) {
     return <p className="text-muted-foreground">No testimonials added yet</p>;
   }

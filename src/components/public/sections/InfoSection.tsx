@@ -13,9 +13,7 @@ interface InfoSectionProps {
   items?: FaqItem[];
 }
 
-export default function InfoSection({ items = [] }: InfoSectionProps) {
-  const validItems = items;
-
+export default function InfoSection({ items: validItems = [] }: InfoSectionProps) {
   if (!validItems.length) {
     return <p className="text-muted-foreground">No information items added yet</p>;
   }

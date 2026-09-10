@@ -40,7 +40,7 @@ function cls(...classes: (string | false | undefined)[]): string {
 export default function FormSection({
   formTitle,
   formDescription,
-  fields = [],
+  fields: normalizedFields = [],
   submitLabel = "Submit",
   successMessage = "Thank you! Your submission has been received.",
   notificationEmail,
@@ -51,7 +51,6 @@ export default function FormSection({
   spamProtection = DEFAULT_SPAM_PROTECTION,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
-  const normalizedFields = fields;
 
   // Unique prefix so label/control ids stay distinct when the same form
   // (or multiple forms sharing field ids) renders more than once per page.

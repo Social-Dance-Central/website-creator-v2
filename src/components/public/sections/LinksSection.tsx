@@ -21,7 +21,7 @@ interface LinksSectionProps {
 }
 
 export default function LinksSection({
-  links = [],
+  links: items = [],
   styleSettings,
   effectiveColors,
   page,
@@ -38,7 +38,6 @@ export default function LinksSection({
     buttonGradientStart: page?.button_gradient_start,
     buttonGradientEnd: page?.button_gradient_end,
   });
-  const items = links;
 
   if (!items.length) {
     return <p className="text-muted-foreground text-sm md:text-base">No links added yet</p>;

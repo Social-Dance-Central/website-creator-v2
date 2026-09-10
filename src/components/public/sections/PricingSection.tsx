@@ -67,16 +67,14 @@ export default function PricingSection({
     return <p className="text-muted-foreground">No pricing tiers added yet</p>;
   }
 
-  const normalizedTiers = tiers;
-
   // Columns per row (2/3/4, default 3), capped at the tier count so we never
   // render empty columns.
-  const effectiveCols = pricingEffectiveColumns(normalizedTiers.length, columns);
+  const effectiveCols = pricingEffectiveColumns(tiers.length, columns);
   const gridClass: string = GRID_CLASS[effectiveCols] ?? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
   return (
     <div className={`grid gap-4 md:gap-6 ${gridClass}`}>
-      {normalizedTiers.map((tier, index) => {
+      {tiers.map((tier, index) => {
         const anchor = buildCtaAnchorProps(
           normalizeActionType(tier.ctaType),
           tier.ctaTarget,

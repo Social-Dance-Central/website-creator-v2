@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/LinksSection.tsx",
   "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
   "confidence": "verified",
-  "reviewed_hash": "8e40f132c44c",
+  "reviewed_hash": "ae1f5e9d9e1b",
   "symbols": {
     "LinksSection": {
       "purpose": "default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="8e40f132c44c" review_status="verified">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="ae1f5e9d9e1b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

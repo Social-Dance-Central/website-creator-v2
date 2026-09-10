@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PricingSection.tsx",
   "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
   "confidence": "verified",
-  "reviewed_hash": "578295a75705",
+  "reviewed_hash": "88a8fc519f81",
   "symbols": {
     "getPeriodLabel": {
       "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="578295a75705" review_status="verified">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="88a8fc519f81" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

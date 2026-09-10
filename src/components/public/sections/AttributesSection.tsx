@@ -11,12 +11,11 @@ interface AttributesSectionProps {
 }
 
 export default function AttributesSection({
-  attributes = [],
+  attributes: items = [],
   glowColor,
   alignment = "left",
 }: AttributesSectionProps) {
   const previewNavigate = usePreviewNav();
-  const items = attributes;
 
   if (!items.length) {
     return <p className="text-muted-foreground">No attributes added yet</p>;

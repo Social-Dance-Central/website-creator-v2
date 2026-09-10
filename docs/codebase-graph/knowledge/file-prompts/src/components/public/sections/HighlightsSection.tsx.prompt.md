@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HighlightsSection.tsx",
   "purpose": "Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.",
   "confidence": "verified",
-  "reviewed_hash": "5de2d23195f6",
+  "reviewed_hash": "c92b6b87ad1d",
   "symbols": {
     "HighlightsSection": {
       "purpose": "Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" loc="110" blast_radius="medium" current_hash="5de2d23195f6" review_status="verified">
+<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" loc="108" blast_radius="medium" current_hash="c92b6b87ad1d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
