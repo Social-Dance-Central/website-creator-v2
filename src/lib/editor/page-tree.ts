@@ -78,8 +78,10 @@ export function computeDropOrder(
   activeId: string,
   overId: string,
   dragOffset: number,
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). */
+  leafIds?: ReadonlySet<string>,
 ): { id: string; depth: number; parentId: string | null }[] | null {
-  const proj = getProjection(items, activeId, overId, dragOffset);
+  const proj = getProjection(items, activeId, overId, dragOffset, leafIds);
   if (!proj) return null;
 
   const activeItem = items.find((i) => i.id === activeId);
@@ -134,13 +136,19 @@ export function computeDropOrder(
 export function getIndentTargetId(
   tree: { node: Section; depth: number }[],
   index: number,
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). */
+  leafIds?: ReadonlySet<string>,
 ): string | null {
   const cur = tree[index];
   if (!cur || cur.depth >= MAX_DEPTH) return null;
   for (let i = index - 1; i >= 0; i--) {
     const t = tree[i];
     if (!t) continue;
-    if (t.depth === cur.depth) return t.node.id; // previous sibling
+    if (t.depth === cur.depth) {
+      // Indenting nests `cur` under this previous sibling — refuse when the sibling
+      // is a leaf (external link) that can hold no children.
+      return leafIds?.has(t.node.id) ? null : t.node.id;
+    }
     if (t.depth < cur.depth) return null; // reached the parent → cur is the first child
   }
   return null;
@@ -195,6 +203,9 @@ export function getProjection(
   activeId: string,
   overId: string,
   dragOffset: number,
+  /** Ids of rows that can never be a parent (leaf nodes, e.g. external links). A drop
+   *  can sit beside such a row but never one level deeper (which would nest under it). */
+  leafIds?: ReadonlySet<string>,
 ): { depth: number; parentId: string | null } | null {
   // Collapse the dragged item's own subtree out of the list first: its descendants
   // move with it and must not be candidate parents (that would create a cycle). If
@@ -214,7 +225,12 @@ export function getProjection(
 
   const dragDepth = Math.round(dragOffset / INDENT_WIDTH);
   const projectedDepth = activeItem.depth + dragDepth;
-  const maxDepth = previousItem ? Math.min(previousItem.depth + 1, MAX_DEPTH) : 0;
+  // A leaf row (external link) can't accept children, so the dragged row may only
+  // reach the leaf's OWN depth (a sibling beside it), never one level deeper.
+  const prevIsLeaf = !!previousItem && (leafIds?.has(previousItem.id) ?? false);
+  const maxDepth = previousItem
+    ? Math.min(previousItem.depth + (prevIsLeaf ? 0 : 1), MAX_DEPTH)
+    : 0;
   // Allow one level SHALLOWER than the row below (was `nextItem.depth`): dropping in
   // the gap above a nested subtree can land a level up, and that subtree then adopts
   // under the dropped row (see computeDropOrder). One shallower keeps the drop visually

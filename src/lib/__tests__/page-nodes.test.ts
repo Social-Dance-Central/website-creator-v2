@@ -57,6 +57,7 @@ describe("pageNodeKind", () => {
     expect(pageNodeKind(mk({ id: "a", type: "metadata", navigation_mode: "page" }))).toBe("page");
     expect(pageNodeKind(mk({ id: "b", type: "metadata", navigation_mode: "submenu" }))).toBe("submenu");
     expect(pageNodeKind(mk({ id: "c", type: "metadata", navigation_mode: "hidden" }))).toBe("hidden");
+    expect(pageNodeKind(mk({ id: "d", type: "metadata", navigation_mode: "external" }))).toBe("external");
   });
 });
 
@@ -67,12 +68,15 @@ describe("parent candidates", () => {
   const child = mk({ id: "child", navigation_mode: "page", parent_section_id: "self" });
   const all = [self, menu, submenu, child];
 
-  it("excludes self, submenus, and own children (no cycles)", () => {
-    const ids = getParentCandidates(self, all).map((s) => s.id);
+  it("excludes self, submenus, external links, and own children (no cycles)", () => {
+    const external = mk({ id: "ext", navigation_mode: "external" });
+    const ids = getParentCandidates(self, [...all, external]).map((s) => s.id);
     expect(ids).toContain("menu");
     expect(ids).not.toContain("self");
     expect(ids).not.toContain("sub");
     expect(ids).not.toContain("child");
+    // An external link is a leaf — nothing can nest under it.
+    expect(ids).not.toContain("ext");
   });
 
   it("excludes transitive descendants, not just direct children (5-level safe)", () => {
@@ -144,6 +148,11 @@ describe("field-patch builders", () => {
       navigation_mode: "hidden",
       hidden_location: "page",
       page_slug: "",
+    });
+    expect(newPageNodeOverrides("external", { label: "Online", parentId: "p1" })).toMatchObject({
+      navigation_mode: "external",
+      parent_section_id: "p1",
+      content: { external_url: "", external_new_tab: true },
     });
   });
 

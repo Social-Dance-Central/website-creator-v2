@@ -1,3 +1,12 @@
+/**
+ * @file section-types.ts
+ * @description The section-type registry: the `SECTION_TYPE` value map,
+ * `SectionTypeConfig` shape, `SECTION_TYPES` (icon/label/description/category
+ * per type) and the `SECTION_TYPES_BY_CATEGORY` grouping that drives the
+ * add/change-section content pickers. `sectionTypeIcon.ts` derives its icon
+ * union from `SECTION_TYPES`, so a new type here should also get an icon.
+ */
+
 export const SECTION_TYPE = {
   ABOUT: "about",
   HIGHLIGHTS: "highlights",

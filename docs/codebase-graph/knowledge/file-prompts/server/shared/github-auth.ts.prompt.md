@@ -6,7 +6,7 @@
   "path": "server/shared/github-auth.ts",
   "purpose": "Mint GitHub App JWTs and cache installation access tokens, converting PKCS#1 keys to PKCS#8 and keeping credential-shaped detail out of info logs.",
   "confidence": "verified",
-  "reviewed_hash": "670693adce8c",
+  "reviewed_hash": "29b906d6b851",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -30,6 +30,10 @@
     },
     "exchangeInstallationAccessToken": {
       "purpose": "Exchange a signed App JWT through the bounded GitHub transport.",
+      "confidence": "verified"
+    },
+    "fetchInstallationOwner": {
+      "purpose": "Uncached GitHub API call for the installation owner login; wrapped by getInstallationOwner's cache.",
       "confidence": "verified"
     },
     "generateGitHubAppJWT": {
@@ -63,11 +67,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="670693adce8c" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="29b906d6b851" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope.
+The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope. `getInstallationOwner` mirrors the installation-token cache shape (short-TTL map keyed by a hash of the token, plus an in-flight-request map so concurrent lookups share one fetch) around the uncached `fetchInstallationOwner`, since the owner never changes for the life of a token.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -82,8 +86,9 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 - [fn] pkcs1DerToPkcs8Der — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
 - [fn] generateGitHubAppJWT (exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
 - [fn] exchangeInstallationAccessToken — Exchange a signed App JWT through the bounded GitHub transport. [verified]
-- [fn] getInstallationOwner (exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] fetchInstallationOwner — Uncached GitHub API call for the installation owner login; wrapped by getInstallationOwner's cache. [verified]
 - [fn] clearGitHubTokenCache (exported) — Clear installation credential caches for explicit invalidation. [verified]
+- [fn] getInstallationOwner (exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
 - [fn] getInstallationAccessToken (exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
 <!-- AUTO:END owns -->
 </owns>

@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect public sources and manifest-declared export exceptions, rejecting missing configured source paths.",
   "confidence": "verified",
-  "reviewed_hash": "73d3c4e00513",
+  "reviewed_hash": "68a3d0ea2bc6",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="73d3c4e00513" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="68a3d0ea2bc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,8 +100,6 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/logger.ts::getLogger (calls, medium)
-- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
 <!-- AUTO:END depends_on -->

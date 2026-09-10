@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "b3d4cfe38e98",
+  "reviewed_hash": "2f2d44952c03",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; shared by getAncestorCount and the O(n) depth cap in getParentCandidates.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="b3d4cfe38e98" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="2f2d44952c03" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 - [fn] getAncestorCount (exported) — Number of `parent_section_id` hops from `sectionId` up to a root (0 for a root). [docstring]
 - [fn] countAncestors — Cycle-safe parent-hop counter over a prebuilt id map; shared by getAncestorCount and the O(n) depth cap in getParentCandidates. [verified]
 - [fn] getSubtreeHeight (exported) — Longest `parent_section_id` chain BELOW `sectionId` (0 for a leaf). [docstring]
-- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not any descendant of self (prevents cycles at every nesting depth), and not so deep that the moved subtree would exceed `MAX_PAGE_DEPTH` levels… [docstring]
+- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not an external link (both are leaves that hold no children), not any descendant of self (prevents cycles at every nesting depth), and not so de… [docstring]
 - [fn] getHiddenParentCandidates (exported) — Sections that can serve as a hidden-parent page: any route-owning page node, including a draft page with no URL yet (its content simply renders nowhere until the owner sets one — e.g. [docstring]
 - [fn] sectionRequiresValidSlug (exported) — The DB's notion of "route-owning": navigation_mode `page`, or `hidden` located on its own page — REGARDLESS of whether a slug is set. [docstring]
 - [fn] routeSlugsOf (exported) — Non-empty slugs of every route-owning section (all of them, not just page nodes). [docstring]
@@ -63,12 +63,16 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::pageRowPresentation (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::buildGroups (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::navSummary (calls, medium)
+- <- src/components/editor/panels/pages/page-node-presentation.ts::pageRowPresentation (calls, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
+- <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
+- <- src/components/editor/panels/sections/NavigationAssign.tsx::navSummary (calls, medium)
+- <- src/components/editor/panels/sections/section-list-grouping.ts::buildGroups (calls, medium)
+- <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
+- <- src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
+- <- src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
@@ -76,7 +80,18 @@
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/store/editor-store.ts::createEditorStore (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
+- <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
+- <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
+- <- src/components/editor/panels/sections/NavigationAssign.tsx (imports, medium)
+- <- src/components/editor/panels/sections/section-list-grouping.ts (imports, medium)
+- <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
+- <- src/components/editor/panels/sections/use-section-selection.ts (imports, medium)
+- <- src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)

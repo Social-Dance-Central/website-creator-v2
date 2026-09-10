@@ -60,11 +60,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

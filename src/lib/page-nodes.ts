@@ -25,7 +25,7 @@ export { sectionOwnsPageUrl };
 /** Sentinel id for the virtual Main (home) page node — never a stored section. */
 export const MAIN_PAGE_ID = "__main__";
 
-export type PageNodeKind = "page" | "submenu" | "hidden";
+export type PageNodeKind = "page" | "submenu" | "hidden" | "external";
 
 /**
  * True when the section is a page node (structure), not page content. Real page
@@ -48,6 +48,7 @@ export function pageNodeKind(s: Section): PageNodeKind {
   const mode = s.navigation_mode ?? "page";
   if (mode === "submenu") return "submenu";
   if (mode === "hidden") return "hidden";
+  if (mode === "external") return "external";
   return "page";
 }
 
@@ -122,9 +123,10 @@ export function getSubtreeHeight(sectionId: string, allSections: Section[]): num
   return walk(sectionId);
 }
 
-/** Sections that can parent a submenu/nested page: not self, not a submenu, not any
- *  descendant of self (prevents cycles at every nesting depth), and not so deep that
- *  the moved subtree would exceed `MAX_PAGE_DEPTH` levels — the DB rejects that save. */
+/** Sections that can parent a submenu/nested page: not self, not a submenu, not an
+ *  external link (both are leaves that hold no children), not any descendant of self
+ *  (prevents cycles at every nesting depth), and not so deep that the moved subtree
+ *  would exceed `MAX_PAGE_DEPTH` levels — the DB rejects that save. */
 export function getParentCandidates(section: Section, allSections: Section[]): Section[] {
   const descendants = getDescendantIds(section.id, allSections);
   const height = getSubtreeHeight(section.id, allSections);
@@ -132,7 +134,8 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
   const byId = new Map(allSections.map((s) => [s.id, s]));
   return allSections.filter((s) => {
     if (s.id === section.id) return false;
-    if ((s.navigation_mode ?? "menu") === "submenu") return false;
+    const mode = s.navigation_mode ?? "menu";
+    if (mode === "submenu" || mode === "external") return false;
     if (descendants.has(s.id)) return false;
     // Levels after the move: candidate's ancestors + candidate + section + its subtree.
     if (countAncestors(s.id, byId) + 2 + height > MAX_PAGE_DEPTH) return false;
@@ -266,6 +269,15 @@ export function newPageNodeOverrides(
         navigation_mode: "hidden",
         hidden_location: opts.hiddenLocation ?? "page",
         page_slug: opts.slug ?? "",
+      };
+    case "external":
+      // An external link owns no route — its destination + open-in-new-tab default
+      // live in the metadata section's content bag. Can be nested under a submenu.
+      return {
+        ...base,
+        navigation_mode: "external",
+        parent_section_id: opts.parentId,
+        content: { external_url: "", external_new_tab: true },
       };
   }
 }

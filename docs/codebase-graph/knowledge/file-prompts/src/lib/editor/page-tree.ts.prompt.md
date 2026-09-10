@@ -6,7 +6,7 @@
   "path": "src/lib/editor/page-tree.ts",
   "purpose": "Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.",
   "confidence": "heuristic",
-  "reviewed_hash": "f67392d1d9a5",
+  "reviewed_hash": "69f835f2514b",
   "symbols": {
     "clampDepth": {
       "purpose": "Clamp a proposed tree depth to the inclusive allowed range.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="medium" current_hash="f67392d1d9a5" review_status="verified">
+<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="high" current_hash="69f835f2514b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,8 +47,15 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
+- <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

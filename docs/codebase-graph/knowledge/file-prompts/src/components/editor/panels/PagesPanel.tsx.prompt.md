@@ -4,40 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/PagesPanel.tsx",
-  "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
+  "purpose": "The Pages tab: a master -> detail editor over the page-node tree, assembling hooks + views from ./pages/* (store mirror, drag-and-drop, row actions, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "8b32c8141a5d",
+  "reviewed_hash": "18fb9016f117",
   "symbols": {
-    "AddPageDialog": {
-      "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
-      "confidence": "verified"
-    },
-    "levelTileFor": {
-      "purpose": "Resolve depth-clamped chrome background and ink variables for a page-tree icon tile.",
-      "confidence": "verified"
-    },
-    "moveTo": {
-      "purpose": "Move a page node to the beginning or end of the full section order through the editor store.",
-      "confidence": "verified"
-    },
-    "NodeSlugInput": {
-      "purpose": "Edit a normalized page slug and display required, reserved-name and duplicate-slug validation.",
-      "confidence": "verified"
-    },
-    "PageDetail": {
-      "purpose": "Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions.",
-      "confidence": "verified"
-    },
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
-      "confidence": "verified"
-    },
-    "selectPage": {
-      "purpose": "Select the page currently being edited.",
-      "confidence": "verified"
-    },
-    "selectSections": {
-      "purpose": "Select the page's sections, falling back to the shared EMPTY_SECTIONS identity.",
       "confidence": "verified"
     }
   },
@@ -47,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="8b32c8141a5d" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="18fb9016f117" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,62 +28,34 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
-- [fn] pageRowPresentation — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo — Move a page node to the beginning or end of the full section order through the editor store. [verified]
-- [fn] NodeSlugInput — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
-- [fn] PageDeleteDialog — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
-- [fn] PageDetail — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
-- [fn] AddPageDialog — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
-- [fn] selectPage — Select the page currently being edited. [verified]
-- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
 - [fn] PagesPanel (exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
-- -> src/components/editor/panels/sectionVisual.ts::getSectionTileClass (calls, medium)
+- -> src/components/editor/panels/pages/AddPageDialog.tsx::AddPageDialog (calls, medium)
+- -> src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
+- -> src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
+- -> src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
+- -> src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
+- -> src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
-- -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
-- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
-- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/dialog.tsx::Dialog (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogHeader (calls, medium)
-- -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/select.tsx::Select (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
-- -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
-- -> src/lib/editor/page-tree.ts::computeDropOrder (calls, medium)
-- -> src/lib/editor/page-tree.ts::getIndentTargetId (calls, medium)
-- -> src/lib/editor/page-tree.ts::getOutdentTarget (calls, medium)
-- -> src/lib/editor/page-tree.ts::getProjection (calls, medium)
-- -> src/lib/editor/page-tree.ts::orderTree (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
-- …and 40 more — query the graph parts for the full list
+- -> src/store/ui-store.ts (calls, medium)
+- -> src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
+- -> src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
+- -> src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
+- -> src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
+- -> src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
+- -> src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
+- -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/ui/card.tsx (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
+- -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -125,8 +69,6 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

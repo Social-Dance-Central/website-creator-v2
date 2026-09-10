@@ -6,14 +6,14 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate complete authorized site artifacts and hand off durable references for publishing.",
   "confidence": "verified",
-  "reviewed_hash": "6714572d07f8",
+  "reviewed_hash": "a913ae15650a",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
       "confidence": "verified"
     },
     "getR2PublicUrl": {
-      "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
+      "purpose": "Resolve the public base URL for R2 download links via the worker's validated env (env.R2_MEDIA_BUCKET_PUBLIC_URL → env.R2_PUBLIC_URL → SDC default)",
       "confidence": "verified"
     },
     "getSupabaseServiceClient": {
@@ -58,7 +58,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="6714572d07f8" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="a913ae15650a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getSupabaseServiceClient — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] getR2PublicUrl — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] getR2PublicUrl — Resolve the public base URL for R2 download links via the worker's validated env (env.R2_MEDIA_BUCKET_PUBLIC_URL → env.R2_PUBLIC_URL → SDC default) [verified]
 - [fn] contentTypeForPath (exported) — Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback) [verified]
 - [fn] uploadFileToR2 — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
 - [fn] uploadDiskFileToR2 — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
@@ -137,6 +137,7 @@ Reauthorize the queued page/user pair before reading. Failed blog reads and requ
 - R2 configuration is read through `isR2Configured()` from webapp-generator, so the sink decision here and the media-embedding decision there cannot disagree.
 - push-to-github is enqueued via the injected `enqueuePushToGitHub` callback (2nd param), which the worker wires to its OWN long-lived pg-boss instance (server/worker/index.ts). The job no longer opens its own `new PgBoss` — that avoided stacking a second Postgres pool on top of the worker's against the small session pooler. If the callback is absent (never in the worker runtime), log and throw a retryable handoff error.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo preserves download-only exports; legacy JSONB-only targets require admin configuration.
+- `getR2PublicUrl()` reads `env.R2_MEDIA_BUCKET_PUBLIC_URL` / `env.R2_PUBLIC_URL` from the worker's own validated env (server/worker/config/env.ts), not `process.env` directly — both fields are inherited from `baseEnvSchema` (server/shared/env.ts), the same schema `server/shared/r2-media.ts` reads via `sharedEnv`, so the two stay in sync by construction.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "698f349bea59",
+  "reviewed_hash": "dcf476d76014",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="698f349bea59" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="dcf476d76014" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,13 +83,14 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - appPageToDbWrites uses COLOR_DB_KEYS from shared color-tokens as the source of truth for color field names in settings jsonb; adding a new color token requires updating color-tokens.ts, not this file.
 - rpcResponseToAppPage prefers the pages_v2.github_repo_name column over the legacy settings jsonb value when the column is non-null (migration compatibility).
 - appPageToDbWrites sets custom_css and custom_head_html to undefined (not null) so save_full_page's COALESCE guard leaves those columns unchanged.
+- appSectionToDb packs the `sections.design` jsonb by looping the shared `SECTION_DESIGN_FIELDS` registry (server/shared/page-adapter.ts) — the same registry-driven pattern as HERO_CONTENT_FIELDS/SETTINGS_JSONB_FIELDS. `dbSectionToApp` (in the shared adapter) unpacks the identical array, so this file never maintains its own separate design-field list.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 68-95: designFields list in appSectionToDb — any field added to Section's design shape must be listed here or it will be silently dropped on save.
-- Lines 159-183: settingsFields list in appPageToDbWrites — same: new Page-level settings fields must be added here to persist.
+- appSectionToDb's design-field loop drives off the shared `SECTION_DESIGN_FIELDS` registry (server/shared/page-adapter.ts), imported here — NOT a local list. Any field added to Section's design shape must be added to that registry (it round-trips automatically on both write, here, and read, `dbSectionToApp` in the shared adapter) or it will be silently dropped on save. The two sides import the same array, so they cannot diverge.
+- Lines 159-183: settingsFields list in appPageToDbWrites — same: new Page-level settings fields must be added to SETTINGS_JSONB_FIELDS to persist.
 - Lines 120-126: github_repo_name column patch in rpcResponseToAppPage — null-check uses != null (not !== undefined) to catch both null and undefined; be careful not to tighten to strict equality.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

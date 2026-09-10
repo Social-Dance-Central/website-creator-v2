@@ -82,6 +82,109 @@ describe("NavigationHeader — renders nav links", () => {
   });
 });
 
+describe("NavigationHeader — external link items", () => {
+  it("renders an external link as an <a> pointing at its URL, opening a new tab by default", () => {
+    const sections = [
+      makeSection({
+        id: "online",
+        label: "Clínica Ando Online",
+        type: "metadata",
+        navigation_mode: "external",
+        content: { external_url: "https://clinicaando.uscreen.io/join" },
+      }),
+    ];
+    const { getAllByText } = wrap(<NavigationHeader sections={sections} />);
+    const links = getAllByText("Clínica Ando Online").map(
+      (n) => n.closest("a") as HTMLAnchorElement,
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) {
+      expect(a).not.toBeNull();
+      expect(a.getAttribute("href")).toBe("https://clinicaando.uscreen.io/join");
+      expect(a.getAttribute("target")).toBe("_blank");
+      expect(a.getAttribute("rel")).toContain("noopener");
+    }
+  });
+
+  it("keeps an external link in the same tab when external_new_tab is false", () => {
+    const sections = [
+      makeSection({
+        id: "online",
+        label: "Same Tab",
+        type: "metadata",
+        navigation_mode: "external",
+        content: { external_url: "https://example.com", external_new_tab: false },
+      }),
+    ];
+    const { getAllByText } = wrap(<NavigationHeader sections={sections} />);
+    const a = getAllByText("Same Tab")[0]?.closest("a") as HTMLAnchorElement;
+    expect(a.getAttribute("href")).toBe("https://example.com");
+    expect(a.getAttribute("target")).toBeNull();
+  });
+
+  it("prepends https:// to a bare-domain external URL (matches Footer Links)", () => {
+    const sections = [
+      makeSection({
+        id: "online",
+        label: "Bare",
+        type: "metadata",
+        navigation_mode: "external",
+        content: { external_url: "example.com/path" },
+      }),
+    ];
+    const { getAllByText } = wrap(<NavigationHeader sections={sections} />);
+    const a = getAllByText("Bare")[0]?.closest("a") as HTMLAnchorElement;
+    expect(a.getAttribute("href")).toBe("https://example.com/path");
+  });
+
+  it("neutralises a javascript: external URL instead of executing it", () => {
+    const sections = [
+      makeSection({
+        id: "online",
+        label: "Evil",
+        type: "metadata",
+        navigation_mode: "external",
+        content: { external_url: "javascript:alert(1)" },
+      }),
+    ];
+    const { getAllByText } = wrap(<NavigationHeader sections={sections} />);
+    const a = getAllByText("Evil")[0]?.closest("a") as HTMLAnchorElement;
+    expect(a.getAttribute("href")).toBe("https://javascript:alert(1)");
+  });
+
+  it("skips an external link with no URL set", () => {
+    const sections = [
+      makeSection({
+        id: "online",
+        label: "Empty",
+        type: "metadata",
+        navigation_mode: "external",
+        content: { external_url: "" },
+      }),
+    ];
+    const { queryByText } = wrap(<NavigationHeader sections={sections} />);
+    expect(queryByText("Empty")).toBeNull();
+  });
+
+  it("nests an external link under its parent submenu/page", () => {
+    const sections = [
+      makeSection({ id: "training", label: "Training", type: "about", navigation_mode: "page", page_slug: "training" }),
+      makeSection({
+        id: "online",
+        label: "Online",
+        type: "metadata",
+        navigation_mode: "external",
+        parent_section_id: "training",
+        content: { external_url: "https://example.com/join" },
+      }),
+    ];
+    const { getAllByText } = wrap(<NavigationHeader sections={sections} />);
+    // The child external anchor is rendered inside the parent's flyout.
+    const a = getAllByText("Online")[0]?.closest("a") as HTMLAnchorElement;
+    expect(a.getAttribute("href")).toBe("https://example.com/join");
+  });
+});
+
 describe("NavigationHeader — logo", () => {
   it("renders the logo text when no logo image is provided", () => {
     const { getAllByText } = wrap(

@@ -42,8 +42,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
-- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
-- …and 51 more — query the graph parts for the full list
+- …and 53 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

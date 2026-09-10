@@ -54,12 +54,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
 - <- src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/NodeSlugInput.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/lib/page-nodes.ts (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)

@@ -37,7 +37,7 @@ import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import type { Page, Translation } from "@/types";
-import type { EditorStoreApi } from "@/store";
+import type { EditorStoreApi, UpdatePage } from "@/store";
 
 interface HeroFieldsProps {
   page: Page;
@@ -75,7 +75,7 @@ const HERO_SHADOW_OPTIONS = [
 /** Shared hero read/write helpers (translatable text + page-level fields + colors). */
 function useHeroFields(page: Page, storeApi: EditorStoreApi) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
-  const up = (updates: Partial<Page>) => {
+  const up: UpdatePage = (updates) => {
     storeApi.getState().updatePage(updates);
   };
   const tv = (field: keyof Translation) =>
@@ -84,7 +84,12 @@ function useHeroFields(page: Page, storeApi: EditorStoreApi) {
     if (isDefaultLanguage) {
       up({ [field]: value });
     } else {
-      up({ translations: updateTranslation(page, field, value).translations });
+      // Derive the whole `translations` object from the LIVE page, not this
+      // render's snapshot — otherwise a concurrent edit to another language (or
+      // another field) is reverted by this write (C8).
+      up((live) => ({
+        translations: updateTranslation(live, field, value).translations,
+      }));
     }
   };
   const effectiveColors = useEffectiveColors(page);
@@ -94,7 +99,7 @@ function useHeroFields(page: Page, storeApi: EditorStoreApi) {
 
 /** The six hero display toggles (plus an optional media-card chip) as a wrapping
  *  chip set: on = accent chip, off = surface-3 chip. */
-function DisplayChips({ page, up }: { page: Page; up: (u: Partial<Page>) => void }) {
+function DisplayChips({ page, up }: { page: Page; up: UpdatePage }) {
   const heroLayout = page.hero_layout ?? "centered";
   const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
 

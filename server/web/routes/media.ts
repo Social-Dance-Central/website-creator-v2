@@ -1,3 +1,10 @@
+/**
+ * Owns: `/api/v1/upload-url`, `/upload-svg`, `/delete-media`,
+ * `/transcode-video`, `/generate-image-variants`, `/cleanup-page-media`, and
+ * `/migrate-media-to-r2` (base path `/api/v1`, mounted in server/web/app.ts).
+ * Authorizes page-scoped R2 media uploads (incl. sanitized SVG), deletion,
+ * background processing (transcode/variants), and maintenance jobs.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
@@ -17,6 +24,7 @@ import {
 import { mediaKeyPrefixForPage, mediaUploadPathForPage } from "../../shared/media-keys.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { QUEUES } from "../../shared/queue-policy.js";
 import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
@@ -226,11 +234,9 @@ router.post(
         return;
       }
       // Enqueue via the shared web pg-boss instance (single process-wide pool).
-      // Explicit retry policy (send-side, since the worker's constructor
-      // defaults don't apply to jobs enqueued from this instance): a transient
-      // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
-      // leaving the unplayable original in place.
-      await enqueue("transcode-video", { key, pageId, userId: req.user?.id }, { retryLimit: 3, retryDelay: 60 });
+      // Retry policy (retryLimit/retryDelay/deadLetter) comes from queuePolicy()
+      // inside enqueue() itself — no need to repeat it here.
+      await enqueue(QUEUES.transcodeVideo, { key, pageId, userId: req.user?.id });
 
       res.json({ enqueued: true });
     } catch (error) {
@@ -297,13 +303,9 @@ router.post(
         return;
       }
       // One job per key on the shared web pg-boss instance (single process-wide
-      // pool). Explicit retry policy (send-side) mirrors the transcode route.
+      // pool). Retry policy comes from queuePolicy() inside enqueue() itself.
       for (const key of keys) {
-        await enqueue(
-          "generate-image-variants",
-          { key, pageId, userId: req.user?.id },
-          { retryLimit: 3, retryDelay: 60 },
-        );
+        await enqueue(QUEUES.generateImageVariants, { key, pageId, userId: req.user?.id });
       }
 
       res.json({ enqueued: keys.length });

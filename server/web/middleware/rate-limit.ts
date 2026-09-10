@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import type { Request } from "express";
 import rateLimit, { MemoryStore } from "express-rate-limit";
 import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
+import { env } from "../config/env.js";
 
 /**
  * Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may
@@ -15,7 +16,7 @@ function clientIpKey(req: Request): string {
   const cloudflareClientIp = trustedCloudflareClientIp(req);
   if (cloudflareClientIp) return cloudflareClientIp;
 
-  if (process.env.RAILWAY_ENVIRONMENT_ID) {
+  if (env.RAILWAY_ENVIRONMENT_ID) {
     const railwayClientIp = req.get("x-real-ip")?.trim();
     if (railwayClientIp && isIP(railwayClientIp)) return railwayClientIp;
   }

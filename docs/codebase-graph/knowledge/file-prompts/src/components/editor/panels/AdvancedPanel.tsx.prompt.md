@@ -4,24 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "Manage advanced settings with cached repository probes and explicit unavailable feedback.",
+  "purpose": "Advanced tab panel (admin-only): wires hooks + PanelGroup factories from ./advanced/* for full-page v1 import, ownership transfer, GitHub check, cookie/tracking settings, media migration, and colour maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "aa27910af90e",
+  "reviewed_hash": "af30d55368a1",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
-      "confidence": "verified"
-    },
-    "applyThemeColorToHtml": {
-      "purpose": "Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors",
-      "confidence": "verified"
-    },
-    "applyThemeColorToSections": {
-      "purpose": "Apply theme color to all uncolored rich-text fields across all page sections",
-      "confidence": "verified"
-    },
-    "recolorArrayField": {
-      "purpose": "Apply applyThemeColorToHtml to a named string field across an array of content objects",
       "confidence": "verified"
     }
   },
@@ -31,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="aa27910af90e" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="af30d55368a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,56 +29,40 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections — Apply theme color to all uncolored rich-text fields across all page sections [verified]
 - [fn] AdvancedPanel (exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
+- -> src/components/editor/panels/advanced/color-maintenance.ts::useThemeColorMaintenance (calls, medium)
+- -> src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
+- -> src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
+- -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx::ImportConfirmDialog (calls, medium)
+- -> src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
+- -> src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
+- -> src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
+- -> src/components/editor/panels/advanced/use-ownership-transfer.ts::useOwnershipTransfer (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
-- -> src/lib/colors.ts::hslToHex (calls, medium)
-- -> src/lib/editor/format.ts::pluralize (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
-- -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
-- -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
-- -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
-- -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/lib/supabase/queries.ts::getPageOwnerEmail (calls, medium)
-- -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- -> src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
+- -> src/components/editor/panels/advanced/github-group.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/import-group.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/ownership-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
+- -> src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
+- -> src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/hooks/public/use-effective-colors.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- -> src/store/index.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -104,8 +76,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/lib/supabase/client.ts (high)
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

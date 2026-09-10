@@ -6,7 +6,7 @@
   "path": "server/web/middleware/validate.ts",
   "purpose": "Pair a Zod schema with its Express handler so req.body is typed at the call site, and route handler rejections to the error handler.",
   "confidence": "inferred",
-  "reviewed_hash": "1d49f1f9ab3c",
+  "reviewed_hash": "27bf5699af12",
   "symbols": {
     "validated": {
       "purpose": "Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next().",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="1d49f1f9ab3c" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="27bf5699af12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

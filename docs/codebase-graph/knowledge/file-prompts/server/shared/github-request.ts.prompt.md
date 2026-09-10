@@ -38,7 +38,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
-- <- server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- <- server/shared/github-auth.ts::fetchInstallationOwner (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/shared/github-auth.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)

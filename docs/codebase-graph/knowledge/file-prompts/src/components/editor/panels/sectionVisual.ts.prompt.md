@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" blast_radius="medium" current_hash="cf2919b17866" review_status="verified">
+<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" blast_radius="high" current_hash="cf2919b17866" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,12 +39,15 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

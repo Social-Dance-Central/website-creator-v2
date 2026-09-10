@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots including optimistic-concurrency revisions.",
   "confidence": "verified",
-  "reviewed_hash": "3f76422b6b4d",
+  "reviewed_hash": "7ab0d9690da4",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="3f76422b6b4d" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="7ab0d9690da4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,6 +108,7 @@ Preserve every gallery entry and pass the database version into the application 
 - DEAD ON READ columns: `RpcPageRow.custom_css / custom_head_html / nav_mode / nav_links / theme_id / published_at` and `RpcSettingsRow.favicon_url / google_analytics_id / custom_domain` come back from `get_full_page` and are persisted by `save_full_page`, but are never mapped onto `Page` and are not declared in `pageSchema`. Some are actively written (`appPageToDbWrites` writes `favicon_url`, and writes explicit `undefined` for nav_mode / nav_links / custom_css / custom_head_html), so a value can be stored and be invisible forever. Wiring one up means all four of: declare it in `pageSchema`, unpack it here, pack it in `appPageToDbWrites`, and add it to the round-trip guard. `page_settings.password_hash` is deliberately NOT declared — both RPCs strip it with `to_jsonb(ps.*) - 'password_hash'` and it must stay off the client payload.
 - `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
 - Flat `Page` fields are packed/unpacked via the shared registries `HERO_CONTENT_FIELDS` and `SETTINGS_JSONB_FIELDS` (both defined in this file; the latter spreads the `COLOR_DB_KEYS` color registry). BOTH `rpcResponseToAppPage` (read, here) and `appPageToDbWrites` (write, `src/lib/supabase/adapters.ts`) drive their loops from these arrays, so the two halves cannot drift — add a field to the registry (or a color to `color-tokens.ts`) and it round-trips automatically. Enforced by two guard tests: `src/lib/supabase/__tests__/adapters.roundtrip.test.ts` proves every REGISTERED field survives save → load, and `src/lib/supabase/__tests__/page-field-registry.test.ts` proves the registries are COMPLETE — every `pageSchema.shape` key must be registered or listed in that test's small `EXPLICITLY_HANDLED` allowlist of dedicated DB columns / derived keys (id, owner_id, created_at, updated_at, slug, status, hero_layout, social_links, default_language, seo_title/description/image, sections, translations).
+- The section-level `design` jsonb has its own registry, `SECTION_DESIGN_FIELDS` (also defined in this file, same pattern as the two above). `dbSectionToApp` unpacks it here via `...Object.fromEntries(SECTION_DESIGN_FIELDS.map((k) => [k, design[k]]))`, spread BEFORE the card-grid-migration overrides so the migrated post-migration values win for the subset of fields the migration touches (gradient_start/end, overlay_opacity, card_background_*, card_gradient_*, card_overlay_opacity). `appSectionToDb` (write, `src/lib/supabase/adapters.ts`) loops the identical imported array to build the `design` object. Because both sides import the same array, the two lists cannot diverge by construction — no separate parity test is needed, just the round-trip guard (`src/lib/supabase/__tests__/adapters.roundtrip.test.ts`, "SECTION_DESIGN_FIELDS" describe block) proving every field survives save → load.
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
 - Translations round-trip: page-level per-locale fields are rebuilt by spreading `hero_content` wholesale (plus SEO from the `meta_title`/`meta_description` columns), and section-level overrides are folded from `sections[].translations` into `translations[locale].sections[sectionId]` ({content, label, description}). This is the mirror of `appPageToDbWrites` in `src/lib/supabase/adapters.ts` (which packs the same shape for `save_full_page`'s `p_translations`) — the two must stay symmetric or per-language content silently drops on save/reload.
 <!-- SEMANTIC:END invariants -->

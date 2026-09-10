@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/main.tsx",
-  "purpose": "Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
+  "purpose": "Vite entry: run the canonical-host guard, then mount the React app root into the DOM under StrictMode wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
   "confidence": "verified",
-  "reviewed_hash": "cf37371d5b55",
+  "reviewed_hash": "04874ae70941",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="cf37371d5b55" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="04874ae70941" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,8 +31,10 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/App.tsx::App (calls, medium)
+- -> src/lib/editor/canonical-origin.ts::getEditorCanonicalOrigin (calls, medium)
 - -> src/sentry.client.ts::initSentryClient (calls, medium)
 - -> src/App.tsx (imports, medium)
+- -> src/lib/editor/canonical-origin.ts (imports, medium)
 - -> src/sentry.client.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -52,6 +54,7 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Runs a canonical-host guard BEFORE render: if `VITE_EDITOR_CANONICAL_ORIGIN` is set and the current origin differs, it `window.location.replace()`s to the canonical origin, PRESERVING pathname+search+hash (the hash carries the implicit-flow access token, so this is safe mid-`/auth/callback`, unlike a server 301 which drops the fragment). No-op in local dev (var unset) or when already canonical. Keep it first so it runs before the auth flow / any session read. See `src/lib/editor/canonical-origin.ts`.
 - Throws immediately if `#root` element is not found — the HTML template must contain `<div id="root">`.
 - Wrapped in React `StrictMode`, which double-invokes effects in development to surface side-effect bugs.
 - `initSentryClient()` (from `./sentry.client`) runs before render; it is a no-op unless `VITE_SENTRY_DSN` is set. `@sentry/react` here is EDITOR-ONLY — this file is the Vite entry and is never collected into exported customer sites. Do not move Sentry init into any export-collected module.

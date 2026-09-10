@@ -48,11 +48,16 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
+- <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
+- <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
+- <- src/components/editor/panels/sections/layout-pickers.tsx::InsetPicker (calls, medium)
+- <- src/components/editor/panels/sections/layout-pickers.tsx::LayoutPicker (calls, medium)
+- <- src/components/editor/panels/sections/layout-pickers.tsx::SpacingPicker (calls, medium)
+- <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
+- <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItem (calls, medium)
@@ -76,12 +81,7 @@
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/ui/accordion.tsx::Accordion (calls, medium)
 - <- src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- <- src/components/ui/accordion.tsx::AccordionItem (calls, medium)
-- <- src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- …and 127 more — query the graph parts for the full list
+- …and 138 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

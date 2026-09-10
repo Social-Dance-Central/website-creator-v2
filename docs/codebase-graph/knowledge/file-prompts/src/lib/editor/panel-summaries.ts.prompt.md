@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "8742db1c8c7e",
+  "reviewed_hash": "a8e2bd9b1f7a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="8742db1c8c7e" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="a8e2bd9b1f7a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,16 +54,26 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
+- <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
+- <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
+- <- src/components/editor/panels/advanced/github-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { getEditorBaseOrigin } from "@/lib/editor/canonical-origin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,7 +54,12 @@ const SignIn = () => {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // Pin to the canonical editor origin so the magic link always lands on
+          // ONE host. Supabase stores the session in per-origin localStorage; if
+          // the link returned to a non-canonical host (which Cloudflare then
+          // 301-redirects), the session would be written to the wrong origin and
+          // lost. Falls back to the current origin in local dev (var unset).
+          emailRedirectTo: `${getEditorBaseOrigin()}/auth/callback`,
           // Sign-in is invite-only: never auto-create an auth.users row for an
           // unknown email. Users must be provisioned in Supabase beforehand.
           shouldCreateUser: false,

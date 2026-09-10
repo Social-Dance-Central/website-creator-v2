@@ -5,16 +5,35 @@ implementation belongs in Git history. The [production audit](history/2026-09-pr
 and [remediation report](remediation-progress.md) are historical evidence, not current task lists.
 Generated graph counts live in `codebase-graph/knowledge/graph.index.json` and `STALENESS.md`.
 
+Last verified against `74d9889c0b8e7cbc2a4c7f1e127bf19b890a8670` on 2026-09-10: every remaining row
+below was re-checked against that commit's source (not just trusted from a prior pass).
+
 IDs retain their original meaning. Deep-audit IDs are prefixed with **deep/** below to distinguish
 that audit's C/S/P namespace from the architecture backlog. Priorities describe the next work to
 schedule; they do not claim that hosted production has been inspected.
+
+## Recently resolved
+
+These shipped after the previous reconciliation pass but were still listed as remaining; verified
+against source and removed from the tables below.
+
+- **deep/S3** — the public readiness endpoint now runs behind a dedicated `readinessLimiter`
+  (`server/web/routes/diagnostics.ts:30`; `GET /readiness` moved out of `health.ts`). Landed in #405.
+- **A-17 / deep/S1** — `POST /transcode-video` rejects a non-video key with 400 before enqueueing
+  (`server/web/routes/media.ts`, `VIDEO_KEY_PATTERN` check). Landed in #405.
+- **deep/validated** — `validated(schema, handler)` in `server/web/middleware/validate.ts` replaced
+  every `req.body as z.infer<...>` cast. Landed in #405.
+- **deep/createApp** — `createApp()` now lives in `server/web/app.ts`; `server/web/index.ts` only
+  bootstraps (listen/shutdown). Landed in #405.
+- **C4** — `SectionsPanel.tsx`, `PagesPanel.tsx` and `AdvancedPanel.tsx` were split into
+  `panels/sections/`, `panels/pages/` and `panels/advanced/` responsibility modules. Landed in #412.
+- **T5** — `src/types/index.ts` is now a re-export barrel over `section.ts`, `page.ts`, `common.ts`,
+  `style.ts` and `section-content.ts`; existing `@/types` imports are unaffected. Landed in #413.
 
 ## Priority 1 — operational and runtime follow-ups
 
 | ID | Confirmed remaining work | Evidence and acceptance criteria |
 |---|---|---|
-| deep/S3 | Bound the public readiness endpoint's resource use. | `server/web/routes/health.ts` registers `/readiness` without a dedicated limiter, and `server/web/index.ts` mounts health routes before the global limiter. Add a dedicated probe limit or bounded cached result; preserve cheap `/health` liveness and test that repeated readiness requests cannot launch unlimited dependency probes. |
-| A-17 / deep/S1 | Reject non-video media before enqueueing a transcode. | `server/web/routes/media.ts` checks the page prefix, and `server/worker/services/media-job-access.ts` rechecks authorization, but neither verifies a video extension. Add a shared video-key guard at the route and worker boundary; test authorized image/PDF keys are rejected and supported videos still enqueue. The cross-tenant overwrite is already guarded. |
 | A-13 | Retire the temporary dependency exceptions. | `scripts/audit-security.mjs` already gates both manifests at moderate severity. `docs/security-audit-exceptions.json` permits specific OpenTelemetry and Tiptap advisories until 2026-10-09. Upgrade the affected dependency families, verify instrumentation and rich-text compatibility, remove the exceptions, and pass `npm run audit:security`. |
 | A-24 / deep/C7 | Verify active-job overlap and stale-job recovery. | `server/shared/queue-policy.ts` has retries, dead letters, expiry and queued push deduplication; its `short` policy only prevents duplicate queued jobs. Prove a slow/expired push cannot race a replacement for the same export, add recovery for stale application job rows, and exercise concurrent and expired-job scenarios against pg-boss. `started_at`/`completed_at` already exist. |
 
@@ -43,16 +62,12 @@ items remain open until release records supply evidence:
 
 | ID | Remaining change | Evidence and acceptance criteria |
 |---|---|---|
-| T5 | Split domain types while retaining a temporary compatibility barrel. | `src/types/index.ts` still combines page, section, style and editor types. Introduce narrow domain imports without changing runtime output; typecheck and export-import-resolution tests must pass. |
-| C3 | Split export template responsibilities. | `server/worker/templates/scaffold.ts` still owns generated server, metadata and page templates. Extract along these boundaries; retain the existing export-package allowlist/lockfile and standalone prerender program. Generated-project build, route parity and form/security tests must pass. |
-| C4 | Split the large editor panels. | `SectionsPanel.tsx` and `PagesPanel.tsx` retain row, detail, projection and command logic together. Extract those responsibilities without changing public props; retain keyboard, sorting and navigation behavior and visually verify both chrome themes. |
+| C3 | Split export template responsibilities. | `server/worker/templates/scaffold.ts` still owns generated server, metadata and page templates (1,527 lines). #409 extracted only the Express server template into `express-server.mjs`; the metadata and page template generators remain in `scaffold.ts`. Extract along the remaining boundaries; retain the existing export-package allowlist/lockfile and standalone prerender program. Generated-project build, route parity and form/security tests must pass. |
 | C5 / deep/P2 | Finish narrowing editor subscriptions where useful. | `EditorLayout` already selects page/save/history state, but it and `EditorSidebar` still call `useUIStore()` without selectors. Narrow those subscriptions and profile the dirty-state calculation over full/temporal stores; preserve dirty/save semantics. Keep intentional autosave/unload effect subscriptions. |
 | DX4 | Quiet the test environment. | `src/test/setup.ts` probes Node's localStorage global and lacks a shared `scrollTo` shim. Install controlled DOM shims and remove the stale Node-version commentary; successful DOM tests should produce no localStorage/scrollTo environment warnings without suppressing real failures. |
 | DIR1 | Make public/editor directory ownership clearer. | The export manifest still lists safe root lib/schema exceptions; `src/pages/` mixes editor and public routes. Move only verified safe modules into explicit public domains, then update callers and collectors. Preserve route URLs, public context lifecycles and export parity; dead constants/schema barrels already removed on main must stay removed. |
-| deep/validated | Type validated request bodies. | `server/web/middleware/validate.ts` validates at runtime while route handlers repeat `req.body as z.infer<...>` assertions. Introduce a typed handler/accessor contract and migrate callers; malformed input must still return the same validation response. |
-| deep/createApp | Separate app construction from listening. | `server/web/index.ts` still creates the app at module scope and immediately calls `start()`. Expose construction for tests without opening a listener; preserve middleware ordering and graceful shutdown. The prior error-handler-ordering defect is already fixed. |
-| deep/client-factory | Consolidate Supabase client construction. | Authorization middleware and worker services create clients independently. Share factories within appropriate server domains while preserving caller JWT versus service-role isolation; authorization and worker tests must prove credentials do not cross requests. |
-| deep/env | Consolidate remaining service configuration reads. | Direct environment reads remain in local sink, startup instrumentation and operational helpers alongside validated service schemas. Classify intentional early-start/operator reads, consolidate runtime service settings, and test missing/invalid configuration without changing export behavior. |
+| deep/client-factory | Consolidate Supabase client construction on the worker side. | #405 already made `server/web/services/supabase.ts` the single factory for the web process (memoized service-role/anon/per-token clients; `authorize.ts` now imports `createUserScopedClient` from it). `server/worker/jobs/generate-export.ts`, `server/worker/services/media-job-access.ts` and `server/worker/services/job-status.ts` still each call `createClient(...)` independently. Share a worker-side factory while preserving caller JWT versus service-role isolation; authorization and worker tests must prove credentials do not cross requests. |
+| deep/env | Consolidate remaining service configuration reads. | #411 routed ~13 production `process.env` reads through `server/web/config/env.ts` / `server/worker/config/env.ts` / `server/shared/env.ts`. Direct reads remain in `server/shared/sentry.ts`, `server/shared/logger.ts`, `server/worker/index.ts` (`PORT`) and `server/worker/services/local-fs-sink.ts` (`EXPORT_LOCAL_DIR`). Classify intentional early-start/operator reads, consolidate the rest into the validated schemas, and test missing/invalid configuration without changing export behavior. |
 
 ## Priority 3 — shared behavior and graph maintenance
 

@@ -11,16 +11,29 @@
  * now accent chips = buttons instead of switch rows).
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   HeroMainFields,
   HeroLayoutFields,
   HeroMediaFields,
 } from "../ContentPanel";
-import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { createEditorStore } from "@/store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+/** Test-only trigger that switches the shared EditorLanguageContext to a
+ * non-default language, so a sibling component's `setT` exercises its
+ * translations-write branch. */
+function LanguageSwitcher() {
+  const { setLanguage } = useEditorLanguage();
+  return (
+    <button type="button" onClick={() => { setLanguage("es"); }}>
+      Switch to ES
+    </button>
+  );
+}
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -332,6 +345,55 @@ describe("ContentPanel bodies", () => {
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_image_alt: expect.stringContaining("F") }),
       );
+    });
+  });
+
+  // C8 regression: setT's non-default-language branch used to derive the whole
+  // `translations` blob from the `page` render-prop snapshot and write it back,
+  // reverting any translation edit made by another surface since that render.
+  describe("C8 regression — non-default-language stale-snapshot writes", () => {
+    it("does not revert a concurrent translation edit when a sibling translated field is written", async () => {
+      const user = userEvent.setup();
+      const store = createEditorStore();
+      store.getState().setPage(
+        makePage({
+          title: "Festival",
+          tagline: "Base tagline",
+          location_text: "Base location",
+        }),
+      );
+      const rendered = store.getState().page as Page;
+
+      render(
+        <EditorLanguageProvider>
+          <LanguageSwitcher />
+          <HeroMainFields page={rendered} storeApi={store} />
+        </EditorLanguageProvider>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Switch to ES" }));
+
+      // Another surface (e.g. a second panel, or the same panel re-rendered
+      // elsewhere) writes a DIFFERENT translated field for the same language
+      // after this component rendered — simulating a concurrent edit.
+      act(() => {
+        store.getState().updatePage({
+          translations: { es: { location_text: "Concurrent ES location" } },
+        });
+      });
+
+      // Now edit the tagline field while still on the non-default language,
+      // using the (still stale) `rendered` page prop captured at render time.
+      fireEvent.change(screen.getByTestId("rich-text-editor"), {
+        target: { value: "ES tagline" },
+      });
+
+      const page = store.getState().page as Page;
+      // The concurrent edit to the sibling translation key survives …
+      expect(page.translations?.es?.location_text).toBe("Concurrent ES location");
+      // … and this field's edit was applied on top of the LIVE translations,
+      // not written from the stale render snapshot.
+      expect(page.translations?.es?.tagline).toBe("ES tagline");
     });
   });
 });

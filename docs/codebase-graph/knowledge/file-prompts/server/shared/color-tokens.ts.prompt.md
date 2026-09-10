@@ -40,7 +40,7 @@ Intentionally dependency-free so it is importable from both the Vite (src/) buil
 - <- server/shared/page-adapter.ts (imports, medium)
 - <- src/hooks/public/use-effective-colors.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
-- <- src/types/index.ts (imports, medium)
+- <- src/types/style.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

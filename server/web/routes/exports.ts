@@ -1,3 +1,9 @@
+/**
+ * Owns: `POST /api/v1/exports` and `GET /api/v1/exports/:id` (base path
+ * `/api/v1`, mounted in server/web/app.ts). Authorizes and enqueues export
+ * jobs (ownership check + pg-boss enqueue) and exposes owner-scoped status
+ * polling; the worker owns the export_jobs lifecycle from there.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middleware/auth.js";
@@ -5,6 +11,7 @@ import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { QUEUES } from "../../shared/queue-policy.js";
 import { getServiceRoleClient } from "../services/supabase.js";
 import { getLogger } from "../../shared/logger.js";
 import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
@@ -86,7 +93,7 @@ router.post(
 
       // Enqueue via the shared web pg-boss instance (single process-wide pool —
       // see server/web/services/job-queue.ts; no per-request connections).
-      try { await enqueue("generate-export", { jobId }); }
+      try { await enqueue(QUEUES.generateExport, { jobId }); }
       catch (error) {
         await supabase.from("export_jobs").update({ status: "failed", error_message: "Could not enqueue publish", completed_at: new Date().toISOString() }).eq("id", jobId);
         throw error;

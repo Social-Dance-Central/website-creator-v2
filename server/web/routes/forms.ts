@@ -1,3 +1,10 @@
+/**
+ * Owns: `POST /api/v1/submit-form` (base path `/api/v1`, mounted in
+ * server/web/app.ts). Validates a public form submission against the page's
+ * saved section configuration (the published form is the authority for
+ * recipients/subject/labels, not the request body) and sends an
+ * escaped-HTML notification email via Resend.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { Resend } from "resend";
@@ -6,6 +13,7 @@ import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 import { getLogger } from "../../shared/logger.js";
 import { loadPublishedFormConfig, type FormField } from "../services/form-config.js";
+import { env } from "../config/env.js";
 
 const router = Router();
 
@@ -140,11 +148,9 @@ router.post(
     }
 
     // Degrade gracefully when Resend is not configured: keep today's stub
-    // behavior (log + success), never throw, never 500. Read straight from
-    // process.env to match how other optional secrets (e.g. SUPABASE_SERVICE_ROLE_KEY)
-    // are accessed in this codebase.
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
+    // behavior (log + success), never throw, never 500.
+    const resendApiKey = env.RESEND_API_KEY;
+    const fromEmail = env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
     if (!resendApiKey) {
       getLogger().warn(
         "RESEND_API_KEY not configured - form submission logged only, email not sent",
