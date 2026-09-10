@@ -18,6 +18,7 @@ vi.mock("sonner", () => ({ toast: mockToast }));
 
 vi.mock("@/lib/supabase/queries", () => ({
   savePage: mockSavePageQuery,
+  SaveConflictError: class SaveConflictError extends Error { override name = "SaveConflictError"; },
   fetchPage: vi.fn(),
   createPage: vi.fn(),
 }));
@@ -148,6 +149,29 @@ describe("usePageCrud.savePage", () => {
 
     expect(outcome).toBe(false);
     expect(store.getState().saveStatus).toBe("error");
+  });
+
+  // A conflict now means a higher-priority session (owner/editor/admin order) saved
+  // first. The editor auto-reloads the latest + warns, rather than hard-blocking.
+  it("on a save conflict, warns and reloads instead of latching the error", async () => {
+    const { SaveConflictError } = await import("@/lib/supabase/queries");
+    mockSavePageQuery.mockRejectedValue(new SaveConflictError("changed in another session"));
+    vi.mocked(fetchPage).mockResolvedValue(null);
+    const store = createEditorStore();
+    store.getState().setPage(createTestPage());
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    let outcome: boolean | undefined;
+    await act(async () => {
+      outcome = await result.current.savePage();
+    });
+
+    expect(outcome).toBe(false);
+    expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
+    expect(mockToast.warning).toHaveBeenCalled();
+    expect(mockToast.error).not.toHaveBeenCalled();
+    expect(store.getState().saveConflict).toBe(false);
   });
 
   it("returns false without calling the query when there is no page", async () => {

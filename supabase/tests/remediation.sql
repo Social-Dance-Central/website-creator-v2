@@ -34,10 +34,11 @@ DO $$ DECLARE revision bigint; next_revision bigint; n integer; BEGIN
   IF next_revision <= revision THEN RAISE EXCEPTION 'Version did not advance'; END IF;
   SELECT count(*) INTO n FROM sections WHERE page_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   IF n <> 1 THEN RAISE EXCEPTION 'Absent section was deleted'; END IF;
-  BEGIN
-    PERFORM save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',revision,'{}');
-    RAISE EXCEPTION 'Stale save accepted';
-  EXCEPTION WHEN serialization_failure THEN NULL; END;
+  -- #393's optimistic lock was reverted (last-writer-wins): a stale expected
+  -- version no longer raises 40001. What used to be rejected now succeeds and
+  -- still advances the version.
+  SELECT save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',revision,'{}') INTO next_revision;
+  IF next_revision <= revision THEN RAISE EXCEPTION 'Stale (last-writer-wins) save did not advance version'; END IF;
   BEGIN
     PERFORM save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}',
       '[{"id":"dddddddd-dddd-4ddd-8ddd-dddddddddddd","type":"about","layout":"card"}]','{}',next_revision,'{}');
