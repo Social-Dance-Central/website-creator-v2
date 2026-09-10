@@ -12,6 +12,11 @@ RUN npm run build && npm prune --omit=dev
 FROM node:24.21.0-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
+# The export worker publishes sites with a git smart-HTTP packfile push
+# (server/worker/services/github-push.ts). The slim base has no git binary.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/server-dist ./server-dist

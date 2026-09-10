@@ -27,3 +27,16 @@ export class NonRetryableJobError extends Error {
 export function isNonRetryableJobError(err: unknown): err is NonRetryableJobError {
   return err instanceof Error && err.name === "NonRetryableJobError";
 }
+
+/**
+ * The ONLY publish-failure text allowed to reach the site owner: it is persisted
+ * to `export_jobs.error_message`, returned by GET /exports/:id, and shown in the
+ * editor. It must never carry GitHub API text, rate-limit details, tokens, repo
+ * names, internal IDs, or stack traces — all of that belongs in the worker logs
+ * and Sentry only. The two variants differ solely on whether a retry is coming.
+ */
+export function userFacingJobError(permanent: boolean): string {
+  return permanent
+    ? "Publishing couldn't be completed. Please try again, or contact support if it keeps happening."
+    : "Publishing hit a temporary problem and is retrying automatically.";
+}

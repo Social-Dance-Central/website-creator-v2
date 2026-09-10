@@ -5,7 +5,7 @@ import { getInstallationAccessToken, getInstallationOwner } from "../../shared/g
 import { pushToGitHub } from "../services/github-push.js";
 import { loadExportArtifact } from "../services/export-artifact.js";
 import { updateJobStatus } from "../services/job-status.js";
-import { isNonRetryableJobError } from "../../shared/job-errors.js";
+import { isNonRetryableJobError, userFacingJobError } from "../../shared/job-errors.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
 
@@ -86,14 +86,16 @@ export async function handlePushToGitHub(
     getLogger().info({ commitUrl }, "push completed");
     return commitUrl;
   } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
     const permanent = isNonRetryableJobError(error);
+    // Full detail (GitHub API text, repo, stack) goes to the logs and Sentry
+    // only; the persisted status carries a generic, user-safe message so raw
+    // GitHub/internal errors never reach the site owner. See userFacingJobError.
     getLogger().error({ err: error, permanent }, "push failed");
     // See handleGenerateExport: permanent → failed (no retry); otherwise →
     // queued while pg-boss retries. NOTE: a retry after the commit itself
     // succeeded (e.g. the `done` status write failed) pushes the same tree
     // again and creates a second commit — bounded by retryLimit; follow-up.
-    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: msg }).catch(
+    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: userFacingJobError(permanent) }).catch(
       (statusErr: unknown) => {
         getLogger().error({ err: statusErr }, "failed to record push failure");
       },

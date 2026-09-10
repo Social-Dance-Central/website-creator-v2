@@ -46,6 +46,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
+- <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -77,14 +78,13 @@
 - <- server/worker/services/file-collector.ts::collectStaticAssets (calls, medium)
 - <- server/worker/services/file-collector.ts::collectTypeFiles (calls, medium)
 - <- server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
-- <- server/worker/services/github-push.ts::createBlobs (calls, medium)
-- <- server/worker/services/github-push.ts::createTree (calls, medium)
-- <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
 - <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
-- …and 31 more — query the graph parts for the full list
+- <- server/worker/services/media-embedder.ts::embedMedia (calls, medium)
+- <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

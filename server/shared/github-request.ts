@@ -1,3 +1,5 @@
+import { getLogger } from "./logger.js";
+
 /** Bounded GitHub requests, including response bodies and retry delays. */
 export async function fetchWithRetry(
   url: string,
@@ -5,7 +7,8 @@ export async function fetchWithRetry(
   label = "GitHub API",
   timeoutMs = 30_000,
 ): Promise<Response> {
-  if (new URL(url).origin !== "https://api.github.com") throw new Error("Invalid GitHub API origin");
+  const { origin, pathname } = new URL(url);
+  if (origin !== "https://api.github.com") throw new Error("Invalid GitHub API origin");
   for (let attempt = 0; attempt <= 3; attempt++) {
     const controller = new AbortController();
     const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
@@ -36,7 +39,9 @@ export async function fetchWithRetry(
     } catch (error) {
       if (options.signal?.aborted) throw error;
       if (attempt === 3) throw new Error(`${label} request failed`, { cause: error });
-      await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+      const delay = 1000 * 2 ** attempt;
+      getLogger().warn({ label, path: pathname, attempt, delayMs: delay, reason: "network-error" }, "github backoff");
+      await new Promise(resolve => setTimeout(resolve, delay));
       continue;
     } finally {
       clearTimeout(timer);
@@ -47,6 +52,10 @@ export async function fetchWithRetry(
     const seconds = retryAfter === null ? NaN : Number(retryAfter);
     const requestedDelay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter ?? "") - Date.now();
     const delay = Math.min(60_000, Math.max(1000 * 2 ** attempt, Number.isFinite(requestedDelay) ? requestedDelay : 0));
+    getLogger().warn(
+      { label, path: pathname, attempt, status: response.status, retryAfter, delayMs: delay, reason: "rate-limit-or-5xx" },
+      "github backoff",
+    );
     await new Promise(resolve => setTimeout(resolve, delay));
   }
   throw new Error(`${label} retries exhausted`);

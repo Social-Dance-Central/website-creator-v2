@@ -31,6 +31,7 @@ vi.mock("../../services/github-push.js", () => ({
 }));
 
 import { handlePushToGitHub } from "../push-to-github.js";
+import { userFacingJobError } from "../../../shared/job-errors.js";
 import type { ExportFile } from "../../services/github-push.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -84,7 +85,10 @@ describe("handlePushToGitHub: GitHub App not configured", () => {
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("queued");
-    expect(String(lastCall?.[2]?.error)).toMatch(/GitHub App not configured/);
+    // The raw reason is logged, but the persisted message is generic — the
+    // GitHub/config detail must never reach the site owner.
+    expect(lastCall?.[2]?.error).toBe(userFacingJobError(false));
+    expect(String(lastCall?.[2]?.error)).not.toMatch(/GitHub App|config/i);
   });
 
   it("leaves job queued for retry when GITHUB_APP_PRIVATE_KEY is missing", async () => {
@@ -167,7 +171,9 @@ describe("handlePushToGitHub: push returns success=false", () => {
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("queued");
-    expect(String(lastCall?.[2]?.error)).toMatch(/branch not found/);
+    // Raw "branch not found" is logged, never persisted to the user.
+    expect(lastCall?.[2]?.error).toBe(userFacingJobError(false));
+    expect(String(lastCall?.[2]?.error)).not.toMatch(/branch/i);
   });
 
   it("uses generic error message when pushToGitHub returns success=false without error", async () => {
@@ -194,7 +200,9 @@ describe("handlePushToGitHub: getInstallationAccessToken throws", () => {
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("queued");
-    expect(String(lastCall?.[2]?.error)).toMatch(/JWT signing failed/);
+    // Raw "JWT signing failed" is logged, never persisted to the user.
+    expect(lastCall?.[2]?.error).toBe(userFacingJobError(false));
+    expect(String(lastCall?.[2]?.error)).not.toMatch(/JWT/i);
   });
 });
 

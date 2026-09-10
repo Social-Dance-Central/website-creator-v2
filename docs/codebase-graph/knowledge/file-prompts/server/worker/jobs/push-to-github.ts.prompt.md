@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
   "confidence": "verified",
-  "reviewed_hash": "df965baccd35",
+  "reviewed_hash": "4af8975111c6",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="df965baccd35" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="4af8975111c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
+- -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)

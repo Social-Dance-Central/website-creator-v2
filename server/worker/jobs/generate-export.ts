@@ -7,7 +7,7 @@ import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
-import { NonRetryableJobError, isNonRetryableJobError } from "../../shared/job-errors.js";
+import { NonRetryableJobError, isNonRetryableJobError, userFacingJobError } from "../../shared/job-errors.js";
 import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
 import { createExportArtifact } from "../services/export-artifact.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
@@ -383,8 +383,11 @@ export async function handleGenerateExport(
       getLogger().info("job has no target repo — done at generated");
     }
   } catch (error) {
-    const errMsg = error instanceof Error ? error.message : String(error);
     const permanent = isNonRetryableJobError(error);
+    // Full detail goes to the logs and Sentry only; the persisted status carries
+    // a generic, user-safe message (see userFacingJobError) so raw GitHub or
+    // internal errors — repo names, page/job IDs, stack traces — never surface
+    // to the site owner via GET /exports/:id.
     getLogger().error({ err: error, permanent }, "job failed");
     // Permanent (NonRetryableJobError: authz denied, page/job gone, repo not
     // configured, generation error) → `failed` now; the worker completes the
@@ -393,7 +396,7 @@ export async function handleGenerateExport(
     // writes the terminal `failed` once retries are exhausted. The status write
     // must never mask the original error (DB-down IS the transient case), so
     // its own failure is only logged.
-    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: errMsg }).catch(
+    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: userFacingJobError(permanent) }).catch(
       (statusErr: unknown) => {
         getLogger().error({ err: statusErr }, "failed to record job failure");
       },

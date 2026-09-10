@@ -1,22 +1,39 @@
 /**
  * @file server/worker/services/github-push.ts
- * @description GitHub push logic for the worker service.
- * Ported from oldeditor/server/lib/github-push.ts.
+ * @description Publish an exported site to its GitHub repo with a single git
+ * smart-HTTP packfile push (git CLI), instead of N per-file REST Git-Data-API
+ * calls. git computes the delta and sends one packfile, so the work is a
+ * constant handful of round-trips regardless of how many files changed — it does
+ * not trip GitHub's secondary rate limit the way a burst of blob POSTs did.
+ *
+ * Auth: the GitHub App installation token (see server/shared/github-auth.ts) is
+ * fed to git as the HTTPS password via GIT_ASKPASS reading an env var — never on
+ * the argv or persisted in .git/config, so it cannot leak into `ps` output, the
+ * repo config, or logs. The remote username is the conventional `x-access-token`.
+ *
+ * Requires a `git` binary in the worker runtime image (installed in the
+ * Dockerfile runtime stage).
  */
 
-import { fetchWithRetry } from "../../shared/github-request.js";
-import { createHash } from "crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { getLogger } from "../../shared/logger.js";
+import { writeExportFilesToLocalDir } from "./local-fs-sink.js";
+import type { ExportFile } from "./export-file.js";
+
+const execFileAsync = promisify(execFile);
 
 // =============================================================================
 // Types
 // =============================================================================
 
-export interface ExportFile {
-  path: string;
-  content: string;
-  encoding: "utf-8" | "base64";
-}
+// Re-exported so existing `import { ExportFile } from ".../github-push.js"` sites
+// keep working; the canonical definition lives in ./export-file.ts to avoid an
+// import cycle with local-fs-sink.
+export type { ExportFile } from "./export-file.js";
 
 export interface GitHubPushInput {
   files: ExportFile[];
@@ -26,6 +43,12 @@ export interface GitHubPushInput {
   branch?: string;
   commitMessage?: string;
   pageTitle?: string;
+  /**
+   * TEST-ONLY: clone/push against this URL instead of github.com (e.g. a local
+   * `file://` bare repo). Production never sets it — the github.com HTTPS URL is
+   * derived from `owner`/`repoName`.
+   */
+  remoteUrl?: string;
 }
 
 export interface GitHubPushResult {
@@ -37,394 +60,24 @@ export interface GitHubPushResult {
   fileCount?: number;
 }
 
-// GitHub API response types
-interface GitHubErrorResponse {
-  message?: string;
-}
-
-interface GitHubBranchData {
-  commit: { sha: string };
-}
-
-interface GitHubBlobData {
-  sha: string;
-}
-
-interface GitHubTreeData {
-  sha: string;
-}
-
-interface GitHubCommitData {
-  sha: string;
-}
-
-interface GitHubCommitDetailData {
-  tree: { sha: string };
-}
-
-interface GitHubRecursiveTreeEntry {
-  path: string;
-  sha: string;
-  type: string;
-}
-
-interface GitHubRecursiveTreeData {
-  truncated?: boolean;
-  tree: GitHubRecursiveTreeEntry[];
-}
-
-type TreeEntry = {
-  path: string;
-  mode: "100644";
-  type: "blob";
-  sha: string | null;
-};
-
 // =============================================================================
 // Constants
 // =============================================================================
 
-const TREE_FETCH_TIMEOUT_MS = 60_000;
-const TREE_MAX_RETRIES = 3;
-const TREE_RETRY_BASE_DELAY_MS = 5_000;
-const TREE_ENTRY_LIMIT = 5_000;
-const TREE_ENTRY_WARNING = 3_000;
-const TREE_CHUNK_SIZE = 100;
-const BLOB_CONCURRENCY = 10;
-const BATCH_DELAY_MS = 1500;
+const GIT_TIMEOUT_MS = 5 * 60_000;
+const GIT_MAX_BUFFER = 64 * 1024 * 1024;
+// A sanity ceiling; a single site is ~130 files. git itself scales far past this.
+const FILE_COUNT_LIMIT = 20_000;
+const COMMITTER_NAME = "Social Dance Central";
+const COMMITTER_EMAIL = "bot@socialdancecentral.com";
 
 // =============================================================================
-// GitHub API Helpers
+// Helpers
 // =============================================================================
 
-function githubHeaders(token: string): Record<string, string> {
-  return {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github.v3+json",
-    "Content-Type": "application/json",
-    "User-Agent": "SocialDanceCentral-Export",
-  };
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => { setTimeout(resolve, ms); });
-}
-
-/**
- * Compute a Git blob SHA-1 locally using GitHub's algorithm:
- * sha1("blob {byte_length}\0{raw_bytes}")
- */
-function computeGitBlobSha(content: string, encoding: "utf-8" | "base64"): string {
-  const raw = encoding === "base64"
-    ? Buffer.from(content, "base64")
-    : Buffer.from(content, "utf-8");
-  const header = `blob ${String(raw.length)}\0`;
-  const store = Buffer.concat([Buffer.from(header), raw]);
-  return createHash("sha1").update(store).digest("hex");
-}
-
-// =============================================================================
-// Core GitHub Operations
-// =============================================================================
-
-/**
- * Fetch the existing tree for a commit for delta comparison.
- */
-export async function getExistingTree(
-  token: string,
-  repoFullName: string,
-  commitSha: string
-): Promise<{ treeSha: string | null; entries: Map<string, string> }> {
-  try {
-    const commitResp = await fetchWithRetry(
-      `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
-      { headers: githubHeaders(token) }
-    );
-    if (!commitResp.ok) throw new Error("Could not read existing commit");
-
-    const commitData = await commitResp.json() as GitHubCommitDetailData;
-    const treeSha = commitData.tree.sha;
-    if (!treeSha) throw new Error("Existing commit has no tree");
-
-    const treeResp = await fetchWithRetry(
-      `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
-      { headers: githubHeaders(token) }
-    );
-    if (!treeResp.ok) throw new Error("Could not read existing tree");
-
-    const treeData = await treeResp.json() as GitHubRecursiveTreeData;
-    if (treeData.truncated) throw new Error("Existing tree is truncated; refusing an incomplete comparison");
-    const entries = new Map<string, string>();
-    for (const entry of treeData.tree) {
-      if (entry.type === "blob") {
-        entries.set(entry.path, entry.sha);
-      }
-    }
-
-    getLogger().info({ fileCount: entries.size }, "existing tree fetched");
-    return { treeSha, entries };
-  } catch (error) {
-    getLogger().error({ err: error }, "could not read existing tree");
-    throw error;
-  }
-}
-
-/**
- * Create blobs for files, skipping unchanged ones via delta comparison.
- */
-export async function createBlobs(
-  token: string,
-  repoFullName: string,
-  files: ExportFile[],
-  existingTree?: Map<string, string>
-): Promise<{ path: string; mode: "100644"; type: "blob"; sha: string }[]> {
-  const toUpload: ExportFile[] = [];
-  const skipped: { path: string; mode: "100644"; type: "blob"; sha: string }[] = [];
-
-  if (existingTree && existingTree.size > 0) {
-    for (const file of files) {
-      const localSha = computeGitBlobSha(file.content, file.encoding);
-      const remoteSha = existingTree.get(file.path);
-      if (remoteSha === localSha) {
-        skipped.push({ path: file.path, mode: "100644", type: "blob", sha: localSha });
-      } else {
-        toUpload.push(file);
-      }
-    }
-    getLogger().info(
-      { unchanged: skipped.length, toUpload: toUpload.length, total: files.length },
-      "blob delta computed",
-    );
-  } else {
-    toUpload.push(...files);
-  }
-
-  const uploaded: { path: string; mode: "100644"; type: "blob"; sha: string }[] = [];
-
-  if (toUpload.length > 0) {
-    getLogger().info(
-      { count: toUpload.length, concurrency: BLOB_CONCURRENCY },
-      "creating blobs",
-    );
-
-    for (let i = 0; i < toUpload.length; i += BLOB_CONCURRENCY) {
-      const batch = toUpload.slice(i, i + BLOB_CONCURRENCY);
-
-      const batchResults = await Promise.all(
-        batch.map(async (file) => {
-          const response = await fetchWithRetry(
-            `https://api.github.com/repos/${repoFullName}/git/blobs`,
-            {
-              method: "POST",
-              headers: githubHeaders(token),
-              body: JSON.stringify({ content: file.content, encoding: file.encoding }),
-            },
-            `blob:${file.path}`
-          );
-
-          if (!response.ok) {
-            const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-            throw new Error(
-              `Failed to create blob for "${file.path}": ${error.message ?? response.statusText}`
-            );
-          }
-
-          const blobData = await response.json() as GitHubBlobData;
-          if (!blobData.sha) {
-            throw new Error(`GitHub returned no sha for blob "${file.path}"`);
-          }
-
-          return { path: file.path, mode: "100644" as const, type: "blob" as const, sha: blobData.sha };
-        })
-      );
-
-      uploaded.push(...batchResults);
-      getLogger().info(
-        { created: uploaded.length, total: toUpload.length },
-        "blobs created",
-      );
-
-      if (i + BLOB_CONCURRENCY < toUpload.length) {
-        await delay(BATCH_DELAY_MS);
-      }
-    }
-  }
-
-  return [...skipped, ...uploaded];
-}
-
-/**
- * Create a Git tree with dedicated retry logic.
- */
-export async function createTree(
-  token: string,
-  repoFullName: string,
-  entries: TreeEntry[],
-  baseTreeSha?: string | null
-): Promise<{ sha: string }> {
-  let lastError: Error | null = null;
-
-  const body = baseTreeSha
-    ? { base_tree: baseTreeSha, tree: entries }
-    : { tree: entries };
-
-  for (let treeAttempt = 0; treeAttempt <= TREE_MAX_RETRIES; treeAttempt++) {
-    if (treeAttempt > 0) {
-      const retryDelay = TREE_RETRY_BASE_DELAY_MS * Math.pow(2, treeAttempt - 1);
-      getLogger().info(
-        { attempt: treeAttempt, maxRetries: TREE_MAX_RETRIES, waitSecs: retryDelay / 1000 },
-        "createTree retry",
-      );
-      await delay(retryDelay);
-    }
-
-    try {
-      const response = await fetchWithRetry(
-        `https://api.github.com/repos/${repoFullName}/git/trees`,
-        {
-          method: "POST",
-          headers: githubHeaders(token),
-          body: JSON.stringify(body),
-        },
-        "createTree",
-        TREE_FETCH_TIMEOUT_MS
-      );
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-        const { status } = response;
-        const msg = error.message ?? response.statusText;
-
-        getLogger().error(
-          { err: error, status, attempt: treeAttempt + 1, maxAttempts: TREE_MAX_RETRIES + 1 },
-          "createTree failed",
-        );
-
-        if (status === 422 || status >= 500) {
-          lastError = new Error(
-            `Failed to create tree (${String(entries.length)} entries, HTTP ${String(status)}): ${msg}`
-          );
-          continue;
-        }
-
-        throw new Error(
-          `Failed to create tree (${String(entries.length)} entries, HTTP ${String(status)}): ${msg}`
-        );
-      }
-
-      const treeData = await response.json() as GitHubTreeData;
-      if (!treeData.sha) {
-        throw new Error("GitHub returned no sha for tree");
-      }
-
-      if (treeAttempt > 0) {
-        getLogger().info({ attempt: treeAttempt }, "createTree succeeded on retry");
-      }
-
-      return treeData;
-    } catch (err) {
-      if (err instanceof Error && err.message.includes("timed out")) {
-        lastError = err;
-        getLogger().error(
-          { attempt: treeAttempt + 1, maxAttempts: TREE_MAX_RETRIES + 1 },
-          "createTree timed out",
-        );
-        continue;
-      }
-      throw err;
-    }
-  }
-
-  throw lastError ?? new Error("Failed to create tree after all retries");
-}
-
-/**
- * Create a Git commit.
- */
-export async function createCommit(
-  token: string,
-  repoFullName: string,
-  message: string,
-  treeSha: string,
-  parentSha: string
-): Promise<{ sha: string }> {
-  const response = await fetchWithRetry(
-    `https://api.github.com/repos/${repoFullName}/git/commits`,
-    {
-      method: "POST",
-      headers: githubHeaders(token),
-      body: JSON.stringify({ message, tree: treeSha, parents: [parentSha] }),
-    },
-    "createCommit"
-  );
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-    throw new Error(`Failed to create commit: ${error.message ?? response.statusText}`);
-  }
-
-  const commitData = await response.json() as GitHubCommitData;
-  if (!commitData.sha) {
-    throw new Error("GitHub returned no sha for commit");
-  }
-
-  return commitData;
-}
-
-/**
- * Update branch ref to point to a new commit.
- */
-export async function updateBranchRef(
-  token: string,
-  repoFullName: string,
-  branch: string,
-  commitSha: string
-): Promise<void> {
-  const response = await fetchWithRetry(
-    `https://api.github.com/repos/${repoFullName}/git/refs/heads/${branch}`,
-    {
-      method: "PATCH",
-      headers: githubHeaders(token),
-      body: JSON.stringify({ sha: commitSha }),
-    }
-  );
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-    throw new Error(`Failed to update branch ref: ${error.message ?? response.statusText}`);
-  }
-}
-
-// =============================================================================
-// Repo Management
-// =============================================================================
-
-async function checkRepoExists(token: string, repoFullName: string): Promise<boolean> {
-  const response = await fetchWithRetry(`https://api.github.com/repos/${repoFullName}`, {
-    headers: githubHeaders(token),
-  });
-  if (response.status === 404) return false;
-  if (!response.ok) throw new Error("Could not check repository availability");
-  return true;
-}
-
-async function getBranchParentSha(
-  token: string,
-  repoFullName: string,
-  branch: string
-): Promise<string> {
-  const response = await fetchWithRetry(
-    `https://api.github.com/repos/${repoFullName}/branches/${branch}`,
-    { headers: githubHeaders(token) }
-  );
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-    throw new Error(`Failed to fetch branch: ${error.message ?? response.statusText}`);
-  }
-
-  const branchData = await response.json() as GitHubBranchData;
-  return branchData.commit.sha;
+/** Replace any occurrence of the secret in a string with a redaction marker. */
+function redactToken(text: string, token: string): string {
+  return token ? text.split(token).join("***") : text;
 }
 
 // =============================================================================
@@ -435,141 +88,96 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
   const { files, token, owner, branch = "main", commitMessage } = input;
   const repoName = input.repoName.trim();
 
-  if (files.length === 0) {
-    return { success: false, error: "No files provided" };
-  }
-
-  if (!repoName) {
-    return { success: false, error: "No repoName provided" };
-  }
-
-  if (files.length > TREE_ENTRY_LIMIT) {
+  if (files.length === 0) return { success: false, error: "No files provided" };
+  if (!repoName) return { success: false, error: "No repoName provided" };
+  if (files.length > FILE_COUNT_LIMIT) {
     return {
       success: false,
       fileCount: files.length,
-      error: `Too many files (${String(files.length)}). GitHub supports up to ~${String(TREE_ENTRY_LIMIT)} files per push.`,
+      error: `Too many files (${String(files.length)}). Limit is ~${String(FILE_COUNT_LIMIT)}.`,
     };
-  }
-
-  if (files.length > TREE_ENTRY_WARNING) {
-    getLogger().warn(
-      { fileCount: files.length, warningThreshold: TREE_ENTRY_WARNING },
-      "large export",
-    );
   }
 
   const repoFullName = `${owner}/${repoName}`;
-  getLogger().info({ fileCount: files.length, repoFullName, branch }, "pushing files");
+  const repoUrl = `https://github.com/${repoFullName}`;
+  // Username in the URL is required so git asks GIT_ASKPASS for the password;
+  // the token itself is NOT in the URL (it comes from the env-backed askpass).
+  const remoteUrl = input.remoteUrl ?? `https://x-access-token@github.com/${repoFullName}.git`;
+
+  const scratch = mkdtempSync(join(tmpdir(), "gh-push-"));
+  const repoDir = join(scratch, "repo");
+  const askpass = join(scratch, "askpass.sh");
+
+  getLogger().info({ repoFullName, branch, fileCount: files.length }, "pushing files (packfile)");
 
   try {
-    // Repos are NOT created automatically — the GitHub App lacks Administration
-    // permission. The repo must already exist (with an initialized default branch).
-    const repoExists = await checkRepoExists(token, repoFullName);
-    if (!repoExists) {
-      return {
-        success: false,
-        error: `Repository ${repoFullName} not found. Create it on GitHub first — repos are not created automatically.`,
-      };
-    }
+    // Askpass prints the token from the environment. Keeping it out of argv and
+    // config is the whole point — env is visible only to this process's own uid.
+    writeFileSync(askpass, '#!/bin/sh\nprintf "%s" "$GIT_ASKPASS_TOKEN"\n', { mode: 0o700 });
 
-    getLogger().info({ branch }, "getting branch");
-    const parentSha = await getBranchParentSha(token, repoFullName, branch);
+    const gitEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      GIT_ASKPASS: askpass,
+      GIT_ASKPASS_TOKEN: token,
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_CONFIG_NOSYSTEM: "1",
+      // Point HOME at the scratch dir so no developer/CI ~/.gitconfig leaks in.
+      HOME: scratch,
+    };
 
-    const { treeSha: baseTreeSha, entries: existingEntries } =
-      await getExistingTree(token, repoFullName, parentSha);
+    const runGit = (args: string[], cwd: string) =>
+      execFileAsync("git", args, { cwd, env: gitEnv, timeout: GIT_TIMEOUT_MS, maxBuffer: GIT_MAX_BUFFER });
 
-    getLogger().info({ fileCount: files.length }, "processing files");
-    const blobs = await createBlobs(token, repoFullName, files, existingEntries);
-
-    let treeEntries: TreeEntry[];
-    if (baseTreeSha !== null && existingEntries.size > 0) {
-      const newPaths = new Set(files.map((f) => f.path));
-      const changedEntries: TreeEntry[] = blobs.filter(
-        (b) => existingEntries.get(b.path) !== b.sha
-      );
-      const deletions: TreeEntry[] = [];
-      for (const path of existingEntries.keys()) {
-        if (!newPaths.has(path)) {
-          deletions.push({ path, mode: "100644", type: "blob", sha: null });
-        }
-      }
-      treeEntries = [...changedEntries, ...deletions];
-      getLogger().info(
-        { changed: changedEntries.length, deleted: deletions.length, baseTree: baseTreeSha.slice(0, 7) },
-        "tree delta computed",
-      );
-    } else {
-      treeEntries = blobs;
-      getLogger().info({ entryCount: treeEntries.length }, "full tree (no base_tree)");
-    }
-
-    if (treeEntries.length === 0) {
-      getLogger().info(
-        "no changes — branch already matches generated output; skipping commit",
-      );
-      return {
-        success: true,
-        commitSha: parentSha,
-        commitUrl: `https://github.com/${repoFullName}/commit/${parentSha}`,
-        repoUrl: `https://github.com/${repoFullName}`,
-        fileCount: blobs.length,
-      };
-    }
-
-    if (treeEntries.length > TREE_ENTRY_LIMIT) {
-      return {
-        success: false,
-        fileCount: treeEntries.length,
-        error: `Too many tree entries (${String(treeEntries.length)}). Max is ~${String(TREE_ENTRY_LIMIT)}.`,
-      };
-    }
-
-    let finalTreeSha: string;
-    if (baseTreeSha !== null && treeEntries.length > TREE_CHUNK_SIZE) {
-      const chunkCount = Math.ceil(treeEntries.length / TREE_CHUNK_SIZE);
-      getLogger().info(
-        { entryCount: treeEntries.length, chunkCount, chunkSize: TREE_CHUNK_SIZE },
-        "stacking tree",
-      );
-      let currentBase = baseTreeSha;
-      for (let i = 0; i < treeEntries.length; i += TREE_CHUNK_SIZE) {
-        const chunk = treeEntries.slice(i, i + TREE_CHUNK_SIZE);
-        const chunkIdx = Math.floor(i / TREE_CHUNK_SIZE) + 1;
-        const chunkTree = await createTree(token, repoFullName, chunk, currentBase);
-        getLogger().info(
-          { chunkIdx, chunkCount, entryCount: chunk.length, tree: chunkTree.sha.slice(0, 7) },
-          "tree chunk ok",
-        );
-        currentBase = chunkTree.sha;
-      }
-      finalTreeSha = currentBase;
-    } else {
-      const tree = await createTree(token, repoFullName, treeEntries, baseTreeSha);
-      finalTreeSha = tree.sha;
-    }
-
-    const message = commitMessage ?? `Update site - ${new Date().toISOString()}`;
-    getLogger().info({ message }, "creating commit");
-    const commit = await createCommit(token, repoFullName, message, finalTreeSha, parentSha);
-
-    getLogger().info("updating branch reference");
-    await updateBranchRef(token, repoFullName, branch, commit.sha);
-
-    getLogger().info(
-      { commitSha: commit.sha, fileCount: blobs.length },
-      "push succeeded",
+    // 1. Shallow-clone the target branch. The repo must already exist with an
+    //    initialized branch — repos are not created automatically (the App lacks
+    //    Administration permission).
+    await runGit(
+      ["clone", "--depth", "1", "--single-branch", "--branch", branch, remoteUrl, repoDir],
+      scratch,
     );
 
-    return {
-      success: true,
-      commitSha: commit.sha,
-      commitUrl: `https://github.com/${repoFullName}/commit/${commit.sha}`,
-      repoUrl: `https://github.com/${repoFullName}`,
-      fileCount: blobs.length,
-    };
+    // 2. Commit identity, scoped to this clone only.
+    await runGit(["config", "user.name", COMMITTER_NAME], repoDir);
+    await runGit(["config", "user.email", COMMITTER_EMAIL], repoDir);
+
+    // 3. Replace the working tree with the generated output: wipe everything
+    //    except .git, then write the files. `git add -A` then stages adds,
+    //    modifications and deletions so the commit is an exact mirror.
+    for (const entry of readdirSync(repoDir)) {
+      if (entry === ".git") continue;
+      rmSync(join(repoDir, entry), { recursive: true, force: true });
+    }
+    writeExportFilesToLocalDir(repoDir, files);
+
+    await runGit(["add", "-A"], repoDir);
+
+    // 4. Nothing changed → skip the commit (branch already matches output).
+    const { stdout: statusOut } = await runGit(["status", "--porcelain"], repoDir);
+    if (statusOut.trim() === "") {
+      const { stdout: headSha } = await runGit(["rev-parse", "HEAD"], repoDir);
+      const sha = headSha.trim();
+      getLogger().info("no changes — branch already matches generated output; skipping commit");
+      return { success: true, commitSha: sha, commitUrl: `${repoUrl}/commit/${sha}`, repoUrl, fileCount: files.length };
+    }
+
+    // 5. Commit + push (single packfile transfer).
+    const message = commitMessage ?? `Update site - ${new Date().toISOString()}`;
+    await runGit(["commit", "-m", message], repoDir);
+    const { stdout: newSha } = await runGit(["rev-parse", "HEAD"], repoDir);
+    const sha = newSha.trim();
+
+    await runGit(["push", "origin", `HEAD:${branch}`], repoDir);
+
+    getLogger().info({ commitSha: sha, fileCount: files.length }, "push succeeded");
+    return { success: true, commitSha: sha, commitUrl: `${repoUrl}/commit/${sha}`, repoUrl, fileCount: files.length };
   } catch (error) {
-    getLogger().error({ err: error }, "push failed");
-    const rawMessage = error instanceof Error ? error.message : String(error);
-    return { success: false, fileCount: files.length, error: rawMessage };
+    // Redact the token defensively; git never puts it in argv/URL, but stderr is
+    // attacker-influenced text and this keeps the secret out of the logs for sure.
+    const raw = error instanceof Error ? error.message : String(error);
+    const safe = redactToken(raw, token);
+    getLogger().error({ err: safe }, "push failed");
+    return { success: false, fileCount: files.length, error: safe };
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
 }

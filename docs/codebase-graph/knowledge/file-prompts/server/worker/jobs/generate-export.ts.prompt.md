@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate complete authorized site artifacts and hand off durable references for publishing.",
   "confidence": "verified",
-  "reviewed_hash": "260f2c9e4694",
+  "reviewed_hash": "6714572d07f8",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
@@ -58,7 +58,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="260f2c9e4694" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="6714572d07f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,6 +81,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
+- -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/worker/services/export-artifact.ts::createExportArtifact (calls, medium)
