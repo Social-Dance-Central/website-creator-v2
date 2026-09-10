@@ -16,7 +16,9 @@ import "./chrome.css";
 // #fragment (the implicit-flow access token), so it is safe mid-callback. No-op
 // in local dev (var unset) or when already on the canonical origin.
 const canonicalOrigin = getEditorCanonicalOrigin();
-if (canonicalOrigin && window.location.origin !== canonicalOrigin) {
+const isRedirectingToCanonical =
+  !!canonicalOrigin && window.location.origin !== canonicalOrigin;
+if (isRedirectingToCanonical) {
   window.location.replace(
     canonicalOrigin +
       window.location.pathname +
@@ -25,23 +27,30 @@ if (canonicalOrigin && window.location.origin !== canonicalOrigin) {
   );
 }
 
-// Editor-only error tracking. No-op without VITE_SENTRY_DSN; never exported.
-initSentryClient();
+// Only boot the app when we are staying on this origin. When the guard above is
+// redirecting to the canonical host, skip Sentry init and the React mount so the
+// app does not briefly boot (and start its auth flow) on an origin we are about
+// to leave. `window.location.replace` does not halt synchronous execution, so
+// without this guard the app would mount for the split second before navigation.
+if (!isRedirectingToCanonical) {
+  // Editor-only error tracking. No-op without VITE_SENTRY_DSN; never exported.
+  initSentryClient();
 
-const root = document.getElementById("root");
-if (!root) throw new Error("Root element not found");
+  const root = document.getElementById("root");
+  if (!root) throw new Error("Root element not found");
 
-createRoot(root).render(
-  <StrictMode>
-    <Sentry.ErrorBoundary
-      fallback={
-        <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
-          <h1>Something went wrong.</h1>
-          <p>The editor hit an unexpected error. Try reloading the page.</p>
-        </div>
-      }
-    >
-      <App />
-    </Sentry.ErrorBoundary>
-  </StrictMode>,
-);
+  createRoot(root).render(
+    <StrictMode>
+      <Sentry.ErrorBoundary
+        fallback={
+          <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
+            <h1>Something went wrong.</h1>
+            <p>The editor hit an unexpected error. Try reloading the page.</p>
+          </div>
+        }
+      >
+        <App />
+      </Sentry.ErrorBoundary>
+    </StrictMode>,
+  );
+}
