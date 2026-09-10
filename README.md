@@ -11,7 +11,9 @@ The new editor for Social Dance Central — a full-stack website builder for dan
 - Tailwind 4 + shadcn/ui — the underlying primitives are [`@base-ui/react`](https://base-ui.com),
   not Radix; the editor's own chrome is a separate token layer (`src/chrome.css`)
 - Tiptap (rich-text editing)
-- `@tanstack/react-query` — used in exactly one place (`src/hooks/editor/use-export.ts`)
+- `@tanstack/react-query` — provider wired in `src/App.tsx`/`src/lib/query-client.ts`;
+  `useQuery` is called in two places, `src/hooks/editor/use-export.ts` and
+  `src/components/editor/LivePreview.tsx`
 
 **Web server (`server/web/`)**
 

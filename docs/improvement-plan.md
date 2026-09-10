@@ -8,6 +8,13 @@ Generated graph counts live in `codebase-graph/knowledge/graph.index.json` and `
 Last verified against `74d9889c0b8e7cbc2a4c7f1e127bf19b890a8670` on 2026-09-10: every remaining row
 below was re-checked against that commit's source (not just trusted from a prior pass).
 
+Freshness note (2026-09-10): this pin now trails `origin/main` by ~18 commits (through #431); the
+rows below have not been re-reconciled against them. One thing worth flagging so a reader doesn't
+chase a stale scare: PR #421/#426 added a collaborators feature that broke all 67 `AdvancedPanel`
+tests (missing `listCollaborators` mock, slipped past PR CI, only caught on push-to-main); that was
+already fixed same-day by #431 (mocks extended) — the suite is green again as of current `main`, not
+"currently broken."
+
 IDs retain their original meaning. Deep-audit IDs are prefixed with **deep/** below to distinguish
 that audit's C/S/P namespace from the architecture backlog. Priorities describe the next work to
 schedule; they do not claim that hosted production has been inspected.
