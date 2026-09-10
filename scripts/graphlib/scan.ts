@@ -359,6 +359,58 @@ const QUEUE_SEND_METHODS = new Set(["send", "sendAfter", "sendThrottled", "sendD
 // `boss.send(…)` calls were consolidated into one pooled instance (see #325).
 const QUEUE_SEND_FUNCTIONS = new Set(["enqueue"]);
 
+/**
+ * Queue names are spelled through the `QUEUES` const in server/shared/queue-policy.ts,
+ * not as inline string literals, so `boss.work(QUEUES.generateExport)` has to be
+ * resolved back to "generate-export" or every `job:` endpoint node disappears
+ * from the graph.
+ */
+function collectQueueConstants(serverSfs: Map<string, ts.SourceFile>): Map<string, string> {
+  const byKey = new Map<string, string>();
+  const sf = serverSfs.get("server/shared/queue-policy.ts");
+  if (!sf) return byKey;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === "QUEUES" &&
+      node.initializer
+    ) {
+      // `export const QUEUES = { ... } as const` — unwrap the assertion.
+      let init: ts.Expression = node.initializer;
+      while (ts.isAsExpression(init) || ts.isTypeAssertionExpression(init)) init = init.expression;
+      if (ts.isObjectLiteralExpression(init)) {
+        for (const prop of init.properties) {
+          if (
+            ts.isPropertyAssignment(prop) &&
+            (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) &&
+            ts.isStringLiteral(prop.initializer)
+          ) {
+            byKey.set(prop.name.text, prop.initializer.text);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return byKey;
+}
+
+/** Queue name behind an argument: a string literal or `QUEUES.<key>`. */
+function queueNameOf(arg: ts.Expression | undefined, queueConstants: Map<string, string>): string | undefined {
+  if (arg === undefined) return undefined;
+  if (ts.isStringLiteral(arg)) return arg.text;
+  if (
+    ts.isPropertyAccessExpression(arg) &&
+    ts.isIdentifier(arg.expression) &&
+    arg.expression.text === "QUEUES"
+  ) {
+    return queueConstants.get(arg.name.text);
+  }
+  return undefined;
+}
+
 /** `app.use("/prefix", …, someRouter)` → mount prefix per router module path. */
 function collectMountPrefixes(structural: StructuralResult, serverSfs: Map<string, ts.SourceFile>): Map<string, string> {
   const prefixes = new Map<string, string>();
@@ -444,6 +496,7 @@ export function extractEndpoints(
   }
 
   // --- pg-boss queues: pass 1 registrations, pass 2 senders ---
+  const queueConstants = collectQueueConstants(serverSfs);
   const jobNodeByQueue = new Map<string, string>();
   for (const [relPath, sf] of serverSfs) {
     const ctx = ctxFor(relPath);
@@ -453,9 +506,8 @@ export function extractEndpoints(
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.name.text === "work"
       ) {
-        const arg0 = node.arguments[0];
-        if (arg0 !== undefined && ts.isStringLiteral(arg0)) {
-          const queue = arg0.text;
+        const queue = queueNameOf(node.arguments[0], queueConstants);
+        if (queue !== undefined) {
           const id = `${relPath}::job:${queue}`;
           if (!jobNodeByQueue.has(queue)) {
             jobNodeByQueue.set(queue, id);
@@ -491,9 +543,9 @@ export function extractEndpoints(
           (ts.isIdentifier(node.expression) &&
             QUEUE_SEND_FUNCTIONS.has(node.expression.text)))
       ) {
-        const arg0 = node.arguments[0];
-        if (arg0 !== undefined && ts.isStringLiteral(arg0)) {
-          const jobNode = jobNodeByQueue.get(arg0.text);
+        const queue = queueNameOf(node.arguments[0], queueConstants);
+        if (queue !== undefined) {
+          const jobNode = jobNodeByQueue.get(queue);
           if (jobNode) {
             edges.push({
               source: ownerIdOf(node, relPath, names),

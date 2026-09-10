@@ -4,6 +4,8 @@
  * (PricingSection) and the section wrapper (SectionPagePreview / PublicLanding)
  * agree on how many columns are actually shown and how wide the card should be.
  */
+import type { ContentOf } from "@/lib/public/section-fields";
+
 
 const PRICING_DEFAULT_COLUMNS = 3;
 
@@ -25,12 +27,15 @@ export function pricingEffectiveColumns(tiersLength: number, columns?: number): 
  * on wide (16:9) displays instead of being squeezed into the default card
  * width. Returns undefined for 1/2/3-up so the default `max-w-4xl` applies.
  *
- * Accepts the raw section content (unknown shape) and reads `tiers` /
- * `pricingColumns` defensively.
+ * Takes the pricing section's own content (typed by `pricingContentSchema`) and still
+ * reads `tiers` / `pricingColumns` defensively: an exported site renders its stored
+ * page JSON raw, so the declared types are not runtime guarantees.
  */
-export function pricingCardMaxWidthClass(content: unknown): string | undefined {
-  const c = (typeof content === "object" && content !== null ? content : {}) as Record<string, unknown>;
-  const tiersLength = Array.isArray(c.tiers) ? c.tiers.length : 0;
-  const columns = typeof c.pricingColumns === "number" ? c.pricingColumns : undefined;
+export function pricingCardMaxWidthClass(
+  content: ContentOf<"pricing"> | undefined,
+): string | undefined {
+  const tiers: unknown = content?.tiers;
+  const tiersLength = Array.isArray(tiers) ? tiers.length : 0;
+  const columns = typeof content?.pricingColumns === "number" ? content.pricingColumns : undefined;
   return pricingEffectiveColumns(tiersLength, columns) === 4 ? "max-w-[90rem]" : undefined;
 }

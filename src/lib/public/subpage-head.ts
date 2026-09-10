@@ -77,7 +77,10 @@ export function subPageHeadFields(
   page: Page,
   mainSection: Section | undefined,
 ): SubPageHeadFields {
-  const content = (mainSection?.content ?? {}) as Record<string, unknown>;
+  // Not narrowed to one content schema on purpose: ANY section type can be a page
+  // node (`navigation_mode: "page"`), and the SEO override keys below are read the same
+  // way whatever that type is. Every read is runtime-checked.
+  const content: Record<string, unknown> = mainSection?.content ?? {};
   const advancedSeo = isAdvancedSeoEnabled(content);
   const seoTitle =
     advancedSeo && typeof content.seo_title === "string"

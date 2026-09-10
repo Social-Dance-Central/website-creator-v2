@@ -5,7 +5,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-import { getIconComponent } from "./iconUtils";
+import { getIconComponent } from "@/components/editor/shared/iconUtils";
 import { IconPicker } from "@/components/editor/shared/IconPicker";
 
 interface Highlight {

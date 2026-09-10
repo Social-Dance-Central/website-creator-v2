@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/IconPicker.tsx",
   "purpose": "Render the shared selectable icon grid for editor popovers with caller-specified literal layout classes.",
   "confidence": "inferred",
-  "reviewed_hash": "890aba600923",
+  "reviewed_hash": "961fcd363646",
   "symbols": {
     "IconPicker": {
       "purpose": "Render available icon buttons with active selection and optional scrolling.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/IconPicker.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="890aba600923" review_status="verified">
+<file_context path="src/components/editor/shared/IconPicker.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="961fcd363646" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,7 +39,7 @@ Render the shared selectable icon grid for editor popovers with caller-specified
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
-- -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- -> src/components/editor/shared/iconUtils.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/scroll-area.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -64,6 +64,7 @@ Render the shared selectable icon grid for editor popovers with caller-specified
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Shared kit: the shared icon-grid body used inside the editors' icon-picker popovers (Attributes, Highlights). Reuse this before hand-rolling an `AVAILABLE_ICONS.map` grid. See docs/editor-chrome-design-system.md.
+- Imports `AVAILABLE_ICONS` from the sibling `shared/iconUtils.ts`, NOT from `section-editors/` — a shared primitive must never import from a leaf feature folder.
 - Per-site differences (column count, button/icon size, optional scroll) are passed as *literal* class strings so Tailwind statically sees `grid-cols-8/6/7` etc. — do NOT template them. The trigger stays at each call site. Chrome-only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

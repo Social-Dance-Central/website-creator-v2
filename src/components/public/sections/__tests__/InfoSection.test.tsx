@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import InfoSection from "../InfoSection";
+import { toFaqItems } from "@/lib/public/section-items";
 
 // ---------------------------------------------------------------------------
 // Empty state
@@ -17,7 +18,7 @@ describe("InfoSection — empty state", () => {
   });
 
   it("renders a placeholder when all items are invalid (missing title/content)", () => {
-    const { getByText } = render(<InfoSection items={[{ bad: "data" }, null, 42]} />);
+    const { getByText } = render(<InfoSection items={toFaqItems([{ bad: "data" }, null, 42])} />);
     expect(getByText("No information items added yet")).toBeTruthy();
   });
 });
@@ -43,7 +44,7 @@ describe("InfoSection — openByDefault", () => {
       { title: "Q1", content: "<p>A1</p>", openByDefault: false },
       { title: "Q2", content: "<p>A2</p>", openByDefault: true },
     ];
-    const { getByText } = render(<InfoSection items={items} />);
+    const { getByText } = render(<InfoSection items={toFaqItems(items)} />);
     // Both triggers are rendered; the content for openByDefault item is accessible.
     expect(getByText("Q1")).toBeTruthy();
     expect(getByText("Q2")).toBeTruthy();
@@ -53,7 +54,7 @@ describe("InfoSection — openByDefault", () => {
     const items = [
       { title: "Q1", content: "<p>A1</p>", openByDefault: false },
     ];
-    const { getByText } = render(<InfoSection items={items} />);
+    const { getByText } = render(<InfoSection items={toFaqItems(items)} />);
     expect(getByText("Q1")).toBeTruthy();
   });
 });
@@ -68,7 +69,7 @@ describe("InfoSection — multiple items", () => {
       { title: "Question 2", content: "<p>Answer 2</p>" },
       { title: "Question 3", content: "<p>Answer 3</p>" },
     ];
-    const { getByText } = render(<InfoSection items={items} />);
+    const { getByText } = render(<InfoSection items={toFaqItems(items)} />);
     expect(getByText("Question 1")).toBeTruthy();
     expect(getByText("Question 2")).toBeTruthy();
     expect(getByText("Question 3")).toBeTruthy();
@@ -86,7 +87,7 @@ describe("InfoSection — invalid item filtering", () => {
       { title: "No Content" },
       null,
     ];
-    const { getByText, queryByText } = render(<InfoSection items={items} />);
+    const { getByText, queryByText } = render(<InfoSection items={toFaqItems(items)} />);
     expect(getByText("Valid")).toBeTruthy();
     expect(queryByText("No Content")).toBeNull();
   });
@@ -98,7 +99,7 @@ describe("InfoSection — invalid item filtering", () => {
 describe("InfoSection — interaction", () => {
   it("accordion triggers are clickable without throwing", () => {
     const items = [{ title: "Expand Me", content: "<p>Expanded!</p>" }];
-    const { getByText } = render(<InfoSection items={items} />);
+    const { getByText } = render(<InfoSection items={toFaqItems(items)} />);
     const trigger = getByText("Expand Me");
     // Clicking should not throw
     expect(() => { fireEvent.click(trigger); }).not.toThrow();

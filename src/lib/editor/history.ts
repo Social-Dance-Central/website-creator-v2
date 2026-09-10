@@ -12,6 +12,14 @@
  * Nothing here is persisted to the server; server-side audit history is a
  * separate product decision (see the brief's §5).
  *
+ * WIRED vs PARKED. Only `trackSaveMarker` and `unsavedCount` are live —
+ * EditorLayout calls them for the status strip's unsaved counter. Everything
+ * else (`trackHistory`, `historyEntries`, `changesSince`, `rollbackTo`, and
+ * `historyCount`, which EditorLayout reads straight off the temporal store
+ * instead) is complete and unit-tested but has NO caller outside the tests: the
+ * History popover UI it was written for was never shipped. Treat that half as
+ * parked, not as live behaviour, and keep the two halves separable.
+ *
  * Note on actors: this editor's store is single-user (a page carries one
  * `userRole`), so entries are attributed to the current user's role, not a
  * multi-author log. The `count` groups a burst of edits; timestamps are captured
@@ -77,9 +85,12 @@ function summarizeChange(prev: Page | null, cur: Page | null): string {
 }
 
 /**
- * Start capturing per-edit timestamps + summaries for a store (call once in
- * EditorLayout; idempotent). Returns an unsubscribe. The log stays length-synced
- * to `pastStates` — growing appends `{ at: now, summary }`, undo/rollback truncates.
+ * Start capturing per-edit timestamps + summaries for a store; idempotent,
+ * returns an unsubscribe. The log stays length-synced to `pastStates` — growing
+ * appends `{ at: now, summary }`, undo/rollback truncates.
+ *
+ * PARKED: no production caller. Whoever ships the History popover must call this
+ * once, from the component that owns the store, or `historyEntries` reads empty.
  */
 export function trackHistory(storeApi: EditorStoreApi): () => void {
   const key = storeApi.temporal;
@@ -106,6 +117,8 @@ export function trackHistory(storeApi: EditorStoreApi): () => void {
  * The display list, newest first. Adjacent same-summary edits within 30s collapse
  * into one entry with a `count` (otherwise a burst of typing is unreadable). Each
  * entry's `index` targets `rollbackTo`.
+ *
+ * PARKED (see the file header): returns [] unless `trackHistory` is running.
  */
 export function historyEntries(storeApi: EditorStoreApi): HistoryEntry[] {
   const log = editLog.get(storeApi.temporal) ?? [];
@@ -136,7 +149,7 @@ export function historyEntries(storeApi: EditorStoreApi): HistoryEntry[] {
 const savedMarker = new WeakMap<object, { len: number }>();
 
 /**
- * Start tracking the save marker for a store. Call once (e.g. in EditorLayout).
+ * Start tracking the save marker for a store. Called once by EditorLayout.
  * Idempotent per store; returns an unsubscribe. The marker resets to the current
  * history length whenever the save status transitions into "clean".
  */
@@ -165,15 +178,20 @@ export function unsavedCount(storeApi: EditorStoreApi): number {
   return Math.max(0, len - base);
 }
 
-/** Total history depth — the count the "History · N" affordance shows. */
+/**
+ * Total history depth — the count the "History · N" affordance shows.
+ * PARKED (see the file header): EditorLayout reads `pastStates.length` from the
+ * temporal store directly, so only the tests call this today.
+ */
 export function historyCount(storeApi: EditorStoreApi): number {
   return storeApi.temporal.getState().pastStates.length;
 }
 
 /**
  * How many changes rolling back to `targetIndex` (an index into `pastStates`,
- * where 0 is the oldest kept state) would undo. Repeated at every step of the
- * flow — strip → history footer → confirm title → confirm button → toast.
+ * where 0 is the oldest kept state) would undo. Intended to be repeated at every
+ * step of the flow — strip → history footer → confirm title → confirm button →
+ * toast. PARKED (see the file header): only the tests call it today.
  */
 export function changesSince(storeApi: EditorStoreApi, targetIndex: number): number {
   const len = storeApi.temporal.getState().pastStates.length;
@@ -184,6 +202,8 @@ export function changesSince(storeApi: EditorStoreApi, targetIndex: number): num
  * Roll the page back to `targetIndex` in one logical action (a single
  * `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the
  * result toast can offer a working "Undo". No-op when already at or past it.
+ *
+ * PARKED (see the file header): no production caller.
  */
 export function rollbackTo(storeApi: EditorStoreApi, targetIndex: number): void {
   const steps = changesSince(storeApi, targetIndex);

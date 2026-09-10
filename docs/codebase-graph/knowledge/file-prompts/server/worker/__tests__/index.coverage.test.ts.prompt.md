@@ -6,7 +6,7 @@
   "path": "server/worker/__tests__/index.coverage.test.ts",
   "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exit, transcode queue registration, SIGINT shutdown.",
   "confidence": "verified",
-  "reviewed_hash": "8a3d85c6acc6",
+  "reviewed_hash": "a759eb40fcaa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="604" blast_radius="low" current_hash="8a3d85c6acc6" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="607" blast_radius="low" current_hash="a759eb40fcaa" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

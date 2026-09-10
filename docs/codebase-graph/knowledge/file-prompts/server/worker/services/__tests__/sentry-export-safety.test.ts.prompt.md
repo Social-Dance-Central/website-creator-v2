@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/sentry-export-safety.test.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "de4ad724e25a",
+  "reviewed_hash": "1bfb744e255b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" loc="80" blast_radius="low" current_hash="de4ad724e25a" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" loc="88" blast_radius="low" current_hash="1bfb744e255b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

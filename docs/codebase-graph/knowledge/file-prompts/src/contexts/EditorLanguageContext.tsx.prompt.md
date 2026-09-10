@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "2200880fa4ff",
+  "reviewed_hash": "9bb5a371b654",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="2200880fa4ff" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="289" blast_radius="high" current_hash="9bb5a371b654" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageProvider (line 61, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
-- [fn] useEditorLanguage (line 269, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
+- [fn] EditorLanguageProvider (line 74, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
+- [fn] useEditorLanguage (line 282, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,7 +94,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All mutation functions (`updateTranslation`, `updateSectionTranslation`, `copyFromDefault`) are pure — they return a new Page and never mutate; callers are responsible for persisting the result.
+- All mutation functions (`updateTranslation`, `updateSectionTranslation`, `copyFromDefault`) are pure — they take a Page and return a new Page, they never mutate and never touch the store. Callers are responsible for persisting the result, and must feed them the LIVE page (the recipe form of `updatePage`), not a render snapshot: they rebuild the whole `translations` object.
 - On the default language (`isDefaultLanguage === true`), all reads go directly to top-level page fields and all writes update those fields — translations[defaultLanguage] is never written.
 - `getTranslatedValue` / `getTranslatedSectionContent` always fall back to the default-language value when the translation key is missing — UI never shows undefined for a known field.
 - `TRANSLATABLE_PAGE_FIELDS` is the authoritative list of page-level fields with per-language translations; it must mirror `translationSchema` in the schemas module.

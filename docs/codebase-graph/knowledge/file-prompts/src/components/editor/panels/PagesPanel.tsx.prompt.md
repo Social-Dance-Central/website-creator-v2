@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "fae3b0d98d1c",
+  "reviewed_hash": "7fb565134ba0",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -31,6 +31,14 @@
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
       "confidence": "verified"
+    },
+    "selectPage": {
+      "purpose": "Select the page currently being edited.",
+      "confidence": "verified"
+    },
+    "selectSections": {
+      "purpose": "Select the page's sections, falling back to the shared EMPTY_SECTIONS identity.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -39,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1134" blast_radius="medium" current_hash="fae3b0d98d1c" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1136" blast_radius="medium" current_hash="7fb565134ba0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,14 +59,16 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor (line 130) — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
-- [fn] pageRowPresentation (line 137) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo (line 146) — Move a page node to the beginning or end of the full section order through the editor store. [verified]
-- [fn] NodeSlugInput (line 158) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
-- [fn] PageDeleteDialog (line 206) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
-- [fn] PageDetail (line 375) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
-- [fn] AddPageDialog (line 688) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
-- [fn] PagesPanel (line 740, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
+- [fn] levelTileFor (line 131) — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
+- [fn] pageRowPresentation (line 138) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
+- [fn] moveTo (line 147) — Move a page node to the beginning or end of the full section order through the editor store. [verified]
+- [fn] NodeSlugInput (line 159) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
+- [fn] PageDeleteDialog (line 207) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
+- [fn] PageDetail (line 376) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
+- [fn] AddPageDialog (line 691) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
+- [fn] selectPage (line 748) — Select the page currently being edited. [verified]
+- [fn] selectSections (line 750) — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
+- [fn] PagesPanel (line 752, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -130,8 +140,10 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
   `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware
   via `useEditorLanguage()`: default language → `updateSectionContent`; other languages →
-  `updateSectionTranslation` + `updatePage({ translations })` (same pattern as
+  `updateSectionTranslation` fed the LIVE page inside `updatePage((live) => …)` (same pattern as
   `SectionsPanel`). These fields are consumed by `subPageHeadFields` in the public renderers.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8).
+- Store state is read via `useStore(storeApi, selector)` with module-level selectors, not a hand-rolled `useState` + `subscribe` mirror. `selectSections` falls back to a module-level `EMPTY_SECTIONS` const — a fresh `[]` in a selector is a new snapshot on every check and makes useSyncExternalStore loop forever.
 - `PageDetail`'s `update()` helper patches top-level section fields via `updateSection`; per-page overrides that live in the metadata `content` bag (SEO, `hide_nav`, `hide_footer`) must go through `updateContent()`, which spreads the existing `content` so sibling keys are preserved. The "Hide navigation header" / "Hide footer" toggles render only for `hasUrl` nodes (page / hidden) — a submenu renders no standalone page, so the flags would be inert there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

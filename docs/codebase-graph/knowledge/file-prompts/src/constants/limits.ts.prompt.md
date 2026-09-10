@@ -6,14 +6,10 @@
   "path": "src/constants/limits.ts",
   "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
   "confidence": "verified",
-  "reviewed_hash": "10a6bbc474c8",
+  "reviewed_hash": "1ad21977dfc5",
   "symbols": {
     "BACKUP_DEBOUNCE_MS": {
       "purpose": "Debounce delay before writing a backup (2000 ms).",
-      "confidence": "verified"
-    },
-    "BACKUP_RECOVERY_THRESHOLD_MS": {
-      "purpose": "Backup must be newer than saved version by this margin to trigger recovery dialog (30 000 ms).",
       "confidence": "verified"
     },
     "EXPORT_POLL_INTERVAL_MS": {
@@ -26,10 +22,6 @@
     },
     "MAX_BACKUPS_PER_PAGE": {
       "purpose": "Max localStorage backup slots per page (5, ring-buffer).",
-      "confidence": "verified"
-    },
-    "MAX_BLOG_POSTS": {
-      "purpose": "Max blog posts per page (100).",
       "confidence": "verified"
     },
     "MAX_EXPORT_MEDIA_SIZE": {
@@ -45,19 +37,11 @@
       "confidence": "verified"
     },
     "MAX_IMAGE_UPLOAD_SIZE": {
-      "purpose": "Max image upload size in bytes (5 MB).",
-      "confidence": "verified"
-    },
-    "MAX_SECTIONS": {
-      "purpose": "Max sections allowed per page (100).",
+      "purpose": "Max image upload size in bytes (10 MB).",
       "confidence": "verified"
     },
     "MAX_VIDEO_UPLOAD_SIZE": {
       "purpose": "Max video upload size in bytes (50 MB).",
-      "confidence": "verified"
-    },
-    "SAVE_DEBOUNCE_MS": {
-      "purpose": "Debounce delay before auto-saving to server (2000 ms).",
       "confidence": "verified"
     }
   },
@@ -67,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="medium" current_hash="10a6bbc474c8" review_status="verified">
+<file_context path="src/constants/limits.ts" language="ts" loc="21" blast_radius="high" current_hash="1ad21977dfc5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -93,6 +77,7 @@ Declare numeric limits and timing constants (undo depth, upload sizes, debounces
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
+- <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
@@ -107,13 +92,19 @@ Declare numeric limits and timing constants (undo depth, upload sizes, debounces
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-MAX_BACKUPS_PER_PAGE (5) controls the localStorage ring-buffer slot count in src/lib/backup.ts — reducing it silently discards older slots without clearing them. BACKUP_DEBOUNCE_MS is the default used by useAutoBackup (overrideable via param). EXPORT_POLL_INTERVAL_MS (2000) is hardcoded as refetchInterval in useExport's useQuery — the constant and the hook value must agree. SAVE_DEBOUNCE_MS and BACKUP_DEBOUNCE_MS are both 2000 ms by design (coordinated flush window). JSON_BODY_LIMIT is a server-side string consumed by Express middleware, not enforced client-side.
+- Every constant here must have a real consumer. An exported "limit" that nothing reads is worse than no constant: it reads as an enforced rule that isn't. `MAX_SECTIONS`, `MAX_BLOG_POSTS`, `SAVE_DEBOUNCE_MS` and `BACKUP_RECOVERY_THRESHOLD_MS` were exactly that and were deleted — do not re-add one without wiring it.
+- MAX_BACKUPS_PER_PAGE (5) controls the localStorage ring-buffer slot count in src/lib/backup.ts — reducing it silently discards older slots without clearing them.
+- BACKUP_DEBOUNCE_MS is the default `debounceMs` of `useAutoBackup` (still overrideable per call, which the tests use).
+- EXPORT_POLL_INTERVAL_MS (2000) is hardcoded as refetchInterval in useExport's useQuery — the constant and the hook value must agree.
+- JSON_BODY_LIMIT is a server-side string consumed by Express middleware, not enforced client-side.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-MAX_BACKUPS_PER_PAGE (line 3): decreasing this value orphans localStorage slots without cleanup — run clearBackups for all pages before deploying a lower value. MAX_EXPORT_MEDIA_SIZE is a soft advisory limit referenced in export logic, not enforced by the file-size check on individual uploads.
+- MAX_BACKUPS_PER_PAGE: decreasing this value orphans localStorage slots without cleanup — run clearBackups for all pages before deploying a lower value.
+- MAX_EXPORT_MEDIA_SIZE is a soft advisory limit referenced in export logic, not enforced by the file-size check on individual uploads.
+- There is deliberately NO section-count cap. `useBackupRecovery` likewise has no time threshold: every newer differing backup is eligible.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

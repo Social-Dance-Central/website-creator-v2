@@ -6,7 +6,7 @@
   "path": "src/lib/public/gallery.ts",
   "purpose": "Normalize gallery image strings and partial objects for public rendering, including generated alt-text defaults.",
   "confidence": "inferred",
-  "reviewed_hash": "7412314a859e",
+  "reviewed_hash": "6d08d07e8a90",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/gallery.ts" language="ts" loc="32" blast_radius="medium" current_hash="7412314a859e" review_status="verified">
+<file_context path="src/lib/public/gallery.ts" language="ts" loc="36" blast_radius="medium" current_hash="6d08d07e8a90" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,6 +52,9 @@ Normalize gallery image strings and partial objects for public rendering, includ
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Never dereference an entry without checking it is a non-null object first: a stored `null` image used to throw here and take the whole published page down. A non-object entry degrades to an empty image (`url: ""` + the generated alt fallback), which is what a numeric entry already did.
+- Runs INSIDE `EnhancedGallerySection` (memoized on the images array identity for progressive loading), NOT at the SectionRenderer boundary like the other item normalizers in `src/lib/public/section-items.ts` — normalizing it at the boundary would build a new array on every render and defeat that memo.
+- The alt-text fallback (`Gallery image N`) is part of the rendered output; changing it changes published pages.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
