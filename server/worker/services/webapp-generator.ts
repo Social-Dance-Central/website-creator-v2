@@ -146,6 +146,13 @@ export function extractChildPages(
  * open-relay hole). Includes per-language overrides for each form section because the public
  * renderer merges translated section content before submitting. Normalized
  * (trimmed/lowercased) and deduped; child-page sections are already part of the sections array.
+ *
+ * NOTE: unlike `formConfigs` in generateWebappBundle (which filters to `show !== false`
+ * because those become the live server.js form endpoints), this intentionally does NOT
+ * filter out hidden forms — a hidden form's configured recipient still ends up in the
+ * allowlist even though no endpoint is mounted for it. That's harmless (an unused allowlist
+ * entry, not an extra endpoint) and keeps the allowlist stable if a form is toggled back on
+ * without redeploying; if that ever changes, apply the same `show !== false` filter here.
  */
 export function extractFormRecipients(pageData: Record<string, unknown>): string[] {
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
