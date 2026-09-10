@@ -48,7 +48,7 @@
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/sections/section-list-grouping.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
@@ -71,7 +71,6 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

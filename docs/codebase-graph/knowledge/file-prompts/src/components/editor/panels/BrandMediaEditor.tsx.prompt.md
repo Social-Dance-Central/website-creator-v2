@@ -38,7 +38,7 @@ Hero background media (image/video) was moved to the Content tab's Hero Media se
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -57,7 +57,7 @@ Hero background media (image/video) was moved to the Content tab's Hero Media se
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

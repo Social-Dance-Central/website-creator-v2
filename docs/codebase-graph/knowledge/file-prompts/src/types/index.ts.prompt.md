@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 109 more — query the graph parts for the full list
+- …and 112 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -210,6 +210,7 @@
 - src/pages/__tests__/SectionPage.test.tsx
 - src/pages/section-page/__tests__/use-section-page-data.test.ts
 - src/store/__tests__/editor-store.test.ts
+- src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct tests; the types are validated indirectly by every test that constructs Page/Section/etc. objects.

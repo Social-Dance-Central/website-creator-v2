@@ -36,7 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
@@ -55,7 +55,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -52,7 +52,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
@@ -81,7 +81,6 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

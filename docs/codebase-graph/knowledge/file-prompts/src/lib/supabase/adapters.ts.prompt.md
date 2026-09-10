@@ -107,6 +107,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
+- src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/lib/supabase/__tests__/adapters.test.ts src/lib/supabase/__tests__/adapters.roundtrip.test.ts src/lib/supabase/__tests__/page-field-registry.test.ts` — the last one fails if a new `pageSchema` field is not added to HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS (an unregistered field is accepted by the editor, dropped by `appPageToDbWrites`, and blank on reload).

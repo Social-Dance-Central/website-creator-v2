@@ -59,7 +59,7 @@
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media/external-media-urls.ts::scanExternalMediaUrls (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/hooks/editor/use-page-crud.ts (imports, medium)
@@ -82,7 +82,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

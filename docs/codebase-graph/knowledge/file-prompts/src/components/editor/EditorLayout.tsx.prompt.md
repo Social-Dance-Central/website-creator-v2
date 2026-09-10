@@ -71,7 +71,7 @@
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
@@ -102,7 +102,6 @@
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/chrome-theme.ts (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 - shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard.
 <!-- AUTO:END shared_state -->

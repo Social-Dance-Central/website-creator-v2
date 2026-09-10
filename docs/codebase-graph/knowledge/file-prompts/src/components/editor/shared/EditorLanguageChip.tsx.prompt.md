@@ -44,7 +44,7 @@
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
@@ -71,7 +71,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

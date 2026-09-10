@@ -4,20 +4,20 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates, conflict/error state, and transient (never-persisted) load diagnostics for degraded/quarantined sections.",
+  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates, conflict/error state, and transient (never-persisted) load diagnostics for degraded/quarantined sections. Exports `createEditorStore`, the per-mount factory that a build-time flag (VITE_YJS_EDITOR) resolves to either the Immer+Zundo factory defined here (createImmerEditorStore) or the Y.Doc-backed factory in editor-store.yjs.ts. The shared EditorStoreApi/EditorState/... types and the ensureItemIds helper now live in editor-store.shared.ts (re-exported here for backward-compatible import paths) so this file and editor-store.yjs.ts do not import each other.",
   "confidence": "verified",
-  "reviewed_hash": "28a896be68a8",
+  "reviewed_hash": "be150f17c2e6",
   "symbols": {
     "createEditorStore": {
-      "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
+      "purpose": "The per-mount editor store factory every consumer calls. A build-time constant: `YJS_EDITOR_ENABLED ? createYjsEditorStore : createImmerEditorStore`, resolved once at module load. Default (flag-OFF) build is byte-identical to before this file split — it always calls createImmerEditorStore.",
+      "confidence": "verified"
+    },
+    "createImmerEditorStore": {
+      "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation.",
       "confidence": "verified"
     },
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides.",
-      "confidence": "verified"
-    },
-    "isRecord": {
-      "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/set `id` on item entries and section content without unsafe casts.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="28a896be68a8" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="be150f17c2e6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,10 +36,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/set `id` on item entries and section content without unsafe casts. [verified]
-- [fn] ensureItemIds (exported) — Stamp a stable `id` (crypto.randomUUID()) onto any item — across the six id-less nested content arrays (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`) — that is missing one. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createEditorStore (exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
+- [fn] createImmerEditorStore (exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +51,16 @@
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/store/editor-store.shared.ts::ensureItemIds (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
+- -> src/store/editor-store.yjs.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -65,87 +68,25 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/panels/advanced/color-maintenance.ts::useThemeColorMaintenance (calls, medium)
-- <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
-- <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
-- <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
-- <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
-- <- src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
-- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
-- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- <- src/components/editor/panels/pages/page-node-presentation.ts::moveTo (calls, medium)
-- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
-- <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
-- <- src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
-- <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
-- <- src/components/editor/panels/sections/section-order.ts::moveByOne (calls, medium)
-- <- src/components/editor/panels/sections/section-order.ts::moveTo (calls, medium)
-- <- src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
-- <- src/components/editor/panels/sections/use-line-background.ts::useLineBackground (calls, medium)
-- <- src/components/editor/panels/sections/use-section-detail-fields.ts::useSectionDetailFields (calls, medium)
-- <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
-- <- src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
-- <- src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
-- <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
-- <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/SaveRecovery.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/hooks/editor/use-autosave.ts (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
+- <- src/hooks/editor/use-before-unload.ts (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
+- <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
+- <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:editorStore
-- shares_data_with <- src/components/editor/EditorLayout.tsx (high)
-- shares_data_with <- src/components/editor/EditorSidebar.tsx (high)
-- shares_data_with <- src/components/editor/panels/AnimationEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/BrandMediaEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/ButtonEffectsEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/CTAPanel.tsx (high)
-- shares_data_with <- src/components/editor/panels/ColorsEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/ContentPanel.tsx (high)
-- shares_data_with <- src/components/editor/panels/DesignPanel.tsx (high)
-- shares_data_with <- src/components/editor/panels/EffectsEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/FooterLinksEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/MediaMigrationSection.tsx (high)
-- shares_data_with <- src/components/editor/panels/SocialLinksEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/TypographyEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/advanced/color-maintenance.ts (high)
-- shares_data_with <- src/components/editor/panels/advanced/use-full-page-transfer.ts (high)
-- shares_data_with <- src/components/editor/panels/pages/PageDetail.tsx (high)
-- shares_data_with <- src/components/editor/panels/pages/SortablePageRow.tsx (high)
-- shares_data_with <- src/components/editor/panels/pages/page-node-presentation.ts (high)
-- shares_data_with <- src/components/editor/panels/pages/use-page-actions.ts (high)
-- shares_data_with <- src/components/editor/panels/pages/use-page-dnd.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/DetailHeader.tsx (high)
-- shares_data_with <- src/components/editor/panels/sections/DetailView.tsx (high)
-- shares_data_with <- src/components/editor/panels/sections/NavigationAssign.tsx (high)
-- shares_data_with <- src/components/editor/panels/sections/SortableSectionRow.tsx (high)
-- shares_data_with <- src/components/editor/panels/sections/section-order.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/use-line-background.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/use-section-detail-fields.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/use-section-list-actions.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/use-section-selection.ts (high)
-- shares_data_with <- src/components/editor/panels/sections/use-sections-dnd.ts (high)
-- shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (high)
 - shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
-- shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
 <!-- AUTO:END shared_state -->
@@ -155,10 +96,10 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and recomputes `loadDiagnostics`.
 - `loadDiagnostics` (D4) is transient, load-time-only state: `setPage` derives `{ quarantinedSectionIds }` (or `null` when clean) by filtering the loaded page's sections through `isQuarantinedSection` — it is NEVER written back onto the `Page`/persisted anywhere, and it drives only the passive advisory in `SaveRecovery`. It does not block `saveStatus`, saving, or autosave.
-- createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
+- createImmerEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers. `createEditorStore` (the name every consumer imports) is a build-time constant selecting between `createImmerEditorStore` (flag OFF, default) and `createYjsEditorStore` (flag ON, `editor-store.yjs.ts`) — both satisfy the same structural `EditorStoreApi` (defined in `editor-store.shared.ts`), so no consumer branches on the flag.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
 - setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
-- `ensureItemIds` (Slice 2, exported) mirrors `ensurePageNodes`'s idempotent-by-reference contract, but for the six nested content-item arrays named in `ITEM_ARRAY_KEYS` (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`): it stamps a `crypto.randomUUID()` onto any item missing an `id`, and returns the SAME `sections` array reference when nothing needed one. `setPage` chains it after `ensurePageNodes` so both migrations run in a single load, and marks the page dirty when EITHER migration actually changed anything (`nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated`) — so a page with id-less items loads dirty (one Save persists the backfill) while an already-ided page loads clean with no version churn.
+- `ensureItemIds` (Slice 2; implemented in `editor-store.shared.ts`, re-exported here) mirrors `ensurePageNodes`'s idempotent-by-reference contract, but for the six nested content-item arrays named in `ITEM_ARRAY_KEYS` (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`): it stamps a `crypto.randomUUID()` onto any item missing an `id`, and returns the SAME `sections` array reference when nothing needed one. `setPage` chains it after `ensurePageNodes` so both migrations run in a single load, and marks the page dirty when EITHER migration actually changed anything (`nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated`) — so a page with id-less items loads dirty (one Save persists the backfill) while an already-ided page loads clean with no version churn.
 - Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
 - `updatePage` accepts either a literal `Partial<Page>` patch or a recipe `(livePage) => Partial<Page>`. Any handler that DERIVES its patch from the current page (recoloring the whole `sections` array, rewriting the whole `translations` object) must use the recipe form: the recipe is resolved against `get().page` at call time, whereas a value computed from a rendered `page` prop is a stale snapshot and writing a whole sub-object back from it silently reverts every edit made since that render.
 - Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY.

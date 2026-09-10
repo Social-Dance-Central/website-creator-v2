@@ -47,7 +47,7 @@
 - -> src/lib/supabase/queries.ts::checkIsAdmin (calls, medium)
 - -> src/lib/supabase/queries.ts::createPage (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
-- -> src/store/editor-store.ts::createEditorStore (calls, medium)
+- -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)

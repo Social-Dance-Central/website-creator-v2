@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="low" current_hash="def76512b60e" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="def76512b60e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
+- <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- src/lib/editor/yjs/materialize.ts (imports, medium)
+- <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

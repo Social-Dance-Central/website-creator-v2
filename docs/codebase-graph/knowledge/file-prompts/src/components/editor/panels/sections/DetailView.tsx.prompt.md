@@ -51,7 +51,7 @@
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getAllowedLayouts (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/panels/sections/background-group.tsx (imports, medium)
 - -> src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 - -> src/components/editor/panels/sections/content-group.tsx (imports, medium)
@@ -83,7 +83,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

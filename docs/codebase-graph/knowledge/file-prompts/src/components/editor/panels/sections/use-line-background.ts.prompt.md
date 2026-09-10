@@ -36,7 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/section-layout-matrix.ts::getLineSectionIds (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isCardGridLayout (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -53,7 +53,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
