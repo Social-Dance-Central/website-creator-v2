@@ -5,10 +5,11 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Translation } from "@/types";
+import type { UpdatePage } from "@/store";
 
 interface FooterInfoEditorProps {
   page: Page;
-  updatePage: (updates: Partial<Page>) => void;
+  updatePage: UpdatePage;
   /** Hide the internal "Footer Information" heading + Card box (used when embedded
    * in a PanelGroup, which supplies its own title). Default false keeps standalone use. */
   hideHeading?: boolean;
@@ -24,7 +25,12 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
     if (isDefaultLanguage) {
       updatePage({ [field]: value });
     } else {
-      updatePage({ translations: updateTranslation(page, field, value).translations });
+      // Read-modify-write against the LIVE page: `page` here is a render
+      // snapshot, and writing the whole `translations` object back from it
+      // reverts anything edited since that render (C8).
+      updatePage((live) => ({
+        translations: updateTranslation(live, field, value).translations,
+      }));
     }
   };
 

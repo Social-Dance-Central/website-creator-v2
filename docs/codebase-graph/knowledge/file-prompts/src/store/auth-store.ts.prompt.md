@@ -6,7 +6,7 @@
   "path": "src/store/auth-store.ts",
   "purpose": "Maintain authentication state and clear server caches when the user changes.",
   "confidence": "verified",
-  "reviewed_hash": "23e127b0739b",
+  "reviewed_hash": "84a4faace8ec",
   "symbols": {
     "AuthActions": {
       "purpose": "Interface: setUser, setAdmin, setLoading, setInitialized, reset — all store mutators.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" loc="50" blast_radius="high" current_hash="23e127b0739b" review_status="verified">
+<file_context path="src/store/auth-store.ts" language="ts" loc="63" blast_radius="high" current_hash="84a4faace8ec" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

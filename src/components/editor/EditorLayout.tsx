@@ -4,7 +4,8 @@
  * mobile sheet sidebar, fullscreen preview overlay, backup recovery dialog.
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useStore } from "zustand";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -32,8 +33,8 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
-import type { EditorStoreApi } from "@/store";
-import type { Page, Section, SectionType } from "@/types";
+import type { EditorStore, EditorStoreApi } from "@/store";
+import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 // Sidebar sizing constants
@@ -41,6 +42,19 @@ const SIDEBAR_WIDTH_KEY = "editorSidebarWidth";
 const DEFAULT_SIDEBAR_SIZE = 25;
 const MIN_SIDEBAR_SIZE = 15;
 const MAX_SIDEBAR_SIZE = 50;
+
+// Module-level selectors: a selector must return a stable value for an unchanged
+// store, so they can never be inline arrow functions that allocate.
+/** Select the page currently being edited. */
+const selectPage = (s: EditorStore) => s.page;
+/** Select the save-lifecycle status driving the status strip's dot. */
+const selectSaveStatus = (s: EditorStore) => s.saveStatus;
+/** Select the timestamp of the last successful save. */
+const selectLastSavedAt = (s: EditorStore) => s.lastSavedAt;
+/** Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). */
+const selectPastCount = (t: { pastStates: unknown[] }) => t.pastStates.length;
+/** Count the zundo redo stack (drives `canRedo`). */
+const selectFutureCount = (t: { futureStates: unknown[] }) => t.futureStates.length;
 
 function getInitialSidebarSize(): number {
   try {
@@ -131,25 +145,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     if (resumeBackupOnMount) triggerBackup();
   }, [resumeBackupOnMount, triggerBackup]);
 
-  // Subscribe to editor store directly
-  const [page, setPageState] = useState<Page | null>(
-    () => storeApi.getState().page,
-  );
-  const [saveStatus, setSaveStatus] = useState(
-    () => storeApi.getState().saveStatus,
-  );
-  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(
-    () => storeApi.getState().lastSavedAt,
-  );
-
-  useEffect(() => {
-    const unsub = storeApi.subscribe((state) => {
-      setPageState(state.page);
-      setSaveStatus(state.saveStatus);
-      setLastSavedAt(state.lastSavedAt);
-    });
-    return unsub;
-  }, [storeApi]);
+  // Subscribe to the editor store through zustand's useStore (useSyncExternalStore
+  // under the hood), so React owns the subscription: no mount-vs-subscribe gap and
+  // no extra render pass per state field.
+  const page = useStore(storeApi, selectPage);
+  const saveStatus = useStore(storeApi, selectSaveStatus);
+  const lastSavedAt = useStore(storeApi, selectLastSavedAt);
 
   // Reflect the page being edited in the browser tab title. Falls back to the
   // branded default when no page is loaded yet. Restores the default on unmount
@@ -164,20 +165,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     };
   }, [page?.title]);
 
-  // Undo/redo from zundo temporal store
-  const temporalStore = storeApi.temporal.getState();
-  const [canUndo, setCanUndo] = useState(() => temporalStore.pastStates.length > 0);
-  const [canRedo, setCanRedo] = useState(() => temporalStore.futureStates.length > 0);
-  const [historyCount, setHistoryCount] = useState(() => temporalStore.pastStates.length);
-
-  useEffect(() => {
-    const unsub = storeApi.temporal.subscribe((state) => {
-      setCanUndo(state.pastStates.length > 0);
-      setCanRedo(state.futureStates.length > 0);
-      setHistoryCount(state.pastStates.length);
-    });
-    return unsub;
-  }, [storeApi]);
+  // Undo/redo from the zundo temporal store (a zustand store of its own).
+  const historyCount = useStore(storeApi.temporal, selectPastCount);
+  const futureCount = useStore(storeApi.temporal, selectFutureCount);
+  const canUndo = historyCount > 0;
+  const canRedo = futureCount > 0;
 
   // Unsaved-change count for the status strip (§2.2) — derived from the same
   // zundo temporal store, tracked against a save marker (history.ts).
@@ -271,8 +263,15 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   // Prevent tab close when there are unsaved changes
   useBeforeUnload(storeApi);
 
-  // Keyboard shortcuts: Ctrl+S save, Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen
-  useKeyboardShortcuts(storeApi, { onSave: () => { void handleSave(); } });
+  // Keyboard shortcuts: Ctrl+S save, Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit
+  // fullscreen. The options object is memoized: useKeyboardShortcuts depends on
+  // `onSave`, so a fresh inline callback would re-register the window keydown
+  // listener on every render of the whole editor.
+  const shortcutOptions = useMemo(
+    () => ({ onSave: () => { void handleSave(); } }),
+    [handleSave],
+  );
+  useKeyboardShortcuts(storeApi, shortcutOptions);
 
   const sidebarProps = {
     page,

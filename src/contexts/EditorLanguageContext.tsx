@@ -1,3 +1,16 @@
+/**
+ * @file EditorLanguageContext.tsx
+ * @description Owns the editor's *editing language*: which of the page's enabled
+ * languages the translatable panels currently read and write, plus the pure
+ * helpers that read a translated value out of a Page and produce the updated Page.
+ *
+ * Consumed by every translation-aware surface (SEO/Footer/Sections/Pages panels
+ * and the EditorLanguageChip). Invariants: the helpers are PURE — they take a
+ * Page and return a new Page, they never touch the store, so callers must pass
+ * the LIVE page and persist only `{ translations }`. On the default language the
+ * writes go to the base fields instead of `translations`.
+ */
+
 import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import type { Page, Translation } from "@/types";
 import { TRANSLATABLE_PAGE_FIELD_KEYS } from "@/lib/public/translatable-fields";

@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.",
   "confidence": "verified",
-  "reviewed_hash": "5f7c75c0656d",
+  "reviewed_hash": "ff94a574165b",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="443" blast_radius="high" current_hash="5f7c75c0656d" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="442" blast_radius="high" current_hash="ff94a574165b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,13 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 45) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 79, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] selectPage (line 49) — Select the page currently being edited. [docstring]
+- [fn] selectSaveStatus (line 51) — Select the save-lifecycle status driving the status strip's dot. [docstring]
+- [fn] selectLastSavedAt (line 53) — Select the timestamp of the last successful save. [docstring]
+- [fn] selectPastCount (line 55) — Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). [docstring]
+- [fn] selectFutureCount (line 57) — Count the zundo redo stack (drives `canRedo`). [docstring]
+- [fn] getInitialSidebarSize (line 59) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 93, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,6 +113,7 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check. The options object handed to `useKeyboardShortcuts` is memoized on `handleSave`, because the hook depends on `onSave` and a fresh inline callback would re-register the window keydown listener on every render of the whole editor.
 Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -118,6 +124,7 @@ A monitoring timeout is not a failed server job. Do not overwrite unresolved loc
 - Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
 - The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
 - History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
+- Any new `useStore` selector must return a stable value for an unchanged store. A selector that builds an object/array (`s.page?.sections ?? []`) must hoist the fallback to a module const, or useSyncExternalStore loops forever.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
