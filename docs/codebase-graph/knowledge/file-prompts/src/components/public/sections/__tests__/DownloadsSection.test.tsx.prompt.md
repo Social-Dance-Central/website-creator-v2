@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/DownloadsSection.test.tsx",
   "purpose": "Test DownloadsSection: empty-state variants, download link href/download/target attributes, name/fileName fallback, description, KB/MB size formatting, and null-item filtering.",
   "confidence": "verified",
-  "reviewed_hash": "105ca08fcf5b",
+  "reviewed_hash": "6d48d44da852",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/DownloadsSection.test.tsx" language="tsx" loc="85" blast_radius="low" current_hash="105ca08fcf5b" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/DownloadsSection.test.tsx" language="tsx" loc="86" blast_radius="low" current_hash="6d48d44da852" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Test DownloadsSection: empty-state variants, download link href/download/target 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/DownloadsSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "b343348e8edd",
+  "reviewed_hash": "e70a1498e68d",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" loc="83" blast_radius="medium" current_hash="b343348e8edd" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" loc="84" blast_radius="medium" current_hash="e70a1498e68d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -79,7 +79,7 @@ Register every renderable section's typed lazy import and prefetch all public se
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-SECTION_LOADERS is exhaustive for every SectionTypeValue except EMPTY and METADATA, which intentionally render no component. Each `lazy()` call indexes its concrete loader directly so TypeScript preserves the component's real props. Chunk warming derives from the same map and is best-effort and browser-only.
+SECTION_LOADERS is exhaustive for every SectionTypeValue except EMPTY and METADATA, which intentionally render no component. Each `lazy()` call indexes its concrete loader directly so TypeScript preserves the component's real props. Chunk warming derives from the same map and is best-effort and browser-only; it tests `"requestIdleCallback" in window` (genuinely absent in jsdom/older Safari) and falls back to `setTimeout`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

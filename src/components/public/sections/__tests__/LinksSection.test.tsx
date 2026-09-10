@@ -3,6 +3,7 @@ import { cloneElement, type ReactElement, type ComponentType } from "react";
 import { render as rtlRender } from "@testing-library/react";
 import LinksSectionImpl from "../LinksSection";
 import type { EffectiveColors, StyleSettings } from "@/types";
+import { toLinkItems } from "@/lib/public/section-items";
 
 // LinksSection uses usePreviewNav and usePreviewDocument — both resolve from
 // context and fall back gracefully (null / document) when no provider is present.
@@ -30,8 +31,13 @@ const LinksSection = LinksSectionImpl as unknown as ComponentType<Record<string,
 
 // Wrap testing-library render so every LinksSection gets its required style
 // props without touching each call site (no key overlap with links).
-function render(ui: ReactElement) {
-  return rtlRender(cloneElement(ui, STYLE_PROPS));
+// `links` are written here as RAW stored items, so they go through the same
+// boundary normalizer SectionRenderer applies (toLinkItems) before rendering.
+function render(ui: ReactElement<Record<string, unknown>>) {
+  const raw = (ui.props as { links?: unknown[] }).links;
+  return rtlRender(
+    cloneElement(ui, raw ? { ...STYLE_PROPS, links: toLinkItems(raw) } : STYLE_PROPS),
+  );
 }
 
 // ---------------------------------------------------------------------------

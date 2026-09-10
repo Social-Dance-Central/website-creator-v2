@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/AttributesSection.test.tsx",
   "purpose": "Test AttributesSection rendering: empty state, string/URL/span items, external link attributes, alignment classes, and PreviewNavProvider intercept for internal paths.",
   "confidence": "verified",
-  "reviewed_hash": "74b92df9c422",
+  "reviewed_hash": "5355345bda53",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/AttributesSection.test.tsx" language="tsx" loc="130" blast_radius="low" current_hash="74b92df9c422" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/AttributesSection.test.tsx" language="tsx" loc="131" blast_radius="low" current_hash="5355345bda53" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,6 +26,7 @@ Test AttributesSection rendering: empty state, string/URL/span items, external l
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PreviewNavContext.tsx
 - src/components/public/sections/AttributesSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

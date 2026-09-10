@@ -600,6 +600,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 287 LOC — (no exports)
+- ssg-hydration.test.tsx 🧪 — 182 LOC — (no exports)
 - ssg-prerender.test.tsx 🧪 — 104 LOC — (no exports)
 
 ### src/components/public/blog/
@@ -660,61 +661,62 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/sections/
 
 - AboutSection.tsx — 12 LOC — AboutSection
-- AttributesSection.tsx — 106 LOC — AttributesSection
+- AttributesSection.tsx — 89 LOC — AttributesSection
 - BlogSection.tsx — 220 LOC — BlogSection
 - ButtonSection.tsx — 95 LOC — ButtonSection
 - CountdownSection.tsx — 304 LOC — CountdownSection
-- DetailsSection.tsx — 114 LOC — DetailsSection
-- DownloadsSection.tsx — 102 LOC — DownloadsSection
+- DetailsSection.tsx — 99 LOC — DetailsSection
+- DownloadsSection.tsx — 79 LOC — DownloadsSection
 - EnhancedGallerySection.tsx — 478 LOC — EnhancedGallerySection
-- FormSection.tsx — 462 LOC — FormSection
-- HeroBlockSection.tsx — 118 LOC — HeroBlockSection
-- HighlightsSection.tsx — 123 LOC — HighlightsSection
+- FormSection.tsx — 436 LOC — FormSection
+- HeroBlockSection.tsx — 119 LOC — HeroBlockSection
+- HighlightsSection.tsx — 108 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 59 LOC — ImageSection
-- InfoSection.tsx — 66 LOC — InfoSection
-- LinksSection.tsx — 97 LOC — LinksSection
+- InfoSection.tsx — 53 LOC — InfoSection
+- LinksSection.tsx — 77 LOC — LinksSection
 - LocationSection.tsx — 36 LOC — LocationSection
-- PricingSection.tsx — 200 LOC — PricingSection
+- PricingSection.tsx — 166 LOC — PricingSection
 - ScriptSection.tsx — 82 LOC — ScriptSection
-- section-loaders.ts — 83 LOC — SECTION_LOADERS, AboutSection, HighlightsSection, InfoSection, AttributesSection, TestimonialsSection, BlogSection, CountdownSection, ImageSection, VideoSection, +14 more
-- SectionRenderer.tsx — 362 LOC — SectionRenderer
+- section-loaders.ts — 84 LOC — SECTION_LOADERS, AboutSection, HighlightsSection, InfoSection, AttributesSection, TestimonialsSection, BlogSection, CountdownSection, ImageSection, VideoSection, +14 more
+- SectionRenderer.tsx — 455 LOC — SectionRenderer
 - ShortcodeSection.tsx — 82 LOC — ShortcodeSection
-- TestimonialsSection.tsx — 168 LOC — TestimonialsSection
+- TestimonialsSection.tsx — 145 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 191 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 
 ### src/components/public/sections/__tests__/
 
 - AboutSection.test.tsx 🧪 — 45 LOC — (no exports)
-- AttributesSection.test.tsx 🧪 — 130 LOC — (no exports)
+- AttributesSection.test.tsx 🧪 — 131 LOC — (no exports)
 - BlogSection.test.tsx 🧪 — 269 LOC — (no exports)
 - ButtonSection.test.tsx 🧪 — 155 LOC — (no exports)
 - CountdownSection.test.tsx 🧪 — 127 LOC — (no exports)
-- DetailsSection.test.tsx 🧪 — 147 LOC — (no exports)
-- DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
+- DetailsSection.test.tsx 🧪 — 149 LOC — (no exports)
+- DownloadsSection.test.tsx 🧪 — 86 LOC — (no exports)
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 64 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 223 LOC — (no exports)
-- FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
-- FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
+- FormSection.a11y.test.tsx 🧪 — 74 LOC — (no exports)
+- FormSection.behavior.test.tsx 🧪 — 274 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)
 - FormSection.extra.test.tsx 🧪 — 197 LOC — (no exports)
 - FormSection.gaps.test.tsx 🧪 — 232 LOC — (no exports)
 - HeroBlockSection.test.tsx 🧪 — 201 LOC — (no exports)
-- HighlightsSection.test.tsx 🧪 — 149 LOC — (no exports)
+- HighlightsSection.test.tsx 🧪 — 150 LOC — (no exports)
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
-- InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
-- LinksSection.test.tsx 🧪 — 171 LOC — (no exports)
+- InfoSection.test.tsx 🧪 — 108 LOC — (no exports)
+- LinksSection.test.tsx 🧪 — 177 LOC — (no exports)
 - LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
-- PricingSection.test.tsx 🧪 — 342 LOC — (no exports)
+- PricingSection.test.tsx 🧪 — 346 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
+- SectionRenderer.malformed.test.tsx 🧪 — 177 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 181 LOC — (no exports)
 - ShortcodeSection.test.tsx 🧪 — 146 LOC — (no exports)
-- TestimonialsSection.test.tsx 🧪 — 168 LOC — (no exports)
+- TestimonialsSection.test.tsx 🧪 — 169 LOC — (no exports)
 - TicketTailorSection.coverage.test.tsx 🧪 — 204 LOC — (no exports)
 - TicketTailorSection.test.tsx 🧪 — 99 LOC — (no exports)
 - VideoSection.test.tsx 🧪 — 139 LOC — (no exports)
@@ -910,7 +912,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 328 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
-- gallery.ts — 32 LOC — normalizeGalleryImages
+- gallery.ts — 36 LOC — normalizeGalleryImages
 - head-serialize.ts — 124 LOC — serializeHead
 - icon-utils.ts — 258 LOC — getIconComponent
 - image-cdn.ts — 281 LOC — cdnImage, cdnImageSrcSet, PictureSources, cdnPictureSources, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
@@ -918,15 +920,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - normalize-site-base-url.ts — 49 LOC — normalizeSiteBaseUrl
 - page-url.ts — 30 LOC — sectionOwnsPageUrl
-- pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
+- pricing-layout.ts — 42 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - responsive-image-css.ts — 52 LOC — MOBILE_MAX, responsiveBgMediaCss, blackOverlayGradient
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
 - route-head.ts — 209 LOC — HeadModel, buildRouteHead
-- schema-org.ts — 172 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
+- schema-org.ts — 176 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
+- section-fields.ts — 138 LOC — ContentOf, ContentBag, SectionContentBag, sectionFields, readStr, readNum, readBool, readArr, readRaw, readLegacy
+- section-items.ts — 198 LOC — PublicDownloadFile, PublicLinkItem, PublicPricingTier, PublicTestimonial, toHighlightItems, toAttributeItems, toFaqItems, toDownloadFiles, toLinkItems, toTestimonialItems, +5 more
 - section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 59 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass, FullWidthInset, fullWidthInsetClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
-- subpage-head.ts — 110 LOC — SubPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical, subPageHeadFields
+- subpage-head.ts — 113 LOC — SubPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical, subPageHeadFields
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
 - translatable-fields.ts — 43 LOC — TRANSLATABLE_PAGE_FIELD_KEYS, TranslatablePageFieldKey
@@ -943,7 +947,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - normalize-site-base-url.test.ts 🧪 — 46 LOC — (no exports)
-- pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
+- pricing-layout.test.ts 🧪 — 67 LOC — (no exports)
 - responsive-image-css.test.ts 🧪 — 40 LOC — (no exports)
 - route-head.test.ts 🧪 — 139 LOC — (no exports)
 - schema-org.test.ts 🧪 — 102 LOC — (no exports)
