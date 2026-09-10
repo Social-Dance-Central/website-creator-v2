@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "47d3a7a02366",
+  "reviewed_hash": "0276995e42c7",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="287" blast_radius="medium" current_hash="47d3a7a02366" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="0276995e42c7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` route (via the thin `src/pages/SectionPage.tsx` wrapper) and the exported site's `/:slug` template. The former third copy in `src/pages/SectionPage.tsx` was collapsed into a wrapper, so only TWO shells remain — this one and `src/components/public/PublicLanding.tsx` (home) — and they share `PageChrome`, `buildSectionBlocks` and `src/lib/public/cta-props.ts`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,12 +29,14 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 50, exported) — verified [verified]
+- [fn] SectionPagePreview (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
@@ -61,6 +60,8 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -74,11 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-hash-scroll.ts (imports, medium)
 - -> src/hooks/public/use-public-language.ts (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
-- -> src/hooks/public/use-schema-org.ts (imports, medium)
-- -> src/hooks/public/use-style-settings.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/cta-props.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -86,15 +83,17 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -140,13 +139,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 TWO-SHELL SYNC RULE: this file (sub-page) and `src/components/public/PublicLanding.tsx` (home) are the only public shells. Structural changes (section filtering, chrome, CTA props, providers) usually need the mirror change there — or, better, belong in the shared pieces: `PageChrome.tsx`, `build-section-blocks.tsx`, `src/lib/public/cta-props.ts`. `src/pages/SectionPage.tsx` is now a thin data wrapper and needs no rendering changes.

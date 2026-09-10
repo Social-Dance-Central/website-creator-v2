@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-schema-org.coverage.test.ts",
   "purpose": "Cover useSchemaOrg gaps: FAQPage schema injection from info sections, HTML-tag and entity stripping, empty/hidden section exclusion, update-in-place reuse of script tag, and omission of missing Organisation description.",
   "confidence": "verified",
-  "reviewed_hash": "b0562ff07eb8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-schema-org.coverage.test.ts" language="ts" loc="236" blast_radius="low" current_hash="b0562ff07eb8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover useSchemaOrg gaps: FAQPage schema injection from info sections, HTML-tag and entity stripping, empty/hidden section exclusion, update-in-place reuse of script tag, and omission of missing Organisation description.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-schema-org.coverage.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

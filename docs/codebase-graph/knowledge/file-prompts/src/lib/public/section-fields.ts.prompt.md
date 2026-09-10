@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-fields.ts",
   "purpose": "Read a public section's content bag through helpers that check each key against the section type's own content schema at compile time.",
   "confidence": "verified",
-  "reviewed_hash": "4763d31339be",
+  "reviewed_hash": "aae6dc6f427b",
   "symbols": {
     "isRecord": {
       "purpose": "narrows an unknown value to a non-null object",
@@ -51,12 +51,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-fields.ts" language="ts" loc="138" blast_radius="medium" current_hash="4763d31339be" review_status="verified">
+<file_context path="src/lib/public/section-fields.ts" language="ts" blast_radius="medium" current_hash="aae6dc6f427b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Read a public section's content bag through helpers that check each key against the section type's own content schema at compile time.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `UnknownSection.type` is `z.string()`, so a `case` narrows nothing and every content read used to degrade to `Record<string, unknown>` + blind coercers. These readers restore compile-time checking of the KEY and its DECLARED type without validating at runtime.
 <!-- SEMANTIC:END purpose-notes -->
@@ -64,15 +61,15 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord (line 73) — narrows an unknown value to a non-null object [verified]
-- [fn] sectionFields (line 82, exported) — tags a section's raw content with the content schema of the given type (empty bag when the type does not match) [verified]
-- [fn] value (line 90) — untyped property read shared by every reader [verified]
-- [fn] readStr (line 95, exported) — reads a declared string/string-enum content key, returning undefined unless the stored value really is a string [verified]
-- [fn] readNum (line 101, exported) — reads a declared number content key, returning undefined unless the stored value really is a number [verified]
-- [fn] readBool (line 107, exported) — reads a declared boolean content key, returning undefined unless the stored value really is a boolean [verified]
-- [fn] readArr (line 113, exported) — reads a declared array content key, returning undefined unless the stored value really is an array [verified]
-- [fn] readRaw (line 126, exported) — reads a declared key without a runtime type check - for values handed straight to a normalizer [verified]
-- [fn] readLegacy (line 135, exported) — reads a key the content schema never declared (passthrough legacy data), the documented escape hatch [verified]
+- [fn] isRecord — narrows an unknown value to a non-null object [verified]
+- [fn] sectionFields (exported) — tags a section's raw content with the content schema of the given type (empty bag when the type does not match) [verified]
+- [fn] value — untyped property read shared by every reader [verified]
+- [fn] readStr (exported) — reads a declared string/string-enum content key, returning undefined unless the stored value really is a string [verified]
+- [fn] readNum (exported) — reads a declared number content key, returning undefined unless the stored value really is a number [verified]
+- [fn] readBool (exported) — reads a declared boolean content key, returning undefined unless the stored value really is a boolean [verified]
+- [fn] readArr (exported) — reads a declared array content key, returning undefined unless the stored value really is an array [verified]
+- [fn] readRaw (exported) — reads a declared key without a runtime type check - for values handed straight to a normalizer [verified]
+- [fn] readLegacy (exported) — reads a key the content schema never declared (passthrough legacy data), the documented escape hatch [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -129,13 +126,7 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

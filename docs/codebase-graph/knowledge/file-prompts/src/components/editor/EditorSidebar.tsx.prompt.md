@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "799a0e32f2bb",
+  "reviewed_hash": "9a4276a95ca9",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,25 +43,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="335" blast_radius="medium" current_hash="799a0e32f2bb" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="9a4276a95ca9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] heroDisplaySummary (line 64) — Summarize the enabled hero display elements for the collapsed sidebar group. [verified]
-- [fn] heroLayoutSummary (line 75) — Format the selected hero layout and height into a collapsed-group summary. [verified]
-- [fn] heroMediaSummary (line 81) — Summarize the configured hero image or video and its blur amount. [verified]
-- [fn] ctaSummary (line 89) — Count enabled hero, footer and floating CTA placements for the sidebar summary. [verified]
-- [fn] socialSummary (line 97) — Format the number of configured social links for the sidebar summary. [verified]
-- [fn] PlaceholderPanel (line 122) — Empty-state fallback rendered inside any tab when page is null. [verified]
-- [fn] EditorSidebar (line 131, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
+- [fn] heroDisplaySummary — Summarize the enabled hero display elements for the collapsed sidebar group. [verified]
+- [fn] heroLayoutSummary — Format the selected hero layout and height into a collapsed-group summary. [verified]
+- [fn] heroMediaSummary — Summarize the configured hero image or video and its blur amount. [verified]
+- [fn] ctaSummary — Count enabled hero, footer and floating CTA placements for the sidebar summary. [verified]
+- [fn] socialSummary — Format the number of configured social links for the sidebar summary. [verified]
+- [fn] PlaceholderPanel — Empty-state fallback rendered inside any tab when page is null. [verified]
+- [fn] EditorSidebar (exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -107,7 +104,7 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 - -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -129,19 +126,21 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The "Advanced" tab is only mounted when isAdmin is true (from auth-store); non-admin users never see it in the tab list or TabsContent.
+- The tab registry lives in `src/constants/editor-tabs.ts` (`EDITOR_TABS` + `EDITOR_ADMIN_TAB`), not here: the ui-store derives its `activeTab` union from the same registry, so a tab added inline in this file would be unselectable. Add tabs there.
+- The "Advanced"/Admin tab is only mounted when isAdmin is true (from auth-store); non-admin users never see it in the tab list or TabsContent. It is still a legal `activeTab` value.
 - focusSectionId handling uses double-rAF (two nested requestAnimationFrame calls) to ensure the DOM has settled after the tab switch before attempting scrollIntoView.
 - PlaceholderPanel is rendered inside every tab when page is null — panels must never be rendered without a page.
 - The active tab state lives in ui-store (activeTab / setActiveTab), not local component state, so it survives sidebar remounts.
 - The "analytics" tab value renders SEOPanel — the label/value mismatch ("Analytics" label, "analytics" value, SEOPanel content) is intentional UX naming; do not rename the value without updating ui-store consumers.
+- The `updatePage` passed down is typed `UpdatePage` (from @/store), so panels can hand it either a literal patch or a read-modify-write recipe. Do not narrow it back to `(u: Partial<Page>) => void` — that silently forces panels into the stale-snapshot pattern.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 85-97 (focusSectionId useEffect, v8 ignore): The double-rAF scroll is excluded from coverage. If SectionsPanel changes how it renders section cards (removing data-section-id attribute), the scroll silently no-ops without any error.
-- Lines 68-69 (useUIStore / useAuthStore): Both are imported from "@/store" — ensure the re-export barrel stays in sync if store files are renamed.
-- Lines 73-75 (updatePage inline fn): updatePage is defined inline each render; it is stable in practice (storeApi.getState() is stable) but is not memoized — passing it to child panels could cause unnecessary re-renders if panels use React.memo.
+- The focusSectionId useEffect (v8-ignored): the double-rAF scroll is excluded from coverage. If SectionsPanel changes how it renders section cards (removing the data-section-id attribute), the scroll silently no-ops without any error.
+- useUIStore / useAuthStore are imported from "@/store" — ensure the re-export barrel stays in sync if store files are renamed.
+- `updatePage` is defined inline each render; it is stable in practice (storeApi.getState() is stable) but is not memoized — passing it to child panels could cause unnecessary re-renders if panels use React.memo.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -157,13 +156,7 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - Adding a new tab: add entry to TABS const AND a corresponding TabsContent block. If the tab should be admin-only, follow the Advanced tab pattern (conditional render outside TABS array).

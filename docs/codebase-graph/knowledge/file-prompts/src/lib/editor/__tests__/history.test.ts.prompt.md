@@ -6,7 +6,6 @@
   "path": "src/lib/editor/__tests__/history.test.ts",
   "purpose": "Unit tests for history.ts — unsavedCount 0/3/0 across edits+save, changesSince step counting, rollbackTo undoes exactly N (redoable) and no-ops at target.",
   "confidence": "heuristic",
-  "reviewed_hash": "a0ceeb8fbd98",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/__tests__/history.test.ts" language="ts" loc="140" blast_radius="low" current_hash="a0ceeb8fbd98" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for history.ts — unsavedCount 0/3/0 across edits+save, changesSince step counting, rollbackTo undoes exactly N (redoable) and no-ops at target.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/editor/__tests__/history.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

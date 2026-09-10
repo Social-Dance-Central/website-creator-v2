@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/normalize-site-base-url.test.ts",
   "purpose": "Unit tests for normalizeSiteBaseUrl: collapsed-protocol repair, bare-host prepend, trailing-slash strip, relative/empty -> '' guard, and already-valid pass-through.",
   "confidence": "heuristic",
-  "reviewed_hash": "91a1d9796861",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/normalize-site-base-url.test.ts" language="ts" loc="46" blast_radius="low" current_hash="91a1d9796861" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for normalizeSiteBaseUrl: collapsed-protocol repair, bare-host prepend, trailing-slash strip, relative/empty -> '' guard, and already-valid pass-through.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/normalize-site-base-url.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -4,9 +4,8 @@
 ```json
 {
   "path": "server/web/routes/__tests__/media-transcode.test.ts",
-  "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.",
+  "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, page ownership, video-key guard, cache-busted URLs, missing DATABASE_URL, enqueue success and failure) and /migrate-media-to-r2 filename derivation/validation.",
   "confidence": "verified",
-  "reviewed_hash": "a944cb6447e9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" loc="262" blast_radius="low" current_hash="a944cb6447e9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

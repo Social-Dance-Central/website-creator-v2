@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelSection.tsx",
-  "purpose": "Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.",
+  "purpose": "Editor-sidebar empty-state block: despite the filename this module exports only the chrome-only EmptyState, rendered by EditorSidebar for every tab with no page loaded.",
   "confidence": "verified",
-  "reviewed_hash": "5a1587e5d281",
+  "reviewed_hash": "ed79a854560d",
   "symbols": {
     "EmptyState": {
       "purpose": "Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="45" blast_radius="medium" current_hash="5a1587e5d281" review_status="verified">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" blast_radius="medium" current_hash="ed79a854560d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Only `EmptyState` remains after the Editor Panel System refactor; the old heading/division helpers were deleted because every panel now uses `PanelGroup`/`PanelList`. No state of its own.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Only `EmptyState` remains after the Editor Panel System refactor; the old headin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EmptyState (line 21, exported) — Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders. [verified]
+- [fn] EmptyState (exported) — Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -79,13 +76,7 @@ No dedicated test file. EmptyState is exercised indirectly via EditorSidebar's P
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

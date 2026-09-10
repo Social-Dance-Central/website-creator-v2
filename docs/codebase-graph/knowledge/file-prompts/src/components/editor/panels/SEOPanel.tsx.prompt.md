@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "b3f447c132e1",
+  "reviewed_hash": "2e294b618dc3",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="304" blast_radius="medium" current_hash="b3f447c132e1" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="2e294b618dc3" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (line 37, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +64,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
+- -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -88,9 +86,11 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `seo_title` and `seo_description` are translation-aware: reads use `getTranslatedValue(page, field)`, writes branch on `isDefaultLanguage` — default language writes the base page field, other languages write to `page.translations` only.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8). The non-default branch here builds `translations` from `updateTranslation(live, …)`.
 - All other SEO fields (`focus_keyword`, `seo_keywords`, `canonical_url`, `robots_index`, `robots_follow`, `og_title`, `og_description`, `twitter_card_type`, `logo_alt`, `favicon`, `seo_image`, `og_image_alt`) are NOT translation-aware and write directly to the page regardless of active language.
 - `isValidCanonicalUrl` returns false for empty/blank strings (guard: `!url || !url.trim()`), so the amber warning shows whenever the field is unset.
 - The Canonical URL input normalizes ON BLUR via `normalizeSiteBaseUrl` (`@/lib/public/normalize-site-base-url`): repairs `https:/host`, prepends `https://` for a bare host, strips trailing slashes. Unusable input (normalizer returns "") is left untouched so the user can fix it. This is the source-side complement to the generator-side normalize in scaffold.ts.
+- The `updatePage` prop is typed `UpdatePage` (from @/store) so it can carry the recipe form; do not narrow it to `(u: Partial<Page>) => void`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -118,13 +118,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

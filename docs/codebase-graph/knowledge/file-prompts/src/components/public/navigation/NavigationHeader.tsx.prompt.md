@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "355211bfb616",
+  "reviewed_hash": "66534ed47619",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="476" blast_radius="medium" current_hash="355211bfb616" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="66534ed47619" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 navItems is built via useMemo purely from sections — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. NavItem is defined in navigation-types.ts and re-exported here for compatibility.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NavFlyoutGroup (line 46) — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
-- [fn] NavigationHeader (line 98, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
+- [fn] NavFlyoutGroup — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
+- [fn] NavigationHeader (exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -122,13 +119,7 @@ Tests cover: visible/hidden/navigation_mode=hidden section filtering; logo text 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/authorize.ts",
-  "purpose": "Require page identity and authorize page mutations using owner, accepted editor, or explicit admin permissions.",
+  "purpose": "Authorize page mutations through the shared user_can_edit_page predicate using the caller's own bearer token, failing closed.",
   "confidence": "verified",
-  "reviewed_hash": "0df8e51d47ba",
+  "reviewed_hash": "b63b48570819",
   "symbols": {
     "authorizeOwnership": {
-      "purpose": "fn",
+      "purpose": "Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable.",
       "confidence": "verified"
     }
   },
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" loc="34" blast_radius="high" current_hash="0df8e51d47ba" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="b63b48570819" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Require page identity and authorize page mutations using owner, accepted editor, or explicit admin permissions.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `depended_on_by` AUTO span is empty — the graph does not detect dynamic route-level middleware wiring. This middleware is applied per-route, not globally. The deep-analysis memo (docs/improvement-plan.md) flags IDOR risk on exports/media routes — this middleware is the primary countermeasure; any route that mutates page data must apply it.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,20 +29,22 @@ Require page identity and authorize page mutations using owner, accepted editor,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (line 7, exported) — fn [verified]
+- [fn] authorizeOwnership (exported) — Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/web/services/supabase.ts::createUserScopedClient (calls, medium)
 - -> server/shared/media-keys.ts (imports, medium)
-- -> server/web/config/env.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
@@ -53,6 +52,7 @@ Require page identity and authorize page mutations using owner, accepted editor,
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
+- <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -65,7 +65,10 @@ Require page identity and authorize page mutations using owner, accepted editor,
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Validate a UUID and require the caller Bearer token. Invoke user_can_edit_page through a caller-scoped Supabase client with a 10-second deadline. Missing page/access returns 404; provider failure returns 503.
+- This is the ONE page-level authorization gate for the API (`/exports`, `/upload-url`, `/upload-svg`, `/delete-media`, `/transcode-video`, `/generate-image-variants`, `/cleanup-page-media`, `/migrate-media-to-r2`). Do not add a second inline copy of the `user_can_edit_page` call in a route.
+- It fails closed: an absent/malformed pageId is 400, denial is 404 (existence is not leaked), and any client/RPC failure — including "Supabase not configured" thrown by `createUserScopedClient` — is 503. It must never call `next()` on an error path.
+- The RPC runs with the caller's bearer token via `createUserScopedClient`, never the service-role client, so authorization is evaluated as that user.
+- When mounted alongside `validated(schema, handler)` it must be listed BEFORE it, and therefore reads the raw body — which is why it re-parses `pageId` as a uuid itself.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -86,13 +89,7 @@ Never skip authorization because pageId was omitted. Every batch must validate a
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

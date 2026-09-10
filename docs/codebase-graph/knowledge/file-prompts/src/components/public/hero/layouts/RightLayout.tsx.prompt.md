@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/RightLayout.tsx",
   "purpose": "Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "73cac03b6610",
+  "reviewed_hash": "f6291a006201",
   "symbols": {
     "RightLayout": {
       "purpose": "Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="73cac03b6610" review_status="verified">
+<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" blast_radius="medium" current_hash="f6291a006201" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RightLayout (line 15, exported) — Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia. [verified]
+- [fn] RightLayout (exported) — Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ No direct test coverage. To exercise: set page.hero_layout="right" and run `npx 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - New hero text fields are already handled via textContentNodeRight (pre-built by HeroSection) — no changes needed here unless the layout structure itself changes.

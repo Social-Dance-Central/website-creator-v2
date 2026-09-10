@@ -6,7 +6,6 @@
   "path": "scripts/graphlib/__tests__/scan.test.ts",
   "purpose": "Exercise the knowledge scanner's symbol extraction, barrel alias unwrap, JSX/lazy-import edge detection, endpoint/queue mining, and structural invariants over the real repository graph.",
   "confidence": "verified",
-  "reviewed_hash": "e15942fb06fd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" loc="365" blast_radius="low" current_hash="e15942fb06fd" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise the knowledge scanner's symbol extraction, barrel alias unwrap, JSX/lazy-import edge detection, endpoint/queue mining, and structural invariants over the real repository graph.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

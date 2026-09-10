@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/BlogSection.test.tsx",
   "purpose": "Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "60f1dd6693b4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" loc="269" blast_radius="low" current_hash="60f1dd6693b4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/blog/BlogPostsContext.tsx
 - src/components/public/sections/BlogSection.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->
@@ -31,6 +25,7 @@ Test BlogSection across grid/list/featured layouts: empty state, title fallback,
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covers real published article sources, date ordering, post count across grid/list/featured, native article links and empty-source override of inline data.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

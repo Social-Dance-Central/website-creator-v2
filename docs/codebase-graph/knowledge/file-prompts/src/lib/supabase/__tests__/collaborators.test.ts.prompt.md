@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/collaborators.test.ts",
   "purpose": "Tests listCollaborators, addCollaborator, and removeCollaborator query functions against a chainable Supabase client stub, verifying RPC call arguments, status pass-through, and error handling.",
   "confidence": "verified",
-  "reviewed_hash": "db4c1bd09110",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/collaborators.test.ts" language="ts" loc="120" blast_radius="low" current_hash="db4c1bd09110" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests listCollaborators, addCollaborator, and removeCollaborator query functions against a chainable Supabase client stub, verifying RPC call arguments, status pass-through, and error handling.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/collaborators.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

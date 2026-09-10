@@ -54,7 +54,8 @@ export function createPrograms(scriptFiles: string[]): {
   scripts: ProgramBundle;
 } {
   const app = parseTsconfig("tsconfig.app.json");
-  const server = parseTsconfig("tsconfig.server.json");
+  // The check-only twin re-includes server tests, which the emitting config excludes.
+  const server = parseTsconfig("tsconfig.server.check.json");
   const mk = (program: ts.Program): ProgramBundle => ({ program, checker: program.getTypeChecker() });
   return {
     app: mk(ts.createProgram({ rootNames: app.fileNames, options: app.options })),
@@ -112,7 +113,47 @@ function languageOf(relPath: string): string {
   return relPath.endsWith(".tsx") ? "tsx" : "ts";
 }
 
-const sha12 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+const sha12 = (bytes: Buffer | string): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+
+// ---------------------------------------------------------------------------
+// Normalised source hashing (freshness signal)
+// ---------------------------------------------------------------------------
+
+/**
+ * Serialize AST structure and literal text without ordinary comments or formatting.
+ * Node boundaries retain automatic-semicolon-insertion semantics (e.g. return followed
+ * by a newline). JSX text uses its full source range: getText() strips meaningful
+ * leading spaces. Quoted leaves keep token contents separate from structural markers.
+ */
+export function normalizedSourceText(sf: ts.SourceFile): string {
+  const parts: string[] = ["ast-v1:"];
+  const walk = (node: ts.Node): void => {
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    parts.push(`${String(node.kind)}(`);
+    const children = node.getChildren(sf);
+    if (children.length === 0) {
+      const text = ts.isJsxText(node) ? sf.text.slice(node.pos, node.end) : node.getText(sf);
+      parts.push(JSON.stringify(text));
+    } else {
+      for (const child of children) walk(child);
+    }
+    parts.push(")");
+  };
+  walk(sf);
+  return parts.join("");
+}
+
+/** Convenience wrapper for callers (and tests) that only have the file's text. */
+export function normalizedSourceHash(text: string, fileName: string): string {
+  const sf = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    false,
+    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  return sha12(normalizedSourceText(sf));
+}
 
 // ---------------------------------------------------------------------------
 // Symbol nodes (top-level functions/classes) + shared-state globals detection
@@ -359,6 +400,58 @@ const QUEUE_SEND_METHODS = new Set(["send", "sendAfter", "sendThrottled", "sendD
 // `boss.send(…)` calls were consolidated into one pooled instance (see #325).
 const QUEUE_SEND_FUNCTIONS = new Set(["enqueue"]);
 
+/**
+ * Queue names are spelled through the `QUEUES` const in server/shared/queue-policy.ts,
+ * not as inline string literals, so `boss.work(QUEUES.generateExport)` has to be
+ * resolved back to "generate-export" or every `job:` endpoint node disappears
+ * from the graph.
+ */
+function collectQueueConstants(serverSfs: Map<string, ts.SourceFile>): Map<string, string> {
+  const byKey = new Map<string, string>();
+  const sf = serverSfs.get("server/shared/queue-policy.ts");
+  if (!sf) return byKey;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === "QUEUES" &&
+      node.initializer
+    ) {
+      // `export const QUEUES = { ... } as const` — unwrap the assertion.
+      let init: ts.Expression = node.initializer;
+      while (ts.isAsExpression(init) || ts.isTypeAssertionExpression(init)) init = init.expression;
+      if (ts.isObjectLiteralExpression(init)) {
+        for (const prop of init.properties) {
+          if (
+            ts.isPropertyAssignment(prop) &&
+            (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) &&
+            ts.isStringLiteral(prop.initializer)
+          ) {
+            byKey.set(prop.name.text, prop.initializer.text);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return byKey;
+}
+
+/** Queue name behind an argument: a string literal or `QUEUES.<key>`. */
+function queueNameOf(arg: ts.Expression | undefined, queueConstants: Map<string, string>): string | undefined {
+  if (arg === undefined) return undefined;
+  if (ts.isStringLiteral(arg)) return arg.text;
+  if (
+    ts.isPropertyAccessExpression(arg) &&
+    ts.isIdentifier(arg.expression) &&
+    arg.expression.text === "QUEUES"
+  ) {
+    return queueConstants.get(arg.name.text);
+  }
+  return undefined;
+}
+
 /** `app.use("/prefix", …, someRouter)` → mount prefix per router module path. */
 function collectMountPrefixes(structural: StructuralResult, serverSfs: Map<string, ts.SourceFile>): Map<string, string> {
   const prefixes = new Map<string, string>();
@@ -444,6 +537,7 @@ export function extractEndpoints(
   }
 
   // --- pg-boss queues: pass 1 registrations, pass 2 senders ---
+  const queueConstants = collectQueueConstants(serverSfs);
   const jobNodeByQueue = new Map<string, string>();
   for (const [relPath, sf] of serverSfs) {
     const ctx = ctxFor(relPath);
@@ -453,9 +547,8 @@ export function extractEndpoints(
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.name.text === "work"
       ) {
-        const arg0 = node.arguments[0];
-        if (arg0 !== undefined && ts.isStringLiteral(arg0)) {
-          const queue = arg0.text;
+        const queue = queueNameOf(node.arguments[0], queueConstants);
+        if (queue !== undefined) {
           const id = `${relPath}::job:${queue}`;
           if (!jobNodeByQueue.has(queue)) {
             jobNodeByQueue.set(queue, id);
@@ -491,9 +584,9 @@ export function extractEndpoints(
           (ts.isIdentifier(node.expression) &&
             QUEUE_SEND_FUNCTIONS.has(node.expression.text)))
       ) {
-        const arg0 = node.arguments[0];
-        if (arg0 !== undefined && ts.isStringLiteral(arg0)) {
-          const jobNode = jobNodeByQueue.get(arg0.text);
+        const queue = queueNameOf(node.arguments[0], queueConstants);
+        if (queue !== undefined) {
+          const jobNode = jobNodeByQueue.get(queue);
           if (jobNode) {
             edges.push({
               source: ownerIdOf(node, relPath, names),
@@ -521,8 +614,23 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   const scriptFiles = structural.absFiles.filter((f) => rel(f).startsWith("scripts/"));
   const bundles = createPrograms(scriptFiles);
 
+  // Freshness hashes. `hashes` is the normalised (comment/format-insensitive) signal
+  // the review gate runs on; `legacyHashes` is the old raw-bytes digest, kept only so
+  // `--restamp-all` can carry a still-valid `verified` state across the change.
   const hashes = new Map<string, string>();
-  for (const abs of structural.absFiles) hashes.set(rel(abs), sha12(readFileSync(abs)));
+  const legacyHashes = new Map<string, string>();
+  for (const abs of structural.absFiles) {
+    const relPath = rel(abs);
+    const bytes = readFileSync(abs);
+    legacyHashes.set(relPath, sha12(bytes));
+    // Reuse the program's already-parsed tree when it owns the file; parsing every
+    // file a second time would roughly double the scan cost.
+    const parsed = bundleFor(relPath, bundles).program.getSourceFile(abs);
+    hashes.set(
+      relPath,
+      parsed ? sha12(normalizedSourceText(parsed)) : normalizedSourceHash(bytes.toString("utf8"), relPath),
+    );
+  }
 
   // Pass A: symbol nodes, shared-state detection, source files per substantive file.
   const symbolNodes: KGNode[] = [];
@@ -601,5 +709,13 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   symbolNodes.sort((a, b) => a.id.localeCompare(b.id));
   const endpointNodes = endpoints.nodes.sort((a, b) => a.id.localeCompare(b.id));
 
-  return { symbolNodes, endpointNodes, edges, sharedGlobalsByFile: shared.globalsByFile, hashes, warnings };
+  return {
+    symbolNodes,
+    endpointNodes,
+    edges,
+    sharedGlobalsByFile: shared.globalsByFile,
+    hashes,
+    legacyHashes,
+    warnings,
+  };
 }

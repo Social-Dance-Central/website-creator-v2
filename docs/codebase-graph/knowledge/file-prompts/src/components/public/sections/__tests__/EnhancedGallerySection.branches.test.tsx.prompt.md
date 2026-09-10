@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx",
   "purpose": "Cover EnhancedGallerySection branches: strip/masonry/grid/justified layouts, lightbox keyboard nav, border/glow styles, imageFit, gap and roundness variants.",
   "confidence": "verified",
-  "reviewed_hash": "46c6cfba3c10",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx" language="tsx" loc="467" blast_radius="low" current_hash="46c6cfba3c10" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover EnhancedGallerySection branches: strip/masonry/grid/justified layouts, lightbox keyboard nav, border/glow styles, imageFit, gap and roundness variants.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

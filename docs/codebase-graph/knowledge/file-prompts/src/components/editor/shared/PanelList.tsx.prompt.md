@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "6e470dbddf57",
+  "reviewed_hash": "6a4aeb0c79ab",
   "symbols": {
     "PanelList": {
       "purpose": "Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers.",
@@ -27,22 +27,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" loc="201" blast_radius="high" current_hash="6e470dbddf57" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="6a4aeb0c79ab" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] readStored (line 46) — Read a persisted panel setting, returning null when localStorage is unavailable. [verified]
-- [fn] writeStored (line 54) — Persist or remove one panel setting without failing the editor when storage is unavailable. [verified]
-- [fn] childId (line 64) — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
-- [fn] PanelList (line 68, exported) — Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers. [verified]
+- [fn] readStored — Read a persisted panel setting, returning null when localStorage is unavailable. [verified]
+- [fn] writeStored — Persist or remove one panel setting without failing the editor when storage is unavailable. [verified]
+- [fn] childId — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
+- [fn] PanelList (exported) — Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure lis
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

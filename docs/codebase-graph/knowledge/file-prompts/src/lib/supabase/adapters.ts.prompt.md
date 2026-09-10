@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "7e376c69648d",
+  "reviewed_hash": "698f349bea59",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,12 +35,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="253" blast_radius="medium" current_hash="7e376c69648d" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="698f349bea59" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This file is the DB ↔ app model boundary for the editor save path. The shared adapter (server/shared/page-adapter.ts) handles read/load; this file adds the write direction and the save-side DbSectionForSave type. It is the single source of truth for which Section fields are persisted to which DB columns.
 <!-- SEMANTIC:END purpose-notes -->
@@ -48,10 +45,10 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 46, exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
-- [fn] appSectionToDb (line 54, exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
-- [fn] rpcResponseToAppPage (line 130, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
-- [fn] appPageToDbWrites (line 159, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
+- [fn] dbSectionToApp (exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
+- [fn] appSectionToDb (exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
+- [fn] rpcResponseToAppPage (exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
+- [fn] appPageToDbWrites (exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,22 +99,17 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
+- src/lib/supabase/__tests__/queries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/lib/supabase/__tests__/adapters.test.ts`
+Run: `npx vitest run src/lib/supabase/__tests__/adapters.test.ts src/lib/supabase/__tests__/adapters.roundtrip.test.ts src/lib/supabase/__tests__/page-field-registry.test.ts` — the last one fails if a new `pageSchema` field is not added to HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS (an unregistered field is accepted by the editor, dropped by `appPageToDbWrites`, and blank on reload).
 Also related: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

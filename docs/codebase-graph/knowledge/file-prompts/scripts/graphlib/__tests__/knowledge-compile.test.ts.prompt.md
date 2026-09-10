@@ -6,7 +6,6 @@
   "path": "scripts/graphlib/__tests__/knowledge-compile.test.ts",
   "purpose": "Verify pure graph compilation, semantic preservation, orphan planning, validation and ratchet behavior.",
   "confidence": "verified",
-  "reviewed_hash": "1997d66dd0cc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,18 +13,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/knowledge-compile.test.ts" language="ts" loc="68" blast_radius="low" current_hash="1997d66dd0cc" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify pure graph compilation, semantic preservation, orphan planning, validation and ratchet behavior.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/graphlib/__tests__/knowledge-compile.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - scripts/graphlib/knowledge-compile.ts
 - scripts/graphlib/prompts.ts
+- scripts/graphlib/scan.ts
 - scripts/graphlib/structural.ts
 - scripts/graphlib/types.ts
 <!-- AUTO:END covers -->

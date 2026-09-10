@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "93842f9a3f06",
+  "reviewed_hash": "a4343a24fb47",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,31 +14,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" loc="230" blast_radius="high" current_hash="93842f9a3f06" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="a4343a24fb47" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeButtonStyle (line 62, exported) — Map any stored style value to the canonical superset. [docstring]
-- [fn] normalizeActionType (line 73, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
-- [fn] normalizeAnimate (line 84, exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
-- [fn] shouldAnimateButton (line 95, exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
-- [fn] buttonConfigFromButtonSection (line 105, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
-- [fn] buttonConfigToButtonSection (line 122, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
-- [fn] buttonConfigFromPricingTier (line 138, exported) — Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. [docstring]
-- [fn] pricingTierFromButtonConfig (line 153, exported) — Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back to the flat `cta*` keys. [docstring]
-- [fn] buttonConfigFromLinkItem (line 168, exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
-- [fn] linkItemFromButtonConfig (line 183, exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
-- [fn] heroButtonConfigFromPage (line 197, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
-- [fn] heroButtonsFromPage (line 210, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
-- [fn] heroButtonToPageFields (line 219, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
+- [fn] normalizeButtonStyle (exported) — Map any stored style value to the canonical superset. [docstring]
+- [fn] normalizeActionType (exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
+- [fn] normalizeAnimate (exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
+- [fn] shouldAnimateButton (exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
+- [fn] buttonConfigFromButtonSection (exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
+- [fn] buttonConfigToButtonSection (exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
+- [fn] buttonConfigFromPricingTier (exported) — Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. [docstring]
+- [fn] pricingTierFromButtonConfig (exported) — Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back to the flat `cta*` keys. [docstring]
+- [fn] buttonConfigFromLinkItem (exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
+- [fn] linkItemFromButtonConfig (exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
+- [fn] heroButtonConfigFromPage (exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
+- [fn] heroButtonsFromPage (exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
+- [fn] heroButtonToPageFields (exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

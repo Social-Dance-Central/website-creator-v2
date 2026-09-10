@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "ac402cd01e7d",
+  "reviewed_hash": "09f9417f7fa1",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="210" blast_radius="medium" current_hash="ac402cd01e7d" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="09f9417f7fa1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Sibling of SectionBackgroundEditor but for the CARD box, not the section/line. It
 writes the `card_*` keys (card_background_type/color, card_gradient_start/end,
@@ -37,7 +34,7 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardBackgroundEditor (line 51, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
+- [fn] CardBackgroundEditor (exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

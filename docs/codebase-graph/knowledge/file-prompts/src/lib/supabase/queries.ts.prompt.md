@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "e3e3eee47a21",
+  "reviewed_hash": "f1e133c5bebe",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,45 +79,44 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="495" blast_radius="high" current_hash="e3e3eee47a21" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="f1e133c5bebe" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Read pages with loss-aware recovery and save transactional revision-checked explicit changes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mapRowToPageSummary (line 39, exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
-- [fn] resolvePageRole (line 59) — Resolve the current user's role on a page. [docstring]
-- [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
-- [fn] createPage (line 125, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
-- [class] IncompletePageError (line 172, exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
-- [fn] fetchPage (line 178, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
-- [class] SaveConflictError (line 244, exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
-- [fn] savePage (line 246, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
-- [fn] fetchBlogPosts (line 270, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 290, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
-- [fn] deleteBlogPost (line 309, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 324, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 374, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 404, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 428, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 457, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 478, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] mapRowToPageSummary (exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
+- [fn] resolvePageRole — Resolve the current user's role on a page. [docstring]
+- [fn] listMyPages (exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
+- [fn] createPage (exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
+- [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
+- [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
+- [fn] savePage (exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
+- [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
@@ -132,22 +131,26 @@ Read pages with loss-aware recovery and save transactional revision-checked expl
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
+- <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
+- <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
+- <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
+- <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/pages/section-page/use-section-page-data.ts (imports, medium)
@@ -163,17 +166,23 @@ Read pages with loss-aware recovery and save transactional revision-checked expl
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error. Incomplete loads retain raw RPC data and block saves. Page/blog request failures are distinct from empty results; malformed blog records reject.
+- A section that fails BOTH parse passes is dropped from the loaded page. Because the save deletes every baseline section absent from the payload, a dropped section would be DELETED by the next save — so the drop is logged at error level WITH the section ids, and the load returns a `loadWarning`, which raises the SaveRecovery banner and makes `savePage` refuse outright. Never downgrade that back to a silent `logger.warn`, and never let a `loadWarning` page reach the RPC.
+- `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
+- `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Missing payload entries must not imply deletion. Never silently discard malformed saved content or automatically overwrite a conflicting revision.
+- The empty-sections case is guarded by the A-21 floor; a *partially* short sections array is NOT (nothing can distinguish it from a real user deletion).
+- Read functions (fetchPage, listCollaborators) still return null on a not-found/unauthorized read; every write path (savePage, addCollaborator, transferPageOwnership) throws a user-friendly Error so callers can surface a toast.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/__tests__/PageSelector.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
@@ -189,13 +198,7 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

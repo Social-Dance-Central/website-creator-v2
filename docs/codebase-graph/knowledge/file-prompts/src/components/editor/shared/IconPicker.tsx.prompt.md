@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/IconPicker.tsx",
   "purpose": "Render the shared selectable icon grid for editor popovers with caller-specified literal layout classes.",
   "confidence": "inferred",
-  "reviewed_hash": "890aba600923",
+  "reviewed_hash": "180beb39d8c0",
   "symbols": {
     "IconPicker": {
       "purpose": "Render available icon buttons with active selection and optional scrolling.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/IconPicker.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="890aba600923" review_status="verified">
+<file_context path="src/components/editor/shared/IconPicker.tsx" language="tsx" blast_radius="medium" current_hash="180beb39d8c0" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the shared selectable icon grid for editor popovers with caller-specified literal layout classes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] IconPicker (line 30, exported) — Render available icon buttons with active selection and optional scrolling. [inferred]
+- [fn] IconPicker (exported) — Render available icon buttons with active selection and optional scrolling. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,7 +36,7 @@ Render the shared selectable icon grid for editor popovers with caller-specified
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
-- -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- -> src/components/editor/shared/iconUtils.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/scroll-area.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -64,6 +61,7 @@ Render the shared selectable icon grid for editor popovers with caller-specified
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Shared kit: the shared icon-grid body used inside the editors' icon-picker popovers (Attributes, Highlights). Reuse this before hand-rolling an `AVAILABLE_ICONS.map` grid. See docs/editor-chrome-design-system.md.
+- Imports `AVAILABLE_ICONS` from the sibling `shared/iconUtils.ts`, NOT from `section-editors/` — a shared primitive must never import from a leaf feature folder.
 - Per-site differences (column count, button/icon size, optional scroll) are passed as *literal* class strings so Tailwind statically sees `grid-cols-8/6/7` etc. — do NOT template them. The trigger stays at each call site. Chrome-only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -83,13 +81,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

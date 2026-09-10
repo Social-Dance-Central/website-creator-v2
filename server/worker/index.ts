@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, queuePolicy } from "../shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queuePolicy, queueRowPolicy, type QueueName } from "../shared/queue-policy.js";
 import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
 // Keep the import for direct callers; a static import alone cannot instrument ESM.
@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
+import { isNonRetryableJobError } from "../shared/job-errors.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
@@ -61,14 +62,26 @@ const WORKER_DB_IDLE_TIMEOUT_MS = 10_000;
  */
 const WORKER_DB_QUERY_TIMEOUT_MS = 60_000;
 
-/** Every queue this worker drains. Created (idempotently) before any work() call. */
-const WORKER_QUEUES = [
-  DEAD_LETTER_QUEUE,
-  "generate-export",
-  "push-to-github",
-  "transcode-video",
-  "generate-image-variants",
-] as const;
+/** How long `boss.stop()` may drain in-flight jobs before it is abandoned. */
+const SHUTDOWN_GRACE_MS = 10_000;
+/**
+ * Hard ceiling on the whole shutdown. Sits above SHUTDOWN_GRACE_MS so a healthy
+ * graceful stop always wins the race, and below the platform's SIGKILL window.
+ */
+const SHUTDOWN_DEADLINE_MS = 15_000;
+
+/**
+ * Every job queue this worker drains. Created (idempotently) before any work()
+ * call, always AFTER {@link DEAD_LETTER_QUEUE}: each of these names it as its
+ * dead letter, and the job table carries an FK onto `queue(name)`
+ * (plans.js `createQueueForeignKeyJobDeadLetter`).
+ */
+const WORKER_QUEUES: readonly QueueName[] = [
+  QUEUES.generateExport,
+  QUEUES.pushToGitHub,
+  QUEUES.transcodeVideo,
+  QUEUES.generateImageVariants,
+];
 
 // Readiness state for the healthcheck below. The worker is "ready" only once
 // pg-boss is connected AND every job handler is registered — i.e. it can
@@ -171,9 +184,12 @@ if (!envResult.success) {
       // `schedule: true` would register an extra internal __pgboss__send-it
       // poller plus cron + clock-skew intervals on the same small pool.
       schedule: false,
-      retryLimit: 3,
-      retryDelay: 30,
-      expireInSeconds: 600,
+      // NO retryLimit/retryDelay/expireInSeconds here on purpose: constructor
+      // options are only the LOWEST-precedence default for jobs THIS instance
+      // sends (pg-boss plans.js `insertJob`), so they never reached the
+      // generate-export jobs the WEB service sends — while quietly capping any
+      // future worker-side send at a 10-minute expiry. The real policy lives on
+      // the queue rows and in the send options (server/shared/queue-policy.ts).
       archiveCompletedAfterSeconds: 86400,
     };
     const boss = new PgBossCtor(options);
@@ -182,6 +198,24 @@ if (!envResult.success) {
       Sentry.captureException(error, { tags: { source: "pg-boss" } });
     });
     return boss;
+  }
+
+  /**
+   * Create `queue` if needed and make sure its ROW carries this app's policy.
+   *
+   * BOTH calls are required: `create_queue` inserts `ON CONFLICT DO NOTHING`
+   * and RETURNs early when the queue already exists (plans.js
+   * `createQueueFunction`), so on any pre-existing deployment only
+   * `updateQueue` actually migrates the policy onto the row. Both are
+   * idempotent, so this runs on every boot. `updateQueue` must be passed the
+   * FULL policy: manager.js defaults `policy` to "standard" when it is absent
+   * and the SQL COALESCEs a non-null value in, which would silently reset an
+   * existing queue's policy.
+   */
+  async function applyQueuePolicy(boss: PgBoss, queue: QueueName): Promise<void> {
+    const policy = queueRowPolicy(queue);
+    await boss.createQueue(queue, policy);
+    await boss.updateQueue(queue, policy);
   }
 
   /**
@@ -195,8 +229,11 @@ if (!envResult.success) {
     const boss = await createBoss();
     try {
       await boss.start();
+      // The dead-letter sink is an FK target for every job queue's policy, so
+      // it must exist first. It carries no policy of its own (nothing works it).
+      await boss.createQueue(DEAD_LETTER_QUEUE);
       for (const queue of WORKER_QUEUES) {
-        await boss.createQueue(queue);
+        await applyQueuePolicy(boss, queue);
       }
       return boss;
     } catch (err) {
@@ -242,23 +279,37 @@ if (!envResult.success) {
       });
       // Register job handlers
       await boss.work(
-        "generate-export",
+        QUEUES.generateExport,
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string };
-            await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
+            await runWithLogger({ jobId: data.jobId, queue: QUEUES.generateExport }, async () => {
               getLogger().info("processing generate-export job");
               try {
                 // Reuse THIS worker's already-open pg-boss pool to enqueue the
                 // push-to-github hand-off, instead of the job opening a second pool
                 // (of up to 10 connections) mid-run. The "push-to-github" queue is
                 // already created above.
+                //
+                // singletonKey + the queue's `short` policy dedupe the hand-off:
+                // if this generate-export job is retried (or expires mid-run and
+                // is re-activated), the second send collides with the still-queued
+                // push and is dropped instead of racing it. NEVER send this queue
+                // without a singletonKey — see queueRowPolicy's gotcha.
                 await handleGenerateExport(data.jobId, (payload) =>
-                  boss.send("push-to-github", payload, queuePolicy("push-to-github")),
+                  boss.send(QUEUES.pushToGitHub, payload, {
+                    ...queuePolicy(QUEUES.pushToGitHub),
+                    singletonKey: data.jobId,
+                  }),
                 );
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
-                Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
+                Sentry.captureException(err, { tags: { job: QUEUES.generateExport, jobId: data.jobId } });
+                // Permanent failures (authz denied, page/job gone, repo not
+                // configured, generation error) already wrote status = failed
+                // and complete here without burning retries; everything else
+                // rethrows so pg-boss applies queuePolicy (retry → dead-letter).
+                if (isNonRetryableJobError(err)) return;
                 throw err;
               }
             });
@@ -267,17 +318,19 @@ if (!envResult.success) {
       );
 
       await boss.work(
-        "push-to-github",
+        QUEUES.pushToGitHub,
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string; targetRepo: string; files?: ExportFile[]; artifactKey?: string };
-            await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
+            await runWithLogger({ jobId: data.jobId, queue: QUEUES.pushToGitHub }, async () => {
               getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
               try {
                 await handlePushToGitHub(data.jobId, data.targetRepo, data.artifactKey ?? data.files ?? []);
               } catch (err) {
                 getLogger().error({ err }, "push-to-github job failed");
-                Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
+                Sentry.captureException(err, { tags: { job: QUEUES.pushToGitHub, jobId: data.jobId } });
+                // Same failure semantics as generate-export above.
+                if (isNonRetryableJobError(err)) return;
                 throw err;
               }
             });
@@ -286,18 +339,18 @@ if (!envResult.success) {
       );
 
       await boss.work(
-        "transcode-video",
+        QUEUES.transcodeVideo,
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as MediaJob;
             if (!await authorizeMediaJob(data)) continue;
-            await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
+            await runWithLogger({ jobId: data.key, queue: QUEUES.transcodeVideo }, async () => {
               getLogger().info({ key: data.key }, "processing transcode-video job");
               try {
                 await handleTranscodeVideo(data.key);
               } catch (err) {
                 getLogger().error({ err, key: data.key }, "transcode-video job failed");
-                Sentry.captureException(err, { tags: { job: "transcode-video", key: data.key } });
+                Sentry.captureException(err, { tags: { job: QUEUES.transcodeVideo, key: data.key } });
                 // Rethrow so pg-boss marks the job failed and applies the retry
                 // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
                 // would otherwise permanently leave the unplayable original in place.
@@ -319,18 +372,18 @@ if (!envResult.success) {
       );
       for (let i = 0; i < variantConcurrency; i++) {
         await boss.work(
-          "generate-image-variants",
+          QUEUES.generateImageVariants,
           async (jobs) => {
             for (const job of jobs) {
               const data = job.data as MediaJob;
             if (!await authorizeMediaJob(data)) continue;
-              await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
+              await runWithLogger({ jobId: data.key, queue: QUEUES.generateImageVariants }, async () => {
                 getLogger().info({ key: data.key }, "processing generate-image-variants job");
                 try {
                   await handleGenerateImageVariants(data.key);
                 } catch (err) {
                   getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
-                  Sentry.captureException(err, { tags: { job: "generate-image-variants", key: data.key } });
+                  Sentry.captureException(err, { tags: { job: QUEUES.generateImageVariants, key: data.key } });
                   // Rethrow so pg-boss marks the job failed and applies the retry
                   // policy — a swallowed transient error (R2 hiccup, sharp failure)
                   // would otherwise leave the image without its precomputed variants.
@@ -366,7 +419,20 @@ if (!envResult.success) {
       // replica ready while it drains in-flight jobs.
       workerReady = false;
       notReadyStatus = { status: "shutting-down" };
-      await boss.stop({ graceful: true, timeout: 10_000 });
+      // pg-boss ignores its own `timeout` on some stop paths (see
+      // server/shared/pg-boss-lifecycle.ts), and pool.end() waits for
+      // checked-out clients — so a wedged in-flight query would hang the
+      // process here until the platform SIGKILLs it. Race a hard deadline.
+      await Promise.race([
+        boss.stop({ graceful: true, timeout: SHUTDOWN_GRACE_MS }),
+        new Promise<void>((resolve) => {
+          const timer = setTimeout(() => {
+            getLogger().warn({ ms: SHUTDOWN_DEADLINE_MS }, "pg-boss stop did not settle — exiting anyway");
+            resolve();
+          }, SHUTDOWN_DEADLINE_MS);
+          timer.unref();
+        }),
+      ]);
       // Flush buffered Sentry events before exit (no-op without a DSN).
       await Sentry.flush(2000);
       process.exit(0);

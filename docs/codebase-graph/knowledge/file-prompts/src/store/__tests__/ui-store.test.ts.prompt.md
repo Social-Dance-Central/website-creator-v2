@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/store/__tests__/ui-store.test.ts",
-  "purpose": "Test ui-store actions (setActiveTab, toggleFullScreenPreview, setSidebarWidth, setActiveSectionId, setPreviewSlug) and verify slice independence.",
+  "purpose": "Test ui-store actions (setActiveTab across the whole EDITOR_TABS registry plus the admin tab and its unknown-value guard, toggleFullScreenPreview, setActiveSectionId, setPreviewSlug) and verify slice independence.",
   "confidence": "verified",
-  "reviewed_hash": "e32c85992e67",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/ui-store.test.ts" language="ts" loc="97" blast_radius="low" current_hash="e32c85992e67" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test ui-store actions (setActiveTab, toggleFullScreenPreview, setSidebarWidth, setActiveSectionId, setPreviewSlug) and verify slice independence.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/store/__tests__/ui-store.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/constants/editor-tabs.ts
 - src/store/ui-store.ts
 <!-- AUTO:END covers -->
 </covers>

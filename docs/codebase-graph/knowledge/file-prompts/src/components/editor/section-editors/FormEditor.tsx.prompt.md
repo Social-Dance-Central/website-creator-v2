@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/FormEditor.tsx",
   "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
   "confidence": "verified",
-  "reviewed_hash": "de2cf549df5a",
+  "reviewed_hash": "a15e516489f9",
   "symbols": {
     "FormEditor": {
       "purpose": "Default-exported editor component for the form section type.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="381" blast_radius="medium" current_hash="de2cf549df5a" review_status="verified">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" blast_radius="medium" current_hash="a15e516489f9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableField (line 54) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
-- [fn] FormEditor (line 168, exported) — Default-exported editor component for the form section type. [verified]
+- [fn] SortableField — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
+- [fn] FormEditor (exported) — Default-exported editor component for the form section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,13 +102,7 @@ npx vitest run src/components/editor/section-editors/__tests__/FormEditor.test.t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/FormSection.extra.test.tsx",
   "purpose": "Cover uncovered FormSection field-type branches (select, date, single checkbox, honeypot spam protection) and UI states (required asterisk, submitting disabled button, form-level time-check error).",
   "confidence": "verified",
-  "reviewed_hash": "492b48854eb7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.extra.test.tsx" language="tsx" loc="197" blast_radius="low" current_hash="492b48854eb7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover uncovered FormSection field-type branches (select, date, single checkbox, honeypot spam protection) and UI states (required asterisk, submitting disabled button, form-level time-check error).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/FormSection.extra.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/pages/__tests__/SectionPage.test.tsx",
-  "purpose": "Test the /:slug wrapper contract: loading, hard 404, preview placeholder, and delegation to SectionPagePreview.",
+  "purpose": "Test SectionPage in loading, 404-error, and preview-prop modes covering hero render, nav links, and section-not-found fallback.",
   "confidence": "verified",
-  "reviewed_hash": "60840e02a640",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SectionPage.test.tsx" language="tsx" loc="286" blast_radius="low" current_hash="60840e02a640" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test the /:slug wrapper contract: loading, hard 404, preview placeholder, and delegation to SectionPagePreview.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/SectionPage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

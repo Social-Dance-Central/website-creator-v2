@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorErrorBoundary.tsx",
   "purpose": "Catch editor render errors and provide retry or reload recovery that preserves the surviving session and backs up unsaved edits.",
   "confidence": "verified",
-  "reviewed_hash": "c11331ff2bd1",
+  "reviewed_hash": "983d0d3c83f6",
   "symbols": {
     "EditorErrorBoundary": {
       "purpose": "React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" loc="242" blast_radius="medium" current_hash="c11331ff2bd1" review_status="verified">
+<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="983d0d3c83f6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Catch editor render errors and provide retry or reload recovery that preserves the surviving session and backs up unsaved edits.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] EditorErrorBoundary (line 52, exported) — React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children [verified]
-- [fn] EditorErrorFallback (line 149) — Functional fallback UI (screen or region variant) using chrome tokens; screen variant re-establishes its own data-editor scope and offers Try again + Reload page [verified]
+- [class] EditorErrorBoundary (exported) — React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children [verified]
+- [fn] EditorErrorFallback — Functional fallback UI (screen or region variant) using chrome tokens; screen variant re-establishes its own data-editor scope and offers Try again + Reload page [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,13 +105,7 @@ Run: `npx vitest run src/components/editor/__tests__/EditorErrorBoundary.test.ts
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.",
   "confidence": "verified",
-  "reviewed_hash": "5683a12a26ea",
+  "reviewed_hash": "98ed710da8ff",
   "symbols": {
     "CookieBanner": {
       "purpose": "Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="171" blast_radius="medium" current_hash="5683a12a26ea" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="98ed710da8ff" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Tracker presence includes Google tags as well as PostHog/Meta. Escape records Necessary only; visibility, persistence and consent expiry are delegated to cookie-consent helpers.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Collect published-site analytics and marketing consent, persist the decision and
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (line 47, exported) — Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal. [verified]
+- [fn] CookieBanner (exported) — Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -112,13 +109,7 @@ Collect published-site analytics and marketing consent, persist the decision and
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

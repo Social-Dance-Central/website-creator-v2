@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOChecklist.tsx",
   "purpose": "Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.",
   "confidence": "verified",
-  "reviewed_hash": "e919a63cd8f3",
+  "reviewed_hash": "3b941c386b9a",
   "symbols": {
     "SEOChecklist": {
       "purpose": "Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e919a63cd8f3" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" blast_radius="medium" current_hash="3b941c386b9a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOChecklist (line 13, exported) — Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text. [verified]
+- [fn] SEOChecklist (exported) — Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,13 +74,7 @@ No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

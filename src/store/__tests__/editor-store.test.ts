@@ -710,4 +710,99 @@ describe("editor-store", () => {
       expect(kid.parent_section_id).toBeUndefined();
     });
   });
+
+  // P1: the zundo `equality` runs on every store write (i.e. every keystroke).
+  // It used to JSON.stringify each top-level page key on both sides; under immer
+  // a shallow per-key `===` is exact, and must never serialize anything.
+  describe("history equality", () => {
+    it("records exactly one past state per updateSectionContent", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      store.temporal.getState().clear();
+
+      for (let i = 1; i <= 5; i++) {
+        store.getState().updateSectionContent("section-0", { text: `Typed ${String(i)}` });
+        expect(store.temporal.getState().pastStates).toHaveLength(i);
+      }
+    });
+
+    it("does not serialize the page on a page-changing write", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const spy = vi.spyOn(JSON, "stringify");
+      try {
+        store.getState().updateSectionContent("section-0", { text: "Typed" });
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it("short-circuits (and records nothing) when the page identity is unchanged", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      store.getState().updateSectionContent("section-0", { text: "Typed" });
+      const before = store.temporal.getState().pastStates.length;
+
+      const spy = vi.spyOn(JSON, "stringify");
+      try {
+        // Save-status transitions leave `page` untouched.
+        store.getState().markSaving();
+        store.getState().markSaved();
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+      expect(store.temporal.getState().pastStates).toHaveLength(before);
+    });
+  });
+
+  describe("replacePage", () => {
+    it("swaps the page in and marks it dirty (unlike setPage, which loads clean)", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(1));
+      expect(store.getState().saveStatus).toBe("clean");
+
+      const rewritten = { ...createTestPage(1), title: "Rewritten" };
+      store.getState().replacePage(rewritten);
+
+      expect(store.getState().page?.title).toBe("Rewritten");
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+  });
+
+  describe("updatePage", () => {
+    it("applies a literal patch", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(1));
+      store.getState().updatePage({ title: "Patched" });
+      expect(store.getState().page?.title).toBe("Patched");
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    // C8: the recipe form is what makes read-modify-write safe — it must see
+    // every write that landed after the caller last rendered.
+    it("resolves the recipe form against the live page, not a stale snapshot", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(1));
+      const stale = store.getState().page as Page;
+
+      store.getState().updateSection("section-0", { label: "Renamed elsewhere" });
+      store.getState().updatePage((live) => ({
+        sections: (live.sections ?? []).map((sec) => ({ ...sec, show: false })),
+      }));
+
+      const section = store.getState().page?.sections?.[0];
+      expect(section?.label).toBe("Renamed elsewhere");
+      expect(section?.show).toBe(false);
+      expect(stale.sections?.[0]?.label).toBe("Section 0");
+    });
+
+    it("is a no-op when no page is loaded", () => {
+      const store = createEditorStore();
+      store.getState().updatePage({ title: "Nope" });
+      expect(store.getState().page).toBeNull();
+      expect(store.getState().saveStatus).toBe("clean");
+    });
+  });
 });

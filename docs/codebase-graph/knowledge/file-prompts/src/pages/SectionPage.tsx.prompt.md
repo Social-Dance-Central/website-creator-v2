@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Own the hosted /:slug data lifecycle (slug, fetch, loading, 404) and delegate all rendering to SectionPagePreview.",
   "confidence": "verified",
-  "reviewed_hash": "ca866edde51e",
+  "reviewed_hash": "a030321b1f84",
   "symbols": {
     "SectionPage": {
       "purpose": "default export /:slug route wrapper around SectionPagePreview",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="ca866edde51e" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" blast_radius="medium" current_hash="a030321b1f84" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Own the hosted /:slug data lifecycle (slug, fetch, loading, 404) and delegate all rendering to SectionPagePreview.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Thin wrapper, NOT a renderer. It resolves the slug (`previewSlug` or the route param), fetches through `useSectionPageData`, shows `LoadingScreen`, decides 404, and then mounts `SectionPagePreview` — the same component the exported site mounts on `/:slug` (`SECTION_PAGE` in server/worker/templates/scaffold.ts).
 - It used to be a THIRD hand-maintained copy of the sub-page shell and had silently drifted from the one that publishes: `ctaAnimationType` instead of bottom/floating CTA types (and no "animations off" honouring), `usePublicStyles` without the button-gradient overrides, a `SectionWrapper` prop set missing `fullWidthInset` and the pricing `cardMaxWidthClass`, a card-row packer that broke rows by COUNT instead of span units, `useEffectiveColors` on the untranslated page, and a consent block missing PageChrome's `!isPreview` guard.
@@ -34,8 +31,8 @@ Own the hosted /:slug data lifecycle (slug, fetch, loading, 404) and delegate al
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPage (line 36) — default export /:slug route wrapper around SectionPagePreview [verified]
-- [fn] SectionNotFoundPlaceholder (line 74) — Preview-only stand-in when there is no page data at all to render chrome from. [docstring]
+- [fn] SectionPage — default export /:slug route wrapper around SectionPagePreview [verified]
+- [fn] SectionNotFoundPlaceholder — Preview-only stand-in when there is no page data at all to render chrome from. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ Own the hosted /:slug data lifecycle (slug, fetch, loading, 404) and delegate al
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 This file is no longer one of the three near-identical renderers — it is a data-lifecycle wrapper. The sub-page shell now lives ONLY in `src/components/public/SectionPagePreview.tsx`; the home shell in `src/components/public/PublicLanding.tsx`. If you find yourself adding JSX, colors, CTA props or SEO hooks here, put them in SectionPagePreview instead (and check whether PublicLanding needs the mirror change).

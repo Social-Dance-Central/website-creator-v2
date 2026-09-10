@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
   "confidence": "verified",
-  "reviewed_hash": "0ab64d505928",
+  "reviewed_hash": "54291498712d",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="0ab64d505928" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="54291498712d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSelector (line 44, exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
+- [fn] PageSelector (exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ Key scenarios: selecting same page does nothing; selecting different page with h
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

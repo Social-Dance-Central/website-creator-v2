@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/PanelGroup.test.tsx",
   "purpose": "Unit tests for <PanelGroup>: summary rendering, aria-expanded flip, body absent when closed, header-switch does not toggle open, danger left border, and disabled-not-hidden body.",
   "confidence": "heuristic",
-  "reviewed_hash": "d6f1361f5590",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/PanelGroup.test.tsx" language="tsx" loc="96" blast_radius="low" current_hash="d6f1361f5590" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for <PanelGroup>: summary rendering, aria-expanded flip, body absent when closed, header-switch does not toggle open, danger left border, and disabled-not-hidden body.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/PanelGroup.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -3,7 +3,10 @@
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" },
-    { "path": "./tsconfig.server.json" }
+    // Check-only server project — `tsc -b` must not emit server-dist/.
+    // The emitting project (./tsconfig.server.json) is invoked directly by
+    // `npm run build`.
+    { "path": "./tsconfig.server.check.json" }
   ],
   "compilerOptions": {
     "paths": {

@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "dc00361df8a4",
+  "reviewed_hash": "f639aa1f510c",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,25 +43,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="328" blast_radius="high" current_hash="dc00361df8a4" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="f639aa1f510c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sectionIdFromHash (line 31) — Extract the section id from a `#section-<id>` fragment, else `null`. [docstring]
-- [fn] isExternalHref (line 48) — Return true if href starts with http://, https://, or //. [verified]
-- [fn] resolveCtaLink (line 67, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
-- [fn] resolveInheritedCta (line 130, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
-- [fn] interceptSameOriginClick (line 170) — Published-site click-time fallback: when an "external" CTA actually resolves to the current origin at runtime (a site with no `canonical_url`, so it couldn't be relativized at render time), keep the click in the same … [docstring]
-- [fn] buildCtaAnchorProps (line 221, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
-- [fn] useCtaAnchorProps (line 317, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
+- [fn] sectionIdFromHash — Extract the section id from a `#section-<id>` fragment, else `null`. [docstring]
+- [fn] isExternalHref — Return true if href starts with http://, https://, or //. [verified]
+- [fn] resolveCtaLink (exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
+- [fn] resolveInheritedCta (exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
+- [fn] interceptSameOriginClick — Published-site click-time fallback: when an "external" CTA actually resolves to the current origin at runtime (a site with no `canonical_url`, so it couldn't be relativized at render time), keep the click in the same … [docstring]
+- [fn] buildCtaAnchorProps (exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
+- [fn] useCtaAnchorProps (exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -164,13 +161,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

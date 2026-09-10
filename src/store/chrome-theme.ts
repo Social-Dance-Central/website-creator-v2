@@ -1,3 +1,15 @@
+/**
+ * @file chrome-theme.ts
+ * @description App-wide zustand singleton for the editor *shell* appearance:
+ * light or dark, an explicit per-user choice persisted to localStorage so the
+ * chrome opens the way it was left (and renders correctly on the first paint).
+ *
+ * Consumed by EditorLayout, which puts the `dark` class on the [data-editor]
+ * root, and by the toolbar toggle. Invariants: light is the default and the
+ * theme is NEVER derived from `prefers-color-scheme`; this is chrome only and
+ * must never influence the edited page's own colors or anything exported.
+ */
+
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 

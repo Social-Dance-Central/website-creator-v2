@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "b87da3ac13c9",
+  "reviewed_hash": "c9e331e58bbb",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="428" blast_radius="medium" current_hash="b87da3ac13c9" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c9e331e58bbb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 HeroSection is reused in two contexts: (1) as the page-level hero rendered by PublicLanding (titleAs="h1", showScrollIndicator=true, showBackground=true — all defaults), and (2) as the in-page "hero" section type rendered by HeroBlockSection, which passes titleAs="h2" (its default), showScrollIndicator=false, and showBackground=false so the surrounding section container's background shows through. This dual-use is the key architectural point: the same component serves both roles via three opt-in/opt-out props.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,8 +37,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHeightClass (line 49) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
-- [fn] HeroSection (line 58, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
+- [fn] getHeightClass — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
+- [fn] HeroSection (exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -142,13 +139,7 @@ This test covers color prop threading (headingColor, taglineColor, infoColor) th
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - New hero Page fields: add to heroContentSchema AND thread through the pre-built nodes in HeroSection (lines 207–253 for textContent nodes; lines 119–283 for other nodes) or they will be silently dropped.

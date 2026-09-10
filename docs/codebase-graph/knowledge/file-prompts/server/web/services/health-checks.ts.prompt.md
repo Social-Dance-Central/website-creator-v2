@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/health-checks.ts",
-  "purpose": "Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.",
+  "purpose": "Probe Postgres, Supabase and R2 concurrently under a shared deadline and report per-dependency readiness without leaking exception detail.",
   "confidence": "verified",
-  "reviewed_hash": "70444353078e",
+  "reviewed_hash": "d63f128ddf75",
   "symbols": {
     "checkSupabase": {
       "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" loc="142" blast_radius="medium" current_hash="70444353078e" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="d63f128ddf75" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] withTimeout (line 41) — Reject at the response deadline and abort the HTTP transport; clear the timer when work settles. [verified]
-- [fn] checkSupabase (line 61) — Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers. [verified]
-- [fn] runProbe (line 83) — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
-- [fn] runReadinessChecks (line 102, exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
-- [fn] elapsedMs (line 139) — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
+- [fn] withTimeout — Reject at the response deadline and abort the HTTP transport; clear the timer when work settles. [verified]
+- [fn] checkSupabase — Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers. [verified]
+- [fn] runProbe — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
+- [fn] runReadinessChecks (exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
+- [fn] elapsedMs — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,17 +56,19 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/health.ts (calls, medium)
-- <- server/web/routes/health.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -107,13 +106,7 @@ Run npx vitest run server/web/routes/__tests__/readiness.test.ts server/web/serv
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

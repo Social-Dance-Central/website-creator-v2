@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/PagesPanel.projection.test.ts",
   "purpose": "Unit-tests PagesPanel's exported drag-to-nest tree helpers (getProjection, orderTree): the 5-level depth cap (MAX_DEPTH=4), one-level-deeper nesting, cycle rejection when dropping a node into its own subtree, un-nesting to top level, and cycle-safe tree ordering.",
   "confidence": "heuristic",
-  "reviewed_hash": "f99cd39a8dea",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/PagesPanel.projection.test.ts" language="ts" loc="168" blast_radius="low" current_hash="f99cd39a8dea" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit-tests PagesPanel's exported drag-to-nest tree helpers (getProjection, orderTree): the 5-level depth cap (MAX_DEPTH=4), one-level-deeper nesting, cycle rejection when dropping a node into its own subtree, un-nesting to top level, and cycle-safe tree ordering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/PagesPanel.projection.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

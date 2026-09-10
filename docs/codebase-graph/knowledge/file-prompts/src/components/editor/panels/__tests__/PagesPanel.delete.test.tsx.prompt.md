@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx",
   "purpose": "Verify page-node deletion requires confirmation and that canceling preserves the node.",
   "confidence": "verified",
-  "reviewed_hash": "f8d2f5a2e6e8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx" language="tsx" loc="101" blast_radius="low" current_hash="f8d2f5a2e6e8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify page-node deletion requires confirmation and that canceling preserves the node.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

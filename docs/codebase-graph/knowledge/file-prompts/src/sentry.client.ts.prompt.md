@@ -6,7 +6,7 @@
   "path": "src/sentry.client.ts",
   "purpose": "Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN and no-opping without it; never exported.",
   "confidence": "heuristic",
-  "reviewed_hash": "5d93bb7cadac",
+  "reviewed_hash": "cd29fc00415f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/sentry.client.ts" language="ts" loc="29" blast_radius="medium" current_hash="5d93bb7cadac" review_status="verified">
+<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="cd29fc00415f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN and no-opping without it; never exported.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] initSentryClient (line 16, exported) — Editor-only Sentry initializer for the React SPA. [docstring]
+- [fn] initSentryClient (exported) — Editor-only Sentry initializer for the React SPA. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,13 +67,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/SectionWrapper.test.tsx",
   "purpose": "Test SectionWrapper layout variants, background style application, preview-mode edit button, onClick handler, and wave divider rendering.",
   "confidence": "verified",
-  "reviewed_hash": "dfb6175c39c8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionWrapper.test.tsx" language="tsx" loc="287" blast_radius="low" current_hash="dfb6175c39c8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test SectionWrapper layout variants, background style application, preview-mode edit button, onClick handler, and wave divider rendering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/SectionWrapper.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "server/worker/__tests__/index.test.ts",
   "purpose": "Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).",
   "confidence": "verified",
-  "reviewed_hash": "aa0d17d381e5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +13,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="329" blast_radius="low" current_hash="aa0d17d381e5" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/__tests__/index.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/job-errors.ts
+- server/shared/queue-policy.ts
 - server/worker/index.ts
 - server/worker/services/job-status.ts
 <!-- AUTO:END covers -->
@@ -31,7 +26,7 @@ Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/worker/__tests__/index.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
+Run `npx vitest run server/worker/__tests__/index.test.ts`. Preserve queue-row policy and singleton handoff assertions alongside retryable propagation, permanent failure acknowledgement, and dead-letter persistence checks.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

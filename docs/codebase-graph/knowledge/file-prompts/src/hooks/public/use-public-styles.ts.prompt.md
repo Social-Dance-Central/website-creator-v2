@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-styles.ts",
   "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
   "confidence": "verified",
-  "reviewed_hash": "6665d35d73a7",
+  "reviewed_hash": "99dcf85cbd1d",
   "symbols": {
     "usePublicStyles": {
       "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
@@ -19,20 +19,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="226" blast_radius="high" current_hash="6665d35d73a7" review_status="verified">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" blast_radius="high" current_hash="99dcf85cbd1d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getGradientCss (line 25, exported) — Pure CSS gradient string for the page's gradient-direction setting. [docstring]
-- [fn] usePublicStyles (line 43, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
+- [fn] getGradientCss (exported) — Pure CSS gradient string for the page's gradient-direction setting. [docstring]
+- [fn] usePublicStyles (exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ Hook called directly (no renderHook needed — pure factory). Covers: getAnimati
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

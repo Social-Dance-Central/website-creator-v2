@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/SectionPagePreview.coverage.test.tsx",
   "purpose": "Cover SectionPagePreview branch gaps: section description, show_subtitle=false, AddSectionGap in isPreview mode, card-grid child sections, and cookie consent disabled.",
   "confidence": "verified",
-  "reviewed_hash": "4cea4a0fdd05",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.coverage.test.tsx" language="tsx" loc="254" blast_radius="low" current_hash="4cea4a0fdd05" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover SectionPagePreview branch gaps: section description, show_subtitle=false, AddSectionGap in isPreview mode, card-grid child sections, and cookie consent disabled.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/SectionPagePreview.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -10,6 +10,7 @@ import {
   collectUIComponentFiles,
   collectLibFiles,
   collectRootLibFiles,
+  collectSchemaFiles,
   collectConstantFiles,
   collectSharedComponentFiles,
   collectHookFiles,
@@ -18,12 +19,40 @@ import {
   collectFontAssets,
   collectSharedRegistryFiles,
 } from "../file-collector.js";
-import { EXPORT_MANIFEST } from "../../config/export-manifest.js";
+import { EXPORT_MANIFEST, manifestPathProblems, type HookSwap } from "../../config/export-manifest.js";
+
+// The manifest's swap lists are empty in this repo (every static-only variant
+// they used to name was deleted). These helpers temporarily install a synthetic
+// entry so the swap MECHANISMS stay covered without resurrecting dead config.
+// `as const` is compile-time only, so the runtime objects are mutable.
+function withUiSwap(name: string, replacement: string, body: () => void): void {
+  const swaps: Record<string, string> = EXPORT_MANIFEST.uiSwaps;
+  const excluded = EXPORT_MANIFEST.excludedUiComponents as string[];
+  Reflect.set(swaps, name, replacement);
+  excluded.push(replacement.split("/").pop() ?? "");
+  try {
+    body();
+  } finally {
+    Reflect.deleteProperty(swaps, name);
+    excluded.length = 0;
+  }
+}
+
+function withHookSwap(swap: HookSwap, body: () => void): void {
+  const swaps = EXPORT_MANIFEST.hookSwaps as HookSwap[];
+  swaps.push(swap);
+  try {
+    body();
+  } finally {
+    swaps.length = 0;
+  }
+}
 
 let root: string;
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "fc-"));
+  seedManifestFiles();
 });
 
 afterEach(() => {
@@ -40,6 +69,22 @@ function writeBytes(rel: string, bytes: Buffer) {
   const p = join(root, rel);
   mkdirSync(join(p, ".."), { recursive: true });
   writeFileSync(p, bytes);
+}
+
+/**
+ * Every path declared in EXPORT_MANIFEST must exist or the collector throws by
+ * design (see resolveManifestPath). Seed placeholders for all of them into the
+ * temp root so each test only has to write the files it actually asserts on;
+ * individual tests overwrite the placeholders they care about.
+ */
+function seedManifestFiles() {
+  for (const asset of EXPORT_MANIFEST.staticAssets) writeBytes(asset.source, Buffer.from([0x00]));
+  for (const p of EXPORT_MANIFEST.rootComponentFiles) write(p, "export {};");
+  for (const p of Object.values(EXPORT_MANIFEST.uiSwaps)) write(p, "export {};");
+  for (const p of EXPORT_MANIFEST.rootLibFiles) write(p, "export {};");
+  for (const p of EXPORT_MANIFEST.rootSchemaFiles) write(p, "export {};");
+  for (const name of EXPORT_MANIFEST.sharedRegistryFiles) write(`server/shared/${name}`, "export {};");
+  for (const swap of EXPORT_MANIFEST.hookSwaps) write(swap.replacement, "export {};");
 }
 
 describe("applyImportTransforms", () => {
@@ -109,14 +154,14 @@ describe("collectPublicComponentFiles", () => {
     );
   });
 
-  it("applies COMPONENT_SWAP using the export variant for BlogSection", () => {
+  // S6: the BlogSection → BlogSectionExport swap (and the blogPosts-import
+  // rewrite that came with it) was deleted — BlogSectionExport.tsx has not
+  // existed for a long time and the swap silently no-op'd. Public components are
+  // now collected verbatim (modulo the shared import transforms).
+  it("collects BlogSection verbatim — there is no export-variant swap any more", () => {
     write(
       "src/components/public/sections/BlogSection.tsx",
-      `declare const blogPosts: BlogPost[];\nexport const BlogSection = () => null;`,
-    );
-    write(
-      "src/components/public/sections/BlogSectionExport.tsx",
-      `declare const blogPosts: BlogPost[];\nexport const BlogSection = () => null; // export variant`,
+      `import { blogPosts } from "@/data/blogData";\nexport const BlogSection = () => null; // original`,
     );
 
     const files = collectPublicComponentFiles(root);
@@ -125,50 +170,36 @@ describe("collectPublicComponentFiles", () => {
     );
 
     expect(blog).toBeDefined();
-    expect(blog?.content).toContain(
-      'import { blogPosts } from "@/data/blogData";',
-    );
-    expect(blog?.content).not.toContain("declare const blogPosts");
-    expect(blog?.content).toContain("// export variant");
-
-    // The Export variant itself is still collected under its own path
-    // (it lives in the public sections dir), but the swapped path content
-    // must come from the export file.
-    expect(blog?.content).toContain("// blogPosts imported from data");
+    expect(blog?.content).toContain("// original");
   });
 });
 
 describe("collectUIComponentFiles", () => {
-  it("includes normal UI components and swaps sonner/calendar for static variants", () => {
+  it("collects every UI component when no swap is configured", () => {
     write("src/components/ui/button.tsx", `export const Button = () => null;`);
-    write("src/components/ui/sonner.tsx", `export const Sonner = "live";`);
-    write(
-      "src/components/ui/sonner-static.tsx",
-      `export const Sonner = "static";`,
-    );
-    write("src/components/ui/calendar.tsx", `export const Calendar = "live";`);
-    write(
-      "src/components/ui/calendar-export.tsx",
-      `export const Calendar = "export";`,
-    );
+    write("src/components/ui/card.tsx", `export const Card = () => null;`);
 
-    const files = collectUIComponentFiles(root);
-    const byPath = new Map(files.map((f) => [f.path, f]));
+    const paths = collectUIComponentFiles(root).map((f) => f.path);
 
-    expect(byPath.has("src/components/ui/button.tsx")).toBe(true);
+    expect(paths).toContain("src/components/ui/button.tsx");
+    expect(paths).toContain("src/components/ui/card.tsx");
+  });
 
-    // sonner.tsx content comes from the static variant
-    expect(byPath.get("src/components/ui/sonner.tsx")?.content).toBe(
-      `export const Sonner = "static";`,
-    );
-    // calendar.tsx content comes from the export variant
-    expect(byPath.get("src/components/ui/calendar.tsx")?.content).toBe(
-      `export const Calendar = "export";`,
-    );
+  it("emits a configured swap's replacement at the ORIGINAL path and excludes the source", () => {
+    write("src/components/ui/button.tsx", `export const Button = () => null;`);
+    write("src/components/ui/widget.tsx", `export const Widget = "live";`);
+    write("src/components/ui/widget-static.tsx", `export const Widget = "static";`);
 
-    // The excluded source files are NOT emitted under their own paths
-    expect(byPath.has("src/components/ui/sonner-static.tsx")).toBe(false);
-    expect(byPath.has("src/components/ui/calendar-export.tsx")).toBe(false);
+    withUiSwap("widget.tsx", "src/components/ui/widget-static.tsx", () => {
+      const byPath = new Map(collectUIComponentFiles(root).map((f) => [f.path, f]));
+
+      expect(byPath.has("src/components/ui/button.tsx")).toBe(true);
+      expect(byPath.get("src/components/ui/widget.tsx")?.content).toBe(
+        `export const Widget = "static";`,
+      );
+      // The replacement source is not ALSO emitted under its own path.
+      expect(byPath.has("src/components/ui/widget-static.tsx")).toBe(false);
+    });
   });
 });
 
@@ -194,12 +225,27 @@ describe("EXPORT_MANIFEST", () => {
     expect(EXPORT_MANIFEST.sharedRegistryFiles).toEqual(
       expect.arrayContaining(["color-tokens.ts", "image-variants.ts"]),
     );
-    expect(EXPORT_MANIFEST.hookSwaps.map((swap) => swap.output)).toEqual(
-      expect.arrayContaining([
-        "src/hooks/public/useFormSubmit.ts",
-        "src/hooks/public/use-mobile.tsx",
-      ]),
-    );
+    // Moved out of webapp-generator.ts so all export exceptions live here.
+    expect(EXPORT_MANIFEST.blockedFiles).toContain("src/hooks/index.ts");
+  });
+
+  // S6: componentSwaps/uiSwaps/excludedUiComponents/hookSwaps all pointed at
+  // files that had been deleted, and the collector failed open, so the stale
+  // config went unnoticed. This is the ratchet that keeps it honest.
+  it("names only files that actually exist in this repository", () => {
+    expect(manifestPathProblems(process.cwd())).toEqual([]);
+  });
+
+  it("reports the stale entry (and only that one) when a path disappears", () => {
+    withUiSwap("nope.tsx", "src/components/ui/gone.tsx", () => {
+      expect(manifestPathProblems(process.cwd())).toEqual(
+        expect.arrayContaining([
+          "uiSwaps.target: src/components/ui/nope.tsx",
+          "uiSwaps.replacement: src/components/ui/gone.tsx",
+        ]),
+      );
+    });
+    expect(manifestPathProblems(process.cwd())).toEqual([]);
   });
 });
 
@@ -268,50 +314,40 @@ describe("collectTypeFiles", () => {
 });
 
 describe("collectHookFiles", () => {
-  it("collects allowed hooks and swaps form + mobile from export-swaps", () => {
+  it("collects every public hook when no swap is configured", () => {
     write("src/hooks/public/useThing.ts", `export const useThing = () => 1;`);
-    write(
-      "src/hooks/public/useFormSubmit.ts",
-      `export const useFormSubmit = "live";`,
-    );
-    write(
-      "src/hooks/public/use-mobile.tsx",
-      `export const useMobile = "live";`,
-    );
-    write(
-      "src/hooks/export-swaps/useFormSubmitStatic.ts",
-      `export const useFormSubmitStatic = "static";`,
-    );
-    write(
-      "src/hooks/export-swaps/use-mobile-static.tsx",
-      `export const useMobile = "static";`,
-    );
+    write("src/hooks/public/useOther.ts", `export const useOther = () => 2;`);
 
-    const files = collectHookFiles(root);
-    const byPath = new Map(files.map((f) => [f.path, f]));
+    const paths = collectHookFiles(root).map((f) => f.path);
 
-    expect(byPath.has("src/hooks/public/useThing.ts")).toBe(true);
+    expect(paths).toContain("src/hooks/public/useThing.ts");
+    expect(paths).toContain("src/hooks/public/useOther.ts");
+  });
 
-    // The guarded originals are replaced by the swap content
-    const formSubmit = byPath.get("src/hooks/public/useFormSubmit.ts");
-    expect(formSubmit).toBeDefined();
-    expect(formSubmit?.content).toContain(
-      `export const useFormSubmit = "static";`,
+  it("replaces a configured hook with its swap exactly once, applying the rename", () => {
+    write("src/hooks/public/useThing.ts", `export const useThing = () => 1;`);
+    write("src/hooks/public/useForm.ts", `export const useForm = "live";`);
+    write("src/hooks/export-swaps/useFormStatic.ts", `export const useFormStatic = "static";`);
+
+    withHookSwap(
+      {
+        sourceRelative: "hooks/public/useForm.ts",
+        replacement: "src/hooks/export-swaps/useFormStatic.ts",
+        output: "src/hooks/public/useForm.ts",
+        renameFrom: "useFormStatic",
+        renameTo: "useForm",
+      },
+      () => {
+        const files = collectHookFiles(root);
+        const byPath = new Map(files.map((f) => [f.path, f]));
+
+        expect(byPath.has("src/hooks/public/useThing.ts")).toBe(true);
+        expect(byPath.get("src/hooks/public/useForm.ts")?.content).toBe(
+          `export const useForm = "static";`,
+        );
+        expect(files.filter((f) => f.path === "src/hooks/public/useForm.ts")).toHaveLength(1);
+      },
     );
-    expect(formSubmit?.content).not.toContain("useFormSubmitStatic");
-
-    const useMobile = byPath.get("src/hooks/public/use-mobile.tsx");
-    expect(useMobile).toBeDefined();
-    expect(useMobile?.content).toContain(`export const useMobile = "static";`);
-
-    // Each swapped path should only appear once (original guarded out)
-    expect(
-      files.filter((f) => f.path === "src/hooks/public/useFormSubmit.ts")
-        .length,
-    ).toBe(1);
-    expect(
-      files.filter((f) => f.path === "src/hooks/public/use-mobile.tsx").length,
-    ).toBe(1);
   });
 });
 
@@ -342,9 +378,11 @@ describe("collectStaticAssets", () => {
     expect(ico?.content).toBe(bytes.toString("base64"));
   });
 
-  it("skips missing assets without throwing", () => {
-    expect(() => collectStaticAssets(root)).not.toThrow();
-    expect(collectStaticAssets(root)).toEqual([]);
+  it("throws when a declared static asset is missing", () => {
+    rmSync(join(root, "public/branding/sdc-logo.png"));
+    expect(() => collectStaticAssets(root)).toThrow(
+      /EXPORT_MANIFEST\.staticAssets .*public\/branding\/sdc-logo\.png/,
+    );
   });
 });
 
@@ -371,20 +409,23 @@ describe("collectFontAssets", () => {
 });
 
 describe("collectSharedRegistryFiles", () => {
-  it("returns [] when the shared registry file does not exist", () => {
-    // No files written — server/shared/color-tokens.ts absent
-    expect(collectSharedRegistryFiles(root)).toEqual([]);
+  it("throws when a declared shared registry file does not exist", () => {
+    rmSync(join(root, "server/shared/color-tokens.ts"));
+    expect(() => collectSharedRegistryFiles(root)).toThrow(
+      /EXPORT_MANIFEST\.sharedRegistryFiles .*server\/shared\/color-tokens\.ts/,
+    );
   });
 
   it("collects color-tokens.ts from server/shared and emits it under src/shared/", () => {
     write("server/shared/color-tokens.ts", `export const tokens = { primary: "#fff" };`);
 
     const files = collectSharedRegistryFiles(root);
+    const tokens = files.find((f) => f.path === "src/shared/color-tokens.ts");
 
-    expect(files).toHaveLength(1);
-    expect(files[0]!.path).toBe("src/shared/color-tokens.ts");
-    expect(files[0]!.encoding).toBe("utf8");
-    expect(files[0]!.content).toContain("primary");
+    expect(files).toHaveLength(EXPORT_MANIFEST.sharedRegistryFiles.length);
+    expect(tokens).toBeDefined();
+    expect(tokens!.encoding).toBe("utf8");
+    expect(tokens!.content).toContain("primary");
   });
 
   it("applies @shared/ → @/shared/ transform to the collected file content", () => {
@@ -394,75 +435,58 @@ describe("collectSharedRegistryFiles", () => {
     );
 
     const files = collectSharedRegistryFiles(root);
+    const tokens = files.find((f) => f.path === "src/shared/color-tokens.ts");
 
-    expect(files[0]!.content).toContain('@/shared/utils');
-    expect(files[0]!.content).not.toContain('@shared/utils');
+    expect(tokens!.content).toContain('@/shared/utils');
+    expect(tokens!.content).not.toContain('@shared/utils');
   });
 });
 
-describe("collectPublicComponentFiles: COMPONENT_SWAP falls back to original when export variant absent", () => {
-  it("reads original file when BlogSectionExport.tsx does not exist", () => {
-    write(
-      "src/components/public/sections/BlogSection.tsx",
-      `export const BlogSection = () => null; // original`,
+// S6: the collector used to FAIL OPEN — a swap whose replacement had been
+// deleted just dropped the component from the export (or shipped the
+// editor-only original), and nothing failed until the Railway build.
+describe("collectUIComponentFiles: missing swap replacement", () => {
+  it("throws instead of silently dropping the component", () => {
+    write("src/components/ui/widget.tsx", `export const Widget = "live";`);
+    // widget-static.tsx intentionally NOT written
+
+    withUiSwap("widget.tsx", "src/components/ui/widget-static.tsx", () => {
+      expect(() => collectUIComponentFiles(root)).toThrow(
+        /uiSwaps\["widget\.tsx"\] points at a file that does not exist/,
+      );
+    });
+  });
+});
+
+describe("collectHookFiles: missing swap replacement", () => {
+  // Previously this silently shipped NEITHER file: the original was skipped
+  // because a swap was configured, and the replacement did not exist — so the
+  // export carried a dangling import that only failed at deploy-time build.
+  it("throws instead of dropping both the original and the replacement", () => {
+    write("src/hooks/public/useForm.ts", `export const useForm = "live";`);
+    // useFormStatic.ts intentionally NOT written
+
+    withHookSwap(
+      {
+        sourceRelative: "hooks/public/useForm.ts",
+        replacement: "src/hooks/export-swaps/useFormStatic.ts",
+        output: "src/hooks/public/useForm.ts",
+      },
+      () => {
+        expect(() => collectHookFiles(root)).toThrow(
+          /hookSwaps.*src\/hooks\/export-swaps\/useFormStatic\.ts/,
+        );
+      },
     );
-    // BlogSectionExport.tsx intentionally NOT written
-
-    const files = collectPublicComponentFiles(root);
-    const blog = files.find((f) => f.path === "src/components/public/sections/BlogSection.tsx");
-
-    expect(blog).toBeDefined();
-    // Falls back to the original content
-    expect(blog?.content).toContain("// original");
   });
 });
 
-describe("collectUIComponentFiles: sonner/calendar swap absent variants", () => {
-  it("skips sonner.tsx when sonner-static.tsx does not exist", () => {
-    write("src/components/ui/sonner.tsx", `export const Sonner = "live";`);
-    // sonner-static.tsx intentionally NOT written
-
-    const files = collectUIComponentFiles(root);
-    const paths = files.map((f) => f.path);
-
-    // When the static swap is absent the sonner.tsx entry is skipped entirely
-    expect(paths).not.toContain("src/components/ui/sonner.tsx");
-  });
-
-  it("skips calendar.tsx when calendar-export.tsx does not exist", () => {
-    write("src/components/ui/calendar.tsx", `export const Calendar = "live";`);
-    // calendar-export.tsx intentionally NOT written
-
-    const files = collectUIComponentFiles(root);
-    const paths = files.map((f) => f.path);
-
-    expect(paths).not.toContain("src/components/ui/calendar.tsx");
-  });
-});
-
-describe("collectHookFiles: swap files absent", () => {
-  it("excludes useFormSubmit entirely when export-swap source does not exist", () => {
-    write(
-      "src/hooks/public/useFormSubmit.ts",
-      `export const useFormSubmit = "live";`,
-    );
-    // useFormSubmitStatic.ts intentionally NOT written
-
-    const files = collectHookFiles(root);
-    const paths = files.map((f) => f.path);
-
-    // The live version is guarded out (skipped), and the static swap doesn't
-    // exist, so the path must be absent.
-    expect(paths).not.toContain("src/hooks/public/useFormSubmit.ts");
-  });
-
-  it("excludes use-mobile entirely when export-swap source does not exist", () => {
-    write("src/hooks/public/use-mobile.tsx", `export const useMobile = "live";`);
-    // use-mobile-static.tsx intentionally NOT written
-
-    const files = collectHookFiles(root);
-    const paths = files.map((f) => f.path);
-
-    expect(paths).not.toContain("src/hooks/public/use-mobile.tsx");
+describe("manifest source files", () => {
+  it.each([
+    ["rootLibFiles", "src/lib/section-layout-matrix.ts", collectRootLibFiles],
+    ["rootSchemaFiles", "src/schemas/button.ts", collectSchemaFiles],
+  ] as const)("fails loudly when a %s entry disappears", (field, source, collect) => {
+    rmSync(join(root, source));
+    expect(() => collect(root)).toThrow(`EXPORT_MANIFEST.${field} points at a file that does not exist: "${source}"`);
   });
 });

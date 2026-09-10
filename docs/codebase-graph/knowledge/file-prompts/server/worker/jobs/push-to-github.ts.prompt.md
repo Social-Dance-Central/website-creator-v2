@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
   "confidence": "verified",
-  "reviewed_hash": "cf5a95aa6212",
+  "reviewed_hash": "df965baccd35",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,19 +26,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="92" blast_radius="high" current_hash="cf5a95aa6212" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="df965baccd35" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Publish a durable export artifact or legacy inline files and propagate retryable failures.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 11, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
+- [fn] handlePushToGitHub (exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,6 +43,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
@@ -53,6 +51,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeExportFilesToLocalDir (calls, medium)
 - -> server/shared/github-auth.ts (imports, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/export-artifact.ts (imports, medium)
@@ -80,6 +79,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Load artifact manifests inside the retryable handler; legacy ExportFile arrays remain supported during rollout. Update pushing/done metadata. Failure returns to queued and rethrows; exhausted jobs are finalized by failed-jobs.
+- The catch writes `failed` only for `NonRetryableJobError` (none thrown here today; the worker's handler still honours it); every other failure, including missing GitHub App env, writes `queued` and rethrows so queuePolicy retries. KNOWN GAP: a retry after the commit already landed (e.g. the `done` status write failed) pushes the same tree again and creates a duplicate commit — bounded by retryLimit; follow-up.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -101,13 +101,7 @@ Run: `npx vitest run server/worker/jobs/__tests__/push-to-github.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

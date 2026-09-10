@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-context.ts",
   "purpose": "Express middleware that binds a requestId-scoped child logger (via runWithLogger) so all downstream logs for the request are correlated; must run after requestId, before anything that logs.",
   "confidence": "heuristic",
-  "reviewed_hash": "966633617aab",
+  "reviewed_hash": "20003dabc7af",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-context.ts" language="ts" loc="14" blast_radius="medium" current_hash="966633617aab" review_status="verified">
+<file_context path="server/web/middleware/request-context.ts" language="ts" blast_radius="medium" current_hash="20003dabc7af" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Express middleware that binds a requestId-scoped child logger (via runWithLogger) so all downstream logs for the request are correlated; must run after requestId, before anything that logs.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] requestContext (line 11, exported) — Binds a request-scoped child logger carrying `req.requestId` for the rest of the middleware chain. [docstring]
+- [fn] requestContext (exported) — Binds a request-scoped child logger carrying `req.requestId` for the rest of the middleware chain. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,7 +37,7 @@ Express middleware that binds a requestId-scoped child logger (via runWithLogger
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -70,13 +67,7 @@ Express middleware that binds a requestId-scoped child logger (via runWithLogger
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

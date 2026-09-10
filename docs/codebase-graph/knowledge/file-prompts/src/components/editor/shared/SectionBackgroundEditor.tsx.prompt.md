@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "cb0e7e8561ae",
+  "reviewed_hash": "cea6ef7d6fb2",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="245" blast_radius="medium" current_hash="cb0e7e8561ae" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="cea6ef7d6fb2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Purely controlled — no local state. The five background types are: default (transparent), solid (single ColorField), gradient (two ColorFields + live 135deg preview strip), image (ImageUpload + overlay-opacity range slider + live preview thumbnail), video (VideoUpload + overlay-opacity range slider). All types share the DividerSelector at the bottom. The onChange prop receives a flat Record<string, unknown> with the changed field key(s), matching the section schema column names (background_type, background_color, gradient_start, gradient_end, background_image, background_video, overlay_opacity, divider_type, divider_color, divider_intensity).
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 66, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
+- [fn] SectionBackgroundEditor (exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ No dedicated test file. Verify in the editor: switching background type shows/hi
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

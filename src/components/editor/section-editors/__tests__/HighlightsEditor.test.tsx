@@ -28,7 +28,7 @@ vi.mock("@/components/editor/shared/RichTextEditor", () => ({
   ),
 }));
 
-vi.mock("../iconUtils", () => ({
+vi.mock("@/components/editor/shared/iconUtils", () => ({
   AVAILABLE_ICONS: [
     { name: "sparkles", icon: () => <svg data-testid="icon-sparkles" /> },
     { name: "star", icon: () => <svg data-testid="icon-star" /> },

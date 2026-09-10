@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "3a4ab3c7f7f3",
+  "reviewed_hash": "582789451b1f",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="181" blast_radius="medium" current_hash="3a4ab3c7f7f3" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="582789451b1f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Supports both `/edit` (loads most-recent page or auto-creates first) and `/edit/:pageId` (deep-link to a specific page).
 - URL is the source of truth for which page is loaded; changing `:pageId` param re-triggers the load effect.
@@ -35,7 +32,7 @@ Load authorized editor pages and cached lists while exposing original-data recov
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 25, exported) — default export editor route component [verified]
+- [fn] Edit (exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,13 +110,7 @@ Do not interpret backend outages as an empty page list or replace dirty drafts d
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

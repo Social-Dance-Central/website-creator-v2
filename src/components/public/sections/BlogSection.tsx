@@ -1,5 +1,6 @@
+import type { MouseEvent } from "react";
+import { useBlogPosts } from "../blog/BlogPostsContext";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Section, BlogPost } from "@/types";
 
@@ -38,60 +39,68 @@ interface BlogCardProps {
 }
 
 function BlogCard({ post, effectiveColors, isPreview, featured, onBlogNavigate }: BlogCardProps) {
-  const handleClick = () => {
-    if (onBlogNavigate) {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isPreview) { event.preventDefault(); return; }
+    if (onBlogNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
       onBlogNavigate(post.slug);
     }
   };
 
   return (
-    <Card
-      className={`overflow-hidden cursor-pointer hover:shadow-md transition-shadow ${featured ? "h-full" : ""}`}
-      onClick={!isPreview ? handleClick : undefined}
-      style={{ backgroundColor: effectiveColors?.cardBackground }}
-    >
-      {post.featured_image && (
-        <div className={`overflow-hidden ${featured ? "aspect-video" : "aspect-video"}`}>
-          <img
-            src={post.featured_image}
-            alt={post.featured_image_alt ?? post.title}
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-            loading="lazy"
-          />
-        </div>
-      )}
-      <div className="p-4 space-y-2">
-        <p className="text-xs text-muted-foreground" style={{ color: effectiveColors?.secondaryText }}>
-          {formatDate(post.published_at)} · {post.author}
-        </p>
-        <h3
-          className={`font-semibold leading-tight ${featured ? "text-xl" : "text-base"}`}
-          style={{ color: effectiveColors?.cardText }}
-        >
-          {post.title}
-        </h3>
-        {post.excerpt && (
-          <p
-            className="text-sm text-muted-foreground line-clamp-2"
-            style={{ color: effectiveColors?.secondaryText }}
-          >
-            {post.excerpt}
-          </p>
+    <a href={`/blog/${post.slug}`} className="block h-full" onClick={handleClick}>
+      <Card
+        className={`overflow-hidden cursor-pointer hover:shadow-md transition-shadow ${featured ? "h-full" : ""}`}
+        style={{ backgroundColor: effectiveColors?.cardBackground }}
+      >
+        {post.featured_image && (
+          <div className={`overflow-hidden ${featured ? "aspect-video" : "aspect-video"}`}>
+            <img
+              src={post.featured_image}
+              alt={post.featured_image_alt ?? post.title}
+              className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+              loading="lazy"
+            />
+          </div>
         )}
-      </div>
-    </Card>
+        <div className="p-4 space-y-2">
+          <p className="text-xs text-muted-foreground" style={{ color: effectiveColors?.secondaryText }}>
+            {formatDate(post.published_at)} · {post.author}
+          </p>
+          <h3
+            className={`font-semibold leading-tight ${featured ? "text-xl" : "text-base"}`}
+            style={{ color: effectiveColors?.cardText }}
+          >
+            {post.title}
+          </h3>
+          {post.excerpt && (
+            <p
+              className="text-sm text-muted-foreground line-clamp-2"
+              style={{ color: effectiveColors?.secondaryText }}
+            >
+              {post.excerpt}
+            </p>
+          )}
+        </div>
+      </Card>
+    </a>
   );
 }
 
 function BlogListCard({ post, effectiveColors, isPreview, onBlogNavigate }: BlogCardProps) {
-  const handleClick = () => {
-    if (onBlogNavigate) onBlogNavigate(post.slug);
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isPreview) { event.preventDefault(); return; }
+    if (onBlogNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      onBlogNavigate(post.slug);
+    }
   };
 
   return (
-    <div
+    <a
+      href={`/blog/${post.slug}`}
       className="flex gap-4 p-4 rounded-lg border border-border/50 cursor-pointer hover:shadow-sm transition-shadow"
-      onClick={!isPreview ? handleClick : undefined}
+      onClick={handleClick}
       style={{ backgroundColor: effectiveColors?.cardBackground }}
     >
       {post.featured_image && (
@@ -117,7 +126,7 @@ function BlogListCard({ post, effectiveColors, isPreview, onBlogNavigate }: Blog
           </p>
         )}
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -132,11 +141,15 @@ export default function BlogSection({
   const layout = typeof content.blogLayout === "string" ? content.blogLayout : "grid";
   const showViewAll = content.showViewAll !== false;
 
-  // Simplified version: reads posts from section content if provided, otherwise shows empty state.
-  // Full Supabase integration will be added later.
-  const posts: BlogPost[] = Array.isArray(content.posts)
-    ? (content.posts as BlogPost[])
-    : [];
+  const sitePosts = useBlogPosts();
+  const inlinePosts = Array.isArray(content.posts) ? content.posts as BlogPost[] : [];
+  const postCount = typeof content.postCount === "number" && Number.isFinite(content.postCount)
+    ? Math.max(1, Math.min(50, Math.floor(content.postCount))) : 6;
+  const posts = (sitePosts === null ? inlinePosts.filter((post) => (post as { published?: boolean }).published !== false)
+    : sitePosts.filter((post) => post.published))
+    .slice()
+    .sort((a, b) => (b.published_at || b.created_at || "").localeCompare(a.published_at || a.created_at || ""))
+    .slice(0, postCount);
 
   if (posts.length === 0) {
     return (
@@ -156,39 +169,50 @@ export default function BlogSection({
           {title}
         </h2>
         {showViewAll && !isPreview && (
-          <Button
-            variant="ghost"
-            className="group"
+          <a
+            href="/blog"
+            className="group inline-flex items-center"
             style={{ color: effectiveColors?.primary }}
-            onClick={() => onBlogNavigate?.("blog")}
+            onClick={(event) => {
+              if (onBlogNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                onBlogNavigate("blog");
+              }
+            }}
           >
             View All
             <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Button>
+          </a>
         )}
       </div>
 
       {layout === "featured" && posts.length >= 3 && posts[0] ? (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <BlogCard
-            post={posts[0]}
-            effectiveColors={effectiveColors}
-            featured
-            isPreview={isPreview}
-            onBlogNavigate={onBlogNavigate}
-          />
-          <div className="space-y-6">
-            {posts.slice(1, 3).map((post) => (
-              <BlogCard
-                key={post.id}
-                post={post}
-                effectiveColors={effectiveColors}
-                isPreview={isPreview}
-                onBlogNavigate={onBlogNavigate}
-              />
-            ))}
+        <>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <BlogCard
+              post={posts[0]}
+              effectiveColors={effectiveColors}
+              featured
+              isPreview={isPreview}
+              onBlogNavigate={onBlogNavigate}
+            />
+            <div className="space-y-6">
+              {posts.slice(1, 3).map((post) => (
+                <BlogCard
+                  key={post.id}
+                  post={post}
+                  effectiveColors={effectiveColors}
+                  isPreview={isPreview}
+                  onBlogNavigate={onBlogNavigate}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+          {posts.length > 3 && <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.slice(3).map((post) => <BlogCard key={post.id} post={post}
+              effectiveColors={effectiveColors} isPreview={isPreview} onBlogNavigate={onBlogNavigate} />)}
+          </div>}
+        </>
       ) : layout === "list" ? (
         <div className="space-y-4">
           {posts.map((post) => (

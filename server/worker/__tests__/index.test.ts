@@ -14,14 +14,18 @@ vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().m
  * listen call but never opens a socket.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NonRetryableJobError } from "../../shared/job-errors.js";
+import { queuePolicy, queueRowPolicy } from "../../shared/queue-policy.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
-const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossWorkMock, pgBossDbCloseMock } =
+const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueueMock, pgBossSendMock, pgBossWorkMock, pgBossDbCloseMock } =
   vi.hoisted(() => ({
     pgBossStartMock: vi.fn().mockResolvedValue(undefined),
     pgBossStopMock: vi.fn().mockResolvedValue(undefined),
     pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+    pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
+    pgBossSendMock: vi.fn().mockResolvedValue("queued-job-id"),
     pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
     // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
     pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
@@ -80,6 +84,8 @@ vi.mock("pg-boss", () => ({
     start = pgBossStartMock;
     stop = pgBossStopMock;
     createQueue = pgBossCreateQueueMock;
+    updateQueue = pgBossUpdateQueueMock;
+    send = pgBossSendMock;
     work = pgBossWorkMock;
     getDb = () => ({ opened: true, close: pgBossDbCloseMock });
   },
@@ -242,8 +248,55 @@ describe("worker/index: full mode (valid env)", () => {
     await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     expect(pgBossStartMock).toHaveBeenCalledTimes(1);
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("generate-export");
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("push-to-github");
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("generate-export", expect.anything());
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("push-to-github", expect.anything());
+  });
+
+  // C7: pg-boss resolves a job's retry/expiry as COALESCE(job option, QUEUE ROW,
+  // sender's constructor default, built-in). The worker's constructor config only
+  // ever defaulted jobs the WORKER sends, so the queue row is the only floor that
+  // protects a producer which forgets its options.
+  it("writes the shared policy onto every queue row, creating the dead-letter sink first", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    // The dead-letter queue is an FK target for every other queue's policy.
+    expect(pgBossCreateQueueMock.mock.calls[0]).toEqual(["failed-jobs"]);
+
+    for (const queue of ["generate-export", "push-to-github", "transcode-video", "generate-image-variants"]) {
+      const expected = queueRowPolicy(queue as Parameters<typeof queueRowPolicy>[0]);
+      expect(pgBossCreateQueueMock).toHaveBeenCalledWith(queue, expected);
+      // createQueue is ON CONFLICT DO NOTHING, so only updateQueue migrates the
+      // policy onto an ALREADY-EXISTING deployment's queue row.
+      expect(pgBossUpdateQueueMock).toHaveBeenCalledWith(queue, expected);
+      expect(expected.deadLetter).toBe("failed-jobs");
+    }
+    // Only push-to-github needs job-level dedupe (see the singletonKey test).
+    expect(queueRowPolicy("push-to-github").policy).toBe("short");
+    expect(queueRowPolicy("generate-export").policy).toBe("standard");
+  });
+
+  // The `short` queue policy is inert without a singletonKey — worse, its unique
+  // index keys on COALESCE(singleton_key, ''), so a keyless send would collapse
+  // every queued push onto one slot.
+  it("hands off to push-to-github with the shared policy and a per-job singletonKey", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    const call = pgBossWorkMock.mock.calls.find((c) => c[0] === "generate-export");
+    const handler = call?.[1] as (jobs: { data: unknown }[]) => Promise<void>;
+    handleGenerateExportMock.mockImplementationOnce(
+      async (_jobId: string, enqueue: (payload: unknown) => Promise<unknown>) => {
+        await enqueue({ jobId: "job-1", targetRepo: "repo", artifactKey: "k" });
+      },
+    );
+    await handler([{ data: { jobId: "job-1" } }]);
+
+    expect(pgBossSendMock).toHaveBeenCalledWith(
+      "push-to-github",
+      { jobId: "job-1", targetRepo: "repo", artifactKey: "k" },
+      { ...queuePolicy("push-to-github"), singletonKey: "job-1" },
+    );
   });
 
   it("registers work handlers for both queues", async () => {
@@ -280,6 +333,23 @@ describe("worker/index: full mode (valid env)", () => {
     const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }])).rejects.toThrow("push failed");
     expect(handlePushToGitHubMock).toHaveBeenCalledWith("push-job-id", "owner/repo", []);
+  });
+
+  it("completes generate-export without retry when the job failed permanently", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handleGenerateExportMock.mockRejectedValue(new NonRetryableJobError("Export authorization denied"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "test-job-id" } }])).resolves.toBeUndefined();
+    expect(handleGenerateExportMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("completes push-to-github without retry when the job failed permanently", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handlePushToGitHubMock.mockRejectedValue(new NonRetryableJobError("target repository was deleted"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", artifactKey: "exports/push-job-id/artifact.json" } }])).resolves.toBeUndefined();
   });
 
   it("marks exhausted export retries as failed in the dead-letter queue", async () => {

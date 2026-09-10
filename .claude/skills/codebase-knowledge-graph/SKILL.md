@@ -7,8 +7,9 @@ description: Query and maintain this repo's committed semantic knowledge graph (
 
 This repo runs an **adapted** version of the generic codebase-knowledge-graph skill
 (original bundle preserved under `reference/`). The generic skill's Python scanner and
-one-shot pipeline are replaced by a deterministic, CI-gated TypeScript pipeline that mixes
-the skill's semantic layer into the pre-existing Graphify structural graph.
+one-shot pipeline are replaced by a deterministic, CI-gated TypeScript pipeline that folds
+structural facts (files, symbols, imports, endpoints) and the skill's semantic layer into one
+sharded graph.
 
 **Division of labor: the builder owns structure; agents own semantics.**
 
@@ -20,9 +21,14 @@ the skill's semantic layer into the pre-existing Graphify structural graph.
 | `docs/codebase-graph/knowledge/INSIGHTS.md` | Architecture review + per-module wikipedia (agent-authored) |
 | `docs/codebase-graph/knowledge/graph.index.json` | Part manifest + stats; maps path scopes → part files |
 | `docs/codebase-graph/knowledge/graph.part-NN.json` | `codebase-knowledge-graph/v1` nodes+edges, one JSON object per line — `grep '"id": "<repo-path>'` |
-| `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` | Per-file context prompt: load before editing that file |
+| `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` | Per-file context prompt: load before editing that file. Source files get the full template (hash-tracked); test files get the light template (untracked) |
 | `docs/codebase-graph/knowledge/STALENESS.md` + `ratchet.json` | Review-state report + committed allowance (CI gate) |
-| `docs/codebase-graph/CODEMAP.md` + `graph.json` | Structural layer (exports/imports/importedBy, route table) |
+
+There is no separate structural layer: exports (functions/classes as `::symbol` nodes with
+`exported`), imports/importedBy (`imports` edges), routes (`api_endpoint` nodes with the
+`/api/v1` mount prefix) and test coverage (`<testing>`/`<covers>`) all live in the shards and prompts.
+Nodes carry no `line`/`loc`: locate a declaration with `grep -n` on the source once the graph has
+named the file.
 
 ## Graph model
 
@@ -36,32 +42,60 @@ the skill's semantic layer into the pre-existing Graphify structural graph.
 - **Confidence** on purposes: `docstring` (from JSDoc) / `heuristic` (scanner guess) /
   `verified` (agent read code+tests) / `inferred` (agent reasoned without certainty).
 
+## Freshness model
+
+- **Normalised hashing.** `reviewed_hash` / `current_hash` are the first 12 hex chars of sha256
+  over an AST serialization: node kinds and nesting plus literal/token text. Ordinary comments,
+  JSDoc and formatting are ignored; newline-sensitive syntax and full JSX text remain significant.
+  Harmless line shifts do not churn artifacts because committed nodes/prompts carry no line
+  numbers or line counts. `review_status` is `verified` for matching hashes, `stale` for mismatches,
+  and `unreviewed` when `reviewed_hash` is `"unreviewed"`.
+- **Untracked test prompts.** `*.test.ts(x)` and anything under `__tests__/` use the light template
+  and are untracked: no `reviewed_hash` in META, no `current_hash`/`review_status` on the
+  `<file_context>` line, never counted as stale/unreviewed, `--stamp` on one warns and is a no-op.
+  Their one-line META `purpose` is still counted by the empty-purpose ratchet.
+- **Stamp content gate.** `--stamp` refuses a full-template prompt whose META `purpose`,
+  `<invariants_and_conventions>` and `<danger_zones>` are all empty (hard error): write at least
+  one sentence of real knowledge first. Stamping never invents content.
+- **`--restamp-all`** is one-shot migration machinery for a change to the hash function: it carries a
+  still-valid raw-byte review (committed `reviewed_hash` equal to the current raw-byte hash) onto the new
+  hash and leaves stale/unreviewed files alone. It cannot be combined with `--check`; after the
+  migration lands it matches nothing and is a safe no-op (KG8 in `docs/improvement-plan.md`).
+
 ## Editing contract for `.prompt.md` files (the part agents maintain)
 
 Each prompt file has exactly two agent-editable regions; **everything else is regenerated**:
 
-1. **META JSON block** (between `<!-- META:BEGIN/END -->`): `purpose` (verb-first, ≤160 chars),
-   `confidence`, `reviewed_hash`, `symbols` (map: symbol name → purpose string or
-   `{purpose, confidence}`), `edges_extra` (semantic edges the scanner can't see; source = this
-   file), `edge_overrides` (criticality corrections for scanner edges out of this file).
+1. **META JSON block** (between `<!-- META:BEGIN/END -->`): `purpose` (verb-first, ≤160 chars;
+   the file's one-line purpose lives **only** here — the body no longer echoes it), `confidence`,
+   `reviewed_hash` (full template only), `symbols` (map: symbol name → purpose string or
+   `{purpose, confidence}`; every key must match a scanned symbol or structural export),
+   `edges_extra` (semantic edges the scanner can't see; source = this file), `edge_overrides`
+   (criticality corrections for scanner edges out of this file).
 2. **SEMANTIC spans** (`<!-- SEMANTIC:BEGIN <id> -->` … `END`): `purpose-notes`, `invariants`,
-   `danger-zones`, `testing-notes`, `change-protocol`. Preserved verbatim.
+   `danger-zones`, `testing-notes`, `change-protocol`. Preserved verbatim. The full template's
+   `<purpose>` element wraps only the `purpose-notes` span; `<change_protocol>` carries a one-line
+   pointer to HANDOFF.md § Refactor protocol plus the file-specific `change-protocol` span.
 
 Rules:
 - Never edit AUTO spans or the `<file_context …>` line — regenerated every build.
-- Content typed anywhere else is a **hard build error** (never silently dropped).
+- Content typed anywhere else is a **hard build error** (never silently dropped). The only
+  tolerated legacy chrome is a bare `<purpose>`/`</purpose>` line left by old light-template renders.
 - Only claim `verified` after reading the file AND its tests. Use `inferred` otherwise.
-- Test files use a light template (purpose + covers + testing-notes only).
+- Test files use the light template: META (`purpose` + `symbols`/edges, no `reviewed_hash`),
+  an AUTO `<covers>` list of the internal files the test imports, and a `testing-notes` span.
 - After changing a source file's behavior: update its META/SEMANTIC content, then
-  `npm run graph:build -- --stamp <path…>` to record the review; commit
-  `docs/codebase-graph/` together with the code change.
+  `npm run graph:build -- --stamp <path…>` to record the review (the content gate above must
+  pass); commit `docs/codebase-graph/` together with the code change.
 
 ## Commands
 
 ```bash
-npm run graph:build                      # regenerate everything (deterministic, ~5s)
-npm run graph:build -- --stamp <path…>   # mark file(s) re-verified (sets reviewed_hash)
-npm run graph:check                      # CI gate: validation + ratchet + freshness diff
+npm run graph:build                              # regenerate everything (deterministic, ~5s)
+npm run graph:build -- --stamp <path…>           # mark file(s) re-verified (sets reviewed_hash)
+npx tsx scripts/graphify.ts --stamp a.ts b.ts    # same, several paths (npm can swallow extra args)
+npm run graph:build -- --restamp-all             # one-shot: migrate verified hashes after a hash-function change
+npm run graph:check                              # CI gate: validation + ratchet + freshness diff
 ```
 
 CI fails when: outputs are stale vs. commit, the graph is invalid (dangling edges, bad enums,

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
   "confidence": "verified",
-  "reviewed_hash": "cae13f432a22",
+  "reviewed_hash": "39b7b67958ed",
   "symbols": {
     "SectionBlock": {
       "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" loc="125" blast_radius="medium" current_hash="cae13f432a22" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="39b7b67958ed" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Spacer sections omit headings/content and force borderless card styling. Hidden titles remain in the DOM as sr-only headings.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Render a full-width section with themed wrapper, title, subtitle and content whi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBlock (line 38, exported) — Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content. [verified]
+- [fn] SectionBlock (exported) — Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

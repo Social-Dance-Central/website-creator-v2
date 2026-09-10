@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
   "purpose": "Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.",
   "confidence": "verified",
-  "reviewed_hash": "0e65780a360c",
+  "reviewed_hash": "cb9ba9c72222",
   "symbols": {
     "MediaMigrationSection": {
       "purpose": "Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics.",
@@ -32,19 +32,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="289" blast_radius="medium" current_hash="0e65780a360c" review_status="verified">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" blast_radius="medium" current_hash="cb9ba9c72222" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MediaMigrationSection (line 52, exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
+- [fn] MediaMigrationSection (exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,11 +88,12 @@ Migrate external page media to R2 and repair stale R2 URL prefixes using authent
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping across `JSON.stringify(page)` → `setPage(next)` then `savePage()`.
+- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping across `JSON.stringify(page)` → `replacePage(next)` then `savePage()`.
+- Both the migration and repair paths write through `replacePage`, NOT `setPage`. `setPage` is a load and resets `saveStatus` to "clean", which would leave a failed save looking saved while the rewritten URLs exist only in memory. `replacePage` is the edit counterpart and keeps the document dirty until the save lands.
 - If `result.configured === false`, migration aborts with a toast and no page writes.
 - Repair obtains the Supabase session bearer token and GETs `/api/v1/health/diagnostics`; the server requires an admin role. Never read configuration from the minimal public `/api/v1/health` probe.
 - Missing sessions, failed diagnostics responses, or invalid `r2Media.publicUrl` values abort repair before page writes and reset the busy state.
-- Successful repair replaces this page's `pages/<id>/media/...` URL prefixes with the diagnostic public base, then calls `setPage` and `savePage`.
+- Successful repair replaces this page's `pages/<id>/media/...` URL prefixes with the diagnostic public base, then calls `replacePage` and `savePage`.
 - Migration and repair buttons are disabled while either operation is active.
 - URL scan state is initialized from the page prop and refreshed after migration/repair from the live store.
 <!-- SEMANTIC:END invariants -->
@@ -103,9 +101,10 @@ Migrate external page media to R2 and repair stale R2 URL prefixes using authent
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 111-118 (handleMigrate): replaces URLs across the full serialized page JSON using `split/join` — a naive string replace that could corrupt a URL if a source URL appears as a substring of another. No collision detection.
-- Lines 164-175 (handleRepair): builds a regex from the page UUID (`escId`) to match R2 media keys; the eslint disable comment acknowledges the dynamic RegExp (UUID is regex-escaped, so not a real injection risk, but changes to key path format `pages/<id>/media/` would silently miss existing refs).
-- Lines 113-116: `JSON.parse(serialized)` after replace — malformed JSON from a bad URL would throw and leave the store unmodified (caught by outer try/catch), which is correct behavior but can be confusing.
+- handleMigrate replaces URLs across the full serialized page JSON using `split/join` — a naive string replace that could corrupt a URL if a source URL appears as a substring of another. No collision detection.
+- handleRepair builds a regex from the page UUID (`escId`) to match R2 media keys; the eslint disable comment acknowledges the dynamic RegExp (UUID is regex-escaped, so not a real injection risk, but changes to the key path format `pages/<id>/media/` would silently miss existing refs).
+- `JSON.parse(serialized)` after replace — malformed JSON from a bad URL would throw and leave the store unmodified (caught by the outer try/catch), which is correct behavior but can be confusing.
+- `savePage` now throws through `usePageCrud`, which toasts the reason; do not add a second failure toast here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -121,13 +120,7 @@ Regression coverage checks the diagnostics URL and bearer token, repaired page p
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

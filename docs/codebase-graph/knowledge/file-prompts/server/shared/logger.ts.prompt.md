@@ -6,7 +6,7 @@
   "path": "server/shared/logger.ts",
   "purpose": "Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.",
   "confidence": "verified",
-  "reviewed_hash": "8e659558bb77",
+  "reviewed_hash": "f91b01ff24ae",
   "symbols": {
     "baseOptions": {
       "purpose": "Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction.",
@@ -19,22 +19,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/logger.ts" language="ts" loc="87" blast_radius="high" current_hash="8e659558bb77" review_status="verified">
+<file_context path="server/shared/logger.ts" language="ts" blast_radius="high" current_hash="f91b01ff24ae" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] baseOptions (line 36) — Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction. [verified]
-- [fn] setRootLogger (line 64, exported) — Install the process root logger tagged with `service`. [docstring]
-- [fn] getLogger (line 74, exported) — The active request/job-scoped logger, or the process root outside any scope. [docstring]
-- [fn] runWithLogger (line 84, exported) — Run `fn` with a child logger bound to `bindings` (e.g. [docstring]
+- [fn] baseOptions — Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction. [verified]
+- [fn] setRootLogger (exported) — Install the process root logger tagged with `service`. [docstring]
+- [fn] getLogger (exported) — The active request/job-scoped logger, or the process root outside any scope. [docstring]
+- [fn] runWithLogger (exported) — Run `fn` with a child logger bound to `bindings` (e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,10 +52,10 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
 - <- server/web/middleware/request-context.ts::requestContext (calls, medium)
 - <- server/web/middleware/request-logger.ts::requestLogger (calls, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
-- <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
@@ -131,13 +128,7 @@ Run npm test -- server/shared/__tests__/logger.test.ts server/web/middleware/__t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

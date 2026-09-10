@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "9fe5ad03a9fb",
+  "reviewed_hash": "7b75c871e525",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -14,6 +14,10 @@
     },
     "collectMountPrefixes": {
       "purpose": "Collect Express app.use mount-prefix strings per router module path.",
+      "confidence": "verified"
+    },
+    "collectQueueConstants": {
+      "purpose": "Read canonical QUEUES values from the shared queue policy for endpoint and enqueue resolution.",
       "confidence": "verified"
     },
     "createPrograms": {
@@ -56,12 +60,24 @@
       "purpose": "Return 'tsx' for .tsx paths, 'ts' otherwise.",
       "confidence": "verified"
     },
+    "normalizedSourceHash": {
+      "purpose": "Parse standalone source and hash its normalized AST serialization, matching the program-backed scanner.",
+      "confidence": "verified"
+    },
+    "normalizedSourceText": {
+      "purpose": "Serialize AST node boundaries and literal text without ordinary comments or formatting; preserve automatic-semicolon-insertion and JSX whitespace semantics.",
+      "confidence": "verified"
+    },
     "ownerIdOf": {
       "purpose": "Return the knowledge-graph id of the top-level declaration that contains a node.",
       "confidence": "verified"
     },
     "parseTsconfig": {
       "purpose": "Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API.",
+      "confidence": "verified"
+    },
+    "queueNameOf": {
+      "purpose": "Resolve a literal or QUEUES property argument to its canonical queue name.",
       "confidence": "verified"
     },
     "resolveDynamicImportBinding": {
@@ -87,12 +103,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" blast_radius="medium" current_hash="7b75c871e525" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `scanKnowledge` is the top-level orchestrator: it runs five sequential passes (A: symbol nodes + globals, B: semantic edges, C: import edges from structural graph, D: Express + pg-boss endpoints, E: shared-state edge derivation), deduplicates all edges, sorts everything for deterministic output, and returns a `ScanResult`. The checker discipline (only `getSymbolAtLocation` + `getAliasedSymbol`, never `getTypeAtLocation`) is a deliberate performance and determinism constraint — unresolvable callees silently emit no edge rather than blocking the build.
 <!-- SEMANTIC:END purpose-notes -->
@@ -100,24 +113,28 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseTsconfig (line 41) — Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API. [verified]
-- [fn] createPrograms (line 51, exported) — Build and return app, server, and scripts TypeScript ProgramBundles from their tsconfigs. [verified]
-- [fn] bundleFor (line 79) — Return the ProgramBundle whose tsconfig owns a given repo-relative path. [verified]
-- [fn] hasModifier (line 92) — Return true when an AST node has a given modifier kind. [verified]
-- [fn] jsdocPurpose (line 98) — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
-- [fn] languageOf (line 111) — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
-- [fn] sha12 (line 115) — Return the first 12 hex characters of a SHA-256 digest. [verified]
-- [fn] isFunctionLike (line 121) — Return true when an expression initializer is an arrow or function expression. [verified]
-- [fn] extractSymbolNodes (line 125, exported) — Extract top-level function and class symbol nodes from a source file. [verified]
-- [fn] detectGlobals (line 160, exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
-- [fn] ownerIdOf (line 204) — Return the knowledge-graph id of the top-level declaration that contains a node. [verified]
-- [fn] declToNodeId (line 228) — Map a resolved TypeScript declaration to its existing knowledge-graph node id. [verified]
-- [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
-- [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
-- [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
-- [fn] collectMountPrefixes (line 363) — Collect Express app.use mount-prefix strings per router module path. [verified]
-- [fn] extractEndpoints (line 395, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
-- [fn] scanKnowledge (line 519, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
+- [fn] parseTsconfig — Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API. [verified]
+- [fn] createPrograms (exported) — Build and return app, server, and scripts TypeScript ProgramBundles from their tsconfigs. [verified]
+- [fn] bundleFor — Return the ProgramBundle whose tsconfig owns a given repo-relative path. [verified]
+- [fn] hasModifier — Return true when an AST node has a given modifier kind. [verified]
+- [fn] jsdocPurpose — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
+- [fn] languageOf — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
+- [fn] sha12 — Return the first 12 hex characters of a SHA-256 digest. [verified]
+- [fn] normalizedSourceText (exported) — Serialize AST node boundaries and literal text without ordinary comments or formatting; preserve automatic-semicolon-insertion and JSX whitespace semantics. [verified]
+- [fn] normalizedSourceHash (exported) — Parse standalone source and hash its normalized AST serialization, matching the program-backed scanner. [verified]
+- [fn] isFunctionLike — Return true when an expression initializer is an arrow or function expression. [verified]
+- [fn] extractSymbolNodes (exported) — Extract top-level function and class symbol nodes from a source file. [verified]
+- [fn] detectGlobals (exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
+- [fn] ownerIdOf — Return the knowledge-graph id of the top-level declaration that contains a node. [verified]
+- [fn] declToNodeId — Map a resolved TypeScript declaration to its existing knowledge-graph node id. [verified]
+- [fn] resolveTargetId — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
+- [fn] resolveDynamicImportBinding — Resolve a dynamic-import binding element to its target module node id. [verified]
+- [fn] extractFileEdges (exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
+- [fn] collectQueueConstants — Read canonical QUEUES values from the shared queue policy for endpoint and enqueue resolution. [verified]
+- [fn] queueNameOf — Resolve a literal or QUEUES property argument to its canonical queue name. [verified]
+- [fn] collectMountPrefixes — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -152,25 +169,29 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 <!-- SEMANTIC:BEGIN invariants -->
 - Checker discipline: only `getSymbolAtLocation` and `getAliasedSymbol` are called — never `getTypeAtLocation` or `getResolvedSignature`. This is mandatory for performance and determinism; violations make the scan slow and non-deterministic.
 - `bundleFor` owns file-to-program assignment: `server/` → server bundle, `scripts/` → scripts bundle, everything else → app bundle. Files missing from their assigned program emit a warning and skip semantic extraction (not a hard error).
+- Freshness hashes: `ScanResult.hashes` is sha256[0:12] over `normalizedSourceText` (AST kinds and nesting retained; ordinary comments and formatting stripped; literal and full JSX text retained), so harmless formatting or comment edits do not change the hash; newline-sensitive syntax and JSX whitespace do. `ScanResult.legacyHashes` is the old raw-bytes digest and exists only so `--restamp-all` can migrate a still-valid `verified` state; nothing else may read it.
 - All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
 - Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
 - `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
-- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 is a string literal naming an already-registered queue (`jobNodeByQueue.get`), so no false edges.
+- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 resolves to an already-registered queue (`jobNodeByQueue.get`), so no false edges. arg0 resolves from a string literal OR from `QUEUES.<key>` — queue names are spelled through the `QUEUES` const in `server/shared/queue-policy.ts`, and without that resolution every `job:` node and enqueue edge would vanish from the graph.
 - JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
+- Symbol/endpoint nodes carry `line` (1-based declaration line) for in-memory ordering only; knowledge-compile never serializes or renders it, so a comment-only edit changes no committed artifact.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 122–158 (`normalizedSourceText` / `normalizedSourceHash`): any change to what is stripped or kept changes every tracked file's current hash at once — all ~383 full-template prompts go stale in one build. The only migration path is `--restamp-all`, which needs `legacyHashes` to still compute the *previous* function; if you change the hash again, compute the outgoing function into `legacyHashes` first. The hash reuses the program's already-parsed SourceFile; files outside every program are parsed standalone with the same result.
 - Lines 266–308 (`resolveTargetId` + `resolveDynamicImportBinding`): the alias-unwrapping loop (max 10 iterations) is the source of cross-barrel edge attribution. Changing the loop limit or the `allowSameFile` logic will alter which edges are emitted for all files — verify with the scan test suite.
-- Lines 513–598 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
+- Lines 562–670 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
 - `extractEndpoints`: the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit send→job edges from `boss.send*` and the `enqueue()` wrapper) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges.
-- Lines 359–383 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
+- Lines 406–431 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- scripts/graphlib/__tests__/knowledge-compile.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
@@ -180,13 +201,7 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.

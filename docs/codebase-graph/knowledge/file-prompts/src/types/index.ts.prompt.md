@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "120110fa02de",
+  "reviewed_hash": "31b0c1827454",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="120110fa02de" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" blast_radius="high" current_hash="31b0c1827454" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -85,7 +82,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
-- …and 78 more — query the graph parts for the full list
+- …and 80 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -205,6 +202,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/lib/public/__tests__/theme-vars.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
+- src/pages/__tests__/Blog.test.tsx
 - src/pages/__tests__/BlogPost.test.tsx
 - src/pages/__tests__/PagePreview.test.tsx
 - src/pages/__tests__/SectionPage.coverage.test.tsx
@@ -221,13 +219,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b2a3f0b1eb42",
+  "reviewed_hash": "b19df3f0abd5",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="b2a3f0b1eb42" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" blast_radius="medium" current_hash="b19df3f0abd5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeAttributes (line 25) — Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'. [verified]
-- [fn] AttributesEditor (line 34, exported) — Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://. [verified]
+- [fn] normalizeAttributes — Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'. [verified]
+- [fn] AttributesEditor (exported) — Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,10 +49,10 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/lib/public/icon-utils.ts::getIconComponent (calls, medium)
-- -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/IconPicker.tsx (imports, medium)
+- -> src/components/editor/shared/iconUtils.ts (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -101,13 +98,7 @@ Tests cover: render (labels, existing badges, multi-attrs, legacy string normali
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

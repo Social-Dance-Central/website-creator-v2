@@ -6,7 +6,7 @@
   "path": "src/lib/public/schema-org.ts",
   "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization + WebSite + FAQPage) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "1aa666669b56",
+  "reviewed_hash": "9cd15e15b28e",
   "symbols": {
     "buildSchemaOrgSchemas": {
       "purpose": "Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields.",
@@ -23,22 +23,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" loc="176" blast_radius="medium" current_hash="1aa666669b56" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="medium" current_hash="9cd15e15b28e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pure shared builders for the public site's Schema.org JSON-LD (Organization + WebSite + FAQPage) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stripHtmlTags (line 15) — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
-- [fn] buildFaqSchema (line 30) — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
-- [fn] buildSchemaOrgSchemas (line 75, exported) — Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields. [verified]
-- [fn] getOgLocale (line 151, exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
+- [fn] stripHtmlTags — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
+- [fn] buildFaqSchema — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
+- [fn] buildSchemaOrgSchemas (exported) — Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields. [verified]
+- [fn] getOgLocale (exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ Pure shared builders for the public site's Schema.org JSON-LD (Organization + We
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

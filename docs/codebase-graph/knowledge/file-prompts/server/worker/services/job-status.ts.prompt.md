@@ -6,7 +6,7 @@
   "path": "server/worker/services/job-status.ts",
   "purpose": "Persist export job state, timestamps, result metadata, and errors with visible failures.",
   "confidence": "verified",
-  "reviewed_hash": "7fba6017cc66",
+  "reviewed_hash": "5e26f17e92c6",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -40,20 +40,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" loc="45" blast_radius="high" current_hash="7fba6017cc66" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="5e26f17e92c6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Persist export job state, timestamps, result metadata, and errors with visible failures.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 7) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (line 14, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
+- [fn] getSupabaseServiceClient — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
+- [fn] updateJobStatus (exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -71,6 +68,7 @@ Persist export job state, timestamps, result metadata, and errors with visible f
 - <- server/worker/index.ts (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/web/routes/exports.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
@@ -111,13 +109,7 @@ Run: `npx vitest run server/worker/services/__tests__/job-status.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -15,5 +15,11 @@
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["server"]
+  "include": ["server"],
+  // Emit config: only the code that actually ships to Railway. Tests are still
+  // type-checked (tsconfig.server.check.json re-includes them) but compiling
+  // them into server-dist/ only produced duplicate test files that vitest then
+  // had to exclude. `npm run typecheck` uses the check config; `npm run build`
+  // uses this one.
+  "exclude": ["server/**/__tests__/**", "server/test/**"]
 }

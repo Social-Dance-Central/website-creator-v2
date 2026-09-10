@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import type { Request } from "express";
-import rateLimit from "express-rate-limit";
+import rateLimit, { MemoryStore } from "express-rate-limit";
 import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
 
 /**
@@ -24,6 +24,31 @@ function clientIpKey(req: Request): string {
   return req.socket.remoteAddress ?? "unknown";
 }
 
+/**
+ * Every limiter gets an explicitly-constructed store so the whole set can be
+ * cleared between tests. The stores are module-scoped singletons; without a
+ * reset, two tests in one file share a hit counter and the second one sees a
+ * quota boundary that wandered (the long-standing flake in
+ * server/web/__tests__/index.test.ts).
+ */
+const stores: MemoryStore[] = [];
+
+function limiterStore(): MemoryStore {
+  const store = new MemoryStore();
+  stores.push(store);
+  return store;
+}
+
+/**
+ * Clear every limiter's hit counts. Test-only: production limiters expire
+ * naturally by window.
+ */
+export function resetRateLimiters(): void {
+  // `resetAll` is typed as possibly-async on the Store interface; MemoryStore
+  // clears synchronously, so there is nothing to await.
+  for (const store of stores) void store.resetAll();
+}
+
 export const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
   // Headroom for legitimate bursts: batch media uploads fire one presign
@@ -33,6 +58,23 @@ export const globalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: clientIpKey,
+  store: limiterStore(),
+  message: { error: "Too many requests" },
+});
+
+/**
+ * Readiness runs a live round-trip to Postgres, Supabase and R2 on every hit,
+ * so an unauthenticated caller could turn it into an amplifier against our own
+ * dependencies. An orchestrator polls it every few seconds at most; this is
+ * more than enough for that and still cheap to serve.
+ */
+export const readinessLimiter = rateLimit({
+  windowMs: 10 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: clientIpKey,
+  store: limiterStore(),
   message: { error: "Too many requests" },
 });
 
@@ -42,6 +84,7 @@ export const formLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: clientIpKey,
+  store: limiterStore(),
   message: { error: "Too many form submissions" },
 });
 
@@ -51,6 +94,7 @@ export const exportLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
   message: { error: "Export rate limit exceeded" },
 });
 
@@ -63,7 +107,23 @@ export const uploadLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
   message: { error: "Upload rate limit exceeded" },
+});
+
+/**
+ * Admin-only bulk media deletion. Deletion is irreversible (no R2 versioning),
+ * so bound how many batches a single admin session can fire per hour on top of
+ * the per-request key cap in the route schema.
+ */
+export const deleteMediaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Media deletion rate limit exceeded" },
 });
 
 export const repoProbeLimiter = rateLimit({
@@ -72,5 +132,6 @@ export const repoProbeLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
   message: { error: "Repository check rate limit exceeded" },
 });

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/PagesPanel.tsx",
-  "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
-  "confidence": "heuristic",
-  "reviewed_hash": "fae3b0d98d1c",
+  "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
+  "confidence": "verified",
+  "reviewed_hash": "3f871f0a4bab",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -31,6 +31,14 @@
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
       "confidence": "verified"
+    },
+    "selectPage": {
+      "purpose": "Select the page currently being edited.",
+      "confidence": "verified"
+    },
+    "selectSections": {
+      "purpose": "Select the page's sections, falling back to the shared EMPTY_SECTIONS identity.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -39,26 +47,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1134" blast_radius="medium" current_hash="fae3b0d98d1c" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="3f871f0a4bab" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor (line 130) — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
-- [fn] pageRowPresentation (line 137) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo (line 146) — Move a page node to the beginning or end of the full section order through the editor store. [verified]
-- [fn] NodeSlugInput (line 158) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
-- [fn] PageDeleteDialog (line 206) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
-- [fn] PageDetail (line 375) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
-- [fn] AddPageDialog (line 688) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
-- [fn] PagesPanel (line 740, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
+- [fn] levelTileFor — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
+- [fn] pageRowPresentation — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
+- [fn] moveTo — Move a page node to the beginning or end of the full section order through the editor store. [verified]
+- [fn] NodeSlugInput — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
+- [fn] PageDeleteDialog — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
+- [fn] PageDetail — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
+- [fn] AddPageDialog — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
+- [fn] selectPage — Select the page currently being edited. [verified]
+- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
+- [fn] PagesPanel (exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -126,12 +133,15 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A Page URL of blog is supported. Its settings explain that /blog is the homepage, articles use /blog/article-slug, Advanced SEO controls metadata, and assigning a Blog section replaces the default article list.
 - `PageDetail` edits a page-node section's structural nav fields via `update()` →
   `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware
   via `useEditorLanguage()`: default language → `updateSectionContent`; other languages →
-  `updateSectionTranslation` + `updatePage({ translations })` (same pattern as
+  `updateSectionTranslation` fed the LIVE page inside `updatePage((live) => …)` (same pattern as
   `SectionsPanel`). These fields are consumed by `subPageHeadFields` in the public renderers.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8).
+- Store state is read via `useStore(storeApi, selector)` with module-level selectors, not a hand-rolled `useState` + `subscribe` mirror. `selectSections` falls back to a module-level `EMPTY_SECTIONS` const — a fresh `[]` in a selector is a new snapshot on every check and makes useSyncExternalStore loop forever.
 - `PageDetail`'s `update()` helper patches top-level section fields via `updateSection`; per-page overrides that live in the metadata `content` bag (SEO, `hide_nav`, `hide_footer`) must go through `updateContent()`, which spreads the existing `content` so sibling keys are preserved. The "Hide navigation header" / "Hide footer" toggles render only for `hasUrl` nodes (page / hidden) — a submenu renders no standalone page, so the flags would be inert there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -157,13 +167,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

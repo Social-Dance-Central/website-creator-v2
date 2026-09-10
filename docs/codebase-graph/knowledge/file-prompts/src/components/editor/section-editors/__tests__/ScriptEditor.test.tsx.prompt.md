@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/ScriptEditor.test.tsx",
   "purpose": "Verify ScriptEditor security alert, script textarea, and alignment selection emit content updates.",
   "confidence": "verified",
-  "reviewed_hash": "36a3e7e59320",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ScriptEditor.test.tsx" language="tsx" loc="87" blast_radius="low" current_hash="36a3e7e59320" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ScriptEditor security alert, script textarea, and alignment selection emit content updates.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/ScriptEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

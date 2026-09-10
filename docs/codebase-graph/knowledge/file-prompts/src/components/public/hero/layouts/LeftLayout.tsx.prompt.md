@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/LeftLayout.tsx",
   "purpose": "Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.",
   "confidence": "verified",
-  "reviewed_hash": "4484cf352cbe",
+  "reviewed_hash": "2c02c6f949af",
   "symbols": {
     "LeftLayout": {
       "purpose": "Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" loc="82" blast_radius="medium" current_hash="4484cf352cbe" review_status="verified">
+<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" blast_radius="medium" current_hash="2c02c6f949af" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LeftLayout (line 27, exported) — Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode. [verified]
+- [fn] LeftLayout (exported) — Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ No direct test coverage. To exercise: set page.hero_layout="left" in a test page
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - New hero fields visible in this layout must be threaded through HeroSection's left-case pre-built nodes or added as new props here and plumbed through HeroSection lines 360–380.

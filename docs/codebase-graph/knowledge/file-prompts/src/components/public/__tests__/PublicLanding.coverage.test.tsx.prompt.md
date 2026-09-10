@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/PublicLanding.coverage.test.tsx",
   "purpose": "Cover PublicLanding branch gaps: section description rendering, show_title=false, FloatingCTA/BottomCTA label fallback, isPreview mode, and card-half layout sections.",
   "confidence": "verified",
-  "reviewed_hash": "3afb2ceabf78",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/PublicLanding.coverage.test.tsx" language="tsx" loc="181" blast_radius="low" current_hash="3afb2ceabf78" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover PublicLanding branch gaps: section description rendering, show_title=false, FloatingCTA/BottomCTA label fallback, isPreview mode, and card-half layout sections.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/PublicLanding.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

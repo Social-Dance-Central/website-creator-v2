@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "c5fbff3b5a09",
+  "reviewed_hash": "8734218f1586",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="192" blast_radius="high" current_hash="c5fbff3b5a09" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="8734218f1586" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Centralises navigation logic that previously diverged across NavigationHeader, CTA buttons, and floating CTAs. Any new entry point (e.g. a sidebar menu) should call goToSection rather than re-implementing scroll/route logic.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,10 +29,10 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sectionRoute (line 43, exported) — Resolve which page a section renders on, given the full sections array. [docstring]
-- [fn] findSubPageSection (line 73, exported) — The section that anchors the sub-page at `slug` — the inverse of {@link sectionRoute}. [docstring]
-- [fn] sectionHref (line 88, exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
-- [fn] goToSection (line 113, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
+- [fn] sectionRoute (exported) — Resolve which page a section renders on, given the full sections array. [docstring]
+- [fn] findSubPageSection (exported) — The section that anchors the sub-page at `slug` — the inverse of {@link sectionRoute}. [docstring]
+- [fn] sectionHref (exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
+- [fn] goToSection (exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -103,13 +100,7 @@ Run: `npx vitest run src/lib/public/__tests__/section-navigation.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

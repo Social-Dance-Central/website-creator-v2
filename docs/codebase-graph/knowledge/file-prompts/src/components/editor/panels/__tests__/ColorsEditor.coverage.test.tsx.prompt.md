@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx",
   "purpose": "Cover ColorsEditor remaining color fields (surface/card/text/nav/footer/border/glow/overlay/button/link) presence and store wiring.",
   "confidence": "verified",
-  "reviewed_hash": "4203d2df40d8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx" language="tsx" loc="212" blast_radius="low" current_hash="4203d2df40d8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover ColorsEditor remaining color fields (surface/card/text/nav/footer/border/glow/overlay/button/link) presence and store wiring.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

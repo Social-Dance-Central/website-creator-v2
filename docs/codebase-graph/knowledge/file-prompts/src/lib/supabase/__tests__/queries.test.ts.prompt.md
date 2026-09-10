@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/queries.test.ts",
-  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
+  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client, including the A-21 empty-sections save floor and the dropped-section loadWarning that blocks a save.",
   "confidence": "verified",
-  "reviewed_hash": "4dda82719d0b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="714" blast_radius="low" current_hash="4dda82719d0b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/supabase/adapters.ts
 - src/lib/supabase/queries.ts
 <!-- AUTO:END covers -->
 </covers>
@@ -31,6 +25,7 @@ Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabas
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run src/lib/supabase/__tests__/queries.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
+The `../adapters` module is partially mocked (real implementation, spy-able `appPageToDbWrites`) so the A-21 floor can be provoked with a serializer that loses every section.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

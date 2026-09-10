@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, queuePolicy } from "../server/shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queuePolicy } from "../server/shared/queue-policy.js";
 /**
  * One-off backfill: enqueue `generate-image-variants` jobs for every existing
  * raster image already stored in R2, so pages uploaded before the
@@ -73,12 +73,12 @@ async function main(): Promise<void> {
   try {
     await boss.start();
     await boss.createQueue(DEAD_LETTER_QUEUE);
-    await boss.createQueue("generate-image-variants");
+    await boss.createQueue(QUEUES.generateImageVariants);
     for (const key of keys) {
       await boss.send(
-        "generate-image-variants",
+        QUEUES.generateImageVariants,
         { key, trustedMaintenance: true },
-        queuePolicy("generate-image-variants"),
+        queuePolicy(QUEUES.generateImageVariants),
       );
     }
   } finally {

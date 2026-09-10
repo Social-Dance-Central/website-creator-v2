@@ -621,10 +621,12 @@ export async function render(
 // SSR bundle — DOMPurify (used by SafeHtml during render) auto-instantiates against
 // the global \`window\` at import time — then renders each route into a copy of the
 // built dist/index.html shell and writes dist/<route>/index.html. A route that
-// throws falls back to the client-rendered shell so one bad route can't fail the
-// whole build. The native program lives beside this module and is copied into
-// server-dist/worker/templates by the root build script. Resolve against this
-// module, never cwd: source and compiled workers load the same asset layout.
+// throws still gets the client-rendered shell written (so the file exists), but the
+// program then exits 1 so the deploy build FAILS instead of publishing pages with an
+// empty #root and no per-route SEO head. The native program lives beside this module
+// and is copied into server-dist/worker/templates by the root build script. Resolve
+// against this module, never cwd: source and compiled workers load the same asset
+// layout.
 export const PRERENDER_MJS = readFileSync(new URL("./prerender.mjs", import.meta.url), "utf8");
 
 export const SITE_CONFIG = `/**
@@ -909,7 +911,10 @@ export function generateSitemapXml(
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
   if (publishedPosts.length > 0) {
-    urls.push({ loc: `${domain}/blog`, priority: "0.7" });
+    // A custom Blog landing already owns this URL, including its noindex decision.
+    if (!childPages.some((child) => child.slug === "blog")) {
+      urls.push({ loc: `${domain}/blog`, priority: "0.7" });
+    }
 
     for (const post of publishedPosts) {
       urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6" });
@@ -1275,6 +1280,8 @@ import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
 import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
+import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
+import { blogPosts } from "@/data/blogData";
 import { PageTransition } from "@/components/public/PageTransition";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
@@ -1385,16 +1392,18 @@ function App() {
   return (
     <ErrorBoundary>
       <SiteNavigateProvider value={navigate}>
-        <ScrollManager />
-        <PageTransition durationMs={${transitionMs}}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/:slug" element={<SectionPage />} />
-${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </PageTransition>
-        <Toaster />
+        <BlogPostsProvider value={blogPosts}>
+          <ScrollManager />
+          <PageTransition durationMs={${transitionMs}}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/:slug" element={<SectionPage />} />
+  ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </PageTransition>
+          <Toaster />
+        </BlogPostsProvider>
       </SiteNavigateProvider>
     </ErrorBoundary>
   );
@@ -1432,7 +1441,8 @@ export default function SectionPage() {
   return <SectionPagePreview page={pageData} slug={slug} />;
 }`;
 
-export const BLOG_PAGE = `import { pageData } from "@/data/pageData";
+export const BLOG_PAGE = `import { SectionPagePreview } from "@/components/public/SectionPagePreview";
+import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
@@ -1445,12 +1455,24 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 
 export default function Blog() {
+  const landing = pageData.sections?.find((section) => section.show && section.page_slug === "blog" &&
+    (section.navigation_mode === "page" || (section.navigation_mode === "hidden" && section.hidden_location === "page")));
+  return landing ? <SectionPagePreview page={pageData} slug="blog" /> : <DefaultBlog />;
+}
+
+function DefaultBlog() {
   const colors = useEffectiveColors(pageData);
   const styles = useStyleSettings(pageData);
 
   const canonicalBase = (pageData as any).canonical_url?.replace(/\\/+$/, '');
   useDocumentHead({
+    title: pageData.title ? "Blog - " + pageData.title : "Blog",
+    description: pageData.seo_description || "Read our latest blog posts",
+    ogTitle: pageData.title ? "Blog - " + pageData.title : "Blog",
+    ogDescription: pageData.seo_description || "Read our latest blog posts",
     canonicalUrl: canonicalBase ? canonicalBase + '/blog' : undefined,
+    robotsIndex: pageData.robots_index,
+    robotsFollow: pageData.robots_follow,
     fontHeading: styles.fontHeading,
     fontBody: styles.fontBody,
   });

@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/ShortcodeEditor.test.tsx",
   "purpose": "Verify ShortcodeEditor security alert, shortcode textarea, and alignment selection emit content updates.",
   "confidence": "verified",
-  "reviewed_hash": "b6e5e7c2b888",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ShortcodeEditor.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="b6e5e7c2b888" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ShortcodeEditor security alert, shortcode textarea, and alignment selection emit content updates.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/ShortcodeEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

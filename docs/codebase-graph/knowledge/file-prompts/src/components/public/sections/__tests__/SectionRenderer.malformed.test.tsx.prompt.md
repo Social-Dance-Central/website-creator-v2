@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx",
   "purpose": "Drive every section type with wrong-typed content and assert it still renders instead of throwing or falling back to the unknown-section escape hatch.",
   "confidence": "verified",
-  "reviewed_hash": "dba22829336c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx" language="tsx" loc="177" blast_radius="low" current_hash="dba22829336c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Drive every section type with wrong-typed content and assert it still renders instead of throwing or falling back to the unknown-section escape hatch.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

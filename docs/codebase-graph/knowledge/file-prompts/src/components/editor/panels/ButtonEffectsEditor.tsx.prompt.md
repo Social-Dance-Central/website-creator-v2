@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
   "purpose": "Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.",
   "confidence": "verified",
-  "reviewed_hash": "06e6b17d96a7",
+  "reviewed_hash": "2f09ee7cceec",
   "symbols": {
     "ButtonEffectsEditor": {
       "purpose": "Render button-style and animation controls that update page defaults and preview the four CTA placements.",
@@ -23,23 +23,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" loc="229" blast_radius="medium" current_hash="06e6b17d96a7" review_status="verified">
+<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="2f09ee7cceec" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buttonEffectClass (line 45) — Maps a button effect type to its animation utility class (for the preview). [docstring]
-- [fn] getBorderRadiusValue (line 56) — Map the configured button corner style to its preview radius in pixels. [verified]
-- [fn] getButtonPreviewStyle (line 67) — Resolves the preview button style from the page's button settings. [docstring]
-- [fn] EffectStyleSelect (line 84) — One "… Effect Style" animation-type selector, bound to a page field. [docstring]
-- [fn] ButtonEffectsEditor (line 113, exported) — Render button-style and animation controls that update page defaults and preview the four CTA placements. [verified]
+- [fn] buttonEffectClass — Maps a button effect type to its animation utility class (for the preview). [docstring]
+- [fn] getBorderRadiusValue — Map the configured button corner style to its preview radius in pixels. [verified]
+- [fn] getButtonPreviewStyle — Resolves the preview button style from the page's button settings. [docstring]
+- [fn] EffectStyleSelect — One "… Effect Style" animation-type selector, bound to a page field. [docstring]
+- [fn] ButtonEffectsEditor (exported) — Render button-style and animation controls that update page defaults and preview the four CTA placements. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ Edit page-wide button styling, per-placement attention effects and gradient dire
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

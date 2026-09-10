@@ -116,7 +116,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
   }
 
   // ── Blog index: /blog ────────────────────────────────────────────────────────
-  if (route === "/blog") {
+  if (route === "/blog" && !findMainSection(page.sections ?? [], "blog")) {
     const siteTitle = toStr(page.title);
     const title = siteTitle ? `Blog - ${siteTitle}` : "Blog";
     const description = toStr(page.seo_description) || "Read our latest blog posts";
@@ -152,7 +152,9 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
       ogDescription: headFields.ogDescription,
       ogImage: toStr(page.seo_image) || undefined,
       ogImageAlt: toStr(page.og_image_alt) || undefined,
-      canonicalUrl: joinCanonical(base, `/${slug}`),
+      canonicalUrl: isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.canonical_url?.trim()
+        ? mainSectionContent.canonical_url.trim()
+        : joinCanonical(base, `/${slug}`),
       robotsIndex: subPageNoindex ? false : baseModel.robotsIndex,
       schemas,
     };

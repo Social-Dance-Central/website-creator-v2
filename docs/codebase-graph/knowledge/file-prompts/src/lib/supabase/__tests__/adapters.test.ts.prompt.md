@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/adapters.test.ts",
   "purpose": "Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrites bidirectional mapping contracts including background-type routing, design-jsonb packing, and new parity field placement.",
   "confidence": "verified",
-  "reviewed_hash": "32ccc3593df0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" loc="1222" blast_radius="low" current_hash="32ccc3593df0" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrites bidirectional mapping contracts including background-type routing, design-jsonb packing, and new parity field placement.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

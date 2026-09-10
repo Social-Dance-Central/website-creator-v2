@@ -29,6 +29,7 @@ vi.mock("../../middleware/auth.js", () => ({
 
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
+  deleteMediaLimiter: (_q: any, _s: any, n: any) => n(),
   formLimiter: (_q: any, _s: any, n: any) => n(),
   exportLimiter: (_q: any, _s: any, n: any) => n(),
   globalLimiter: (_q: any, _s: any, n: any) => n(),
@@ -164,6 +165,74 @@ describe("POST /transcode-video: enqueue throws", () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to enqueue transcode" });
+  });
+});
+
+describe("POST /transcode-video: object-kind guard", () => {
+  // The job re-encodes the object IN PLACE, so a key the caller owns but that
+  // is not a video (an image, a PDF, an exported bundle) must never reach it.
+  it.each(["logo.png", "brochure.pdf", "site.json", "clip.mp4.txt"])(
+    "400s without enqueueing for a non-video key (%s)",
+    async (name) => {
+      vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+      vi.mocked(mediaKeyFromPublicUrl).mockReturnValue(`pages/${VALID_UUID}/media/${name}`);
+      process.env.DATABASE_URL = "postgres://localhost/test";
+
+      const res = await request(makeApp())
+        .post("/api/v1/transcode-video")
+        .send({ pageId: VALID_UUID, url: `https://cdn.example.com/pages/${VALID_UUID}/media/${name}` });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: "Not a video object" });
+      expect(enqueueMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["clip.mp4", "clip.MOV", "clip.webm", "clip.m4v", "clip.mkv", "clip.avi"])(
+    "enqueues for a video key (%s)",
+    async (name) => {
+      vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+      vi.mocked(mediaKeyFromPublicUrl).mockReturnValue(`pages/${VALID_UUID}/media/${name}`);
+      process.env.DATABASE_URL = "postgres://localhost/test";
+
+      const res = await request(makeApp())
+        .post("/api/v1/transcode-video")
+        .send({ pageId: VALID_UUID, url: `https://cdn.example.com/pages/${VALID_UUID}/media/${name}` });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ enqueued: true });
+    },
+  );
+
+  it("resolves a cache-busted URL to the stored key before checking it", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue(`pages/${VALID_UUID}/media/clip.mp4?v=2`);
+    process.env.DATABASE_URL = "postgres://localhost/test";
+
+    const res = await request(makeApp())
+      .post("/api/v1/transcode-video")
+      .send({ pageId: VALID_UUID, url: `https://cdn.example.com/pages/${VALID_UUID}/media/clip.mp4?v=2` });
+
+    expect(res.status).toBe(200);
+    expect(enqueueMock).toHaveBeenCalledWith(
+      "transcode-video",
+      { key: `pages/${VALID_UUID}/media/clip.mp4`, pageId: VALID_UUID, userId: "user-1" },
+      expect.objectContaining({ retryLimit: 3, retryDelay: 60 }),
+    );
+  });
+
+  it("404s without enqueueing for a video owned by another page", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/00000000-0000-4000-8000-000000000000/media/clip.mp4");
+    process.env.DATABASE_URL = "postgres://localhost/test";
+
+    const res = await request(makeApp())
+      .post("/api/v1/transcode-video")
+      .send({ pageId: VALID_UUID, url: "https://cdn.example.com/pages/00000000-0000-4000-8000-000000000000/media/clip.mp4" });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Media not found" });
+    expect(enqueueMock).not.toHaveBeenCalled();
   });
 });
 

@@ -6,7 +6,6 @@
   "path": "server/web/middleware/__tests__/request-id.test.ts",
   "purpose": "Verify requestId middleware generates or propagates x-request-id onto req and the response header and calls next.",
   "confidence": "verified",
-  "reviewed_hash": "197e7db457e3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/request-id.test.ts" language="ts" loc="65" blast_radius="low" current_hash="197e7db457e3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify requestId middleware generates or propagates x-request-id onto req and the response header and calls next.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/middleware/__tests__/request-id.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

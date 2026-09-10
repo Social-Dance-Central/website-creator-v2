@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "./client";
+import { pluralize } from "@/lib/editor/format";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
@@ -208,14 +209,28 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
   const rawSections = Array.isArray(appPage.sections) ? appPage.sections : [];
   const parsedSections: ReturnType<typeof parseSection>[] = [];
+  const droppedSectionIds: string[] = [];
 
   for (const raw of rawSections) {
     try {
       parsedSections.push(parseSection(raw));
     } catch (err) {
-      const id = (raw as Record<string, unknown>).id ?? "(unknown)";
-      logger.warn("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
+      const rawId = (raw as Record<string, unknown>).id;
+      const id = typeof rawId === "string" ? rawId : "(unknown)";
+      droppedSectionIds.push(id);
+      logger.error("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
     }
+  }
+
+  // A dropped section is silent data loss in waiting: it is absent from the
+  // editor's in-memory page, so a save would delete it server-side. Name the ids
+  // at error level — the user-facing half is the `loadWarning` set below, which
+  // raises the recovery banner and makes `savePage` refuse outright.
+  if (droppedSectionIds.length > 0) {
+    logger.error("Sections could not be loaded and would be deleted by a save", {
+      pageId,
+      sectionIds: droppedSectionIds,
+    });
   }
 
   // Validate against the lenient page schema, whose `sections` accept the
@@ -243,11 +258,33 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
 export class SaveConflictError extends Error { override name = "SaveConflictError"; }
 
+/**
+ * Persist the whole page through the versioned `save_full_page_v2` RPC and
+ * return the new revision.
+ *
+ * Throws (never resolves a boolean) so the reason survives to the caller, which
+ * surfaces `error.message` to the user — a swallowed failure left the editor
+ * showing an "error" dot with no explanation (A-27). Refuses outright when the
+ * page loaded degraded, when there is no baseline revision, or when the
+ * serializer lost every section (A-21).
+ */
 export async function savePage(page: Page, baseline: Page = page): Promise<number> {
   if (page.loadWarning || baseline.loadWarning) throw new Error(page.loadWarning ?? baseline.loadWarning);
   if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
   const supabase = getSupabaseClient();
   const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
+
+  // The save deletes every baseline section that is absent from `sections`. If
+  // the in-memory page still has sections but serialization produced none,
+  // something upstream lost them — refuse rather than persist the deletion (A-21).
+  const liveSectionCount = page.sections?.length ?? 0;
+  if (liveSectionCount > 0 && sections.length === 0) {
+    logger.error("Refusing to save an empty sections payload", { pageId: page.id, liveSectionCount });
+    throw new Error(
+      `Refusing to save: ${pluralize(liveSectionCount, "section")} in the editor serialized to none, which would delete them.`,
+    );
+  }
+
   const previous = appPageToDbWrites(baseline);
   const { data, error } = await supabase.rpc("save_full_page_v2", {
     p_page_id: page.id, p_page: pagePayload, p_settings: settings,

@@ -6,7 +6,7 @@
   "path": "src/store/auth-store.ts",
   "purpose": "Maintain authentication state and clear server caches when the user changes.",
   "confidence": "verified",
-  "reviewed_hash": "23e127b0739b",
+  "reviewed_hash": "66a8e9b4e2cb",
   "symbols": {
     "AuthActions": {
       "purpose": "Interface: setUser, setAdmin, setLoading, setInitialized, reset — all store mutators.",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" loc="50" blast_radius="high" current_hash="23e127b0739b" review_status="verified">
+<file_context path="src/store/auth-store.ts" language="ts" blast_radius="high" current_hash="66a8e9b4e2cb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Maintain authentication state and clear server caches when the user changes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -100,13 +97,7 @@ Run: `npx vitest run src/store/__tests__/auth-store.test.ts`. Tests cover defaul
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Adding a new state field: add to AuthState interface, initialState object, and a corresponding action in AuthActions. All shared_state consumers (EditorSidebar, EditorToolbar, Edit.tsx) must be reviewed for impact. Run `npm run graph:build -- --stamp src/store/auth-store.ts` after changes.

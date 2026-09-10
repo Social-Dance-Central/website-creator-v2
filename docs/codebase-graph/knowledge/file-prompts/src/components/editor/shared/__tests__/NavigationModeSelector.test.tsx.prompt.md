@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx",
   "purpose": "Tests NavigationModeSelector: mode rendering (menu/submenu/page/hidden), conditional extras (slug input, reserved-slug error, nest-under/parent selectors), mode-change callbacks, and slug sanitization.",
   "confidence": "verified",
-  "reviewed_hash": "14ac5cc1a784",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx" language="tsx" loc="202" blast_radius="low" current_hash="14ac5cc1a784" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests NavigationModeSelector: mode rendering (menu/submenu/page/hidden), conditional extras (slug input, reserved-slug error, nest-under/parent selectors), mode-change callbacks, and slug sanitization.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
@@ -31,6 +24,7 @@ Tests NavigationModeSelector: mode rendering (menu/submenu/page/hidden), conditi
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Accepts blog as a page route and still rejects reserved system routes such as edit.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

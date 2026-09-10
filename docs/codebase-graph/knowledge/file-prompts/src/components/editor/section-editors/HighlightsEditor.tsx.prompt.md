@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HighlightsEditor.tsx",
   "purpose": "Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "bc89bad28661",
+  "reviewed_hash": "cce9e9d391bd",
   "symbols": {
     "HighlightsEditor": {
       "purpose": "Default-exported editor component for the highlights section type.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" loc="134" blast_radius="medium" current_hash="bc89bad28661" review_status="verified">
+<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" blast_radius="medium" current_hash="cce9e9d391bd" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HighlightsEditor (line 22, exported) — Default-exported editor component for the highlights section type. [verified]
+- [fn] HighlightsEditor (exported) — Default-exported editor component for the highlights section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,11 +44,11 @@ Render the editor panel for highlights sections, managing an icon-picker and ric
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/lib/public/icon-utils.ts::getIconComponent (calls, medium)
-- -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/IconPicker.tsx (imports, medium)
+- -> src/components/editor/shared/iconUtils.ts (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
@@ -94,13 +91,7 @@ npx vitest run src/components/editor/section-editors/__tests__/HighlightsEditor.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

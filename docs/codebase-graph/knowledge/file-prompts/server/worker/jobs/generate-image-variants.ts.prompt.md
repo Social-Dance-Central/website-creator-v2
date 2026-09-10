@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "e58e6efa5b09",
+  "reviewed_hash": "6700a8bd2656",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,21 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="232" blast_radius="medium" current_hash="e58e6efa5b09" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="6700a8bd2656" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isMissingObjectError (line 52) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
-- [fn] isSkippableContentType (line 64) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 97, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -138,13 +135,7 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

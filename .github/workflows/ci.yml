@@ -26,6 +26,7 @@ jobs:
   lint:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,12 +37,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
-  # The PR gate: typecheck, graph, build+size and audit run sequentially in a
-  # single container to avoid paying the checkout + `npm ci` startup cost four
-  # times over. Each stays its own named step, so it's still clear which failed;
-  # a failing step stops the rest, but these are quick and rarely the long pole.
+  # The PR gate: typecheck, graph and build+size run sequentially in a single
+  # container to avoid paying the checkout + `npm ci` startup cost three times
+  # over. Each stays its own named step, so it's still clear which failed; a
+  # failing step stops the rest, but these are quick and rarely the long pole.
+  # `npm audit` deliberately does NOT live here — see the `audit` job below.
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,11 +60,30 @@ jobs:
         run: npm run build
       - name: Size limit
         run: npm run size
+
+  # Audit runs on its own, in parallel with `checks`. It depends on the state of
+  # the public advisory database, not on this PR: a freshly published advisory
+  # can turn it red on a branch that changed nothing. Kept out of the sequential
+  # `checks` job so that when it does, it fails alone instead of masking whether
+  # typecheck / build / size-limit would have passed. Still a required, blocking
+  # signal (continue-on-error: false) — just an independently attributable one.
+  # `npm audit` reads package-lock.json directly, so no `npm ci` is needed.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
       - name: Audit
         run: npm run audit:security
 
   database-security:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Make PostgreSQL tools available
@@ -72,10 +94,14 @@ jobs:
   # Tests are sharded across the matrix; each shard records a coverage blob.
   # The per-shard coverage threshold is disabled (a shard only exercises a
   # subset of files) — the 85% line floor is enforced once in `coverage` below.
+  # `--passWithNoTests` re-enables (only here) what vitest.config.ts turns off
+  # globally: a shard legitimately can be handed zero test files, and that must
+  # not fail the run — whereas a *local* zero-file run means a bad filter.
   # COST POLICY: main/prod push only (see banner comment above). Do not remove.
   test:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +121,7 @@ jobs:
           --reporter=blob
           --outputFile=.vitest-reports/blob-${{ matrix.shard }}.json
           --coverage.thresholds.lines=0
+          --passWithNoTests
       - name: Upload coverage blob
         uses: actions/upload-artifact@v4
         with:
@@ -110,6 +137,7 @@ jobs:
     if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/colors.test.ts",
   "purpose": "Test color utility functions: toCSS hex/HSL/empty handling, hslToHex/hexToHSLValues round-trip, isHexColor, normalizeToHSL fallback, sanitizeHex validation and normalisation, and toHSLValues passthrough.",
   "confidence": "verified",
-  "reviewed_hash": "798cc5381ca9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/colors.test.ts" language="ts" loc="119" blast_radius="low" current_hash="798cc5381ca9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test color utility functions: toCSS hex/HSL/empty handling, hslToHex/hexToHSLValues round-trip, isHexColor, normalizeToHSL fallback, sanitizeHex validation and normalisation, and toHSLValues passthrough.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/colors.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

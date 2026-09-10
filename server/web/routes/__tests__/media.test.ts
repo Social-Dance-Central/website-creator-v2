@@ -19,6 +19,7 @@ vi.mock("../../middleware/auth.js", () => ({
 }));
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
+  deleteMediaLimiter: vi.fn((_q: any, _s: any, n: any) => n()),
   formLimiter: (_q: any, _s: any, n: any) => n(),
   exportLimiter: (_q: any, _s: any, n: any) => n(),
   globalLimiter: (_q: any, _s: any, n: any) => n(),
@@ -35,6 +36,7 @@ vi.mock("../../../shared/r2-media.js", () => ({
 import express from "express";
 import request from "supertest";
 import { mediaRoutes } from "../media.js";
+import { deleteMediaLimiter } from "../../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -116,6 +118,7 @@ describe("POST /delete-media", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ deleted: 3 });
+    expect(deleteMediaLimiter).toHaveBeenCalledTimes(1);
   });
 
   it("200s with configured:false when not configured", async () => {
@@ -127,6 +130,30 @@ describe("POST /delete-media", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: false });
   });
+
+  it("400s when more than 200 keys are submitted in one request", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    const keys = Array.from({ length: 201 }, (_, i) => `pages/p/media/${String(i)}.jpg`);
+    const res = await request(makeApp())
+      .post("/api/v1/delete-media")
+      .send({ keys });
+
+    expect(res.status).toBe(400);
+    expect(deleteMediaObjects).not.toHaveBeenCalled();
+  });
+
+  it.each([[[]], [["/etc/passwd"]], [["../x.jpg"]], [["a b.jpg"]], [[""]]])(
+    "400s on malformed keys %j",
+    async (keys) => {
+      vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+      const res = await request(makeApp())
+        .post("/api/v1/delete-media")
+        .send({ keys });
+
+      expect(res.status).toBe(400);
+      expect(deleteMediaObjects).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("POST /cleanup-page-media", () => {

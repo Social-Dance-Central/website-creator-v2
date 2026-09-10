@@ -6,7 +6,7 @@
   "path": "src/lib/section-layout-matrix.ts",
   "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
   "confidence": "verified",
-  "reviewed_hash": "2f79320c9f37",
+  "reviewed_hash": "eea09189a807",
   "symbols": {
     "ALL_LAYOUTS": {
       "purpose": "Ordered array of all possible SectionLayout values.",
@@ -63,28 +63,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="218" blast_radius="high" current_hash="2f79320c9f37" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="eea09189a807" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getCardGridColumns (line 39, exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
-- [fn] isCardGridLayout (line 44, exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
-- [fn] getCardSpan (line 54, exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
-- [fn] supportsCardSpan (line 60, exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
-- [fn] isSpacerSection (line 129, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
-- [fn] getLineSectionIds (line 141, exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
-- [fn] isKnownSectionType (line 185) — Narrow an arbitrary string to SectionType by checking the exhaustive layout map. [verified]
-- [fn] isLayoutAllowed (line 193, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
-- [fn] getAllowedLayouts (line 206, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
-- [fn] getDefaultLayout (line 214, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
+- [fn] getCardGridColumns (exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
+- [fn] isCardGridLayout (exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
+- [fn] getCardSpan (exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
+- [fn] supportsCardSpan (exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
+- [fn] isSpacerSection (exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
+- [fn] getLineSectionIds (exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
+- [fn] isKnownSectionType — Narrow an arbitrary string to SectionType by checking the exhaustive layout map. [verified]
+- [fn] isLayoutAllowed (exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
+- [fn] getAllowedLayouts (exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
+- [fn] getDefaultLayout (exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -151,13 +148,7 @@ Define and enforce allowed layout combinations per section type, providing helpe
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

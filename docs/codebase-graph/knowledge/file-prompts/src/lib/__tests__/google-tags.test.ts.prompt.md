@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/lib/__tests__/google-tags.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "fbd381b737da",
+  "purpose": "Verify google-tags configuration detection, consent-gated idempotent GA4/Ads loading, and trackGoogleEvent/trackGoogleAdsConversion no-op and send behaviour.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/google-tags.test.ts" language="ts" loc="171" blast_radius="low" current_hash="fbd381b737da" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/google-tags.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

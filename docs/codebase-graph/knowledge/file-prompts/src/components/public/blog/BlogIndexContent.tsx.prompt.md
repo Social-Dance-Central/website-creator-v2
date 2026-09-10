@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/blog/BlogIndexContent.tsx",
-  "purpose": "Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.",
+  "purpose": "Render the default article grid, optionally omitting its heading inside an editable blog landing.",
   "confidence": "verified",
-  "reviewed_hash": "c127a4b7da50",
+  "reviewed_hash": "01495f9ece39",
   "symbols": {
     "BlogIndexContent": {
       "purpose": "verified",
@@ -23,19 +23,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="c127a4b7da50" review_status="verified">
+<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" blast_radius="medium" current_hash="01495f9ece39" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogIndexContent (line 27, exported) — verified [verified]
+- [fn] BlogIndexContent (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,7 +47,9 @@ Render the blog index page with a heading and a responsive 1/2/3-column grid of 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -63,6 +62,7 @@ Render the blog index page with a heading and a responsive 1/2/3-column grid of 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses a section element so it can be embedded inside the page main landmark. showHeading defaults true for native indexes; editable landings pass false to preserve their own heading.
 - All color theming is passed via the `BlogIndexContentColors` prop and forwarded to `BlogPostCard` — no color tokens are hardcoded here.
 - Empty-state ("No blog posts published yet.") uses `secondaryText` color; the heading uses `text` color.
 - `formatDate` and `isPreview`/`onPostClick` are threaded directly into each `BlogPostCard` as `onBlogNavigate`.
@@ -85,13 +85,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

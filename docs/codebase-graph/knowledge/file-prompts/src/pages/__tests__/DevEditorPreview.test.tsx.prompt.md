@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/DevEditorPreview.test.tsx",
   "purpose": "Verify DevEditorPreview creates an editor store and renders the mocked EditorLayout without throwing.",
   "confidence": "verified",
-  "reviewed_hash": "688826892c53",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/DevEditorPreview.test.tsx" language="tsx" loc="98" blast_radius="low" current_hash="688826892c53" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify DevEditorPreview creates an editor store and renders the mocked EditorLayout without throwing.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/DevEditorPreview.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

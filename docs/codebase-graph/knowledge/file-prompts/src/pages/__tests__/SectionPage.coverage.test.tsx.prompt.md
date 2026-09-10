@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/pages/__tests__/SectionPage.coverage.test.tsx",
-  "purpose": "Test the hosted /:slug route end-to-end: BottomCTA/FloatingCTA visibility, cookie-consent opt-out, and card-grid child sections.",
+  "purpose": "Tests SectionPage coverage gaps in preview mode: BottomCTA and FloatingCTA visibility on sub-pages, cookie consent suppression, and card-grid child section rendering.",
   "confidence": "verified",
-  "reviewed_hash": "eaa936067da0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SectionPage.coverage.test.tsx" language="tsx" loc="253" blast_radius="low" current_hash="eaa936067da0" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test the hosted /:slug route end-to-end: BottomCTA/FloatingCTA visibility, cookie-consent opt-out, and card-grid child sections.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/SectionPage.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

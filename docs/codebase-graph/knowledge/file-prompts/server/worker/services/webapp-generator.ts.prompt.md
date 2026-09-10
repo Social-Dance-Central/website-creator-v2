@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "e1ff974486db",
+  "reviewed_hash": "43c3b4efdc05",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -36,12 +36,16 @@
       "purpose": "Return process.cwd() as the project root for all file-collector calls",
       "confidence": "verified"
     },
-    "isR2Available": {
-      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set",
+    "isR2Configured": {
+      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env",
       "confidence": "verified"
     },
     "sanitizeForExport": {
       "purpose": "Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization",
+      "confidence": "verified"
+    },
+    "shouldEmbedMedia": {
+      "purpose": "Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs",
       "confidence": "verified"
     }
   },
@@ -51,27 +55,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="483" blast_radius="medium" current_hash="e1ff974486db" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="43c3b4efdc05" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 56) — Return process.cwd() as the project root for all file-collector calls [verified]
-- [fn] sanitizeForExport (line 64, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
-- [fn] extractChildPages (line 84, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] extractFormRecipients (line 148, exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
-- [fn] generatePageDataFile (line 195) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 205) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 218) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Available (line 229) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
-- [fn] generateWebapp (line 243, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] getProjectRoot — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] extractFormRecipients (exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
+- [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Configured (exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
+- [fn] shouldEmbedMedia (exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
+- [fn] generateWebapp (exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,6 +102,8 @@ Assemble complete exported sites with saved form configurations and reproducible
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
+- -> server/worker/config/env.ts (imports, medium)
+- -> server/worker/config/export-manifest.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
 - -> server/worker/templates/scaffold.ts (imports, medium)
@@ -123,12 +127,14 @@ Assemble complete exported sites with saved form configurations and reproducible
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Docker configuration, collected runtime files, and section-keyed saved form definitions. Preserve gallery order and complete serialized data.
+- Media strategy is expressed as `shouldEmbedMedia()` (the inverse of `isR2Configured()`), read from the VALIDATED worker env so this module and server/worker/jobs/generate-export.ts always pick the same sink. When R2 is configured nothing is embedded and the exported site keeps referencing R2/CDN URLs — which only resolve because generate-export uploaded every file.
+- The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles`, not inline here: every export exception belongs in the manifest.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
+Manifest path validation is covered by the collector tests; the generator no longer calls the removed assertManifestPaths API. New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -146,13 +152,7 @@ Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

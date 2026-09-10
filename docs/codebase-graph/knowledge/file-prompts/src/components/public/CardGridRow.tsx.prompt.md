@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "36c00ff63db0",
+  "reviewed_hash": "dfe3a2ce8f38",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="247" blast_radius="medium" current_hash="36c00ff63db0" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="dfe3a2ce8f38" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex-row flex-wrap justify-center" container so existing pages render pixel-identically. Rows that contain at least one span-2 card switch to a fixed CSS grid (GRID_COLS_CLASS[columns]) so col-span-2 is honoured. The draft state provides live resize feedback while a CardSpanHandle is being dragged — the committed value is only written to the store via onCardSpanChange. Spacer sections (isSpacerSection) are rendered borderless with no title/subtitle/content. Section title and description are rendered directly in CardGridRow (not delegated to renderSection) so the card layout can control their alignment and sr-only visibility; section-type-specific content is rendered via the renderSection prop.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getContainerMaxWidth (line 33) — Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl). [verified]
-- [fn] CardGridRow (line 66, exported) — Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize. [verified]
+- [fn] getContainerMaxWidth — Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl). [verified]
+- [fn] CardGridRow (exported) — Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -120,13 +117,7 @@ Key scenarios: flex layout when no card has span >= 2; grid layout when a card h
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

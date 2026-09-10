@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/Edit.extra.test.tsx",
   "purpose": "Tests Edit page auth branches: EditorLayout renders on valid session, navigate('/sign-in') fires on null session, on auth exception, and on onAuthStateChange SIGNED_OUT event.",
   "confidence": "verified",
-  "reviewed_hash": "de5755765e59",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Edit.extra.test.tsx" language="tsx" loc="158" blast_radius="low" current_hash="de5755765e59" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests Edit page auth branches: EditorLayout renders on valid session, navigate('/sign-in') fires on null session, on auth exception, and on onAuthStateChange SIGNED_OUT event.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/Edit.extra.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -4,9 +4,8 @@
 ```json
 {
   "path": "server/web/__tests__/index.test.ts",
-  "purpose": "Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.",
+  "purpose": "Verify the createApp() middleware ordering: single-count API quotas, liveness in front of the limiter and readiness behind it, origin rejection, and CORS preflights.",
   "confidence": "verified",
-  "reviewed_hash": "b24b02ee1d19",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,17 +13,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="108" blast_radius="low" current_hash="b24b02ee1d19" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/__tests__/index.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/web/index.ts
+- server/web/app.ts
+- server/web/middleware/rate-limit.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -17,6 +17,7 @@ import {
   extractEndpoints,
   extractFileEdges,
   extractSymbolNodes,
+  normalizedSourceHash,
   scanKnowledge,
 } from "../scan.ts";
 import { rel, runStructural } from "../structural.ts";
@@ -84,6 +85,24 @@ const FIXTURE_SOURCES: Record<string, string> = {
   "sender.ts": [
     "declare const boss: { send: (...args: unknown[]) => Promise<void> };",
     'export const kick = () => boss.send("do-it", {});',
+  ].join("\n"),
+  // Queue names are spelled through server/shared/queue-policy.ts, not as literals.
+  "queues.ts": [
+    "export const QUEUES = {",
+    '  doIt: "do-it",',
+    '  other: "other-queue",',
+    "} as const;",
+  ].join("\n"),
+  "worker-const.ts": [
+    "declare const boss: { work: (...args: unknown[]) => Promise<void> };",
+    'import { QUEUES } from "./queues";',
+    "export function handleConst() { return undefined; }",
+    "export const registerConst = async () => { await boss.work(QUEUES.doIt, handleConst); };",
+  ].join("\n"),
+  "sender-const.ts": [
+    "declare const boss: { send: (...args: unknown[]) => Promise<void> };",
+    'import { QUEUES } from "./queues";',
+    "export const kickConst = () => boss.send(QUEUES.doIt, {});",
   ].join("\n"),
 };
 
@@ -235,14 +254,12 @@ describe("extractEndpoints", () => {
   it("prefixes routes with their app.use mount and links middleware + pg-boss queues", () => {
     const indexNode: FileNode = {
       path: fxPath("web-index.ts"),
-      loc: 3,
       exports: [],
       imports: [{ from: fxPath("routes/things.ts"), external: false, symbols: ["thingsRouter"] }],
       importedBy: [],
     };
     const structural: StructuralResult = {
       nodes: [indexNode],
-      routes: [],
       absFiles: [],
       fileSet: fx.fileSet,
     };
@@ -280,6 +297,46 @@ describe("extractEndpoints", () => {
     // …and senders link to the job node.
     expect(result.edges).toContainEqual({
       source: `${fxPath("sender.ts")}::kick`,
+      target: jobId,
+      relationship: "calls",
+      criticality: "high",
+    });
+  });
+
+  // Queue names live in server/shared/queue-policy.ts as `QUEUES.<key>` rather than
+  // inline literals. Without resolving that property access back to its string,
+  // every `job:` endpoint node and every enqueue edge silently disappears from
+  // the graph — the scanner only ever saw string literals before.
+  it("resolves QUEUES.<key> constants back to the queue name", () => {
+    const structural: StructuralResult = {
+      nodes: [],
+      absFiles: [],
+      fileSet: fx.fileSet,
+    };
+    const serverSfs = new Map<string, ts.SourceFile>([
+      // The scanner looks this exact path up to build the key→name table.
+      ["server/shared/queue-policy.ts", fx.sf("queues.ts")],
+      [fxPath("worker-const.ts"), fx.sf("worker-const.ts")],
+      [fxPath("sender-const.ts"), fx.sf("sender-const.ts")],
+    ]);
+    const result = extractEndpoints(structural, serverSfs, (currentRel) => ({
+      checker: fx.checker,
+      currentRel,
+      fileSet: fx.fileSet,
+      names: fx.names,
+    }));
+
+    // Node id carries the RESOLVED name ("do-it"), not "QUEUES.doIt".
+    const jobId = `${fxPath("worker-const.ts")}::job:do-it`;
+    expect(result.nodes.map((n) => n.id)).toContain(jobId);
+    expect(result.edges).toContainEqual({
+      source: jobId,
+      target: `${fxPath("worker-const.ts")}::handleConst`,
+      relationship: "calls",
+      criticality: "high",
+    });
+    expect(result.edges).toContainEqual({
+      source: `${fxPath("sender-const.ts")}::kickConst`,
       target: jobId,
       relationship: "calls",
       criticality: "high",
@@ -338,6 +395,16 @@ describe("scanKnowledge on the real repo", () => {
     const ids = scan.endpointNodes.map((n) => n.id);
     expect(ids).toContain("server/web/routes/health.ts::GET /api/v1/health");
     expect(ids.filter((id) => id.includes("::job:")).length).toBeGreaterThanOrEqual(3);
+    // The worker registers these via QUEUES.* (server/shared/queue-policy.ts), so this
+    // also guards the constant resolution end-to-end on the real repo.
+    for (const queue of [
+      "generate-export",
+      "push-to-github",
+      "transcode-video",
+      "generate-image-variants",
+    ]) {
+      expect(ids, queue).toContain(`server/worker/index.ts::job:${queue}`);
+    }
     // Route senders reach the transcode queue.
     expect(scan.edges).toContainEqual({
       source: "server/web/routes/media.ts",
@@ -360,5 +427,62 @@ describe("scanKnowledge on the real repo", () => {
     expect(
       semantic.some((e) => /\.test\.tsx?(::|$)/.test(e.source) || e.source.includes("__tests__")),
     ).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Part 3 — normalised freshness hash
+// ---------------------------------------------------------------------------
+
+describe("normalizedSourceHash", () => {
+  const base = [
+    "import { cn } from './utils';",
+    "export function add(a: number, b: number): number {",
+    "  return a + b;",
+    "}",
+    'export const label = "hello world";',
+    "export const Widget = () => <div className={cn('x')}>{label}</div>;",
+    "",
+  ].join("\n");
+  const hash = (text: string, file = "src/thing.tsx"): string => normalizedSourceHash(text, file);
+
+  it.each([
+    ["return newline", "function f() { return value }", "function f() { return\nvalue }"],
+    ["return multiline comment", "function f() { return /* note */ value }", "function f() { return /*\n*/ value }"],
+    ["postfix versus prefix", "let a = 1, b = 2; a++\nb", "let a = 1, b = 2; a\n++b"],
+    ["leading JSX space", "const x = <div>hello</div>", "const x = <div> hello</div>"],
+    ["whitespace-only JSX", "const x = <div><b /> <i /></div>", "const x = <div><b /><i /></div>"],
+    ["template whitespace", "const x = `hello ${name}`", "const x = ` hello ${name}`"],
+    ["regex whitespace", "const x = /hello world/", "const x = /hello  world/"],
+  ])("detects behavior changes from %s", (_name, before, after) => {
+    expect(hash(before)).not.toBe(hash(after));
+  });
+
+  it("ignores comments, JSDoc, blank lines and re-indentation", () => {
+    const expected = hash(base);
+    const withLineComment = base.replace("  return a + b;", "  // sum them\n  return a + b; // trailing");
+    const withBlockComment = base.replace("export const label", "/* rename me */ export const label");
+    const withJsDoc = base.replace("export function add", "/**\n * Adds two numbers.\n * @param a first\n */\nexport function add");
+    const withBlankLines = base.replace("}\n", "}\n\n\n\n");
+    const reindented = base.replace("  return a + b;", "\t\t\treturn a + b;").replace("): number {", "): number\n{");
+    const trailingWhitespace = base.split("\n").map((l) => l + "   ").join("\n");
+    for (const variant of [withLineComment, withBlockComment, withJsDoc, withBlankLines, reindented, trailingWhitespace]) {
+      expect(variant).not.toBe(base);
+      expect(hash(variant)).toBe(expected);
+    }
+  });
+
+  it("changes when an identifier or a string literal's whitespace changes", () => {
+    const expected = hash(base);
+    expect(hash(base.replace("function add", "function sum"))).not.toBe(expected);
+    expect(hash(base.replace('"hello world"', '"hello  world"'))).not.toBe(expected);
+    expect(hash(base.replace('"hello world"', '"hello world "'))).not.toBe(expected);
+    expect(hash(base.replace("a + b", "a - b"))).not.toBe(expected);
+  });
+
+  it("is a 12-hex-char digest and is stable across calls", () => {
+    expect(hash(base)).toMatch(/^[0-9a-f]{12}$/);
+    expect(hash(base)).toBe(hash(base));
+    expect(hash("export const x = 1;\n", "src/x.ts")).toMatch(/^[0-9a-f]{12}$/);
   });
 });

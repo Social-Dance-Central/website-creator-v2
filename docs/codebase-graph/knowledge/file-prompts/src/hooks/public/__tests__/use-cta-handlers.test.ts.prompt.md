@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-cta-handlers.test.ts",
   "purpose": "Test useCTAHandlers: whatsapp/url/scroll-to-section routing, https scheme injection, preview-mode suppression, bottom/floating CTA fallback to main CTA, and explicit type/target override.",
   "confidence": "verified",
-  "reviewed_hash": "1d410358ee83",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-cta-handlers.test.ts" language="ts" loc="335" blast_radius="low" current_hash="1d410358ee83" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useCTAHandlers: whatsapp/url/scroll-to-section routing, https scheme injection, preview-mode suppression, bottom/floating CTA fallback to main CTA, and explicit type/target override.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-cta-handlers.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FaviconDimensionHint.tsx",
   "purpose": "SEO-panel favicon field helper: measures the uploaded image client-side and warns when it is not square (or is too small/large) so users don't ship a distorted favicon.",
   "confidence": "verified",
-  "reviewed_hash": "508f70c478c9",
+  "reviewed_hash": "25b204ccf274",
   "symbols": {
     "assessFavicon": {
       "purpose": "pure classification of favicon pixel dims → ok/info/warning with a message (non-square = warning)",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FaviconDimensionHint.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="508f70c478c9" review_status="verified">
+<file_context path="src/components/editor/panels/FaviconDimensionHint.tsx" language="tsx" blast_radius="medium" current_hash="25b204ccf274" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-SEO-panel favicon field helper: measures the uploaded image client-side and warns when it is not square (or is too small/large) so users don't ship a distorted favicon.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] assessFavicon (line 18, exported) — pure classification of favicon pixel dims → ok/info/warning with a message (non-square = warning) [verified]
-- [fn] isSvg (line 44) — Detect SVG file URLs and SVG data URLs so raster dimension checks can be skipped. [verified]
-- [fn] FaviconDimensionHint (line 60, exported) — renders the live square/size check (amber alert for non-square) under the Favicon upload, with a static recommendation fallback [verified]
+- [fn] assessFavicon (exported) — pure classification of favicon pixel dims → ok/info/warning with a message (non-square = warning) [verified]
+- [fn] isSvg — Detect SVG file URLs and SVG data URLs so raster dimension checks can be skipped. [verified]
+- [fn] FaviconDimensionHint (exported) — renders the live square/size check (amber alert for non-square) under the Favicon upload, with a static recommendation fallback [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ SEO-panel favicon field helper: measures the uploaded image client-side and warn
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

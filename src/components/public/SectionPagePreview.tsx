@@ -20,6 +20,8 @@ import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots
 import { renderSectionContent } from "./section-render-content";
 import { buildSectionBlocks } from "./build-section-blocks";
 import { PageChrome } from "./PageChrome";
+import { BlogIndexContent } from "./blog/BlogIndexContent";
+import { useBlogPosts } from "./blog/BlogPostsContext";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -59,6 +61,7 @@ export function SectionPagePreview({
   onAddSectionAfter,
   onCardSpanChange,
 }: SectionPagePreviewProps) {
+  const blogPosts = useBlogPosts();
   // Resolve the page to the selected language (see PublicLanding for details).
   const { getTranslatedPage, currentLanguage, enabledLanguages, setLanguage } = usePublicLanguage({
     page: rawPage,
@@ -217,6 +220,12 @@ export function SectionPagePreview({
   const hideNav = nodeContent?.hide_nav === true;
   const hideFooter = nodeContent?.hide_footer === true;
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
+  // Existing Blog pages get the native listing until an editor adds a Blog section.
+  // A deliberately hidden Blog section also suppresses the automatic listing.
+  const hasBlogSection = mainSection.type === "blog" || sections.some((s) =>
+    s.type === "blog" && s.navigation_mode === "hidden" &&
+    s.hidden_location === "parent" && s.hidden_parent_id === mainSection.id,
+  );
   // Editor-only: inserting in a sub-page gap must link the new section as a
   // child of this page's main section, otherwise it would land on the main page.
   const childOverrides: Partial<Section> = {
@@ -269,6 +278,18 @@ export function SectionPagePreview({
           )}
 
           {elements}
+          {slug === "blog" && !hasBlogSection && (
+            <BlogIndexContent
+              posts={(blogPosts ?? []).filter((post) => post.published)}
+              effectiveColors={{ text: toCSS(colors.text), primary: toCSS(colors.primary),
+                cardBackground: toCSS(colors.cardBg), secondaryText: toCSS(colors.secondaryText),
+                border: toCSS(colors.border) }}
+              formatDate={(date) => date ? new Date(date).toLocaleDateString(currentLanguage) : ""}
+              showHeading={false}
+              isPreview={isPreview}
+              onPostClick={onBlogNavigate}
+            />
+          )}
         </>
       }
       afterMain={

@@ -20,19 +20,24 @@ describe("generateSlug", () => {
 
 describe("isReservedSlug", () => {
   it("returns true for reserved slugs", () => {
-    expect(isReservedSlug("blog")).toBe(true);
+    expect(isReservedSlug("api")).toBe(true);
+    expect(isReservedSlug("assets")).toBe(true);
+    expect(isReservedSlug("media")).toBe(true);
+    expect(isReservedSlug("auth")).toBe(true);
     expect(isReservedSlug("edit")).toBe(true);
     expect(isReservedSlug("sign-in")).toBe(true);
     expect(isReservedSlug("p")).toBe(true);
   });
 
   it("is case-insensitive", () => {
-    expect(isReservedSlug("BLOG")).toBe(true);
+    expect(isReservedSlug("EDIT")).toBe(true);
   });
 
   it("returns false for non-reserved slugs", () => {
     expect(isReservedSlug("my-page")).toBe(false);
     expect(isReservedSlug("about")).toBe(false);
+    expect(isReservedSlug("blog")).toBe(false);
+    expect(isReservedSlug(" BLOG ")).toBe(false);
   });
 
   it("returns false for empty string", () => {

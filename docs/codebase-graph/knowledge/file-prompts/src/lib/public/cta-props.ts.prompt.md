@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-props.ts",
   "purpose": "Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.",
   "confidence": "verified",
-  "reviewed_hash": "c69ebceff5d5",
+  "reviewed_hash": "ec9b932d98f7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-props.ts" language="ts" loc="120" blast_radius="medium" current_hash="c69ebceff5d5" review_status="verified">
+<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="ec9b932d98f7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Single source of truth for the CTA prop bags that PublicLanding (home), SectionPagePreview (sub-page / exported `/:slug`) and the hosted `/:slug` route used to build by hand. The three copies had drifted — the sub-page shells hardcoded a blue→purple background gradient (`#3B82F6`/`#8B5CF6`) instead of the theme tokens, and the hosted route used `ctaAnimationType` while ignoring "animations off" — so the same page showed a different CTA depending on the route.
 <!-- SEMANTIC:END purpose-notes -->
@@ -27,9 +24,9 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buttonProps (line 51) — The button look shared by both CTAs (colors, style, gradient, animation). [docstring]
-- [fn] buildBottomCtaProps (line 74, exported) — Display props for the bottom CTA band. [docstring]
-- [fn] buildFloatingCtaProps (line 104, exported) — Display props for the floating CTA button (same rules as the bottom CTA). [docstring]
+- [fn] buttonProps — The button look shared by both CTAs (colors, style, gradient, animation). [docstring]
+- [fn] buildBottomCtaProps (exported) — Display props for the bottom CTA band. [docstring]
+- [fn] buildFloatingCtaProps (exported) — Display props for the floating CTA button (same rules as the bottom CTA). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,13 +86,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

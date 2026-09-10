@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-scroll-reveal.test.ts",
   "purpose": "Test useScrollReveal: IntersectionObserver observe/unobserve lifecycle, is-visible class toggling on intersection, disabled/null-ref no-ops, prefers-reduced-motion bypass, and disconnect on unmount.",
   "confidence": "verified",
-  "reviewed_hash": "0a2dcbb373ea",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-scroll-reveal.test.ts" language="ts" loc="181" blast_radius="low" current_hash="0a2dcbb373ea" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useScrollReveal: IntersectionObserver observe/unobserve lifecycle, is-visible class toggling on intersection, disabled/null-ref no-ops, prefers-reduced-motion bypass, and disconnect on unmount.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-scroll-reveal.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

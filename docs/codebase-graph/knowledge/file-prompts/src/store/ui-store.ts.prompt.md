@@ -4,40 +4,33 @@
 ```json
 {
   "path": "src/store/ui-store.ts",
-  "purpose": "Define the global Zustand UI store (useUIStore) that persists editor sidebar width to localStorage under the key 'sdc-ui-store', with a safe in-memory fallback.",
+  "purpose": "Define the app-wide Zustand UI store (useUIStore) for transient editor chrome state — active sidebar tab, selected section, fullscreen preview and preview slug — none of it persisted.",
   "confidence": "verified",
-  "reviewed_hash": "5d77a4b776d9",
-  "symbols": {
-    "makeSafeStorage": {
-      "purpose": "Return localStorage if available, or a Map-backed in-memory Storage fallback when localStorage throws (e.g. in test environments or private-browsing restrictions).",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "35bfbbccc7c3",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/ui-store.ts" language="ts" loc="74" blast_radius="high" current_hash="5d77a4b776d9" review_status="verified">
+<file_context path="src/store/ui-store.ts" language="ts" blast_radius="high" current_hash="35bfbbccc7c3" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the global Zustand UI store (useUIStore) that persists editor sidebar width to localStorage under the key 'sdc-ui-store', with a safe in-memory fallback.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeSafeStorage (line 5) — Return localStorage if available, or a Map-backed in-memory Storage fallback when localStorage throws (e.g. in test environments or private-browsing restrictions). [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/constants/editor-tabs.ts::isEditorTab (calls, medium)
+- -> src/constants/editor-tabs.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -48,6 +41,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
@@ -55,6 +49,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -67,6 +62,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 - shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/components/editor/LivePreview.tsx (medium)
+- shares_data_with <- src/components/editor/panels/BlogPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/PagesPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (medium)
@@ -77,15 +73,15 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `useUIStore` is a module-level singleton (created via `create`, not `createStore`); it is shared across all components in the app — unlike `createEditorStore` which is per-mount.
-- Only `sidebarWidth` is persisted (partialize line 70); `activeTab`, `activeSectionId`, `isFullScreenPreview`, and `previewSlug` are ephemeral and reset on page reload.
-- The localStorage key is `"sdc-ui-store"` (line 68); changing this key discards all users' saved sidebar widths.
-- `makeSafeStorage` is called once at module initialization; if it returns the in-memory fallback, persistence is silently non-functional for that session.
+- NOTHING here is persisted. The store used to persist `sidebarWidth` to localStorage under `"sdc-ui-store"`, but that field had no reader (EditorLayout sizes its panel from its own `sdc-sidebar-width` key), so the field, the `persist` middleware and the `makeSafeStorage` fallback were all removed. Do not re-add persistence without a real consumer.
+- Nothing here belongs to the edited document: it is never saved, never exported, and never part of undo history.
+- `activeTab` is typed `EditorTab`, the union derived from the `EDITOR_TABS` + `EDITOR_ADMIN_TAB` registry in `src/constants/editor-tabs.ts`. `setActiveTab` takes a raw `string` (base-ui's `Tabs.onValueChange` is untyped) and silently ignores anything that is not a registered tab, so an unknown value can never poison the union.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 5–22 — `makeSafeStorage` silently swallows localStorage errors and returns an in-memory map; if localStorage is available but quota-exceeded on `setItem`, subsequent writes will throw uncaught (the try/catch only wraps the probe write).
+- `setActiveTab` fails closed and *silently*: a tab added to the sidebar but not to `EDITOR_TABS` will look dead (clicking it does nothing). Register every new tab in `src/constants/editor-tabs.ts`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -105,13 +101,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

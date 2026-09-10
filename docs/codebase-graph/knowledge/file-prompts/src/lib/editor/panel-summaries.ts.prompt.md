@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "26552a52cc74",
+  "reviewed_hash": "8742db1c8c7e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,31 +14,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" loc="168" blast_radius="high" current_hash="26552a52cc74" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="8742db1c8c7e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] colourSummary (line 54, exported) — "21 fields" — or "21 fields · 3 overridden" when the page sets explicit colours. [docstring]
-- [fn] typographySummary (line 68, exported) — The active font pairing, e.g. [docstring]
-- [fn] presetSummary (line 73, exported) — Named preset (matched on primary + background) or "Custom", with the preset count. [docstring]
-- [fn] githubSummary (line 83, exported) — GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. [docstring]
-- [fn] consentDependentSummary (line 91, exported) — Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that depend on the cookie banner. [docstring]
-- [fn] assignedSectionsSummary (line 97, exported) — "4 assigned" / "1 assigned" / "None". [docstring]
-- [fn] onOffSummary (line 103, exported) — A plain on/off summary, falling back to "Off". [docstring]
-- [fn] pageSettingsSummary (line 115, exported) — A page node's URL (e.g. [docstring]
-- [fn] advancedSeoSummary (line 123, exported) — Per-page Advanced SEO on/off state. [docstring]
-- [fn] sectionTypeSummary (line 131, exported) — Type + layout summary for a content section, e.g. [docstring]
-- [fn] sectionContentSummary (line 143, exported) — Collapsed-state summary for a section's Content group. [docstring]
-- [fn] titleStyleSummary (line 156, exported) — Heading level + alignment, e.g. [docstring]
-- [fn] cardBackgroundSummary (line 163, exported) — Card background kind, capitalised, e.g. [docstring]
+- [fn] colourSummary (exported) — "21 fields" — or "21 fields · 3 overridden" when the page sets explicit colours. [docstring]
+- [fn] typographySummary (exported) — The active font pairing, e.g. [docstring]
+- [fn] presetSummary (exported) — Named preset (matched on primary + background) or "Custom", with the preset count. [docstring]
+- [fn] githubSummary (exported) — GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. [docstring]
+- [fn] consentDependentSummary (exported) — Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that depend on the cookie banner. [docstring]
+- [fn] assignedSectionsSummary (exported) — "4 assigned" / "1 assigned" / "None". [docstring]
+- [fn] onOffSummary (exported) — A plain on/off summary, falling back to "Off". [docstring]
+- [fn] pageSettingsSummary (exported) — A page node's URL (e.g. [docstring]
+- [fn] advancedSeoSummary (exported) — Per-page Advanced SEO on/off state. [docstring]
+- [fn] sectionTypeSummary (exported) — Type + layout summary for a content section, e.g. [docstring]
+- [fn] sectionContentSummary (exported) — Collapsed-state summary for a section's Content group. [docstring]
+- [fn] titleStyleSummary (exported) — Heading level + alignment, e.g. [docstring]
+- [fn] cardBackgroundSummary (exported) — Card background kind, capitalised, e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ Pure, unit-tested builders for the collapsed-state `summary` strings shown by ev
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

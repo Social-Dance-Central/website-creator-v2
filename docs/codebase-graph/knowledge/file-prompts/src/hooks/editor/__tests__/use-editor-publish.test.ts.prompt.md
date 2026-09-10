@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-editor-publish.test.ts",
   "purpose": "Verify publishing saves the current snapshot first, aborts superseded edits, blocks overlap and preserves user-facing outcome notifications.",
   "confidence": "verified",
-  "reviewed_hash": "dad3c04711b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-editor-publish.test.ts" language="ts" loc="137" blast_radius="low" current_hash="dad3c04711b6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify publishing saves the current snapshot first, aborts superseded edits, blocks overlap and preserves user-facing outcome notifications.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-editor-publish.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

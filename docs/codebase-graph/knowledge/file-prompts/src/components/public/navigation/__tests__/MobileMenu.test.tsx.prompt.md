@@ -6,7 +6,6 @@
   "path": "src/components/public/navigation/__tests__/MobileMenu.test.tsx",
   "purpose": "Test MobileMenu item rendering, parent accordion expand/collapse, preview-mode button vs link switching, and onClose/onPreviewNavigate callback contracts.",
   "confidence": "verified",
-  "reviewed_hash": "f73116cff944",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/MobileMenu.test.tsx" language="tsx" loc="187" blast_radius="low" current_hash="f73116cff944" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test MobileMenu item rendering, parent accordion expand/collapse, preview-mode button vs link switching, and onClose/onPreviewNavigate callback contracts.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/MobileMenu.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

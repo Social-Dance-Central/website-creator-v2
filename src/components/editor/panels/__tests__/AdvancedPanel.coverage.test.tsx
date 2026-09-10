@@ -82,6 +82,24 @@ vi.stubGlobal("fetch", mockFetch);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+/**
+ * A minimal storeApi whose `updatePage` resolves the recipe form against the
+ * given page, so a test can read the resulting patch. `applied()` returns the
+ * patch of the first call (undefined until the handler fires).
+ */
+function fakeStore(page: Page) {
+  let patch: Partial<Page> | undefined;
+  const storeApi = {
+    getState: () => ({
+      page,
+      updatePage: (updates: Partial<Page> | ((p: Page) => Partial<Page>)) => {
+        patch = typeof updates === "function" ? updates(page) : updates;
+      },
+    }),
+  } as unknown as EditorStoreApi;
+  return { storeApi, applied: () => patch };
+}
+
 function makePage(overrides: Partial<Page> = {}): Page {
   return {
     id: "page-cov-1",
@@ -294,10 +312,6 @@ describe("AdvancedPanel coverage gaps", () => {
   describe("color maintenance — apply theme color to sections with all content fields", () => {
     it("calls storeApi.updatePage with sections including testimonial content", async () => {
       const user = userEvent.setup();
-      const storeUpdatePage = vi.fn();
-      const storeApi = {
-        getState: () => ({ updatePage: storeUpdatePage }),
-      } as unknown as EditorStoreApi;
 
       const page = makePage({
         sections: [
@@ -328,6 +342,7 @@ describe("AdvancedPanel coverage gaps", () => {
         ] as unknown as Page["sections"],
       });
 
+      const { storeApi, applied } = fakeStore(page);
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
       await openGroup("Colour maintenance");
       await user.click(
@@ -335,18 +350,12 @@ describe("AdvancedPanel coverage gaps", () => {
       );
       await user.click(await screen.findByRole("button", { name: /^Apply$/i }));
       await waitFor(() => {
-        expect(storeUpdatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ sections: expect.any(Array) }),
-        );
+        expect(applied()).toEqual(expect.objectContaining({ sections: expect.any(Array) }));
       });
     });
 
     it("recolors highlights and tiers fields when present", async () => {
       const user = userEvent.setup();
-      const storeUpdatePage = vi.fn();
-      const storeApi = {
-        getState: () => ({ updatePage: storeUpdatePage }),
-      } as unknown as EditorStoreApi;
 
       const page = makePage({
         sections: [
@@ -366,6 +375,7 @@ describe("AdvancedPanel coverage gaps", () => {
         ] as unknown as Page["sections"],
       });
 
+      const { storeApi, applied } = fakeStore(page);
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
       await openGroup("Colour maintenance");
       await user.click(
@@ -373,13 +383,8 @@ describe("AdvancedPanel coverage gaps", () => {
       );
       await user.click(await screen.findByRole("button", { name: /^Apply$/i }));
       await waitFor(() => {
-        expect(storeUpdatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ sections: expect.any(Array) }),
-        );
-        // The sections were passed (we can't easily inspect the exact HTML but
-        // the path is exercised)
-        const called = storeUpdatePage.mock.calls[0]?.[0] as { sections: unknown[] };
-        expect(called.sections).toHaveLength(1);
+        const patch = applied() as { sections: unknown[] } | undefined;
+        expect(patch?.sections).toHaveLength(1);
       });
     });
   });

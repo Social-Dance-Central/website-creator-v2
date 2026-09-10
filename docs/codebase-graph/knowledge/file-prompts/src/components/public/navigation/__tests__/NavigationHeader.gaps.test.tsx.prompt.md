@@ -6,7 +6,6 @@
   "path": "src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx",
   "purpose": "Cover NavigationHeader gaps: submenu/page children in preview and published modes, orphan page promotion, language switcher styles, scroll progress bar.",
   "confidence": "verified",
-  "reviewed_hash": "74201ced3aa6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx" language="tsx" loc="436" blast_radius="low" current_hash="74201ced3aa6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover NavigationHeader gaps: submenu/page children in preview and published modes, orphan page promotion, language switcher styles, scroll progress bar.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

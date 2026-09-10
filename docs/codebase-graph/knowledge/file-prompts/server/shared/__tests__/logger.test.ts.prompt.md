@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/logger.test.ts",
   "purpose": "Verify server logger correlation, service tagging, and import-time development/production defaults with blank LOG_LEVEL.",
   "confidence": "verified",
-  "reviewed_hash": "c442ca997b55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/logger.test.ts" language="ts" loc="72" blast_radius="low" current_hash="c442ca997b55" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify server logger correlation, service tagging, and import-time development/production defaults with blank LOG_LEVEL.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/logger.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -39,10 +39,11 @@
  * - fetch — mocked via vi.fn()
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdvancedPanel } from "../AdvancedPanel";
 import type { Page } from "@/types";
+import { createEditorStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
@@ -117,7 +118,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
 
 function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   const storeApi = {
-    getState: () => ({ updatePage: vi.fn() }),
+    getState: () => ({ page, updatePage: vi.fn(), setBlogPosts: vi.fn() }),
   } as unknown as EditorStoreApi;
 
   render(
@@ -465,10 +466,10 @@ describe("AdvancedPanel", () => {
     it("calls storeApi.getState().updatePage when Apply is confirmed", async () => {
       const user = userEvent.setup();
       const storeUpdatePage = vi.fn();
-      const storeApi = {
-        getState: () => ({ updatePage: storeUpdatePage }),
-      } as unknown as EditorStoreApi;
       const page = makePage({ sections: [] });
+      const storeApi = {
+        getState: () => ({ page, updatePage: storeUpdatePage }),
+      } as unknown as EditorStoreApi;
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
       await openGroup("Colour maintenance");
       await user.click(
@@ -476,9 +477,59 @@ describe("AdvancedPanel", () => {
       );
       await user.click(await screen.findByRole("button", { name: /^Apply$/i }));
       await waitFor(() => {
-        expect(storeUpdatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ sections: expect.any(Array) }),
-        );
+        expect(storeUpdatePage).toHaveBeenCalledWith(expect.any(Function));
+      });
+      // The recipe recolors whatever the store holds when it runs, not a
+      // captured snapshot — see the regression test below.
+      const recipe = storeUpdatePage.mock.calls[0]?.[0] as (p: Page) => Partial<Page>;
+      expect(recipe(page)).toEqual(expect.objectContaining({ sections: expect.any(Array) }));
+    });
+
+    // C8 regression: the handler used to recolor `page.sections` from the render
+    // snapshot and write the whole array back, silently reverting every edit made
+    // between that render and the click.
+    it("recolors the live sections, so a concurrent edit survives", async () => {
+      const user = userEvent.setup();
+      const store = createEditorStore();
+      store.getState().setPage(
+        makePage({
+          sections: [
+            {
+              id: "s1",
+              type: "about",
+              label: "About",
+              show: true,
+              sort_order: 0,
+              layout: "card",
+              content: { text: "<p>Uncolored copy</p>" },
+            },
+          ] as unknown as Page["sections"],
+        }),
+      );
+      const rendered = store.getState().page as Page;
+
+      render(<AdvancedPanel page={rendered} updatePage={vi.fn()} storeApi={store} />);
+      await openGroup("Colour maintenance");
+      await user.click(
+        await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
+      );
+
+      // Another surface edits a section after this panel rendered.
+      act(() => {
+        store.getState().updateSection("s1", { label: "Renamed elsewhere" });
+      });
+
+      await user.click(await screen.findByRole("button", { name: /^Apply$/i }));
+
+      await waitFor(() => {
+        const section = store.getState().page?.sections?.[0] as {
+          label: string;
+          content: { text: string };
+        };
+        // The concurrent rename is still there …
+        expect(section.label).toBe("Renamed elsewhere");
+        // … and the recolor was applied on top of it.
+        expect(section.content.text).toContain("color:");
       });
     });
   });
@@ -547,6 +598,59 @@ describe("AdvancedPanel", () => {
           expect.objectContaining({ title: "Imported Page" }),
         );
       });
+    });
+
+    // C9: saveBlogPost resolves `false` on failure and never rejects, so the
+    // old `.catch` was unreachable and "Imported 0 blog posts." toasted as a
+    // success. The outcome has to be read off the results array.
+    async function importWithBlogPosts(outcomes: boolean[]): Promise<void> {
+      const { convertFullPage } = await import("@/lib/full-page-transfer");
+      const { saveBlogPost } = await import("@/lib/supabase/queries");
+      vi.mocked(convertFullPage).mockReturnValueOnce({
+        updates: { title: "Imported Page" },
+        sectionCount: 1,
+        warnings: [],
+        blogPosts: outcomes.map((_, i) => ({ id: `b${String(i)}` })) as never,
+      });
+      const saveMock = vi.mocked(saveBlogPost);
+      for (const ok of outcomes) saveMock.mockResolvedValueOnce(ok);
+
+      const user = userEvent.setup();
+      renderPanel();
+      await openGroup("Import");
+      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      await user.click(await screen.findByRole("button", { name: /Import & overwrite/i }));
+    }
+
+    it("reports imported and failed blog posts separately", async () => {
+      const { toast } = await import("sonner");
+      await importWithBlogPosts([true, false]);
+
+      await waitFor(() => {
+        expect(toast.success).toHaveBeenCalledWith("Imported 1 blog post.");
+      });
+      expect(toast.error).toHaveBeenCalledWith(
+        "1 blog post failed to import.",
+        expect.objectContaining({ description: expect.any(String) as unknown }),
+      );
+    });
+
+    it("never toasts success when every blog post fails", async () => {
+      const { toast } = await import("sonner");
+      await importWithBlogPosts([false, false]);
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(
+          "2 blog posts failed to import.",
+          expect.objectContaining({ description: expect.any(String) as unknown }),
+        );
+      });
+      const successMessages = vi
+        .mocked(toast.success)
+        .mock.calls.map((c) => c[0])
+        .filter((m): m is string => typeof m === "string");
+      expect(successMessages.some((m) => m.includes("blog post"))).toBe(false);
     });
 
     it("dismisses the dialog without calling updatePage when Cancel is clicked", async () => {

@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/LivePreview.test.tsx",
   "purpose": "Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.",
   "confidence": "verified",
-  "reviewed_hash": "6c145d09f6d5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,18 +13,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" loc="234" blast_radius="low" current_hash="6c145d09f6d5" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/LivePreview.tsx
+- src/components/public/blog/BlogPostsContext.tsx
 - src/contexts/EditorLanguageContext.tsx
+- src/lib/editor/server-state.ts
+- src/lib/query-client.ts
+- src/lib/supabase/queries.ts
 - src/store/ui-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
@@ -33,6 +30,7 @@ Verify LivePreview renders landing/section views, cycles device sizes, shows lan
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Also checks that Blog tab cache invalidation refreshes the context consumed by the preview.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

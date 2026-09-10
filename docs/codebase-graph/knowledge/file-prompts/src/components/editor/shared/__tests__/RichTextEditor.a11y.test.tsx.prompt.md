@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/RichTextEditor.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for the RichTextEditor toolbar — role toolbar, named buttons, no WCAG violations.",
   "confidence": "heuristic",
-  "reviewed_hash": "99badb1384b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/RichTextEditor.a11y.test.tsx" language="tsx" loc="131" blast_radius="low" current_hash="99badb1384b6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-vitest-axe a11y coverage for the RichTextEditor toolbar — role toolbar, named buttons, no WCAG violations.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/RichTextEditor.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

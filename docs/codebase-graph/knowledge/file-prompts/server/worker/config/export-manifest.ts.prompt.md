@@ -6,27 +6,29 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "038c2b999fda",
-  "symbols": {},
+  "reviewed_hash": "6b9a7bccee7e",
+  "symbols": {
+    "manifestPathProblems": {
+      "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="51" blast_radius="medium" current_hash="038c2b999fda" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="6b9a7bccee7e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] manifestPathProblems (exported) — Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,6 +42,7 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/file-collector.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -52,12 +55,16 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
+- HARD INVARIANT: every path in this module names a real file in this repository. `manifestPathProblems()` (asserted by the file-collector test) fails CI on the first stale entry, and the collector throws on a missing configured source path. The lists used to fail open — components deleted long ago were still listed as swap sources, so the "swap" silently did nothing for months.
+- `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
+- `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module or missing replacement can break generated-site builds; run both collector and export-import-resolution tests after changes.
+- Never re-add an entry "just in case": a swap whose target does not exist now throws at collection time rather than silently falling back to the editor-only original.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,13 +79,7 @@ Run `npx vitest run server/worker/services/__tests__/file-collector.test.ts serv
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

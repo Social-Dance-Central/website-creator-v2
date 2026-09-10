@@ -6,7 +6,6 @@
   "path": "server/web/middleware/__tests__/cloudflare-origin.test.ts",
   "purpose": "Verify origin enforcement, GET/HEAD health exemption, malformed or duplicate header rejection, and trusted IPv4/IPv6 visitors.",
   "confidence": "verified",
-  "reviewed_hash": "5e41249ca3e7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/cloudflare-origin.test.ts" language="ts" loc="121" blast_radius="low" current_hash="5e41249ca3e7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify origin enforcement, GET/HEAD health exemption, malformed or duplicate header rejection, and trusted IPv4/IPv6 visitors.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/middleware/__tests__/cloudflare-origin.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

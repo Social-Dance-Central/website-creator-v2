@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/cta-parity.test.tsx",
   "purpose": "Assert the home, sub-page and hosted-route shells pass identical bottom/floating CTA props for one page.",
   "confidence": "verified",
-  "reviewed_hash": "8822edb039c5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/cta-parity.test.tsx" language="tsx" loc="163" blast_radius="low" current_hash="8822edb039c5" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Assert the home, sub-page and hosted-route shells pass identical bottom/floating CTA props for one page.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/cta-parity.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
   "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "2b562330bb61",
+  "reviewed_hash": "c8122b93c715",
   "symbols": {
     "LinksEditor": {
       "purpose": "verified",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="64" blast_radius="medium" current_hash="2b562330bb61" review_status="verified">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="c8122b93c715" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinksEditor (line 15, exported) — verified [verified]
+- [fn] LinksEditor (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,13 +83,7 @@ Test file: `src/components/editor/section-editors/__tests__/LinksEditor.test.tsx
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

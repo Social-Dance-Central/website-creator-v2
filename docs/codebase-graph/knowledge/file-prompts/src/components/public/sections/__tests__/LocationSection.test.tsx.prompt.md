@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/LocationSection.test.tsx",
   "purpose": "Verify LocationSection renders venue name, address lines, and city/country joins, and omits the address block when empty.",
   "confidence": "verified",
-  "reviewed_hash": "5d608e8402fa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/LocationSection.test.tsx" language="tsx" loc="74" blast_radius="low" current_hash="5d608e8402fa" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify LocationSection renders venue name, address lines, and city/country joins, and omits the address block when empty.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/LocationSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

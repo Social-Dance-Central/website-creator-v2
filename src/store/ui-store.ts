@@ -1,73 +1,52 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+/**
+ * @file ui-store.ts
+ * @description App-wide zustand singleton for transient editor *chrome* state:
+ * which sidebar tab is open, which section is selected (the two-way link between
+ * the sidebar and the live preview), whether the preview is fullscreen, and which
+ * sub-page the preview is showing.
+ *
+ * Consumed by EditorSidebar/EditorLayout, the section + pages panels, and the
+ * preview. Invariant: nothing here belongs to the edited document — it is never
+ * saved, never exported, and never part of undo history.
+ */
 
-// Graceful storage: falls back to in-memory when localStorage is unavailable (e.g. test envs)
-function makeSafeStorage(): Storage {
-  try {
-    const test = "__sdc_test__";
-    localStorage.setItem(test, test);
-    localStorage.removeItem(test);
-    return localStorage;
-  } catch {
-    const map = new Map<string, string>();
-    return {
-      getItem: (key) => map.get(key) ?? null,
-      setItem: (key, value) => { map.set(key, value); },
-      removeItem: (key) => { map.delete(key); },
-      clear: () => { map.clear(); },
-      key: (index) => [...map.keys()][index] ?? null,
-      get length() { return map.size; },
-    };
-  }
-}
+import { create } from "zustand";
+import { isEditorTab, type EditorTab } from "@/constants/editor-tabs";
 
 export interface UIState {
-  activeTab: string;
+  activeTab: EditorTab;
   activeSectionId: string | null;
   isFullScreenPreview: boolean;
-  sidebarWidth: number;
   previewSlug: string | null;
 }
 
 export interface UIActions {
+  /** Ignores unknown values, so an untyped base-ui callback can be wired directly. */
   setActiveTab: (tab: string) => void;
   setActiveSectionId: (id: string | null) => void;
   toggleFullScreenPreview: () => void;
-  setSidebarWidth: (width: number) => void;
   setPreviewSlug: (slug: string | null) => void;
 }
 
 export type UIStore = UIState & UIActions;
 
-export const useUIStore = create<UIStore>()(
-  persist(
-    (set) => ({
-      activeTab: "content",
-      activeSectionId: null,
-      isFullScreenPreview: false,
-      sidebarWidth: 380,
-      previewSlug: null,
+export const useUIStore = create<UIStore>()((set) => ({
+  activeTab: "content",
+  activeSectionId: null,
+  isFullScreenPreview: false,
+  previewSlug: null,
 
-      setActiveTab: (tab) => {
-        set({ activeTab: tab });
-      },
-      setActiveSectionId: (id) => {
-        set({ activeSectionId: id });
-      },
-      toggleFullScreenPreview: () => {
-        set((s) => ({ isFullScreenPreview: !s.isFullScreenPreview }));
-      },
-      setSidebarWidth: (width) => {
-        set({ sidebarWidth: width });
-      },
-      setPreviewSlug: (slug) => {
-        set({ previewSlug: slug });
-      },
-    }),
-    {
-      name: "sdc-ui-store",
-      storage: createJSONStorage(makeSafeStorage),
-      partialize: (state) => ({ sidebarWidth: state.sidebarWidth }),
-    },
-  ),
-);
+  setActiveTab: (tab) => {
+    if (!isEditorTab(tab)) return;
+    set({ activeTab: tab });
+  },
+  setActiveSectionId: (id) => {
+    set({ activeSectionId: id });
+  },
+  toggleFullScreenPreview: () => {
+    set((s) => ({ isFullScreenPreview: !s.isFullScreenPreview }));
+  },
+  setPreviewSlug: (slug) => {
+    set({ previewSlug: slug });
+  },
+}));

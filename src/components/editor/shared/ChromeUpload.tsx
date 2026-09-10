@@ -2,13 +2,15 @@
  * @file ChromeUpload.tsx
  * @description A lower-level single-image upload primitive (control-set §3.4); for
  * most fields prefer ImageUpload/VideoUpload (thin wrappers over the shared
- * MediaUpload body). Only ~1 call site remains (hero media in ContentPanel). A 44px box
+ * MediaUpload body). Two call sites remain, both hero media in ContentPanel (the
+ * main and the mobile hero image). A `--chrome-control-h-lg` (44px) box
  * with a 28px preview tile then either "Drop an image or **browse**" (empty) or the
  * filename + a `Replace` accent button (set). The whole box is a drop target
  * (1px `--chrome-accent` border + `--chrome-accent-bg` fill on drag-over). The
  * native `<input type=file>` is `sr-only` and triggered by the visible box's click
  * — we NEVER render "Browse… No file selected." An Upload | URL segmented rides the
- * label row (FieldRow `action`); URL mode swaps the box for a 34px text control at
+ * label row (FieldRow `action`); URL mode swaps the box for a `--chrome-control-h`
+ * (34px) text control at
  * the same width (a height change is fine, a control-type change is not). The
  * accept + size limit render once, as the `help` line. Chrome-only tokens.
  */

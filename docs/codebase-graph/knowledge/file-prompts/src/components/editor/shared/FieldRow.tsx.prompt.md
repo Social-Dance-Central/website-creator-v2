@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/FieldRow.tsx",
   "purpose": "The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.",
   "confidence": "heuristic",
-  "reviewed_hash": "b3a415624d0b",
+  "reviewed_hash": "2dbce08372f2",
   "symbols": {
     "FieldRow": {
       "purpose": "Associate a visible field label and help or error text with a child control’s accessible attributes.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="115" blast_radius="high" current_hash="b3a415624d0b" review_status="verified">
+<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" blast_radius="high" current_hash="2dbce08372f2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FieldRow (line 41, exported) — Associate a visible field label and help or error text with a child control’s accessible attributes. [verified]
+- [fn] FieldRow (exported) — Associate a visible field label and help or error text with a child control’s accessible attributes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,13 +114,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/store/__tests__/auth-store.test.ts",
   "purpose": "Test auth-store actions (setUser, setAdmin, setInitialized, reset) and verify default state initializes with isLoading=true and no user.",
   "confidence": "verified",
-  "reviewed_hash": "48695348c47e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/auth-store.test.ts" language="ts" loc="64" blast_radius="low" current_hash="48695348c47e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test auth-store actions (setUser, setAdmin, setInitialized, reset) and verify default state initializes with isLoading=true and no user.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/store/__tests__/auth-store.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

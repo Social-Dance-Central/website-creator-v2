@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/storage.test.ts",
   "purpose": "Verify getStorageItem/setStorageItem/removeStorageItem handle valid JSON, schema mismatches, invalid JSON, and absent keys against a localStorage mock.",
   "confidence": "verified",
-  "reviewed_hash": "ff092f1c4763",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/storage.test.ts" language="ts" loc="91" blast_radius="low" current_hash="ff092f1c4763" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify getStorageItem/setStorageItem/removeStorageItem handle valid JSON, schema mismatches, invalid JSON, and absent keys against a localStorage mock.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/storage.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

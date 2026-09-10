@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots including optimistic-concurrency revisions.",
   "confidence": "verified",
-  "reviewed_hash": "d0bae9108044",
+  "reviewed_hash": "3f76422b6b4d",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -59,12 +59,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="479" blast_radius="high" current_hash="d0bae9108044" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="3f76422b6b4d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Adapt database page snapshots including optimistic-concurrency revisions.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This file is intentionally loosely typed (returns `Record<string, unknown>`) so it can be compiled in both the `src/` (Vite, `@/` alias) and `server/` (tsc, no alias) build contexts without importing `Page`/`Section` from `@/types`. The editor re-applies the typed contract via thin wrappers in `src/lib/supabase/adapters.ts`; the worker uses the plain object directly. Any new DB field that the editor or worker needs must be added to BOTH the `DbSection`/`RpcPageRow`/`RpcSettingsRow` interfaces AND the corresponding mapping in `dbSectionToApp`/`rpcResponseToAppPage` — omitting either half causes silent field loss.
 <!-- SEMANTIC:END purpose-notes -->
@@ -72,9 +69,9 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] migrateCardGridBackground (line 252, exported) — Pure, idempotent, read-time migration moving a legacy card-grid section's line background onto the card slot; NOT persisted, so removing it restyles legacy card-grids. [verified]
-- [fn] dbSectionToApp (line 285, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 399, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] migrateCardGridBackground (exported) — Pure, idempotent, read-time migration moving a legacy card-grid section's line background onto the card slot; NOT persisted, so removing it restyles legacy card-grids. [verified]
+- [fn] dbSectionToApp (exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -110,7 +107,7 @@ Preserve every gallery entry and pass the database version into the application 
 - `migrateCardGridBackground` is PURE (never mutates its argument, always returns a fresh object), IDEMPOTENT (the `card_background_type == null` guard plus the cleared line background make a second pass a no-op), and READ-TIME ONLY — its result is NEVER written back to `sections.design`. It therefore re-runs on EVERY read, in BOTH the editor and the export worker, and legacy rows keep their legacy shape in the DB until a user edits and saves that section. Consequence: it is not dead code and REMOVING IT RESTYLES every legacy card-grid section still in the database (their background jumps from the card box to the band behind the cards). Retiring it needs a real data migration first.
 - DEAD ON READ columns: `RpcPageRow.custom_css / custom_head_html / nav_mode / nav_links / theme_id / published_at` and `RpcSettingsRow.favicon_url / google_analytics_id / custom_domain` come back from `get_full_page` and are persisted by `save_full_page`, but are never mapped onto `Page` and are not declared in `pageSchema`. Some are actively written (`appPageToDbWrites` writes `favicon_url`, and writes explicit `undefined` for nav_mode / nav_links / custom_css / custom_head_html), so a value can be stored and be invisible forever. Wiring one up means all four of: declare it in `pageSchema`, unpack it here, pack it in `appPageToDbWrites`, and add it to the round-trip guard. `page_settings.password_hash` is deliberately NOT declared — both RPCs strip it with `to_jsonb(ps.*) - 'password_hash'` and it must stay off the client payload.
 - `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
-- Flat `Page` fields are packed/unpacked via the shared registries `HERO_CONTENT_FIELDS` and `SETTINGS_JSONB_FIELDS` (both defined in this file; the latter spreads the `COLOR_DB_KEYS` color registry). BOTH `rpcResponseToAppPage` (read, here) and `appPageToDbWrites` (write, `src/lib/supabase/adapters.ts`) drive their loops from these arrays, so the two halves cannot drift — add a field to the registry (or a color to `color-tokens.ts`) and it round-trips automatically. Enforced by the round-trip guard test (`src/lib/supabase/__tests__/adapters.roundtrip.test.ts`).
+- Flat `Page` fields are packed/unpacked via the shared registries `HERO_CONTENT_FIELDS` and `SETTINGS_JSONB_FIELDS` (both defined in this file; the latter spreads the `COLOR_DB_KEYS` color registry). BOTH `rpcResponseToAppPage` (read, here) and `appPageToDbWrites` (write, `src/lib/supabase/adapters.ts`) drive their loops from these arrays, so the two halves cannot drift — add a field to the registry (or a color to `color-tokens.ts`) and it round-trips automatically. Enforced by two guard tests: `src/lib/supabase/__tests__/adapters.roundtrip.test.ts` proves every REGISTERED field survives save → load, and `src/lib/supabase/__tests__/page-field-registry.test.ts` proves the registries are COMPLETE — every `pageSchema.shape` key must be registered or listed in that test's small `EXPLICITLY_HANDLED` allowlist of dedicated DB columns / derived keys (id, owner_id, created_at, updated_at, slug, status, hero_layout, social_links, default_language, seo_title/description/image, sections, translations).
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
 - Translations round-trip: page-level per-locale fields are rebuilt by spreading `hero_content` wholesale (plus SEO from the `meta_title`/`meta_description` columns), and section-level overrides are folded from `sections[].translations` into `translations[locale].sections[sectionId]` ({content, label, description}). This is the mirror of `appPageToDbWrites` in `src/lib/supabase/adapters.ts` (which packs the same shape for `save_full_page`'s `p_translations`) — the two must stay symmetric or per-language content silently drops on save/reload.
 <!-- SEMANTIC:END invariants -->
@@ -133,6 +130,7 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
+- src/lib/supabase/__tests__/page-field-registry.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `src/lib/supabase/__tests__/adapters.test.ts` drives this adapter via the editor wrappers, including a `translations write→read round-trip` suite that runs `appPageToDbWrites` → synthesizes the `RpcFullPage` read shape → `rpcResponseToAppPage` and asserts page-level + section-level translations survive. When adding new field mappings, extend that round-trip fixture (feed a synthetic `RpcFullPage` and assert the output keys/values).
@@ -142,13 +140,7 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 This is the single DB→app transform shared by editor and worker. Any field mapping change must be verified against both consumers: run the editor locally and trigger a worker export, then confirm the field appears correctly in both. Adding a new DB field requires updating the interface, the mapping function, and ideally a unit test fixture — all three in the same PR to avoid drift.

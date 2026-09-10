@@ -3,13 +3,16 @@
 This is the canonical contributor guide for every coding agent. Agent-specific files such as
 `CLAUDE.md` must point here instead of duplicating these instructions.
 
+See [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for terms used throughout this guide (chrome vs site
+tokens, Surface A/B, panels, sections, and more).
+
 ## Continuous integration policy
 
 **`lint`, `test`, and `coverage` run on `main`/`prod` pushes only — never on pull requests.**
 This is a deliberate, owner-approved cost decision (2026-09-10): CI minutes for the sharded test
 matrix, the coverage merge, and lint are spent post-merge, not on every PR push. Pull requests are
-still gated by the lightweight `checks` job (typecheck, `graph:check`, build, size-limit, `npm
-audit`) and by `database-security`.
+still gated by the lightweight `checks` job (typecheck, `graph:check`, build, size-limit), plus
+the independent `audit` and `database-security` jobs.
 
 Rules for agents:
 
@@ -19,7 +22,7 @@ Rules for agents:
   on purpose: a job skipped by a job-level `if:` still reports a check run that branch protection
   treats as success, so PRs stay mergeable. Do not convert this to `on:`/`paths` filtering, which
   would leave required checks pending and block merges.
-- `docs/production-readiness-audit.md` finding **A-7** and `docs/improvement-plan.md`'s PR-CI note
+- `docs/history/2026-09-production-readiness-audit.md` finding **A-7** and `docs/improvement-plan.md`'s PR-CI note
   describe this as **Accepted / won't-fix**, not an open finding. Do not "fix" them by adding
   PR-time testing.
 - If a task genuinely appears to require PR-time testing, surface it to the owner for sign-off
@@ -49,7 +52,9 @@ Treat the graph as a map, not as source. Confirm behavioral claims against the r
 2. Use `docs/codebase-graph/knowledge/graph.index.json` to select a graph shard.
 3. Before editing a source file, read its matching prompt under
    `docs/codebase-graph/knowledge/file-prompts/`.
-4. Use `docs/codebase-graph/CODEMAP.md` and `graph.json` for structural navigation.
+4. For structural navigation (a file's symbols and endpoints, its importers, routes) grep the shards:
+   `grep '"id": "<repo-path>' docs/codebase-graph/knowledge/graph.part-*.json` and
+   `grep '"target": "<repo-path>' …` (HANDOFF.md query cookbook #1-#5).
 5. Open only the source and tests needed to confirm the graph's claims.
 
 After changing source behavior, update the prompt's editable META/SEMANTIC regions and run:
@@ -60,7 +65,8 @@ npm run graph:check
 ```
 
 Never edit generated AUTO spans. The maintenance contract is in
-`.agents/skills/codebase-knowledge-graph/SKILL.md`.
+`.claude/skills/codebase-knowledge-graph/SKILL.md` (`.agents/skills` is a symlink alias to
+`.claude/skills`).
 
 ## Reuse the editor-chrome kit
 
@@ -99,6 +105,29 @@ type, database adapters, and public color-resolution hook. Then:
 The last two steps are manual: a token can save, load, and typecheck without painting anything.
 Keep `server/shared/color-tokens.ts` dependency-free and browser-safe because editor, server, and
 static-export code all consume it.
+
+## Verify a UI change visually
+
+Use the dev-only harness instead of standing up the full local stack when you just need to look at
+editor chrome. `src/pages/DevEditorPreview.tsx` mounts `EditorLayout` against an in-memory sample
+page with an admin session already set — no Supabase and no auth required for this route.
+
+```bash
+npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed for /dev/editor
+```
+
+Open `http://localhost:8080/dev/editor?tab=design&chrome-theme=dark` and screenshot it with the
+chrome-devtools tools. Query params (read the file for the exact list):
+
+- `?tab=<content|pages|sections|blog|design|analytics|settings|advanced>` — deep-link a sidebar tab
+- `?chrome-theme=dark|light` — preview the chrome dark/light toggle
+- `?open=<scope>:<groupId>` — pre-open one `PanelList` group, e.g. `?open=personalise:Main hero section`
+- `?gallery=N&layout=&fit=` — inject a large enhanced-gallery section to eyeball progressive loading
+- `?tickettailor=1` — inject a below-the-fold TicketTailor section (override with `&tt_url=`)
+
+The sample page is intentionally Forest-green themed but keeps a stale blue `color_glow`, so any
+accidental fallback to a default/blue token is immediately visible as a color that doesn't belong.
+The route only exists when `import.meta.env.DEV` is true and is never reachable in production.
 
 ## Change the database
 
@@ -191,13 +220,36 @@ is compiled into every exported customer site.
 - Preserve user changes in a dirty worktree and avoid unrelated edits.
 - Prefer narrow domain imports over adding more dependencies on broad barrel files.
 - Keep public/export code free of editor/server-only dependencies.
+- Module boundaries are lint-enforced: `src/` may import only `@shared/color-tokens`,
+  `@shared/image-variants`, or `@shared/page-adapter` from `server/shared`; public/export-safe
+  directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
+  `src/components/shared`) may not import the store, editor code, Supabase, zustand/zundo/immer, or
+  tanstack.
+- `npm run test:changed` runs only the tests affected versus `origin/main`. A mistyped path now
+  fails instead of silently passing (`passWithNoTests` is off for this script).
+
 - **`server/shared/` is compiled twice.** `tsconfig.server.json` builds it as NodeNext, so every
   relative import inside `server/` needs an explicit `.js` suffix; `tsconfig.app.json` also
   typechecks it through the `@shared/*` alias, so it must stay DOM-free and browser-safe (no
   `window`, no `document`, no Node-only globals in anything the editor imports).
 - **Verify `server/` edits with `npm run build`, not just `npm test`.** Vitest resolves a missing
   `.js` suffix happily and `tsconfig.server.json` adds `noUncheckedIndexedAccess`, so a change can
-  pass the whole test suite and still fail the Railway deploy build. `npm run typecheck` (`tsc -b`)
-  covers the app project; `npm run build` is what compiles the server project.
+  pass the whole test suite and still fail the Railway deploy build. `npm run typecheck` covers both app and server without emitting JavaScript;
+  `npm run build` also validates the production bundles and server output.
 - Add or update tests with behavioral changes.
 - Keep current architecture documentation separate from completed implementation history.
+
+## Before you push
+
+Run, in order:
+
+```bash
+npm run typecheck
+npm run lint
+npm run graph:check
+npx vitest run <changed-test-files>   # targeted run while iterating
+npm test                              # full suite before opening the PR
+```
+
+The `pre-push` git hook (`npx simple-git-hooks`, run once after cloning) runs `graph:check`,
+`typecheck`, and `eslint` on changed files automatically.

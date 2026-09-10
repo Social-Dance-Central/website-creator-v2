@@ -9,7 +9,7 @@
  * existing navigation fields — no DB shape change (see @/lib/page-nodes).
  */
 
-import { useState, useEffect, useMemo, useCallback, useRef, memo, type CSSProperties } from "react";
+import { useState, useMemo, useCallback, useRef, memo, type CSSProperties } from "react";
 import { pluralize } from "@/lib/editor/format";
 import {
   DndContext,
@@ -108,9 +108,10 @@ import {
   advancedSeoSummary,
   assignedSectionsSummary,
 } from "@/lib/editor/panel-summaries";
+import { useStore } from "zustand";
 import { useUIStore } from "@/store";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
-import type { EditorStoreApi } from "@/store";
+import type { EditorStore, EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 
 interface PagesPanelProps {
@@ -423,9 +424,11 @@ function PageDetail({
       storeApi.getState().updateSectionContent(node.id, { [field]: value });
       return;
     }
-    if (!page) return;
-    const newPage = updateSectionTranslation(page, node.id, field, value);
-    storeApi.getState().updatePage({ translations: newPage.translations });
+    // Derive from the LIVE page — `page` is a render snapshot and the whole
+    // `translations` object is written back (C8).
+    storeApi.getState().updatePage((live) => ({
+      translations: updateSectionTranslation(live, node.id, field, value).translations,
+    }));
   };
   // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
   // ignored at render time and the page falls back to the site-wide SEO.
@@ -509,18 +512,28 @@ function PageDetail({
             )}
 
             {hasUrl && (
-              <NodeSlugInput
-                value={node.page_slug ?? ""}
-                otherSlugs={otherSlugs}
-                onChange={(slug) => {
-                  // Hidden pages always live on their own URL; keep the field consistent.
-                  update(
-                    kind === "hidden"
-                      ? { page_slug: slug, hidden_location: "page" }
-                      : { page_slug: slug },
-                  );
-                }}
-              />
+              <>
+                <NodeSlugInput
+                  value={node.page_slug ?? ""}
+                  otherSlugs={otherSlugs}
+                  onChange={(slug) => {
+                    // Hidden pages always live on their own URL; keep the field consistent.
+                    update(
+                      kind === "hidden"
+                        ? { page_slug: slug, hidden_location: "page" }
+                        : { page_slug: slug },
+                    );
+                  }}
+                />
+                {node.page_slug === "blog" && (
+                  <p className="text-[11.5px] text-chrome-ink-3">
+                    This is your blog homepage. Articles open at /blog/article-slug.
+                    Set its search title and description in Advanced SEO below. To customize
+                    the article list, click Preview above, then open Sections and add a Blog section;
+                    it replaces the default list. Manage articles in the Blog tab.
+                  </p>
+                )}
+              </>
             )}
 
             {(kind === "submenu" || kind === "page") && (
@@ -737,22 +750,21 @@ const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
 
 // ── Main PagesPanel ─────────────────────────────────────────────────────────
 
+// Module-level so the selectors are stable identities, and so the "no sections"
+// case returns the SAME array every time — a fresh `[]` in a selector is a new
+// snapshot on every check and makes useSyncExternalStore loop forever.
+const EMPTY_SECTIONS: Section[] = [];
+/** Select the page currently being edited. */
+const selectPage = (s: EditorStore) => s.page;
+/** Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. */
+const selectSections = (s: EditorStore) => s.page?.sections ?? EMPTY_SECTIONS;
+
 export function PagesPanel({ storeApi }: PagesPanelProps) {
-  const [page, setPage] = useState<Page | null>(() => storeApi.getState().page);
-  const [sections, setSections] = useState<Section[]>(
-    () => storeApi.getState().page?.sections ?? [],
-  );
+  const page = useStore(storeApi, selectPage);
+  const sections = useStore(storeApi, selectSections);
   const [addOpen, setAddOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const unsub = storeApi.subscribe((state) => {
-      setPage(state.page);
-      setSections(state.page?.sections ?? []);
-    });
-    return unsub;
-  }, [storeApi]);
 
   const pageNodes = useMemo(
     () => sections.filter(isPageNodeSection).sort((a, b) => a.sort_order - b.sort_order),
