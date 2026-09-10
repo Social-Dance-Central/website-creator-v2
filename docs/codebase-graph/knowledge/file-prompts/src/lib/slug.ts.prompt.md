@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/slug.ts",
-  "purpose": "Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.",
+  "purpose": "Validate system-reserved page routes while allowing the editable blog landing.",
   "confidence": "verified",
-  "reviewed_hash": "10c3655fb313",
+  "reviewed_hash": "e6a42f287127",
   "symbols": {
     "generateSlug": {
       "purpose": "fn",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="10c3655fb313" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="e6a42f287127" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Reserved slugs: `["blog", "edit", "sign-in", "p"]` — these collide with app routes; `isReservedSlug` normalizes to lowercase+trim before checking.
+- `blog` is allowed: the editable landing owns /blog while articles own /blog/:slug. Reserved routes are api, assets, media, edit, sign-in, auth and p; keep the SQL navigation validator in sync.
 - `generateSlug` pipeline: lowercase → trim → strip non-word/non-space/non-hyphen chars (`[^\w\s-]`) → collapse whitespace to hyphens → collapse repeated hyphens → strip leading/trailing hyphens.
 - Output is lowercase ASCII-word-safe but does NOT strip non-ASCII letters (e.g. accented chars survive `\w` in JS since `\w` = `[A-Za-z0-9_]` — Unicode letters are stripped). Result may be empty string for all-symbol input.
 - Pure functions, no state, no I/O.

@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/query-client.ts" language="ts" blast_radius="medium" current_hash="767aba7f8ceb" review_status="verified">
+<file_context path="src/lib/query-client.ts" language="ts" blast_radius="high" current_hash="767aba7f8ceb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/App.tsx (imports, medium)
+- <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/store/auth-store.ts (imports, medium)
@@ -63,6 +64,7 @@ Never place mutable editor drafts or secrets into globally reusable query keys.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

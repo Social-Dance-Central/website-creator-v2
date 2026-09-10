@@ -62,7 +62,7 @@ SET CONSTRAINTS ALL IMMEDIATE;
 DO $$ BEGIN
   BEGIN
     INSERT INTO sections(page_id,type,layout,design) VALUES
-      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','about','full-width','{"navigation_mode":"page","page_slug":"blog"}');
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','about','full-width','{"navigation_mode":"page","page_slug":"edit"}');
     RAISE EXCEPTION 'Reserved route accepted';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN

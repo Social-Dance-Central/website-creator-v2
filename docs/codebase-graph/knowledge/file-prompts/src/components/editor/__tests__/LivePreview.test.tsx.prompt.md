@@ -18,7 +18,11 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/LivePreview.tsx
+- src/components/public/blog/BlogPostsContext.tsx
 - src/contexts/EditorLanguageContext.tsx
+- src/lib/editor/server-state.ts
+- src/lib/query-client.ts
+- src/lib/supabase/queries.ts
 - src/store/ui-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
@@ -26,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Also checks that Blog tab cache invalidation refreshes the context consumed by the preview.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

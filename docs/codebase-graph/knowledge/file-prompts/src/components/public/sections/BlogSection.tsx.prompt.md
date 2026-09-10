@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/BlogSection.tsx",
-  "purpose": "Renders a blog post listing section supporting grid, list, and featured layouts with card sub-components and effective-color theming.",
+  "purpose": "Render published site articles in editable grid, list or featured layouts with working article links and post limits.",
   "confidence": "verified",
-  "reviewed_hash": "ec532815796c",
+  "reviewed_hash": "ade6de2980ec",
   "symbols": {
     "BlogCard": {
       "purpose": "verified",
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="ec532815796c" review_status="verified">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="ade6de2980ec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Posts are read from `section.content.posts` (array of BlogPost) — there is no Supabase integration yet; a comment in the source notes this as future work. Layout variants: "grid" (default, 3-col), "list" (BlogListCard), "featured" (first post large left + 2 smaller right, only when posts.length >= 3). onBlogNavigate is suppressed in isPreview mode (no click handlers on cards). No rich-text rendering — all text fields (title, excerpt) are plain strings from BlogPost type.
+Posts come from BlogPostsContext (published site articles), with section.content.posts retained as a legacy fallback when no provider exists. Layout variants are grid, list, and featured; featured highlights the first three posts and renders the remaining selected posts below. Cards link to /blog/:slug; preview clicks are intercepted and optional onBlogNavigate handles ordinary public clicks. Titles and excerpts render as plain text.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -50,9 +50,9 @@ Posts are read from `section.content.posts` (array of BlogPost) — there is no 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -67,19 +67,19 @@ Posts are read from `section.content.posts` (array of BlogPost) — there is no 
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- BlogPostsContext supplies real articles in editor previews and exports. A supplied empty array overrides stale inline posts. Without a provider, legacy content.posts remains supported. Only published site articles render, newest publication first; postCount defaults to 6 and clamps to 1–50. Featured layout styles the first three and retains remaining selected posts. Cards link to /blog/:slug; View All links to /blog. Preview card clicks remain intercepted.
 - Consumes content fields from section.content: `title` (string), `blogLayout` ("grid"|"list"|"featured"), `showViewAll` (boolean, default true), `posts` (BlogPost[]).
 - Paired editor: `BlogSectionEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — post title/excerpt are plain strings; SafeHtml/RichTextContent are not used.
 - "featured" layout requires posts.length >= 3; falls through to "grid" if fewer posts (the ternary checks layout === "featured" && posts.length >= 3).
-- Card click handlers are only wired when isPreview is false — in preview, cards are non-interactive.
+- Card click handlers prevent navigation in preview and preserve native modified clicks on public sites.
 - effectiveColors maps to cardBackground, cardText, heading, secondaryText, primary — these are applied as inline styles; CSS variable fallbacks handle undefined values.
-- Supabase post fetching is NOT implemented; posts must be embedded in section.content.posts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

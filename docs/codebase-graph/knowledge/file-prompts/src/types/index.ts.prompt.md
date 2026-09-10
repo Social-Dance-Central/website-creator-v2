@@ -82,7 +82,7 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
-- …and 79 more — query the graph parts for the full list
+- …and 80 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -201,6 +201,7 @@
 - src/lib/public/__tests__/theme-vars.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
+- src/pages/__tests__/Blog.test.tsx
 - src/pages/__tests__/BlogPost.test.tsx
 - src/pages/__tests__/PagePreview.test.tsx
 - src/pages/__tests__/SectionPage.coverage.test.tsx

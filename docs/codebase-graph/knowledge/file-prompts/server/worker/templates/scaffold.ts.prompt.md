@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/scaffold.ts",
-  "purpose": "Generate reproducible website scaffolds with configuration-bound forms and static prerendering.",
+  "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "3547d57ecc97",
+  "reviewed_hash": "5a0ee675d513",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="3547d57ecc97" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="5a0ee675d513" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -208,6 +208,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Generated App supplies bundled articles via BlogPostsProvider for all page routes. BLOG_PAGE delegates a visible authored blog page to SectionPagePreview; DefaultBlog preserves native behavior and updates client head metadata. Sitemap adds the native /blog entry only when child_pages has no blog entry, preserving authored noindex. Existing getRoutes Set deduplication keeps one prerender per route.
 Read the maintained export-package manifest and lockfile; never inherit root dependencies. Generated form submissions use saved section config, bounded values, escaped output and a mail timeout. Export Docker builds run npm ci on Node 24.
 - generateServerJs registers security-header middleware before redirects, body parsing, API routes, static assets, and the 404 handler. It emits HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`. CSP is intentionally omitted to preserve owner-configured third-party embeds; helmet remains excluded from export dependencies.
 - A route whose prerender throws now writes the CSR shell AND exits 1, failing the deploy build; a shell-only page has an empty #root and no per-route SEO head.

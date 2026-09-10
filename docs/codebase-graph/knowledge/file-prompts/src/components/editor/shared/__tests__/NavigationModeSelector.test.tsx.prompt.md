@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Accepts blog as a page route and still rejects reserved system routes such as edit.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/Blog.tsx",
-  "purpose": "Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.",
+  "purpose": "Load the full adapted page and articles, rendering its editable blog landing or the native index with visible load errors.",
   "confidence": "verified",
-  "reviewed_hash": "0283ce7d9ef7",
+  "reviewed_hash": "ba0b124234ef",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="0283ce7d9ef7" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="ba0b124234ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,25 +36,32 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (calls, medium)
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- -> src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
+- -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- -> src/components/public/SectionPagePreview.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)
 - -> src/hooks/public/use-document-head.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -69,14 +76,14 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 - shares_data_with -> src/lib/supabase/client.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Two-phase fetch: page row first, then posts gated on page being set (useEffect dependency on page).
-- If page is null after a 1-second timeout, loading is set to false and an empty post list is shown rather than hanging forever.
+- Load the selected pages_v2 ID through fetchPage to include sections and page settings; fetch articles alongside it. Render a visible authored /blog anchor through SectionPagePreview inside BlogPostsProvider. Disable the native head hook in that branch. Preserve the native index without a custom landing, reject load failures visibly, and cancel state updates after unmount.
 - Theme colors are derived twice: once via flat color_* field access (for NavigationHeader/BlogIndexContent props) and once via useEffectiveColors (for CookieConsent). The effectiveColors object passed to BlogIndexContent is a partial plain object, not the full EffectiveColors shape from the hook.
 - formatDate always uses "en-US" locale regardless of page language — locale-aware date formatting is not implemented here.
 - cookie_consent_enabled defaults to true (hidden only when explicitly false).
@@ -85,7 +92,6 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 33-38: raw cast `as unknown as Page` from a bare Supabase select("*") — no adapter mapping; page row fields that differ from the Page type are silently mistyped.
 - Lines 83-91: partial effectiveColors object — passed to BlogIndexContent without using useEffectiveColors; if BlogIndexContent reads keys not in this subset (e.g. heading, nav), it gets undefined.
 - Line 66-73: formatDate hardcodes "en-US" locale — will format dates incorrectly for non-English pages.
 <!-- SEMANTIC:END danger-zones -->

@@ -512,18 +512,28 @@ function PageDetail({
             )}
 
             {hasUrl && (
-              <NodeSlugInput
-                value={node.page_slug ?? ""}
-                otherSlugs={otherSlugs}
-                onChange={(slug) => {
-                  // Hidden pages always live on their own URL; keep the field consistent.
-                  update(
-                    kind === "hidden"
-                      ? { page_slug: slug, hidden_location: "page" }
-                      : { page_slug: slug },
-                  );
-                }}
-              />
+              <>
+                <NodeSlugInput
+                  value={node.page_slug ?? ""}
+                  otherSlugs={otherSlugs}
+                  onChange={(slug) => {
+                    // Hidden pages always live on their own URL; keep the field consistent.
+                    update(
+                      kind === "hidden"
+                        ? { page_slug: slug, hidden_location: "page" }
+                        : { page_slug: slug },
+                    );
+                  }}
+                />
+                {node.page_slug === "blog" && (
+                  <p className="text-[11.5px] text-chrome-ink-3">
+                    This is your blog homepage. Articles open at /blog/article-slug.
+                    Set its search title and description in Advanced SEO below. To customize
+                    the article list, click Preview above, then open Sections and add a Blog section;
+                    it replaces the default list. Manage articles in the Blog tab.
+                  </p>
+                )}
+              </>
             )}
 
             {(kind === "submenu" || kind === "page") && (

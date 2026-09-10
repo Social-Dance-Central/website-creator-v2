@@ -51,6 +51,7 @@ import { fetchEditorPosts, invalidateEditorData } from "@/lib/editor/server-stat
 import { deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
+import { useUIStore } from "@/store/ui-store";
 import type { BlogPost } from "@/types";
 
 interface BlogPanelProps {
@@ -491,6 +492,16 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
           New Post
         </Button>
       </div>
+
+      <p className="mt-3 text-[11.5px] text-chrome-ink-3">
+        To design your blog homepage, open or create a page in Pages with Page URL set to blog.
+        Its Advanced SEO controls the homepage title and description. Click Preview on that page,
+        then open Sections and add a Blog section to customize the article list.
+      </p>
+      <Button variant="secondary" size="sm" className="mt-2 self-start"
+        onClick={() => { useUIStore.getState().setActiveTab("pages"); }}>
+        Go to Pages
+      </Button>
 
       {posts.length > 0 && (
         <div className="mt-3 flex">

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import BlogSection from "../BlogSection";
+import { BlogPostsProvider } from "../../blog/BlogPostsContext";
 import type { Section, BlogPost } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -31,6 +32,7 @@ function makePost(overrides: Partial<BlogPost> = {}): BlogPost {
     featured_image: overrides.featured_image,
     featured_image_alt: overrides.featured_image_alt,
     content: overrides.content ?? "",
+    published: overrides.published ?? true,
     status: "published",
   } as unknown as BlogPost;
 }
@@ -40,6 +42,31 @@ const POSTS: BlogPost[] = [
   makePost({ id: "p2", slug: "second", title: "Second Post", author: "Bob" }),
   makePost({ id: "p3", slug: "third", title: "Third Post", author: "Carol" }),
 ];
+
+describe("BlogSection — site articles", () => {
+  it.each(["grid", "list", "featured"])("uses published articles, ordering and count in %s layout", (blogLayout) => {
+    const posts = Array.from({ length: 7 }, (_, i) => makePost({
+      id: `p${String(i)}`, slug: `article-${String(i)}`, title: `Article ${String(i)}`, published: i !== 6,
+      published_at: `2026-07-0${String(i + 1)}T00:00:00Z`,
+    }));
+    const { getAllByRole, queryByText } = render(<BlogPostsProvider value={posts}>
+      <BlogSection section={makeSection({ posts: POSTS, blogLayout, postCount: 5, showViewAll: false })} pageId="page-1" />
+    </BlogPostsProvider>);
+    expect(getAllByRole("heading", { level: 3 }).map((h) => h.textContent))
+      .toEqual(["Article 5", "Article 4", "Article 3", "Article 2", "Article 1"]);
+    expect(queryByText("Article 6")).toBeNull();
+    expect(queryByText("First Post")).toBeNull();
+    expect(getAllByRole("link")[0]).toHaveAttribute("href", "/blog/article-5");
+  });
+
+  it("an empty live source overrides stale inline articles", () => {
+    const { queryByText, getByText } = render(<BlogPostsProvider value={[]}>
+      <BlogSection section={makeSection({ posts: POSTS })} pageId="page-1" />
+    </BlogPostsProvider>);
+    expect(queryByText("First Post")).toBeNull();
+    expect(getByText("No posts published yet.")).toBeInTheDocument();
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Tests — empty state
@@ -191,7 +218,7 @@ describe("BlogSection — View All button", () => {
         isPreview={false}
       />,
     );
-    expect(getByRole("button", { name: /view all/i })).toBeTruthy();
+    expect(getByRole("link", { name: /view all/i })).toBeTruthy();
   });
 
   it("does NOT render the View All button in preview mode", () => {
@@ -202,7 +229,7 @@ describe("BlogSection — View All button", () => {
         isPreview={true}
       />,
     );
-    expect(queryByRole("button", { name: /view all/i })).toBeNull();
+    expect(queryByRole("link", { name: /view all/i })).toBeNull();
   });
 
   it("does NOT render the View All button when showViewAll is false", () => {
@@ -213,7 +240,7 @@ describe("BlogSection — View All button", () => {
         isPreview={false}
       />,
     );
-    expect(queryByRole("button", { name: /view all/i })).toBeNull();
+    expect(queryByRole("link", { name: /view all/i })).toBeNull();
   });
 
   it("calls onBlogNavigate with 'blog' when View All is clicked", () => {
@@ -226,7 +253,7 @@ describe("BlogSection — View All button", () => {
         onBlogNavigate={onBlogNavigate}
       />,
     );
-    fireEvent.click(getByRole("button", { name: /view all/i }));
+    fireEvent.click(getByRole("link", { name: /view all/i }));
     expect(onBlogNavigate).toHaveBeenCalledWith("blog");
   });
 });

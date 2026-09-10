@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/blog/BlogIndexContent.tsx",
-  "purpose": "Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.",
+  "purpose": "Render the default article grid, optionally omitting its heading inside an editable blog landing.",
   "confidence": "verified",
-  "reviewed_hash": "d7b5e7f834b9",
+  "reviewed_hash": "01495f9ece39",
   "symbols": {
     "BlogIndexContent": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" blast_radius="medium" current_hash="d7b5e7f834b9" review_status="verified">
+<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" blast_radius="medium" current_hash="01495f9ece39" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,7 +47,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -60,6 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses a section element so it can be embedded inside the page main landmark. showHeading defaults true for native indexes; editable landings pass false to preserve their own heading.
 - All color theming is passed via the `BlogIndexContentColors` prop and forwarded to `BlogPostCard` — no color tokens are hardcoded here.
 - Empty-state ("No blog posts published yet.") uses `secondaryText` color; the heading uses `text` color.
 - `formatDate` and `isPreview`/`onPostClick` are threaded directly into each `BlogPostCard` as `onBlogNavigate`.

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/PagesPanel.tsx",
-  "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
-  "confidence": "heuristic",
-  "reviewed_hash": "bfb5b90478d1",
+  "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
+  "confidence": "verified",
+  "reviewed_hash": "3f871f0a4bab",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="bfb5b90478d1" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="3f871f0a4bab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -133,6 +133,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A Page URL of blog is supported. Its settings explain that /blog is the homepage, articles use /blog/article-slug, Advanced SEO controls metadata, and assigning a Blog section replaces the default article list.
 - `PageDetail` edits a page-node section's structural nav fields via `update()` →
   `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware

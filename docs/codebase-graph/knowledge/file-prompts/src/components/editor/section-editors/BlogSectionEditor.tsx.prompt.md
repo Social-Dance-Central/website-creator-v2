@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes `content.title` (string), `content.blogLayout` ("grid"|"list"|"featured"), `content.postCount` (number ≥1), and `content.showViewAll` (boolean) via `onContentChange`. Paired renderer: `src/components/public/sections/BlogSection.tsx`, which reads the same four fields from `section.content`. Note: `postCount` is written by this editor but the current BlogSection renderer does not yet slice posts by `postCount` — it reads all posts from `content.posts`; the field is reserved for future Supabase integration. `showViewAll` defaults to `true` in the renderer via `content.showViewAll !== false` (not a boolean cast), so any truthy non-false value shows the button.
+Writes `content.title` (string), `content.blogLayout` ("grid"|"list"|"featured"), `content.postCount` (number ≥1), and `content.showViewAll` (boolean) via `onContentChange`. Paired renderer: `src/components/public/sections/BlogSection.tsx`, which reads the same four fields from `section.content`. postCount is consumed by the public BlogSection renderer, which loads published articles from BlogPostsContext and applies the configured limit. `showViewAll` defaults to `true` in the renderer via `content.showViewAll !== false` (not a boolean cast), so any truthy non-false value shows the button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

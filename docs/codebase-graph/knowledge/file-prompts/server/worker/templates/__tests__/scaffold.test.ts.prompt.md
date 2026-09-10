@@ -23,6 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covers exactly one /blog sitemap entry and noindex suppression without dropping article URLs; route assertions distinguish paths from data/context import names.
 - The generateServerJs security-header test checks that the generated source contains all four header assignments and omits Content-Security-Policy. These are template assertions, not HTTP response integration tests.
 - Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`.
 - JSON-LD regression cases round-trip metadata and reject script/prerender-marker injection before and after simulated successful head replacement.

@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covers authored Blog metadata/canonical/noindex, hidden-in-menu pages, Advanced SEO off and native fallback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

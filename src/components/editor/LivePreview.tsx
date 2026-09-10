@@ -5,6 +5,11 @@
  */
 
 import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/query-client";
+import { editorQueryKey } from "@/lib/editor/server-state";
+import { fetchBlogPosts } from "@/lib/supabase/queries";
+import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { PreviewIframe } from "@/components/editor/PreviewIframe";
@@ -60,6 +65,12 @@ export function LivePreview({
   onCardSpanChange,
 }: LivePreviewProps) {
   const { previewSlug, setPreviewSlug } = useUIStore();
+  const { data: blogPosts = [], isError: blogLoadFailed } = useQuery({
+    queryKey: editorQueryKey("blog", page?.id ?? ""),
+    queryFn: () => fetchBlogPosts(page?.id ?? ""),
+    enabled: !!page?.id,
+    staleTime: 30_000,
+  }, queryClient);
   // Preview language is the editor's active language (single source of truth);
   // the toolbar Select below is a synced override that drives the same state.
   const { currentLanguage: previewLanguage, setLanguage: setPreviewLanguage } =
@@ -234,32 +245,35 @@ export function LivePreview({
               className="min-h-screen"
               style={{ isolation: "isolate" }}
             >
-              {previewSlug ? (
-                <SectionPagePreview
-                  page={page}
-                  slug={previewSlug}
-                  isPreview={true}
-                  previewLanguage={previewLanguage}
-                  onPreviewLanguageChange={setPreviewLanguage}
-                  onPreviewNavigate={setPreviewSlug}
-                  onSectionClick={onSectionClick ? handleSectionClick : undefined}
-                  onAddSectionAfter={onAddSectionAfter}
-                  onCardSpanChange={onCardSpanChange}
-                  onBlogNavigate={handleBlogNavigate}
-                />
-              ) : (
-                <PublicLanding
-                  page={page}
-                  isPreview={true}
-                  previewLanguage={previewLanguage}
-                  onPreviewLanguageChange={setPreviewLanguage}
-                  onPreviewNavigate={setPreviewSlug}
-                  onSectionClick={onSectionClick ? handleSectionClick : undefined}
-                  onAddSectionAfter={onAddSectionAfter}
-                  onCardSpanChange={onCardSpanChange}
-                  onBlogNavigate={handleBlogNavigate}
-                />
-              )}
+              <BlogPostsProvider value={blogPosts}>
+                {blogLoadFailed && <p role="status">Could not load blog posts. Please refresh to try again.</p>}
+                {previewSlug ? (
+                  <SectionPagePreview
+                    page={page}
+                    slug={previewSlug}
+                    isPreview={true}
+                    previewLanguage={previewLanguage}
+                    onPreviewLanguageChange={setPreviewLanguage}
+                    onPreviewNavigate={setPreviewSlug}
+                    onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                    onAddSectionAfter={onAddSectionAfter}
+                    onCardSpanChange={onCardSpanChange}
+                    onBlogNavigate={handleBlogNavigate}
+                  />
+                ) : (
+                  <PublicLanding
+                    page={page}
+                    isPreview={true}
+                    previewLanguage={previewLanguage}
+                    onPreviewLanguageChange={setPreviewLanguage}
+                    onPreviewNavigate={setPreviewSlug}
+                    onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                    onAddSectionAfter={onAddSectionAfter}
+                    onCardSpanChange={onCardSpanChange}
+                    onBlogNavigate={handleBlogNavigate}
+                  />
+                )}
+              </BlogPostsProvider>
             </div>
           </PreviewIframe>
           </div>

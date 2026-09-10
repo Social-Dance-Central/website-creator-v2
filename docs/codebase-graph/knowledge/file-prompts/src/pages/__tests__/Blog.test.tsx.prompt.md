@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/pages/__tests__/Blog.test.tsx",
-  "purpose": "Smoke-tests the Blog page: verifies a loading indicator renders immediately and the component survives a null page-data response after the 1 s fallback timer.",
+  "purpose": "Verify native and editable Blog pages, adapted loading, article visibility, metadata and failure states.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -18,11 +18,13 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/pages/Blog.tsx
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Loads adapted page data; checks authored title/description/canonical, default listing, draft exclusion, deliberate list hiding, native fallback, empty state and visible errors.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

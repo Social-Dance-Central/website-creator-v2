@@ -41,6 +41,7 @@
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
@@ -48,6 +49,7 @@
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -60,6 +62,7 @@
 - shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/components/editor/LivePreview.tsx (medium)
+- shares_data_with <- src/components/editor/panels/BlogPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/PagesPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (medium)

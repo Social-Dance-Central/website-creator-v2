@@ -23,6 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Allows blog (including normalized input) while retaining all SQL-reserved system routes.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

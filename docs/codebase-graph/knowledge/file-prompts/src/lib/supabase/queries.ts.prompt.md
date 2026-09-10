@@ -131,22 +131,26 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
+- <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
+- <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
+- <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
+- <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/pages/section-page/use-section-page-data.ts (imports, medium)
@@ -178,6 +182,7 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/__tests__/PageSelector.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/LivePreview.tsx",
-  "purpose": "Render the editor's live preview panel with viewport switching, language selector, sub-page navigation, and section scroll-to controls wrapping PreviewIframe.",
+  "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls.",
   "confidence": "verified",
-  "reviewed_hash": "65dca5c1f007",
+  "reviewed_hash": "2af8245b4752",
   "symbols": {
     "LivePreview": {
       "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="65dca5c1f007" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="2af8245b4752" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/PreviewIframe.tsx::PreviewIframe (calls, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (calls, medium)
 - -> src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - -> src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
@@ -44,17 +45,23 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
+- -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/PreviewIframe.tsx (imports, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/PublicLanding.tsx (imports, medium)
 - -> src/components/public/SectionPagePreview.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
+- -> src/lib/query-client.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -70,6 +77,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
@@ -77,6 +85,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Observe the auth/page-scoped editor blog query using the shared QueryClient, so Blog tab save/publish/delete invalidations update the preview. Supply results through BlogPostsProvider to both landing and sub-page renderers; show failed article loading visibly. Do not import these editor query dependencies into public components.
 - Preview language is sourced solely from EditorLanguageContext (useEditorLanguage); the language Select in this component is a synced override of that same context, not independent state.
 - previewSlug (sub-page navigation) and previewBlogSlug are both tracked locally; clearing previewBlogSlug does NOT clear previewSlug (two independent nav layers).
 - PublicLanding renders for the main page, SectionPagePreview for sub-pages (when previewSlug is set) — swapping these would break the preview routing.

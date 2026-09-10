@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/route-head.ts",
-  "purpose": "Pure per-route SEO <head> model builder for the static-export prerender. buildRouteHead(route, page, blogPosts) returns a HeadModel for home, section (/<slug>), blog-index (/blog) and blog-post (/blog/<slug>) routes, mirroring the exact precedence the client hooks use (use-document-head/use-schema-org, the SectionPage sub-page head, and the exported Blog/BlogPost templates). Prerender emits the default-language document, so currentLanguage === defaultLanguage.",
+  "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "67dad90fe35e",
+  "reviewed_hash": "ca3dfd97a34b",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="67dad90fe35e" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="ca3dfd97a34b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,6 +75,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- An authored visible /blog page uses subPageHeadFields and its Advanced SEO noindex/canonical settings. Only sites without a visible Blog page use native Blog defaults. Article routes remain separate.
 - `Section` is a real discriminated union here, so `mainSection?.type === "metadata"` narrows `content` to what `metadataContentSchema` declares — do not cast it back to `Record<string, unknown>`.
 - Pure / no DOM / no React — imported by the exported entry-server (ENTRY_SERVER_TSX in
   scaffold.ts) at prerender time, which only has `pageData` + `blogPosts` in scope.

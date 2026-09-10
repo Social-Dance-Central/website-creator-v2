@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/components/public/blog/BlogPostsContext.tsx
 - src/components/public/sections/BlogSection.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->
@@ -24,6 +25,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covers real published article sources, date ordering, post count across grid/list/featured, native article links and empty-source override of inline data.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
