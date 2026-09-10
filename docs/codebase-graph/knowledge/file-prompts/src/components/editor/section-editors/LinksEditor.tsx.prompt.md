@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
   "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "c8122b93c715",
+  "reviewed_hash": "3d7f90959891",
   "symbols": {
     "LinksEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="c8122b93c715" review_status="verified">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="3d7f90959891" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes a single content field: `links` (array of `{label: string, type: "url"|"whatsapp"|"scroll", target: string}`). For `scroll` type with a non-empty `sections` prop, `target` stores a section UUID and a dropdown resolves it to a label (same base-ui SelectValue render-prop pattern as ImageSectionEditor). For other types, `target` is a free-text string. Paired renderer: `src/components/public/sections/LinksSection.tsx`.
+Writes a single content field: `links` (array of `{id?: string, label: string, type: "url"|"whatsapp"|"scroll", target: string}`). For `scroll` type with a non-empty `sections` prop, `target` stores a section UUID and a dropdown resolves it to a label (same base-ui SelectValue render-prop pattern as ImageSectionEditor). For other types, `target` is a free-text string. Paired renderer: `src/components/public/sections/LinksSection.tsx`.
+
+Each link now carries a stable `id` (Slice 2): `addLink` stamps `crypto.randomUUID()`, and `ChromeItemList`'s `getKey={(link, i) => link.id ?? String(i)}` prefers it over the array index. Legacy links with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

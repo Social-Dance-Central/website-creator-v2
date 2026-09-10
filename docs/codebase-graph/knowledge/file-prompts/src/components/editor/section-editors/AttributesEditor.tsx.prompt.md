@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b19df3f0abd5",
+  "reviewed_hash": "86787314b2d0",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" blast_radius="medium" current_hash="b19df3f0abd5" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" blast_radius="medium" current_hash="86787314b2d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,7 +76,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes `content.attributes` (AttributeItem[] with `{ icon, label, url? }`) and `content.alignment` ("left"|"center"|"right") via `onContentChange`. Paired renderer: `src/components/public/sections/AttributesSection.tsx`, which reads the same `attributes` array and `alignment` prop. Legacy string-array attributes (pre-normalisation) are coerced to objects by `normalizeAttributes`; the renderer has its own equivalent `toAttributeItem` coercion — both must handle the same legacy format. URL normalisation (prepend `https://` if no scheme) is applied in both `addAttribute` and `updateUrl`.
+Writes `content.attributes` (AttributeItem[] with `{ id?, icon, label, url? }`) and `content.alignment` ("left"|"center"|"right") via `onContentChange`. Paired renderer: `src/components/public/sections/AttributesSection.tsx`, which reads the same `attributes` array and `alignment` prop. Legacy string-array attributes (pre-normalisation) are coerced to objects by `normalizeAttributes`; the renderer has its own equivalent `toAttributeItem` coercion — both must handle the same legacy format. URL normalisation (prepend `https://` if no scheme) is applied in both `addAttribute` and `updateUrl`.
+
+Each attribute now carries a stable `id` (Slice 2): `addAttribute` stamps `crypto.randomUUID()`, and the badge's React `key={attr.id ?? index}` prefers it over the array index. `normalizeAttributes`'s object-spread branch passes through any existing `id` unchanged; its legacy string-array branch produces attributes with no `id` (backfilled later by `ensureItemIds`, src/store/editor-store.ts).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

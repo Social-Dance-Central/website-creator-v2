@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates, conflict/error state, and transient (never-persisted) load diagnostics for degraded/quarantined sections.",
   "confidence": "verified",
-  "reviewed_hash": "1affea32f1fc",
+  "reviewed_hash": "28a896be68a8",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -14,6 +14,10 @@
     },
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides.",
+      "confidence": "verified"
+    },
+    "isRecord": {
+      "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/set `id` on item entries and section content without unsafe casts.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="1affea32f1fc" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="28a896be68a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +36,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/set `id` on item entries and section content without unsafe casts. [verified]
+- [fn] ensureItemIds (exported) — Stamp a stable `id` (crypto.randomUUID()) onto any item — across the six id-less nested content arrays (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`) — that is missing one. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
 - [fn] createEditorStore (exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
@@ -152,6 +158,7 @@ Store persistedPage separately from undoable page state. markSaved only cleans t
 - createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
 - setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
+- `ensureItemIds` (Slice 2, exported) mirrors `ensurePageNodes`'s idempotent-by-reference contract, but for the six nested content-item arrays named in `ITEM_ARRAY_KEYS` (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`): it stamps a `crypto.randomUUID()` onto any item missing an `id`, and returns the SAME `sections` array reference when nothing needed one. `setPage` chains it after `ensurePageNodes` so both migrations run in a single load, and marks the page dirty when EITHER migration actually changed anything (`nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated`) — so a page with id-less items loads dirty (one Save persists the backfill) while an already-ided page loads clean with no version churn.
 - Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
 - `updatePage` accepts either a literal `Partial<Page>` patch or a recipe `(livePage) => Partial<Page>`. Any handler that DERIVES its patch from the current page (recoloring the whole `sections` array, rewriting the whole `translations` object) must use the recipe form: the recipe is resolved against `get().page` at call time, whereas a value computed from a rendered `page` prop is a stale snapshot and writing a whole sub-object back from it silently reverts every edit made since that render.
 - Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY.

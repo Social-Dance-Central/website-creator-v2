@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "2425b6a0e0b5",
+  "reviewed_hash": "ee7c2baa85ac",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="2425b6a0e0b5" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="ee7c2baa85ac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -118,6 +118,8 @@ EVERY item object schema in this file is `.passthrough()` and must stay that way
 `linkItemSchema.animate` and `pricingTierSchema.ctaAnimate` are the tri-state per-button animation override ("on" / "off" / absent = follow the page's `button_animation_default`); they are written and read by src/schemas/button.ts (`linkItemFromButtonConfig` / `buttonConfigFromLinkItem`, `pricingTierFromButtonConfig` / `buttonConfigFromPricingTier`). Declaring them explicitly (rather than leaning on passthrough) keeps them discoverable and typed. The Button section's equivalent is `buttonContentSchema.buttonAnimate` in section-content.ts.
 
 pricingTierSchema uses z.coerce.number() on price — preserve this or numeric strings from the DB will fail validation. galleryContentSchema in section-content.ts has a preprocess migration that converts legacy string items to galleryImageSchema objects; the shape of galleryImageSchema must stay compatible.
+
+Slice 2 ("stable per-item ids for nested content arrays"): `highlightItemSchema`, `faqItemSchema`, `attributeItemSchema`, `linkItemSchema`, `testimonialItemSchema`, and `pricingTierSchema` each declare `id: z.string().optional()`. It MUST stay optional — stored content predates this field, so legacy items have no id and the strict parse in `fetchPage` would otherwise reject them. The id is a stable per-item identity for CRDT-safe reordering/editing, not a display value; `ensureItemIds` (src/store/editor-store.ts) lazily backfills a `crypto.randomUUID()` onto any item missing one the first time a page loads, and the six paired section editors (HighlightsEditor, InfoEditor, AttributesEditor, LinksEditor, TestimonialsEditor, PricingEditor) stamp a fresh id onto every newly added item.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

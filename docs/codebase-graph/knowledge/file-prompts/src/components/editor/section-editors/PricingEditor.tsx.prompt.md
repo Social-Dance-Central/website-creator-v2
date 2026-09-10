@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "747b2463633c",
+  "reviewed_hash": "229929ed4352",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="747b2463633c" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="229929ed4352" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,7 +80,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes two content fields: `tiers` (array of PricingTier) and `pricingColumns` (number, 2|3|4). Each PricingTier has: `name`, `price` (number), `currency` ("$"|"€"|"£"|"R$"), `period` ("one-time"|"month"|"year"|"event"), `features` (string array — each feature is rich HTML from RichTextEditor), `ctaLabel`, `ctaTarget` (optional URL string), `highlighted` (boolean). `highlighted` is NOT mutually exclusive — multiple tiers can be featured simultaneously. Paired renderer: `src/components/public/sections/PricingSection.tsx`. Period labels are translated via `ui-strings.ts` in the renderer, not in this editor.
+Writes two content fields: `tiers` (array of PricingTier) and `pricingColumns` (number, 2|3|4). Each PricingTier has: `id?` (string), `name`, `price` (number), `currency` ("$"|"€"|"£"|"R$"), `period` ("one-time"|"month"|"year"|"event"), `features` (string array — each feature is rich HTML from RichTextEditor), `ctaLabel`, `ctaTarget` (optional URL string), `highlighted` (boolean). `highlighted` is NOT mutually exclusive — multiple tiers can be featured simultaneously. Paired renderer: `src/components/public/sections/PricingSection.tsx`. Period labels are translated via `ui-strings.ts` in the renderer, not in this editor.
+
+Each tier now carries a stable `id` (Slice 2): the "Add pricing tier" handler spreads `{ ...DEFAULT_TIER, id: crypto.randomUUID() }`, and `ChromeItemList`'s `getKey={(tier, i) => tier.id ?? String(i)}` prefers it over the array index. Legacy tiers with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load. This is distinct from the per-tier `features` array, whose entries still key by plain array index (unaffected by Slice 2).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

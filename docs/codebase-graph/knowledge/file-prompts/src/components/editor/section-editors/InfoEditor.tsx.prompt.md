@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/InfoEditor.tsx",
   "purpose": "Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.",
   "confidence": "verified",
-  "reviewed_hash": "2789bfe65097",
+  "reviewed_hash": "e4d2d198ef75",
   "symbols": {
     "InfoEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="2789bfe65097" review_status="verified">
+<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="e4d2d198ef75" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,13 +64,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes a single content field: `items` (array of `{title: string, content: string, openByDefault?: boolean}`). `content` per item is rich HTML produced by RichTextEditor. `openByDefault` is mutually exclusive across items — setting one to true via `setDefaultOpen` flips all others to false in the same write. Paired renderer: `src/components/public/sections/InfoSection.tsx`, which renders items as an accordion.
+Writes a single content field: `items` (array of `{id?: string, title: string, content: string, openByDefault?: boolean}`). `content` per item is rich HTML produced by RichTextEditor. `openByDefault` is mutually exclusive across items — setting one to true via `setDefaultOpen` flips all others to false in the same write. Paired renderer: `src/components/public/sections/InfoSection.tsx`, which renders items as an accordion.
+
+Each item now carries a stable `id` (Slice 2): `addItem` stamps `crypto.randomUUID()`, and `ChromeItemList`'s `getKey={(item, i) => item.id ?? String(i)}` prefers it over the array index. Legacy items with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 34–36 (setDefaultOpen): sets openByDefault on every item in the same call — if called with value=false it clears all items' openByDefault, not just the target index. This is intentional (mutual exclusion) but the logic is subtle. Key indices used as React `key` prop (line 52) can cause state churn on reorder.
+Lines 34–36 (setDefaultOpen): sets openByDefault on every item in the same call — if called with value=false it clears all items' openByDefault, not just the target index. This is intentional (mutual exclusion) but the logic is subtle. `ChromeItemList`'s `getKey={(item, i) => item.id ?? String(i)}` (Slice 2) now prefers the item's stable `id` over the array index; legacy items with no `id` still key by index until `ensureItemIds` backfills one at load, so reorder/removal before that backfill can still cause state churn.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
