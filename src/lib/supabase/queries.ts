@@ -4,7 +4,14 @@ import { validatePageRoutes } from "@/lib/page-nodes";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
-import { parseSection } from "@/schemas/section";
+import {
+  parseSection,
+  quarantineSection,
+  isQuarantinedSection,
+  sectionTypeSchema,
+  sectionLayoutSchema,
+  backgroundTypeSchema,
+} from "@/schemas/section";
 import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
 import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
@@ -209,45 +216,47 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
   });
 
   const rawSections = Array.isArray(appPage.sections) ? appPage.sections : [];
-  const parsedSections: ReturnType<typeof parseSection>[] = [];
-  const droppedSectionIds: string[] = [];
+  const parsedSections: Array<
+    ReturnType<typeof parseSection> | ReturnType<typeof quarantineSection>
+  > = [];
+  const quarantinedSectionIds: string[] = [];
 
-  for (const raw of rawSections) {
+  rawSections.forEach((raw, index) => {
     try {
       parsedSections.push(parseSection(raw));
     } catch (err) {
-      const rawId = (raw as Record<string, unknown>).id;
-      const id = typeof rawId === "string" ? rawId : "(unknown)";
-      droppedSectionIds.push(id);
-      logger.error("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
+      // Loss-free load (D2): a section that fails even the lenient unknown-section
+      // parse is NEVER dropped. It is preserved verbatim as a quarantined opaque
+      // blob, which renders read-only and is held out of the save payload (see
+      // `savePage`) so the untouched server row survives rather than being deleted.
+      const quarantined = quarantineSection(raw, index);
+      parsedSections.push(quarantined);
+      quarantinedSectionIds.push(quarantined.id);
+      logger.warn("Quarantined a section that failed lenient parse", {
+        pageId,
+        sectionId: quarantined.id,
+        err,
+      });
     }
-  }
-
-  // A dropped section is silent data loss in waiting: it is absent from the
-  // editor's in-memory page, so a save would delete it server-side. Name the ids
-  // at error level — the user-facing half is the `loadWarning` set below, which
-  // raises the recovery banner and makes `savePage` refuse outright.
-  if (droppedSectionIds.length > 0) {
-    logger.error("Sections could not be loaded and would be deleted by a save", {
-      pageId,
-      sectionIds: droppedSectionIds,
-    });
-  }
+  });
 
   // Validate against the lenient page schema, whose `sections` accept the
-  // strict-or-unknown union — otherwise a section salvaged only as an unknown
-  // shape would fail the strict `pageSchema.sections` array here and re-null the
-  // whole page (defeating the point of the section-by-section recovery).
+  // strict-or-unknown-or-quarantined union (and whose `translations` are a
+  // passthrough record) — otherwise a section salvaged only as an unknown/
+  // quarantined shape, or a malformed translation override, would fail the strict
+  // `pageSchema` here and re-null the whole page, defeating the recovery.
   const lenientResult = lenientPageSchema.safeParse({ ...appPage, sections: parsedSections });
   if (lenientResult.success) {
-    logger.warn("Page loaded via lenient section parse — some sections may be degraded", { pageId });
-    // Cast: the lenient schema's `sections` union includes the unknown-section
-    // shape, which the app `Section` type doesn't enumerate. Section content is
-    // read defensively downstream, so a degraded section is safe to surface.
-    return { ...lenientResult.data,
-      loadWarning: "Some saved content could not be loaded safely. Download the original data and reload before saving.",
-      recoveryData: rpcData,
-    } as unknown as Page;
+    logger.warn("Page loaded via lenient recovery — some sections/translations may be degraded", {
+      pageId,
+      quarantinedSectionIds,
+    });
+    // Cast: the lenient schema's `sections` union includes the unknown/quarantined
+    // shapes, which the app `Section` type doesn't enumerate. Section content is
+    // read defensively downstream, so a degraded section is safe to surface. The
+    // load is non-blocking (D4): no warning is stamped on the Page — the editor
+    // store derives its transient `loadDiagnostics` from the quarantine markers.
+    return { ...lenientResult.data } as unknown as Page;
   }
 
   logger.error("Page data failed validation even after lenient section parse", {
@@ -259,31 +268,76 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
 export class SaveConflictError extends Error { override name = "SaveConflictError"; }
 
+// The Postgres enums save_full_page_v2 hard-casts each section's type/layout/bg_type
+// to (section_type_v2 / section_layout_v2 / section_bg_type_v2). The client schemas
+// are the single source of truth for each enum's members, so a section whose value
+// is outside these sets would raise 22P02 and roll back the WHOLE save. `savePage`
+// holds any such section out of the payload instead (see the comment there).
+// NOTE: the client type set is intentionally a SUBSET of section_type_v2 — the DB enum
+// still carries legacy members (e.g. `gallery`, migrated to enhanced_gallery in #346)
+// that the client schema drops. That direction is safe: a held-out DB-valid section is
+// only preserved untouched (tombstone-only), never rejected or deleted.
+const DB_SECTION_TYPES = new Set<string>(sectionTypeSchema.options);
+const DB_SECTION_LAYOUTS = new Set<string>(sectionLayoutSchema.options);
+const DB_SECTION_BG_TYPES = new Set<string>(backgroundTypeSchema.options);
+function isEnumSafeDbSection(s: { type: string; layout: string; bg_type: string }): boolean {
+  return DB_SECTION_TYPES.has(s.type) && DB_SECTION_LAYOUTS.has(s.layout) && DB_SECTION_BG_TYPES.has(s.bg_type);
+}
+
 /**
  * Persist the whole page through the versioned `save_full_page_v2` RPC and
  * return the new revision.
  *
  * Throws (never resolves a boolean) so the reason survives to the caller, which
  * surfaces `error.message` to the user — a swallowed failure left the editor
- * showing an "error" dot with no explanation (A-27). Refuses outright when the
- * page loaded degraded, when there is no baseline revision, or when the
- * serializer lost every section (A-21).
+ * showing an "error" dot with no explanation (A-27). A degraded/quarantined load
+ * is NON-blocking (D4): saving and publishing are allowed. Still refuses when
+ * there is no baseline revision, or when the serializer lost every section (A-21).
  */
 export async function savePage(page: Page, baseline: Page = page): Promise<number> {
-  if (page.loadWarning || baseline.loadWarning) throw new Error(page.loadWarning ?? baseline.loadWarning);
   if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
   // The DB trigger `validate_page_navigation` rejects the whole save for one bad
   // page URL with no indication which; fail first with a message naming the page.
   const routeProblems = validatePageRoutes(page.sections ?? []);
   if (routeProblems[0]) throw new Error(`Can't save: ${routeProblems[0].message}. Fix it in the Pages tab.`);
   const supabase = getSupabaseClient();
-  const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
+  const { page: pagePayload, settings, sections: serializedSections, translations } = appPageToDbWrites(page);
 
-  // The save deletes every baseline section that is absent from `sections`. If
-  // the in-memory page still has sections but serialization produced none,
-  // something upstream lost them — refuse rather than persist the deletion (A-21).
-  const liveSectionCount = page.sections?.length ?? 0;
-  if (liveSectionCount > 0 && sections.length === 0) {
+  // Enum-safety (client-side coercion). save_full_page_v2 hard-casts each section's
+  // type/layout/bg_type to the Postgres enums; a value outside the enum raises 22P02
+  // and rolls back the ENTIRE save. Hold any such section OUT of p_sections instead
+  // of sending it. The RPC is tombstone-only (a section absent from p_sections is
+  // preserved — ONLY ids in p_deletions are removed), so a held-out section keeps
+  // its server row exactly as it was — which is precisely what a quarantined opaque
+  // blob needs. (Quarantined sections are already excluded upstream by
+  // appPageToDbWrites for the same reason.) Held-out ids are also removed from the
+  // deletions set below so a degraded save can never tombstone them.
+  //
+  // Seed the hold-out set with quarantined ids from BOTH the page and its baseline.
+  // Quarantined sections are already excluded from the serialized payload by
+  // appPageToDbWrites, so if a baseline still had that section non-quarantined it would
+  // appear "absent" in the deletion diff and be tombstoned (silent data loss). Seeding
+  // from both sides makes preservation independent of baseline provenance (defense in
+  // depth beyond the normal flow where baseline === the same fetched page).
+  const heldOutIds = new Set<string>();
+  for (const s of page.sections ?? []) if (isQuarantinedSection(s)) heldOutIds.add(s.id);
+  for (const s of baseline.sections ?? []) if (isQuarantinedSection(s)) heldOutIds.add(s.id);
+  const sections = serializedSections.filter((s) => {
+    if (isEnumSafeDbSection(s)) return true;
+    heldOutIds.add(s.id);
+    logger.warn("Holding a non-enum section out of the save payload", {
+      pageId: page.id, sectionId: s.id, type: s.type, layout: s.layout, bg_type: s.bg_type,
+    });
+    return false;
+  });
+
+  // The save deletes every baseline section that is absent from `sections`. If the
+  // in-memory page still has real (non-quarantined) sections but serialization
+  // produced none, something upstream lost them — refuse rather than persist the
+  // deletion (A-21). Quarantined blobs are intentionally excluded from serialization,
+  // so they don't count toward the live total here.
+  const liveSectionCount = (page.sections ?? []).filter((s) => !isQuarantinedSection(s)).length;
+  if (liveSectionCount > 0 && serializedSections.length === 0) {
     logger.error("Refusing to save an empty sections payload", { pageId: page.id, liveSectionCount });
     throw new Error(
       `Refusing to save: ${pluralize(liveSectionCount, "section")} in the editor serialized to none, which would delete them.`,
@@ -295,7 +349,7 @@ export async function savePage(page: Page, baseline: Page = page): Promise<numbe
     p_page_id: page.id, p_page: pagePayload, p_settings: settings,
     p_sections: sections, p_translations: translations, p_expected_version: baseline.version,
     p_deletions: {
-      sections: previous.sections.filter(s => !sections.some(next => next.id === s.id)).map(s => s.id),
+      sections: previous.sections.filter(s => !sections.some(next => next.id === s.id) && !heldOutIds.has(s.id)).map(s => s.id),
       pageTranslations: previous.translations.page.filter(t => !translations.page.some(next => next.locale === t.locale)).map(t => t.locale),
       sectionTranslations: previous.translations.sections.filter(t => !translations.sections.some(next => next.section_id === t.section_id && next.locale === t.locale))
         .map(t => ({ section_id: t.section_id, locale: t.locale })),

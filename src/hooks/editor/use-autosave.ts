@@ -11,7 +11,9 @@ export function useAutosave(store: EditorStoreApi, save: () => Promise<boolean>,
     const run = () => { clear(); void save(); };
     const schedule = () => {
       const state = store.getState();
-      if (state.saveStatus !== "dirty" || state.saveConflict || state.page?.loadWarning || state.persistedPage?.version === undefined) { clear(); return; }
+      // A degraded/quarantined load no longer blocks autosave (D4) — only a real
+      // save conflict or a missing baseline revision does.
+      if (state.saveStatus !== "dirty" || state.saveConflict || state.persistedPage?.version === undefined) { clear(); return; }
       clearTimeout(idle);
       idle = setTimeout(run, 30_000);
       maximum ??= setTimeout(run, 60_000);

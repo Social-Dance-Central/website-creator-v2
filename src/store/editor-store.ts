@@ -30,6 +30,7 @@ import {
   isPageNodeSection,
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
+import { isQuarantinedSection } from "@/schemas/section";
 
 type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -41,6 +42,14 @@ export interface EditorState {
   saveConflict: boolean;
   saveStatus: SaveStatus;
   lastSavedAt: Date | null;
+  /**
+   * Transient, load-time-only diagnostics (D4): the ids of sections that loaded
+   * degraded (quarantined opaque blobs). Derived from the loaded page's quarantine
+   * markers in {@link EditorActions.setPage}; NEVER persisted onto the Page. Drives
+   * the passive, non-blocking advisory in `SaveRecovery`. `null` when the load was
+   * fully clean.
+   */
+  loadDiagnostics: { quarantinedSectionIds: string[] } | null;
 }
 
 /**
@@ -135,6 +144,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
         saveConflict: false,
         saveStatus: "clean" as SaveStatus,
         lastSavedAt: null,
+        loadDiagnostics: null,
         ...initialState,
 
         setPage: (page) => {
@@ -145,6 +155,14 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.persistedPage = page;
             state.saveError = null;
             state.saveConflict = false;
+            // Load-time diagnostics (D4): surface which sections loaded degraded
+            // (quarantined), read off the page's quarantine markers. Transient —
+            // stored on the store slice, never written back onto the Page.
+            const quarantinedSectionIds = (page.sections ?? [])
+              .filter((s) => isQuarantinedSection(s))
+              .map((s) => s.id);
+            state.loadDiagnostics =
+              quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null;
             const existingSections = page.sections ?? [];
             const migrated = ensurePageNodes(existingSections);
             state.page = migrated === existingSections ? page : { ...page, sections: migrated };

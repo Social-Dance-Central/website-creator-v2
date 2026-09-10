@@ -32,10 +32,6 @@ const EXPLICITLY_HANDLED = new Set<string>([
   // Read from pages_v2 by rpcResponseToAppPage; savePage sends the baseline
   // revision as p_expected_version to save_full_page_v2, never as settings JSON.
   "version",
-  // Client-only malformed-load recovery state (queries.ts). savePage refuses
-  // pages carrying loadWarning; the original payload is offered for recovery.
-  "loadWarning",
-  "recoveryData",
   // Dedicated pages_v2 columns written by appPageToDbWrites().page.
   "slug",
   "status",

@@ -26,15 +26,20 @@ describe("server autosave scheduling", () => {
     }
     expect(save).toHaveBeenCalledOnce();
   });
-  it("pauses for conflicts, incomplete loads and unmount", async () => {
+  it("pauses for conflicts and unmount, but still autosaves a degraded load", async () => {
     const { store, save, unmount } = setup();
     act(() => { store.setState({ saveConflict: true }); store.getState().markDirty(); });
     await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
-    act(() => { store.setState({ saveConflict: false }); store.getState().updatePage({ loadWarning: "Incomplete" }); });
-    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
+    // A degraded/quarantined load no longer blocks autosave (D4): once the conflict
+    // clears, an edit on a page carrying loadDiagnostics schedules a save as normal.
+    act(() => {
+      store.setState({ saveConflict: false, loadDiagnostics: { quarantinedSectionIds: ["s1"] } });
+      store.getState().updatePage({ title: "Edit on a degraded load" });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).toHaveBeenCalledOnce();
     unmount();
-    act(() => { store.getState().updatePage({ loadWarning: undefined }); });
-    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
+    act(() => { store.getState().updatePage({ title: "after unmount" }); });
+    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).toHaveBeenCalledOnce();
   });
   it("does not mark edits made during a save clean", () => {
     const { store } = setup();
