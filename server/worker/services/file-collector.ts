@@ -93,28 +93,7 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
 
   for (const { relativePath, absolutePath } of collected) {
     try {
-      const fullSourcePath = `src/${relativePath}`;
-      const swapTarget = EXPORT_MANIFEST.componentSwaps[fullSourcePath];
-
-      let content: string;
-
-      if (swapTarget) {
-        const swapPath = join(projectRoot, swapTarget);
-        if (existsSync(swapPath)) {
-          content = readFileSync(swapPath, "utf8");
-          content =
-            `import { blogPosts } from "@/data/blogData";\n` +
-            content.replace(
-              /declare const blogPosts: BlogPost\[\];/g,
-              "// blogPosts imported from data",
-            );
-        } else {
-          content = readFileSync(absolutePath, "utf8");
-        }
-      } else {
-        content = readFileSync(absolutePath, "utf8");
-      }
-
+      let content = readFileSync(absolutePath, "utf8");
       content = applyImportTransforms(content);
 
       files.push({
@@ -127,24 +106,11 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
     }
   }
 
-  for (const filePath of EXPORT_MANIFEST.rootComponentFiles) {
-    const fullPath = join(projectRoot, filePath);
-    if (existsSync(fullPath)) {
-      try {
-        let content = readFileSync(fullPath, "utf8");
-        content = applyImportTransforms(content);
-        files.push({ path: filePath, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read root component file");
-      }
-    }
-  }
-
   return files;
 }
 
 /**
- * Collect UI component files — swaps sonner and calendar for static versions
+ * Collect UI component files — every src/components/ui primitive ships as-is.
  */
 export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -153,20 +119,6 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
 
   for (const { relativePath, absolutePath } of collected) {
     try {
-      const fileName = relativePath.split("/").pop() ?? "";
-
-      if ((EXPORT_MANIFEST.excludedUiComponents as readonly string[]).includes(fileName)) continue;
-
-      const swapSource = EXPORT_MANIFEST.uiSwaps[fileName];
-      if (swapSource) {
-        const swapPath = join(projectRoot, swapSource);
-        if (existsSync(swapPath)) {
-          const content = readFileSync(swapPath, "utf8");
-          files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
-        }
-        continue;
-      }
-
       const content = readFileSync(absolutePath, "utf8");
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
@@ -332,7 +284,7 @@ export function collectSharedComponentFiles(projectRoot: string): InMemoryFile[]
 }
 
 /**
- * Collect hook files — recursively scans src/hooks/public/, swaps form + mobile
+ * Collect hook files — recursively scans src/hooks/public/
  */
 export function collectHookFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -342,30 +294,11 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
 
   for (const { relativePath, absolutePath } of collected) {
     try {
-      if (EXPORT_MANIFEST.hookSwaps.some((swap) => swap.sourceRelative === relativePath)) continue;
-
       let content = readFileSync(absolutePath, "utf8");
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
       getLogger().warn({ err: error, absolutePath }, "failed to read hook file");
-    }
-  }
-
-  for (const swap of EXPORT_MANIFEST.hookSwaps) {
-    const replacementPath = join(projectRoot, swap.replacement);
-    if (existsSync(replacementPath)) {
-      try {
-        let content = readFileSync(replacementPath, "utf8");
-        content = applyImportTransforms(content);
-        if ("renameFrom" in swap) content = content.replaceAll(swap.renameFrom, swap.renameTo);
-        files.push({ path: swap.output, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn(
-          { err: error, replacement: swap.replacement },
-          "failed to read hook replacement",
-        );
-      }
     }
   }
 

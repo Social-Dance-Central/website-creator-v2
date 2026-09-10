@@ -23,6 +23,7 @@ import {
   collectStaticAssets,
   collectFontAssets,
 } from "./file-collector.js";
+import { assertManifestPaths } from "../config/export-manifest.js";
 import { embedMedia } from "./media-embedder.js";
 import {
   PACKAGE_JSON,
@@ -246,6 +247,9 @@ export async function generateWebapp(
   const projectRoot = getProjectRoot();
 
   getLogger().info({ projectRoot }, "starting generation");
+  // Fail fast if an explicit manifest entry is missing — a silently skipped
+  // root lib/schema/shared file ships a customer site with a broken import.
+  assertManifestPaths(projectRoot);
 
   try {
     // ── Step 1: Scaffold files ────────────────────────────────────────────────

@@ -109,66 +109,18 @@ describe("collectPublicComponentFiles", () => {
     );
   });
 
-  it("applies COMPONENT_SWAP using the export variant for BlogSection", () => {
-    write(
-      "src/components/public/sections/BlogSection.tsx",
-      `declare const blogPosts: BlogPost[];\nexport const BlogSection = () => null;`,
-    );
-    write(
-      "src/components/public/sections/BlogSectionExport.tsx",
-      `declare const blogPosts: BlogPost[];\nexport const BlogSection = () => null; // export variant`,
-    );
-
-    const files = collectPublicComponentFiles(root);
-    const blog = files.find(
-      (f) => f.path === "src/components/public/sections/BlogSection.tsx",
-    );
-
-    expect(blog).toBeDefined();
-    expect(blog?.content).toContain(
-      'import { blogPosts } from "@/data/blogData";',
-    );
-    expect(blog?.content).not.toContain("declare const blogPosts");
-    expect(blog?.content).toContain("// export variant");
-
-    // The Export variant itself is still collected under its own path
-    // (it lives in the public sections dir), but the swapped path content
-    // must come from the export file.
-    expect(blog?.content).toContain("// blogPosts imported from data");
-  });
 });
 
 describe("collectUIComponentFiles", () => {
-  it("includes normal UI components and swaps sonner/calendar for static variants", () => {
+  it("collects every ui primitive as-is (no export-only variants)", () => {
     write("src/components/ui/button.tsx", `export const Button = () => null;`);
     write("src/components/ui/sonner.tsx", `export const Sonner = "live";`);
-    write(
-      "src/components/ui/sonner-static.tsx",
-      `export const Sonner = "static";`,
-    );
-    write("src/components/ui/calendar.tsx", `export const Calendar = "live";`);
-    write(
-      "src/components/ui/calendar-export.tsx",
-      `export const Calendar = "export";`,
-    );
 
     const files = collectUIComponentFiles(root);
     const byPath = new Map(files.map((f) => [f.path, f]));
 
-    expect(byPath.has("src/components/ui/button.tsx")).toBe(true);
-
-    // sonner.tsx content comes from the static variant
-    expect(byPath.get("src/components/ui/sonner.tsx")?.content).toBe(
-      `export const Sonner = "static";`,
-    );
-    // calendar.tsx content comes from the export variant
-    expect(byPath.get("src/components/ui/calendar.tsx")?.content).toBe(
-      `export const Calendar = "export";`,
-    );
-
-    // The excluded source files are NOT emitted under their own paths
-    expect(byPath.has("src/components/ui/sonner-static.tsx")).toBe(false);
-    expect(byPath.has("src/components/ui/calendar-export.tsx")).toBe(false);
+    expect(byPath.get("src/components/ui/button.tsx")?.content).toBe(`export const Button = () => null;`);
+    expect(byPath.get("src/components/ui/sonner.tsx")?.content).toBe(`export const Sonner = "live";`);
   });
 });
 
@@ -194,12 +146,8 @@ describe("EXPORT_MANIFEST", () => {
     expect(EXPORT_MANIFEST.sharedRegistryFiles).toEqual(
       expect.arrayContaining(["color-tokens.ts", "image-variants.ts"]),
     );
-    expect(EXPORT_MANIFEST.hookSwaps.map((swap) => swap.output)).toEqual(
-      expect.arrayContaining([
-        "src/hooks/public/useFormSubmit.ts",
-        "src/hooks/public/use-mobile.tsx",
-      ]),
-    );
+    // cookie-consent.ts (exported) imports the storage wrappers.
+    expect(EXPORT_MANIFEST.rootLibFiles).toContain("src/lib/storage.ts");
   });
 });
 
@@ -268,50 +216,20 @@ describe("collectTypeFiles", () => {
 });
 
 describe("collectHookFiles", () => {
-  it("collects allowed hooks and swaps form + mobile from export-swaps", () => {
+  it("collects every src/hooks/public file with transforms applied", () => {
     write("src/hooks/public/useThing.ts", `export const useThing = () => 1;`);
     write(
-      "src/hooks/public/useFormSubmit.ts",
-      `export const useFormSubmit = "live";`,
-    );
-    write(
-      "src/hooks/public/use-mobile.tsx",
-      `export const useMobile = "live";`,
-    );
-    write(
-      "src/hooks/export-swaps/useFormSubmitStatic.ts",
-      `export const useFormSubmitStatic = "static";`,
-    );
-    write(
-      "src/hooks/export-swaps/use-mobile-static.tsx",
-      `export const useMobile = "static";`,
+      "src/hooks/public/useOther.ts",
+      `import sb from "@/lib/supabase/foo";\nexport const useOther = () => 2;`,
     );
 
     const files = collectHookFiles(root);
     const byPath = new Map(files.map((f) => [f.path, f]));
 
     expect(byPath.has("src/hooks/public/useThing.ts")).toBe(true);
-
-    // The guarded originals are replaced by the swap content
-    const formSubmit = byPath.get("src/hooks/public/useFormSubmit.ts");
-    expect(formSubmit).toBeDefined();
-    expect(formSubmit?.content).toContain(
-      `export const useFormSubmit = "static";`,
+    expect(byPath.get("src/hooks/public/useOther.ts")?.content).toContain(
+      "// Supabase client not available in static export",
     );
-    expect(formSubmit?.content).not.toContain("useFormSubmitStatic");
-
-    const useMobile = byPath.get("src/hooks/public/use-mobile.tsx");
-    expect(useMobile).toBeDefined();
-    expect(useMobile?.content).toContain(`export const useMobile = "static";`);
-
-    // Each swapped path should only appear once (original guarded out)
-    expect(
-      files.filter((f) => f.path === "src/hooks/public/useFormSubmit.ts")
-        .length,
-    ).toBe(1);
-    expect(
-      files.filter((f) => f.path === "src/hooks/public/use-mobile.tsx").length,
-    ).toBe(1);
   });
 });
 
@@ -397,72 +315,5 @@ describe("collectSharedRegistryFiles", () => {
 
     expect(files[0]!.content).toContain('@/shared/utils');
     expect(files[0]!.content).not.toContain('@shared/utils');
-  });
-});
-
-describe("collectPublicComponentFiles: COMPONENT_SWAP falls back to original when export variant absent", () => {
-  it("reads original file when BlogSectionExport.tsx does not exist", () => {
-    write(
-      "src/components/public/sections/BlogSection.tsx",
-      `export const BlogSection = () => null; // original`,
-    );
-    // BlogSectionExport.tsx intentionally NOT written
-
-    const files = collectPublicComponentFiles(root);
-    const blog = files.find((f) => f.path === "src/components/public/sections/BlogSection.tsx");
-
-    expect(blog).toBeDefined();
-    // Falls back to the original content
-    expect(blog?.content).toContain("// original");
-  });
-});
-
-describe("collectUIComponentFiles: sonner/calendar swap absent variants", () => {
-  it("skips sonner.tsx when sonner-static.tsx does not exist", () => {
-    write("src/components/ui/sonner.tsx", `export const Sonner = "live";`);
-    // sonner-static.tsx intentionally NOT written
-
-    const files = collectUIComponentFiles(root);
-    const paths = files.map((f) => f.path);
-
-    // When the static swap is absent the sonner.tsx entry is skipped entirely
-    expect(paths).not.toContain("src/components/ui/sonner.tsx");
-  });
-
-  it("skips calendar.tsx when calendar-export.tsx does not exist", () => {
-    write("src/components/ui/calendar.tsx", `export const Calendar = "live";`);
-    // calendar-export.tsx intentionally NOT written
-
-    const files = collectUIComponentFiles(root);
-    const paths = files.map((f) => f.path);
-
-    expect(paths).not.toContain("src/components/ui/calendar.tsx");
-  });
-});
-
-describe("collectHookFiles: swap files absent", () => {
-  it("excludes useFormSubmit entirely when export-swap source does not exist", () => {
-    write(
-      "src/hooks/public/useFormSubmit.ts",
-      `export const useFormSubmit = "live";`,
-    );
-    // useFormSubmitStatic.ts intentionally NOT written
-
-    const files = collectHookFiles(root);
-    const paths = files.map((f) => f.path);
-
-    // The live version is guarded out (skipped), and the static swap doesn't
-    // exist, so the path must be absent.
-    expect(paths).not.toContain("src/hooks/public/useFormSubmit.ts");
-  });
-
-  it("excludes use-mobile entirely when export-swap source does not exist", () => {
-    write("src/hooks/public/use-mobile.tsx", `export const useMobile = "live";`);
-    // use-mobile-static.tsx intentionally NOT written
-
-    const files = collectHookFiles(root);
-    const paths = files.map((f) => f.path);
-
-    expect(paths).not.toContain("src/hooks/public/use-mobile.tsx");
   });
 });
