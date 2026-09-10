@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Provide the Cloudflare R2 media layer: presigned upload URLs, server-side migrate/get/put/delete, CDN purge, and configuration probes.",
   "confidence": "verified",
-  "reviewed_hash": "1e27e1987578",
+  "reviewed_hash": "d3058d50303f",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" loc="482" blast_radius="high" current_hash="1e27e1987578" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" loc="452" blast_radius="high" current_hash="d3058d50303f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -80,30 +80,32 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isR2MediaConfigured (line 49, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
-- [fn] r2MediaStatus (line 62, exported) — Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics. [verified]
-- [fn] checkR2Connection (line 86, exported) — Liveness probe for R2: issues a HEAD against the media bucket to confirm the store is reachable and the credentials are accepted. [docstring]
-- [fn] getClient (line 94) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
-- [fn] sanitizeFilename (line 114) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
-- [fn] generateMediaUploadUrl (line 126, exported) — Mint a UUID-prefixed new object key and a 600-second presigned PUT; return matching uploadUrl, publicUrl, and key. [verified]
-- [fn] isAllowedMigrateContentType (line 165) — True for a MIME type we're willing to store. [docstring]
-- [fn] ssrfBlockReason (line 183) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
-- [fn] migrateUrlsToR2 (line 230, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
-- [fn] mediaPublicUrlForKey (line 296, exported) — Construct the public CDN URL for a given R2 object key. [verified]
-- [fn] mediaKeyFromPublicUrl (line 306, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
-- [fn] getMediaObject (line 316, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
-- [fn] mediaObjectExists (line 340, exported) — True when an object exists at `key`. [docstring]
-- [fn] putMediaObject (line 361, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
-- [fn] purgeMediaCdnCache (line 389, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
-- [fn] listKeysByPrefix (line 431, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
-- [fn] deleteMediaObjects (line 464, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
+- [fn] isR2MediaConfigured (line 50, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
+- [fn] r2MediaStatus (line 63, exported) — Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics. [verified]
+- [fn] checkR2Connection (line 87, exported) — Liveness probe for R2: issues a HEAD against the media bucket to confirm the store is reachable and the credentials are accepted. [docstring]
+- [fn] getClient (line 95) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
+- [fn] sanitizeFilename (line 115) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
+- [fn] generateMediaUploadUrl (line 127, exported) — Mint a UUID-prefixed new object key and a 600-second presigned PUT; return matching uploadUrl, publicUrl, and key. [verified]
+- [fn] isAllowedMigrateContentType (line 166) — True for a MIME type we're willing to store. [docstring]
+- [fn] migrateUrlsToR2 (line 198, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
+- [fn] mediaPublicUrlForKey (line 266, exported) — Construct the public CDN URL for a given R2 object key. [verified]
+- [fn] mediaKeyFromPublicUrl (line 276, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
+- [fn] getMediaObject (line 286, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
+- [fn] mediaObjectExists (line 310, exported) — True when an object exists at `key`. [docstring]
+- [fn] putMediaObject (line 331, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
+- [fn] purgeMediaCdnCache (line 359, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
+- [fn] listKeysByPrefix (line 401, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
+- [fn] deleteMediaObjects (line 434, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/ssrf.ts::fetchWithSsrfPolicy (calls, medium)
+- -> server/shared/ssrf.ts::ssrfBlockReason (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/ssrf.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -149,7 +151,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - `sanitizeFilename` replaces any character outside `[a-zA-Z0-9._-]` with `_`; callers must not bypass this for keys written to R2.
 - `generateMediaUploadUrl` mints a randomUUID-prefixed sanitized filename under the supplied prefix and returns that key/public URL. The 600-second presigned PUT binds ContentType, not CacheControl. A signed URL remains reusable for its own newly minted key until expiry.
 - `migrateUrlsToR2` never aborts the batch on per-item failure; errors are collected in `errors[]` and missing URL mappings are simply omitted from `urlMapping`.
-- `ssrfBlockReason` permits HTTPS and filters listed hostname/IP patterns; it performs no DNS resolution and is only a backstop on admin migration.
+- The SSRF policy lives in server/shared/ssrf.ts (`ssrfBlockReason` + `fetchWithSsrfPolicy`, IPv4 and IPv6). `migrateUrlsToR2` pre-checks the URL and then fetches through `fetchWithSsrfPolicy`, so a public host cannot 302 the migration into the private network; the export worker's media-embedder uses the same module.
 - `listKeysByPrefix` follows S3 continuation tokens until `IsTruncated` is false; callers must not assume a single page.
 - `deleteMediaObjects` chunks in batches of exactly 1000 (S3 `DeleteObjects` hard limit); returned count is keys submitted, not confirmed-deleted.
 <!-- SEMANTIC:END invariants -->
@@ -159,7 +161,6 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 25-37 (module-level const init): env vars are captured once at module load. Tests must use `vi.hoisted()` to set env before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
 - Lines 85-95 (`getClient` lazy singleton): the `client ??=` pattern means the first call wins — if env changes between calls (e.g. in tests without module isolation), the stale client is reused.
-- Lines 162-187 (`ssrfBlockReason`): only hostname-pattern checks, no DNS resolution — a DNS rebinding attack could bypass this. This is documented as a "cheap backstop" for the admin-only migrate endpoint.
 - Lines 229-231 (`migrateUrlsToR2`): `content-length` check uses `Number()` which returns `NaN` for absent headers; `Number.isFinite(NaN)` is false so missing headers skip the declared-size guard (the actual buffer check at line 244 still applies).
 - Lines 346-377 (`purgeMediaCdnCache`): silently no-ops when CF credentials are absent, logging only a `console.warn`. A failed purge means overwritten objects (e.g. after transcode) may serve stale CDN copies until TTL expiry.
 <!-- SEMANTIC:END danger-zones -->

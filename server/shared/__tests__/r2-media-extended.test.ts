@@ -252,6 +252,22 @@ describe("migrateUrlsToR2: SSRF block", () => {
     expect(errors[0]).toMatch(/not publicly routable/i);
   });
 
+  it("does not follow a redirect into a private network", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 302,
+      headers: { get: (h: string) => (h === "location" ? "https://169.254.169.254/latest/meta" : null) },
+      body: undefined,
+    });
+    const { errors } = await migrateUrlsToR2("pg-ssrf", [
+      { originalUrl: "https://public.example/bounce.jpg", filename: "bounce.jpg" },
+    ]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/169\.254\.169\.254.*not publicly routable/i);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({ redirect: "manual" });
+  });
+
   it("records an error for an invalid (unparseable) URL", async () => {
     const { errors } = await migrateUrlsToR2("pg-ssrf", [
       { originalUrl: "not a url at all", filename: "file" },

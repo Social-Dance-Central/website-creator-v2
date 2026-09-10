@@ -12,6 +12,7 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
+import { fetchWithSsrfPolicy } from "../../shared/ssrf.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -285,6 +286,10 @@ export function rewriteMediaUrls(
   return rewrite(pageData) as Record<string, unknown>;
 }
 
+// Every GET/HEAD goes through fetchWithSsrfPolicy (server/shared/ssrf.ts): https
+// only, no private/loopback hosts, re-validated on every redirect hop. Media URLs
+// come from page content that editors control, so this is not an admin-only surface.
+
 /**
  * Stream a single URL to disk at destPath, using a .tmp file during download.
  */
@@ -292,7 +297,7 @@ async function streamToDisk(url: string, destPath: string): Promise<number> {
   const tmpPath = `${destPath}.tmp`;
   const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { signal });
+    const response = await fetchWithSsrfPolicy(url, { signal });
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(`HTTP ${response.status.toString()}`);
@@ -385,7 +390,7 @@ export async function downloadMediaFiles(
           }
         }
 
-        const headResponse = await fetch(mapping.originalUrl, {
+        const headResponse = await fetchWithSsrfPolicy(mapping.originalUrl, {
           method: "HEAD",
           signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
         }).catch(() => null);

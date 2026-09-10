@@ -23,6 +23,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { getLogger } from "./logger.js";
+import { ssrfBlockReason, fetchWithSsrfPolicy } from "./ssrf.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
@@ -175,39 +176,6 @@ function isAllowedMigrateContentType(contentType: string): boolean {
 }
 
 /**
- * Reject non-`https` URLs and hosts that resolve to the local machine or a
- * private network. The migrate endpoint is admin-only, but it fetches
- * user-controlled URLs, so this is a cheap SSRF backstop. Returns a reason
- * string when the URL should be blocked, or null when it's allowed.
- */
-function ssrfBlockReason(rawUrl: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    return "invalid URL";
-  }
-  if (url.protocol !== "https:") return "only https URLs are allowed";
-
-  const host = url.hostname.toLowerCase();
-  if (
-    host === "localhost" ||
-    host === "0.0.0.0" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".internal") ||
-    host.endsWith(".local") ||
-    /^127\./.test(host) ||
-    /^10\./.test(host) ||
-    /^192\.168\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-  ) {
-    return "host is not publicly routable";
-  }
-  return null;
-}
-
-/**
  * Download each `originalUrl` and re-upload it to R2 under
  * `pages/{pageId}/media/{filename}`, returning a map from the original URL to
  * its new R2 public URL.
@@ -242,7 +210,9 @@ export async function migrateUrlsToR2(
         throw new Error(blocked);
       }
 
-      const response = await fetch(originalUrl);
+      // Re-validated on every redirect hop (a public host must not 302 us into
+      // the private network); see server/shared/ssrf.ts.
+      const response = await fetchWithSsrfPolicy(originalUrl);
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}`);
       }
