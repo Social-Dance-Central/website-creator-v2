@@ -137,7 +137,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
+Manifest path validation is covered by the collector tests; the generator no longer calls the removed assertManifestPaths API. New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

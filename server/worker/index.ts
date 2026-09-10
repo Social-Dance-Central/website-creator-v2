@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
+import { isNonRetryableJobError } from "../shared/job-errors.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
@@ -304,6 +305,11 @@ if (!envResult.success) {
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
                 Sentry.captureException(err, { tags: { job: QUEUES.generateExport, jobId: data.jobId } });
+                // Permanent failures (authz denied, page/job gone, repo not
+                // configured, generation error) already wrote status = failed
+                // and complete here without burning retries; everything else
+                // rethrows so pg-boss applies queuePolicy (retry → dead-letter).
+                if (isNonRetryableJobError(err)) return;
                 throw err;
               }
             });
@@ -323,6 +329,8 @@ if (!envResult.success) {
               } catch (err) {
                 getLogger().error({ err }, "push-to-github job failed");
                 Sentry.captureException(err, { tags: { job: QUEUES.pushToGitHub, jobId: data.jobId } });
+                // Same failure semantics as generate-export above.
+                if (isNonRetryableJobError(err)) return;
                 throw err;
               }
             });

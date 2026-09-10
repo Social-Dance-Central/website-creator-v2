@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "7e8ce3e9ec32",
+  "reviewed_hash": "a56660a67431",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="366" blast_radius="high" current_hash="7e8ce3e9ec32" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" loc="381" blast_radius="high" current_hash="a56660a67431" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -120,13 +120,13 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/upload-url (line 85) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
-- POST /api/v1/upload-svg (line 121) — Authorize page-scoped SVG content and store only sanitized vectors.
-- POST /api/v1/delete-media (line 133) — Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)
-- POST /api/v1/transcode-video (line 167) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
-- POST /api/v1/generate-image-variants (line 221) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
-- POST /api/v1/cleanup-page-media (line 285) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 (line 319) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/upload-url (line 99) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
+- POST /api/v1/upload-svg (line 135) — Authorize page-scoped SVG content and store only sanitized vectors.
+- POST /api/v1/delete-media (line 147) — Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)
+- POST /api/v1/transcode-video (line 182) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
+- POST /api/v1/generate-image-variants (line 236) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
+- POST /api/v1/cleanup-page-media (line 300) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 (line 334) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -134,6 +134,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 <!-- SEMANTIC:BEGIN invariants -->
 Upload requests carry pageId, and the server derives pages/<id>/media. Delete and image processing batches are capped at 200 and reject mixed-page keys entirely. Media jobs carry pageId/userId for revocation checks. SVG input uses the sanitizing route, never raw presigning.
 upload-url: requireAuth -> uploadLimiter -> validated media MIME/path -> server-minted UUID-prefixed R2 key. delete-media and cleanup-page-media require both authentication and admin authorization. migrate-media-to-r2 remains admin-only and caps URLs at 200. Transcode/variant requests use the shared queue singleton; foreign non-R2 URLs remain no-ops.
+- `delete-media` keys must also match `mediaKeySchema` (alnum-initial, `[a-zA-Z0-9/_.-]`, ≤ 1024 chars = R2 key limit) and are capped at `MAX_DELETE_KEYS` (200) per request; the route additionally runs `deleteMediaLimiter` (30/hour per admin) because R2 deletion is irreversible. These sit in front of the page-prefix ownership check (`isPageMediaKey`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

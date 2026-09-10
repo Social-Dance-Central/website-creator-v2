@@ -16,13 +16,13 @@
 | GET | `/health` | — | server/web/routes/health.ts:13 |
 | GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:26 |
 | GET | `/readiness` | — | server/web/routes/health.ts:46 |
-| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:85 |
-| POST | `/upload-svg` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:121 |
-| POST | `/delete-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:133 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:167 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:221 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:285 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:319 |
+| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:99 |
+| POST | `/upload-svg` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:135 |
+| POST | `/delete-media` | requireAuth, requireAdmin, deleteMediaLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:147 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:182 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:236 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:300 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:334 |
 
 ## Section renderer ↔ editor matrix
 
@@ -137,6 +137,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-repository.ts — 11 LOC — githubRepositoryNameSchema, exportPageRepositorySchema
 - github-request.ts — 54 LOC — fetchWithRetry
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
+- job-errors.ts — 30 LOC — NonRetryableJobError, isNonRetryableJobError
 - logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
 - media-keys.ts — 7 LOC — isPageMediaKey
 - page-adapter.ts — 479 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SectionBackgroundSlots, +3 more
@@ -200,7 +201,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - authorize.ts — 34 LOC — authorizeOwnership, isPageMediaKey
 - cloudflare-origin.ts — 59 LOC — CLOUDFLARE_ORIGIN_HEADER, validIp, trustedCloudflareClientIp, enforceCloudflareOrigin
 - error-handler.ts — 24 LOC — errorHandler
-- rate-limit.ts — 77 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter, repoProbeLimiter
+- rate-limit.ts — 91 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter, deleteMediaLimiter, repoProbeLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
 - request-logger.ts — 45 LOC — requestLogger
@@ -212,7 +213,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - authorize.test.ts 🧪 — 36 LOC — (no exports)
 - cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
-- rate-limit.test.ts 🧪 — 231 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 246 LOC — (no exports)
 - request-correlation.test.ts 🧪 — 128 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
@@ -222,7 +223,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - forms.ts — 193 LOC — formRoutes
 - github.ts — 66 LOC — githubRoutes
 - health.ts — 62 LOC — healthRoutes
-- media.ts — 366 LOC — mediaRoutes
+- media.ts — 381 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
@@ -231,8 +232,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github.test.ts 🧪 — 123 LOC — (no exports)
 - health.test.ts 🧪 — 114 LOC — (no exports)
 - media-authorization.test.ts 🧪 — 86 LOC — (no exports)
-- media-transcode.test.ts 🧪 — 262 LOC — (no exports)
-- media.test.ts 🧪 — 260 LOC — (no exports)
+- media-transcode.test.ts 🧪 — 263 LOC — (no exports)
+- media.test.ts 🧪 — 287 LOC — (no exports)
 - readiness.test.ts 🧪 — 211 LOC — (no exports)
 
 ### server/web/services/
@@ -248,13 +249,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 443 LOC — (no exports)
+- index.ts — 451 LOC — (no exports)
 - instrument.ts — 6 LOC — (no exports)
 
 ### server/worker/__tests__/
 
 - index.coverage.test.ts 🧪 — 607 LOC — (no exports)
-- index.test.ts 🧪 — 381 LOC — (no exports)
+- index.test.ts 🧪 — 399 LOC — (no exports)
 
 ### server/worker/config/
 
@@ -267,15 +268,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 384 LOC — PushToGitHubPayload, EnqueuePushToGitHub, contentTypeForPath, handleGenerateExport
+- generate-export.ts — 406 LOC — PushToGitHubPayload, EnqueuePushToGitHub, contentTypeForPath, handleGenerateExport
 - generate-image-variants.ts — 232 LOC — handleGenerateImageVariants
-- push-to-github.ts — 92 LOC — handlePushToGitHub
+- push-to-github.ts — 104 LOC — handlePushToGitHub
 - transcode-video.ts — 140 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
 - generate-export.e2e.test.ts 🧪 — 308 LOC — (no exports)
-- generate-export.test.ts 🧪 — 498 LOC — (no exports)
+- generate-export.test.ts 🧪 — 537 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)

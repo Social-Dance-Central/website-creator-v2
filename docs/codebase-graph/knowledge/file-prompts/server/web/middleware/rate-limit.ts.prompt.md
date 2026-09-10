@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.",
   "confidence": "verified",
-  "reviewed_hash": "f1f6229660b6",
+  "reviewed_hash": "73b7cf403157",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="77" blast_radius="high" current_hash="f1f6229660b6" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="91" blast_radius="high" current_hash="73b7cf403157" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,6 +51,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
@@ -78,6 +79,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
 - `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
 - Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
+- `deleteMediaLimiter` (30 req/hour, `req.user.id` or client key) guards admin bulk media deletion (irreversible); `requireAuth` must run before it like the other user-keyed limiters.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -90,6 +92,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/rate-limit.test.ts
+- server/web/routes/__tests__/media.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, authenticated keys, Cloudflare visitor separation, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.

@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/media-transcode.test.ts",
   "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.",
   "confidence": "verified",
-  "reviewed_hash": "a944cb6447e9",
+  "reviewed_hash": "645e2b05dd8a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" loc="262" blast_radius="low" current_hash="a944cb6447e9" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" loc="263" blast_radius="low" current_hash="645e2b05dd8a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

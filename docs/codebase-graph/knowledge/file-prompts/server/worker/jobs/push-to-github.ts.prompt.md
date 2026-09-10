@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
   "confidence": "verified",
-  "reviewed_hash": "cf5a95aa6212",
+  "reviewed_hash": "acc884d391e6",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="92" blast_radius="high" current_hash="cf5a95aa6212" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="104" blast_radius="high" current_hash="acc884d391e6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 11, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
+- [fn] handlePushToGitHub (line 12, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,6 +46,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
@@ -53,6 +54,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeExportFilesToLocalDir (calls, medium)
 - -> server/shared/github-auth.ts (imports, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/export-artifact.ts (imports, medium)
@@ -80,6 +82,7 @@ Publish a durable export artifact or legacy inline files and propagate retryable
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Load artifact manifests inside the retryable handler; legacy ExportFile arrays remain supported during rollout. Update pushing/done metadata. Failure returns to queued and rethrows; exhausted jobs are finalized by failed-jobs.
+- The catch writes `failed` only for `NonRetryableJobError` (none thrown here today; the worker's handler still honours it); every other failure, including missing GitHub App env, writes `queued` and rethrows so queuePolicy retries. KNOWN GAP: a retry after the commit already landed (e.g. the `done` status write failed) pushes the same tree again and creates a duplicate commit — bounded by retryLimit; follow-up.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
