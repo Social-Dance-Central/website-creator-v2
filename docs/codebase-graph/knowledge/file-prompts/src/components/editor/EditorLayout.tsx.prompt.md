@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.",
   "confidence": "verified",
-  "reviewed_hash": "4541b9a05a17",
+  "reviewed_hash": "981c67233fb7",
   "symbols": {
     "EditorLayout": {
       "purpose": "Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks.",
@@ -14,6 +14,26 @@
     },
     "getInitialSidebarSize": {
       "purpose": "Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25.",
+      "confidence": "verified"
+    },
+    "selectFutureCount": {
+      "purpose": "Count the zundo redo stack (drives canRedo).",
+      "confidence": "verified"
+    },
+    "selectLastSavedAt": {
+      "purpose": "Select the timestamp of the last successful save.",
+      "confidence": "verified"
+    },
+    "selectPage": {
+      "purpose": "Select the page currently being edited.",
+      "confidence": "verified"
+    },
+    "selectPastCount": {
+      "purpose": "Count the zundo undo stack (drives canUndo + the unsaved-change counter).",
+      "confidence": "verified"
+    },
+    "selectSaveStatus": {
+      "purpose": "Select the save-lifecycle status driving the status strip's dot.",
       "confidence": "verified"
     }
   },
@@ -23,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="432" blast_radius="high" current_hash="4541b9a05a17" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="431" blast_radius="high" current_hash="981c67233fb7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +55,13 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 43) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 77, exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
+- [fn] selectPage (line 47) — Select the page currently being edited. [verified]
+- [fn] selectSaveStatus (line 49) — Select the save-lifecycle status driving the status strip's dot. [verified]
+- [fn] selectLastSavedAt (line 51) — Select the timestamp of the last successful save. [verified]
+- [fn] selectPastCount (line 53) — Count the zundo undo stack (drives canUndo + the unsaved-change counter). [verified]
+- [fn] selectFutureCount (line 55) — Count the zundo redo stack (drives canRedo). [verified]
+- [fn] getInitialSidebarSize (line 57) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 91, exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,7 +136,9 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - useEditorPublish owns save-before-export ordering, busy state, and publishing notifications. A false save result prevents export.
 - useBackupRecovery owns eligibility and restore/discard policy. Forward skipBackupRecovery/onBackupRecoveryResolved from the surviving boundary and wire its candidate/actions to the dialog.
 - On shell retry after recovery was resolved, flush the surviving page through triggerBackup once on mount. Never overwrite an unresolved startup candidate.
-- Store subscriptions drive document/save state and temporal controls. Undo/redo use the factory-wrapped temporal actions, which mark changed snapshots dirty.
+- Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check.
+- Undo/redo use the factory-wrapped temporal actions, which mark changed snapshots dirty.
+- The options object handed to `useKeyboardShortcuts` is memoized on `handleSave`; the hook depends on `onSave`, so a fresh inline callback would re-register the window keydown listener on every render of the whole editor.
 - EditorLanguageProvider is keyed by page ID. Chrome theme and sidebar width remain editor-only, and sidebar width is clamped to [15,50] percent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -121,6 +148,7 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
 - The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
 - History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
+- Any new `useStore` selector must return a stable value for an unchanged store. A selector that builds an object/array (`s.page?.sections ?? []`) must hoist the fallback to a module const, or useSyncExternalStore loops forever.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

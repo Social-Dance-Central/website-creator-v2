@@ -54,8 +54,8 @@
 
 - `src/store/auth-store.ts` — AuthState, AuthActions, AuthStore, useAuthStore
 - `src/store/chrome-theme.ts` — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- `src/store/editor-store.ts` — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
-- `src/store/index.ts` — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, AuthActions, AuthState, AuthStore, useChromeThemeStore, ChromeTheme, ChromeThemeActions, ChromeThemeState, ChromeThemeStore
+- `src/store/editor-store.ts` — EditorState, PageUpdate, UpdatePage, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- `src/store/index.ts` — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, PageUpdate, UpdatePage, useUIStore, UIActions, UIState, UIStore, useAuthStore, AuthActions, AuthState, AuthStore, useChromeThemeStore, ChromeTheme, ChromeThemeActions, ChromeThemeState, ChromeThemeStore
 - `src/store/ui-store.ts` — UIState, UIActions, UIStore, useUIStore
 
 ## Hooks
@@ -314,8 +314,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorErrorBoundary.tsx — 242 LOC — EditorErrorBoundary
-- EditorLayout.tsx — 432 LOC — EditorLayout
-- EditorSidebar.tsx — 335 LOC — EditorSidebar
+- EditorLayout.tsx — 431 LOC — EditorLayout
+- EditorSidebar.tsx — 329 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 309 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -342,7 +342,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 512 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 526 LOC — AdvancedPanel
 - AnimationEditor.tsx — 138 LOC — AnimationEditor
 - BlogPanel.tsx — 568 LOC — BlogPanel
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
@@ -353,16 +353,16 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DesignPanel.tsx — 223 LOC — DesignPanel
 - EffectsEditor.tsx — 121 LOC — EffectsEditor
 - FaviconDimensionHint.tsx — 114 LOC — FaviconAssessment, assessFavicon, FaviconDimensionHint
-- FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
+- FooterInfoEditor.tsx — 104 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 186 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
-- MediaMigrationSection.tsx — 289 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1134 LOC — PagesPanel
-- SectionsPanel.tsx — 1394 LOC — SectionsPanel
+- MediaMigrationSection.tsx — 294 LOC — MediaMigrationSection
+- PagesPanel.tsx — 1136 LOC — PagesPanel
+- SectionsPanel.tsx — 1399 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
-- SEOPanel.tsx — 304 LOC — SEOPanel
+- SEOPanel.tsx — 310 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 119 LOC — SocialLinksEditor
 - TypographyEditor.tsx — 148 LOC — TypographyEditor
@@ -370,8 +370,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/panels/__tests__/
 
 - AdvancedPanel.a11y.test.tsx 🧪 — 137 LOC — (no exports)
-- AdvancedPanel.coverage.test.tsx 🧪 — 451 LOC — (no exports)
-- AdvancedPanel.test.tsx 🧪 — 737 LOC — (no exports)
+- AdvancedPanel.coverage.test.tsx 🧪 — 456 LOC — (no exports)
+- AdvancedPanel.test.tsx 🧪 — 841 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 162 LOC — (no exports)
 - BlogPanel.test.tsx 🧪 — 301 LOC — (no exports)
 - BrandMediaEditor.test.tsx 🧪 — 112 LOC — (no exports)
@@ -391,7 +391,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
-- MediaMigrationSection.test.tsx 🧪 — 378 LOC — (no exports)
+- MediaMigrationSection.test.tsx 🧪 — 381 LOC — (no exports)
 - PagesPanel.delete.test.tsx 🧪 — 101 LOC — (no exports)
 - PagesPanel.projection.test.ts 🧪 — 168 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
@@ -432,7 +432,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HeroSectionEditor.tsx — 260 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
-- iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
 - ImageSectionEditor.tsx — 61 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
 - LinksEditor.tsx — 64 LOC — LinksEditor
@@ -481,14 +480,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ChromeSegmented.tsx — 109 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
 - ChromeSlider.tsx — 88 LOC — ChromeSliderProps, ChromeSlider
 - ChromeSwitchRow.tsx — 60 LOC — ChromeSwitchRowProps, ChromeSwitchRow
-- ChromeUpload.tsx — 150 LOC — ChromeUploadProps, ChromeUpload
+- ChromeUpload.tsx — 152 LOC — ChromeUploadProps, ChromeUpload
 - ColorField.tsx — 154 LOC — ColorField
 - ColorPickerPopover.tsx — 106 LOC — ColorPickerPopover
 - DatePair.tsx — 164 LOC — toDateInputValue, DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 295 LOC — DividerSelector
-- EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
+- EditorLanguageChip.tsx — 128 LOC — EditorLanguageChip
 - FieldRow.tsx — 115 LOC — fieldLabelClass, FieldRowProps, FieldRow
 - IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
+- iconUtils.ts — 139 LOC — AVAILABLE_ICONS, getIconComponent
 - ImageUpload.tsx — 20 LOC — ImageUploadProps, ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 75 LOC — KineticDecorBackground
@@ -500,7 +500,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelDivision.tsx — 92 LOC — PanelDivisionProps, PanelDivision
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
-- PanelSection.tsx — 45 LOC — EmptyState
+- PanelSection.tsx — 47 LOC — EmptyState
 - RichTextEditor.tsx — 560 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
@@ -751,9 +751,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - colors.ts — 23 LOC — DEFAULT_COLORS, DEFAULT_ASSETS
 - defaults.ts — 51 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
+- editor-tabs.ts — 41 LOC — EDITOR_TABS, EDITOR_ADMIN_TAB, EditorTab, isEditorTab
 - hero-layouts.ts — 20 LOC — HERO_LAYOUT, HeroLayoutValue, HERO_LAYOUTS
 - index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
-- limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
+- limits.ts — 21 LOC — MAX_HISTORY, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, BACKUP_DEBOUNCE_MS, EXPORT_POLL_INTERVAL_MS, MAX_EXPORT_MEDIA_SIZE, JSON_BODY_LIMIT
 - navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
 - section-types.ts — 94 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
 
@@ -763,7 +764,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/contexts/
 
-- EditorLanguageContext.tsx — 276 LOC — EditorLanguageProvider, useEditorLanguage
+- EditorLanguageContext.tsx — 289 LOC — EditorLanguageProvider, useEditorLanguage
 
 ### src/contexts/__tests__/
 
@@ -771,24 +772,24 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/editor/
 
-- use-auto-backup.ts — 115 LOC — UseAutoBackupResult, useAutoBackup
+- use-auto-backup.ts — 127 LOC — UseAutoBackupResult, useAutoBackup
 - use-backup-recovery.ts — 93 LOC — BackupRecoveryOptions, UseBackupRecoveryResult, useBackupRecovery
 - use-before-unload.ts — 29 LOC — useBeforeUnload
 - use-editor-publish.ts — 59 LOC — useEditorPublish
 - use-export.ts — 158 LOC — UseExportResult, useExport
 - use-keyboard-shortcuts.ts — 53 LOC — UseKeyboardShortcutsOptions, useKeyboardShortcuts
-- use-page-crud.ts — 178 LOC — UsePageCrudResult, usePageCrud
+- use-page-crud.ts — 181 LOC — UsePageCrudResult, usePageCrud
 
 ### src/hooks/editor/__tests__/
 
 - use-auto-backup.coverage.test.ts 🧪 — 194 LOC — (no exports)
-- use-auto-backup.test.ts 🧪 — 148 LOC — (no exports)
+- use-auto-backup.test.ts 🧪 — 185 LOC — (no exports)
 - use-backup-recovery.test.ts 🧪 — 286 LOC — (no exports)
 - use-before-unload.test.ts 🧪 — 131 LOC — (no exports)
 - use-editor-publish.test.ts 🧪 — 137 LOC — (no exports)
 - use-export.test.ts 🧪 — 214 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
-- use-page-crud.test.ts 🧪 — 475 LOC — (no exports)
+- use-page-crud.test.ts 🧪 — 485 LOC — (no exports)
 
 ### src/hooks/public/
 
@@ -869,7 +870,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - color-presets.ts — 289 LOC — PresetColors, ColorPreset, COLOR_PRESETS, PRESET_COLOR_KEYS, SWATCH_PRESET_COLORS, EDITOR_GRADIENT_DEFAULTS
 - format.ts — 21 LOC — pluralize
-- history.ts — 192 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
+- history.ts — 212 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
 - page-tree.ts — 240 LOC — INDENT_WIDTH, MAX_DEPTH, FlatItem, orderTree, computeDropOrder, getIndentTargetId, getOutdentTarget, getProjection
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
@@ -943,7 +944,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - adapters.ts — 253 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
-- queries.ts — 477 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
+- queries.ts — 520 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
 ### src/lib/supabase/__tests__/
 
@@ -951,7 +952,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
-- queries.test.ts 🧪 — 722 LOC — (no exports)
+- queries.test.ts 🧪 — 776 LOC — (no exports)
 
 ### src/pages/
 
@@ -1015,17 +1016,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/store/
 
-- auth-store.ts — 47 LOC — AuthState, AuthActions, AuthStore, useAuthStore
-- chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- editor-store.ts — 435 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
-- index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
-- ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
+- auth-store.ts — 59 LOC — AuthState, AuthActions, AuthStore, useAuthStore
+- chrome-theme.ts — 73 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
+- editor-store.ts — 486 LOC — EditorState, PageUpdate, UpdatePage, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- index.ts — 26 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, PageUpdate, UpdatePage, useUIStore, UIActions, UIState, +10 more
+- ui-store.ts — 53 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/
 
 - auth-store.test.ts 🧪 — 64 LOC — (no exports)
-- editor-store.test.ts 🧪 — 714 LOC — (no exports)
-- ui-store.test.ts 🧪 — 97 LOC — (no exports)
+- editor-store.test.ts 🧪 — 809 LOC — (no exports)
+- ui-store.test.ts 🧪 — 90 LOC — (no exports)
 
 ### src/test/
 

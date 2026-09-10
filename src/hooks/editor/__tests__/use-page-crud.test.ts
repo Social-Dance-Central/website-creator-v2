@@ -9,9 +9,12 @@ import type { Page } from "@/types";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
-const { mockSavePageQuery } = vi.hoisted(() => ({
+const { mockSavePageQuery, mockToast } = vi.hoisted(() => ({
   mockSavePageQuery: vi.fn(),
+  mockToast: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
+
+vi.mock("sonner", () => ({ toast: mockToast }));
 
 vi.mock("@/lib/supabase/queries", () => ({
   savePage: mockSavePageQuery,
@@ -76,7 +79,7 @@ describe("usePageCrud.savePage", () => {
   });
 
   it("returns true and marks saved when the query succeeds", async () => {
-    mockSavePageQuery.mockResolvedValue(true);
+    mockSavePageQuery.mockResolvedValue(undefined);
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -92,8 +95,10 @@ describe("usePageCrud.savePage", () => {
     expect(store.getState().saveStatus).toBe("clean");
   });
 
-  it("returns false and marks error when the query fails", async () => {
-    mockSavePageQuery.mockResolvedValue(false);
+  // A-27: a failed explicit save used to be entirely invisible — the query
+  // swallowed the Postgres error into `false` and nothing surfaced it.
+  it("returns false, marks error and toasts the reason when the query throws", async () => {
+    mockSavePageQuery.mockRejectedValue(new Error("permission denied for save_full_page"));
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -106,22 +111,25 @@ describe("usePageCrud.savePage", () => {
 
     expect(outcome).toBe(false);
     expect(store.getState().saveStatus).toBe("error");
+    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
+      description: "permission denied for save_full_page",
+    });
   });
 
-  it("returns false and marks error when the query throws", async () => {
-    mockSavePageQuery.mockRejectedValue(new Error("network"));
+  it("toasts a fallback description when the failure is not an Error", async () => {
+    mockSavePageQuery.mockRejectedValue("nope");
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
     const { result } = renderHook(() => usePageCrud(store));
 
-    let outcome: boolean | undefined;
     await act(async () => {
-      outcome = await result.current.savePage();
+      await result.current.savePage();
     });
 
-    expect(outcome).toBe(false);
-    expect(store.getState().saveStatus).toBe("error");
+    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
+      description: "Unknown error",
+    });
   });
 
   it("returns false without calling the query when there is no page", async () => {
@@ -385,7 +393,9 @@ describe("usePageCrud request ordering", () => {
     await act(async () => { request.resolve(true); await saving; });
   });
 
-  it.each(["success", "failure", "rejection"] as const)(
+  // savePage (the query) resolves void on success and throws on failure, so
+  // there are exactly two outcomes to ignore after navigation.
+  it.each(["resolution", "rejection"] as const)(
     "ignores a previous page's save %s after navigation",
     async (outcome) => {
       const request = deferred<boolean>();
@@ -398,7 +408,7 @@ describe("usePageCrud request ordering", () => {
       act(() => { store.getState().setPage({ ...createTestPage(), id: "new-page" }); });
       await act(async () => {
         if (outcome === "rejection") request.reject(new Error("old failure"));
-        else request.resolve(outcome === "success");
+        else request.resolve(true);
         expect(await saving).toBe(false);
       });
       expect(store.getState().page?.id).toBe("new-page");

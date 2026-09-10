@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/queries.test.ts",
-  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
+  "purpose": "Test page queries (including the dropped-section warning and savePage's throw-on-error plus empty-sections refusal), blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
   "confidence": "verified",
-  "reviewed_hash": "6c641b8a51db",
+  "reviewed_hash": "c04a7354a48c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="722" blast_radius="low" current_hash="6c641b8a51db" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="776" blast_radius="low" current_hash="c04a7354a48c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.
+Test page queries (including the dropped-section warning and savePage's throw-on-error plus empty-sections refusal), blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/supabase/adapters.ts
 - src/lib/supabase/queries.ts
 <!-- AUTO:END covers -->
 </covers>

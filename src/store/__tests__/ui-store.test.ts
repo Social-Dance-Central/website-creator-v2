@@ -1,4 +1,5 @@
 import { useUIStore } from "@/store/ui-store";
+import { EDITOR_TABS, EDITOR_ADMIN_TAB } from "@/constants/editor-tabs";
 
 describe("ui-store", () => {
   beforeEach(() => {
@@ -6,7 +7,6 @@ describe("ui-store", () => {
       activeTab: "content",
       activeSectionId: null,
       isFullScreenPreview: false,
-      sidebarWidth: 380,
       previewSlug: null,
     });
   });
@@ -16,7 +16,6 @@ describe("ui-store", () => {
     expect(state.activeTab).toBe("content");
     expect(state.activeSectionId).toBeNull();
     expect(state.isFullScreenPreview).toBe(false);
-    expect(state.sidebarWidth).toBe(380);
     expect(state.previewSlug).toBeNull();
   });
 
@@ -31,11 +30,6 @@ describe("ui-store", () => {
     expect(useUIStore.getState().isFullScreenPreview).toBe(true);
     useUIStore.getState().toggleFullScreenPreview();
     expect(useUIStore.getState().isFullScreenPreview).toBe(false);
-  });
-
-  it("setSidebarWidth updates width", () => {
-    useUIStore.getState().setSidebarWidth(500);
-    expect(useUIStore.getState().sidebarWidth).toBe(500);
   });
 
   it("setActiveSectionId updates the active section", () => {
@@ -58,18 +52,18 @@ describe("ui-store", () => {
     expect(useUIStore.getState().previewSlug).toBeNull();
   });
 
-  it("setActiveTab accepts arbitrary tab names", () => {
-    useUIStore.getState().setActiveTab("seo");
-    expect(useUIStore.getState().activeTab).toBe("seo");
-    useUIStore.getState().setActiveTab("content");
-    expect(useUIStore.getState().activeTab).toBe("content");
+  it("setActiveTab accepts every registered tab, including the admin one", () => {
+    for (const tab of [...EDITOR_TABS.map((t) => t.value), EDITOR_ADMIN_TAB.value]) {
+      useUIStore.getState().setActiveTab(tab);
+      expect(useUIStore.getState().activeTab).toBe(tab);
+    }
   });
 
-  it("setSidebarWidth persists across multiple calls", () => {
-    useUIStore.getState().setSidebarWidth(600);
-    expect(useUIStore.getState().sidebarWidth).toBe(600);
-    useUIStore.getState().setSidebarWidth(320);
-    expect(useUIStore.getState().sidebarWidth).toBe(320);
+  it("setActiveTab ignores a value that is not a registered tab", () => {
+    useUIStore.getState().setActiveTab("design");
+    // e.g. a stale value from an older build, or an untyped base-ui callback.
+    useUIStore.getState().setActiveTab("seo");
+    expect(useUIStore.getState().activeTab).toBe("design");
   });
 
   it("toggleFullScreenPreview is idempotent across many calls", () => {
@@ -83,14 +77,13 @@ describe("ui-store", () => {
 
   it("state slices are independent — changing one does not affect others", () => {
     useUIStore.getState().setActiveTab("design");
-    useUIStore.getState().setSidebarWidth(450);
+    useUIStore.getState().setPreviewSlug("my-event");
 
     const state = useUIStore.getState();
     expect(state.activeTab).toBe("design");
-    expect(state.sidebarWidth).toBe(450);
+    expect(state.previewSlug).toBe("my-event");
     // Other fields should remain at their reset values
     expect(state.activeSectionId).toBeNull();
     expect(state.isFullScreenPreview).toBe(false);
-    expect(state.previewSlug).toBeNull();
   });
 });

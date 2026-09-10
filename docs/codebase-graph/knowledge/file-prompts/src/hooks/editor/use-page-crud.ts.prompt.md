@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.",
   "confidence": "verified",
-  "reviewed_hash": "cd5c4c2c2dd9",
+  "reviewed_hash": "9a3333fdc04b",
   "symbols": {
     "usePageCrud": {
-      "purpose": "Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store.",
+      "purpose": "Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store, toasting the reason when a save fails.",
       "confidence": "verified"
     }
   },
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="178" blast_radius="medium" current_hash="cd5c4c2c2dd9" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="181" blast_radius="medium" current_hash="9a3333fdc04b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,7 +42,7 @@ Load editor pages with latest-request ordering and save only the submitted immut
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 21, exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store. [verified]
+- [fn] usePageCrud (line 22, exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store, toasting the reason when a save fails. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,12 +90,14 @@ Load editor pages with latest-request ordering and save only the submitted immut
 - Loading calls setPage, clears temporal history after the page mutation, and resets previewSlug to Main.
 - A WeakSet keyed by EditorStoreApi coordinates save RPCs across all hook instances. A concurrent save returns false without another RPC. The lock is released in finally.
 - savePage returns true and marks clean only when the successfully submitted immutable Page remains current. Completion or failure from another snapshot never changes current save state. A newer edit remains dirty, and callers must check the boolean before publishing.
+- The query now THROWS on failure instead of resolving `false`, and this hook is the layer that tells the user: it marks error, logs, and toasts "Couldn't save" with the underlying message (A-27). Never swallow that catch — a failed explicit save must never be silent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Save outcomes intentionally remain boolean: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. useEditorPublish shows its existing save-failure toast and aborts export; manual-save callers observe the store status.
+- The hook's own boolean return is still intentionally lossy: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. The *reason* is only ever conveyed by the toast, so removing it makes failures invisible again.
+- The "snapshot changed → return false" guard runs BEFORE markSaved: never acknowledge edits or navigation that replaced the submitted snapshot.
 - Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
 - The admin random fallback samples only the first 100 available rows.
 <!-- SEMANTIC:END danger-zones -->

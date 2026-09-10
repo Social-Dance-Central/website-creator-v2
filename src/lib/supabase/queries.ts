@@ -1,4 +1,6 @@
+import { toast } from "sonner";
 import { getSupabaseClient } from "./client";
+import { pluralize } from "@/lib/editor/format";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
@@ -200,14 +202,35 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
   const rawSections = Array.isArray(appPage.sections) ? appPage.sections : [];
   const parsedSections: ReturnType<typeof parseSection>[] = [];
+  const droppedSectionIds: string[] = [];
 
   for (const raw of rawSections) {
     try {
       parsedSections.push(parseSection(raw));
     } catch (err) {
-      const id = (raw as Record<string, unknown>).id ?? "(unknown)";
-      logger.warn("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
+      const rawId = (raw as Record<string, unknown>).id;
+      const id = typeof rawId === "string" ? rawId : "(unknown)";
+      droppedSectionIds.push(id);
+      logger.error("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
     }
+  }
+
+  // A dropped section is silent data loss in waiting: it is absent from the
+  // editor's in-memory page, so the next Save deletes it server-side. Log the
+  // ids at error level and tell the user once, before they save over it.
+  if (droppedSectionIds.length > 0) {
+    logger.error("Sections could not be loaded and would be deleted by a save", {
+      pageId,
+      sectionIds: droppedSectionIds,
+    });
+    toast.warning(
+      `${pluralize(droppedSectionIds.length, "section")} could not be loaded`,
+      {
+        description:
+          "They are not shown in the editor and saving this page would delete them. Contact support before saving.",
+        duration: Infinity,
+      },
+    );
   }
 
   // Validate against the lenient page schema, whose `sections` accept the
@@ -230,9 +253,31 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
   return null;
 }
 
-export async function savePage(page: Page): Promise<boolean> {
+/**
+ * Persist the whole page through the `save_full_page` RPC.
+ *
+ * Throws a descriptive Error on failure instead of resolving `false`: a save is
+ * an explicit user action, and a swallowed boolean left the editor showing an
+ * "error" dot with no explanation of what went wrong (A-27). Callers surface
+ * `error.message` to the user.
+ */
+export async function savePage(page: Page): Promise<void> {
   const supabase = getSupabaseClient();
   const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
+
+  // save_full_page is a full replace: an empty `p_sections` deletes every
+  // section row. If the in-memory page still has sections but serialization
+  // produced none, something upstream lost them — refuse rather than persist
+  // the deletion (A-21).
+  const liveSectionCount = page.sections?.length ?? 0;
+  if (liveSectionCount > 0 && sections.length === 0) {
+    const message = `Refusing to save: ${pluralize(liveSectionCount, "section")} in the editor serialized to none, which would delete them.`;
+    logger.error("Refusing to save an empty sections payload", {
+      pageId: page.id,
+      liveSectionCount,
+    });
+    throw new Error(message);
+  }
 
   const { error } = await supabase.rpc("save_full_page", {
     p_page_id: page.id,
@@ -244,10 +289,8 @@ export async function savePage(page: Page): Promise<boolean> {
 
   if (error) {
     logger.error("Failed to save page", { pageId: page.id, error: error.message });
-    return false;
+    throw new Error(error.message || "The server rejected the save.");
   }
-
-  return true;
 }
 
 export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {

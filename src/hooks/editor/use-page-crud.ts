@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import { toast } from "sonner";
 import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
@@ -155,17 +156,19 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     markSaving();
 
     try {
-      const success = await savePageQuery(page);
+      await savePageQuery(page);
       // Never acknowledge edits or navigation that replaced the submitted snapshot.
       if (store.getState().page !== page) return false;
-      if (success) {
-        markSaved();
-        return true;
-      }
-      markError();
-      return false;
-    } catch {
+      markSaved();
+      return true;
+    } catch (err) {
+      // A failed explicit save used to be invisible: the query swallowed the
+      // Postgres error into `false` and nothing told the user their work is
+      // still unpersisted. Always say so, and name the reason (A-27).
       if (store.getState().page === page) markError();
+      const description = err instanceof Error ? err.message : "Unknown error";
+      logger.error("Failed to save page", { pageId: page.id, error: description });
+      toast.error("Couldn't save", { description });
       return false;
     } finally {
       savingStores.delete(store);

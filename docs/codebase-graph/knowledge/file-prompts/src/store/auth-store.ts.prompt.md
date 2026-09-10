@@ -6,7 +6,7 @@
   "path": "src/store/auth-store.ts",
   "purpose": "Provide a Zustand global store for Supabase auth state (user, admin flag, loading/initialized flags) shared across editor components.",
   "confidence": "verified",
-  "reviewed_hash": "8ab7a93b82d6",
+  "reviewed_hash": "096d51db9506",
   "symbols": {
     "AuthActions": {
       "purpose": "Interface: setUser, setAdmin, setLoading, setInitialized, reset — all store mutators.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" loc="47" blast_radius="high" current_hash="8ab7a93b82d6" review_status="verified">
+<file_context path="src/store/auth-store.ts" language="ts" loc="59" blast_radius="high" current_hash="096d51db9506" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

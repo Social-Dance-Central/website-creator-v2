@@ -124,6 +124,22 @@ vi.mock("../client", () => ({
   }),
 }));
 
+const { mockToast } = vi.hoisted(() => ({
+  mockToast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
+}));
+vi.mock("sonner", () => ({ toast: mockToast }));
+
+// `import type` is erased, so the hoisted vi.mock factory below can reference it.
+import type * as AdaptersModule from "../adapters";
+
+// Real adapters, but spy-able: the A-21 save floor guards against a serializer
+// that loses sections, which can only be provoked by controlling its output.
+vi.mock("../adapters", async (importOriginal) => {
+  const actual = await importOriginal<typeof AdaptersModule>();
+  return { ...actual, appPageToDbWrites: vi.fn(actual.appPageToDbWrites) };
+});
+
+import { appPageToDbWrites } from "../adapters";
 import {
   listMyPages,
   createPage,
@@ -478,6 +494,27 @@ describe("fetchPage", () => {
     expect(degraded.type).toBe("highlights");
     expect(degraded.content.highlights).toEqual([{ text: 123 }]);
   });
+
+  it("warns the user when a section is dropped by the lenient parse", async () => {
+    // A section whose `content` is not an object survives neither the strict nor
+    // the lenient schema, so it is dropped from the loaded page — and a save
+    // would then delete it server-side. The user has to be told before that.
+    rpc.mockResolvedValueOnce({
+      data: rpcPageWithSections([
+        { type: "about", content: { text: "Fine section" } },
+        { type: "about", content: "not-an-object" },
+      ]),
+      error: null,
+    });
+
+    const page = await fetchPage("p1");
+
+    expect(page?.sections).toHaveLength(1);
+    expect(mockToast.warning).toHaveBeenCalledWith(
+      "1 section could not be loaded",
+      expect.objectContaining({ description: expect.stringContaining("delete") as unknown }),
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -496,24 +533,41 @@ describe("savePage", () => {
     default_language: "en",
   };
 
-  it("calls save_full_page RPC and returns true on success", async () => {
+  it("calls save_full_page RPC and resolves on success", async () => {
     rpc.mockResolvedValueOnce({ error: null });
 
-    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
+    await expect(
+      savePage(minimalPage as Parameters<typeof savePage>[0]),
+    ).resolves.toBeUndefined();
 
     expect(rpc).toHaveBeenCalledWith(
       "save_full_page",
       expect.objectContaining({ p_page_id: "p1" }),
     );
-    expect(ok).toBe(true);
   });
 
-  it("returns false when the RPC errors", async () => {
+  // A-27: the RPC error used to be swallowed into `false`, which the editor
+  // dropped on the floor. It must reach the caller with its reason intact.
+  it("throws the Postgres error message when the RPC errors", async () => {
     rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
 
-    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
+    await expect(
+      savePage(minimalPage as Parameters<typeof savePage>[0]),
+    ).rejects.toThrow("save failed");
+  });
 
-    expect(ok).toBe(false);
+  // A-21: save_full_page is a full replace, so an empty p_sections deletes every
+  // section. Never send one while the in-memory page still has sections.
+  it("refuses to save when the page has sections but they serialize to none", async () => {
+    const page = {
+      ...minimalPage,
+      sections: [{ id: "s1", type: "text", label: "One", show: true, sort_order: 0, content: {} }],
+    } as unknown as Parameters<typeof savePage>[0];
+    const writes = appPageToDbWrites(page);
+    vi.mocked(appPageToDbWrites).mockReturnValueOnce({ ...writes, sections: [] });
+
+    await expect(savePage(page)).rejects.toThrow(/Refusing to save/);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
   "confidence": "verified",
-  "reviewed_hash": "c071c440c245",
+  "reviewed_hash": "a0a27ee5ae4a",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "fetchPage": {
-      "purpose": "Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure.",
+      "purpose": "Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, warning the user about dropped sections and returning null on failure.",
       "confidence": "verified"
     },
     "getPageOwnerEmail": {
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "savePage": {
-      "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success.",
+      "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), throwing a descriptive Error on failure and refusing an empty-sections payload.",
       "confidence": "verified"
     },
     "transferPageOwnership": {
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="477" blast_radius="high" current_hash="c071c440c245" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" loc="520" blast_radius="high" current_hash="a0a27ee5ae4a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -83,31 +83,33 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mapRowToPageSummary (line 39, exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
-- [fn] resolvePageRole (line 59) — Resolve the current user's role on a page. [docstring]
-- [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
-- [fn] createPage (line 125, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
-- [fn] fetchPage (line 172, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
-- [fn] savePage (line 233, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
-- [fn] fetchBlogPosts (line 253, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 272, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
-- [fn] deleteBlogPost (line 291, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 306, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 356, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 386, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 410, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 439, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 460, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] mapRowToPageSummary (line 41, exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
+- [fn] resolvePageRole (line 61) — Resolve the current user's role on a page. [docstring]
+- [fn] listMyPages (line 80, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
+- [fn] createPage (line 127, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
+- [fn] fetchPage (line 174, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, warning the user about dropped sections and returning null on failure. [verified]
+- [fn] savePage (line 264, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), throwing a descriptive Error on failure and refusing an empty-sections payload. [verified]
+- [fn] fetchBlogPosts (line 296, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (line 315, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
+- [fn] deleteBlogPost (line 334, exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (line 349, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (line 399, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (line 429, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (line 453, exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (line 482, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (line 503, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
@@ -149,17 +151,21 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` and re-validates against `lenientPageSchema` (whose `sections` accept the strict-or-`unknownSectionSchema` union) before giving up. This means a single section with invalid `content` degrades to a pass-through shape instead of nulling the whole page — do NOT re-validate the recovered page against strict `pageSchema` or the recovery is defeated.
+- A section that fails BOTH passes is dropped from the loaded page. Because `save_full_page` is a full replace, a dropped section would be DELETED by the next save — so the drop is logged at error level with the section ids AND surfaced to the user as a non-expiring `toast.warning` telling them not to save. Never downgrade that back to a silent `logger.warn`.
 - `savePage` calls the `save_full_page` RPC (p_page_id, p_page, p_settings, p_sections) which does a clean-replace of all sections — no incremental patch.
+- `savePage` resolves `void` and THROWS on failure (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
+- `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws instead of sending a payload that would delete every section row.
 - `addCollaborator` uses the `add_collaborator` RPC (p_page_id, p_email, p_role); `getPageOwnerEmail` uses `get_page_owner_email` (p_page_id); `transferPageOwnership` uses `transfer_page_ownership` (p_page_id, p_email) — all are SECURITY DEFINER RPCs.
 - All functions call `getSupabaseClient()` on entry; they never cache the client reference themselves.
-- Error-returning functions (fetchPage, fetchBlogPosts, listMyPages, listCollaborators) return null/[] on error rather than throwing; RPC-mutation functions (addCollaborator, transferPageOwnership) throw a user-friendly Error so callers can surface a toast.
+- Read functions (fetchPage, fetchBlogPosts, listMyPages, listCollaborators) return null/[] on error rather than throwing; write functions (savePage, addCollaborator, transferPageOwnership) throw a user-friendly Error so callers can surface a toast.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 189–228 — two-pass lenient parse in `fetchPage`: the recovery pass validates against `lenientPageSchema`, so a section that only satisfies `unknownSectionSchema` (bad `content`) is carried through degraded; only a section that fails BOTH strict and unknown parsing is silently dropped. A bad schema migration could still silently discard such sections without surfacing an error to the user.
-- Line 230 — `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included.
+- The two-pass lenient parse in `fetchPage`: the recovery pass validates against `lenientPageSchema`, so a section that only satisfies `unknownSectionSchema` (bad `content`) is carried through degraded; only a section that fails BOTH strict and unknown parsing is dropped — and a drop is one save away from permanent data loss, which is why it toasts.
+- `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included. The empty-array case is guarded here; a *partially* short array is NOT (nothing can distinguish it from a real deletion).
+- This module toasts. It is UI-coupled by design (the user has to hear about data loss at the moment it is detected), but keep the toasts to the data-loss paths — routine query errors stay in the logger.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

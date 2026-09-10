@@ -144,4 +144,41 @@ describe("useAutoBackup", () => {
 
     expect(mockSaveBackup).not.toHaveBeenCalled();
   });
+
+  // P1: the subscription runs on every store write. It used to JSON.stringify the
+  // whole page there, BEFORE the debounce; serialization now happens only inside
+  // the debounced write, and change detection is a page-identity compare.
+  describe("serialization", () => {
+    it("does not serialize the page in the subscription", () => {
+      const store = createEditorStore();
+      renderHook(() => useAutoBackup(store));
+      act(() => {
+        store.getState().setPage(makePage("page-1", [makeSection("s1")]));
+      });
+
+      const spy = vi.spyOn(JSON, "stringify");
+      try {
+        // An edit: the hook must arm the debounce without serializing anything.
+        act(() => {
+          store.getState().updateSectionContent("s1", { bio: "Typed" });
+        });
+        expect(spy).not.toHaveBeenCalled();
+
+        // Save-status churn leaves `page` identical — still nothing to do.
+        act(() => {
+          store.getState().markSaving();
+          store.getState().markSaved();
+        });
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+
+      // The debounced write still lands.
+      act(() => {
+        vi.advanceTimersByTime(DEBOUNCE_MS + 100);
+      });
+      expect(mockSaveBackup).toHaveBeenCalled();
+    });
+  });
 });
