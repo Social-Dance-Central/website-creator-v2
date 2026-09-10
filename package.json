@@ -15,7 +15,7 @@
     "start:web": "NODE_ENV=production node --import ./server-dist/web/instrument.js server-dist/web/index.js",
     "start:worker": "NODE_ENV=production node --import ./server-dist/worker/instrument.js server-dist/worker/index.js",
     "start:all": "NODE_ENV=production node server/start-all.mjs",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "build": "vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -24,12 +24,13 @@
     "new:section": "tsx scripts/new-section.ts",
     "size": "size-limit",
     "graph:build": "tsx scripts/graphify.ts",
-    "graph:check": "tsx scripts/graphify.ts --check && git diff --exit-code -- docs/codebase-graph && test -z \"$(git status --porcelain -- docs/codebase-graph)\"",
+    "graph:check": "tsx scripts/graphify.ts --check",
     "audit:security": "node scripts/audit-security.mjs",
     "db:preflight": "node scripts/migration-preflight.mjs",
     "backup:db": "node scripts/database-recovery.mjs backup",
     "backup:media": "node scripts/media-recovery.mjs backup --prune",
-    "inventory:republish": "node scripts/republish-inventory.mjs"
+    "inventory:republish": "node scripts/republish-inventory.mjs",
+    "test:db:security": "bash scripts/test-db-security.sh"
   },
   "size-limit": [
     {

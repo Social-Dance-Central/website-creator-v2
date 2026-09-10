@@ -15,7 +15,7 @@ Production rollout remains outstanding. In particular, backup tooling is verifie
 | Findings | Repository status | Result |
 | --- | --- | --- |
 | A-1–6, A-9–12, B-4 | Previously addressed; retained | Export authorization, client-IP limits, error reporting/boundaries, worker readiness, structured logs, CORS/health/form routing, Node alignment and generated security headers. |
-| A-7 | Accepted policy | Retain the agreed PR CI budget; full lint/tests/coverage remain release checks. |
+| A-7 | Accepted policy | Original budget decision retained in history; the main merge now brings lint, database security and sharded coverage CI. |
 | A-8 | Implemented | Bounded polling with backoff; preserve job identity and offer Check again without starting another publish. |
 | A-13 | Implemented with temporary exceptions | Moderate security gate checks editor and export dependencies. Two exact advisory exceptions expire 2026-10-09; new or expired moderate/high/critical findings fail. |
 | A-14, B-2, B-3 | Implemented | Explicit export dependency allowlist, committed export manifest/lockfile, Node 24 Docker builds using npm ci, and worker source-collector inputs retained. |
@@ -58,9 +58,9 @@ Production rollout remains outstanding. In particular, backup tooling is verifie
 | Real database regression script | Viewer denial, editor writes, missing/explicit deletions, stale revisions, foreign sections, complete gallery persistence and invalid navigation checked in rollback-only transactions. |
 | Database backup/restore | Full snapshot restored into an isolated scratch database; 11 pages verified and original local data preserved. The Supabase-managed GraphQL wrapper ACL caveat is documented in the runbook. |
 | Media backup/restore | Separate local source/backup/restore buckets recovered matching bytes with SHA-256 verification. |
-| Local migration preflight | 22 applied, zero pending; previous checksum baseline verified. |
+| Local migration preflight | Before the main merge: 22 applied, zero pending, with previous checksum baseline verified; subsequent migration-history reconciliation is described in the runbook. |
 | Republish inventory | Read-only tooling exercised; zero published/repository-linked pages in the local inventory. Hosted inventory has not been queried. |
-| Knowledge graph | Updated source prompts and generated graph; the full graph check, including the Git-cleanliness guard, passed after committing the implementation. |
+| Knowledge graph | Updated source prompts and generated graph; the original full graph check passed after committing implementation. Main now owns graph freshness inside graphify itself. |
 
 Local evidence is saved under the gitignored `.context/` directory, including `live-gallery-results.json`, `generated-gallery-browser.json`, coverage/build logs and recovery logs. These are local checks, not hosted deployment evidence.
 
@@ -75,3 +75,7 @@ Follow [Recovery and release operations](recovery-and-release.md):
 5. Complete the Sentry/OpenTelemetry and Tiptap major migrations before their two advisory exceptions expire on 2026-10-09.
 
 Docker/Supabase were restarted for local testing. The editor is available at http://localhost:8080, with a local worker on port 8082 and local S3-compatible media storage. No production deployment or customer email was performed; repository publication is separate from hosted rollout.
+
+## Main merge verification
+
+Merged main through `55c55c8d`, retaining its database-pool lifecycle, protected repository destinations, published-form lookup, editor recovery, schema fixes and expanded CI. The tenant-permission migration now uses unique version `20260910000002`; the versioned save also rejects concurrent foreign-section collisions atomically. All combined migrations and both SQL regression suites passed in a disposable database; the application build, typecheck and lint passed, and the graph has 707 verified files with no stale/unreviewed entries. The full application run passed 4,297 of 4,298 tests; its remaining authentication fixture was updated for the bounded RPC contract and all four tests in that file passed on rerun, while the 1,000-image export regression also passed.

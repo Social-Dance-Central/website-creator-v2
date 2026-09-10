@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Run real migration/RLS tests in a disposable PostgreSQL cluster. Never reads
+# DATABASE_URL or connects to a developer's Supabase stack. Uses local PostgreSQL
+# server binaries when installed, otherwise an isolated postgres:17 container.
+set -euo pipefail
+
+db_test_repo="$(cd "$(dirname "$0")/.." && pwd)"
+if command -v pg_config >/dev/null 2>&1; then
+  PATH="$(pg_config --bindir):$PATH"
+fi
+# A short, uniquely named socket directory avoids macOS's UNIX socket path limit.
+db_test_root="$(mktemp -d /tmp/sdc-db-test.XXXXXX)"
+db_test_container=""
+cleanup() {
+  if [ -n "$db_test_container" ]; then
+    docker rm -f "$db_test_container" >/dev/null 2>&1 || true
+  elif [ -d "$db_test_root/data" ]; then
+    pg_ctl -D "$db_test_root/data" -m immediate -w stop >/dev/null 2>&1 || true
+  fi
+  rm -rf "$db_test_root"
+}
+trap cleanup EXIT
+
+if command -v postgres >/dev/null 2>&1 && command -v initdb >/dev/null 2>&1 && \
+   command -v pg_ctl >/dev/null 2>&1 && command -v psql >/dev/null 2>&1; then
+  initdb -D "$db_test_root/data" --username=postgres --auth=trust --no-instructions >"$db_test_root/init.log" 2>&1 || {
+    cat "$db_test_root/init.log" >&2
+    exit 1
+  }
+  pg_ctl -D "$db_test_root/data" -l "$db_test_root/server.log" \
+    -o "-F -h '' -k '$db_test_root' -p 55439" -w start >/dev/null || {
+    cat "$db_test_root/server.log" >&2
+    exit 1
+  }
+  # Explicit connection parameters override inherited PG* settings; TCP disabled.
+  db_test_psql=(psql -X -q -v ON_ERROR_STOP=1 -h "$db_test_root" -p 55439 -U postgres -d postgres)
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  db_test_container="sdc-db-test-${db_test_root##*.}"
+  # No published ports or host mounts: this container contains only test data.
+  docker run --rm -d --name "$db_test_container" \
+    -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
+  db_test_ready=false
+  for ((db_test_attempt=0; db_test_attempt<150; db_test_attempt++)); do
+    if docker exec "$db_test_container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
+      db_test_ready=true
+      break
+    fi
+    sleep 0.2
+  done
+  if [ "$db_test_ready" != true ]; then
+    docker logs "$db_test_container" >&2
+    exit 1
+  fi
+  db_test_psql=(docker exec -i "$db_test_container" psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres)
+else
+  echo "Install PostgreSQL server binaries (including postgres), or start Docker." >&2
+  exit 1
+fi
+
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/bootstrap.sql"
+for db_test_migration in "$db_test_repo"/supabase/migrations/*.sql; do
+  "${db_test_psql[@]}" -f - < "$db_test_migration"
+done
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/security.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
+
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
+  >"$db_test_root/concurrent-writer.log" 2>&1 &
+db_test_writer_pid=$!
+db_test_writer_ready=false
+for ((db_test_attempt=0; db_test_attempt<100; db_test_attempt++)); do
+  db_test_active="$("${db_test_psql[@]}" -At -c "SELECT EXISTS (
+    SELECT 1 FROM pg_stat_activity
+    WHERE application_name = 'sdc-security-collision-writer' AND state = 'active' AND query LIKE 'DO %'
+  )")"
+  if [ "$db_test_active" = t ]; then
+    db_test_writer_ready=true
+    break
+  fi
+  if ! kill -0 "$db_test_writer_pid" 2>/dev/null; then
+    cat "$db_test_root/concurrent-writer.log" >&2
+    exit 1
+  fi
+  sleep 0.05
+done
+if [ "$db_test_writer_ready" != true ]; then
+  cat "$db_test_root/concurrent-writer.log" >&2
+  echo "Concurrent foreign insert did not become ready." >&2
+  exit 1
+fi
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-reader.sql"
+wait "$db_test_writer_pid" || {
+  cat "$db_test_root/concurrent-writer.log" >&2
+  exit 1
+}
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-assertions.sql"
+echo "Database security tests passed (disposable PostgreSQL cluster)."

@@ -7,6 +7,7 @@ import { validate } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 import { getLogger } from "../../shared/logger.js";
+import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
 
 const router = Router();
 
@@ -14,7 +15,7 @@ const createExportSchema = z.object({
   pageId: z.string().uuid(),
   // trim() guards against stray whitespace (e.g. a pasted " sdc-webtest"), which
   // would otherwise produce "owner/ repo" and 404 on push.
-  targetRepo: z.string().trim().max(100).regex(/^[a-zA-Z0-9_.-]*$/).optional(),
+  targetRepo: githubRepositoryNameSchema.optional(),
 });
 
 function getSupabaseServiceClient() {
@@ -65,6 +66,24 @@ router.post(
       if (!canEdit) {
         res.status(403).json({ error: "Access denied" });
         return;
+      }
+
+      if (targetRepo) {
+        const { data: page, error: pageError } = await supabase
+          .from("pages_v2")
+          .select("github_repo_name")
+          .eq("id", pageId)
+          .single();
+        if (pageError) {
+          getLogger().error({ err: pageError }, "repository authorization check failed");
+          res.status(500).json({ error: "Failed to create export job" });
+          return;
+        }
+        const configuredRepo = githubRepositoryNameSchema.safeParse(page.github_repo_name);
+        if (!configuredRepo.success || configuredRepo.data !== targetRepo) {
+          res.status(403).json({ error: "Repository is not configured for this page" });
+          return;
+        }
       }
 
       // Insert job row

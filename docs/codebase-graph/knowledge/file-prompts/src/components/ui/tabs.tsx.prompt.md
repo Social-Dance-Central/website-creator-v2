@@ -91,7 +91,7 @@ Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line v
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manually verify in `/dev/editor`: EditorSidebar panel tabs switch correctly; ImageUpload URL/Upload tabs work; both horizontal and line variants render as expected.

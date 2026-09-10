@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/editor/format.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Format editor-chrome count labels with configurable zero and irregular plural forms.",
+  "confidence": "inferred",
   "reviewed_hash": "e8ed87733c18",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Format editor-chrome count labels with configurable zero and irregular plural forms.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -75,7 +75,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

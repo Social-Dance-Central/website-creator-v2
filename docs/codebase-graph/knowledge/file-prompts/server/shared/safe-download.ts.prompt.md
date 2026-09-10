@@ -6,7 +6,7 @@
   "path": "server/shared/safe-download.ts",
   "purpose": "Download public HTTP(S) resources with DNS pinning, redirect revalidation, and byte and time bounds.",
   "confidence": "verified",
-  "reviewed_hash": "2b789e228f19",
+  "reviewed_hash": "b8b9dbd36841",
   "symbols": {
     "isPublicAddress": {
       "purpose": "Reject private and reserved IP destinations.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/safe-download.ts" language="ts" loc="88" blast_radius="medium" current_hash="2b789e228f19" review_status="verified">
+<file_context path="server/shared/safe-download.ts" language="ts" loc="89" blast_radius="medium" current_hash="b8b9dbd36841" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -62,7 +62,7 @@ Download public HTTP(S) resources with DNS pinning, redirect revalidation, and b
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Validate every DNS answer and pin each connection to a validated public IP while retaining the original TLS hostname. Revalidate at most three redirects. Bound headers and actual streamed bytes under one overall timeout.
+Pin public DNS addresses, revalidate redirects and bound actual bytes under an overall timeout. Combine optional caller cancellation with the downloader deadline so cancellation also terminates DNS/network work.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

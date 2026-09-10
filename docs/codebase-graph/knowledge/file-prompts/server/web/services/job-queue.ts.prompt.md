@@ -6,7 +6,7 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse the web pg-boss pool and enqueue every job with an explicit shared queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "3d3d6fd43118",
+  "reviewed_hash": "311e286ac4cd",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" loc="130" blast_radius="medium" current_hash="3d3d6fd43118" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" loc="167" blast_radius="medium" current_hash="311e286ac4cd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,19 +47,21 @@ Reuse the web pg-boss pool and enqueue every job with an explicit shared queue p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isQueueConfigured (line 37, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
-- [fn] getBoss (line 46) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
-- [fn] enqueue (line 80, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
-- [fn] checkQueueConnection (line 105, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
-- [fn] stopWebBoss (line 118, exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
+- [fn] isQueueConfigured (line 47, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
+- [fn] getBoss (line 56) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
+- [fn] enqueue (line 107, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
+- [fn] checkQueueConnection (line 132, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
+- [fn] stopWebBoss (line 145, exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/shared/queue-policy.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -86,13 +88,16 @@ Reuse the web pg-boss pool and enqueue every job with an explicit shared queue p
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-One lazily started pool serves all web producers. Create failed-jobs before supported queues and merge explicit send-side retry settings. A null send result is an error. Shutdown releases the pool.
+Use main's two-connection pool, release failed starts, disable scheduler/supervision and reject new pools during shutdown. Every send retains explicit shared retry/dead-letter policy and a null job ID rejects.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Keep the combined web/worker connection budget below the database pool limit. Do not create per-request queue clients.
+- Never reintroduce `new PgBoss(...)` per request in a route — that is exactly the session-pooler exhaustion (EMAXCONNSESSION "max clients reached in session mode") this module exists to fix. All web enqueues must go through `enqueue()`.
+- Raising WEB_DB_POOL_MAX, WORKER_DB_POOL_MAX, or either service's numReplicas without re-checking the overlap-aware connection budget above can exhaust the pooler and fail unrelated queue/DB operations.
+- Do not turn `supervise` back on here without a reason: its maintenance sweeps would run under this instance's 10 s statement_timeout and compete with the worker's.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,6 +107,7 @@ Keep the combined web/worker connection budget below the database pool limit. Do
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run npx vitest run server/web/services/__tests__/job-queue.test.ts server/web/routes/__tests__. The real pg-boss regression connects to a local TCP server that never completes startup and verifies the connection is released.
+- Run `npx vitest run server/web/services/__tests__/job-queue.test.ts server/web/routes/__tests__`. The real pg-boss regression connects to a local TCP server that never completes startup and verifies the connection is released. The mocked-pg-boss describe asserts the constructor options (max 2, schedule/supervise off, application_name) and that a failed start() closes the orphaned pool (`getDb().close()`) before the next enqueue builds a fresh instance.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

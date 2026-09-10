@@ -15,6 +15,10 @@
     "FaviconDimensionHint": {
       "purpose": "renders the live square/size check (amber alert for non-square) under the Favicon upload, with a static recommendation fallback",
       "confidence": "verified"
+    },
+    "isSvg": {
+      "purpose": "Detect SVG file URLs and SVG data URLs so raster dimension checks can be skipped.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -36,7 +40,7 @@ SEO-panel favicon field helper: measures the uploaded image client-side and warn
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] assessFavicon (line 18, exported) — pure classification of favicon pixel dims → ok/info/warning with a message (non-square = warning) [verified]
-- [fn] isSvg (line 44) — (purpose not filled) [heuristic]
+- [fn] isSvg (line 44) — Detect SVG file URLs and SVG data URLs so raster dimension checks can be skipped. [verified]
 - [fn] FaviconDimensionHint (line 60, exported) — renders the live square/size check (amber alert for non-square) under the Favicon upload, with a static recommendation fallback [verified]
 <!-- AUTO:END owns -->
 </owns>

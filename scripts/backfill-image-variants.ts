@@ -1,4 +1,4 @@
-import { queuePolicy, DEAD_LETTER_QUEUE } from "../server/shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, queuePolicy } from "../server/shared/queue-policy.js";
 /**
  * One-off backfill: enqueue `generate-image-variants` jobs for every existing
  * raster image already stored in R2, so pages uploaded before the
@@ -20,6 +20,7 @@ import {
   listKeysByPrefix,
 } from "../server/shared/r2-media.js";
 import { isRasterKey, isVariantKey } from "../server/shared/image-variants.js";
+import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
 
 async function main(): Promise<void> {
   const prefixArg = process.argv[2];
@@ -58,18 +59,33 @@ async function main(): Promise<void> {
   }
 
   const PgBoss = (await import("pg-boss")).default;
-  const boss = new PgBoss({ connectionString: databaseUrl, max: 1 });
-  await boss.start();
-  await boss.createQueue(DEAD_LETTER_QUEUE);
-  await boss.createQueue("generate-image-variants");
-  for (const key of keys) {
-    await boss.send(
-      "generate-image-variants",
-      { key, trustedMaintenance: true },
-      queuePolicy("generate-image-variants"),
-    );
+  // One-shot enqueue: a single client is enough, and this run shares the
+  // Supabase session pooler with the deployed web + worker (budget in
+  // railway.worker.toml). No cron/maintenance either — the worker owns those.
+  const bossOptions = {
+    connectionString: databaseUrl,
+    max: 1,
+    schedule: false,
+    supervise: false,
+    connectionTimeoutMillis: 10_000,
+  };
+  const boss = new PgBoss(bossOptions);
+  try {
+    await boss.start();
+    await boss.createQueue(DEAD_LETTER_QUEUE);
+    await boss.createQueue("generate-image-variants");
+    for (const key of keys) {
+      await boss.send(
+        "generate-image-variants",
+        { key, trustedMaintenance: true },
+        queuePolicy("generate-image-variants"),
+      );
+    }
+  } finally {
+    // Also runs on a failed start()/send(): pg-boss's own stop() is a no-op
+    // after a failed start, so this closes the pool directly (bounded).
+    await releasePgBoss(boss);
   }
-  await boss.stop();
 
   console.log(`Enqueued ${String(keys.length)} generate-image-variants jobs.`);
   console.log("Watch the worker (npm run dev:worker:local) to see them processed.");

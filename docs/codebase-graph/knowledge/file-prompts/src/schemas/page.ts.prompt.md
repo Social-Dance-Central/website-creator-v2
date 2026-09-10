@@ -49,7 +49,6 @@ Validate editor pages including persisted revision and incomplete-load recovery 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
-- <- src/schemas/index.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -63,19 +62,23 @@ Validate editor pages including persisted revision and incomplete-load recovery 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Keep revision optional for legacy input, but save operations require a persisted revision. loadWarning and recoveryData preserve incomplete-load evidence and block saving.
+pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers. `lenientPageSchema` is a load-time-recovery variant of pageSchema whose `sections` accept `sectionSchema.or(unknownSectionSchema)`; it is used ONLY by fetchPage's lenient pass so one section with invalid content degrades to a pass-through shape instead of nulling the whole page — keep it in sync with pageSchema (extend, don't fork).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Recovery metadata is editor state, never a substitute for valid saved content.
+Lines 10–12 (colorFields): generated from COLOR_TOKENS; any change to the token registry immediately changes the Page type shape — downstream consumers (useEffectiveColors, CSS-var renderers) must be updated in the same PR. Lines 35 (hero_layout enum): adding/removing values breaks existing saved pages that rely on those layout names. Lines 138–139 (cookie_consent_enabled): absence means enabled — changing the default logic requires a data migration for existing pages.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/schemas/__tests__/page.test.ts
+- src/schemas/__tests__/section-type-sql-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Validate with `npx tsc --noEmit` after changes. Integration-test by loading a page in the editor and confirming all fields round-trip through the Supabase query in queries.ts.

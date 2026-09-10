@@ -82,7 +82,7 @@ This is the single source of truth for rich-text rendering on the public site. A
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual verification: author subtitles, taglines, and body copy with lists, links, and headings; confirm .rich-text class is present in the DOM, list markers are visible, and theme link/heading colors apply. Also verify legacy plain-text values render as plain paragraphs (richTextHtml upgrade path).

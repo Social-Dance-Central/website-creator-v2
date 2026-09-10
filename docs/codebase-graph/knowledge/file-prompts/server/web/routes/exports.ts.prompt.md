@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "4739a002323d",
+  "reviewed_hash": "479def75c5dd",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="143" blast_radius="medium" current_hash="4739a002323d" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" loc="162" blast_radius="medium" current_hash="479def75c5dd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,7 +52,7 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 20) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
+- [fn] getSupabaseServiceClient (line 21) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,6 +65,7 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/shared/github-repository.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
@@ -90,20 +91,30 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 29) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
-- GET /api/v1/exports/:id (line 102) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports (line 30) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id (line 121) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Require page UUID and user_can_edit_page before job insertion. An unavailable queue returns 503 without creating a stranded row; enqueue errors mark the row failed. Job status reads distinguish missing rows from database outages.
+- POST /api/v1/exports chain: requireAuth → exportLimiter → validate(createExportSchema) → handler. Auth is enforced before rate-limiting.
+- GET /api/v1/exports/:id chain: requireAuth → handler. The DB query filters `.eq("user_id", userId)` so the status poll is ownership-safe.
+- POST /api/v1/exports verifies the caller may edit the pageId BEFORE inserting the export_jobs row, via the `user_can_edit_page(p_page_id, p_user_id)` SECURITY DEFINER RPC (owner + accepted owner/editor collaborator + admin). The worker repeats this check against the exact page_id+user_id snapshot it consumes, preventing client-side mutation of a queued row from bypassing the route gate.
+- pg-boss enqueue is gated on `isQueueConfigured()` (DATABASE_URL set). If DATABASE_URL is absent, the export_jobs row is inserted but no worker job is enqueued; the handler still returns 202. This is the B1 silent-skip issue.
+- Enqueue goes through the shared web pg-boss singleton (`enqueue` from server/web/services/job-queue.ts) — one pool-capped instance per process, NOT a `new PgBoss` per request. This replaced the old B2 per-request instantiation that leaked pools and exhausted the session pooler.
+- A requested targetRepo must be a repository-only name matching the protected pages_v2.github_repo_name column after trimming. Reject missing/mismatched protected configuration, even if legacy settings JSONB contains that name. Lookup errors fail closed before job insertion. Download-only exports omit targetRepo.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Worker execution must repeat authorization against the queued user/page snapshot. Polling cannot expose other users' jobs.
+- S1 (IDOR) is FIXED with defense in depth: the route gates job creation and the worker reauthorizes the queued page_id+user_id snapshot before its RLS-bypassing `get_full_page_service` read. Keep both checks; a route-only check is vulnerable because authenticated clients can mutate their own export_jobs rows, while owner-only authorization would regress collaborators/admins.
+- Lines 83-88: Silent skip — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
+- B2 (per-request PgBoss instantiation) is FIXED: enqueue now uses the shared `job-queue` singleton. Do NOT reintroduce `new PgBoss()` in this handler — under load it exhausts the Supabase session pooler (EMAXCONNSESSION).
+- Repository authorization must also remain in generate-export: export_jobs target_repo can be mutated by its user after enqueue. Legacy JSONB-only repository settings require explicit admin approval, not automatic backfill.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -7,7 +7,12 @@
   "purpose": "Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.",
   "confidence": "heuristic",
   "reviewed_hash": "c0ba195e8fc4",
-  "symbols": {},
+  "symbols": {
+    "clampDepth": {
+      "purpose": "Clamp a proposed tree depth to the inclusive allowed range.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -27,7 +32,7 @@ Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree rend
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] orderTree (line 34, exported) — Orders page nodes as a tree: each parent is immediately followed by its children (nested under `parent_section_id`), carrying a depth for indentation. [docstring]
-- [fn] clampDepth (line 63) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 63) — Clamp a proposed tree depth to the inclusive allowed range. [verified]
 - [fn] computeDropOrder (line 76, exported) — Resolve a drag drop into the full new visible tree. [docstring]
 - [fn] getIndentTargetId (line 134, exported) — Target parent for INDENTING a row (the ← / → arrows, equivalent to dragging right): a row nests under its nearest preceding sibling at the same depth. [docstring]
 - [fn] getOutdentTarget (line 155, exported) — New parent for OUTDENTING a row (equivalent to dragging left): it moves up to sit beside its current parent, i.e. [docstring]

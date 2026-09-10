@@ -59,8 +59,8 @@ Start exports and monitor bounded status polling with resumable checks.
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorLayout.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -84,6 +84,7 @@ Checking again must poll the existing job, never create a duplicate publish. Gen
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

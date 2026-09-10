@@ -133,6 +133,7 @@ router.post("/upload-svg", requireAuth, uploadLimiter, validate(svgUploadSchema)
 router.post(
   "/delete-media",
   requireAuth,
+  requireAdmin,
   validate(deleteMediaSchema),
   authorizeOwnership,
   async (req, res) => {

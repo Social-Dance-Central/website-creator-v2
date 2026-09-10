@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/exports.test.ts",
   "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
   "confidence": "verified",
-  "reviewed_hash": "35bfb5d4debc",
+  "reviewed_hash": "86b451e87f90",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="256" blast_radius="low" current_hash="35bfb5d4debc" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="303" blast_radius="low" current_hash="86b451e87f90" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -218,12 +218,56 @@ describe("GET /exports/:id", () => {
 });
 
 describe("POST /exports: with targetRepo field", () => {
+  beforeEach(() => { process.env.DATABASE_URL = "postgres://localhost/test"; });
+  it.each(["owner/repo", "../repo", ".", "..", "repo?x=1", "repo#fragment", " "])(
+    "rejects invalid repository destination %j before any database or queue work", async (targetRepo) => {
+      const client = makeSupabaseClient();
+      createClientMock.mockReturnValue(client);
+      const response = await request(makeApp()).post("/api/v1/exports")
+        .send({ pageId: VALID_UUID, targetRepo });
+      expect(response.status).toBe(400);
+      expect(client.from).not.toHaveBeenCalled();
+      expect(sendSpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["other-repo", null, undefined])(
+    "rejects a target that does not match the protected column (%j)", async (githubRepoName) => {
+      const client = makeSupabaseClient({
+        rpcResult: { data: true, error: null },
+        tableResults: { pages_v2: { data: { github_repo_name: githubRepoName }, error: null } },
+      });
+      createClientMock.mockReturnValue(client);
+      const response = await request(makeApp()).post("/api/v1/exports")
+        .send({ pageId: VALID_UUID, targetRepo: "repo" });
+      expect(response.status).toBe(403);
+      expect(client.from).not.toHaveBeenCalledWith("export_jobs");
+      expect(sendSpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it("fails closed when repository lookup fails", async () => {
+    const client = makeSupabaseClient({
+      rpcResult: { data: true, error: null },
+      tableResults: { pages_v2: { data: null, error: { message: "lookup failed" } } },
+    });
+    createClientMock.mockReturnValue(client);
+    const response = await request(makeApp()).post("/api/v1/exports")
+      .send({ pageId: VALID_UUID, targetRepo: "repo" });
+    expect(response.status).toBe(500);
+    expect(client.from).not.toHaveBeenCalledWith("export_jobs");
+    expect(sendSpy).not.toHaveBeenCalled();
+  });
+
   it("503s when a target repository is provided but the queue is unavailable", async () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
       makeSupabaseClient({
         rpcResult: { data: true, error: null },
-        tableResults: { export_jobs: { data: null, error: null } },
+        tableResults: {
+          export_jobs: { data: null, error: null },
+          pages_v2: { data: { github_repo_name: "repo" }, error: null },
+        },
       }),
     );
 
@@ -241,7 +285,10 @@ describe("POST /exports: with targetRepo field", () => {
     createClientMock.mockReturnValue(
       makeSupabaseClient({
         rpcResult: { data: true, error: null },
-        tableResults: { export_jobs: { data: null, error: null } },
+        tableResults: {
+          export_jobs: { data: null, error: null },
+          pages_v2: { data: { github_repo_name: "repo" }, error: null },
+        },
       }),
     );
 

@@ -11,9 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Heavy: runs only on push (main/prod, after merge), NOT on PRs — see `test`.
+  # Enforce editor-chrome and TypeScript lint rules before changes merge.
   lint:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,15 +48,19 @@ jobs:
       - name: Audit
         run: npm run audit:security
 
+  database-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make PostgreSQL tools available
+        run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Test migrations and authorization in a disposable database
+        run: bash scripts/test-db-security.sh
+
   # Tests are sharded across the matrix; each shard records a coverage blob.
   # The per-shard coverage threshold is disabled (a shard only exercises a
   # subset of files) — the 85% line floor is enforced once in `coverage` below.
-  #
-  # Heavy: runs only on push (i.e. main/prod, after merge), NOT on PRs — the
-  # suite is typically run locally during development, so PR CI stays fast with
-  # just typecheck/graph/build/audit.
   test:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -87,11 +90,8 @@ jobs:
           if-no-files-found: error
 
   # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
-  # thresholds.lines: 85) once, over the full suite. Gated on push like `test`
-  # above (a job that only `needs` a skipped job would otherwise be skipped, but
-  # keep it explicit).
+  # thresholds.lines: 85) once, over the full suite, for pushes and pull requests.
   coverage:
-    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     steps:

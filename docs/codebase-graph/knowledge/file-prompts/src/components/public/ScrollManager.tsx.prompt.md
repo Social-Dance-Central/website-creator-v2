@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/ScrollManager.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Reset scrolling on React Router pathname transitions without overriding hash-target navigation or the initial page load.",
+  "confidence": "verified",
   "reviewed_hash": "dd2c1fd8b8d3",
-  "symbols": {},
+  "symbols": {
+    "ScrollManager": {
+      "purpose": "Track the previous pathname and scroll to the top on a changed path only when the destination has no hash.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Reset scrolling on React Router pathname transitions without overriding hash-target navigation or the initial page load.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Mount under a router. Hash destinations defer scrolling to use-hash-scroll; rendering creates no DOM element.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScrollManager (line 19, exported) — (purpose not filled) [heuristic]
+- [fn] ScrollManager (line 19, exported) — Track the previous pathname and scroll to the top on a changed path only when the destination has no hash. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

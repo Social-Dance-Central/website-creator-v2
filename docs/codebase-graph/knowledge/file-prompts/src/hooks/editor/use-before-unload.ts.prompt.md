@@ -58,12 +58,14 @@ Warn before browser close whenever editor work is not clean.
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Guard dirty, saving and error states; cleanup listeners on unmount.
+- Dirty, saving, and error states all retain the beforeunload handler. Only clean removes it. The handler uses preventDefault; subscription cleanup removes the listener on unmount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not treat an in-flight or failed save as safely persisted.
+- Browser beforeunload protects document exit, not SPA navigation. EditorToolbar must also pass saveStatus !== clean to PageSelector. addEventListener deduplicates the stable handler reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +75,7 @@ Do not treat an in-flight or failed save as safely persisted.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test coverage. Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; add tests using jsdom and a mock EditorStoreApi that emits saveStatus changes.
+Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover initial clean/dirty states, subscription transitions, cleanup, event cancellation, and saving/error protection until markSaved.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

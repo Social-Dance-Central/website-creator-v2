@@ -52,8 +52,8 @@ Schema violations are hard errors. Empty purposes and import cycles are returned
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
-- <- scripts/graphlib/knowledge-emit.ts (imports, medium)
+- <- scripts/graphlib/knowledge-compile.ts::compileKnowledge (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

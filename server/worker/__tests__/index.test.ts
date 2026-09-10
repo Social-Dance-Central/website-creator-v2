@@ -17,12 +17,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
-const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossWorkMock } =
+const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossWorkMock, pgBossDbCloseMock } =
   vi.hoisted(() => ({
     pgBossStartMock: vi.fn().mockResolvedValue(undefined),
     pgBossStopMock: vi.fn().mockResolvedValue(undefined),
     pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
     pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
+    // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
+    pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
   }));
 
 const { handleGenerateExportMock } = vi.hoisted(() => ({
@@ -79,6 +81,7 @@ vi.mock("pg-boss", () => ({
     stop = pgBossStopMock;
     createQueue = pgBossCreateQueueMock;
     work = pgBossWorkMock;
+    getDb = () => ({ opened: true, close: pgBossDbCloseMock });
   },
 }));
 

@@ -137,6 +137,7 @@ New public imports must pass the collector and external-package allowlist tests.
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
+- server/worker/templates/__tests__/generated-project.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`

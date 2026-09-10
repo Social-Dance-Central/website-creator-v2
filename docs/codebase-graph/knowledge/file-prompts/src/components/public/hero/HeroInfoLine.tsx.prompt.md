@@ -78,7 +78,7 @@ Render the hero location and date range info line with icons, animation, and sr-
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Test manually: location + date range display, sr-only toggling for showLocation/showDates, infoColor override, animation disabled (animationStyle="none").

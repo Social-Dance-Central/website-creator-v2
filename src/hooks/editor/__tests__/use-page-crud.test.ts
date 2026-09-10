@@ -58,6 +58,16 @@ function createTestPage(): Page {
   } as unknown as Page;
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
 // ── Tests ─────────────────────────────────────────────────────────────────
 
 describe("usePageCrud.savePage", () => {
@@ -335,5 +345,132 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
     expect(fetchPage).not.toHaveBeenCalled();
     expect(store.getState().page).toBeNull();
     expect(result.current.error).toMatch(/no pages yet/i);
+  });
+});
+
+describe("usePageCrud request ordering", () => {
+  beforeEach(() => { vi.clearAllMocks(); useAuthStore.getState().reset(); });
+
+  it("does not acknowledge edits made while saving, and releases the save lock", async () => {
+    const request = deferred<boolean>();
+    mockSavePageQuery.mockReturnValueOnce(request.promise).mockResolvedValueOnce(true);
+    const store = createEditorStore();
+    store.getState().setPage(createTestPage());
+    const { result } = renderHook(() => usePageCrud(store));
+    let saving!: Promise<boolean>;
+    act(() => { saving = result.current.savePage(); });
+    const submitted = mockSavePageQuery.mock.calls[0]?.[0] as Page;
+    act(() => { store.getState().updatePage({ title: "Edited during save" }); });
+    await act(async () => {
+      request.resolve(true);
+      expect(await saving).toBe(false);
+    });
+    expect(submitted.title).toBe("Test Page");
+    expect(store.getState().page?.title).toBe("Edited during save");
+    expect(store.getState().saveStatus).toBe("dirty");
+    await act(async () => { expect(await result.current.savePage()).toBe(true); });
+    expect(store.getState().saveStatus).toBe("clean");
+  });
+
+  it("allows only one save RPC across two hook instances sharing a store", async () => {
+    const request = deferred<boolean>();
+    mockSavePageQuery.mockReturnValue(request.promise);
+    const store = createEditorStore();
+    store.getState().setPage(createTestPage());
+    const { result } = renderHook(() => ({ first: usePageCrud(store), second: usePageCrud(store) }));
+    let saving!: Promise<boolean>;
+    act(() => { saving = result.current.first.savePage(); });
+    let second!: Promise<boolean>;
+    act(() => { second = result.current.second.savePage(); });
+    expect(second).toBe(saving);
+    expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
+    await act(async () => { request.resolve(true); await saving; });
+  });
+
+  it.each(["success", "failure", "rejection"] as const)(
+    "ignores a previous page's save %s after navigation",
+    async (outcome) => {
+      const request = deferred<boolean>();
+      mockSavePageQuery.mockReturnValue(request.promise);
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const { result } = renderHook(() => usePageCrud(store));
+      let saving!: Promise<boolean>;
+      act(() => { saving = result.current.savePage(); });
+      act(() => { store.getState().setPage({ ...createTestPage(), id: "new-page" }); });
+      await act(async () => {
+        if (outcome === "rejection") request.reject(new Error("old failure"));
+        else request.resolve(outcome === "success");
+        expect(await saving).toBe(false);
+      });
+      expect(store.getState().page?.id).toBe("new-page");
+      expect(store.getState().saveStatus).toBe("clean");
+      expect(store.getState().lastSavedAt).toBeNull();
+    },
+  );
+
+  it.each(["older first", "newer first"] as const)("loads the latest requested page when %s resolves", async (order) => {
+    const older = deferred<Page | null>();
+    const newer = deferred<Page | null>();
+    vi.mocked(fetchPage).mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    const store = createEditorStore();
+    const { result } = renderHook(() => usePageCrud(store));
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => { first = result.current.loadPageById("B"); second = result.current.loadPageById("C"); });
+    if (order === "older first") {
+      await act(async () => { older.resolve({ ...createTestPage(), id: "B" }); await first; });
+      expect(store.getState().page).toBeNull();
+      expect(result.current.isLoading).toBe(true);
+    }
+    await act(async () => { newer.resolve({ ...createTestPage(), id: "C" }); await second; });
+    if (order === "newer first") {
+      await act(async () => { older.resolve({ ...createTestPage(), id: "B" }); await first; });
+    }
+    expect(store.getState().page?.id).toBe("C");
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("ignores an old load error while the latest request is pending", async () => {
+    const older = deferred<Page | null>();
+    const newer = deferred<Page | null>();
+    vi.mocked(fetchPage).mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    const store = createEditorStore();
+    const { result } = renderHook(() => usePageCrud(store));
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => { first = result.current.loadPageById("B"); second = result.current.loadPageById("C"); });
+    await act(async () => { older.reject(new Error("old request")); await first; });
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => { newer.resolve({ ...createTestPage(), id: "C" }); await second; });
+    expect(store.getState().page?.id).toBe("C");
+  });
+
+  it("lets explicit navigation supersede a pending default-page lookup", async () => {
+    const older = deferred<Page | null>();
+    mockSupabaseWithPages([{ id: "owned" }]);
+    vi.mocked(fetchPage).mockReturnValueOnce(older.promise).mockResolvedValueOnce({ ...createTestPage(), id: "explicit" });
+    const store = createEditorStore();
+    const { result } = renderHook(() => usePageCrud(store));
+    let first!: Promise<void>;
+    await act(async () => { first = result.current.loadPage(); });
+    expect(fetchPage).toHaveBeenCalledWith("owned");
+    await act(async () => { await result.current.loadPageById("explicit"); });
+    await act(async () => { older.resolve(createTestPage()); await first; });
+    expect(store.getState().page?.id).toBe("explicit");
+  });
+
+  it("does not load a page after its hook unmounts", async () => {
+    const request = deferred<Page | null>();
+    vi.mocked(fetchPage).mockReturnValue(request.promise);
+    const store = createEditorStore();
+    const { result, unmount } = renderHook(() => usePageCrud(store));
+    let loading!: Promise<void>;
+    act(() => { loading = result.current.loadPageById("late"); });
+    unmount();
+    request.resolve(createTestPage());
+    await loading;
+    expect(store.getState().page).toBeNull();
   });
 });

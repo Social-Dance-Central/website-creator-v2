@@ -140,7 +140,7 @@ Read pages with loss-aware recovery and save transactional revision-checked expl
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
@@ -150,7 +150,7 @@ Read pages with loss-aware recovery and save transactional revision-checked expl
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
+- <- src/pages/section-page/use-section-page-data.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

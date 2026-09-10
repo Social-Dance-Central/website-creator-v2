@@ -128,7 +128,7 @@ Compose base-ui Dialog primitives into a styled modal system with backdrop blur,
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: verify open/close animations, backdrop blur, close button (icon + footer variants), and CookieConsent dialog on public pages; also verify AddSectionDialog in the editor.

@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
   "confidence": "verified",
-  "reviewed_hash": "018981286920",
+  "reviewed_hash": "540211f19f36",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="185" blast_radius="medium" current_hash="018981286920" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="191" blast_radius="medium" current_hash="540211f19f36" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ Load cached pages and serialize revision-aware saves while preserving dirty draf
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 23, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
+- [fn] usePageCrud (line 24, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,23 +82,28 @@ Load cached pages and serialize revision-aware saves while preserving dirty draf
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Share active save promises across hook instances for one store. Save a snapshot against its persisted baseline; mark only that snapshot saved. Reject stale load responses and avoid replacing dirty same-page drafts. Surface raw incomplete-load recovery and invalidate server caches after saving.
+Share one active save promise per store, persist against expected revision and acknowledge only the submitted snapshot; return false if edits/navigation superseded it. Both default and explicit loads share a generation guard invalidated on unmount. Cached reads never replace dirty same-page drafts; malformed data stays recoverable.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Expected revisions come from the persisted baseline, never undo history. A save conflict pauses autosave until explicit recovery.
+- Save outcomes intentionally remain boolean: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. useEditorPublish shows its existing save-failure toast and aborts export; manual-save callers observe the store status.
+- Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
+- The admin random fallback samples only the first 100 available rows.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`
 Supabase client and queries are fully mocked via vi.mock. Covers: savePage success/failure/throw/no-page; loadPage owned found, fetchPage null; loadPageById found/null/throw/isLoading lifecycle; loadPage non-admin empty state, admin random fallback, admin no pages anywhere.
+Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Covers baseline CRUD/auth/admin paths, two hook instances sharing the save lock, edits during save, stale success/failure/rejection after navigation, both load resolution orders, stale errors, default lookup supersession, and unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -7,7 +7,20 @@
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
   "reviewed_hash": "6e470dbddf57",
-  "symbols": {},
+  "symbols": {
+    "PanelList": {
+      "purpose": "Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers.",
+      "confidence": "verified"
+    },
+    "readStored": {
+      "purpose": "Read a persisted panel setting, returning null when localStorage is unavailable.",
+      "confidence": "verified"
+    },
+    "writeStored": {
+      "purpose": "Persist or remove one panel setting without failing the editor when storage is unavailable.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,10 +39,10 @@ Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure lis
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] readStored (line 46) — (purpose not filled) [heuristic]
-- [fn] writeStored (line 54) — (purpose not filled) [heuristic]
+- [fn] readStored (line 46) — Read a persisted panel setting, returning null when localStorage is unavailable. [verified]
+- [fn] writeStored (line 54) — Persist or remove one panel setting without failing the editor when storage is unavailable. [verified]
 - [fn] childId (line 64) — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
-- [fn] PanelList (line 68, exported) — (purpose not filled) [heuristic]
+- [fn] PanelList (line 68, exported) — Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

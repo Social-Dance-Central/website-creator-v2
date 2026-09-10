@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.",
   "confidence": "verified",
-  "reviewed_hash": "9c44b749782b",
+  "reviewed_hash": "9360ed7c5eda",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="112" blast_radius="low" current_hash="9c44b749782b" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="122" blast_radius="low" current_hash="9360ed7c5eda" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -77,12 +77,21 @@ The bootstrap integration test exercises actual router and middleware ordering w
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Health precedes the single API quota. Mount APIs and development/static SPA routes before Sentry and the JSON error handler. Trusted-embed CSP tradeoff remains explicit. Graceful shutdown closes HTTP and queue resources.
+- Middleware order is load-bearing: helmet → requestId → Cloudflare origin guard → cors → health router → one globalLimiter at /api/v1 → express.json (10 MB) → remaining API routers → Sentry error handler → JSON error handler → static assets / SPA fallback. Origin verification precedes CORS preflight handling and body parsing; health bypasses the API quota; the global limiter counts each request once.
+- Startup commands preload `./instrument.js` with `node --import` before the ESM application graph loads. The static import supports direct callers but cannot install ESM instrumentation early enough by itself. Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown drains HTTP (bounded to 5 s), THEN awaits `stopWebBoss()` and `Sentry.flush(2000)` together before exiting so pooled Postgres sockets are released and buffered events delivered.
+- CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
+- Rate limiter (`globalLimiter`) is mounted once at `/api/v1` before the application routers; health and static file serving are excluded. Do not attach the same limiter separately to each router: fallthrough requests would be counted repeatedly.
+- When `CLOUDFLARE_ORIGIN_SECRET` is configured, `enforceCloudflareOrigin` protects both API and static editor routes; `/api/v1/health` remains available to Railway directly.
+- Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly (waiting at most 5 s for in-flight requests, which may still enqueue on the shared pg-boss pool), then AWAIT `stopWebBoss()` so the session-pooler slots are freed before the redeploy's new replicas need them, with a 10 s hard-kill timeout to prevent zombie processes on Railway. Keep the order drain → stop boss → exit; both phases are bounded (5 s drain, 4 s stop+flush) so the sequence always completes before the 10 s hard kill.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Preserve origin verification before CORS/body parsing. Error handlers before static routes cannot catch sendFile or static middleware errors.
+- helmet CSP is intentionally OFF (`contentSecurityPolicy: false`). This removes XSS defense-in-depth for the app server; it is acceptable only because content is owner-authored (owners can already execute arbitrary JS via Script/Shortcode sections). Never point this server at untrusted/multi-tenant content without restoring a CSP.
+- Register new application routers after the single `/api/v1` limiter; routers before it must be deliberately exempt, as health is.
+- Graceful shutdown block: the 10 s hard-kill timeout (`setTimeout → process.exit(1)`) and the 5 s drain race timer are not cleared on successful close — in practice this is fine (the process exits) but the timer references are leaked. Do not move `stopWebBoss()` back to a fire-and-forget `void` before the drain: an in-flight enqueue would then hit a stopped instance.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

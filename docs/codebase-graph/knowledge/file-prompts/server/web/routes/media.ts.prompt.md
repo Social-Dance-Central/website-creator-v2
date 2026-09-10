@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "57e1f3557041",
+  "reviewed_hash": "7e8ce3e9ec32",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="365" blast_radius="high" current_hash="57e1f3557041" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" loc="366" blast_radius="high" current_hash="7e8ce3e9ec32" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -123,32 +123,36 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - POST /api/v1/upload-url (line 85) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
 - POST /api/v1/upload-svg (line 121) — Authorize page-scoped SVG content and store only sanitized vectors.
 - POST /api/v1/delete-media (line 133) — Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)
-- POST /api/v1/transcode-video (line 166) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
-- POST /api/v1/generate-image-variants (line 220) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
-- POST /api/v1/cleanup-page-media (line 284) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 (line 318) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/transcode-video (line 167) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
+- POST /api/v1/generate-image-variants (line 221) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
+- POST /api/v1/cleanup-page-media (line 285) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 (line 319) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Upload requests carry pageId, and the server derives pages/<id>/media. Delete and image processing batches are capped at 200 and reject mixed-page keys entirely. Media jobs carry pageId/userId for revocation checks. SVG input uses the sanitizing route, never raw presigning.
+upload-url: requireAuth -> uploadLimiter -> validated media MIME/path -> server-minted UUID-prefixed R2 key. delete-media and cleanup-page-media require both authentication and admin authorization. migrate-media-to-r2 remains admin-only and caps URLs at 200. Transcode/variant requests use the shared queue singleton; foreign non-R2 URLs remain no-ops.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Legacy shared media can be read but cannot be mutated through another page. Keep permission checks ahead of storage and job operations.
+Legacy shared media can be read but cannot be mutated through another page. Main's deletion endpoint also requires the global admin role, in addition to page/prefix authorization. Keep permission checks ahead of storage and job operations.
+Minting upload keys prevents signing an existing caller-selected object; it does not authorize the chosen prefix. Transcode and image-variant routes still accept other users' known R2 keys. Do not describe these bounded protections as a complete media ownership model. Namespace compatibility includes page prefixes, legacy section-id download prefixes, and uploads/. Preserve shared queue reuse to avoid extra Postgres pools.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/routes/__tests__/media-authorization.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run all media tests: `npx vitest run server/web/routes/__tests__/media.test.ts server/web/routes/__tests__/media-transcode.test.ts`
+Run `npx vitest run server/web/routes/__tests__/media.test.ts server/web/routes/__tests__/media-transcode.test.ts server/web/routes/__tests__/media-authorization.test.ts`. The authorization regression suite uses real requireAuth/requireAdmin and mocks only external Supabase/R2.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

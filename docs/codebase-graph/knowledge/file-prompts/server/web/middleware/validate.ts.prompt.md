@@ -87,7 +87,7 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE. Manual verification: add a route using `validate(schema)` in a test Express app, POST invalid body → expect 400 + fieldErrors shape; POST valid body → expect next() called with coerced data on req.body.

@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/forms.test.ts",
   "purpose": "Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.",
   "confidence": "verified",
-  "reviewed_hash": "5178a0abefa5",
+  "reviewed_hash": "afa838a0e7d5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="55" blast_radius="low" current_hash="5178a0abefa5" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="222" blast_radius="low" current_hash="afa838a0e7d5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -24,6 +24,7 @@ Exercise the /submit-form route covering missing formData, absent notificationEm
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/test/supabase-mock.ts
 - server/web/routes/forms.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate reproducible website scaffolds with configuration-bound forms and static prerendering.",
   "confidence": "verified",
-  "reviewed_hash": "3f1a418e5d86",
+  "reviewed_hash": "38cfabe3505c",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1824" blast_radius="medium" current_hash="3f1a418e5d86" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1755" blast_radius="medium" current_hash="38cfabe3505c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -152,6 +152,9 @@ Generate reproducible website scaffolds with configuration-bound forms and stati
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - This remains a decomposition target: many large template strings must stay in sync with their live source counterparts in `src/`. Structural changes to App, Blog, BlogPost, SectionPage, NotFound, or server behavior may require a corresponding template change here.
 - Dependency filtering (`EDITOR_ONLY_DEPENDENCIES`) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility. Worker-only native binaries (`sharp`, `ffmpeg-static`, `ffprobe-static`) must stay denied so customer exports do not download or retain them.
+- This remains a decomposition target: many large template strings must stay in sync with their live source counterparts in `src/`. Structural changes to App, Blog, BlogPost, SectionPage, NotFound, or server behavior may require a corresponding template change here.
+- Dependency filtering (`EDITOR_ONLY_DEPENDENCIES`) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility. Worker-only native binaries (`sharp`, `ffmpeg-static`, `ffprobe-static`) must stay denied so customer exports do not download or retain them.
+- The prerender implementation is native `server/worker/templates/prerender.mjs`, loaded via import.meta.url and emitted unchanged as generated `prerender.mjs`. The root build copies this non-TypeScript asset beside compiled scaffold.js; the graph scanner excludes .mjs, so this prompt documents that boundary.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -160,28 +163,28 @@ Generate reproducible website scaffolds with configuration-bound forms and stati
 - [fn] generatePackageJson (line 15, exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (line 211, exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
 - [fn] generateServerJs (line 234, exported) — Build the exported Express server with canonical redirects, allowlisted and escaped form email delivery, rate limiting, health, and prerender/404 serving. [verified]
-- [fn] escapeHtml (line 732) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] sanitizePosthogKey (line 747) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizePosthogHost (line 754) — Only accept a valid https URL; strip trailing slashes. [docstring]
-- [fn] generatePosthogSnippet (line 782) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] sanitizeMetaPixelId (line 809) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
-- [fn] generateMetaPixelSnippet (line 824) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] sanitizeGa4Id (line 839) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizeGoogleAdsId (line 844) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
-- [fn] sanitizeConversionLabel (line 849) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
-- [fn] generateGoogleTagsSnippet (line 864) — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 883) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] normalizeSiteBaseUrl (line 906) — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
-- [fn] faviconMimeType (line 930) — Infer the favicon MIME type from its URL extension. [verified]
-- [fn] generateSitemapXml (line 946, exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. [verified]
-- [fn] generateRobotsTxt (line 996, exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). [verified]
-- [fn] generateLlmsTxt (line 1019, exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. [verified]
-- [fn] generateJsonLdSchemas (line 1071) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 1151) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 1157) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] toCssColor (line 1191) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
-- [fn] generateIndexHtml (line 1198, exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
-- [fn] generateAppTsx (line 1333, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] escapeHtml (line 662) — HTML-escapes a string for safe attribute/text injection. [verified]
+- [fn] sanitizePosthogKey (line 677) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 684) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 712) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] sanitizeMetaPixelId (line 739) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 754) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] sanitizeGa4Id (line 769) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 774) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 779) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 794) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 813) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] normalizeSiteBaseUrl (line 836) — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
+- [fn] faviconMimeType (line 860) — Infer the favicon MIME type from its URL extension. [verified]
+- [fn] generateSitemapXml (line 876, exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. [verified]
+- [fn] generateRobotsTxt (line 926, exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). [verified]
+- [fn] generateLlmsTxt (line 949, exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. [verified]
+- [fn] generateJsonLdSchemas (line 1001) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 1082) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 1088) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] toCssColor (line 1122) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
+- [fn] generateIndexHtml (line 1129, exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
+- [fn] generateAppTsx (line 1264, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -209,24 +212,58 @@ Generate reproducible website scaffolds with configuration-bound forms and stati
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Read the maintained export-package manifest and lockfile; never inherit root dependencies. Generated form submissions use saved section config, bounded values, escaped output and a mail timeout. Export Docker builds run npm ci on Node 24.
+- generateServerJs registers security-header middleware before redirects, body parsing, API routes, static assets, and the 404 handler. It emits HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`. CSP is intentionally omitted to preserve owner-configured third-party embeds; helmet remains excluded from export dependencies.
+- Template strings for page files (BLOG_PAGE, BLOG_POST_PAGE, NOT_FOUND_PAGE, INDEX_PAGE, SECTION_PAGE) must stay structurally in sync with the live src/pages/*.tsx counterparts — divergence silently ships broken exports.
+- Template generators consume page/site data; static exported constants remain fixed strings except PRERENDER_MJS, which reads its sibling native asset at module load.
+- generatePackageJson reads the workspace package.json at call time; PACKAGE_JSON is evaluated at module-load time — both must produce the same result when called at startup.
+- escapeHtml must be applied to all user-controlled strings before embedding in HTML attributes or text nodes in generateIndexHtml.
+- STATIC PRERENDER (SSG): the exported build is 3 stages (`vite build` → `vite build --ssr src/entry-server.tsx --outDir dist-ssr` → `node prerender.mjs`). generateIndexHtml keeps `<div id="root">` EMPTY (the crawler `<noscript>` is a sibling); prerender.mjs targets that empty div with the regex `/(<div id="root">)([\s\S]*?)(<\/div>)/` and injects each route's HTML. If a section renderer path ever reads a browser global DURING render (not in an effect), it must guard the METHOD (jsdom provides `window` but not e.g. `matchMedia`) or the prerender throws and that route falls back to the CSR shell.
+- ENTRY_SERVER_TSX.render is async and uses react-dom/static `prerender()` (NOT renderToString) because SectionRenderer code-splits every section via React.lazy + Suspense; a synchronous renderer would emit Suspense fallbacks and the client would throw a hydration error (#419).
+- MAIN_TSX uses hydrateRoot (not createRoot) and owns the client BrowserRouter; generateAppTsx must therefore stay router-agnostic (no BrowserRouter inside App) so the same tree hydrates against the StaticRouter-rendered HTML.
+- generateAppTsx's App calls `useNavigate()` (valid — App renders under the router) and wraps the tree in `<SiteNavigateProvider value={navigate}>` ([[SiteNavigateContext]]) so published-site CTA/nav/section links navigate client-side (no full reload). Inert during prerender (StaticRouter) since navigate is only invoked on a real click.
+- SERVER_JS cache policy: `express.static` sets `Cache-Control: public, max-age=31536000, immutable` for content-hashed `dist/assets/**` and `no-cache` for `.html`; the catch-all sendFile fallback also sends `no-cache`. HTML must always revalidate so a new deploy's index.html (referencing new asset hashes) is never served stale. Keep any added JS in this template literal free of unescaped `${...}` (it interpolates at generation time) — use string concatenation. The canonical host, excluded paths and recipient allowlist are intentionally serialized with JSON.stringify at generation time.
+- FORM SECURITY: generateServerJs bakes normalized configured recipients into `ALLOWED_RECIPIENTS`, rejects non-allowlisted destinations, HTML-escapes submitted labels/values/title, validates the body shape, and rate-limits submissions before calling Resend. The dependency-free limiter stores one fixed-window counter per active IP, does not grow state for rejected requests, and opportunistically sweeps expired IP entries. An empty allowlist preserves success-without-send behavior.
+- generateServerJs canonical-host redirect: `const CANONICAL_HOST = process.env.CANONICAL_HOST || <baked host>` — the baked default comes from `canonicalHostFromUrl(siteConfig.canonicalUrl ?? pageData.canonical_url)` at generation time (same precedence as generateIndexHtml), env var overrides at runtime, empty = disabled. The middleware 301s only when host≠CANONICAL_HOST AND it is a GET/HEAD AND path is not `/api/*` AND host does not contain `.railway.app`. Those three exclusions are load-bearing: `/api/*` keeps the health check + form POST at 200, GET/HEAD-only avoids rewriting form POSTs, and `.railway.app` spares Railway's internal health checks + default deploy domain. Never redirect the canonical host onto itself (loop). PATH EXCLUDES: `generateServerJs(canonicalHost, excludePaths)` also bakes a `CANONICAL_HOST_EXCLUDE` Set (default = `JSON.stringify(excludePaths)`, overridable via the comma-separated `CANONICAL_HOST_EXCLUDE` env var) of paths that must NOT be redirected — e.g. an ads/campaign landing that has to keep serving on the secondary domain (`.com`) so a cross-domain 301 doesn't get the Google Ad rejected. Matching normalizes case + strips trailing slash (`req.path.toLowerCase().replace(/\/+$/,"")`), so `/x`, `/x/` and `/X` all match. webapp-generator derives the default list from noindexed child pages. Empty list (the default) preserves the pure apex↔www behaviour exactly.
+- generateIndexHtml sets `html,body{background-color}` (and `theme-color`) to the page's `color_background` via `toCssColor` (handles hex/rgb/hsl and legacy bare HSL triplets). This is what the [[PageTransition]] fade dissolves from — a white document background would read as a flash between pages — and it also fixes white overscroll. Keep it in sync with the page's effective background.
+- PER-ROUTE HEAD (SEO fix): every inner route used to ship the home page's `<head>`; per-route title/description/canonical/hreflang/og/JSON-LD/`<html lang>` were applied only by client `useEffect` hooks that never run at prerender. Now generateIndexHtml wraps ONLY the per-route-variable SEO tags in `<!--ROUTE_HEAD:START-->…<!--ROUTE_HEAD:END-->`; ENTRY_SERVER_TSX.render returns `{ html, head, lang }` (head = `serializeHead(buildRouteHead(url, pageData, blogPosts))` from `src/lib/public/`); PRERENDER_MJS overwrites that region + rewrites `<html lang>` for EVERY route incl. `/` AND the `dist/404.html` sentinel render. serializeHead emits the client hooks' exact selectors so post-hydration effects update-in-place (idempotent), not duplicate. Keep charset/viewport/favicon/theme-color/preconnects, the dynamic-url `<script>`, and analytics OUTSIDE the markers.
+- BASE-URL UNIFICATION (Fix 2): generateSitemapXml, generateRobotsTxt and generateIndexHtml's canonicalBase all resolve the base once via the private `normalizeSiteBaseUrl` (byte-identical to `src/lib/public/normalize-site-base-url.ts`; server can't import from `src` — keep the two in sync). The sitemap NEVER emits relative or `https:/`-single-slash `<loc>`s: with no usable base it emits an empty urlset. webapp-generator.ts threads `input.siteConfig` into both sitemap + robots so they agree with the canonical tag.
+- HARD 404 (no soft-404s): unknown paths on a published site must return HTTP 404, not the homepage shell. Three cooperating layers keep this consistent: (1) `generateServerJs`'s `app.get("*")` catch-all serves the nested prerendered `dist/<path>/index.html` for known routes (200) and otherwise `res.status(404).sendFile("404.html")` (last-resort `res.status(404).send("Not found")`) — it must NOT fall back to the root `index.html` or `res.redirect("/")`. (2) `PRERENDER_MJS` writes `dist/404.html` by rendering a multi-segment sentinel path (`render("/__404__/__")`) that falls through to the `<Route path="*">` NotFound route (falls back to the CSR template on error). (3) SECTION_PAGE gates `slug` against `pageData.child_pages` and BLOG_POST_PAGE gates against `blogPosts` — an unknown slug renders `<NotFound/>` (imported from `./NotFound`), matching the server's 404 body so hydration of `404.html` at an unknown URL does not mismatch. This relies on `getRoutes()` prerendering EXACTLY the valid routes (no valid client-only route lacks a prerendered file), so the catch-all's file-miss branch only ever fires for genuine 404s. Note: `express.static` still 301-redirects a directory URL like `/about` → `/about/` before the catch-all runs (pre-existing canonicalization, unrelated to the 404 path).
+- JSON-LD embedded inside HTML escapes `<` as `\u003c`; preserve both script-element boundaries and the real ROUTE_HEAD markers even when metadata contains closing scripts or marker text.
+- Keep the exported PRERENDER_MJS name compatible for webapp-generator/tests. Edit native prerender.mjs directly, lint it as JavaScript, and copy it to server-dist/worker/templates/prerender.mjs during production builds.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Static/public template changes require republishing existing customer sites. Keep form metadata out of client control and source collectors available in worker images.
+- Lines 14-56 (EDITOR_ONLY_DEPENDENCIES / EXPORT_DEV_DEPENDENCIES): Adding a new runtime dep to the main package.json without adding it to EDITOR_ONLY_DEPENDENCIES will silently leak it into the exported bundle.
+- generateIndexHtml dynamic-URL `<script>`: this is a CLASSIC (non-module) inline script, so it MUST NOT reference `import.meta` (or any module-only syntax) — that is a parse-time SyntaxError that discards the entire IIFE, leaving `<link rel=canonical>`/`og:url` empty on every published + prerendered page. The base is resolved at generate time: `canonicalBase = (siteConfig.canonicalUrl ?? toStr(pageData.canonical_url))` (the export job `generate-export.ts` does NOT pass siteConfig, so the `pageData.canonical_url` fallback is what actually populates it), with a runtime `window.location.origin` fallback when base is empty. It embeds canonicalBase via string interpolation with a single-quote escape — a canonical URL containing a single quote would break the JS. escapeHtml is NOT applied here; only `replace(/\/+$/, "").replace(/'/g, "\\'")` is used.
+- generatePosthogSnippet: injects PostHog into the exported `<head>`. The API key and host
+  are embedded inside an inline JS single-quote string, so they MUST be sanitized —
+  `sanitizePosthogKey` strips to `[A-Za-z0-9_]` and `sanitizePosthogHost` accepts only a
+  valid https URL (else falls back to the EU host). Never interpolate these raw. The snippet
+  is emitted only when `posthog_enabled && cookie_consent_enabled !== false && key` (the
+  cookie-banner clause is a defensive backstop mirroring the Advanced-panel dependency).
+- generateAppTsx (≈ lines 815-895): The generated App must stay in sync with the WHOLE src/App.tsx app shell inside `<BrowserRouter>`, not just the route list — missing/extra routes AND missing non-route elements produce incorrect published output. Example drift: `<ScrollManager />` (scroll-to-top on client-side page change) was added to src/App.tsx but omitted here, so exported sites shipped it as dead code and never reset scroll on nav (fixed — the generated App now imports and mounts it).
+- BLOG_PAGE / BLOG_POST_PAGE (lines 824-1077): These are the most complex templates and mirror the live src/pages/Blog.tsx and src/pages/BlogPost.tsx. Schema.org JSON-LD injection in BLOG_POST_PAGE uses a dynamic script-append pattern that leaks a stale script if the component re-renders (cleaned up in useEffect return, but only by id). Unknown post slugs render `<NotFound/>` (not an inline "Post not found" placeholder) so the client matches the server's 404 for an unprerendered `/blog/:slug` — do not reintroduce a 200-status placeholder.
+- `prerender.mjs` resolves ./dist-ssr/entry-server.js and ./dist relative to its generated-project location. Never import/execute that program in the worker process; scaffold reads its source only.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/templates/__tests__/export-route-parity.test.ts
+- server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `server/worker/templates/__tests__/scaffold.test.ts`
 - Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`
 - After any change to generated file content, run an export smoke test to verify the generated output compiles and renders: build the exported site with `npm run build` inside a temp directory populated by webapp-generator.
+- Test file: `server/worker/templates/__tests__/scaffold.test.ts`
+- Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`
+- After any change to generated file content, run an export smoke test to verify the generated output compiles and renders: build the exported site with `npm run build` inside a temp directory populated by webapp-generator.
+- `npx vitest run server/worker/templates/__tests__/generated-project.test.ts` generates a real project, reuses installed dependencies without npm installation, compiles Vite client/SSR bundles and executes prerender.mjs for home, child, blog and 404 content.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

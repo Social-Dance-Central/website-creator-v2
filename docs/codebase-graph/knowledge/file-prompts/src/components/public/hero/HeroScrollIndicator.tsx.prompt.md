@@ -74,7 +74,7 @@ Renders an animated bounce-chevron button that scrolls the user to the first sec
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. To manually verify: load a published page or the editor preview, confirm the chevron appears at the bottom-center of the hero and clicking it smooth-scrolls to `#section-<id>`.

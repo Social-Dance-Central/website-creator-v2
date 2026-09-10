@@ -66,7 +66,7 @@ Minimal determinate progress-bar UI primitive (a muted track + primary-colored i
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Exercised indirectly through the gallery editors (`GalleryEditor`, `EnhancedGalleryEditor`) which render it during multi-file uploads. Has `role="progressbar"` with `aria-valuenow`, so tests can assert progress via that role.

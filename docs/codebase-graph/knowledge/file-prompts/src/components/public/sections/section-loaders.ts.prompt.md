@@ -91,7 +91,7 @@ Do not widen loaders to a generic ComponentType or cast imported modules; doing 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run SectionRenderer tests and `src/components/public/__tests__/ssg-prerender.test.tsx`, plus `npm run typecheck` for exhaustive loader and prop checks.

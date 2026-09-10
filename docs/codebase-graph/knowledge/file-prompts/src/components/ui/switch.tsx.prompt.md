@@ -79,7 +79,7 @@ Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/defau
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manually test in `/dev/editor`: toggle a switch (e.g. DesignPanel dark mode), confirm thumb slides and bg changes; confirm keyboard focus ring appears.

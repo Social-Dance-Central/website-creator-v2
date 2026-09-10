@@ -70,7 +70,7 @@ Writes `content.text` (HTML string) via `onContentChange({ text: html })`. Paire
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Test via the RichTextEditor integration: `npx vitest run src/components/editor/shared/__tests__/`

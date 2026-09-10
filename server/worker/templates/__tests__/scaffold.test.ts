@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { runInNewContext } from "node:vm";
+import { JSDOM } from "jsdom";
 import { describe, it, expect, vi } from "vitest";
 
 // Mock env that webapp-generator / scaffold might transitively need
@@ -35,6 +36,38 @@ import {
   canonicalHostFromUrl,
   generateLlmsTxt,
 } from "../scaffold.js";
+
+describe("JSON-LD HTML boundary", () => {
+  it.each(["title", "seo_description", "business_name"])(
+    "preserves %s as JSON data without injecting scripts or prerender markers",
+    (field) => {
+      const payload = '</script><!--ROUTE_HEAD:END--><script data-audit-payload>window.auditMarker=1</script>';
+      const html = generateIndexHtml({ title: "Example", [field]: payload, sections: [] });
+      const document = new JSDOM(html).window.document;
+      const json = document.querySelector('[data-schema-org="true"]')?.textContent ?? "";
+      const schemas = JSON.parse(json) as Record<string, unknown>[];
+      expect(schemas.some((schema) => Object.values(schema).includes(payload))).toBe(true);
+      expect(document.querySelector("script[data-audit-payload]")).toBeNull();
+      expect(html.match(/<!--ROUTE_HEAD:END-->/g)).toHaveLength(1);
+
+      // A successful prerender must consume the real marker, never an injected one.
+      const rendered = html.replace(
+        /(<!--ROUTE_HEAD:START-->)([\s\S]*?)(<!--ROUTE_HEAD:END-->)/,
+        "$1<title>Prerendered</title>$3",
+      );
+      const renderedDocument = new JSDOM(rendered).window.document;
+      expect(renderedDocument.querySelector("script[data-audit-payload]")).toBeNull();
+      expect(renderedDocument.title).toBe("Prerendered");
+    },
+  );
+
+  it("round-trips ordinary markup, quotes, ampersands and Unicode", () => {
+    const title = '<strong>Dance & "music"</strong> — 東京';
+    const document = new JSDOM(generateIndexHtml({ title, sections: [] })).window.document;
+    const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "") as { name: string }[];
+    expect(schemas[0]?.name).toBe(title);
+  });
+});
 
 interface GeneratedFormLimiter {
   formRateLimited: (ip?: string) => boolean;

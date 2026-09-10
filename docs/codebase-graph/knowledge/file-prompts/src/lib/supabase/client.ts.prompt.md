@@ -70,7 +70,7 @@ Provide a lazily-initialized, module-level singleton Supabase client used by eve
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/pages/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
@@ -103,8 +103,8 @@ Provide a lazily-initialized, module-level singleton Supabase client used by eve
 - shares_data_with <- src/pages/BlogPost.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
 - shares_data_with <- src/pages/PagePreview.tsx (high)
-- shares_data_with <- src/pages/SectionPage.tsx (high)
 - shares_data_with <- src/pages/SignIn.tsx (high)
+- shares_data_with <- src/pages/section-page/use-section-page-data.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

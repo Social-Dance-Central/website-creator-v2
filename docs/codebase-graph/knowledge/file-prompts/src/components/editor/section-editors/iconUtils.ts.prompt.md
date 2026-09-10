@@ -74,7 +74,7 @@ Lines 26–121 (AVAILABLE_ICONS array): removing or renaming any entry silently 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Covered indirectly by AttributesEditor and HighlightsEditor tests. Verify getIconComponent("unknown") returns Sparkles and getIconComponent(undefined) returns Sparkles.

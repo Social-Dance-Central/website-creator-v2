@@ -101,6 +101,7 @@ Authorization is rechecked separately per page and at worker execution. Brief au
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/routes/__tests__/health.test.ts
+- server/web/routes/__tests__/media-authorization.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/web/middleware/__tests__/auth.test.ts`

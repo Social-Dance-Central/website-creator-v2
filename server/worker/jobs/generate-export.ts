@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { getR2Client } from "../../shared/r2-client.js";
 import { getLogger } from "../../shared/logger.js";
+import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
@@ -175,7 +176,9 @@ export async function handleGenerateExport(
 
     const pageId = jobRow.page_id as string;
     const userId = jobRow.user_id as string;
-    const targetRepo = (jobRow.target_repo as string | null) ?? null;
+    const targetRepo = jobRow.target_repo == null
+      ? null
+      : githubRepositoryNameSchema.parse(jobRow.target_repo);
     if (!userId) {
       throw new Error(`Export job ${jobId} is missing user_id`);
     }
@@ -207,6 +210,16 @@ export async function handleGenerateExport(
     }
     if (!fullPage) {
       throw new Error(`Page not found: ${pageId}`);
+    }
+
+    // Queued rows are client-writable. Recheck the protected DB column, never
+    // settings JSONB or the adapted page, before handing work to the App token.
+    if (targetRepo) {
+      const repositoryConfig = exportPageRepositorySchema.safeParse(fullPage);
+      if (!repositoryConfig.success ||
+        repositoryConfig.data.page.github_repo_name !== targetRepo) {
+        throw new Error("Repository is not configured for this page");
+      }
     }
 
     // Blog data files come from the separate published-blog fetch below, so keep

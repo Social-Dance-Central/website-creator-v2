@@ -81,7 +81,7 @@ Renders the left-aligned hero layout with title and tagline constrained to max-w
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. To exercise: set page.hero_layout="left" in a test page and run `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.

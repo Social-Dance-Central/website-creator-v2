@@ -1,54 +1,221 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { makeQueryBuilder, type QueryBuilderMock } from "../../../test/supabase-mock.js";
+
+const { envMock } = vi.hoisted(() => ({
+  envMock: {
+    SUPABASE_SERVICE_ROLE_KEY: "svc",
+    VITE_SUPABASE_URL: "https://test.supabase.co",
+  } as Record<string, string | undefined>,
+}));
+const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
+const { sendMock, ResendMock } = vi.hoisted(() => {
+  const sendMock = vi.fn();
+  const ResendMock = vi.fn(function () {
+    return { emails: { send: sendMock } };
+  });
+  return { sendMock, ResendMock };
+});
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
+
+vi.mock("../../middleware/rate-limit.js", () => ({
+  uploadLimiter: (_q: any, _s: any, n: any) => n(),
+  formLimiter: (_q: any, _s: any, n: any) => n(),
+  exportLimiter: (_q: any, _s: any, n: any) => n(),
+  globalLimiter: (_q: any, _s: any, n: any) => n(),
+}));
+
+vi.mock("resend", () => ({ Resend: ResendMock }));
+
 import express from "express";
 import request from "supertest";
-const { send, lookup, eq } = vi.hoisted(() => ({ send: vi.fn(), lookup: vi.fn(), eq: vi.fn() }));
-vi.mock("../../config/env.js", () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "test", VITE_SUPABASE_URL: "https://example.test" } }));
-vi.mock("@supabase/supabase-js", () => ({ createClient: () => {
-  const query = { select: () => query, eq: (...args: unknown[]) => { eq(...args); return query; }, abortSignal: () => query, maybeSingle: lookup };
-  return { from: () => query };
-} }));
-vi.mock("../../middleware/rate-limit.js", () => ({ formLimiter: (_req: unknown, _res: unknown, next: () => void) => { next(); } }));
-vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
 import { formRoutes } from "../forms.js";
-const pageId = "123e4567-e89b-12d3-a456-426614174000";
-const sectionId = "223e4567-e89b-12d3-a456-426614174000";
-const saved = { notificationEmail: "owner@example.com", emailSubject: "Saved subject", formTitle: "Contact", fields: [{ id: "name", label: "Your name", type: "text", required: true }] };
-const app = express().use(express.json()).use("/api/v1", formRoutes);
+
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1", formRoutes);
+  return app;
+}
+
+let savedApiKey: string | undefined;
+let savedFromEmail: string | undefined;
+let formQuery: QueryBuilderMock;
+const PAGE_ID = "11111111-1111-4111-8111-111111111111";
+const SECTION_ID = "22222222-2222-4222-8222-222222222222";
+
 beforeEach(() => {
-  vi.clearAllMocks(); vi.stubEnv("RESEND_API_KEY", "test");
-  send.mockResolvedValue({ error: null }); lookup.mockResolvedValue({ data: { content: saved }, error: null });
+  vi.clearAllMocks();
+  // clearAllMocks wipes the constructor's implementation; restore it so
+  // `new Resend(key)` keeps returning an object with our send spy.
+  ResendMock.mockImplementation(function () {
+    return { emails: { send: sendMock } };
+  });
+  envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
+  savedApiKey = process.env.RESEND_API_KEY;
+  savedFromEmail = process.env.RESEND_FROM_EMAIL;
+  envMock.VITE_SUPABASE_URL = "https://test.supabase.co";
+  formQuery = makeQueryBuilder({
+    data: { content: { notificationEmail: "owner@example.com", emailSubject: "Stored subject" } },
+    error: null,
+  });
+  createClientMock.mockReturnValue({ from: vi.fn(() => formQuery) });
+  sendMock.mockResolvedValue({ error: null });
 });
-afterEach(() => vi.unstubAllEnvs());
-function submit(extra: object = {}) { return request(app).post("/api/v1/submit-form").send({ pageId, sectionId, formData: { name: "Visitor" }, ...extra }); }
-describe("saved form configuration", () => {
-  it("ignores injected notification metadata and scopes the lookup to the saved visible form", async () => {
-    const res = await submit({ notificationEmail: "victim@evil.test", emailSubject: "Injected", fields: [{ id: "name", label: "Injected" }] });
-    expect(res.status).toBe(200); expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: [saved.notificationEmail], subject: saved.emailSubject }));
-    expect(eq.mock.calls).toEqual([["id", sectionId], ["page_id", pageId], ["type", "form"], ["visible", true]]);
-    expect(send.mock.calls[0]?.[0].html).toContain("Your name"); expect(send.mock.calls[0]?.[0].html).not.toContain("Injected");
+
+afterEach(() => {
+  if (savedApiKey === undefined) delete process.env.RESEND_API_KEY;
+  else process.env.RESEND_API_KEY = savedApiKey;
+  if (savedFromEmail === undefined) delete process.env.RESEND_FROM_EMAIL;
+  else process.env.RESEND_FROM_EMAIL = savedFromEmail;
+});
+
+describe("POST /submit-form", () => {
+  it("uses stored notification settings and ignores all submitted metadata", async () => {
+    process.env.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com",
+      emailSubject: "Stored subject",
+      formTitle: "Stored title",
+      fields: [{ id: "name", label: "Stored label", type: "text" }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form").send({
+      pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "<script>value</script>" },
+      notificationEmail: "attacker@example.com", emailSubject: "Attacker subject",
+      pageTitle: "Attacker page", formTitle: "Attacker title",
+      fields: [{ id: "name", label: "Attacker label", type: "text" }],
+    });
+    expect(response.status).toBe(200);
+    const email = sendMock.mock.calls[0]?.[0] as { to: string[]; subject: string; html: string };
+    expect(email.to).toEqual(["owner@example.com"]);
+    expect(email.subject).toBe("Stored subject");
+    expect(email.html).toContain("Stored title");
+    expect(email.html).toContain("Stored label");
+    expect(email.html).toContain("&lt;script&gt;value&lt;/script&gt;");
+    expect(email.html).not.toContain("Attacker");
+    expect(formQuery.eq.mock.calls).toEqual([
+      ["id", SECTION_ID], ["page_id", PAGE_ID], ["type", "form"],
+      ["visible", true], ["pages_v2.status", "published"],
+    ]);
+    expect(formQuery.select).toHaveBeenCalledWith("content, pages_v2!inner(id)");
   });
-  it("escapes submitted HTML", async () => {
-    await submit({ formData: { name: "<img src=x onerror=alert(1)>" } });
-    expect(send.mock.calls[0]?.[0].html).toContain("&lt;img"); expect(send.mock.calls[0]?.[0].html).not.toContain("<img");
+
+  it("rejects missing section identity before resolving a recipient", async () => {
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, formData: {}, notificationEmail: "attacker@example.com" });
+    expect(response.status).toBe(400);
+    expect(createClientMock).not.toHaveBeenCalled();
+    expect(sendMock).not.toHaveBeenCalled();
   });
-  it.each([{ formData: {} }, { formData: { unknown: "x" } }, { formData: { name: "x".repeat(10001) } }, { sectionId: "wrong" }])("rejects invalid values/identity: %j", async (payload) => {
-    expect((await submit(payload)).status).toBe(400); expect(send).not.toHaveBeenCalled();
+
+  it("does not send when the page/visible published form lookup finds no match", async () => {
+    process.env.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: null, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
+    expect(response.status).toBe(404);
+    expect(sendMock).not.toHaveBeenCalled();
   });
-  it("does not send for a missing or cross-page form", async () => {
-    lookup.mockResolvedValue({ data: null, error: null }); expect((await submit()).status).toBe(404); expect(send).not.toHaveBeenCalled();
+
+  it.each([
+    { data: null, error: { message: "database unavailable" } },
+    { data: { content: { notificationEmail: "invalid" } }, error: null },
+  ])("fails closed on lookup errors or invalid stored configuration", async (result) => {
+    process.env.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue(result);
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
+    expect(response.status).toBe(500);
+    expect(sendMock).not.toHaveBeenCalled();
   });
-  it("reports lookup outages", async () => {
-    lookup.mockResolvedValue({ data: null, error: { message: "offline" } }); expect((await submit()).status).toBe(503);
+
+  it("fails closed when the server cannot perform the lookup", async () => {
+    envMock.SUPABASE_SERVICE_ROLE_KEY = undefined;
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
+    expect(response.status).toBe(500);
+    expect(sendMock).not.toHaveBeenCalled();
   });
-  it("does not claim delivery when the mail provider is unconfigured", async () => {
-    vi.stubEnv("RESEND_API_KEY", ""); expect((await submit()).status).toBe(503); expect(send).not.toHaveBeenCalled();
+
+  it("400s when the required formData is missing", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID });
+
+    expect(res.status).toBe(400);
   });
-  it("supports explicitly notification-free forms", async () => {
-    lookup.mockResolvedValue({ data: { content: { ...saved, notificationEmail: "" } }, error: null });
-    expect((await submit()).status).toBe(200); expect(send).not.toHaveBeenCalled();
+
+  it("200s without sending when no notificationEmail is provided", async () => {
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {} }, error: null });
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" } });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      success: true,
+      message: "Form received (no email configured)",
+    });
+    expect(sendMock).not.toHaveBeenCalled();
   });
-  it("returns a safe error on provider failure", async () => {
-    send.mockRejectedValue(new Error("secret")); const res = await submit(); expect(res.status).toBe(500); expect(JSON.stringify(res.body)).not.toContain("secret");
+
+  it("503s when RESEND_API_KEY is unset", async () => {
+    delete process.env.RESEND_API_KEY;
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
+
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ success: false, error: "Form delivery is temporarily unavailable" });
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it("500s when Resend returns an error", async () => {
+    process.env.RESEND_API_KEY = "re_key";
+    sendMock.mockResolvedValue({ error: { message: "x" } });
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  });
+
+  it("200s and sends when Resend resolves without an error", async () => {
+    process.env.RESEND_API_KEY = "re_key";
+    sendMock.mockResolvedValue({ error: null });
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true });
+    expect(sendMock).toHaveBeenCalled();
+  });
+
+  it("500s when Resend throws", async () => {
+    process.env.RESEND_API_KEY = "re_key";
+    sendMock.mockRejectedValue(new Error("network down"));
+    const res = await request(makeApp())
+      .post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  });
+});
+
+
+describe("form submission bounds", () => {
+  it.each([{}, { unknown: "value" }, { name: "" }, { name: "x".repeat(10001) }])("rejects invalid values %j", async (formData) => {
+    process.env.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com", fields: [{ id: "name", label: "Name", type: "text", required: true }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form").send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData });
+    expect(response.status).toBe(400);
+    expect(sendMock).not.toHaveBeenCalled();
   });
 });

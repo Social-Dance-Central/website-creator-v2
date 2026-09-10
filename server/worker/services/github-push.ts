@@ -135,13 +135,11 @@ export async function getExistingTree(
   repoFullName: string,
   commitSha: string
 ): Promise<{ treeSha: string | null; entries: Map<string, string> }> {
-  const empty = { treeSha: null, entries: new Map<string, string>() };
   try {
     const commitResp = await fetchWithRetry(
       `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
       { headers: githubHeaders(token) }
     );
-    if (commitResp.status === 404) return empty;
     if (!commitResp.ok) throw new Error("Could not read existing commit");
 
     const commitData = await commitResp.json() as GitHubCommitDetailData;

@@ -9,20 +9,20 @@
 
 | Method | Path | Middleware | File |
 |---|---|---|---|
-| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:29 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:102 |
-| POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:118 |
+| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:30 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:121 |
+| POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:110 |
 | POST | `/check-repo` | requireAuth, repoProbeLimiter, validate(…) | server/web/routes/github.ts:30 |
 | GET | `/health` | — | server/web/routes/health.ts:13 |
 | GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:26 |
 | GET | `/readiness` | — | server/web/routes/health.ts:46 |
 | POST | `/upload-url` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:85 |
 | POST | `/upload-svg` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:121 |
-| POST | `/delete-media` | requireAuth, validate(…), authorizeOwnership | server/web/routes/media.ts:133 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:166 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:220 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:284 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:318 |
+| POST | `/delete-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:133 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:167 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:221 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…), authorizeOwnership | server/web/routes/media.ts:285 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…), authorizeOwnership | server/web/routes/media.ts:319 |
 
 ## Section renderer ↔ editor matrix
 
@@ -63,8 +63,9 @@
 
 - `src/hooks/editor/use-auto-backup.ts` — UseAutoBackupResult, useAutoBackup
 - `src/hooks/editor/use-autosave.ts` — useAutosave
-- `src/hooks/editor/use-backup-recovery.ts` — UseBackupRecoveryResult, useBackupRecovery
+- `src/hooks/editor/use-backup-recovery.ts` — BackupRecoveryOptions, UseBackupRecoveryResult, useBackupRecovery
 - `src/hooks/editor/use-before-unload.ts` — useBeforeUnload
+- `src/hooks/editor/use-editor-publish.ts` — useEditorPublish
 - `src/hooks/editor/use-export.ts` — UseExportResult, useExport
 - `src/hooks/editor/use-keyboard-shortcuts.ts` — UseKeyboardShortcutsOptions, useKeyboardShortcuts
 - `src/hooks/editor/use-page-crud.ts` — UsePageCrudResult, usePageCrud
@@ -91,10 +92,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/
 
-- backfill-image-variants.ts — 79 LOC — (no exports)
-- export-local.ts — 77 LOC — (no exports)
-- graphify.ts — 67 LOC — (no exports)
-- migrate-media-prefixes.ts — 1050 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
+- backfill-image-variants.ts — 95 LOC — (no exports)
+- export-local.ts — 93 LOC — (no exports)
+- graphify.ts — 77 LOC — (no exports)
+- migrate-media-prefixes.ts — 1066 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 33 LOC — (no exports)
 - section-scaffold.ts — 234 LOC — SectionScaffoldOptions, PlannedFile, SectionScaffoldPlan, parseSectionScaffoldArgs, createSectionScaffoldPlan, applySectionScaffoldPlan
 
@@ -105,16 +106,20 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/graphlib/
 
-- knowledge-emit.ts — 653 LOC — BuildOptions, BuildOutcome, buildKnowledge
+- artifact-io.ts — 29 LOC — syncArtifacts
+- knowledge-compile.ts — 651 LOC — BuildOptions, BuildOutcome, KnowledgeInputs, KnowledgeCompilation, compileKnowledge
+- knowledge-emit.ts — 40 LOC — readKnowledgeInputs, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
 - scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
-- structural.ts — 410 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
+- structural.ts — 416 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +9 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
 - validate.ts — 101 LOC — ValidationResult, validateKnowledge, findCycles
 
 ### scripts/graphlib/__tests__/
 
+- artifact-io.test.ts 🧪 — 46 LOC — (no exports)
+- knowledge-compile.test.ts 🧪 — 68 LOC — (no exports)
 - prompts.test.ts 🧪 — 165 LOC — (no exports)
 - scan.test.ts 🧪 — 365 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
@@ -129,15 +134,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 47 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 254 LOC — generateGitHubAppJWT, getInstallationOwner, clearGitHubTokenCache, getInstallationAccessToken
+- github-repository.ts — 11 LOC — githubRepositoryNameSchema, exportPageRepositorySchema
 - github-request.ts — 54 LOC — fetchWithRetry
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
 - media-keys.ts — 7 LOC — isPageMediaKey
-- page-adapter.ts — 389 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
+- page-adapter.ts — 479 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SectionBackgroundSlots, +3 more
+- pg-boss-lifecycle.ts — 222 LOC — LifecycleLog, isTransientDbError, BackoffPolicy, STARTUP_BACKOFF, backoffDelayMs, RELEASE_STEP_TIMEOUT_MS, releasePgBoss, RetryInfo, ConnectWithRetryOptions, connectWithRetry
 - queue-policy.ts — 10 LOC — DEAD_LETTER_QUEUE, JOB_QUEUES, queuePolicy
 - r2-client.ts — 17 LOC — getR2Client
-- r2-media.ts — 487 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
-- safe-download.ts — 88 LOC — isPublicAddress, resolvePublicUrl, safeFetch
+- r2-media.ts — 489 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
+- safe-download.ts — 89 LOC — isPublicAddress, resolvePublicUrl, safeFetch
 - sanitize-svg.ts — 28 LOC — sanitizeSvg
 - sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
@@ -147,9 +154,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.test.ts 🧪 — 233 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
 - logger.test.ts 🧪 — 72 LOC — (no exports)
-- page-adapter.test.ts 🧪 — 397 LOC — (no exports)
+- page-adapter.test.ts 🧪 — 535 LOC — (no exports)
+- pg-boss-lifecycle.test.ts 🧪 — 263 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 404 LOC — (no exports)
-- r2-media.test.ts 🧪 — 357 LOC — (no exports)
+- r2-media.test.ts 🧪 — 368 LOC — (no exports)
 - safe-download-transport.test.ts 🧪 — 53 LOC — (no exports)
 - safe-download.test.ts 🧪 — 23 LOC — (no exports)
 - sanitize-svg.test.ts 🧪 — 23 LOC — (no exports)
@@ -157,11 +165,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/test/
 
-- supabase-mock.ts — 96 LOC — QueryResult, QueryBuilderMock, makeQueryBuilder, SupabaseClientMock, SupabaseClientMockOptions, makeSupabaseClient
+- supabase-mock.ts — 98 LOC — QueryResult, QueryBuilderMock, makeQueryBuilder, SupabaseClientMock, SupabaseClientMockOptions, makeSupabaseClient
 
 ### server/web/
 
-- index.ts — 112 LOC — (no exports)
+- index.ts — 122 LOC — (no exports)
 - instrument.ts — 6 LOC — (no exports)
 
 ### server/web/__tests__/
@@ -210,41 +218,43 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/
 
-- exports.ts — 143 LOC — exportRoutes
-- forms.ts — 208 LOC — formRoutes
+- exports.ts — 162 LOC — exportRoutes
+- forms.ts — 193 LOC — formRoutes
 - github.ts — 66 LOC — githubRoutes
 - health.ts — 62 LOC — healthRoutes
-- media.ts — 365 LOC — mediaRoutes
+- media.ts — 366 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
-- exports.test.ts 🧪 — 256 LOC — (no exports)
-- forms.test.ts 🧪 — 55 LOC — (no exports)
+- exports.test.ts 🧪 — 303 LOC — (no exports)
+- forms.test.ts 🧪 — 222 LOC — (no exports)
 - github.test.ts 🧪 — 123 LOC — (no exports)
 - health.test.ts 🧪 — 114 LOC — (no exports)
+- media-authorization.test.ts 🧪 — 86 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 262 LOC — (no exports)
 - media.test.ts 🧪 — 260 LOC — (no exports)
 - readiness.test.ts 🧪 — 211 LOC — (no exports)
 
 ### server/web/services/
 
+- form-config.ts — 42 LOC — FormField, loadPublishedFormConfig
 - health-checks.ts — 142 LOC — CheckStatus, CheckResult, ReadinessResult, runReadinessChecks
-- job-queue.ts — 130 LOC — isQueueConfigured, enqueue, checkQueueConnection, stopWebBoss
+- job-queue.ts — 167 LOC — isQueueConfigured, enqueue, checkQueueConnection, stopWebBoss
 
 ### server/web/services/__tests__/
 
 - health-checks.test.ts 🧪 — 64 LOC — (no exports)
-- job-queue.test.ts 🧪 — 43 LOC — (no exports)
+- job-queue.test.ts 🧪 — 116 LOC — (no exports)
 
 ### server/worker/
 
-- index.ts — 279 LOC — (no exports)
+- index.ts — 385 LOC — (no exports)
 - instrument.ts — 6 LOC — (no exports)
 
 ### server/worker/__tests__/
 
-- index.coverage.test.ts 🧪 — 399 LOC — (no exports)
-- index.test.ts 🧪 — 326 LOC — (no exports)
+- index.coverage.test.ts 🧪 — 604 LOC — (no exports)
+- index.test.ts 🧪 — 329 LOC — (no exports)
 
 ### server/worker/config/
 
@@ -257,15 +267,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 366 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
+- generate-export.ts — 379 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
 - generate-image-variants.ts — 232 LOC — handleGenerateImageVariants
 - push-to-github.ts — 92 LOC — handlePushToGitHub
 - transcode-video.ts — 140 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.e2e.test.ts 🧪 — 307 LOC — (no exports)
-- generate-export.test.ts 🧪 — 414 LOC — (no exports)
+- generate-export.e2e.test.ts 🧪 — 308 LOC — (no exports)
+- generate-export.test.ts 🧪 — 449 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
@@ -274,10 +284,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - export-artifact.ts — 66 LOC — createExportArtifact, loadExportArtifact
 - file-collector.ts — 472 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
-- github-push.ts — 578 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
+- github-push.ts — 576 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 45 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
-- media-embedder.ts — 453 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
+- media-embedder.ts — 470 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
 - media-job-access.ts — 19 LOC — MediaJob, authorizeMediaJob
 - webapp-generator.ts — 483 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
@@ -287,10 +297,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - chrome-export-safety.test.ts 🧪 — 135 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 207 LOC — (no exports)
 - file-collector.test.ts 🧪 — 469 LOC — (no exports)
-- github-push.test.ts 🧪 — 1246 LOC — (no exports)
+- github-push.test.ts 🧪 — 1283 LOC — (no exports)
 - job-status.test.ts 🧪 — 74 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
-- media-embedder.test.ts 🧪 — 490 LOC — (no exports)
+- media-embedder.test.ts 🧪 — 604 LOC — (no exports)
 - media-job-access.test.ts 🧪 — 27 LOC — (no exports)
 - sentry-export-safety.test.ts 🧪 — 80 LOC — (no exports)
 - webapp-generator.test.ts 🧪 — 153 LOC — (no exports)
@@ -298,12 +308,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1824 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
+- scaffold.ts — 1755 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1286 LOC — (no exports)
+- generated-project.test.ts 🧪 — 67 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1319 LOC — (no exports)
 
 ### src/
 
@@ -317,7 +328,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorErrorBoundary.tsx — 242 LOC — EditorErrorBoundary
-- EditorLayout.tsx — 535 LOC — EditorLayout
+- EditorLayout.tsx — 443 LOC — EditorLayout
 - EditorSidebar.tsx — 335 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 309 LOC — EditorToolbar
@@ -337,7 +348,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorRecovery.test.tsx 🧪 — 306 LOC — (no exports)
 - EditorSidebar.test.tsx 🧪 — 244 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
-- EditorToolbar.test.tsx 🧪 — 256 LOC — (no exports)
+- EditorToolbar.test.tsx 🧪 — 266 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
 - PageSelector.test.tsx 🧪 — 108 LOC — (no exports)
 - PanelErrorBoundary.test.tsx 🧪 — 92 LOC — (no exports)
@@ -346,7 +357,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 713 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 515 LOC — AdvancedPanel
 - AnimationEditor.tsx — 138 LOC — AnimationEditor
 - BlogPanel.tsx — 576 LOC — BlogPanel
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
@@ -404,6 +415,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SEOPanel.test.tsx 🧪 — 197 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - TypographyEditor.test.tsx 🧪 — 131 LOC — (no exports)
+
+### src/components/editor/panels/advanced/
+
+- tracking-settings-groups.tsx — 213 LOC — buildTrackingSettingsGroups
 
 ### src/components/editor/panels/seo/
 
@@ -750,12 +765,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/constants/
 
-- colors.ts — 23 LOC — DEFAULT_COLORS, DEFAULT_ASSETS
 - defaults.ts — 51 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
-- hero-layouts.ts — 20 LOC — HERO_LAYOUT, HeroLayoutValue, HERO_LAYOUTS
-- index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
-- navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
 - section-types.ts — 94 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
 
 ### src/constants/__tests__/
@@ -774,22 +785,24 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - use-auto-backup.ts — 115 LOC — UseAutoBackupResult, useAutoBackup
 - use-autosave.ts — 26 LOC — useAutosave
-- use-backup-recovery.ts — 71 LOC — UseBackupRecoveryResult, useBackupRecovery
+- use-backup-recovery.ts — 93 LOC — BackupRecoveryOptions, UseBackupRecoveryResult, useBackupRecovery
 - use-before-unload.ts — 29 LOC — useBeforeUnload
+- use-editor-publish.ts — 59 LOC — useEditorPublish
 - use-export.ts — 189 LOC — UseExportResult, useExport
 - use-keyboard-shortcuts.ts — 53 LOC — UseKeyboardShortcutsOptions, useKeyboardShortcuts
-- use-page-crud.ts — 185 LOC — UsePageCrudResult, usePageCrud
+- use-page-crud.ts — 191 LOC — UsePageCrudResult, usePageCrud
 
 ### src/hooks/editor/__tests__/
 
 - use-auto-backup.coverage.test.ts 🧪 — 194 LOC — (no exports)
 - use-auto-backup.test.ts 🧪 — 148 LOC — (no exports)
 - use-autosave.test.ts 🧪 — 49 LOC — (no exports)
-- use-backup-recovery.test.ts 🧪 — 211 LOC — (no exports)
-- use-before-unload.test.ts 🧪 — 119 LOC — (no exports)
+- use-backup-recovery.test.ts 🧪 — 286 LOC — (no exports)
+- use-before-unload.test.ts 🧪 — 131 LOC — (no exports)
+- use-editor-publish.test.ts 🧪 — 137 LOC — (no exports)
 - use-export.test.ts 🧪 — 245 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
-- use-page-crud.test.ts 🧪 — 340 LOC — (no exports)
+- use-page-crud.test.ts 🧪 — 477 LOC — (no exports)
 
 ### src/hooks/public/
 
@@ -878,7 +891,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/__tests__/
 
-- history.test.ts 🧪 — 128 LOC — (no exports)
+- history.test.ts 🧪 — 140 LOC — (no exports)
 - panel-summaries.test.ts 🧪 — 220 LOC — (no exports)
 
 ### src/lib/media/
@@ -950,7 +963,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/__tests__/
 
-- adapters.roundtrip.test.ts 🧪 — 83 LOC — (no exports)
+- adapters.roundtrip.test.ts 🧪 — 230 LOC — (no exports)
 - adapters.test.ts 🧪 — 1222 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
@@ -962,11 +975,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
 - DevEditorPreview.tsx — 286 LOC — DevEditorPreview
-- Edit.tsx — 180 LOC — Edit
+- Edit.tsx — 181 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 568 LOC — SectionPage
+- SectionPage.tsx — 464 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -986,15 +999,23 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionPage.test.tsx 🧪 — 210 LOC — (no exports)
 - SignIn.test.tsx 🧪 — 131 LOC — (no exports)
 
+### src/pages/section-page/
+
+- use-section-page-data.ts — 54 LOC — useSectionPageData
+- use-section-page-head.ts — 57 LOC — useSectionPageHead
+
+### src/pages/section-page/__tests__/
+
+- use-section-page-data.test.ts 🧪 — 77 LOC — (no exports)
+
 ### src/schemas/
 
 - blog.ts — 24 LOC — blogPostSchema
 - button.ts — 230 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
-- common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
-- index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
+- common.ts — 137 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - page.ts — 249 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 325 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
-- section.ts — 178 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
+- section-content.ts — 331 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
+- section.ts — 185 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
@@ -1004,6 +1025,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.test.ts 🧪 — 66 LOC — (no exports)
 - page.test.ts 🧪 — 76 LOC — (no exports)
 - section-content.test.ts 🧪 — 57 LOC — (no exports)
+- section-type-sql-parity.test.ts 🧪 — 131 LOC — (no exports)
 - section.test.ts 🧪 — 85 LOC — (no exports)
 - translation.test.ts 🧪 — 48 LOC — (no exports)
 
@@ -1011,14 +1033,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth-store.ts — 50 LOC — AuthState, AuthActions, AuthStore, useAuthStore
 - chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- editor-store.ts — 435 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- editor-store.ts — 449 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
 - index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
 - ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/
 
 - auth-store.test.ts 🧪 — 64 LOC — (no exports)
-- editor-store.test.ts 🧪 — 693 LOC — (no exports)
+- editor-store.test.ts 🧪 — 714 LOC — (no exports)
 - ui-store.test.ts 🧪 — 97 LOC — (no exports)
 
 ### src/test/

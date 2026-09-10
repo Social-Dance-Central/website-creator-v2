@@ -6,11 +6,11 @@ How the **Publish** button turns a page into a standalone website and pushes it 
 
 ```
 Browser (editor)
-  │  click "Publish Changes"  (src/components/editor/EditorLayout.tsx → useExport)
+  │  click "Publish Changes"  (EditorLayout → useEditorPublish → useExport)
   ▼
 POST /api/v1/exports                         [WEB service]
-  │  1. insert row into export_jobs (Supabase, via service-role client)
-  │  2. pgboss.send("generate-export", { jobId })
+  │  1. authorize page editing and the protected repository destination
+  │  2. insert export_jobs row, then enqueue generate-export
   ▼
 ┌──────────────────────────────────────────────┐
 │  POSTGRES (Supabase)  ← the ONLY link between │
@@ -32,6 +32,28 @@ Browser polls GET /api/v1/exports/:id  →  "Published successfully" toast
 ```
 
 Status lifecycle: `queued → generating → generated → pushing → done` (or `failed`). If the page has **no** target repo, `generated` is the terminal success state.
+
+## Authorization and consistency boundaries
+
+- `useEditorPublish` saves before requesting an export. `usePageCrud` serializes saves per
+  editor store and only acknowledges the submitted page snapshot. Edits made while a save
+  is pending remain unsaved and stop that publish attempt. Blank repository fields produce
+  a download-only request.
+- The export route and generation worker both authorize the caller's page-edit access and
+  compare a requested bare repository name against **`pages_v2.github_repo_name`**. The
+  worker repeats the check because queued job rows are client-writable. Writable settings
+  JSONB and the adapted page are not repository authorization sources. Administrators must
+  approve and populate the protected column for legacy JSONB-only configurations.
+- Publishing requires a complete read of the current GitHub commit/tree. Read failures,
+  deadlines, missing tree SHAs, and truncated recursive trees fail the job before tree writes.
+- Fallback media embedding enforces its 10 MiB limit during streaming and applies 30-second
+  deadlines separately to HEAD and GET/body operations. Failed temporary files are removed;
+  other batch members may still succeed. R2-configured generation bypasses this embedding
+  path. These bounds do not implement a destination/redirect egress policy.
+- Metadata JSON-LD escapes `<` before entering an HTML script element, including in the
+  initial shell before per-route head replacement. Intentional script sections remain a
+  separate author capability.
+
 
 ## Deployment topology (Railway, two services, same repo)
 
@@ -71,6 +93,16 @@ Railway's railpack build runs `npm install` (not `npm ci`) and the **lockfile do
 - **Not** the direct connection (`db.<ref>.supabase.co:5432`) — it's IPv6-only and times out from Railway with `connect ETIMEDOUT …:5432` (Cloudflare IPs).
 - **Not** the transaction pooler (port 6543) — pg-boss needs session features.
 - Both services must use the **same** value. The pg-boss queue tables live in this database — it is the only channel between web and worker. If they differ, the web enqueues to one DB and the worker polls another → jobs never process.
+
+### Connection budget: the session pooler has ~15 client slots, and deploys double-count
+The session pooler rejects the 16th client with `(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to pool_size: 15`. pg-boss is the **only** raw-Postgres consumer (supabase-js is HTTP), one `PgBoss` instance = one `pg.Pool`, and the caps are code constants: `WORKER_DB_POOL_MAX = 2` (`server/worker/index.ts`), `WEB_DB_POOL_MAX = 2` (`server/web/services/job-queue.ts`), `max: 1` in the one-shot scripts (`scripts/export-local.ts`, `backfill-image-variants.ts`, `migrate-media-prefixes.ts`).
+
+- **Deploy overlap counts twice.** Railway keeps the old replicas running — and still polling, so their sockets never idle out — until the new ones pass `/api/v1/health`, which only turns 200 after pg-boss is connected and every queue is wired. Both generations therefore hold pools at once. The budget is
+  `2 × (WORKER_DB_POOL_MAX × worker numReplicas + WEB_DB_POOL_MAX × web numReplicas) + headroom ≤ pool_size` → currently `2 × (2×2 + 2×1) = 12 ≤ 15`, leaving 3 slots for a `psql` session or **one** ad-hoc script. Two scripts during a deploy do not fit. The old `4×2 + 3 = 11` budget ignored overlap and exhausted the pooler on every worker deploy (Sentry: worker-startup `EMAXCONNSESSION` at `createQueue`).
+- **Startup retries transient pooler errors in-process.** `server/shared/pg-boss-lifecycle.ts` retries capacity/connection/lock-conflict errors (matched by message + SQLSTATE) with jittered backoff for ≤ 8 attempts / ≤ 75 s of backoff plus one final attempt (~90 s worst case) — under the worker's `healthcheckTimeout = 120` — building a **fresh** `PgBoss` per attempt and closing the previous pool with a bounded release (a failed `start()` leaves pg-boss permanently "starting" and makes its `stop()` a no-op, so the pool must be closed directly). Meanwhile the healthcheck reports `503 {status:"connecting", attempt:n, retryInMs}`. Non-transient errors (bad password, syntax) still exit on the first attempt. The web side releases its orphaned pool the same way when its lazy `start()` fails, and refuses to build a new one once shutdown has begun.
+- **`VARIANT_WORKER_CONCURRENCY` shares the worker's 2-client pool.** Each unit adds one poller (checkouts queue for milliseconds, so the budget is unaffected), but at high values (≥ 8) many pollers can wait on two clients during the 120 s maintenance sweep and trip the 10 s checkout timeout. Raise `WORKER_DB_POOL_MAX` (and re-run the sum) before going that high. Worker queries are also bounded at 60 s (`query_timeout`/`statement_timeout`) so a black-holed socket cannot permanently wedge a client.
+- **`schedule: false` / `supervise: false` where nothing needs them.** pg-boss defaults `schedule: true`, which adds an internal `__pgboss__send-it` poller + cron/clock-skew intervals to every instance; nothing here schedules cron jobs. Only the worker supervises (expire/archive/drop) — the web instance and scripts just `send()`.
+- **Ops escape hatch (no code change):** Supabase Dashboard → Project Settings → Database → Connection pooling → **Pool Size**. Raising it consumes real Postgres backends of the compute tier; do that (and re-run the sum) *before* raising either service's `numReplicas` or the pool caps. Inspect live usage with `SELECT application_name, count(*) FROM pg_stat_activity GROUP BY 1` through the pooler — sessions are tagged `pgboss-worker` / `pgboss-web`.
 
 ### pg-boss v10 does **not** auto-create queues
 `work()`/`send()` against a queue that was never created with `createQueue()` **silently no-op** (no error). Symptom: `export_jobs` rows pile up at `queued`, worker logs `Listening for jobs` but processes nothing, `pgboss.job` is empty, `pgboss.queue` has only `__pgboss__send-it`. Every `work()`/`send()` site calls idempotent `boss.createQueue(name)` first (`worker/index.ts`, `web/routes/exports.ts`, `worker/jobs/generate-export.ts`). pg-boss v10 columns are snake_case (`pgboss.job.created_on`).
@@ -149,6 +181,11 @@ Published sites are **statically prerendered** at build time (the export's `npm 
   - `scaffold.test.ts` → "Exported page wrappers delegate to shared renderers" — fails if a wrapper forks section-rendering logic instead of delegating to `PublicLanding`/`SectionPagePreview`.
   - `export-import-resolution.test.ts` — the collected-import net (above).
   - The committed **codebase-graph** staleness gate flags when a shared renderer or `scaffold.ts` changes without its prompt being re-reviewed (advisory backstop).
+- **Generated-project build test**: `server/worker/templates/__tests__/generated-project.test.ts`
+  builds client and SSR bundles and executes the native `templates/prerender.mjs` against
+  home, child, blog and 404 routes. It reuses installed dependencies without network access.
+  The root `npm run build` copies this native asset beside compiled `scaffold.js`; keep that
+  packaging step whenever changing worker compilation.
 - **Manual, before merging a change that touches the render path or scaffold** (highest-fidelity — real Rolldown build + real hydration): run the full-build harness above, then serve `dist/` (`node server.js`) and load `/`, a child page, and a blog post in a real browser. Confirm the browser console shows **zero** React hydration errors (`Hydration failed`, `Text content did not match`) and the error boundary is not tripped — a hydration mismatch is the definitive signal that the static render diverged from the dynamic one.
 
 ## Troubleshooting

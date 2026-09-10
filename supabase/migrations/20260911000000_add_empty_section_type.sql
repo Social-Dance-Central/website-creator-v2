@@ -1,0 +1,23 @@
+-- Add the 'empty' section type. The `sections.type` column is the
+-- `section_type_v2` enum and the save RPC casts incoming JSON to it
+-- (`::section_type_v2`), so this value must exist before a section of type
+-- 'empty' can be saved — otherwise save_full_page fails with
+-- `22P02 invalid input value for enum section_type_v2: "empty"`.
+--
+-- An 'empty' section is a spacer/blank block: it is offered by the editor's Add
+-- Section dialog and declared by `sectionTypeSchema` (src/schemas/section.ts) and
+-- `SECTION_TYPE` (src/constants/section-types.ts), but — unlike 'hero' and
+-- 'metadata' — it never got an ADD VALUE migration. On any database built from
+-- these migrations (a fresh/local/CI stack) saving a page containing an empty
+-- section therefore fails outright. No table, RPC or `design`/`content` JSONB
+-- change is required — this is purely an additive enum value.
+--
+-- `src/schemas/__tests__/section-type-sql-parity.test.ts` now parses this
+-- directory and fails if a zod enum value has no matching SQL enum value, so
+-- the class of bug this migration fixes cannot silently recur.
+--
+-- ADD VALUE is idempotent here via IF NOT EXISTS (Postgres 10+). On Postgres
+-- 12+ this runs fine inside the migration transaction because the new value is
+-- not used within the same transaction.
+
+ALTER TYPE section_type_v2 ADD VALUE IF NOT EXISTS 'empty';

@@ -85,7 +85,7 @@ Line 54: `position: fixed` on KineticDecorBackground — this places the layer r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file covers this component. Manual verification: view the sign-in page at /sign-in, confirm the background marks render and float (with animation), then verify they are absent from the accessibility tree (aria-hidden). Test KineticDecorRow by inspecting the editor sidebar footer.

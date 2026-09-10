@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
   "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
-  "reviewed_hash": "aa065c5e4b5f",
+  "reviewed_hash": "fc5315214a69",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="414" blast_radius="low" current_hash="aa065c5e4b5f" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="449" blast_radius="low" current_hash="fc5315214a69" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Exercise handleGenerateExport authorization, RPC/generation failures, success pa
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

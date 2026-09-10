@@ -33,8 +33,9 @@ export async function resolvePublicUrl(raw: string): Promise<{ url: URL; address
 }
 
 /** Bounded download with DNS pinning and complete redirect revalidation. No cookies or credentials. */
-export async function safeFetch(raw: string, options: { maxBytes?: number; timeoutMs?: number; method?: "GET" | "HEAD" } = {}): Promise<Response> {
-  const signal = AbortSignal.timeout(options.timeoutMs ?? 20_000);
+export async function safeFetch(raw: string, options: { signal?: AbortSignal; maxBytes?: number; timeoutMs?: number; method?: "GET" | "HEAD" } = {}): Promise<Response> {
+  const deadline = AbortSignal.timeout(options.timeoutMs ?? 20_000);
+  const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
   const maxBytes = options.maxBytes ?? 10 * 1024 * 1024;
   let next = raw;
   for (let hop = 0; hop <= 3; hop++) {

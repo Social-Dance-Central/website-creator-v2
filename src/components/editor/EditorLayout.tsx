@@ -19,9 +19,8 @@ import { useAutosave } from "@/hooks/editor/use-autosave";
 import { SaveRecovery } from "./SaveRecovery";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
-import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
-import { useExport } from "@/hooks/editor/use-export";
-import { toast } from "sonner";
+import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
+import { useEditorPublish } from "@/hooks/editor/use-editor-publish";
 import { useBeforeUnload } from "@/hooks/editor/use-before-unload";
 import { useKeyboardShortcuts } from "@/hooks/editor/use-keyboard-shortcuts";
 import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
@@ -34,7 +33,6 @@ import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
-import type { BackupEntry } from "@/lib/backup";
 import type { Page, Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -108,8 +106,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
-  const [isPublishing, setIsPublishing] = useState(false);
-  const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
   // Pending "+"-gap insertion: which section to insert after, plus any envelope
   // overrides (e.g. sub-page child linkage). null = picker dialog closed.
   const [addGap, setAddGap] = useState<{
@@ -117,10 +113,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     overrides?: Partial<Section>;
   } | null>(null);
 
-  useAutosave(storeApi, savePage, recoverableBackup === null);
+  const { handlePublish, isPublishing, isMonitoringPaused, exportError, checkAgain } = useEditorPublish(storeApi, savePage);
+  const { backup: recoverableBackup, handleRestore: handleRestoreBackup, handleDiscard: handleDiscardBackup } =
+    useBackupRecovery(storeApi, {
+      skipRecovery: skipBackupRecovery,
+      onResolved: onBackupRecoveryResolved,
+    });
 
-  // Export / publish
-  const { startExport, isExporting, status: exportStatus, result: exportResult, error: exportError, isMonitoringPaused, checkAgain } = useExport();
+  useAutosave(storeApi, savePage, recoverableBackup === null);
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime, triggerBackup } = useAutoBackup(storeApi);
@@ -199,31 +199,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     storeApi.temporal.getState().redo();
   }, [storeApi]);
 
-  // Backup recovery: check once when page loads
-  useEffect(() => {
-    if (!page?.id) return;
-    // A retry must still offer any unresolved previous-session backup.
-    if (skipBackupRecovery) return;
-    const backup = getLatestBackup(page.id);
-    if (!backup || !isBackupNewer(backup, page.updated_at ?? null)) {
-      onBackupRecoveryResolved?.();
-      return;
-    }
-    // Skip when the backup's content matches the saved version — there are no
-    // real changes to recover, so showing the dialog would just be noise. Full
-    // backups compare the whole page (palette/hero/SEO + sections); normalized
-    // legacy backups carry only sections (no id), so compare just those.
-    const isLegacy = (backup.page as Partial<Page>).id === undefined;
-    const matchesSaved = isLegacy
-      ? JSON.stringify(backup.page.sections ?? []) === JSON.stringify(page.sections ?? [])
-      : JSON.stringify(backup.page) === JSON.stringify(page);
-    if (matchesSaved) {
-      onBackupRecoveryResolved?.();
-      return;
-    }
-    setRecoverableBackup(backup);
-  }, [page?.id, skipBackupRecovery]); // eslint-disable-line react-hooks/exhaustive-deps
-
   /* v8 ignore start */
   const handleSidebarResize = (sizes: number[]) => {
     const newSize = sizes[0];
@@ -299,73 +274,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   // Keyboard shortcuts: Ctrl+S save, Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen
   useKeyboardShortcuts(storeApi, { onSave: () => { void handleSave(); } });
 
-  const handlePublish = useCallback(async () => {
-    if (!page?.id) return;
-    setIsPublishing(true);
-    try {
-      // Persist current in-memory edits before exporting — the export worker
-      // reads the last-saved DB state, so without this unsaved changes would
-      // be silently excluded from the published output.
-      const saved = await savePage();
-      if (!saved) {
-        toast.error("Publish failed", {
-          description: "Couldn't save your latest changes. Please try again.",
-        });
-        return;
-      }
-      await startExport(page.id, page.github_repo_name ?? undefined);
-    } finally {
-      setIsPublishing(false);
-    }
-  }, [page?.id, page?.github_repo_name, savePage, startExport]);
-
-  // Surface the export outcome once polling resolves to a terminal state.
-  // Deliberately generic: never expose GitHub URLs or raw push/repo errors to
-  // users (the repos are private/internal). Real errors go to the console.
-  useEffect(() => {
-    if (exportStatus === "done") {
-      const downloadUrl = exportResult?.downloadUrl;
-      toast.success("Published successfully", {
-        // 3px brand mark-v left edge (§3.4B, placement 4/4). Only this toast.
-        className: "chrome-publish-toast",
-        description: "May take up to 2 min to go live.",
-        // Surface the downloadable backup ZIP when the worker produced one
-        // (only when R2 is configured — see generate-export.ts).
-        ...(downloadUrl
-          ? {
-              action: {
-                label: "Download .zip",
-                onClick: () => { window.open(downloadUrl, "_blank", "noopener,noreferrer"); },
-              },
-            }
-          : {}),
-      });
-    } else if (exportStatus === "failed") {
-      toast.error("Publish failed", {
-        description: "Something went wrong while publishing. Please try again.",
-      });
-    }
-  }, [exportStatus, exportResult]);
-
-  const handleRestoreBackup = useCallback(() => {
-    if (!recoverableBackup) return;
-    // Merge the backup snapshot onto the current page. A full backup overrides
-    // palette/hero/SEO/styles + sections; a normalized legacy backup carries only
-    // sections, so the merge restores just those (as it did before).
-    storeApi.getState().setPage({
-      ...(page ?? ({} as Page)),
-      ...recoverableBackup.page,
-    });
-    onBackupRecoveryResolved?.();
-    setRecoverableBackup(null);
-  }, [recoverableBackup, page, storeApi, onBackupRecoveryResolved]);
-
-  const handleDiscardBackup = useCallback(() => {
-    if (page?.id) clearBackups(page.id);
-    onBackupRecoveryResolved?.();
-    setRecoverableBackup(null);
-  }, [page?.id, onBackupRecoveryResolved]);
-
   const sidebarProps = {
     page,
     storeApi,
@@ -407,7 +315,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveStatus={saveStatus}
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
-        isPublishing={isPublishing || isExporting}
+        isPublishing={isPublishing}
         canUndo={canUndo}
         canRedo={canRedo}
         historyCount={historyCount}

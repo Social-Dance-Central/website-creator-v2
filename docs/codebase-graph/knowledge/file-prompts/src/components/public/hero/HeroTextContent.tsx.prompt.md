@@ -87,7 +87,7 @@ Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons)
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. HeroSection is tested via `src/components/public/hero/__tests__/hero-text-colors.test.tsx` which exercises color prop threading but not this component directly. Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.

@@ -89,6 +89,18 @@ describe("history.rollbackTo / changesSince", () => {
 describe("history.historyEntries (grouping)", () => {
   afterEach(() => { vi.useRealTimers(); });
 
+  it.each([
+    { title: "Updated hero title" },
+    { hero_image: "https://example.com/hero.jpg" },
+    { hero_video: "https://example.com/hero.mp4" },
+  ])("summarizes actual persisted hero fields as hero edits: %j", (patch) => {
+    const store = seededStore();
+    const untrack = trackHistory(store);
+    store.getState().updatePage(patch);
+    expect(historyEntries(store)[0]?.summary).toBe("Edited hero");
+    untrack();
+  });
+
   it("collapses adjacent same-kind edits within 30s and splits past it", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 1, 13, 0, 0));

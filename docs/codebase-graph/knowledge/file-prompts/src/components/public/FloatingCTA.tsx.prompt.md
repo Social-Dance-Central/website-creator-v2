@@ -97,7 +97,7 @@ Render a fixed bottom-right floating call-to-action button with configurable ani
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file exists. This component is exercised indirectly via PublicLanding tests.

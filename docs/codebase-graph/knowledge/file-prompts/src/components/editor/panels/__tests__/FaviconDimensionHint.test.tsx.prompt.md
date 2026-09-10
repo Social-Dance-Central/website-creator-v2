@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/FaviconDimensionHint.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Verify favicon size assessment, SVG bypass, raster measurement and accessible dimension feedback.",
+  "confidence": "verified",
   "reviewed_hash": "5281f11aca9e",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify favicon size assessment, SVG bypass, raster measurement and accessible dimension feedback.
 <!-- AUTO:END purpose -->
 </purpose>
 

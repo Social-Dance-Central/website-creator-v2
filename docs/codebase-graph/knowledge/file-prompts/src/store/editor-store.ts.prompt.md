@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Maintain editor drafts, persisted save baselines and conflict/error state across concurrent editing.",
   "confidence": "verified",
-  "reviewed_hash": "abd20bba34db",
+  "reviewed_hash": "6122b246f02e",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="435" blast_radius="high" current_hash="abd20bba34db" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="449" blast_radius="high" current_hash="6122b246f02e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -86,6 +86,7 @@ Maintain editor drafts, persisted save baselines and conflict/error state across
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
+- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
@@ -95,6 +96,7 @@ Maintain editor drafts, persisted save baselines and conflict/error state across
 - <- src/hooks/editor/use-autosave.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
@@ -122,6 +124,8 @@ Maintain editor drafts, persisted save baselines and conflict/error state across
 - shares_data_with <- src/components/editor/panels/SocialLinksEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/TypographyEditor.tsx (high)
 - shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (high)
+- shares_data_with <- src/hooks/editor/use-backup-recovery.ts (high)
+- shares_data_with <- src/hooks/editor/use-editor-publish.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
@@ -131,12 +135,19 @@ Maintain editor drafts, persisted save baselines and conflict/error state across
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and resets recovery state.
+- createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
+- Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
+- setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline.
+- Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
+- Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY and uses per-key equality to avoid spurious snapshots.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not copy stale revision values out of undo history or mark edits made during a request saved.
+- Keep history wrappers inside the store factory so keyboard, toolbar, and rollback callers all receive the same save-state reconciliation. No-op undo/redo must preserve saveStatus and history depth.
+- Page equality serializes changed nested values, which can be expensive for large pages. Duplicate actions JSON-clone their serializable section data.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -152,6 +163,7 @@ Do not copy stale revision values out of undo history or mark edits made during 
 - src/hooks/editor/__tests__/use-autosave.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/editor/__tests__/history.test.ts
@@ -160,6 +172,7 @@ Do not copy stale revision values out of undo history or mark edits made during 
 <!-- SEMANTIC:BEGIN testing-notes -->
 - `npx vitest run src/store/__tests__/editor-store.test.ts`
 - Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
+Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-auto-backup.test.ts src/components/editor/panels/__tests__/SectionsPanel.test.tsx`. Includes save→undo/redo dirty-state protection and no extra history entries.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

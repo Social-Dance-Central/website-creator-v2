@@ -17,8 +17,8 @@ vi.mock("../BackupIndicator", () => ({
 }));
 
 vi.mock("../PageSelector", () => ({
-  PageSelector: ({ currentTitle }: { currentTitle: string }) => (
-    <div data-testid="page-selector">{currentTitle}</div>
+  PageSelector: ({ currentTitle, hasUnsavedChanges }: { currentTitle: string; hasUnsavedChanges: boolean }) => (
+    <div data-testid="page-selector" data-unsaved={hasUnsavedChanges}>{currentTitle}</div>
   ),
 }));
 
@@ -107,6 +107,16 @@ describe("EditorToolbar", () => {
   });
 
   describe("save status is not duplicated in the toolbar", () => {
+    it.each(["dirty", "saving", "error"] as const)("guards page switching while %s", (saveStatus) => {
+      renderToolbar({ saveStatus });
+      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "true");
+    });
+
+    it("allows page switching without confirmation when clean", () => {
+      renderToolbar();
+      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
+    });
+
     // The save-state readout now lives solely in the status bar (a single
     // aria-live region) plus the Save button's own spinner — the toolbar no
     // longer renders a "Unsaved changes" / "Saved …" / "Save failed" subtitle.

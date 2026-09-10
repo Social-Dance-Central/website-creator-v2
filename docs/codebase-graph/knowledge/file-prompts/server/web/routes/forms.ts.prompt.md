@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "5705e4818f91",
+  "reviewed_hash": "e82bf2037acf",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="208" blast_radius="medium" current_hash="5705e4818f91" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="193" blast_radius="medium" current_hash="e82bf2037acf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,8 +39,8 @@ Validate form submissions against saved section configuration and send escaped n
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 41) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
-- [fn] buildEmailHtml (line 72) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows (line 33) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
+- [fn] buildEmailHtml (line 64) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +51,12 @@ Validate form submissions against saved section configuration and send escaped n
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
+- -> server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
-- -> server/web/config/env.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
+- -> server/web/services/form-config.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -74,19 +75,20 @@ Validate form submissions against saved section configuration and send escaped n
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 118) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form (line 110) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Submitted page/section UUIDs identify a saved visible form. Recipients, subject, title and allowed fields come from storage; posted metadata cannot override them. Validate required and unknown fields and bound submitted values. Missing mail service returns 503.
+Resolve saved published visible forms through loadPublishedFormConfig. Ignore client delivery metadata. Bound values, validate configured required/unknown fields and escape HTML. Legacy forms without field definitions retain bounded key fallback; configured delivery without a mail provider returns 503.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Only intentional forms without notification configuration succeed without email. Never log submitted private values or accept client-selected recipients.
+Public visitors do not authenticate, so the database lookup is the delivery authorization boundary; do not reinstate client notificationEmail or emailSubject. Rate limiting bounds volume but does not replace that lookup. Hosted translated forms use base delivery metadata. Form values remain bounded only by the global request-body limit, not individual field limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -96,6 +98,7 @@ Only intentional forms without notification configuration succeed without email.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run: `npx vitest run server/web/routes/__tests__/forms.test.ts`
+Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Tests exercise the real configuration helper with external Supabase/Resend mocked, verify attacker metadata is ignored, and assert all lookup predicates and fail-closed paths.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

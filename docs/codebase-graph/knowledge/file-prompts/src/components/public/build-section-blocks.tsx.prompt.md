@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/public/build-section-blocks.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.",
+  "confidence": "verified",
   "reviewed_hash": "ca9afdb20dd5",
   "symbols": {},
   "edges_extra": [],
@@ -18,9 +18,10 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Inputs are already filtered/ordered by the host. PublicLanding and SectionPagePreview share this packer; SectionPage owns a separate null-safe renderer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -75,7 +76,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

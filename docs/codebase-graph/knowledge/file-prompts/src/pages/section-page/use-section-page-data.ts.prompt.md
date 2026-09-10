@@ -3,21 +3,13 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/hero-layouts.ts",
-  "purpose": "Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.",
+  "path": "src/pages/section-page/use-section-page-data.ts",
+  "purpose": "Resolve hosted sub-page data with effect cancellation while allowing supplied preview pages to skip IO.",
   "confidence": "verified",
-  "reviewed_hash": "432f559cd6c3",
+  "reviewed_hash": "9601cfc86f08",
   "symbols": {
-    "HERO_LAYOUT": {
-      "purpose": "Enum-style `as const` object with keys CENTERED, SPLIT, LEFT, RIGHT, STACKED, MINIMAL mapping to string values.",
-      "confidence": "verified"
-    },
-    "HERO_LAYOUTS": {
-      "purpose": "Array<{ value: HeroLayoutValue; label: string; description: string }> — all 6 layouts with display metadata for pickers.",
-      "confidence": "verified"
-    },
-    "HeroLayoutValue": {
-      "purpose": "Union type derived from HERO_LAYOUT values via `typeof HERO_LAYOUT[keyof typeof HERO_LAYOUT]`.",
+    "useSectionPageData": {
+      "purpose": "Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests.",
       "confidence": "verified"
     }
   },
@@ -27,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/hero-layouts.ts" language="ts" loc="20" blast_radius="medium" current_hash="432f559cd6c3" review_status="verified">
+<file_context path="src/pages/section-page/use-section-page-data.ts" language="ts" loc="54" blast_radius="medium" current_hash="9601cfc86f08" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.
+Resolve hosted sub-page data with effect cancellation while allowing supplied preview pages to skip IO.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -39,47 +31,53 @@ Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] useSectionPageData (line 7, exported) — Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
+- -> src/lib/supabase/client.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/lib/supabase/client.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-HERO_LAYOUTS array must stay in sync with HERO_LAYOUT object — every key in the enum must have a corresponding descriptor entry. HeroLayoutValue is derived from HERO_LAYOUT values so adding a new layout requires updating both the object and the array. DEFAULT_HERO_LAYOUT in defaults.ts must always be a valid HeroLayoutValue.
+- pageProp wins immediately and skips Supabase IO. Hosted lookups query sections.design.page_slug then fetch the assembled page.
+- Each effect owns a cancellation flag. Obsolete lookups never start a dependent fetch or write page/loading/error state. Rejections settle as not-found.
+- Keep this route-private module outside exported public hook directories: it depends on Supabase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No high-risk lines. Renaming a HERO_LAYOUT key string value breaks any persisted page data that stores the layout string; always add a migration if a value changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/pages/section-page/__tests__/use-section-page-data.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Validated indirectly through any hero layout picker or editor integration test.
+Run npx vitest run src/pages/section-page/__tests__/use-section-page-data.test.ts src/pages/__tests__/SectionPage.test.tsx. Covers preview IO bypass, stale success/failure, loading ownership, lookup rejection and unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

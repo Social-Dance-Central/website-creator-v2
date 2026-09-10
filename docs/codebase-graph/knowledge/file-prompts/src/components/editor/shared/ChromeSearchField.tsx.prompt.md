@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/editor/shared/ChromeSearchField.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Render the shared controlled search field for editor master lists with a leading search icon and accessible label.",
+  "confidence": "inferred",
   "reviewed_hash": "b4ce0bde25c2",
-  "symbols": {},
+  "symbols": {
+    "ChromeSearchField": {
+      "purpose": "Render a controlled, chrome-styled list filter and emit the user’s query text.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the shared controlled search field for editor master lists with a leading search icon and accessible label.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSearchField (line 21, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSearchField (line 21, exported) — Render a controlled, chrome-styled list filter and emit the user’s query text. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,7 +78,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

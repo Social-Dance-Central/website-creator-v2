@@ -6,7 +6,7 @@
   "path": "server/worker/services/github-push.ts",
   "purpose": "Push GitHub file deltas through bounded retry requests and reject incomplete remote tree reads.",
   "confidence": "verified",
-  "reviewed_hash": "194ea1ce4bbb",
+  "reviewed_hash": "2b56b5a6238d",
   "symbols": {
     "checkRepoExists": {
       "purpose": "GET /repos/{owner}/{repo} and return true if HTTP 200",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" loc="578" blast_radius="medium" current_hash="194ea1ce4bbb" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" loc="576" blast_radius="medium" current_hash="2b56b5a6238d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -87,13 +87,13 @@ Push GitHub file deltas through bounded retry requests and reject incomplete rem
 - [fn] delay (line 109) — Promise-based sleep helper [verified]
 - [fn] computeGitBlobSha (line 117) — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
 - [fn] getExistingTree (line 133, exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
-- [fn] createBlobs (line 177, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
-- [fn] createTree (line 261, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
-- [fn] createCommit (line 346, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
-- [fn] updateBranchRef (line 379, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
-- [fn] checkRepoExists (line 404) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
-- [fn] getBranchParentSha (line 413) — GET branch data and return current HEAD commit SHA [verified]
-- [fn] pushToGitHub (line 436, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
+- [fn] createBlobs (line 175, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
+- [fn] createTree (line 259, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
+- [fn] createCommit (line 344, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
+- [fn] updateBranchRef (line 377, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
+- [fn] checkRepoExists (line 402) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
+- [fn] getBranchParentSha (line 411) — GET branch data and return current HEAD commit SHA [verified]
+- [fn] pushToGitHub (line 434, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -125,13 +125,17 @@ Push GitHub file deltas through bounded retry requests and reject incomplete rem
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-All API calls use the shared transport. Only a missing commit yields an empty base tree; failed or truncated trees abort to avoid incomplete diffs. Preserve SHA reuse, explicit deletion, chunked tree creation, and no-op commits.
+Every GitHub request uses the bounded shared retry transport. Missing or unreadable existing commits, failed/malformed/truncated trees abort publication rather than implying an empty repository. Preserve complete-tree delta calculation and no-op publication.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Provider failures must not be interpreted as an empty repository. Concurrent branch writes still rely on GitHub fast-forward validation.
+- Line 437 (updateBranchRef): uses plain `fetch` with no retry or timeout; a transient 5xx from GitHub leaves the commit created but the branch ref not updated — the repo is in a half-pushed state with no automatic recovery path.
+- Lines 269–306 (createBlobs batching): BLOB_CONCURRENCY=10 batches with BATCH_DELAY_MS=1500ms between batches; for large exports (~130 files) this adds ~20s of artificial delay — tuning down delay or up concurrency may improve throughput but risks rate-limiting.
+- Concurrent branch changes can reject the non-forced reference update; the helper does not overwrite diverged history or automatically rebase the generated commit.
+- Lines 578–597 (chunked tree stacking): each chunk's createTree uses TREE_FETCH_TIMEOUT_MS=60s but the outer createTree retry loop adds TREE_RETRY_BASE_DELAY_MS delays on top; for max chunks this could take several minutes and exceed pg-boss job timeout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -142,6 +146,8 @@ Provider failures must not be interpreted as an empty repository. Concurrent bra
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/github-push.test.ts server/worker/jobs/__tests__/push-to-github.test.ts`
+Run: `npx vitest run server/worker/services/__tests__/github-push.test.ts server/worker/jobs/__tests__/push-to-github.test.ts`
+- Failure regression tests assert no POST/PATCH calls after incomplete existing-state reads; test legitimate empty/no-op trees separately from read failures.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

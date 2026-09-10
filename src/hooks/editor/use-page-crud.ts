@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state";
+import { toast } from "sonner";
 import { savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
@@ -18,6 +18,7 @@ export interface UsePageCrudResult {
   savePage: () => Promise<boolean>;
 }
 
+// More than one hook instance can save through the same editor store.
 const activeSaves = new WeakMap<EditorStoreApi, Promise<boolean>>();
 
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
@@ -25,8 +26,11 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   const [isSaving, setIsSaving] = useState(false);
   const [recoveryData, setRecoveryData] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
-  const isLoadingRef = useRef(false);
-  const loadRequest = useRef(0);
+  const loadRequestRef = useRef(0);
+
+  useEffect(() => () => {
+    loadRequestRef.current += 1;
+  }, []);
 
   // Load a page into the store, then reset the undo history. Switching/loading
   // a page starts a fresh baseline — the previous page's temporal snapshots must
@@ -48,8 +52,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   );
 
   const loadPage = useCallback(async () => {
-    if (isLoadingRef.current) return;
-    isLoadingRef.current = true;
+    const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
     setRecoveryData(null);
@@ -66,10 +69,12 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .eq("owner_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(10);
+      if (requestId !== loadRequestRef.current) return;
 
       if (rowsError) throw rowsError;
       if (rows[0]) {
         const page = await fetchEditorPage(String(rows[0].id));
+        if (requestId !== loadRequestRef.current) return;
         if (page) {
           loadPageIntoStore(page);
         } else {
@@ -97,6 +102,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .from("pages_v2")
         .select("id")
         .limit(100);
+      if (requestId !== loadRequestRef.current) return;
 
       if (anyError) throw anyError;
       if (anyRows.length === 0) {
@@ -111,44 +117,44 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       }
 
       const page = await fetchEditorPage(String(randomRow.id));
+      if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
       const message = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
       logger.error("Failed to load page", { error: message });
       setError("Failed to load page. Please try refreshing.");
     } finally {
-      setIsLoading(false);
-      isLoadingRef.current = false;
+      if (requestId === loadRequestRef.current) setIsLoading(false);
     }
   }, [loadPageIntoStore]);
 
   const loadPageById = useCallback(async (pageId: string) => {
-    const request = ++loadRequest.current;
-    isLoadingRef.current = true;
+    const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
     setRecoveryData(null);
     try {
       const page = await fetchEditorPage(pageId);
-      if (request !== loadRequest.current) return;
+      if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
-      if (request !== loadRequest.current) return;
       const message = err instanceof Error ? err.message : "Unknown error";
       logger.error("Failed to load page by id", { pageId, error: message });
       setError("Failed to load page. Please try refreshing.");
     } finally {
-      if (request === loadRequest.current) { setIsLoading(false); isLoadingRef.current = false; }
+      if (requestId === loadRequestRef.current) setIsLoading(false);
     }
   }, [loadPageIntoStore]);
 
@@ -163,7 +169,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         const version = await savePageQuery(page, persistedPage ?? page);
         markSaved(page, version);
         void invalidateEditorData();
-        return true;
+        return store.getState().page === page;
       } catch (err) {
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
         const message = err instanceof Error ? err.message : "Couldn't save. Please try again.";

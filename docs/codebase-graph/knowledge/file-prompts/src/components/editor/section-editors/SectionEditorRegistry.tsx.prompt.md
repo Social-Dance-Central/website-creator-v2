@@ -12,6 +12,10 @@
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
       "confidence": "verified"
     },
+    "isEditableSectionType": {
+      "purpose": "Narrow a string to a supported editor type using own-key membership in the typed registry.",
+      "confidence": "verified"
+    },
     "SectionEditorRegistry": {
       "purpose": "Resolve known editable section types through the exhaustive SECTION_EDITORS map.",
       "confidence": "verified"
@@ -40,7 +44,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isEditableSectionType (line 48) — (purpose not filled) [heuristic]
+- [fn] isEditableSectionType (line 48) — Narrow a string to a supported editor type using own-key membership in the typed registry. [verified]
 - [fn] EditorFallback (line 52) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
 - [fn] UnknownEditor (line 56) — Fallback displayed when sectionType has no registered case. [verified]
 - [fn] SectionEditorRegistry (line 68, exported) — Resolve known editable section types through the exhaustive SECTION_EDITORS map. [verified]

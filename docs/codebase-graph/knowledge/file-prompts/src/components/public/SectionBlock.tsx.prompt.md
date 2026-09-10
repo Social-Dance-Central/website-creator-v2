@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/SectionBlock.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
+  "confidence": "verified",
   "reviewed_hash": "cae13f432a22",
-  "symbols": {},
+  "symbols": {
+    "SectionBlock": {
+      "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Spacer sections omit headings/content and force borderless card styling. Hidden titles remain in the DOM as sr-only headings.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBlock (line 38, exported) — (purpose not filled) [heuristic]
+- [fn] SectionBlock (line 38, exported) — Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,7 +88,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

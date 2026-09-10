@@ -151,6 +151,11 @@ BEGIN
         design     = EXCLUDED.design,
         updated_at = now()
       WHERE sections.page_id = p_page_id;
+    -- A foreign insert may commit after the preflight check. A scoped no-op
+    -- must abort the entire save, including settings and translations.
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Section belongs to another page' USING ERRCODE = '42501';
+    END IF;
   END LOOP;
 
   -- Absence is never deletion. Only explicit tombstones remove saved rows.

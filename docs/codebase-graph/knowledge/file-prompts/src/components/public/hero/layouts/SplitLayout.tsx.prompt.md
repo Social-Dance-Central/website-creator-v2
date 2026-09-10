@@ -72,7 +72,7 @@ Pure layout shell: renders a two-column grid (text left, media right) when showM
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Test via HeroSection integration tests or Storybook with split layout variant.

@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/section-render-content.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Wire public section content into SectionRenderer with page identity, plain-text page title, effective styles and preview callbacks.",
+  "confidence": "verified",
   "reviewed_hash": "6681cd177b48",
-  "symbols": {},
+  "symbols": {
+    "renderSectionContent": {
+      "purpose": "Render one section using the resolved page, colors, style settings, optional card width and blog-navigation callback.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wire public section content into SectionRenderer with page identity, plain-text page title, effective styles and preview callbacks.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Requires a resolved Page. The live SectionPage renderer retains a separate null-safe path while its page data loads.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] renderSectionContent (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] renderSectionContent (line 15, exported) — Render one section using the resolved page, colors, style settings, optional card width and blog-navigation callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,7 +76,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

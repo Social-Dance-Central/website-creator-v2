@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "e47961a990d0",
+  "reviewed_hash": "14af42cfd952",
   "symbols": {
     "SectionPage": {
       "purpose": "default export section sub-page renderer",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="e47961a990d0" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="464" blast_radius="medium" current_hash="14af42cfd952" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,7 +40,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPage (line 50) — default export section sub-page renderer [verified]
+- [fn] SectionPage (line 47) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,12 +62,10 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
-- -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
-- -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
@@ -75,18 +73,20 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
-- -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
-- -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
-- -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
+- -> src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
+- -> src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
-- …and 33 more — query the graph parts for the full list
+- -> src/components/public/CookieConsent.tsx (imports, medium)
+- -> src/components/public/FloatingCTA.tsx (imports, medium)
+- -> src/components/public/FooterSection.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
+- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -102,26 +102,25 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
-- shares_data_with -> src/lib/supabase/client.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- SectionPage is ONE OF THREE near-triplicated public renderers alongside `src/components/public/PublicLanding.tsx` and `src/components/public/SectionPagePreview.tsx` (improvement-plan D1). Any rendering change — color token wiring, CTA logic, footer props, theme-var application, language provider — MUST be mirrored in PublicLanding.tsx and SectionPagePreview.tsx.
-- Page resolution queries `sections` on `design->>page_slug` JSONB filter then hydrates via `fetchPage` RPC — not a raw pages_v2 select. This is the only correct way to resolve a sub-page URL to its owning page.
-- `buildThemeVars` must be kept in sync with PublicLanding and SectionPagePreview so CSS variable names don't diverge across the three renderers.
-- In preview mode (`isPreview=true`), a missing section shows an inline message instead of the full NotFound page — do not collapse this distinction.
-- Per-page `hide_nav` / `hide_footer` (campaign landings) are read from the `metadata` page-node anchor's `content` bag (`mainSection.content`) and only honored when the anchor is a metadata node (`anchorIsMetadata`); they gate the `<NavigationHeader>` / `<FooterSection>` render. Mirror any change in SectionPagePreview.tsx. PublicLanding.tsx is intentionally EXEMPT: the Main/home page is a virtual node with no metadata section, so these flags do not apply there.
+- Compose the hosted sub-page renderer from section selection, child sections, chrome and CTAs. useSectionPageData owns hosted lookup and cancellation; useSectionPageHead owns document metadata.
+- PublicLanding and SectionPagePreview share renderer primitives. Preserve relevant theme, CTA and language behavior across hosted and exported rendering, and run parity tests for rendering changes.
+- Supplied page data skips database lookup. Hosted routing resolves sections.design.page_slug then hydrates via fetchPage.
+- Missing sections show inline feedback in preview mode and NotFound in public mode.
+- hide_nav/hide_footer only apply to metadata anchors; preserve this behavior in SectionPagePreview. The virtual home page has no such anchor.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 85–111: `idResult` uses `.single()` (not `.maybeSingle()`) — throws if zero rows, which is caught and turned into notFound; switching to `maybeSingle` would silently return null instead of throwing, changing error path behaviour.
-- Lines 316–355: card-grid grouping loop is imperative (while loop with manual index); off-by-one bugs are easy to introduce when touching layout-matrix logic.
-- Lines 265–292: `renderWrappedSection` closes over many memoized values — its `useCallback` deps array at line 291 must stay complete; missing a dep causes stale renders of section content.
-- Lines 363–368: `buildThemeVars` call inlined into style prop — if this renderer and PublicLanding drift in which vars they pass, section sub-pages will have different visual behaviour from the main landing.
+- Keep route-private data loading outside src/hooks/public: that directory is automatically collected into exports.
+- The card-grid grouping loop manages its own index; grouping changes require child-section and layout coverage.
+- renderWrappedSection closes over page colors, translated content and callbacks; keep useCallback dependencies complete.
+- Metadata precedence lives in the shared subpage-head helpers; the hook must retain preview schema suppression.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

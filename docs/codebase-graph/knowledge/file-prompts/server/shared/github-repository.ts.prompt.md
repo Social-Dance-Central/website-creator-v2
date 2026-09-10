@@ -3,35 +3,22 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/navigation.ts",
-  "purpose": "Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.",
+  "path": "server/shared/github-repository.ts",
+  "purpose": "Validate repository-only export destinations and read the protected repository column from raw full-page RPC responses.",
   "confidence": "verified",
-  "reviewed_hash": "99b5d30cecfc",
-  "symbols": {
-    "NAV_MODE": {
-      "purpose": "Enum-style `as const` object with keys MENU, SUBMENU, PAGE, HIDDEN mapping to string values.",
-      "confidence": "verified"
-    },
-    "NAV_MODES": {
-      "purpose": "Array<{ value: NavModeValue; label: string; description: string }> — all 4 modes with display metadata for pickers.",
-      "confidence": "verified"
-    },
-    "NavModeValue": {
-      "purpose": "Union type derived from NAV_MODE values via `typeof NAV_MODE[keyof typeof NAV_MODE]`.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "287eddacd1d9",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/navigation.ts" language="ts" loc="16" blast_radius="medium" current_hash="99b5d30cecfc" review_status="verified">
+<file_context path="server/shared/github-repository.ts" language="ts" loc="11" blast_radius="medium" current_hash="287eddacd1d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.
+Validate repository-only export destinations and read the protected repository column from raw full-page RPC responses.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,7 +39,8 @@ Define the NAV_MODE enum, its derived union type, and a labelled descriptor arra
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- server/web/routes/exports.ts (imports, medium)
+- <- server/worker/jobs/generate-export.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -64,22 +52,22 @@ Define the NAV_MODE enum, its derived union type, and a labelled descriptor arra
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-NAV_MODES array must stay in sync with NAV_MODE object — every key must have a descriptor entry. NavModeValue is derived from NAV_MODE values so adding a mode requires updating both. The 'hidden' mode means the section renders but is excluded from nav links; 'page' means it renders as a standalone routed page rather than an anchor scroll target.
+Reject owner/repo, path traversal, query/fragment characters, blank names, and names longer than 100 characters. Trim surrounding whitespace. The raw page.github_repo_name column is the authority; settings JSONB is never a fallback.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No high-risk lines. Renaming a NAV_MODE string value breaks persisted page data — add a migration if any value string changes.
+Both export creation and worker consumption use these schemas. Keep worker validation: users can modify their queued export_jobs rows after the HTTP request.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Validated indirectly through any nav-mode picker or section editor integration test.
+Covered through real schemas in `npx vitest run server/web/routes/__tests__/exports.test.ts server/worker/jobs/__tests__/generate-export.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

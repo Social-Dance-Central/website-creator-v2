@@ -11,6 +11,26 @@
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
       "confidence": "verified"
+    },
+    "BlogPostDetail": {
+      "purpose": "Edit and save one blog post through grouped content, image, metadata and SEO fields.",
+      "confidence": "verified"
+    },
+    "emptyForm": {
+      "purpose": "Create the empty draft values used when editing a new blog post.",
+      "confidence": "verified"
+    },
+    "generateSlug": {
+      "purpose": "Normalize a blog title into a lowercase ASCII slug separated by hyphens.",
+      "confidence": "verified"
+    },
+    "postRowMeta": {
+      "purpose": "Format a blog post’s tags and valid publication or update date for its list row.",
+      "confidence": "verified"
+    },
+    "postToForm": {
+      "purpose": "Convert a stored blog post to editable form values, including comma-separated tags.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -32,11 +52,11 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 62) — (purpose not filled) [heuristic]
-- [fn] emptyForm (line 69) — (purpose not filled) [heuristic]
-- [fn] postToForm (line 88) — (purpose not filled) [heuristic]
-- [fn] postRowMeta (line 107) — (purpose not filled) [heuristic]
-- [fn] BlogPostDetail (line 126) — (purpose not filled) [heuristic]
+- [fn] generateSlug (line 62) — Normalize a blog title into a lowercase ASCII slug separated by hyphens. [verified]
+- [fn] emptyForm (line 69) — Create the empty draft values used when editing a new blog post. [verified]
+- [fn] postToForm (line 88) — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
+- [fn] postRowMeta (line 107) — Format a blog post’s tags and valid publication or update date for its list row. [verified]
+- [fn] BlogPostDetail (line 126) — Edit and save one blog post through grouped content, image, metadata and SEO fields. [verified]
 - [fn] BlogPanel (line 385, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -104,12 +124,15 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Fetch posts through auth/page-scoped server state. Surface load failures with retry. Successful save, publish and delete invalidate cached data while updating the local list.
+Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on publish and to `null` on unpublish (line 52–53). On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not replace failed reads with empty lists or hide malformed saved posts.
+- Blog posts persist independently of the editor Page store. Update the local post list only after saveBlogPost or deleteBlogPost reports success; failures keep existing data and surface a toast.
+- BlogPostDetail holds form state initialized from its selected post. Keep selection/remount behavior consistent when changing master/detail navigation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

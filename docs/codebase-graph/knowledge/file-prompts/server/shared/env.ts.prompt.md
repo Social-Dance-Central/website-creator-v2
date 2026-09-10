@@ -83,7 +83,7 @@ Declare and export Zod schemas for server environment variables shared by the we
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run npm test -- server/worker/config/__tests__/env.test.ts to exercise the shared schema through the real worker environment loader, including blank LOG_LEVEL.

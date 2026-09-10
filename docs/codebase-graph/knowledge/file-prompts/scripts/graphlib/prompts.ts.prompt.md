@@ -112,8 +112,9 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
-- <- scripts/graphlib/knowledge-emit.ts::computeAutoSections (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::compileKnowledge (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts::computeAutoSections (calls, medium)
+- <- scripts/graphlib/knowledge-compile.ts (imports, medium)
 - <- scripts/graphlib/knowledge-emit.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -145,6 +146,7 @@ The grammar contract is the load-bearing foundation of the whole knowledge layer
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- scripts/graphlib/__tests__/knowledge-compile.test.ts
 - scripts/graphlib/__tests__/prompts.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

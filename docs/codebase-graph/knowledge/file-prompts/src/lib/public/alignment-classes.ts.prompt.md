@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/public/alignment-classes.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Map optional section text alignment to public Tailwind classes, defaulting to left.",
+  "confidence": "inferred",
   "reviewed_hash": "ee8f82c5fa8e",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Map optional section text alignment to public Tailwind classes, defaulting to left.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -66,7 +66,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

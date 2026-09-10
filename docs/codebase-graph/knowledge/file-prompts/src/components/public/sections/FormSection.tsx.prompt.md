@@ -94,12 +94,14 @@ Submit public form values by saved page and section identity.
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Send only pageId, sectionId and formData. Notification recipient, subject and definitions are resolved server-side. Preserve public validation and success/failure UI.
+Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not reintroduce client-selected email recipients or metadata as authority.
+Client honeypot/time checks are convenience defenses, not server authorization. Hosted translated display content does not select a different delivery recipient. FileReader loads complete files into JSON, so large inputs can exceed body limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -76,7 +76,7 @@ Render the blog index page with a heading and a responsive 1/2/3-column grid of 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Exercise via Blog page integration test or manually via `/blog` route in preview.

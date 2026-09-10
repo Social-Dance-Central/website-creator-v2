@@ -21,6 +21,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { randomUUID } from "node:crypto";
 import { getR2Client } from "./r2-client.js";
 import { safeFetch } from "./safe-download.js";
 import { getLogger } from "./logger.js";
@@ -124,7 +125,8 @@ export async function generateMediaUploadUrl(
   if (contentType.toLowerCase().includes("svg")) throw new Error("SVG requires server sanitization");
   const s3 = getClient();
   const safeName = sanitizeFilename(filename);
-  const key = `${path}/${safeName}`;
+  // A caller can name a new upload, but cannot mint a PUT for an existing key.
+  const key = `${path}/${randomUUID()}-${safeName}`;
 
   // NB: only `ContentType` is bound here. Every header set on a presigned
   // PutObjectCommand becomes a *signed* header the browser must replay exactly,

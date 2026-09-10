@@ -11,6 +11,14 @@
     "EditorStatusBar": {
       "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
       "confidence": "verified"
+    },
+    "plural": {
+      "purpose": "Format a count with its singular or plural status label.",
+      "confidence": "verified"
+    },
+    "StripAction": {
+      "purpose": "Render an accessible text button for save, retry or undo in the status strip.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -31,8 +39,8 @@ Render a slim footer bar showing live save status (dot + text) and hardwired key
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] plural (line 26) — (purpose not filled) [heuristic]
-- [fn] StripAction (line 37) — (purpose not filled) [heuristic]
+- [fn] plural (line 26) — Format a count with its singular or plural status label. [verified]
+- [fn] StripAction (line 37) — Render an accessible text button for save, retry or undo in the status strip. [verified]
 - [fn] EditorStatusBar (line 49, exported) — Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys [verified]
 <!-- AUTO:END owns -->
 </owns>

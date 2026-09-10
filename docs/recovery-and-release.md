@@ -67,7 +67,14 @@ The inventory lists published or repository-linked pages, canonical URLs, forms 
 
 ## Deliberate policy exceptions
 
-- A-7 retains the existing PR CI budget. Full tests/coverage and lint remain release checks.
+- A-7 originally retained the agreed PR CI budget. The subsequent merge preserves main's expanded CI, including lint, database security and sharded coverage checks.
 - A-40 permits arbitrary HTTP(S) iframe hosts and trusted scripts from authorized owners/editors/admins. Non-script markup and uploaded SVGs are sanitized. Script execution shares the page origin; this is not a sandboxed multi-tenant embed policy.
 - The moderate security gate checks both manifests. Two exact advisories currently have documented exceptions through **2026-10-09** in `security-audit-exceptions.json`: the Sentry/OpenTelemetry major migration and Tiptap 2-to-3 migration. Expired exceptions or any new moderate/high/critical advisory fail the gate. The exceptions do not mean these dependencies are vulnerability-free.
 - `password_hash`, `custom_domain`, and `custom_head_html` are deprecated database fields preserved for recovery. They do not provide access protection, domain provisioning, or head injection. Use hosting configuration and the supported authorized script section where appropriate.
+
+
+## Migration history after merging main
+
+The remediation tenant-permission migration is now `20260910000002_tenant_write_permissions.sql`: main already owns version `20260910000000` for section scoping and `20260910000001` for service RPC permissions. Apply the complete ordered history; the versioned RPC also retains main's concurrent foreign-insert rejection. Disposable database validation covers the combined migrations and both security regression suites.
+
+The earlier 22-migration local verification predates this merge. If a local test stack already recorded the old tenant-permission version, compare its stored migration SQL with both files before repairing that local history and applying main's missing migrations; do not mark the new main migration applied merely because its number already exists. Hosted environments that have not applied this PR should use the new unique version normally.

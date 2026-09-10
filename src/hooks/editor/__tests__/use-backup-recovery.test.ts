@@ -4,6 +4,7 @@ import { useBackupRecovery } from "@/hooks/editor/use-backup-recovery";
 import { createEditorStore } from "@/store/editor-store";
 import type { Page, Section } from "@/types";
 import type { BackupEntry } from "@/lib/backup";
+import type * as BackupModule from "@/lib/backup";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -12,7 +13,8 @@ const { mockGetLatestBackup, mockClearBackups } = vi.hoisted(() => ({
   mockClearBackups: vi.fn(),
 }));
 
-vi.mock("@/lib/backup", () => ({
+vi.mock("@/lib/backup", async (importOriginal) => ({
+  ...await importOriginal<typeof BackupModule>(),
   getLatestBackup: mockGetLatestBackup,
   clearBackups: mockClearBackups,
 }));
@@ -103,7 +105,7 @@ describe("useBackupRecovery — backup matches saved content", () => {
 
   it("hides recovery when backup content matches current page content", () => {
     const page = makePage("page-1", [makeSection("s1")], "2026-06-01T10:00:00.000Z");
-    // Backup is newer by more than 30s buffer, but content matches saved page.
+    // A newer backup with identical content has nothing to restore.
     const backup = makeBackup(page, "2026-06-01T11:00:00.000Z");
     mockGetLatestBackup.mockReturnValue(backup);
 
@@ -147,6 +149,7 @@ describe("useBackupRecovery — valid recoverable backup", () => {
     });
 
     expect(store.getState().page?.sections).toHaveLength(2);
+    expect(store.getState().saveStatus).toBe("dirty");
     expect(result.current.showRecovery).toBe(false);
     expect(result.current.backup).toBeNull();
   });
@@ -206,5 +209,77 @@ describe("useBackupRecovery — legacy backup (sections only, no page.id)", () =
     const { result } = renderHook(() => useBackupRecovery(store));
 
     expect(result.current.showRecovery).toBe(true);
+  });
+});
+
+describe("useBackupRecovery — editor shell lifecycle", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("offers a differing backup even one second after the saved version", () => {
+    const page = makePage("p", [], "2026-06-01T10:00:00.000Z");
+    mockGetLatestBackup.mockReturnValue(makeBackup({ ...page, title: "Recovered" }, "2026-06-01T10:00:01.000Z"));
+    const store = createEditorStore();
+    store.getState().setPage(page);
+    const { result } = renderHook(() => useBackupRecovery(store));
+    expect(result.current.showRecovery).toBe(true);
+  });
+
+  it("resolves once when no candidate exists, including after callback rerenders", () => {
+    mockGetLatestBackup.mockReturnValue(null);
+    const store = createEditorStore();
+    store.getState().setPage(makePage("p", []));
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = renderHook(({ onResolved }) => useBackupRecovery(store, { onResolved }), {
+      initialProps: { onResolved: first },
+    });
+    rerender({ onResolved: second });
+    expect(first).toHaveBeenCalledOnce();
+    expect(second).not.toHaveBeenCalled();
+    expect(mockGetLatestBackup).toHaveBeenCalledOnce();
+  });
+
+  it("skips resolved startup recovery on a shell retry", () => {
+    const page = makePage("p", []);
+    mockGetLatestBackup.mockReturnValue(makeBackup({ ...page, title: "Older session" }, "2026-06-01T11:00:00.000Z"));
+    const store = createEditorStore();
+    store.getState().setPage(page);
+    const { result } = renderHook(() => useBackupRecovery(store, { skipRecovery: true }));
+    expect(result.current.showRecovery).toBe(false);
+    expect(mockGetLatestBackup).not.toHaveBeenCalled();
+  });
+
+  it("restores a legacy snapshot without replacing current page fields and resolves recovery", () => {
+    const page = makePage("p", [], "2026-06-01T10:00:00.000Z");
+    const backup = makeBackup(page, "2026-06-01T11:00:00.000Z");
+    backup.page = { sections: [makeSection("restored")] } as Page;
+    mockGetLatestBackup.mockReturnValue(backup);
+    const store = createEditorStore();
+    store.getState().setPage(page);
+    const onResolved = vi.fn();
+    const { result } = renderHook(() => useBackupRecovery(store, { onResolved }));
+    act(() => { result.current.handleRestore(); });
+    expect(store.getState().page?.id).toBe("p");
+    expect(store.getState().page?.title).toBe(page.title);
+    expect(store.getState().page?.sections?.[0]?.id).toBe("restored");
+    expect(store.getState().saveStatus).toBe("dirty");
+    expect(onResolved).toHaveBeenCalledOnce();
+    expect(result.current.showRecovery).toBe(false);
+  });
+
+  it("checks late-loaded pages and prevents an old restore callback changing the next page", () => {
+    const store = createEditorStore();
+    const first = makePage("first", []);
+    mockGetLatestBackup.mockReturnValue(makeBackup({ ...first, title: "Recovered" }, "2026-06-01T11:00:00.000Z"));
+    const { result } = renderHook(() => useBackupRecovery(store));
+    act(() => { store.getState().setPage(first); });
+    expect(result.current.showRecovery).toBe(true);
+    const oldRestore = result.current.handleRestore;
+    mockGetLatestBackup.mockReturnValue(null);
+    act(() => { store.getState().setPage(makePage("second", [])); });
+    act(() => { oldRestore(); });
+    expect(store.getState().page?.id).toBe("second");
+    expect(store.getState().saveStatus).toBe("clean");
+    expect(result.current.showRecovery).toBe(false);
   });
 });

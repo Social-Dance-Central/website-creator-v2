@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.",
   "confidence": "verified",
-  "reviewed_hash": "32dcead88fea",
+  "reviewed_hash": "5f7c75c0656d",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="535" blast_radius="high" current_hash="32dcead88fea" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="443" blast_radius="high" current_hash="5f7c75c0656d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 47) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 81, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] getInitialSidebarSize (line 45) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 79, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,13 +60,11 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
 - -> src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
 - -> src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
+- -> src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
-- -> src/hooks/editor/use-export.ts::useExport (calls, medium)
+- -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
 - -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
-- -> src/lib/backup.ts::clearBackups (calls, medium)
-- -> src/lib/backup.ts::getLatestBackup (calls, medium)
-- -> src/lib/backup.ts::isBackupNewer (calls, medium)
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -82,7 +80,9 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 - -> src/components/editor/LivePreview.tsx (imports, medium)
 - -> src/components/editor/SaveRecovery.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- -> src/components/ui/resizable.tsx (imports, medium)
+- -> src/components/ui/sheet.tsx (imports, medium)
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -108,13 +108,16 @@ Coordinate editor saving, backup recovery, publishing, and persistent recovery c
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Autosave begins only after backup recovery resolves. Keep manual Save and save-before-publish behavior. Mount save/navigation recovery controls and offer Check again when publish monitoring pauses.
+Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 A monitoring timeout is not a failed server job. Do not overwrite unresolved local backups or dirty drafts during reload.
+- Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
+- The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
+- History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -128,6 +131,7 @@ A monitoring timeout is not a failed server job. Do not overwrite unresolved loc
 - Test file: `src/components/editor/__tests__/EditorLayout.test.tsx`
 - Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx`
 - Key cases: publish flow (save then export), backup recovery (restore merges, discard clears), undo/redo state propagation, keyboard shortcut wiring, tab title updates.
+Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/components/editor/__tests__/EditorRecovery.test.tsx src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-backup-recovery.test.ts`. Keep crash/recovery tests on real backup hooks; publishing tests include real snapshot-safe page saves.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -147,6 +151,7 @@ If a change would introduce an import cycle, stop and restructure instead.
 - Changing the publish flow (save-then-export sequence) must preserve the invariant that savePage() is awaited and checked before startExport() is called.
 - Changing the backup recovery logic requires reviewing src/lib/backup.ts (getLatestBackup, isBackupNewer, clearBackups) for contract changes.
 - The shared_state edges to editor-store and ui-store are high criticality — any change to store action signatures must be reflected here.
+The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior and use-backup-recovery for recovery policy. Preserve the boundary startup-resolution contract.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

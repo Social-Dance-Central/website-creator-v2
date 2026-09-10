@@ -95,7 +95,7 @@ Provide a cva-based Alert primitive (default/destructive variants) with composab
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: verify default and destructive variants render correctly, icon grid alignment with a leading SVG, and AlertAction absolute positioning in TicketTailorEditor and HtmlBlockEditor.

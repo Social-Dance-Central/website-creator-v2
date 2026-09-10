@@ -72,7 +72,7 @@ Lives in the public component tree but is an editor-only affordance. Callers (Pu
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Verify in editor preview: hovering the gap between sections reveals the dashed line and "Add section" button; clicking fires the onAddSectionAfter callback; the button does not appear on the published site. If adding tests: `npx vitest run src/components/public/`.

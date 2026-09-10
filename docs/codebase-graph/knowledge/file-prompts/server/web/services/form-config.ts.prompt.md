@@ -3,49 +3,49 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/schemas/index.ts",
-  "purpose": "Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.",
+  "path": "server/web/services/form-config.ts",
+  "purpose": "Load and validate base notification settings for a visible form section on its published page.",
   "confidence": "verified",
-  "reviewed_hash": "e0444d0b5814",
-  "symbols": {},
+  "reviewed_hash": "240b946d2263",
+  "symbols": {
+    "loadPublishedFormConfig": {
+      "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/index.ts" language="ts" loc="7" blast_radius="low" current_hash="e0444d0b5814" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" loc="42" blast_radius="medium" current_hash="240b946d2263" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.
+Load and validate base notification settings for a visible form section on its published page.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel file — no logic, no symbols of its own. Adding a new schema module requires adding one `export * from` line here and a corresponding file under `src/schemas/`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] loadPublishedFormConfig (line 22, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/schemas/blog.ts (imports, medium)
-- -> src/schemas/common.ts (imports, medium)
-- -> src/schemas/page.ts (imports, medium)
-- -> src/schemas/section-content.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
-- -> src/schemas/translation.ts (imports, medium)
+- -> server/web/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- server/web/routes/forms.ts (calls, medium)
+- <- server/web/routes/forms.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,23 +57,22 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All six sub-modules are re-exported with `export *`; any name collision between modules would be a compile error caught immediately.
-- The graph records `blast_radius="low"` because nothing imports this barrel directly (consumers import sub-modules directly); if that changes this file becomes high blast-radius.
+Require the visible form to join its published page. Validate bounded subject/title/field definitions, retaining required flags; lookup has a 10-second deadline. Missing forms return null and malformed configuration/provider failures throw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Removing or renaming any `export *` line silently drops all exported names from that sub-module for any consumer that imports from `src/schemas/index.ts` (currently none per graph, but this may change).
+A service-role query bypasses RLS, so removing any page/section/type/visibility/status filter changes the public authorization boundary. Never accept delivery metadata from the submission or legacy settings. Exported sites have a separate build-time recipient allowlist and can retain translated recipients.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No test file imports this barrel directly. Schema correctness is tested via the individual sub-module tests. This file itself requires no dedicated tests.
+Exercised through the route with the real helper and mocked external Supabase boundary: `npx vitest run server/web/routes/__tests__/forms.test.ts`. Cases cover trusted metadata, all query filters, no match, lookup failure, invalid stored metadata, and missing service configuration.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

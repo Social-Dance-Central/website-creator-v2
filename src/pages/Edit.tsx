@@ -3,7 +3,8 @@
  * @description Route component for the editor. Checks Supabase auth,
  * redirects to sign-in if unauthenticated, and renders EditorLayout.
  * Supports multi-page: `/edit/:pageId` loads a specific page (deep-linkable),
- * bare `/edit` loads the most-recent page (or auto-creates the first one).
+ * Bare `/edit` loads the most-recent owned page; admins without owned pages
+ * fall back to an existing page. An empty account gets an explicit empty state.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";

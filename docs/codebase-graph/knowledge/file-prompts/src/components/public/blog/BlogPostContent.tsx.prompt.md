@@ -81,7 +81,7 @@ Render a full blog post article with featured image, metadata, tags, and SafeHtm
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Exercise via BlogPost page manually — verify markdown lists, bold, italic, and code blocks render correctly.

@@ -269,6 +269,7 @@ it("publishes a complete 1,000-image gallery through the real generator and loca
   const gallery = makeSection("aaaaaaaa-0000-4000-8000-000000000005", "enhanced_gallery", "full-width", 0, "gallery");
   gallery.section.content = { enhancedGalleryImages: images, enhancedGalleryLayout: "grid" };
   fullPage.sections = [gallery];
+  Object.assign(fullPage.page, { github_repo_name: "gallery-site" });
   createClientMock.mockReturnValue(makeSupabaseClient({
     tableResults: {
       export_jobs: { data: { page_id: PAGE_ID, target_repo: "gallery-site", user_id: OWNER_ID }, error: null },

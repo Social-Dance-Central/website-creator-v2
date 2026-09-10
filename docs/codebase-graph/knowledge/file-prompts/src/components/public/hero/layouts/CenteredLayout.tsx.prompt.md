@@ -81,7 +81,7 @@ Renders the centered hero layout with title, tagline, info line, and CTAs horizo
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Exercised indirectly via `src/components/public/hero/__tests__/hero-text-colors.test.tsx` when page.hero_layout is "centered" (the default). Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Manage advanced settings with cached repository probes and explicit unavailable feedback.",
   "confidence": "verified",
-  "reviewed_hash": "07f61444fe29",
+  "reviewed_hash": "ae43da989a1f",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,29 +31,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="713" blast_radius="medium" current_hash="07f61444fe29" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="515" blast_radius="medium" current_hash="ae43da989a1f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Manage advanced settings with cached repository probes and explicit unavailable feedback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Tracking and cookie-consent controls are composed by advanced/tracking-settings-groups.tsx. The factory returns direct PanelGroup children so PanelList search can inspect their titles and summaries.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 51) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField (line 84) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections (line 103) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
-- [fn] AdvancedPanel (line 123, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
+- [fn] applyThemeColorToHtml (line 50) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField (line 83) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections (line 102) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (line 122, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -69,11 +70,9 @@ Manage advanced settings with cached repository probes and explicit unavailable 
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::consentDependentSummary (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
 - -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
 - -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
@@ -83,8 +82,8 @@ Manage advanced settings with cached repository probes and explicit unavailable 
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
-- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
@@ -92,7 +91,9 @@ Manage advanced settings with cached repository probes and explicit unavailable 
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -114,12 +115,26 @@ Manage advanced settings with cached repository probes and explicit unavailable 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
+- Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
+- hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
+- v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
+- Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
+- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Repository checks are advisory; enforce authorization and valid names again at publish time.
+- lines 257-261: themeTextColor derivation — hslToHex is called for non-hex values but rgb/rgba/named colors are not handled; result would be an invalid hex string passed into inline styles.
+- lines 45-72: applyThemeColorToHtml — uses DOMParser in a browser context; will throw or behave unexpectedly in SSR/test environments without a DOM polyfill.
+- lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.
+- lines 191-223: handleTransferOwnership — on "ok" result, updatePage({ owner_id }) updates local state but the current user may now lack access; no redirect or role re-fetch occurs after transfer.
+- lines 263-265: handleApplyThemeColors — calls storeApi.getState().updatePage (bypasses the prop-based updatePage) to write sections; mixing the two update paths could cause race conditions if the parent also holds derived state from sections.
+- PostHog section depends on the cookie banner: the PostHog Switch is disabled when
+  `cookie_consent_enabled === false`, and the Cookie Consent toggle coerces `posthog_enabled`
+  off in the same `updatePage` call when the banner is turned off. Keep both sides of this
+  invariant in sync with the export-side backstop in scaffold.ts (`generatePosthogSnippet`).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -133,6 +148,7 @@ Repository checks are advisory; enforce authorization and valid names again at p
 Test file: src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 Run: `npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`
 Key scenarios: v1 import file selection triggers convertV1FullPage and shows confirmation dialog; confirming import calls updatePage with result.updates; ownership transfer shows dialog then calls transferPageOwnership; cookie toggle calls updatePage({ cookie_consent_enabled }); color maintenance apply calls storeApi.getState().updatePage with recolored sections.
+Run npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx. Coverage includes import/transfer, tracking consent dependencies, maintenance controls and accessible settings interactions.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

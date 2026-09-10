@@ -3,49 +3,51 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/index.ts",
-  "purpose": "Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.",
+  "path": "scripts/graphlib/artifact-io.ts",
+  "purpose": "Synchronize planned generated artifacts or report byte drift without mutation.",
   "confidence": "verified",
-  "reviewed_hash": "bc284b84dff8",
-  "symbols": {},
+  "reviewed_hash": "025dd917afcf",
+  "symbols": {
+    "syncArtifacts": {
+      "purpose": "Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/index.ts" language="ts" loc="7" blast_radius="low" current_hash="bc284b84dff8" review_status="verified">
+<file_context path="scripts/graphlib/artifact-io.ts" language="ts" loc="29" blast_radius="medium" current_hash="025dd917afcf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.
+Synchronize planned generated artifacts or report byte drift without mutation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is empty, meaning no file imports via this barrel in the current graph snapshot; consumers likely import sub-modules directly. No tests expected.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] syncArtifacts (line 5, exported) — Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/constants/colors.ts (imports, medium)
-- -> src/constants/defaults.ts (imports, medium)
-- -> src/constants/hero-layouts.ts (imports, medium)
-- -> src/constants/limits.ts (imports, medium)
-- -> src/constants/navigation.ts (imports, medium)
-- -> src/constants/section-types.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
+- <- scripts/graphlib/structural.ts::emitStructural (calls, medium)
+- <- scripts/graphlib/knowledge-emit.ts (imports, medium)
+- <- scripts/graphlib/structural.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,7 +59,8 @@ Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is e
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pure barrel re-export only — no logic or values defined here. Adding a new constants sub-module requires a corresponding `export * from` line in this file for consumers that import from `@/constants`.
+- check=true never creates directories, writes files or removes files. Unchanged artifacts are never rewritten.
+- Only trusted repository-relative artifact paths from the graph compilers reach this adapter; this is not a general untrusted-path API.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,9 +71,10 @@ Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is e
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- scripts/graphlib/__tests__/artifact-io.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run npx vitest run scripts/graphlib/__tests__/artifact-io.test.ts. Temporary-directory tests verify missing and stale artifacts, unchanged mtimes, orphan handling and fixed-point emission.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -1,22 +1,16 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Resend } from "resend";
-import { createClient } from "@supabase/supabase-js";
-import { env } from "../config/env.js";
 import { validate } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 import { getLogger } from "../../shared/logger.js";
+import { loadPublishedFormConfig, type FormField } from "../services/form-config.js";
 
 const router = Router();
 
-const formFieldSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  type: z.string(),
-});
-
-// Notification metadata is loaded from the saved section, never from visitors.
+// Legacy clients may still send email metadata; Zod strips it. The stored
+// published form is the authority for recipients, subjects, titles, and labels.
 const submitFormSchema = z.object({
   pageId: z.string().uuid(),
   sectionId: z.string().uuid(),
@@ -27,16 +21,14 @@ const submitFormSchema = z.object({
 });
 
 type SubmitFormBody = z.infer<typeof submitFormSchema>;
-type FormField = z.infer<typeof formFieldSchema>;
 
 const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
 
 /**
  * Build the field-row HTML for the notification email.
  *
- * Ports v1's logic: when explicit `fields` metadata is provided, render one row
- * per field using its label and formatted value. The v2 live client does not
- * send `fields`, so fall back to rendering each submitted formData entry.
+ * Render labels from the stored form configuration. Legacy stored forms without
+ * field metadata fall back to submitted keys; every label/value is HTML-escaped.
  */
 function buildFieldRows(
   fields: FormField[] | undefined,
@@ -121,28 +113,21 @@ router.post(
   validate(submitFormSchema),
   async (req, res) => {
     const { pageId, sectionId, formData } = req.body as SubmitFormBody;
-    if (!env.VITE_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-      res.status(503).json({ error: "Form service unavailable" }); return;
+    let config;
+    try {
+      config = await loadPublishedFormConfig(pageId, sectionId);
+    } catch (err) {
+      getLogger().error({ err }, "failed to resolve form configuration");
+      res.status(500).json({ success: false, error: "Form unavailable" });
+      return;
     }
-    const client = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: section, error: lookupError } = await client.from("sections")
-      .select("content, label").eq("id", sectionId).eq("page_id", pageId)
-      .eq("type", "form").eq("visible", true).abortSignal(AbortSignal.timeout(10_000)).maybeSingle();
-    if (lookupError) { res.status(503).json({ error: "Form service unavailable" }); return; }
-    if (!section) { res.status(404).json({ error: "Form not found" }); return; }
-    const config = z.object({
-      notificationEmail: z.string().email().optional().or(z.literal("")),
-      emailSubject: z.string().max(200).optional(),
-      formTitle: z.string().max(200).optional(),
-      fields: z.array(formFieldSchema.extend({ required: z.boolean().optional() })).max(100),
-    }).safeParse(section.content);
-    if (!config.success) { res.status(503).json({ error: "Form configuration unavailable" }); return; }
-    const { notificationEmail, emailSubject, formTitle, fields } = config.data;
-    const pageTitle = undefined;
-    if (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
-        fields.some((field) => field.required && (formData[field.id] == null || formData[field.id] === "" || formData[field.id] === false))) {
+    if (!config) {
+      res.status(404).json({ success: false, error: "Form not available" });
+      return;
+    }
+    const { notificationEmail, emailSubject, formTitle, fields } = config;
+    if (fields && (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
+        fields.some((field) => field.required && (formData[field.id] == null || formData[field.id] === "" || formData[field.id] === false)))) {
       res.status(400).json({ error: "Invalid form values" }); return;
     }
 
@@ -175,7 +160,7 @@ router.post(
 
       const fieldRows = buildFieldRows(fields, formData);
       const escapedFormTitle = formTitle ? escapeHtml(formTitle) : "";
-      const htmlContent = buildEmailHtml({ fieldRows, formTitle, pageTitle });
+      const htmlContent = buildEmailHtml({ fieldRows, formTitle });
       const subject =
         emailSubject ?? `New Form Submission${escapedFormTitle ? `: ${escapedFormTitle}` : ""}`;
 

@@ -40,3 +40,76 @@ describe("queue readiness with the real pg-boss pool", () => {
     await expect(checkQueueConnection(controller.signal)).rejects.toThrow("deadline expired");
   });
 });
+
+describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
+  /** Register a pg-boss mock for this test only; afterEach resets modules + unmocks. */
+  async function mockPgBoss(startImpl: () => Promise<void>) {
+    const ctor = vi.fn();
+    const stop = vi.fn(async () => undefined);
+    const dbClose = vi.fn(async () => undefined);
+    const createQueue = vi.fn(async () => undefined);
+    const send = vi.fn(async () => "job-id");
+    vi.doMock("pg-boss", () => ({
+      default: class PgBossMock {
+        constructor(options: unknown) { ctor(options); }
+        on = vi.fn();
+        start = vi.fn(startImpl);
+        stop = stop;
+        createQueue = createQueue;
+        send = send;
+        getDb = () => ({ opened: true, close: dbClose, executeSql: async () => ({ rows: [] }) });
+      },
+    }));
+    vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:1/test");
+    const mod = await import("../job-queue.js");
+    return { mod, ctor, stop, dbClose, createQueue, send };
+  }
+
+  afterEach(() => {
+    vi.doUnmock("pg-boss");
+  });
+
+  it("caps the web pool at 2 and disables the cron scheduler + maintenance (worker owns those)", async () => {
+    const { mod, ctor } = await mockPgBoss(async () => undefined);
+    await mod.enqueue("generate-export", { jobId: "j1" });
+    expect(ctor).toHaveBeenCalledTimes(1);
+    expect(ctor).toHaveBeenCalledWith(expect.objectContaining({
+      max: 2,
+      connectionTimeoutMillis: 5_000,
+      idleTimeoutMillis: 10_000,
+      application_name: "pgboss-web",
+      schedule: false,
+      supervise: false,
+    }));
+  });
+
+  it("closes the orphaned pool when start() fails and builds a fresh instance on the next call", async () => {
+    let calls = 0;
+    const { mod, ctor, dbClose, send } = await mockPgBoss(async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("max clients reached in session mode");
+    });
+
+    await expect(mod.enqueue("generate-export", { jobId: "j1" })).rejects.toThrow(/max clients/);
+    // pg-boss stop() is a no-op after a failed start, so the pool must be
+    // closed directly — otherwise every retry stacks another leaked pool.
+    expect(dbClose).toHaveBeenCalledTimes(1);
+
+    await mod.enqueue("generate-export", { jobId: "j2" });
+    expect(ctor).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledWith("generate-export", { jobId: "j2" }, expect.objectContaining({ retryLimit: 3, deadLetter: "failed-jobs" }));
+    await mod.stopWebBoss();
+  });
+
+  it("refuses to build a new pool once shutdown has begun", async () => {
+    const { mod, ctor, stop } = await mockPgBoss(async () => undefined);
+    await mod.enqueue("generate-export", { jobId: "j1" });
+    await mod.stopWebBoss();
+    expect(stop).toHaveBeenCalledWith(expect.objectContaining({ graceful: true }));
+
+    // A late readiness probe / enqueue must not open sockets moments before exit.
+    await expect(mod.checkQueueConnection()).rejects.toThrow(/shutting down/);
+    await expect(mod.enqueue("generate-export", { jobId: "j2" })).rejects.toThrow(/shutting down/);
+    expect(ctor).toHaveBeenCalledTimes(1);
+  });
+});

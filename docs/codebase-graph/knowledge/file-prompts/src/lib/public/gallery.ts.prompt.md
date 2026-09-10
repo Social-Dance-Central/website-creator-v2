@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/public/gallery.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Normalize gallery image strings and partial objects for public rendering, including generated alt-text defaults.",
+  "confidence": "inferred",
   "reviewed_hash": "7412314a859e",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Normalize gallery image strings and partial objects for public rendering, including generated alt-text defaults.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -62,7 +62,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

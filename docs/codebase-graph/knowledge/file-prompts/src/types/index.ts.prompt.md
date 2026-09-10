@@ -51,6 +51,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
@@ -84,8 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
-- <- src/components/public/blog/BlogPostCard.tsx (imports, medium)
-- …and 68 more — query the graph parts for the full list
+- …and 71 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -177,6 +177,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
 - src/hooks/public/__tests__/use-effective-colors.test.ts
@@ -205,6 +206,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/pages/__tests__/SectionPage.coverage.test.tsx
 - src/pages/__tests__/SectionPage.extra.test.tsx
 - src/pages/__tests__/SectionPage.test.tsx
+- src/pages/section-page/__tests__/use-section-page-data.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

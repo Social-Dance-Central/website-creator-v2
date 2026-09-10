@@ -79,7 +79,7 @@ Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with share
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: check RichTextEditor toolbar alignment/justify buttons (ToggleGroup with spacing=0) render as seamless segmented control with correct pressed state.
