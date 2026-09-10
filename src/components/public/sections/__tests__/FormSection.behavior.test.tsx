@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, waitFor, act, screen } from "@testing-library/react";
 import FormSection from "../FormSection";
+import type { FormField } from "@/types";
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-const BASIC_FIELDS = [
+const BASIC_FIELDS: FormField[] = [
   { id: "name", label: "Name", type: "text", required: true },
   { id: "email", label: "Email", type: "email", required: true },
 ];
@@ -49,7 +50,7 @@ describe("FormSection — renders form elements", () => {
   });
 
   it("renders all field types without errors", () => {
-    const allFields = [
+    const allFields: FormField[] = [
       { id: "name", label: "Full Name", type: "text", required: true },
       { id: "email", label: "Email", type: "email", required: true },
       { id: "phone", label: "Phone", type: "phone" },

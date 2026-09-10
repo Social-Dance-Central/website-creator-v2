@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import DetailsSection from "../DetailsSection";
+import { toCustomDetails } from "@/lib/public/section-items";
+import { toStringArray } from "@/lib/public/coerce";
 
 // ---------------------------------------------------------------------------
 // Empty state (all props absent)
@@ -34,7 +36,7 @@ describe("DetailsSection — dance styles", () => {
   });
 
   it("ignores non-string entries in danceStyles", () => {
-    const { queryByText } = render(<DetailsSection danceStyles={[42, null, "Kizomba"]} />);
+    const { queryByText } = render(<DetailsSection danceStyles={toStringArray([42, null, "Kizomba"])} />);
     expect(queryByText("Kizomba")).toBeTruthy();
     // No rendering of the non-string values
     expect(queryByText("42")).toBeNull();
@@ -104,21 +106,21 @@ describe("DetailsSection — dress code", () => {
 describe("DetailsSection — custom details", () => {
   it("renders a custom detail title and description", () => {
     const details = [{ title: "Venue", description: "Main Hall" }];
-    const { getByText } = render(<DetailsSection customDetails={details} />);
+    const { getByText } = render(<DetailsSection customDetails={toCustomDetails(details)} />);
     expect(getByText("Venue")).toBeTruthy();
     expect(getByText("Main Hall")).toBeTruthy();
   });
 
   it("falls back to label/value keys for custom details", () => {
     const details = [{ label: "Capacity", value: "200 people" }];
-    const { getByText } = render(<DetailsSection customDetails={details} />);
+    const { getByText } = render(<DetailsSection customDetails={toCustomDetails(details)} />);
     expect(getByText("Capacity")).toBeTruthy();
     expect(getByText("200 people")).toBeTruthy();
   });
 
   it("ignores non-object entries in customDetails", () => {
     const details = ["not-an-object", { title: "VIP", description: "Limited access" }];
-    const { getByText } = render(<DetailsSection customDetails={details} />);
+    const { getByText } = render(<DetailsSection customDetails={toCustomDetails(details)} />);
     expect(getByText("VIP")).toBeTruthy();
   });
 });

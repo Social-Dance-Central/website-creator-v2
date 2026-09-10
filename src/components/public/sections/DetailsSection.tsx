@@ -1,23 +1,13 @@
 import { Music, Users, Disc, Shirt, Info } from "lucide-react";
-import { toStringArray } from "@/lib/public/coerce";
-
-interface DetailItem {
-  title?: string;
-  description?: string;
-  label?: string;
-  value?: string;
-}
+import type { CustomDetail } from "@/types";
 
 interface DetailsSectionProps {
-  danceStyles?: unknown[];
-  instructors?: unknown[];
-  djs?: unknown[];
+  /** All lists are normalized at the SectionRenderer boundary. */
+  danceStyles?: string[];
+  instructors?: string[];
+  djs?: string[];
   dressCode?: string;
-  customDetails?: unknown[];
-}
-
-function toDetailItems(arr: unknown[]): DetailItem[] {
-  return arr.filter((x): x is DetailItem => typeof x === "object" && x !== null);
+  customDetails?: CustomDetail[];
 }
 
 export default function DetailsSection({
@@ -27,10 +17,10 @@ export default function DetailsSection({
   dressCode,
   customDetails = [],
 }: DetailsSectionProps) {
-  const styles = toStringArray(danceStyles);
-  const instructorList = toStringArray(instructors);
-  const djList = toStringArray(djs);
-  const details = toDetailItems(customDetails);
+  const styles = danceStyles;
+  const instructorList = instructors;
+  const djList = djs;
+  const details = customDetails;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

@@ -10,23 +10,11 @@ import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/s
 import { t } from "@/lib/public/ui-strings";
 import { pricingEffectiveColumns } from "@/lib/public/pricing-layout";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
-
-interface PricingTier {
-  name?: string;
-  price?: number;
-  currency?: string;
-  period?: string;
-  features?: unknown[];
-  ctaLabel?: string;
-  ctaType?: string;
-  ctaTarget?: string;
-  ctaStyle?: string;
-  ctaAnimate?: string;
-  highlighted?: boolean;
-}
+import type { PublicPricingTier } from "@/lib/public/section-items";
 
 interface PricingSectionProps {
-  tiers?: unknown[];
+  /** Normalized by `toPricingTiers` at the SectionRenderer boundary. */
+  tiers?: PublicPricingTier[];
   columns?: number;
   /** Page style settings — needed to build the shared button style helpers. */
   styleSettings: StyleSettings;
@@ -45,26 +33,6 @@ function getPeriodLabel(period: string | undefined, lang: string): string {
     case "event": return t("perEvent", lang);
     default: return "";
   }
-}
-
-function toTier(x: unknown): PricingTier {
-  if (typeof x !== "object" || x === null) return {};
-  const o = x as Record<string, unknown>;
-  return {
-    name: typeof o.name === "string" ? o.name : undefined,
-    price: typeof o.price === "number" ? o.price : undefined,
-    currency: typeof o.currency === "string" ? o.currency : undefined,
-    period: typeof o.period === "string" ? o.period : undefined,
-    features: Array.isArray(o.features)
-      ? (o.features as unknown[]).filter((f): f is string => typeof f === "string")
-      : [],
-    ctaLabel: typeof o.ctaLabel === "string" ? o.ctaLabel : undefined,
-    ctaType: typeof o.ctaType === "string" ? o.ctaType : undefined,
-    ctaTarget: typeof o.ctaTarget === "string" ? o.ctaTarget : undefined,
-    ctaStyle: typeof o.ctaStyle === "string" ? o.ctaStyle : undefined,
-    ctaAnimate: typeof o.ctaAnimate === "string" ? o.ctaAnimate : undefined,
-    highlighted: typeof o.highlighted === "boolean" ? o.highlighted : undefined,
-  };
 }
 
 const GRID_CLASS: Record<number, string> = {
@@ -99,7 +67,7 @@ export default function PricingSection({
     return <p className="text-muted-foreground">No pricing tiers added yet</p>;
   }
 
-  const normalizedTiers = tiers.map(toTier);
+  const normalizedTiers = tiers;
 
   // Columns per row (2/3/4, default 3), capped at the tier count so we never
   // render empty columns.
@@ -148,9 +116,9 @@ export default function PricingSection({
           </div>
 
           <ul className="space-y-3 flex-1 mb-6">
-            {(tier.features ?? []).map((feature, fIndex) => (
+            {tier.features.map((feature, fIndex) => (
               <li
-                key={`${typeof feature === "string" ? feature : "f"}-${String(fIndex)}`}
+                key={`${feature}-${String(fIndex)}`}
                 className="flex items-start gap-3"
               >
                 <Check
@@ -159,7 +127,7 @@ export default function PricingSection({
                   }`}
                 />
                 <SafeHtml
-                  html={typeof feature === "string" ? feature : ""}
+                  html={feature}
                   mode="strict"
                   className={`rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&>p]:m-0 ${
                     tier.highlighted ? "[&_*]:text-primary-foreground" : "[&_*]:text-foreground/80"

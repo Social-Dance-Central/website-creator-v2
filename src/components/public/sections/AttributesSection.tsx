@@ -1,29 +1,13 @@
 import { getIconComponent } from "@/lib/public/icon-utils";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
-
-interface AttributeItem {
-  icon?: string;
-  label: string;
-  url?: string;
-}
+import type { AttributeItem } from "@/types";
 
 interface AttributesSectionProps {
-  attributes?: unknown[];
+  /** Normalized by `toAttributeItems` at the SectionRenderer boundary. */
+  attributes?: AttributeItem[];
   glowColor?: string;
   alignment?: string;
-}
-
-function toAttributeItem(item: unknown): AttributeItem | null {
-  if (typeof item === "string") return { label: item };
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.label !== "string") return null;
-  return {
-    label: obj.label,
-    icon: typeof obj.icon === "string" ? obj.icon : undefined,
-    url: typeof obj.url === "string" ? obj.url : undefined,
-  };
 }
 
 export default function AttributesSection({
@@ -32,7 +16,7 @@ export default function AttributesSection({
   alignment = "left",
 }: AttributesSectionProps) {
   const previewNavigate = usePreviewNav();
-  const items = attributes.map(toAttributeItem).filter((x): x is AttributeItem => x !== null);
+  const items = attributes;
 
   if (!items.length) {
     return <p className="text-muted-foreground">No attributes added yet</p>;

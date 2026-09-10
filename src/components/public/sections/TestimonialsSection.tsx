@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { toCSS } from "@/lib/colors";
+import type { PublicTestimonial } from "@/lib/public/section-items";
 
 interface TestimonialColors {
   cardBackground?: string;
@@ -12,39 +13,17 @@ interface TestimonialColors {
   border?: string;
 }
 
-interface TestimonialItem {
-  quote: string;
-  authorName: string;
-  authorTitle?: string;
-  authorImage?: string;
-  rating?: number;
-}
-
 interface TestimonialsSectionProps {
-  testimonials?: unknown[];
+  /** Normalized by `toTestimonialItems` at the SectionRenderer boundary. */
+  testimonials?: PublicTestimonial[];
   effectiveColors?: TestimonialColors;
-}
-
-function toTestimonialItem(item: unknown): TestimonialItem | null {
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.authorName !== "string") return null;
-  return {
-    quote: typeof obj.quote === "string" ? obj.quote : "",
-    authorName: obj.authorName,
-    authorTitle: typeof obj.authorTitle === "string" ? obj.authorTitle : undefined,
-    authorImage: typeof obj.authorImage === "string" ? obj.authorImage : undefined,
-    rating: typeof obj.rating === "number" ? obj.rating : undefined,
-  };
 }
 
 export default function TestimonialsSection({
   testimonials = [],
   effectiveColors,
 }: TestimonialsSectionProps) {
-  const items = testimonials
-    .map(toTestimonialItem)
-    .filter((x): x is TestimonialItem => x !== null);
+  const items = testimonials;
 
   if (!items.length) {
     return <p className="text-muted-foreground">No testimonials added yet</p>;

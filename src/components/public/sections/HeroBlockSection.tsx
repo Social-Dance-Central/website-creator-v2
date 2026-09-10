@@ -21,13 +21,14 @@
 
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import type { Page, StyleSettings } from "@/types";
-import { str, bool } from "@/lib/public/coerce";
+import { readBool, readStr, type SectionContentBag } from "@/lib/public/section-fields";
 import { HeroSection } from "@/components/public/hero/HeroSection";
 import type { HeroTitleTag } from "@/components/public/hero/HeroSection";
 
 interface HeroBlockSectionProps {
   page: Page;
-  content: Record<string, unknown>;
+  /** The hero section's own content, checked against `heroContentSchema`. */
+  content: SectionContentBag<"hero">;
   styleSettings: StyleSettings;
   /** Heading tag for the hero title (default "h2"). */
   titleAs?: HeroTitleTag;
@@ -48,14 +49,14 @@ export default function HeroBlockSection({
   // band never leaks the homepage title/media.
   const heroPage: Page = {
     ...page,
-    title: str(content.title),
-    tagline: str(content.tagline),
-    location_text: str(content.location_text),
-    start_date: str(content.start_date),
-    end_date: str(content.end_date),
-    hero_layout: str(content.hero_layout) as Page["hero_layout"],
+    title: readStr(content, "title"),
+    tagline: readStr(content, "tagline"),
+    location_text: readStr(content, "location_text"),
+    start_date: readStr(content, "start_date"),
+    end_date: readStr(content, "end_date"),
+    hero_layout: readStr(content, "hero_layout") as Page["hero_layout"],
     // Default to "large" (not the hero's full-viewport default) for a mid-page band.
-    hero_height: str(content.hero_height) ?? "large",
+    hero_height: readStr(content, "hero_height") ?? "large",
     // No hero background: the section's own SectionWrapper background is the
     // backdrop (showBackground is false below). Explicitly clear any inherited
     // page hero media so it can't leak into the media card etc.
@@ -69,33 +70,33 @@ export default function HeroBlockSection({
     // Disabled: the divider would fade to the page background, not the section's.
     // Use the section's own divider controls (SectionWrapper) instead.
     hero_shadow_enabled: false,
-    hero_title_color: str(content.hero_title_color),
-    hero_tagline_color: str(content.hero_tagline_color),
-    hero_info_color: str(content.hero_info_color),
-    show_hero_logo: bool(content.show_hero_logo),
-    show_hero_title: bool(content.show_hero_title),
-    show_hero_tagline: bool(content.show_hero_tagline),
-    show_hero_location: bool(content.show_hero_location),
-    show_hero_dates: bool(content.show_hero_dates),
-    show_hero_scroll_indicator: bool(content.show_hero_scroll_indicator),
-    hero_scroll_icon: content.hero_scroll_icon as Page["hero_scroll_icon"],
-    show_hero_buttons: bool(content.show_hero_buttons),
-    main_cta_label: str(content.main_cta_label),
-    main_cta_type: str(content.main_cta_type),
-    main_cta_target: str(content.main_cta_target),
-    main_cta_style: str(content.main_cta_style),
-    secondary_cta_label: str(content.secondary_cta_label),
-    secondary_cta_type: str(content.secondary_cta_type),
-    secondary_cta_target: str(content.secondary_cta_target),
-    secondary_cta_style: str(content.secondary_cta_style),
-    cta3_label: str(content.cta3_label),
-    cta3_type: str(content.cta3_type),
-    cta3_target: str(content.cta3_target),
-    cta3_style: str(content.cta3_style),
-    cta4_label: str(content.cta4_label),
-    cta4_type: str(content.cta4_type),
-    cta4_target: str(content.cta4_target),
-    cta4_style: str(content.cta4_style),
+    hero_title_color: readStr(content, "hero_title_color"),
+    hero_tagline_color: readStr(content, "hero_tagline_color"),
+    hero_info_color: readStr(content, "hero_info_color"),
+    show_hero_logo: readBool(content, "show_hero_logo"),
+    show_hero_title: readBool(content, "show_hero_title"),
+    show_hero_tagline: readBool(content, "show_hero_tagline"),
+    show_hero_location: readBool(content, "show_hero_location"),
+    show_hero_dates: readBool(content, "show_hero_dates"),
+    show_hero_scroll_indicator: readBool(content, "show_hero_scroll_indicator"),
+    hero_scroll_icon: readStr(content, "hero_scroll_icon") as Page["hero_scroll_icon"],
+    show_hero_buttons: readBool(content, "show_hero_buttons"),
+    main_cta_label: readStr(content, "main_cta_label"),
+    main_cta_type: readStr(content, "main_cta_type"),
+    main_cta_target: readStr(content, "main_cta_target"),
+    main_cta_style: readStr(content, "main_cta_style"),
+    secondary_cta_label: readStr(content, "secondary_cta_label"),
+    secondary_cta_type: readStr(content, "secondary_cta_type"),
+    secondary_cta_target: readStr(content, "secondary_cta_target"),
+    secondary_cta_style: readStr(content, "secondary_cta_style"),
+    cta3_label: readStr(content, "cta3_label"),
+    cta3_type: readStr(content, "cta3_type"),
+    cta3_target: readStr(content, "cta3_target"),
+    cta3_style: readStr(content, "cta3_style"),
+    cta4_label: readStr(content, "cta4_label"),
+    cta4_type: readStr(content, "cta4_type"),
+    cta4_target: readStr(content, "cta4_target"),
+    cta4_style: readStr(content, "cta4_style"),
   };
 
   // Color tokens (heading/text/primary…) still come from the real page.

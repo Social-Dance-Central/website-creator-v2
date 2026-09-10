@@ -15,27 +15,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
-
-interface FormField {
-  id: string;
-  label: string;
-  type: "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
-  required?: boolean;
-  options?: string[];
-  acceptedFileTypes?: string;
-}
-
-interface SpamProtection {
-  enableHoneypot?: boolean;
-  enableTimeCheck?: boolean;
-  minimumTime?: number;
-  maxSubmissionsPerHour?: number;
-}
+import { DEFAULT_SPAM_PROTECTION } from "@/lib/public/section-items";
+import type { FormField, SpamProtection } from "@/types";
 
 interface FormSectionProps {
   formTitle?: string;
   formDescription?: string;
-  fields?: unknown[];
+  /** Normalized by `toFormFields` at the SectionRenderer boundary. */
+  fields?: FormField[];
   submitLabel?: string;
   successMessage?: string;
   notificationEmail?: string;
@@ -43,18 +30,7 @@ interface FormSectionProps {
   pageId?: string;
   sectionId?: string;
   pageTitle?: string;
-  spamProtection?: unknown;
-}
-
-function toFormFields(arr: unknown[]): FormField[] {
-  return arr.filter(
-    (x): x is FormField => typeof x === "object" && x !== null && "id" in x,
-  );
-}
-
-function toSpamProtection(x: unknown): SpamProtection {
-  if (typeof x === "object" && x !== null) return x as SpamProtection;
-  return { enableHoneypot: true, enableTimeCheck: true, minimumTime: 3 };
+  spamProtection?: SpamProtection;
 }
 
 function cls(...classes: (string | false | undefined)[]): string {
@@ -72,11 +48,10 @@ export default function FormSection({
   pageId,
   sectionId,
   pageTitle,
-  spamProtection: spamProtectionRaw,
+  spamProtection = DEFAULT_SPAM_PROTECTION,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
-  const spamProtection = toSpamProtection(spamProtectionRaw);
-  const normalizedFields = toFormFields(fields);
+  const normalizedFields = fields;
 
   // Unique prefix so label/control ids stay distinct when the same form
   // (or multiple forms sharing field ids) renders more than once per page.
