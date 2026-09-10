@@ -47,11 +47,11 @@
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SectionsListHeader.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -43,19 +43,19 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/advanced/color-maintenance.ts::useThemeColorMaintenance (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx::HeroBlockSection (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx (imports, medium)

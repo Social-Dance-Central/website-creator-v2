@@ -54,12 +54,12 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)

@@ -42,7 +42,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
@@ -70,7 +70,7 @@
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/pages/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/hooks/editor/use-export.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
@@ -89,8 +89,8 @@
 <!-- AUTO:BEGIN shared_state -->
 - global: supabase:client
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (high)
-- shares_data_with <- src/components/editor/panels/AdvancedPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/MediaMigrationSection.tsx (high)
+- shares_data_with <- src/components/editor/panels/advanced/use-github-repo-status.ts (high)
 - shares_data_with <- src/hooks/editor/use-export.ts (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/lib/media-upload.ts (high)

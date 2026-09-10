@@ -78,9 +78,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
 - <- src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
 - <- src/lib/full-page-transfer.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

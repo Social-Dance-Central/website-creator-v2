@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/App.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

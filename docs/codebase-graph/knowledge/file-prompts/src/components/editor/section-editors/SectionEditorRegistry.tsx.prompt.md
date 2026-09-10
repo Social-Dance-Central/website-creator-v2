@@ -79,8 +79,8 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

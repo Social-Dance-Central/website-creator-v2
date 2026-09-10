@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" blast_radius="medium" current_hash="f350e5733260" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" blast_radius="high" current_hash="f350e5733260" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,13 +43,15 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
+- <- src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
+- <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
+- <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SectionsListHeader.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

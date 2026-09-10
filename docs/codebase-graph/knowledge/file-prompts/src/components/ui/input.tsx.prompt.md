@@ -42,17 +42,20 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
@@ -79,10 +82,7 @@
 - <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
-- <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
-- <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- …and 42 more — query the graph parts for the full list
+- …and 49 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -1,0 +1,65 @@
+/**
+ * @file content-group.tsx
+ * @description Builds DetailView's "Content" PanelGroup (the language chip + the
+ * per-type SectionEditorRegistry body). Returned as a plain `<PanelGroup>`
+ * element — NOT wrapped in another component — because <PanelList> shallowly
+ * inspects each direct child's `props.title`/`props.summary` for its search index
+ * and rendering; a wrapper component would be filtered out of both (see
+ * PanelList.tsx `groups` memo). Only rendered by the caller when `!isEmpty`.
+ */
+import { cn } from "@/lib/utils";
+import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
+import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { sectionContentSummary } from "@/lib/editor/panel-summaries";
+import type { Language } from "@/lib/public/languages";
+import type { Page, Section } from "@/types";
+
+export function buildContentGroup({
+  section,
+  page,
+  pageId,
+  currentLang,
+  isDefaultLanguage,
+  content,
+  onContentChange,
+}: {
+  section: Section;
+  page: Page;
+  pageId: string;
+  currentLang: Language | undefined;
+  isDefaultLanguage: boolean;
+  content: Record<string, unknown>;
+  onContentChange: (updates: Record<string, unknown>) => void;
+}) {
+  return (
+    <PanelGroup key="content" title="Content" summary={sectionContentSummary(section)}>
+      <div
+        className={cn(
+          "flex items-center gap-2 rounded-chrome-sm px-2.5 py-1.5 text-[11.5px] font-semibold",
+          isDefaultLanguage
+            ? "bg-chrome-surface-3 text-chrome-ink-2"
+            : "bg-chrome-accent-bg text-chrome-accent-ink",
+        )}
+      >
+        <LanguageFlag language={currentLang} />
+        <span>Editing in {currentLang?.nativeName}</span>
+      </div>
+      <SectionEditorRegistry
+        sectionType={section.type}
+        sectionId={section.id}
+        pageId={pageId}
+        content={content}
+        onContentChange={onContentChange}
+        sections={page.sections?.map((s) => ({
+          id: s.id,
+          label: s.label,
+          navigation_mode: s.navigation_mode,
+          page_slug: s.page_slug,
+          hidden_location: s.hidden_location,
+          show: s.show,
+        }))}
+      />
+    </PanelGroup>
+  );
+}
