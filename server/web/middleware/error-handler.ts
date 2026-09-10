@@ -1,6 +1,27 @@
 import type { Request, Response, NextFunction } from "express";
 import { getLogger } from "../../shared/logger.js";
 
+/** Longest 4xx message forwarded to a client, past which it is truncated. */
+const MAX_CLIENT_MESSAGE_LENGTH = 300;
+
+/**
+ * A deliberately-thrown 4xx (e.g. `Object.assign(new Error("Not found"), {
+ * statusCode: 404 })`) is meant to be shown verbatim — that's the whole point
+ * of setting a client-facing statusCode. But nothing stops a future call site
+ * from tagging a *wrapped* upstream error (a DB/HTTP client exception) with a
+ * 4xx statusCode while leaving its original message untouched, which could
+ * carry internal detail never meant for a client. This can't tell "intentional
+ * validation message" from "leaked internal detail" apart, so instead of an
+ * allow/deny split it caps what a raw message can look like: single line
+ * (stack traces and multi-line dumps never are) and length-bounded.
+ */
+function safeClientMessage(message: string): string {
+  const firstLine = message.split("\n")[0] ?? message;
+  return firstLine.length > MAX_CLIENT_MESSAGE_LENGTH
+    ? `${firstLine.slice(0, MAX_CLIENT_MESSAGE_LENGTH)}…`
+    : firstLine;
+}
+
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
   if (res.headersSent) { next(err); return; }
   const message = err instanceof Error ? err.message : "Internal server error";
@@ -17,7 +38,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
   );
 
   res.status(statusCode).json({
-    error: statusCode >= 500 ? "Internal server error" : message,
+    error: statusCode >= 500 ? "Internal server error" : safeClientMessage(message),
     requestId: req.requestId,
   });
 }

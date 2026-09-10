@@ -6,7 +6,7 @@
   "path": "server/web/middleware/error-handler.ts",
   "purpose": "Return safe correlated JSON errors or delegate after response headers were sent.",
   "confidence": "verified",
-  "reviewed_hash": "021a1813a859",
+  "reviewed_hash": "332426ca4b22",
   "symbols": {
     "errorHandler": {
       "purpose": "Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/error-handler.ts" language="ts" blast_radius="medium" current_hash="021a1813a859" review_status="verified">
+<file_context path="server/web/middleware/error-handler.ts" language="ts" blast_radius="medium" current_hash="332426ca4b22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] safeClientMessage — A deliberately-thrown 4xx (e.g. [docstring]
 - [fn] errorHandler (exported) — Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId [verified]
 <!-- AUTO:END owns -->
 </owns>

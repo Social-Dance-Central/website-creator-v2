@@ -54,6 +54,25 @@ describe("requestId middleware", () => {
     expect(headerValue).toBe(req.requestId);
   });
 
+  it("generates a fresh id when the client-supplied x-request-id is too long", () => {
+    const req = makeReqMock({ "x-request-id": "a".repeat(129) });
+    const res = makeResMock();
+    const next: NextFunction = vi.fn() as unknown as NextFunction;
+    requestId(req, res as unknown as Response, next);
+    expect(req.requestId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+  });
+
+  it("accepts a client-supplied x-request-id at exactly the length cap", () => {
+    const id = "a".repeat(128);
+    const req = makeReqMock({ "x-request-id": id });
+    const res = makeResMock();
+    const next: NextFunction = vi.fn() as unknown as NextFunction;
+    requestId(req, res as unknown as Response, next);
+    expect(req.requestId).toBe(id);
+  });
+
   it("calls next()", () => {
     const req = makeReqMock();
     const res = makeResMock();

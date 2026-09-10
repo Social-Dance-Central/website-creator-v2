@@ -211,6 +211,22 @@ describe("getInstallationOwner: success path", () => {
   });
 });
 
+describe("getInstallationOwner: caching", () => {
+  it("reuses the cached owner for the same token instead of refetching", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ repositories: [{ owner: { login: "acme-org" } }] }),
+    } as unknown as Response);
+
+    const first = await getInstallationOwner("ghs_cached_token");
+    const second = await getInstallationOwner("ghs_cached_token");
+
+    expect(first).toBe("acme-org");
+    expect(second).toBe("acme-org");
+    expect(mockFetch).toHaveBeenCalledOnce();
+  });
+});
+
 describe("getInstallationOwner: error paths", () => {
   it("throws when the API returns a non-ok response", async () => {
     mockFetch.mockResolvedValueOnce({

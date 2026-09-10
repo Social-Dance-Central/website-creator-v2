@@ -72,6 +72,28 @@ describe("errorHandler middleware", () => {
     });
   });
 
+  it("truncates an overlong 4xx message before sending it to the client", () => {
+    const res = makeResMock();
+    const req = makeReqMock();
+    const longMessage = "x".repeat(400);
+    const err = Object.assign(new Error(longMessage), { statusCode: 400 });
+    errorHandler(err, req, res as unknown as Response, next);
+    expect(res.status).toHaveBeenCalledWith(400);
+    const jsonArg = res.json.mock.calls[0]?.[0] as { error: string };
+    expect(jsonArg.error).toBe(`${"x".repeat(300)}…`);
+  });
+
+  it("only forwards the first line of a multi-line 4xx message", () => {
+    const res = makeResMock();
+    const req = makeReqMock();
+    const err = Object.assign(new Error("Invalid input\nat internal/module.js:42:1"), { statusCode: 400 });
+    errorHandler(err, req, res as unknown as Response, next);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid input",
+      requestId: "req-id-123",
+    });
+  });
+
   it("handles non-Error with no statusCode → defaults to 500", () => {
     const res = makeResMock();
     const req = makeReqMock();
