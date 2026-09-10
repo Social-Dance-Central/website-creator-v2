@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate complete authorized site artifacts and hand off durable references for publishing.",
   "confidence": "verified",
-  "reviewed_hash": "a913ae15650a",
+  "reviewed_hash": "9297a0980c01",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
@@ -58,7 +58,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="a913ae15650a" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="9297a0980c01" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

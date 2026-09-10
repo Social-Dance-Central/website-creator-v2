@@ -177,8 +177,15 @@ export async function handleGenerateExport(
       .single();
 
     if (!jobRow) {
+      // The Postgrest discriminated-union type says `jobErr` is non-null whenever
+      // `jobRow` is null, but that is a type-level guarantee, not a runtime one —
+      // a mocked/unusual client can resolve both as null. Guard defensively so a
+      // missing row always throws NonRetryableJobError instead of a bare
+      // TypeError (which `isNonRetryableJobError` would treat as retryable,
+      // burning all 3 pg-boss attempts before dead-lettering).
       throw new NonRetryableJobError(
-        `Export job not found: ${jobId}: ${jobErr.message}`,
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        `Export job not found: ${jobId}: ${jobErr?.message ?? "no row returned"}`,
       );
     }
 
