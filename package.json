@@ -15,7 +15,7 @@
     "start:web": "NODE_ENV=production node --import ./server-dist/web/instrument.js server-dist/web/index.js",
     "start:worker": "NODE_ENV=production node --import ./server-dist/worker/instrument.js server-dist/worker/index.js",
     "start:all": "NODE_ENV=production node server/start-all.mjs",
-    "build": "vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs",
+    "build": "vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs && cp server/worker/templates/express-server.mjs server-dist/worker/templates/express-server.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:changed": "vitest run --changed origin/main",
