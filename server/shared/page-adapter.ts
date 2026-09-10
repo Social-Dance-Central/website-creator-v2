@@ -47,6 +47,31 @@ export interface DbSection {
   updated_at: string;
 }
 
+/**
+ * DEAD ON READ — persisted by save_full_page, never mapped to Page or pageSchema;
+ * wire via pageSchema + write side + round-trip test before use.
+ *
+ * These ten columns exist in the database and come back in the `get_full_page`
+ * payload, but `rpcResponseToAppPage` below never copies them onto the app
+ * `Page`, and `pageSchema` (src/schemas/page.ts) does not declare them — so
+ * nothing in the editor, the renderers, or the export worker can observe them:
+ *
+ *   pages_v2:      custom_css, custom_head_html, nav_mode, nav_links,
+ *                  theme_id, published_at
+ *   page_settings: favicon_url, google_analytics_id, custom_domain
+ *
+ * Several are actively written (`appPageToDbWrites` in
+ * src/lib/supabase/adapters.ts writes `favicon_url`, and explicitly writes
+ * `undefined` for nav_mode / nav_links / custom_css / custom_head_html), so a
+ * value can be stored and then be invisible forever. Reading one of them
+ * "because the column is right there" is how silent read/write asymmetry gets
+ * introduced: the field must be added to `pageSchema`, unpacked here, packed by
+ * the write side, and covered by the round-trip guard
+ * (src/lib/supabase/__tests__/adapters.roundtrip.test.ts) — all four, or not at
+ * all. (A related column, `page_settings.password_hash`, is deliberately NOT
+ * declared here: both RPCs strip it with `to_jsonb(ps.*) - 'password_hash'`, and
+ * it must stay off the client payload.)
+ */
 export interface RpcPageRow {
   id: string;
   owner_id: string;
@@ -66,6 +91,10 @@ export interface RpcPageRow {
   theme_id?: string | null;
 }
 
+/** See the DEAD ON READ block above {@link RpcPageRow}: `favicon_url`,
+ *  `google_analytics_id` and `custom_domain` are persisted but never mapped
+ *  onto `Page`. Only `meta_title`, `meta_description`, `og_image_url` and the
+ *  `settings` jsonb are read. */
 export interface RpcSettingsRow {
   meta_title?: string | null;
   meta_description?: string | null;
@@ -168,67 +197,128 @@ export const SETTINGS_JSONB_FIELDS = [
 // Section DB → App
 // ---------------------------------------------------------------------------
 
+/**
+ * The two background slots a section carries: the LINE background (`background_*`
+ * — the strip/band behind the section) and the CARD background (`card_*` — the
+ * card box itself). Grouped so the card-grid migration below has one explicit,
+ * testable input/output shape.
+ */
+export interface SectionBackgroundSlots {
+  background_type: string | undefined;
+  background_color: unknown;
+  background_image: unknown;
+  background_video: unknown;
+  gradient_start: unknown;
+  gradient_end: unknown;
+  overlay_opacity: unknown;
+  card_background_type: unknown;
+  card_background_color: unknown;
+  card_gradient_start: unknown;
+  card_gradient_end: unknown;
+  card_background_image: unknown;
+  card_background_video: unknown;
+  card_overlay_opacity: unknown;
+}
+
+/**
+ * Legacy card-grid background migration.
+ *
+ * Historically a card-grid section (`card-half` / `card-third` / `card-quarter`)
+ * had no separate card background, so its `background_*` fields were painted
+ * onto the CARD box. The current model splits the two, so a legacy row read
+ * as-is would paint its background on the line BEHIND the cards instead — a
+ * visible restyle. This moves such a background into the card slot and resets
+ * the line background to default, preserving the exact legacy look.
+ *
+ * Contract:
+ * - PURE. Takes and returns a plain {@link SectionBackgroundSlots}; never
+ *   mutates its argument and never touches the DB.
+ * - IDEMPOTENT. The guard requires `card_background_type` to be unset, so a
+ *   second pass over already-migrated slots is a no-op. Migrating clears the
+ *   line background, so re-running on this function's own output is also a no-op.
+ * - READ-TIME ONLY — NOT PERSISTED. Nothing writes the migrated shape back to
+ *   `sections.design`; it is recomputed on EVERY read, in BOTH the editor
+ *   (src/lib/supabase/adapters.ts) and the export worker. The stored row keeps
+ *   its legacy shape until a user edits and saves the section.
+ * - Because it is not persisted, REMOVING IT RESTYLES EVERY LEGACY CARD-GRID
+ *   SECTION still in the database (their background jumps from the card box to
+ *   the band behind the cards). It cannot be deleted as dead code; retiring it
+ *   requires a real data migration first.
+ *
+ * @param layout the section's `layout` column (only card-grid layouts migrate)
+ * @param slots  background slots resolved straight from the DB row
+ */
+export function migrateCardGridBackground(
+  layout: string,
+  slots: SectionBackgroundSlots,
+): SectionBackgroundSlots {
+  const needsMigration =
+    CARD_GRID_LAYOUTS.has(layout) &&
+    slots.card_background_type == null &&
+    slots.background_type != null &&
+    slots.background_type !== "default";
+
+  if (!needsMigration) return { ...slots };
+
+  return {
+    ...slots,
+    // Line background moves onto the card box...
+    card_background_type: slots.background_type,
+    card_background_color: slots.background_color,
+    card_background_image: slots.background_image,
+    card_background_video: slots.background_video,
+    card_gradient_start: slots.gradient_start,
+    card_gradient_end: slots.gradient_end,
+    card_overlay_opacity: slots.overlay_opacity,
+    // ...and the line background becomes default (nothing behind the card, as before).
+    background_type: undefined,
+    background_color: undefined,
+    background_image: undefined,
+    background_video: undefined,
+    gradient_start: undefined,
+    gradient_end: undefined,
+    overlay_opacity: undefined,
+  };
+}
+
 export function dbSectionToApp(db: DbSection): Record<string, unknown> {
   const design: Record<string, unknown> = db.design;
+  const bgValue = db.bg_value ?? undefined;
 
-  // Resolve section (line) background fields from bg_type + bg_value
-  let background_type: string | undefined = db.bg_type === "default" ? undefined : db.bg_type;
-  let background_color: string | undefined;
-  let background_image: string | undefined;
-  let background_video: string | undefined;
-
-  if (db.bg_type === "solid") {
-    background_color = db.bg_value ?? undefined;
-  } else if (db.bg_type === "gradient") {
-    background_color = db.bg_value ?? undefined;
-  } else if (db.bg_type === "image") {
-    background_image = db.bg_value ?? undefined;
-  } else if (db.bg_type === "video") {
-    background_video = db.bg_value ?? undefined;
-  }
-
-  // Line-background gradient/overlay live in the design jsonb.
-  let gradient_start = design["gradient_start"];
-  let gradient_end = design["gradient_end"];
-  let overlay_opacity = design["overlay_opacity"];
-
-  // Card background (paints the card box). Stored entirely in the design jsonb.
-  let card_background_type = design["card_background_type"];
-  let card_background_color = design["card_background_color"];
-  let card_gradient_start = design["card_gradient_start"];
-  let card_gradient_end = design["card_gradient_end"];
-  let card_background_image = design["card_background_image"];
-  let card_background_video = design["card_background_video"];
-  let card_overlay_opacity = design["card_overlay_opacity"];
-
-  // MIGRATION (idempotent, read-time): historically a card-grid section's
-  // `background_*` was painted onto the CARD box. The new model splits card vs.
-  // line background, so move any existing in-line background into the card slot
-  // and reset the line background to default — preserving the exact look with no
-  // manual editing. Only fires for card-grid layouts that have a real background
-  // and haven't been migrated yet (`card_background_type` still unset).
-  if (
-    CARD_GRID_LAYOUTS.has(db.layout) &&
-    card_background_type == null &&
-    background_type != null &&
-    background_type !== "default"
-  ) {
-    card_background_type = background_type;
-    card_background_color = background_color;
-    card_background_image = background_image;
-    card_background_video = background_video;
-    card_gradient_start = gradient_start;
-    card_gradient_end = gradient_end;
-    card_overlay_opacity = overlay_opacity;
-    // Line background becomes default (nothing behind the card, as before).
-    background_type = undefined;
-    background_color = undefined;
-    background_image = undefined;
-    background_video = undefined;
-    gradient_start = undefined;
-    gradient_end = undefined;
-    overlay_opacity = undefined;
-  }
+  const {
+    background_type,
+    background_color,
+    background_image,
+    background_video,
+    gradient_start,
+    gradient_end,
+    overlay_opacity,
+    card_background_type,
+    card_background_color,
+    card_gradient_start,
+    card_gradient_end,
+    card_background_image,
+    card_background_video,
+    card_overlay_opacity,
+  } = migrateCardGridBackground(db.layout, {
+    // Section (line) background resolved from bg_type + bg_value.
+    background_type: db.bg_type === "default" ? undefined : db.bg_type,
+    background_color: db.bg_type === "solid" || db.bg_type === "gradient" ? bgValue : undefined,
+    background_image: db.bg_type === "image" ? bgValue : undefined,
+    background_video: db.bg_type === "video" ? bgValue : undefined,
+    // Line-background gradient/overlay live in the design jsonb.
+    gradient_start: design["gradient_start"],
+    gradient_end: design["gradient_end"],
+    overlay_opacity: design["overlay_opacity"],
+    // Card background (paints the card box). Stored entirely in the design jsonb.
+    card_background_type: design["card_background_type"],
+    card_background_color: design["card_background_color"],
+    card_gradient_start: design["card_gradient_start"],
+    card_gradient_end: design["card_gradient_end"],
+    card_background_image: design["card_background_image"],
+    card_background_video: design["card_background_video"],
+    card_overlay_opacity: design["card_overlay_opacity"],
+  });
 
   const candidate: Record<string, unknown> = {
     id: db.id,

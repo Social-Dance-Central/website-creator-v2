@@ -6,7 +6,7 @@
   "path": "src/schemas/section.ts",
   "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.",
   "confidence": "verified",
-  "reviewed_hash": "25978f612b47",
+  "reviewed_hash": "8b4e5988647e",
   "symbols": {
     "parseSection": {
       "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="178" blast_radius="high" current_hash="25978f612b47" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" loc="185" blast_radius="high" current_hash="8b4e5988647e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSection (line 171, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
+- [fn] parseSection (line 178, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,7 +48,6 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - <- src/lib/section-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
-- <- src/schemas/index.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
@@ -67,6 +66,8 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 - For the "hero" type specifically, new fields must also be added to `heroContentSchema` in `section-content.ts` and the HeroBlockSection adaptation.
 - `parseSection` never throws: it tries strict `sectionSchema.safeParse` then falls back to `unknownSectionSchema.parse` (which will throw only if the row lacks the base fields — id, label, show, sort_order, layout, type).
 - `baseSectionFields` is a plain object spread (not a Zod schema), so every discriminated branch receives the same fields.
+- Every value in `sectionTypeSchema` and `sectionLayoutSchema` must also exist in the SQL enums `section_type_v2` / `section_layout_v2` (supabase/migrations), because `save_full_page` casts straight to them — a missing value aborts the WHOLE save with `22P02 invalid input value for enum ...` rather than degrading. Adding a value here REQUIRES an `ALTER TYPE ... ADD VALUE IF NOT EXISTS '<value>';` migration in the same change. Enforced by `src/schemas/__tests__/section-type-sql-parity.test.ts`. (This is how `empty` shipped broken; fixed by supabase/migrations/20260911000000_add_empty_section_type.sql.)
+- `divider_type` is intentionally an open `z.string()`, not the `none|wave|slant|curve|triangle|glow|shadow` union SectionWrapper consumes. The editor's DividerSelector only emits that union, but `src/lib/v1-import.ts` copies `divider_type` verbatim from v1 pages, so unknown tokens can be persisted; `SectionDivider` already normalizes anything outside `VALID_TYPES` to "none". Narrowing it would gain no safety and would knock legacy pages out of the strict `pageSchema` parse.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -80,6 +81,7 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
+- src/schemas/__tests__/section-type-sql-parity.test.ts
 - src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -121,6 +121,13 @@ const baseSectionFields = {
   page_slug: z.string().optional(),
   hidden_location: z.enum(["main", "page", "parent"]).optional(),
   hidden_parent_id: z.string().optional(),
+  /** Bottom divider shape. Deliberately left as an open `z.string()` rather than
+   *  the `none|wave|slant|curve|triangle|glow|shadow` union SectionWrapper reads:
+   *  the editor's DividerSelector only emits that union, but `src/lib/v1-import.ts`
+   *  copies `divider_type` verbatim out of v1 pages, so an unknown token can be
+   *  persisted. `SectionDivider` already normalizes anything outside the union to
+   *  "none" (VALID_TYPES), so a narrow enum here would buy no safety and would
+   *  instead knock legacy pages out of the strict `pageSchema` parse. */
   divider_type: z.string().optional(),
   divider_color: z.string().optional(),
   divider_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
