@@ -31,6 +31,8 @@ import {
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
 import { isQuarantinedSection } from "@/schemas/section";
+import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
+import { createYjsEditorStore } from "./editor-store.yjs";
 
 type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -181,7 +183,7 @@ function createNewSection(
   return { ...baseSection, ...overrides, type } as Section;
 }
 
-export function createEditorStore(initialState?: Partial<EditorState>) {
+export function createImmerEditorStore(initialState?: Partial<EditorState>) {
   const store = createStore<EditorStore>()(
     temporal(
       immer((set, get) => ({
@@ -568,4 +570,19 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
   return store;
 }
 
-export type EditorStoreApi = ReturnType<typeof createEditorStore>;
+/**
+ * The editor store API surface, pinned to the Immer implementation. Both the
+ * Immer and the Y.Doc-backed factory (C1b) return a value assignable to this
+ * type, so consumers never branch on the flag.
+ */
+export type EditorStoreApi = ReturnType<typeof createImmerEditorStore>;
+
+/**
+ * The per-mount editor store factory. Behind the default-OFF `VITE_YJS_EDITOR`
+ * flag this IS {@link createImmerEditorStore} — byte-identical to today. Flipped
+ * ON, it swaps in the Y.Doc-backed store (`editor-store.yjs.ts`) with the same
+ * `EditorStoreApi` surface. The choice is a build-time constant, resolved once.
+ */
+export const createEditorStore: (
+  initialState?: Partial<EditorState>,
+) => EditorStoreApi = YJS_EDITOR_ENABLED ? createYjsEditorStore : createImmerEditorStore;
