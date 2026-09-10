@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
   "purpose": "Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.",
   "confidence": "verified",
-  "reviewed_hash": "417af297aca1",
+  "reviewed_hash": "8a0b99fe57e0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="466" blast_radius="low" current_hash="417af297aca1" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="509" blast_radius="low" current_hash="8a0b99fe57e0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

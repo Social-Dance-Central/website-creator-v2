@@ -12,6 +12,7 @@
  * listen call but never opens a socket.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NonRetryableJobError } from "../../shared/job-errors.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -256,43 +257,89 @@ describe("worker/index: full mode (valid env)", () => {
     expect(body).toMatchObject({ status: "ok", service: "worker", ready: true });
   });
 
-  it("dispatches generate-export job handler and swallows errors from handleGenerateExport", async () => {
-    handleGenerateExportMock.mockRejectedValue(new Error("generate failed"));
-
-    // Capture the work callback registered for "generate-export"
-    pgBossWorkMock.mockImplementation(async (queueName: string, handler: (jobs: unknown[]) => Promise<void>) => {
-      if (queueName === "generate-export") {
-        // Invoke the handler immediately with a fake job
-        await handler([{ data: { jobId: "test-job-id" } }]);
-      }
-    });
-
+  /** Register handlers without running them, then hand the captured callback back. */
+  async function captureHandler(queue: string): Promise<(jobs: unknown[]) => Promise<void>> {
+    let captured: ((jobs: unknown[]) => Promise<void>) | undefined;
+    // work() is called as (queue, handler) or (queue, options, handler).
+    pgBossWorkMock.mockImplementation(
+      async (queueName: string, optsOrHandler: unknown, maybeHandler?: unknown) => {
+        const handler = (typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler) as
+          (jobs: unknown[]) => Promise<void>;
+        if (queueName === queue) captured = handler;
+      },
+    );
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
+    expect(captured).toBeDefined();
+    return captured!;
+  }
 
-    // handleGenerateExport was called with the job's jobId and an injected
-    // enqueue callback (which reuses the worker's shared pg-boss pool).
+  it("dispatches generate-export with the jobId and an enqueue callback, and rethrows so pg-boss retries", async () => {
+    handleGenerateExportMock.mockRejectedValue(new Error("generate failed"));
+    const handler = await captureHandler("generate-export");
+
+    await expect(
+      handler([{ data: { jobId: "test-job-id" }, retryCount: 0, retryLimit: 3 }]),
+    ).rejects.toThrow("generate failed");
+
+    // handleGenerateExport was called with the job's jobId, an injected enqueue
+    // callback (which reuses the worker's shared pg-boss pool) and the retry
+    // context derived from pg-boss job metadata (includeMetadata: true).
     expect(handleGenerateExportMock).toHaveBeenCalledWith(
       "test-job-id",
       expect.any(Function),
+      { finalAttempt: false },
     );
-    // The error is swallowed (no unhandled rejection)
+    expect(pgBossWorkMock).toHaveBeenCalledWith(
+      "generate-export",
+      { includeMetadata: true },
+      expect.any(Function),
+    );
   });
 
-  it("dispatches push-to-github job handler and swallows errors from handlePushToGitHub", async () => {
+  it("flags the final attempt once retryCount reaches retryLimit", async () => {
+    handleGenerateExportMock.mockRejectedValue(new Error("still failing"));
+    const handler = await captureHandler("generate-export");
+
+    await expect(
+      handler([{ data: { jobId: "test-job-id" }, retryCount: 3, retryLimit: 3 }]),
+    ).rejects.toThrow("still failing");
+    expect(handleGenerateExportMock).toHaveBeenCalledWith(
+      "test-job-id",
+      expect.any(Function),
+      { finalAttempt: true },
+    );
+  });
+
+  it("completes generate-export without retry when the job failed permanently", async () => {
+    handleGenerateExportMock.mockRejectedValue(
+      new NonRetryableJobError("Export authorization denied for page p"),
+    );
+    const handler = await captureHandler("generate-export");
+
+    await expect(handler([{ data: { jobId: "test-job-id" } }])).resolves.toBeUndefined();
+    expect(handleGenerateExportMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("dispatches push-to-github and rethrows so pg-boss retries", async () => {
     handlePushToGitHubMock.mockRejectedValue(new Error("push failed"));
+    const handler = await captureHandler("push-to-github");
 
-    pgBossWorkMock.mockImplementation(async (queueName: string, handler: (jobs: unknown[]) => Promise<void>) => {
-      if (queueName === "push-to-github") {
-        await handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }]);
-      }
-    });
+    await expect(
+      handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] }, retryCount: 1, retryLimit: 3 }]),
+    ).rejects.toThrow("push failed");
+    expect(handlePushToGitHubMock).toHaveBeenCalledWith(
+      "push-job-id", "owner/repo", [], { finalAttempt: false },
+    );
+  });
 
-    await import("../index.js");
-    await new Promise((r) => setTimeout(r, 10));
+  it("completes push-to-github without retry when the job failed permanently", async () => {
+    handlePushToGitHubMock.mockRejectedValue(new NonRetryableJobError("repo gone"));
+    const handler = await captureHandler("push-to-github");
 
-    expect(handlePushToGitHubMock).toHaveBeenCalledWith("push-job-id", "owner/repo", []);
-    // The error is swallowed (no unhandled rejection)
+    await expect(
+      handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }]),
+    ).resolves.toBeUndefined();
   });
 
   it("calls boss.stop with graceful:true when SIGTERM handler is triggered", async () => {

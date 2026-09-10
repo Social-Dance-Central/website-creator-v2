@@ -4,13 +4,16 @@ import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { NonRetryableJobError, isNonRetryableJobError } from "../../shared/job-errors.js";
+import type { JobAttempt } from "./generate-export.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
 
 export async function handlePushToGitHub(
   jobId: string,
   targetRepo: string,
-  files: ExportFile[]
+  files: ExportFile[],
+  attempt: JobAttempt = { finalAttempt: true },
 ): Promise<string> {
   getLogger().info({ targetRepo }, "starting push");
 
@@ -38,7 +41,7 @@ export async function handlePushToGitHub(
     const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
 
     if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
-      throw new Error(
+      throw new NonRetryableJobError(
         "GitHub App not configured — set GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY and GITHUB_APP_INSTALLATION_ID to push exports to a repo.",
       );
     }
@@ -82,8 +85,18 @@ export async function handlePushToGitHub(
     return commitUrl;
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    getLogger().error({ err: error }, "push failed");
-    await updateJobStatus(jobId, "failed", { error: msg });
+    const terminal = isNonRetryableJobError(error) || attempt.finalAttempt;
+    getLogger().error({ err: error, terminal }, "push failed");
+    // See handleGenerateExport: terminal → failed, will-retry → generated (the
+    // status this job started from) so the editor keeps polling. NOTE: a retry
+    // after the commit itself succeeded (e.g. the `done` status write failed)
+    // pushes the same tree again and creates a second commit — bounded by
+    // retryLimit, tracked as a follow-up.
+    await updateJobStatus(jobId, terminal ? "failed" : "generated", { error: msg }).catch(
+      (statusErr: unknown) => {
+        getLogger().error({ err: statusErr }, "failed to record push failure");
+      },
+    );
     throw error;
   }
 }

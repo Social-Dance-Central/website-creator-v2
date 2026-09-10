@@ -6,6 +6,7 @@ import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { NonRetryableJobError, isNonRetryableJobError } from "../../shared/job-errors.js";
 import { generateWebapp } from "../services/webapp-generator.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
@@ -28,12 +29,23 @@ export interface PushToGitHubPayload {
  */
 export type EnqueuePushToGitHub = (payload: PushToGitHubPayload) => Promise<unknown>;
 
+/** Retry context handed in by the worker (pg-boss job metadata). */
+export interface JobAttempt {
+  /**
+   * True when pg-boss will NOT retry after this attempt (retryCount >= retryLimit).
+   * Decides whether a retryable failure is recorded as terminal `failed` or as
+   * `queued` (will retry) so the editor keeps polling. Defaults to true for
+   * direct callers (scripts/tests) that have no retry loop.
+   */
+  finalAttempt: boolean;
+}
+
 // ── Supabase service client ───────────────────────────────────────────────────
 
 function getSupabaseServiceClient() {
   const url = env.VITE_SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase service client not configured");
+  if (!url || !key) throw new NonRetryableJobError("Supabase service client not configured");
   return createClient(url, key);
 }
 
@@ -185,6 +197,7 @@ function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFil
 export async function handleGenerateExport(
   jobId: string,
   enqueuePushToGitHub?: EnqueuePushToGitHub,
+  attempt: JobAttempt = { finalAttempt: true },
 ): Promise<void> {
   getLogger().info("starting generate-export job");
 
@@ -205,16 +218,24 @@ export async function handleGenerateExport(
       .single();
 
     if (!jobRow) {
-      throw new Error(`Export job not found: ${jobId}: ${jobErr.message}`);
+      throw new NonRetryableJobError(
+        `Export job not found: ${jobId}: ${jobErr.message}`,
+      );
     }
 
     const pageId = jobRow.page_id as string;
     const userId = jobRow.user_id as string;
-    const targetRepo = jobRow.target_repo == null
+    const parsedTargetRepo = jobRow.target_repo == null
       ? null
-      : githubRepositoryNameSchema.parse(jobRow.target_repo);
+      : githubRepositoryNameSchema.safeParse(jobRow.target_repo);
+    if (parsedTargetRepo && !parsedTargetRepo.success) {
+      throw new NonRetryableJobError(
+        `Export job ${jobId} has an invalid target repository: ${parsedTargetRepo.error.message}`,
+      );
+    }
+    const targetRepo = parsedTargetRepo ? parsedTargetRepo.data : null;
     if (!userId) {
-      throw new Error(`Export job ${jobId} is missing user_id`);
+      throw new NonRetryableJobError(`Export job ${jobId} is missing user_id`);
     }
 
     const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
@@ -226,7 +247,7 @@ export async function handleGenerateExport(
       throw new Error(`user_can_edit_page failed for ${pageId}: ${authzError.message}`);
     }
     if (!canEdit) {
-      throw new Error(`Export authorization denied for page ${pageId}`);
+      throw new NonRetryableJobError(`Export authorization denied for page ${pageId}`);
     }
 
     getLogger().info({ pageId }, "fetching page data");
@@ -243,7 +264,7 @@ export async function handleGenerateExport(
       throw new Error(`get_full_page_service failed for ${pageId}: ${rpcError.message}`);
     }
     if (!fullPage) {
-      throw new Error(`Page not found: ${pageId}`);
+      throw new NonRetryableJobError(`Page not found: ${pageId}`);
     }
 
     // Queued rows are client-writable. Recheck the protected DB column, never
@@ -252,7 +273,7 @@ export async function handleGenerateExport(
       const repositoryConfig = exportPageRepositorySchema.safeParse(fullPage);
       if (!repositoryConfig.success ||
         repositoryConfig.data.page.github_repo_name !== targetRepo) {
-        throw new Error("Repository is not configured for this page");
+        throw new NonRetryableJobError("Repository is not configured for this page");
       }
     }
 
@@ -295,8 +316,9 @@ export async function handleGenerateExport(
     );
 
     if (!result.success) {
+      // Same code + same data → same result; a retry cannot fix a generation error.
       const errMsg = result.errors?.join("; ") ?? "Unknown generation error";
-      throw new Error(errMsg);
+      throw new NonRetryableJobError(errMsg);
     }
 
     getLogger().info(
@@ -417,7 +439,23 @@ export async function handleGenerateExport(
     }
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    getLogger().error({ err: error }, "job failed");
-    await updateJobStatus(jobId, "failed", { error: errMsg });
+    const terminal = isNonRetryableJobError(error) || attempt.finalAttempt;
+    getLogger().error({ err: error, terminal }, "job failed");
+    // Terminal → `failed` (the editor stops polling). Retryable and pg-boss will
+    // retry → back to `queued` so the editor keeps polling instead of showing a
+    // permanent "Export failed" for an attempt that succeeds 30 s later. The
+    // status write must never mask the original error (DB-down IS the
+    // transient case), so its own failure is only logged.
+    await updateJobStatus(jobId, terminal ? "failed" : "queued", { error: errMsg }).catch(
+      (statusErr: unknown) => {
+        getLogger().error({ err: statusErr }, "failed to record job failure");
+      },
+    );
+    // Rethrow so pg-boss records the failure and applies the retry policy.
+    // Without this the export_jobs row said "failed" while pg-boss marked the
+    // job completed, and a transient RPC/R2 error was never retried.
+    // NonRetryableJobError (authz denied, page/job gone, repo not configured,
+    // generation error) is completed without retry by the worker's handler.
+    throw error;
   }
 }

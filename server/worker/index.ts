@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
+import { isNonRetryableJobError } from "../shared/job-errors.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
@@ -228,24 +229,36 @@ if (!envResult.success) {
 
     try {
       // Register job handlers
+      // includeMetadata exposes retryCount/retryLimit so the jobs can record a
+      // retryable failure as "will retry" instead of a terminal `failed`.
       await boss.work(
         "generate-export",
+        { includeMetadata: true },
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string };
+            const attempt = { finalAttempt: job.retryCount >= job.retryLimit };
             await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
-              getLogger().info("processing generate-export job");
+              getLogger().info({ attempt: job.retryCount, retryLimit: job.retryLimit }, "processing generate-export job");
               try {
                 // Reuse THIS worker's already-open pg-boss pool to enqueue the
                 // push-to-github hand-off, instead of the job opening a second pool
                 // (of up to 10 connections) mid-run. The "push-to-github" queue is
                 // already created above.
-                await handleGenerateExport(data.jobId, (payload) =>
-                  boss.send("push-to-github", payload),
+                await handleGenerateExport(
+                  data.jobId,
+                  (payload) => boss.send("push-to-github", payload),
+                  attempt,
                 );
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
                 Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
+                // Permanent failures (authz denied, page/job gone, repo not
+                // configured) complete without retry; everything else rethrows
+                // so pg-boss marks the job failed and applies retryLimit. The
+                // job already wrote export_jobs.status = failed either way.
+                if (isNonRetryableJobError(err)) return;
+                throw err;
               }
             });
           }
@@ -254,16 +267,21 @@ if (!envResult.success) {
 
       await boss.work(
         "push-to-github",
+        { includeMetadata: true },
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
+            const attempt = { finalAttempt: job.retryCount >= job.retryLimit };
             await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
-              getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
+              getLogger().info({ targetRepo: data.targetRepo, attempt: job.retryCount }, "processing push-to-github job");
               try {
-                await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
+                await handlePushToGitHub(data.jobId, data.targetRepo, data.files, attempt);
               } catch (err) {
                 getLogger().error({ err }, "push-to-github job failed");
                 Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
+                // Same failure semantics as generate-export above.
+                if (isNonRetryableJobError(err)) return;
+                throw err;
               }
             });
           }

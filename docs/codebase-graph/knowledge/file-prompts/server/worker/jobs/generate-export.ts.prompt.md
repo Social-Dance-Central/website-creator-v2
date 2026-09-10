@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Reauthorize queued page/repository access, generate and upload exports, then optionally enqueue the approved GitHub push.",
   "confidence": "verified",
-  "reviewed_hash": "521bd78e82a5",
+  "reviewed_hash": "ee848bb4298a",
   "symbols": {
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
@@ -62,7 +62,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="424" blast_radius="high" current_hash="521bd78e82a5" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="462" blast_radius="high" current_hash="ee848bb4298a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,19 +75,20 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 33) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 42) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 51) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 65) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 119) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 167) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 185, exported) — Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure. [verified]
+- [fn] getSupabaseServiceClient (line 45) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 54) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 63) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 77) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 131) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 179) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 197, exported) — Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
+- -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
@@ -96,6 +97,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - -> server/shared/github-repository.ts (imports, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
@@ -105,6 +107,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/services/local-fs-sink.ts (imports, medium)
 - -> server/worker/services/webapp-generator.ts (imports, medium)
 - -> server/worker/services/zip-generator.ts (imports, medium)
+- -> server/shared/job-errors.ts::NonRetryableJobError (instantiates, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +116,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/index.ts (calls, medium)
 - <- server/worker/index.ts (imports, medium)
+- <- server/worker/jobs/push-to-github.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -131,6 +135,8 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
 - `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
 - Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) to apply the published-only export policy even though the service RPC includes all blog posts.
+- The outer catch RETHROWS (so pg-boss can retry transient RPC/R2 errors) after recording the failure in export_jobs. The status it writes is retry-aware via the `attempt: JobAttempt` param the worker passes from pg-boss metadata: terminal (`NonRetryableJobError` OR `attempt.finalAttempt`) → `failed`, otherwise → `queued` so the editor keeps polling instead of showing a permanent "Export failed" for an attempt that succeeds on retry. Direct callers omit the param and get the terminal behaviour. The status write's own failure is logged, never allowed to mask the original error.
+- Permanent conditions throw `NonRetryableJobError`: service client not configured, job row missing, invalid/mismatched target repo, missing user_id, authz denied, page not found, and `generateWebapp` returning `success:false` (same code + same data cannot succeed on retry). Tests `await expect(...).rejects` on every failure path.
 - Upload failures per-file are caught and logged (error swallowed), but the job still proceeds to generated; only total generation failure escalates to `failed` (improvement-plan B6: asymmetry between per-file swallow and job-level rethrow).
 - push-to-github is enqueued via the injected `enqueuePushToGitHub` callback (2nd param), which the worker wires to its OWN long-lived pg-boss instance (server/worker/index.ts). The job no longer opens its own `new PgBoss` — that avoided stacking a second Postgres pool on top of the worker's against the small session pooler. If the callback is absent (never in the worker runtime), the hand-off is skipped with a console.error, not silently dropped.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo preserves download-only exports; legacy JSONB-only targets require admin configuration.

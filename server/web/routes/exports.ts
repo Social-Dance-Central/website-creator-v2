@@ -101,7 +101,10 @@ router.post(
       // Enqueue via the shared web pg-boss instance (single process-wide pool —
       // see server/web/services/job-queue.ts; no per-request connections).
       if (isQueueConfigured()) {
-        await enqueue("generate-export", { jobId });
+        // Explicit retry policy: the web instance sets no send defaults and the
+        // queue row has none, so without this pg-boss would retry twice with
+        // ZERO delay — the least likely schedule to clear a transient error.
+        await enqueue("generate-export", { jobId }, { retryLimit: 3, retryDelay: 30 });
       }
 
       getLogger().info({ jobId, pageId, userId }, "export job created");

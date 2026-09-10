@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/exports.test.ts",
   "purpose": "Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.",
   "confidence": "verified",
-  "reviewed_hash": "22c1e009e21c",
+  "reviewed_hash": "74322fbdae33",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="301" blast_radius="low" current_hash="22c1e009e21c" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="301" blast_radius="low" current_hash="74322fbdae33" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -157,7 +157,7 @@ describe("POST /exports", () => {
 
     expect(res.status).toBe(202);
     expect(typeof res.body.jobId).toBe("string");
-    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId }, { retryLimit: 3, retryDelay: 30 });
   });
 });
 
@@ -295,6 +295,6 @@ describe("POST /exports: with targetRepo field", () => {
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
 
     expect(res.status).toBe(202);
-    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId }, { retryLimit: 3, retryDelay: 30 });
   });
 });
