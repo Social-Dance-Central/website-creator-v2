@@ -72,6 +72,7 @@
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
+- <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)

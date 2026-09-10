@@ -42,6 +42,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
@@ -54,6 +55,7 @@
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
+- <- src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)

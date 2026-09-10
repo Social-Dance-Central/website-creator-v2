@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "bfb19ac131ba",
+  "reviewed_hash": "9d061cdf23c1",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="bfb19ac131ba" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="9d061cdf23c1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@
 - [fn] listCollaborators (exported) — List page_collaborators rows for a page, oldest invite first. [verified]
 - [fn] addCollaborator (exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
 - [fn] removeCollaborator (exported) — Delete a page_collaborators row by id. [verified]
+- [fn] updateCollaboratorRole (exported) — Change a collaborator's role. [docstring]
 - [fn] getPageOwnerEmail (exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
 - [fn] transferPageOwnership (exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
@@ -134,6 +135,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts::useOwnershipTransfer (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
@@ -149,6 +151,8 @@
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)

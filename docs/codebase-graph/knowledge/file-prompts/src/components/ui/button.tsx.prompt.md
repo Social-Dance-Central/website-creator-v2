@@ -52,6 +52,7 @@
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
+- <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
 - <- src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
@@ -85,8 +86,7 @@
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
-- <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- …and 59 more — query the graph parts for the full list
+- …and 61 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

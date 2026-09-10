@@ -8,7 +8,9 @@ const eqSelect = vi.fn(() => ({ order }));
 const select = vi.fn(() => ({ eq: eqSelect }));
 const eqDelete = vi.fn();
 const del = vi.fn(() => ({ eq: eqDelete }));
-const from = vi.fn(() => ({ select, delete: del }));
+const eqUpdate = vi.fn();
+const update = vi.fn(() => ({ eq: eqUpdate }));
+const from = vi.fn(() => ({ select, delete: del, update }));
 const rpc = vi.fn();
 
 vi.mock("../client", () => ({
@@ -19,6 +21,7 @@ import {
   listCollaborators,
   addCollaborator,
   removeCollaborator,
+  updateCollaboratorRole,
 } from "../queries";
 
 beforeEach(() => {
@@ -114,6 +117,23 @@ describe("removeCollaborator", () => {
   it("returns false when the delete fails", async () => {
     eqDelete.mockResolvedValueOnce({ error: { message: "denied" } });
     const ok = await removeCollaborator("c1");
+    expect(ok).toBe(false);
+  });
+});
+
+describe("updateCollaboratorRole", () => {
+  it("updates the row's role and returns true on success", async () => {
+    eqUpdate.mockResolvedValueOnce({ error: null });
+    const ok = await updateCollaboratorRole("c1", "viewer");
+    expect(from).toHaveBeenCalledWith("page_collaborators");
+    expect(update).toHaveBeenCalledWith({ role: "viewer" });
+    expect(eqUpdate).toHaveBeenCalledWith("id", "c1");
+    expect(ok).toBe(true);
+  });
+
+  it("returns false when the update fails", async () => {
+    eqUpdate.mockResolvedValueOnce({ error: { message: "denied" } });
+    const ok = await updateCollaboratorRole("c1", "editor");
     expect(ok).toBe(false);
   });
 });
