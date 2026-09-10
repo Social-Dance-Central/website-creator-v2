@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.",
   "confidence": "verified",
-  "reviewed_hash": "f0497cf8a3ec",
+  "reviewed_hash": "1556daa3b974",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "collectHookFiles": {
-      "purpose": "Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST",
+      "purpose": "Collect src/hooks/public/ files and apply EXPORT_MANIFEST.hookSwaps (empty today), throwing when a declared replacement is missing",
       "confidence": "verified"
     },
     "collectLibFiles": {
@@ -33,7 +33,7 @@
       "confidence": "verified"
     },
     "collectPublicComponentFiles": {
-      "purpose": "Collect src/components/public/ files, applying manifest-declared component swaps and import transforms",
+      "purpose": "Collect src/components/public/ files with import transforms",
       "confidence": "verified"
     },
     "collectRootLibFiles": {
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "collectUIComponentFiles": {
-      "purpose": "Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx",
+      "purpose": "Collect src/components/ui/ files, applying EXPORT_MANIFEST.uiSwaps / excludedUiComponents (both empty today) and throwing on a missing swap target",
       "confidence": "verified"
     }
   },
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="405" blast_radius="medium" current_hash="f0497cf8a3ec" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" loc="454" blast_radius="medium" current_hash="1556daa3b974" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -81,18 +81,18 @@ Collect convention-based public sources and manifest-declared export exceptions 
 <!-- AUTO:BEGIN owns -->
 - [fn] applyImportTransforms (line 36, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
 - [fn] collectFilesRecursive (line 55) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
-- [fn] collectPublicComponentFiles (line 89, exported) — Collect src/components/public/ files, applying manifest-declared component swaps and import transforms [verified]
-- [fn] collectUIComponentFiles (line 115, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
-- [fn] collectLibFiles (line 135, exported) — Collect src/lib/public/ files with import transforms [verified]
-- [fn] collectRootLibFiles (line 163, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
-- [fn] collectSchemaFiles (line 192, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
-- [fn] collectSharedRegistryFiles (line 223, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
-- [fn] collectConstantFiles (line 245, exported) — Collect src/constants/ files with import transforms [verified]
-- [fn] collectSharedComponentFiles (line 267, exported) — Collect src/components/shared/ files with import transforms [verified]
-- [fn] collectHookFiles (line 289, exported) — Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST [verified]
-- [fn] collectTypeFiles (line 311, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
-- [fn] collectStaticAssets (line 351, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
-- [fn] collectFontAssets (line 378, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
+- [fn] collectPublicComponentFiles (line 89, exported) — Collect src/components/public/ files with import transforms [verified]
+- [fn] collectUIComponentFiles (line 129, exported) — Collect src/components/ui/ files, applying EXPORT_MANIFEST.uiSwaps / excludedUiComponents (both empty today) and throwing on a missing swap target [verified]
+- [fn] collectLibFiles (line 165, exported) — Collect src/lib/public/ files with import transforms [verified]
+- [fn] collectRootLibFiles (line 192, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
+- [fn] collectSchemaFiles (line 220, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
+- [fn] collectSharedRegistryFiles (line 250, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
+- [fn] collectConstantFiles (line 272, exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (line 294, exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (line 317, exported) — Collect src/hooks/public/ files and apply EXPORT_MANIFEST.hookSwaps (empty today), throwing when a declared replacement is missing [verified]
+- [fn] collectTypeFiles (line 360, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (line 400, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (line 427, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -121,9 +121,9 @@ Collect convention-based public sources and manifest-declared export exceptions 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Public directories are convention-based recursive collectors. All exceptional root files, static assets, and browser-safe server/shared modules are declared in `server/worker/config/export-manifest.ts`. There are no component/UI/hook swap mechanisms any more (they only ever pointed at files that did not exist); every public/ui/hook file ships as-is.
+- Public directories are convention-based recursive collectors. All exceptional root files, exclusions, component/UI/hook swaps, static assets, and browser-safe server/shared modules are declared in `server/worker/config/export-manifest.ts`.
 - @shared/* imports in collected files are rewritten to @/shared/* by applyImportTransforms so the export scaffold's `@` alias resolves them; server-only @shared/* modules deliberately absent from `EXPORT_MANIFEST.sharedRegistryFiles` surface as loud build failures in the export.
-- Explicit manifest entries (rootLibFiles, rootSchemaFiles, sharedRegistryFiles, staticAssets) are still read behind `existsSync` here, but `assertManifestPaths()` runs at the start of `generateWebapp` and fails generation if any is missing — a renamed entry can no longer drop out of a customer site silently.
+- A manifest swap whose target is missing THROWS. A stale entry is a configuration bug, not a read error to warn about: silently skipping one used to ship the editor-only original (or nothing at all) into the export. Swap resolution therefore happens OUTSIDE the read try/catch.
 - collectFilesRecursive skips __tests__, test, and node_modules directories.
 - All text files are encoded utf8; binary assets (branding, fonts) are encoded base64.
 <!-- SEMANTIC:END invariants -->
@@ -133,6 +133,8 @@ Collect convention-based public sources and manifest-declared export exceptions 
 <!-- SEMANTIC:BEGIN danger-zones -->
 - New exceptional files must be classified in EXPORT_MANIFEST. Browser-safe modules imported through `@shared/*` require a sharedRegistryFiles entry.
 - All readFileSync calls are synchronous I/O on the event loop (improvement-plan B4). The collector is called during generateWebapp which is already async, but these reads block the thread for large codebases.
+- Every swap/exclusion list in `EXPORT_MANIFEST` is empty today but the code paths remain; renaming either side of a future swap without updating the manifest now fails the export loudly instead of silently.
+- Hook replacements are matched by relative path; moving a source or replacement requires updating `EXPORT_MANIFEST.hookSwaps`.
 - applyImportTransforms JSX inject (lines 46-51): uses a regex replace on the first React import only; files with no React import but JSX.Element usage will not get the inject.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

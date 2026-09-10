@@ -6,7 +6,7 @@
   "path": "scripts/backfill-image-variants.ts",
   "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "fecd56924f1a",
+  "reviewed_hash": "e33cff344fcf",
   "symbols": {
     "main": {
       "purpose": "Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="95" blast_radius="low" current_hash="fecd56924f1a" review_status="verified">
+<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="95" blast_radius="low" current_hash="e33cff344fcf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

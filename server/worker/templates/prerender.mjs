@@ -37,6 +37,7 @@ const HEAD_RE = /(<!--ROUTE_HEAD:START-->)([\s\S]*?)(<!--ROUTE_HEAD:END-->)/;
 const HTML_LANG_RE = /<html lang="[^"]*"/;
 
 const routes = getRoutes();
+const failedRoutes = [];
 let prerendered = 0;
 for (const route of routes) {
   let html;
@@ -50,6 +51,7 @@ for (const route of routes) {
     prerendered++;
   } catch (err) {
     console.error("[prerender] Failed to render " + route + " — writing CSR shell:", err);
+    failedRoutes.push(route);
     html = template;
   }
   const outDir = route === "/" ? distDir : join(distDir, route);
@@ -70,7 +72,21 @@ try {
   writeFileSync(join(distDir, "404.html"), html404);
 } catch (err) {
   console.error("[prerender] Failed to render 404.html — writing CSR shell:", err);
+  failedRoutes.push("404.html");
   writeFileSync(join(distDir, "404.html"), template);
 }
 
 console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
+
+// A route that fell back to the client-rendered shell ships a page with an empty
+// #root: crawlers and first paint see nothing, and per-route <head> SEO is gone.
+// That is a broken build, so fail it here rather than deploying a site that only
+// looks fine to a browser with JavaScript enabled.
+if (failedRoutes.length > 0) {
+  console.error(
+    "[prerender] BUILD FAILED — " + failedRoutes.length + " of " + (routes.length + 1) +
+      " page(s) fell back to the CSR shell: " + failedRoutes.join(", ") +
+      ". Fix the render error above; a shell-only page has an empty #root and no SEO head."
+  );
+  process.exit(1);
+}

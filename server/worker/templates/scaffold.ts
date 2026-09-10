@@ -621,10 +621,12 @@ export async function render(
 // SSR bundle — DOMPurify (used by SafeHtml during render) auto-instantiates against
 // the global \`window\` at import time — then renders each route into a copy of the
 // built dist/index.html shell and writes dist/<route>/index.html. A route that
-// throws falls back to the client-rendered shell so one bad route can't fail the
-// whole build. The native program lives beside this module and is copied into
-// server-dist/worker/templates by the root build script. Resolve against this
-// module, never cwd: source and compiled workers load the same asset layout.
+// throws still gets the client-rendered shell written (so the file exists), but the
+// program then exits 1 so the deploy build FAILS instead of publishing pages with an
+// empty #root and no per-route SEO head. The native program lives beside this module
+// and is copied into server-dist/worker/templates by the root build script. Resolve
+// against this module, never cwd: source and compiled workers load the same asset
+// layout.
 export const PRERENDER_MJS = readFileSync(new URL("./prerender.mjs", import.meta.url), "utf8");
 
 export const SITE_CONFIG = `/**

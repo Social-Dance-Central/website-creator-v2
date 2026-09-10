@@ -84,7 +84,7 @@ function collectFilesRecursive(
 // ── Public exports ────────────────────────────────────────────────────────────
 
 /**
- * Collect public component files — preserves original paths
+ * Collect public component files — preserves original paths.
  */
 export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -106,11 +106,25 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
     }
   }
 
+  for (const filePath of EXPORT_MANIFEST.rootComponentFiles) {
+    const fullPath = join(projectRoot, filePath);
+    if (existsSync(fullPath)) {
+      try {
+        let content = readFileSync(fullPath, "utf8");
+        content = applyImportTransforms(content);
+        files.push({ path: filePath, content, encoding: "utf8" });
+      } catch (error) {
+        getLogger().warn({ err: error, fullPath }, "failed to read root component file");
+      }
+    }
+  }
+
   return files;
 }
 
 /**
- * Collect UI component files — every src/components/ui primitive ships as-is.
+ * Collect UI component files — applying `EXPORT_MANIFEST.uiSwaps` /
+ * `excludedUiComponents` (both empty today).
  */
 export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -118,8 +132,24 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
   const collected = collectFilesRecursive(uiDir, join(projectRoot, "src"));
 
   for (const { relativePath, absolutePath } of collected) {
+    const fileName = relativePath.split("/").pop() ?? "";
+
+    if (EXPORT_MANIFEST.excludedUiComponents.includes(fileName)) continue;
+
+    // Resolve the swap OUTSIDE the read try/catch: a stale manifest entry is a
+    // configuration bug that must fail the export, not a read error to warn
+    // about. Silently skipping one used to ship the editor-only original (or
+    // nothing at all) into the export.
+    const swapSource = EXPORT_MANIFEST.uiSwaps[fileName];
+    if (swapSource !== undefined && !existsSync(join(projectRoot, swapSource))) {
+      throw new Error(
+        `EXPORT_MANIFEST.uiSwaps["${fileName}"] points at a missing file: ${swapSource}`,
+      );
+    }
+    const sourcePath = swapSource !== undefined ? join(projectRoot, swapSource) : absolutePath;
+
     try {
-      const content = readFileSync(absolutePath, "utf8");
+      const content = readFileSync(sourcePath, "utf8");
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
       getLogger().warn({ err: error, absolutePath }, "failed to read UI component file");
@@ -152,13 +182,12 @@ export function collectLibFiles(projectRoot: string): InMemoryFile[] {
 }
 
 /**
- * Export-safe root-level lib files (in src/lib/, NOT src/lib/public/).
- * Each has been verified to avoid editor-only deps (supabase, zustand, immer,
- * tanstack, @/store, etc.). zod/dompurify are export deps; clsx/tailwind-merge
- * are runtime deps already present in the export.
- */
-/**
- * Collect export-safe root-level lib files (src/lib/*.ts).
+ * Collect export-safe root-level lib files (in src/lib/, NOT src/lib/public/).
+ *
+ * Each entry in `EXPORT_MANIFEST.rootLibFiles` has been verified to avoid
+ * editor-only deps (supabase, zustand, immer, tanstack, @/store, …).
+ * zod/dompurify are export deps; clsx/tailwind-merge are runtime deps already
+ * present in the export.
  */
 export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -180,14 +209,13 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
 }
 
 /**
- * Export-safe schema files (src/schemas/*.ts). Most schemas are only imported
- * for their TYPES (elided at build), but a few carry pure runtime helpers that
- * exported renderers call. Those must be collected. `button.ts` (shared button
- * config vocabulary + normalizers) is imported at runtime by ButtonSection.
- * Each listed file must be export-safe (zod is an export dep; no editor-only deps).
- */
-/**
  * Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers.
+ *
+ * Most schemas are only imported for their TYPES (elided at build), but a few
+ * carry pure runtime helpers that exported renderers call; those must be
+ * collected. `button.ts` (shared button config vocabulary + normalizers) is
+ * imported at runtime by ButtonSection. Each listed file must be export-safe
+ * (zod is an export dep; no editor-only deps).
  */
 export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -209,16 +237,15 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
 }
 
 /**
- * Frontend-safe modules from server/shared/ that collected src files import via
- * the `@shared/*` alias. They are emitted under src/shared/ and their imports are
- * rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS) so the export resolves
- * them through the `@` alias. ONLY dependency-free, browser-safe modules belong
- * here — never server-only shared modules (env, r2-media, page-adapter, github-auth,
- * types with server deps). color-tokens.ts is pure data (no imports);
- * image-variants.ts is pure URL/string helpers (no imports) used by image-cdn.ts.
- */
-/**
  * Collect frontend-safe server/shared modules, emitting them under src/shared/.
+ *
+ * These are the modules collected src files import via the `@shared/*` alias.
+ * Their imports are rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS)
+ * so the export resolves them through the `@` alias it already ships. ONLY
+ * dependency-free, browser-safe modules belong here — never server-only shared
+ * modules (env, r2-media, page-adapter, github-auth, types with server deps).
+ * color-tokens.ts is pure data (no imports); image-variants.ts is pure
+ * URL/string helpers (no imports) used by image-cdn.ts.
  */
 export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -284,7 +311,8 @@ export function collectSharedComponentFiles(projectRoot: string): InMemoryFile[]
 }
 
 /**
- * Collect hook files — recursively scans src/hooks/public/
+ * Collect hook files — recursively scans src/hooks/public/, applying
+ * `EXPORT_MANIFEST.hookSwaps` (empty today).
  */
 export function collectHookFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
@@ -294,12 +322,33 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
 
   for (const { relativePath, absolutePath } of collected) {
     try {
+      if (EXPORT_MANIFEST.hookSwaps.some((swap) => swap.sourceRelative === relativePath)) continue;
+
       let content = readFileSync(absolutePath, "utf8");
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
       getLogger().warn({ err: error, absolutePath }, "failed to read hook file");
     }
+  }
+
+  for (const swap of EXPORT_MANIFEST.hookSwaps) {
+    // Fail loudly: a missing replacement means the ORIGINAL hook was skipped
+    // above and nothing took its place, so the export would ship a dangling
+    // import that only surfaces at deploy-time build.
+    const replacementPath = join(projectRoot, swap.replacement);
+    if (!existsSync(replacementPath)) {
+      throw new Error(
+        `EXPORT_MANIFEST.hookSwaps replacement is missing: ${swap.replacement} ` +
+        `(for ${swap.sourceRelative})`,
+      );
+    }
+    let content = readFileSync(replacementPath, "utf8");
+    content = applyImportTransforms(content);
+    if (swap.renameFrom && swap.renameTo) {
+      content = content.replaceAll(swap.renameFrom, swap.renameTo);
+    }
+    files.push({ path: swap.output, content, encoding: "utf8" });
   }
 
   return files;

@@ -6,7 +6,7 @@
   "path": "scripts/migrate-media-prefixes.ts",
   "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "22fd4076f855",
+  "reviewed_hash": "699702bcfe9b",
   "symbols": {
     "main": {
       "purpose": "Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/migrate-media-prefixes.ts" language="ts" loc="1066" blast_radius="low" current_hash="22fd4076f855" review_status="verified">
+<file_context path="scripts/migrate-media-prefixes.ts" language="ts" loc="1066" blast_radius="low" current_hash="699702bcfe9b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

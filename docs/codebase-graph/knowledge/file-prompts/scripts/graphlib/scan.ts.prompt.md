@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "9fe5ad03a9fb",
+  "reviewed_hash": "8671049b3384",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="658" blast_radius="medium" current_hash="8671049b3384" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -115,9 +115,11 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
 - [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
 - [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
-- [fn] collectMountPrefixes (line 363) — Collect Express app.use mount-prefix strings per router module path. [verified]
-- [fn] extractEndpoints (line 395, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
-- [fn] scanKnowledge (line 519, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
+- [fn] collectQueueConstants (line 368) — Queue names are spelled through the `QUEUES` const in server/shared/queue-policy.ts, not as inline string literals, so `boss.work(QUEUES.generateExport)` has to be resolved back to "generate-export" or every `job:` en… [docstring]
+- [fn] queueNameOf (line 401) — Queue name behind an argument: a string literal or `QUEUES.<key>`. [docstring]
+- [fn] collectMountPrefixes (line 415) — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (line 447, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (line 571, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -155,7 +157,7 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
 - Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
 - `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
-- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 is a string literal naming an already-registered queue (`jobNodeByQueue.get`), so no false edges.
+- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 resolves to an already-registered queue (`jobNodeByQueue.get`), so no false edges. arg0 resolves from a string literal OR from `QUEUES.<key>` — queue names are spelled through the `QUEUES` const in `server/shared/queue-policy.ts`, and without that resolution every `job:` node and enqueue edge would vanish from the graph.
 - JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

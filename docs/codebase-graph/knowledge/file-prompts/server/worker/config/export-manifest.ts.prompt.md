@@ -4,16 +4,12 @@
 ```json
 {
   "path": "server/worker/config/export-manifest.ts",
-  "purpose": "Declare the static-export allowlists (root lib/schema files, browser-safe shared modules, branding assets) and assert that every listed path exists.",
+  "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "1b8f8fbddf78",
+  "reviewed_hash": "79dcabda2545",
   "symbols": {
-    "assertManifestPaths": {
-      "purpose": "Throw (naming each missing path) when any explicit manifest entry is absent; `exists` is injectable for tests.",
-      "confidence": "verified"
-    },
-    "manifestPaths": {
-      "purpose": "Flatten every explicit manifest entry into repo-relative paths.",
+    "manifestPathProblems": {
+      "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
       "confidence": "verified"
     }
   },
@@ -23,21 +19,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="73" blast_radius="medium" current_hash="1b8f8fbddf78" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="118" blast_radius="medium" current_hash="79dcabda2545" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Declare the static-export allowlists (root lib/schema files, browser-safe shared modules, branding assets) and assert that every listed path exists.
+Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-There are deliberately NO component/UI/hook swap entries any more: the previous `componentSwaps`/`uiSwaps`/`hookSwaps`/`excludedUiComponents` referenced seven files that never existed in git history and the collector silently fell through. Exports render the same public components as the editor (BlogSection takes posts as props).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] manifestPaths (line 47, exported) — Flatten every explicit manifest entry into repo-relative paths. [verified]
-- [fn] assertManifestPaths (line 61, exported) — Throw (naming each missing path) when any explicit manifest entry is absent; `exists` is injectable for tests. [verified]
+- [fn] manifestPathProblems (line 89, exported) — Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,7 +44,6 @@ There are deliberately NO component/UI/hook swap entries any more: the previous 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/file-collector.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -64,25 +57,26 @@ There are deliberately NO component/UI/hook swap entries any more: the previous 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Every path listed here must exist. `assertManifestPaths(projectRoot)` runs at the start of `generateWebapp` and `export-manifest.test.ts` checks the real tree, so adding an entry without the file fails CI and generation.
-- `src/lib/storage.ts` stays listed: the exported `src/lib/cookie-consent.ts` imports it.
-- Convention-based public directories (src/components/public, src/lib/public, src/hooks/public, …) are collected recursively and do not belong here.
+Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
+- HARD INVARIANT: every path in this module names a real file in this repository. `manifestPathProblems()` (asserted by the file-collector test) fails CI on the first stale entry, and the collector throws on a missing swap target. The lists used to fail open — components deleted long ago were still listed as swap sources, so the "swap" silently did nothing for months.
+- `componentSwaps`, `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
+- `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module or missing replacement can break generated-site builds; run both collector and export-import-resolution tests after changes.
+- Never re-add an entry "just in case": a swap whose target does not exist now throws at collection time rather than silently falling back to the editor-only original.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- server/worker/config/__tests__/export-manifest.test.ts
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/worker/config/__tests__/export-manifest.test.ts server/worker/services/__tests__/file-collector.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`.
+Run `npx vitest run server/worker/services/__tests__/file-collector.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

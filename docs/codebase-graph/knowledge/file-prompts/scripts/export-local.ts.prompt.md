@@ -6,7 +6,7 @@
   "path": "scripts/export-local.ts",
   "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "bf15b5aa7b8a",
+  "reviewed_hash": "d6dc33ea961a",
   "symbols": {
     "main": {
       "purpose": "Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="93" blast_radius="low" current_hash="bf15b5aa7b8a" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" loc="93" blast_radius="low" current_hash="d6dc33ea961a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

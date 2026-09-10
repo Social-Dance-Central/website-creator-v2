@@ -25,6 +25,7 @@ const {
   pgBossStartMock,
   pgBossStopMock,
   pgBossCreateQueueMock,
+  pgBossUpdateQueueMock,
   pgBossWorkMock,
   pgBossDbCloseMock,
   pgBossCtorMock,
@@ -32,6 +33,7 @@ const {
   pgBossStartMock: vi.fn().mockResolvedValue(undefined),
   pgBossStopMock: vi.fn().mockResolvedValue(undefined),
   pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+  pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
   pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
   // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
   pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
@@ -139,6 +141,7 @@ vi.mock("pg-boss", () => ({
       if (this.started && this.db.opened) await this.db.close();
     };
     createQueue = pgBossCreateQueueMock;
+    updateQueue = pgBossUpdateQueueMock;
     work = pgBossWorkMock;
     getDb = () => this.db;
   },
@@ -504,7 +507,7 @@ describe("worker/index coverage: transcode-video queue registration", () => {
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
 
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video");
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video", expect.objectContaining({ name: "transcode-video" }));
     const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
     expect(queueNames).toContain("transcode-video");
   });

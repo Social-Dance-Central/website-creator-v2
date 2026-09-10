@@ -6,7 +6,7 @@
   "path": "server/worker/templates/__tests__/generated-project.test.ts",
   "purpose": "Compile generated client and SSR projects and run the native prerender program, checking home, child, blog, and 404 content.",
   "confidence": "verified",
-  "reviewed_hash": "71e6b7b24bbd",
+  "reviewed_hash": "9b55e8d1ae3c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="67" blast_radius="low" current_hash="71e6b7b24bbd" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="103" blast_radius="low" current_hash="9b55e8d1ae3c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -1,17 +1,36 @@
 /**
  * Single source of truth for source files that need special treatment in static exports.
- * Recursive public directories remain convention-based; every exceptional allowlist and
- * static asset lives here.
  *
- * Every path listed here MUST exist: `assertManifestPaths()` runs at the start of every
- * generation and fails loudly, because a silently skipped explicit entry ships a customer
- * site with a missing module. There are deliberately no component/UI/hook "swap" entries:
- * the export renders the same public components the editor does (BlogSection takes its
- * posts as props; blog data is generated into src/data/). If a file ever needs an
- * export-only variant, add the mechanism together with the file and a real-tree test.
+ * The bulk of the export is convention-based: file-collector.ts recursively scans a
+ * fixed set of directories (src/components/public, src/components/ui,
+ * src/components/shared, src/lib/public, src/constants, src/hooks/public, src/types,
+ * public/fonts). This module holds only the EXCEPTIONS to that convention —
+ * individually allowlisted files outside those directories, files that must be
+ * excluded, and per-file swaps/renames.
+ *
+ * Every path below names a real file in THIS repository. That is a hard invariant:
+ * the collector throws when a configured swap/exclusion target is missing, and
+ * {@link manifestPathProblems} (exercised by
+ * server/worker/services/__tests__/file-collector.test.ts) fails CI on the first
+ * stale entry. The lists used to fail open — components that had been deleted were
+ * still listed as swap sources, so the "swap" silently did nothing and nobody
+ * noticed for months.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+
+/** A hook whose exported copy is replaced by a static-safe implementation. */
+export interface HookSwap {
+  /** Path of the hook relative to `src/` (as produced by the recursive scan). */
+  sourceRelative: string;
+  /** Repo-relative path of the replacement implementation. */
+  replacement: string;
+  /** Path the replacement is emitted at in the export. */
+  output: string;
+  /** Optional identifier rename applied to the replacement's source. */
+  renameFrom?: string;
+  renameTo?: string;
+}
 
 export const EXPORT_MANIFEST = {
   staticAssets: [
@@ -19,54 +38,80 @@ export const EXPORT_MANIFEST = {
     { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
     { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
     { source: "public/branding/sdc-favicon.png", output: "public/favicon.ico" },
-  ],
+  ] as readonly { source: string; output: string }[],
+  /** Components outside src/components/public that must still be exported. */
+  rootComponentFiles: [] as readonly string[],
   /**
-   * Root-level src/lib files that ship into exports. src/lib/ is NOT scanned
-   * recursively (most of it is editor-only); prefer src/lib/public/ for new
-   * export-safe code so nothing has to be listed here.
+   * UI components (by bare filename, as found under src/components/ui) that must
+   * never be exported. Empty today: the static-only variants that used to be
+   * listed here (sonner-static.tsx, calendar-export.tsx) were deleted along with
+   * the components they replaced.
    */
+  excludedUiComponents: [] as readonly string[],
+  /**
+   * `<bare filename under src/components/ui>` → repo-relative replacement source.
+   * The replacement is emitted at the ORIGINAL path so importers do not change.
+   * Empty today (see excludedUiComponents).
+   */
+  uiSwaps: {} as Record<string, string>,
   rootLibFiles: [
     "src/lib/utils.ts",
     "src/lib/colors.ts",
     "src/lib/logger.ts",
-    // Imported by cookie-consent.ts (safe localStorage wrappers).
     "src/lib/storage.ts",
     "src/lib/cookie-consent.ts",
     "src/lib/meta-pixel.ts",
     "src/lib/google-tags.ts",
     "src/lib/sanitize.ts",
     "src/lib/section-layout-matrix.ts",
-  ],
-  /** src/schemas files with runtime helpers that exported renderers call. */
-  rootSchemaFiles: ["src/schemas/button.ts"],
-  /** Browser-safe server/shared modules, emitted under src/shared/ (see file-collector). */
-  sharedRegistryFiles: ["color-tokens.ts", "image-variants.ts"],
+  ] as readonly string[],
+  rootSchemaFiles: ["src/schemas/button.ts"] as readonly string[],
+  sharedRegistryFiles: ["color-tokens.ts", "image-variants.ts"] as readonly string[],
+  /**
+   * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole
+   * src/hooks/export-swaps/ directory no longer exist.
+   */
+  hookSwaps: [] as readonly HookSwap[],
+  /**
+   * Paths that must never end up in an export even if some collector produces
+   * them. A hook barrel would drag editor-only hooks into the exported tree.
+   */
+  blockedFiles: ["src/hooks/index.tsx", "src/hooks/index.ts"] as readonly string[],
 } as const;
 
-/** Every explicit manifest path, relative to the project root. */
-export function manifestPaths(): string[] {
-  return [
-    ...EXPORT_MANIFEST.staticAssets.map((asset) => asset.source),
-    ...EXPORT_MANIFEST.rootLibFiles,
-    ...EXPORT_MANIFEST.rootSchemaFiles,
-    ...EXPORT_MANIFEST.sharedRegistryFiles.map((name) => `server/shared/${name}`),
-  ];
-}
-
 /**
- * Fail generation if any explicit manifest entry is missing. Explicit lists have
- * no legitimate "maybe absent" case, so a miss is a configuration error, not a
- * file to skip. `exists` is injectable for tests.
+ * Every manifest path that no longer resolves under `projectRoot`.
+ *
+ * Returns an empty array when the manifest is clean. Each entry is a
+ * human-readable `<field>: <path>` string naming the stale configuration, so a
+ * failing assertion points straight at the line to delete.
  */
-export function assertManifestPaths(
-  projectRoot: string,
-  exists: (path: string) => boolean = existsSync,
-): void {
-  const missing = manifestPaths().filter((path) => !exists(join(projectRoot, path)));
-  if (missing.length > 0) {
-    throw new Error(
-      `EXPORT_MANIFEST references files that do not exist under ${projectRoot}:\n  ` +
-        missing.join("\n  "),
-    );
+export function manifestPathProblems(projectRoot: string): string[] {
+  const problems: string[] = [];
+  const mustExist = (field: string, repoRelative: string) => {
+    if (!existsSync(join(projectRoot, repoRelative))) {
+      problems.push(`${field}: ${repoRelative}`);
+    }
+  };
+
+  for (const asset of EXPORT_MANIFEST.staticAssets) mustExist("staticAssets.source", asset.source);
+  for (const file of EXPORT_MANIFEST.rootComponentFiles) mustExist("rootComponentFiles", file);
+  for (const file of EXPORT_MANIFEST.rootLibFiles) mustExist("rootLibFiles", file);
+  for (const file of EXPORT_MANIFEST.rootSchemaFiles) mustExist("rootSchemaFiles", file);
+  for (const name of EXPORT_MANIFEST.sharedRegistryFiles) {
+    mustExist("sharedRegistryFiles", `server/shared/${name}`);
   }
+  for (const name of EXPORT_MANIFEST.excludedUiComponents) {
+    mustExist("excludedUiComponents", `src/components/ui/${name}`);
+  }
+  for (const [name, replacement] of Object.entries(EXPORT_MANIFEST.uiSwaps)) {
+    mustExist("uiSwaps.target", `src/components/ui/${name}`);
+    mustExist("uiSwaps.replacement", replacement);
+  }
+  for (const swap of EXPORT_MANIFEST.hookSwaps) {
+    mustExist("hookSwaps.sourceRelative", `src/${swap.sourceRelative}`);
+    mustExist("hookSwaps.replacement", swap.replacement);
+  }
+
+  return problems;
 }
