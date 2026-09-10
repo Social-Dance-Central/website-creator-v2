@@ -159,6 +159,7 @@
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx

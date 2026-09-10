@@ -37,7 +37,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
-- <- src/lib/page-nodes.ts::getHiddenParentCandidates (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/lib/page-nodes.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)

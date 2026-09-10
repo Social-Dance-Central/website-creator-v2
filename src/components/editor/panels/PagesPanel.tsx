@@ -72,7 +72,7 @@ import {
   ArrowDownToLine,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isReservedSlug } from "@/lib/slug";
+import { getPageSlugError, getPageSlugHint, normalizePageSlug } from "@/lib/slug";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import {
@@ -80,6 +80,7 @@ import {
   pageNodeKind,
   getParentCandidates,
   newPageNodeOverrides,
+  routeSlugsOf,
   groupContentByPage,
   type PageNodeKind,
 } from "@/lib/page-nodes";
@@ -165,12 +166,10 @@ function NodeSlugInput({
   otherSlugs: string[];
   onChange: (slug: string) => void;
 }) {
-  const error = useMemo(() => {
-    if (!value) return "A page URL is required";
-    if (isReservedSlug(value)) return `"${value}" is reserved for system use`;
-    if (otherSlugs.includes(value)) return `"${value}" is already used by another page`;
-    return null;
-  }, [value, otherSlugs]);
+  // Same rules as the DB trigger (src/lib/slug.ts is the single source of truth).
+  // An empty slug is allowed (draft page) and only gets a neutral hint.
+  const error = useMemo(() => getPageSlugError(value, otherSlugs), [value, otherSlugs]);
+  const hint = error ? null : getPageSlugHint(value);
 
   return (
     <div>
@@ -180,6 +179,11 @@ function NodeSlugInput({
         <Input
           value={value}
           onChange={(e) => { onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
+          onBlur={() => {
+            // Tidy hyphens; never blank a typed slug (the format error stays visible).
+            const normalized = normalizePageSlug(value);
+            if (normalized && normalized !== value) onChange(normalized);
+          }}
           placeholder="page-url"
           className={cn("h-9", error && "border-chrome-danger focus-visible:ring-chrome-danger")}
         />
@@ -190,6 +194,7 @@ function NodeSlugInput({
           <span>{error}</span>
         </div>
       )}
+      {hint && <p className="mt-1 text-xs text-chrome-ink-3">{hint}</p>}
     </div>
   );
 }
@@ -433,9 +438,7 @@ function PageDetail({
   // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
   // ignored at render time and the page falls back to the site-wide SEO.
   const advancedSeoEnabled = isAdvancedSeoEnabled(content);
-  const otherSlugs = allNodes
-    .filter((n) => n.id !== node.id && n.page_slug)
-    .map((n) => n.page_slug as string);
+  const otherSlugs = routeSlugsOf(allNodes, node.id);
   const parentCandidates = getParentCandidates(node, allNodes);
   const [deleteOpen, setDeleteOpen] = useState(false);
 

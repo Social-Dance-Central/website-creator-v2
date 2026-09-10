@@ -73,7 +73,7 @@ file for the authoritative detail.
   (`SECTION_TYPE`), e.g. `hero`, `about`, `enhanced_gallery`.
 - **Site tokens** — the customer's own theme colors (`--primary`, `--secondary`, `--accent`,
   `shadow-card`), exported to customer sites. Contrast with chrome tokens.
-- **Slug** — the URL segment for a page node (`page_slug`), used for internal links and routing.
+- **Slug** — the URL segment for a page node (`page_slug`), used for internal links and routing. Rules (format, reserved words, uniqueness, depth cap): see [`docs/page-routing-rules.md`](page-routing-rules.md).
 - **Stamp** — the `npm run graph:build -- --stamp <paths...>` step that records a prompt file's
   `reviewed_hash` (over the normalised source) after its source changes; required before
   `graph:check` passes. Test files are untracked and need no stamp.

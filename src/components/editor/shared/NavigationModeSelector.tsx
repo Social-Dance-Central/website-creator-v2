@@ -5,7 +5,6 @@
  * validation. The single place a section's nav placement is edited — reuse it rather
  * than re-deriving nav_mode logic. See docs/editor-chrome-design-system.md.
  */
-import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -16,8 +15,8 @@ import {
 } from "@/components/ui/select";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Navigation, ChevronRight, FileText, EyeOff, AlertCircle } from "lucide-react";
-import { isReservedSlug } from "@/lib/slug";
-import { getParentCandidates } from "@/lib/page-nodes";
+import { getPageSlugError, getPageSlugHint, normalizePageSlug } from "@/lib/slug";
+import { getParentCandidates, routeSlugsOf } from "@/lib/page-nodes";
 import type { Section } from "@/types";
 
 export interface NavigationModeSelectorProps {
@@ -30,26 +29,30 @@ export interface NavigationModeSelectorProps {
 
 function PageSlugInput({
   value,
+  otherSlugs,
   placeholder = "page-url",
   onChange,
 }: {
   value: string;
+  /** Slugs of every other route-owning section on the page (uniqueness). */
+  otherSlugs: string[];
   placeholder?: string;
   onChange: (slug: string) => void;
 }) {
-  const [slugError, setSlugError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (value && isReservedSlug(value)) {
-      setSlugError(`"${value}" is reserved for system use`);
-    } else {
-      setSlugError(null);
-    }
-  }, [value]);
+  // Same rules as the DB trigger (src/lib/slug.ts is the single source of truth).
+  // An empty slug is allowed (draft page) and only gets a neutral hint.
+  const slugError = getPageSlugError(value, otherSlugs);
+  const slugHint = slugError ? null : getPageSlugHint(value);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const sanitized = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-");
     onChange(sanitized);
+  };
+  const handleBlur = () => {
+    // Tidy what was typed (collapse/trim hyphens). Never blank a slug the user
+    // typed: an all-punctuation value keeps showing the format error instead.
+    const normalized = normalizePageSlug(value);
+    if (normalized && normalized !== value) onChange(normalized);
   };
 
   return (
@@ -60,6 +63,7 @@ function PageSlugInput({
           id="page-slug"
           value={value}
           onChange={handleChange}
+          onBlur={handleBlur}
           placeholder={placeholder}
           className={`h-9 ${slugError ? "border-destructive focus-visible:ring-destructive" : ""}`}
         />
@@ -70,6 +74,7 @@ function PageSlugInput({
           <span>{slugError}</span>
         </div>
       )}
+      {slugHint && <p className="text-xs text-muted-foreground">{slugHint}</p>}
     </FieldRow>
   );
 }
@@ -86,12 +91,13 @@ export function NavigationModeSelector({
   // Sections that can act as parents: not the current section, not a submenu, and
   // not any descendant of this section (prevents cycles at every nesting depth).
   const parentCandidates = getParentCandidates(section, allSections);
+  const otherSlugs = routeSlugsOf(allSections, section.id);
 
-  // Sections that can serve as a hidden-parent page (must have a page_slug).
+  // Sections that can serve as a hidden-parent page: any route-owning page node,
+  // including a draft page with no URL yet (its content renders once it gets one).
   const hiddenParentCandidates = allSections.filter(
     (s) =>
       s.id !== section.id &&
-      s.page_slug &&
       (s.navigation_mode === "page" ||
         (s.navigation_mode === "hidden" && s.hidden_location === "page")),
   );
@@ -218,6 +224,7 @@ export function NavigationModeSelector({
       {navigationMode === "page" && (
         <PageSlugInput
           value={section.page_slug ?? ""}
+          otherSlugs={otherSlugs}
           onChange={(slug) => { onUpdate({ page_slug: slug }); }}
         />
       )}
@@ -268,6 +275,7 @@ export function NavigationModeSelector({
           {section.hidden_location === "page" && (
             <PageSlugInput
               value={section.page_slug ?? ""}
+              otherSlugs={otherSlugs}
               placeholder="hidden-page-url"
               onChange={(slug) => { onUpdate({ page_slug: slug }); }}
             />
