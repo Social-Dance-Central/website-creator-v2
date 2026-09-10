@@ -437,11 +437,34 @@ export async function listCollaborators(pageId: string): Promise<Collaborator[]>
 }
 
 /**
+ * Map an `add_collaborator` RPC error to a human message. The RPC raises typed
+ * exceptions (SQLSTATE via `USING ERRCODE`) for the non-happy paths, and
+ * PostgREST returns its own codes when the function/columns are missing (a DB
+ * that never had the collaborator migration applied). We surface the specific
+ * cause rather than a blanket "try again" so failures are diagnosable.
+ */
+function describeAddCollaboratorError(error: { code?: string; message: string }): string {
+  switch (error.code) {
+    case "42501": // raised by the RPC when the caller is not the page owner
+      return "Only the page owner can add collaborators.";
+    case "22023": // invalid role / empty email
+      return "Enter a valid email and pick a role.";
+    case "P0002": // page not found
+      return "This page no longer exists.";
+    case "PGRST202": // PostgREST: function not found in schema cache
+      return "Collaborators aren't enabled on this environment yet (the add_collaborator database migration hasn't been applied).";
+    default:
+      // Surface the real error text — it is far more useful than "try again".
+      return `Couldn't add collaborator: ${error.message}`;
+  }
+}
+
+/**
  * Invite a collaborator by email via the owner-only `add_collaborator` RPC,
  * which resolves the email to an auth user with elevated privileges. Returns the
- * parsed jsonb status object on success. Throws a friendly Error if the RPC
- * rejects (e.g. caller is not the owner, or invalid role/email) so the caller
- * can surface a toast.
+ * parsed jsonb status object on success. Throws an Error carrying the specific
+ * cause (see {@link describeAddCollaboratorError}) if the RPC rejects, so the
+ * caller can surface it in a toast.
  */
 export async function addCollaborator(
   pageId: string,
@@ -456,8 +479,12 @@ export async function addCollaborator(
   });
 
   if (response.error) {
-    logger.error("Failed to add collaborator", { pageId, error: response.error.message });
-    throw new Error("Couldn't add collaborator. Please try again.");
+    logger.error("Failed to add collaborator", {
+      pageId,
+      code: response.error.code,
+      error: response.error.message,
+    });
+    throw new Error(describeAddCollaboratorError(response.error));
   }
 
   return response.data as AddCollaboratorResult;
