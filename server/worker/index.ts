@@ -1,3 +1,5 @@
+import { DEAD_LETTER_QUEUE, queuePolicy } from "../shared/queue-policy.js";
+import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
 // Keep the import for direct callers; a static import alone cannot instrument ESM.
 import "./instrument.js";
@@ -62,6 +64,7 @@ const WORKER_DB_QUERY_TIMEOUT_MS = 60_000;
 
 /** Every queue this worker drains. Created (idempotently) before any work() call. */
 const WORKER_QUEUES = [
+  DEAD_LETTER_QUEUE,
   "generate-export",
   "push-to-github",
   "transcode-video",
@@ -228,35 +231,39 @@ if (!envResult.success) {
     getLogger().info("pg-boss connected and started");
 
     try {
+      const { updateJobStatus } = await import("./services/job-status.js");
+      await boss.work(DEAD_LETTER_QUEUE, async (jobs) => {
+        for (const job of jobs) {
+          const data = job.data as { jobId?: string };
+          const error = new Error("Background job exhausted retries");
+          getLogger().error({ jobId: data.jobId, queueJobId: job.id }, error.message);
+          Sentry.captureException(error, { tags: { queue: DEAD_LETTER_QUEUE } });
+          if (data.jobId) await updateJobStatus(data.jobId, "failed", { error: "Publishing failed after automatic retries. Please retry publishing." });
+        }
+      });
       // Register job handlers
-      // includeMetadata exposes retryCount/retryLimit so the jobs can record a
-      // retryable failure as "will retry" instead of a terminal `failed`.
       await boss.work(
         "generate-export",
-        { includeMetadata: true },
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string };
-            const attempt = { finalAttempt: job.retryCount >= job.retryLimit };
             await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
-              getLogger().info({ attempt: job.retryCount, retryLimit: job.retryLimit }, "processing generate-export job");
+              getLogger().info("processing generate-export job");
               try {
                 // Reuse THIS worker's already-open pg-boss pool to enqueue the
                 // push-to-github hand-off, instead of the job opening a second pool
                 // (of up to 10 connections) mid-run. The "push-to-github" queue is
                 // already created above.
-                await handleGenerateExport(
-                  data.jobId,
-                  (payload) => boss.send("push-to-github", payload),
-                  attempt,
+                await handleGenerateExport(data.jobId, (payload) =>
+                  boss.send("push-to-github", payload, queuePolicy("push-to-github")),
                 );
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
                 Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
                 // Permanent failures (authz denied, page/job gone, repo not
-                // configured) complete without retry; everything else rethrows
-                // so pg-boss marks the job failed and applies retryLimit. The
-                // job already wrote export_jobs.status = failed either way.
+                // configured, generation error) already wrote status = failed
+                // and complete here without burning retries; everything else
+                // rethrows so pg-boss applies queuePolicy (retry → dead-letter).
                 if (isNonRetryableJobError(err)) return;
                 throw err;
               }
@@ -267,15 +274,13 @@ if (!envResult.success) {
 
       await boss.work(
         "push-to-github",
-        { includeMetadata: true },
         async (jobs) => {
           for (const job of jobs) {
-            const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
-            const attempt = { finalAttempt: job.retryCount >= job.retryLimit };
+            const data = job.data as { jobId: string; targetRepo: string; files?: ExportFile[]; artifactKey?: string };
             await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
-              getLogger().info({ targetRepo: data.targetRepo, attempt: job.retryCount }, "processing push-to-github job");
+              getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
               try {
-                await handlePushToGitHub(data.jobId, data.targetRepo, data.files, attempt);
+                await handlePushToGitHub(data.jobId, data.targetRepo, data.artifactKey ?? data.files ?? []);
               } catch (err) {
                 getLogger().error({ err }, "push-to-github job failed");
                 Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
@@ -292,7 +297,8 @@ if (!envResult.success) {
         "transcode-video",
         async (jobs) => {
           for (const job of jobs) {
-            const data = job.data as { key: string };
+            const data = job.data as MediaJob;
+            if (!await authorizeMediaJob(data)) continue;
             await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
               getLogger().info({ key: data.key }, "processing transcode-video job");
               try {
@@ -324,7 +330,8 @@ if (!envResult.success) {
           "generate-image-variants",
           async (jobs) => {
             for (const job of jobs) {
-              const data = job.data as { key: string };
+              const data = job.data as MediaJob;
+            if (!await authorizeMediaJob(data)) continue;
               await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
                 getLogger().info({ key: data.key }, "processing generate-image-variants job");
                 try {

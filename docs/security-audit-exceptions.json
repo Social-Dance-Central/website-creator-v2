@@ -1,0 +1,22 @@
+[
+  {
+    "advisory": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+    "package": "@opentelemetry/core",
+    "range": "<2.8.0",
+    "directory": ".",
+    "severity": "moderate",
+    "expires": "2026-10-09T00:00:00Z",
+    "reason": "Sentry 9 requires an OpenTelemetry major upgrade. Request body limits and process memory limits remain in place; upgrade Sentry with instrumentation smoke tests before expiry.",
+    "owner": "Repository maintainers"
+  },
+  {
+    "advisory": "https://github.com/advisories/GHSA-cp6q-959q-f8rh",
+    "package": "@tiptap/core",
+    "range": ">=2.0.0-alpha.0 <3.30.4",
+    "directory": ".",
+    "severity": "moderate",
+    "expires": "2026-10-09T00:00:00Z",
+    "reason": "The editor uses Tiptap 2. Migrating all extensions to Tiptap 3 requires rich-text compatibility verification. Saved public rich text is sanitized; do not merge arbitrary JSON into extension attributes.",
+    "owner": "Repository maintainers"
+  }
+]

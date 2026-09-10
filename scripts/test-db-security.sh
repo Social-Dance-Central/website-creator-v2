@@ -41,7 +41,7 @@ elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
   db_test_ready=false
   for ((db_test_attempt=0; db_test_attempt<150; db_test_attempt++)); do
-    if docker exec "$db_test_container" pg_isready -U postgres >/dev/null 2>&1; then
+    if docker exec "$db_test_container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
       db_test_ready=true
       break
     fi
@@ -51,7 +51,7 @@ elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     docker logs "$db_test_container" >&2
     exit 1
   fi
-  db_test_psql=(docker exec -i "$db_test_container" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres)
+  db_test_psql=(docker exec -i "$db_test_container" psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres)
 else
   echo "Install PostgreSQL server binaries (including postgres), or start Docker." >&2
   exit 1
@@ -62,6 +62,7 @@ for db_test_migration in "$db_test_repo"/supabase/migrations/*.sql; do
   "${db_test_psql[@]}" -f - < "$db_test_migration"
 done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/security.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
 
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
   >"$db_test_root/concurrent-writer.log" 2>&1 &

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.",
+  "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
   "confidence": "verified",
-  "reviewed_hash": "74322fbdae33",
+  "reviewed_hash": "86b451e87f90",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="301" blast_radius="low" current_hash="74322fbdae33" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="303" blast_radius="low" current_hash="86b451e87f90" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify page and protected repository authorization, invalid destinations, conditional enqueue, and per-user status retrieval.
+Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@ Verify page and protected repository authorization, invalid destinations, condit
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/exports.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

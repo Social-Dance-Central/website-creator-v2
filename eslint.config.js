@@ -26,7 +26,7 @@ const CHROME_TOKEN_SELECTORS = [
 ];
 
 export default tseslint.config(
-  { ignores: ["dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
+  { ignores: ["local-exports/**","dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...compat.extends("plugin:security/recommended-legacy"),
@@ -216,15 +216,10 @@ export default tseslint.config(
       ],
     },
   },
-  // Exported build program is native JavaScript so it can be linted and copied
-  // unchanged to generated sites; it is intentionally outside the TS project.
   {
-    files: ["server/worker/templates/prerender.mjs"],
-    extends: [tseslint.configs.disableTypeChecked],
-    languageOptions: {
-      globals: { ...globals.node },
-      parserOptions: { projectService: false },
-    },
+    files: ["scripts/*.mjs", "server/worker/templates/prerender.mjs"],
     rules: { "no-console": "off" },
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: globals.node, parserOptions: { projectService: false } },
   },
 );

@@ -56,9 +56,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 - <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
-- <- server/worker/jobs/generate-export.ts::getSupabaseServiceClient (instantiates, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (instantiates, medium)
-- <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (instantiates, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

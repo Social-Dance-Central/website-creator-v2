@@ -66,6 +66,22 @@ copy those into `.env` (`VITE_SUPABASE_PUBLISHABLE_KEY` and
 > in production), so `.env` must be loaded into the shell. The `dev:local`
 > script below does this for you.
 
+`.env.local.example` covers everything the editor needs. A few more variables
+matter locally once you go past editor/auth/page work — all optional, all
+unset by default:
+
+| Variable | When you need it locally |
+|---|---|
+| `DATABASE_URL` | The worker and the export enqueue path. `setup:local` already writes it. |
+| `EXPORT_LOCAL_DIR` | Mock R2 + GitHub on the filesystem (see the export section below). |
+| `LOG_LEVEL` | Quieten or widen the pino output. Defaults to `debug` in development. |
+| `APP_ORIGIN` | Only for cross-origin testing — dev is same-origin, so leave it unset. |
+| `CLOUDFLARE_ORIGIN_SECRET` | Leave **unset** locally. Setting it 403s every request except `GET /api/v1/health` unless you also send a matching `X-SDC-Origin-Verify` *and* a valid `CF-Connecting-IP`. |
+| `GITHUB_APP_*`, `R2_*` | Real GitHub pushes and real R2 media. Not needed with `EXPORT_LOCAL_DIR`. |
+
+The full annotated list, including the variables only the *exported customer
+sites* read, is in [`.env.example`](../.env.example).
+
 ## 4. Seed an admin user + demo page
 
 ```bash

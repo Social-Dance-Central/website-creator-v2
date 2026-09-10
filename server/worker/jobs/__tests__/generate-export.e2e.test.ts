@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../../../shared/safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit) => fetch(url, options) }));
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -47,6 +48,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
 
 import { handleGenerateExport } from "../generate-export.js";
+import { handlePushToGitHub } from "../push-to-github.js";
 
 // ── Fixture: a realistic RpcFullPage with several populated sections ──────────
 
@@ -256,3 +258,50 @@ describe("handleGenerateExport: REAL end-to-end (adapter → generator → local
     expect(findFile(siteDir, "blogData.ts")).not.toBeNull();
   });
 });
+
+
+it("publishes a complete 1,000-image gallery through the real generator and local GitHub sink", async () => {
+  const jobId = "gallery-1000";
+  const images = Array.from({ length: 1000 }, (_, i) => ({
+    url: `https://media.example.com/gallery/${String(i)}.jpg`, caption: `Photo ${String(i)}`, altText: `Alt ${String(i)}`,
+  }));
+  const fullPage = makeFullPage();
+  const gallery = makeSection("aaaaaaaa-0000-4000-8000-000000000005", "enhanced_gallery", "full-width", 0, "gallery");
+  gallery.section.content = { enhancedGalleryImages: images, enhancedGalleryLayout: "grid" };
+  fullPage.sections = [gallery];
+  Object.assign(fullPage.page, { github_repo_name: "gallery-site" });
+  createClientMock.mockReturnValue(makeSupabaseClient({
+    tableResults: {
+      export_jobs: { data: { page_id: PAGE_ID, target_repo: "gallery-site", user_id: OWNER_ID }, error: null },
+      blog_posts: { data: [], error: null },
+    },
+    rpcResult: { data: fullPage, error: null },
+  }));
+  // Stub only the remote image transport; collection, download-to-disk,
+  // URL rewriting, serialization, and both filesystem sinks are real.
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) =>
+    new Response(init?.method === "HEAD" ? null : new Uint8Array([255, 216, 255, 217]), { headers: { "content-type": "image/jpeg" } }),
+  );
+  try {
+    await handleGenerateExport(jobId, ({ jobId: id, targetRepo, artifactKey }) => handlePushToGitHub(id, targetRepo, artifactKey));
+    expect(updateJobStatusMock.mock.lastCall?.[1]).toBe("done");
+    const repoDir = join(sinkDir, jobId, "github", "gallery-site");
+    const dataPath = findFile(repoDir, "pageData.ts");
+    expect(dataPath).not.toBeNull();
+    const dataText = readFileSync(dataPath!, "utf8");
+    const json = dataText.slice(dataText.indexOf("= ") + 2, dataText.lastIndexOf(" as Page;"));
+    const page = JSON.parse(json) as { sections: { content: { enhancedGalleryImages: typeof images } }[] };
+    const published = page.sections[0]!.content.enhancedGalleryImages;
+    expect(published).toHaveLength(1000);
+    expect(published.map((image) => image.caption)).toEqual(images.map((image) => image.caption));
+    expect(published.map((image) => image.altText)).toEqual(images.map((image) => image.altText));
+    for (const image of published) {
+      expect(image.url).toMatch(/^\/media\//);
+      expect(existsSync(join(repoDir, "public", image.url))).toBe(true);
+    }
+    expect(readdirSync(join(repoDir, "public", "media")).filter((name) => name.endsWith(".jpg"))).toHaveLength(1000);
+  } finally {
+    fetchMock.mockRestore();
+    rmSync(join(tmpdir(), `export-${jobId}`), { recursive: true, force: true });
+  }
+}, 20_000);

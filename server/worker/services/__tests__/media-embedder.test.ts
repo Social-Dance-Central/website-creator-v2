@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../../../shared/safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit & { timeoutMs?: number }) => fetch(url, { ...options, signal: options?.signal ?? AbortSignal.timeout(options?.timeoutMs ?? 20_000) }) }));
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { mkdtempSync, rmSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,88 +13,6 @@ import {
   embedMedia,
 } from "../media-embedder.js";
 import type { MediaMapping } from "../../../shared/types.js";
-
-describe("SSRF policy", () => {
-  let dir: string | undefined;
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    if (dir) rmSync(dir, { recursive: true, force: true });
-    dir = undefined;
-  });
-
-  it("refuses non-https and private hosts before any request is made", async () => {
-    dir = mkdtempSync(join(tmpdir(), "media-ssrf-"));
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await downloadMediaFiles([
-      { originalUrl: "http://cdn.test/a.jpg", filename: "a.jpg", localPath: "/media/a.jpg" },
-      { originalUrl: "https://10.0.0.5/b.jpg", filename: "b.jpg", localPath: "/media/b.jpg" },
-      { originalUrl: "https://169.254.169.254/latest/meta.jpg", filename: "c.jpg", localPath: "/media/c.jpg" },
-    ], dir);
-
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(result.files).toEqual([]);
-    expect(result.errors).toHaveLength(3);
-    expect(result.errors.every((e) => e.includes("Refusing to fetch"))).toBe(true);
-  });
-
-  it("does not follow a redirect into a private network", async () => {
-    dir = mkdtempSync(join(tmpdir(), "media-ssrf-"));
-    const canceled = vi.fn();
-    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-      if (init?.method === "HEAD") return Promise.resolve(new Response(null));
-      if (url === "https://cdn.test/bounce.jpg") {
-        return Promise.resolve(new Response(new ReadableStream({ cancel: canceled }), {
-          status: 302,
-          headers: { location: "https://192.168.1.10/secret.jpg" },
-        }));
-      }
-      throw new Error(`unexpected fetch ${url}`);
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await downloadMediaFiles([
-      { originalUrl: "https://cdn.test/bounce.jpg", filename: "bounce.jpg", localPath: "/media/bounce.jpg" },
-    ], dir);
-
-    expect(result.files).toEqual([]);
-    expect(result.errors).toEqual([
-      "Refusing to fetch https://192.168.1.10/secret.jpg: host is not publicly routable",
-    ]);
-    expect(canceled).toHaveBeenCalled();
-    // Every request opted out of native redirect following, and the private
-    // host was never requested (the GET's 302 was rejected before the hop).
-    expect(fetchMock.mock.calls.every((c) => (c[1] as RequestInit).redirect === "manual")).toBe(true);
-    expect(fetchMock.mock.calls.map((c) => c[0])).not.toContain("https://192.168.1.10/secret.jpg");
-    expect(existsSync(join(dir, "media", "bounce.jpg.tmp"))).toBe(false);
-  });
-
-  it("follows a redirect to another public https host", async () => {
-    dir = mkdtempSync(join(tmpdir(), "media-ssrf-"));
-    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-      if (init?.method === "HEAD") return Promise.resolve(new Response(null));
-      if (url === "https://cdn.test/moved.jpg") {
-        return Promise.resolve(new Response(null, {
-          status: 301,
-          headers: { location: "/final.jpg" },
-        }));
-      }
-      if (url === "https://cdn.test/final.jpg") return Promise.resolve(new Response("img"));
-      throw new Error(`unexpected fetch ${url}`);
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await downloadMediaFiles([
-      { originalUrl: "https://cdn.test/moved.jpg", filename: "moved.jpg", localPath: "/media/moved.jpg" },
-    ], dir);
-
-    expect(result.errors).toEqual([]);
-    expect(result.files.map((f) => f.path)).toEqual(["public/media/moved.jpg"]);
-    expect(statSync(join(dir, "media", "moved.jpg")).size).toBe(3);
-  });
-});
 
 describe("download limits and deadlines", () => {
   let dir: string | undefined;

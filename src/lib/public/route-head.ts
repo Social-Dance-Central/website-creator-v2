@@ -138,10 +138,10 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
     const slug = route.replace(/^\//, "");
     const mainSection = findMainSection(page.sections ?? [], slug);
     const headFields = subPageHeadFields(page, mainSection);
+    // `Section` is a real discriminated union here, so the `metadata` check narrows
+    // `content` to what `metadataContentSchema` declares — no cast needed.
     const mainSectionContent =
-      mainSection?.type === "metadata"
-        ? (mainSection.content as Record<string, unknown> | undefined)
-        : undefined;
+      mainSection?.type === "metadata" ? mainSection.content : undefined;
     const subPageNoindex =
       isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
     return {

@@ -6,7 +6,7 @@
   "path": "server/shared/__tests__/r2-media-extended.test.ts",
   "purpose": "Exercise r2-media object get/put, CDN URL helpers, purgeMediaCdnCache, and migrateUrlsToR2 SSRF guard/content-type/size-cap/S3-failure branches not covered by r2-media.test.ts.",
   "confidence": "verified",
-  "reviewed_hash": "c72223f729cc",
+  "reviewed_hash": "d82b32eea9d2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media-extended.test.ts" language="ts" loc="404" blast_radius="low" current_hash="c72223f729cc" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/r2-media-extended.test.ts" language="ts" loc="404" blast_radius="low" current_hash="d82b32eea9d2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Exercise r2-media object get/put, CDN URL helpers, purgeMediaCdnCache, and migra
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/r2-media-extended.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

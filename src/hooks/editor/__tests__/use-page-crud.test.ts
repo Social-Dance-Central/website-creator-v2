@@ -76,7 +76,7 @@ describe("usePageCrud.savePage", () => {
   });
 
   it("returns true and marks saved when the query succeeds", async () => {
-    mockSavePageQuery.mockResolvedValue(true);
+    mockSavePageQuery.mockResolvedValue(1);
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -93,7 +93,7 @@ describe("usePageCrud.savePage", () => {
   });
 
   it("returns false and marks error when the query fails", async () => {
-    mockSavePageQuery.mockResolvedValue(false);
+    mockSavePageQuery.mockRejectedValue(new Error("Save failed"));
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -349,7 +349,7 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
 });
 
 describe("usePageCrud request ordering", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); useAuthStore.getState().reset(); });
 
   it("does not acknowledge edits made while saving, and releases the save lock", async () => {
     const request = deferred<boolean>();
@@ -380,7 +380,9 @@ describe("usePageCrud request ordering", () => {
     const { result } = renderHook(() => ({ first: usePageCrud(store), second: usePageCrud(store) }));
     let saving!: Promise<boolean>;
     act(() => { saving = result.current.first.savePage(); });
-    await act(async () => { expect(await result.current.second.savePage()).toBe(false); });
+    let second!: Promise<boolean>;
+    act(() => { second = result.current.second.savePage(); });
+    expect(second).toBe(saving);
     expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
     await act(async () => { request.resolve(true); await saving; });
   });

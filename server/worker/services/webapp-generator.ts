@@ -27,6 +27,9 @@ import { assertManifestPaths } from "../config/export-manifest.js";
 import { embedMedia } from "./media-embedder.js";
 import {
   PACKAGE_JSON,
+  PACKAGE_LOCK_JSON,
+  EXPORT_DOCKERFILE,
+  EXPORT_RAILWAY_TOML,
   RAILPACK_JSON,
   VITE_CONFIG,
   TSCONFIG,
@@ -264,6 +267,10 @@ export async function generateWebapp(
 
     files.push(
       { path: "package.json", content: PACKAGE_JSON, encoding: "utf8" },
+      { path: "package-lock.json", content: PACKAGE_LOCK_JSON, encoding: "utf8" },
+      { path: "Dockerfile", content: EXPORT_DOCKERFILE, encoding: "utf8" },
+      { path: "railway.toml", content: EXPORT_RAILWAY_TOML, encoding: "utf8" },
+      { path: ".dockerignore", content: "node_modules\ndist\ndist-ssr\n.git\n.env*\n", encoding: "utf8" },
       { path: "railpack.json", content: RAILPACK_JSON, encoding: "utf8" },
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
@@ -315,9 +322,14 @@ export async function generateWebapp(
     // The submit-form handler will only send to one of these baked-in recipients (from each
     // form section's notificationEmail), so it cannot be abused as an open relay.
     const allowedRecipients = extractFormRecipients(pageDataWithChildren);
+    const formConfigs = Object.fromEntries(
+      ((pageDataWithChildren as Record<string, unknown>).sections as Array<Record<string, unknown>> | undefined ?? [])
+        .filter(section => section.type === "form" && section.show !== false)
+        .map(section => [String(section.id), section.content as Record<string, unknown> | undefined ?? {}]),
+    );
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients),
+      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients, formConfigs),
       encoding: "utf8",
     });
 

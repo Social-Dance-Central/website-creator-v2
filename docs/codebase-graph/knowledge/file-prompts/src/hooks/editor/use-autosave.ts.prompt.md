@@ -3,35 +3,22 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/navigation.ts",
-  "purpose": "Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.",
+  "path": "src/hooks/editor/use-autosave.ts",
+  "purpose": "Serialize idle and maximum-wait autosaves without overwriting conflicts or incomplete loads.",
   "confidence": "verified",
-  "reviewed_hash": "99b5d30cecfc",
-  "symbols": {
-    "NAV_MODE": {
-      "purpose": "Enum-style `as const` object with keys MENU, SUBMENU, PAGE, HIDDEN mapping to string values.",
-      "confidence": "verified"
-    },
-    "NAV_MODES": {
-      "purpose": "Array<{ value: NavModeValue; label: string; description: string }> — all 4 modes with display metadata for pickers.",
-      "confidence": "verified"
-    },
-    "NavModeValue": {
-      "purpose": "Union type derived from NAV_MODE values via `typeof NAV_MODE[keyof typeof NAV_MODE]`.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "065b3d77444a",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/navigation.ts" language="ts" loc="16" blast_radius="medium" current_hash="99b5d30cecfc" review_status="verified">
+<file_context path="src/hooks/editor/use-autosave.ts" language="ts" loc="26" blast_radius="medium" current_hash="065b3d77444a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.
+Serialize idle and maximum-wait autosaves without overwriting conflicts or incomplete loads.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -39,20 +26,21 @@ Define the NAV_MODE enum, its derived union type, and a labelled descriptor arra
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] useAutosave (line 5, exported) — Save after 30 idle seconds, or 60 seconds of continuous changes. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -64,22 +52,21 @@ Define the NAV_MODE enum, its derived union type, and a labelled descriptor arra
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-NAV_MODES array must stay in sync with NAV_MODE object — every key must have a descriptor entry. NavModeValue is derived from NAV_MODE values so adding a mode requires updating both. The 'hidden' mode means the section renders but is excluded from nav links; 'page' means it renders as a standalone routed page rather than an anchor scroll target.
+Save after 30 seconds idle or 60 seconds continuous editing. Skip missing revisions, incomplete loads and conflicts; cancel timers on cleanup. Edits during a save remain dirty.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No high-risk lines. Renaming a NAV_MODE string value breaks persisted page data — add a migration if any value string changes.
+Do not automatically retry conflicts against a newer server revision or start saving while backup recovery is unresolved.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/editor/__tests__/use-autosave.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Validated indirectly through any nav-mode picker or section editor integration test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

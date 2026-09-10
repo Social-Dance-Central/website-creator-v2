@@ -1,4 +1,6 @@
 // @vitest-environment node
+vi.mock("../services/job-status.js", () => ({ updateJobStatus: vi.fn() }));
+vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().mockResolvedValue(true) }));
 /**
  * Tests for server/worker/index.ts bootstrap logic.
  *
@@ -174,6 +176,9 @@ describe("worker/index: stub mode (invalid env)", () => {
     delete process.env.DATABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     vi.clearAllMocks();
+    pgBossWorkMock.mockReset().mockResolvedValue(undefined);
+    handleGenerateExportMock.mockReset().mockResolvedValue(undefined);
+    handlePushToGitHubMock.mockReset().mockResolvedValue(undefined);
     vi.resetModules();
   });
 
@@ -222,6 +227,9 @@ describe("worker/index: full mode (valid env)", () => {
     );
     setProcessEnv(makeValidWorkerEnv());
     vi.clearAllMocks();
+    pgBossWorkMock.mockReset().mockResolvedValue(undefined);
+    handleGenerateExportMock.mockReset().mockResolvedValue(undefined);
+    handlePushToGitHubMock.mockReset().mockResolvedValue(undefined);
     vi.resetModules();
   });
 
@@ -232,7 +240,7 @@ describe("worker/index: full mode (valid env)", () => {
   it("starts pg-boss and registers both job queues when env is valid", async () => {
     await import("../index.js");
     // startWorker() is async — wait for microtasks + one event-loop tick
-    await new Promise((r) => setTimeout(r, 10));
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     expect(pgBossStartMock).toHaveBeenCalledTimes(1);
     expect(pgBossCreateQueueMock).toHaveBeenCalledWith("generate-export");
@@ -241,7 +249,7 @@ describe("worker/index: full mode (valid env)", () => {
 
   it("registers work handlers for both queues", async () => {
     await import("../index.js");
-    await new Promise((r) => setTimeout(r, 10));
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
     expect(queueNames).toContain("generate-export");
@@ -250,96 +258,55 @@ describe("worker/index: full mode (valid env)", () => {
 
   it("reports 200 (ready) on /api/v1/health only after startWorker completes", async () => {
     await import("../index.js");
-    await new Promise((r) => setTimeout(r, 10));
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     const { statusCode, body } = callHealth();
     expect(statusCode).toBe(200);
     expect(body).toMatchObject({ status: "ok", service: "worker", ready: true });
   });
 
-  /** Register handlers without running them, then hand the captured callback back. */
-  async function captureHandler(queue: string): Promise<(jobs: unknown[]) => Promise<void>> {
-    let captured: ((jobs: unknown[]) => Promise<void>) | undefined;
-    // work() is called as (queue, handler) or (queue, options, handler).
-    pgBossWorkMock.mockImplementation(
-      async (queueName: string, optsOrHandler: unknown, maybeHandler?: unknown) => {
-        const handler = (typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler) as
-          (jobs: unknown[]) => Promise<void>;
-        if (queueName === queue) captured = handler;
-      },
-    );
+  it("propagates generation failures to pg-boss for retry", async () => {
     await import("../index.js");
-    await new Promise((r) => setTimeout(r, 10));
-    expect(captured).toBeDefined();
-    return captured!;
-  }
-
-  it("dispatches generate-export with the jobId and an enqueue callback, and rethrows so pg-boss retries", async () => {
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
     handleGenerateExportMock.mockRejectedValue(new Error("generate failed"));
-    const handler = await captureHandler("generate-export");
-
-    await expect(
-      handler([{ data: { jobId: "test-job-id" }, retryCount: 0, retryLimit: 3 }]),
-    ).rejects.toThrow("generate failed");
-
-    // handleGenerateExport was called with the job's jobId, an injected enqueue
-    // callback (which reuses the worker's shared pg-boss pool) and the retry
-    // context derived from pg-boss job metadata (includeMetadata: true).
-    expect(handleGenerateExportMock).toHaveBeenCalledWith(
-      "test-job-id",
-      expect.any(Function),
-      { finalAttempt: false },
-    );
-    expect(pgBossWorkMock).toHaveBeenCalledWith(
-      "generate-export",
-      { includeMetadata: true },
-      expect.any(Function),
-    );
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "test-job-id" } }])).rejects.toThrow("generate failed");
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id", expect.any(Function));
   });
 
-  it("flags the final attempt once retryCount reaches retryLimit", async () => {
-    handleGenerateExportMock.mockRejectedValue(new Error("still failing"));
-    const handler = await captureHandler("generate-export");
-
-    await expect(
-      handler([{ data: { jobId: "test-job-id" }, retryCount: 3, retryLimit: 3 }]),
-    ).rejects.toThrow("still failing");
-    expect(handleGenerateExportMock).toHaveBeenCalledWith(
-      "test-job-id",
-      expect.any(Function),
-      { finalAttempt: true },
-    );
+  it("propagates push failures to pg-boss for retry", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handlePushToGitHubMock.mockRejectedValue(new Error("push failed"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }])).rejects.toThrow("push failed");
+    expect(handlePushToGitHubMock).toHaveBeenCalledWith("push-job-id", "owner/repo", []);
   });
 
   it("completes generate-export without retry when the job failed permanently", async () => {
-    handleGenerateExportMock.mockRejectedValue(
-      new NonRetryableJobError("Export authorization denied for page p"),
-    );
-    const handler = await captureHandler("generate-export");
-
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handleGenerateExportMock.mockRejectedValue(new NonRetryableJobError("Export authorization denied"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "test-job-id" } }])).resolves.toBeUndefined();
     expect(handleGenerateExportMock).toHaveBeenCalledTimes(1);
   });
 
-  it("dispatches push-to-github and rethrows so pg-boss retries", async () => {
-    handlePushToGitHubMock.mockRejectedValue(new Error("push failed"));
-    const handler = await captureHandler("push-to-github");
-
-    await expect(
-      handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] }, retryCount: 1, retryLimit: 3 }]),
-    ).rejects.toThrow("push failed");
-    expect(handlePushToGitHubMock).toHaveBeenCalledWith(
-      "push-job-id", "owner/repo", [], { finalAttempt: false },
-    );
+  it("completes push-to-github without retry when the job failed permanently", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handlePushToGitHubMock.mockRejectedValue(new NonRetryableJobError("target repository was deleted"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", artifactKey: "exports/push-job-id/artifact.json" } }])).resolves.toBeUndefined();
   });
 
-  it("completes push-to-github without retry when the job failed permanently", async () => {
-    handlePushToGitHubMock.mockRejectedValue(new NonRetryableJobError("repo gone"));
-    const handler = await captureHandler("push-to-github");
-
-    await expect(
-      handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }]),
-    ).resolves.toBeUndefined();
+  it("marks exhausted export retries as failed in the dead-letter queue", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "failed-jobs")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await handler([{ data: { jobId: "exhausted-job" } }]);
+    const { updateJobStatus } = await import("../services/job-status.js");
+    expect(updateJobStatus).toHaveBeenCalledWith("exhausted-job", "failed", expect.objectContaining({ error: expect.any(String) }));
   });
 
   it("calls boss.stop with graceful:true when SIGTERM handler is triggered", async () => {
@@ -358,7 +325,7 @@ describe("worker/index: full mode (valid env)", () => {
       });
 
     await import("../index.js");
-    await new Promise((r) => setTimeout(r, 10));
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     const sigtermHandler = processOnCalls.find(([e]) => e === "SIGTERM")?.[1];
     expect(sigtermHandler).toBeDefined();

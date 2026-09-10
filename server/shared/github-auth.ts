@@ -4,6 +4,8 @@
  * Ported from oldeditor/server/lib/github-auth.ts.
  */
 
+import { createHash } from "node:crypto";
+import { fetchWithRetry } from "./github-request.js";
 import * as jose from "jose";
 import { getLogger } from "./logger.js";
 
@@ -169,33 +171,20 @@ export async function generateGitHubAppJWT(
 // Installation Access Token
 // =============================================================================
 
-export async function getInstallationAccessToken(
+async function exchangeInstallationAccessToken(
   appId: string,
   privateKey: string,
   installationId: string
-): Promise<string> {
+): Promise<GitHubInstallationToken> {
   const jwt = await generateGitHubAppJWT(appId, privateKey);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => { controller.abort(); }, 15_000);
-
-  let response: Response;
-  try {
-    response = await fetch(
-      `https://api.github.com/app/installations/${installationId}/access_tokens`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "SocialDanceCentral-Export",
-        },
-        signal: controller.signal,
-      }
-    );
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetchWithRetry(
+    `https://api.github.com/app/installations/${installationId}/access_tokens`,
+    { method: "POST", headers: {
+      Authorization: `Bearer ${jwt}`, Accept: "application/vnd.github.v3+json",
+      "User-Agent": "SocialDanceCentral-Export",
+    } }, "installation token", 15_000,
+  );
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
@@ -206,7 +195,8 @@ export async function getInstallationAccessToken(
   }
 
   const data = await response.json() as GitHubInstallationToken;
-  return data.token;
+  if (!data.token) throw new Error("GitHub returned no installation token");
+  return data;
 }
 
 // =============================================================================
@@ -214,25 +204,11 @@ export async function getInstallationAccessToken(
 // =============================================================================
 
 export async function getInstallationOwner(token: string): Promise<string> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => { controller.abort(); }, 15_000);
-
-  let response: Response;
-  try {
-    response = await fetch(
-      "https://api.github.com/installation/repositories?per_page=1",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "SocialDanceCentral-Export",
-        },
-        signal: controller.signal,
-      }
-    );
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetchWithRetry(
+    "https://api.github.com/installation/repositories?per_page=1",
+    { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json",
+      "User-Agent": "SocialDanceCentral-Export" } }, "installation owner", 15_000,
+  );
 
   if (!response.ok) {
     throw new Error("Failed to get installation info");
@@ -245,4 +221,33 @@ export async function getInstallationOwner(token: string): Promise<string> {
   }
 
   throw new Error("No repositories found for this installation");
+}
+
+const installationTokens = new Map<string, { token: string; expiresAt: number }>();
+const tokenRequests = new Map<string, Promise<string>>();
+
+export function clearGitHubTokenCache(): void {
+  installationTokens.clear();
+  tokenRequests.clear();
+}
+
+/** Share concurrent token exchanges and reuse only tokens with a minute of life left. */
+export async function getInstallationAccessToken(appId: string, privateKey: string, installationId: string): Promise<string> {
+  const key = createHash("sha256").update(JSON.stringify([appId, installationId, privateKey])).digest("hex");
+  const cached = installationTokens.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.token;
+  const pending = tokenRequests.get(key);
+  if (pending) return pending;
+  if (tokenRequests.size >= 50) throw new Error("Too many GitHub token exchanges");
+  const request = exchangeInstallationAccessToken(appId, privateKey, installationId).then(data => {
+    const expiresAt = Math.min(Date.parse(data.expires_at) - 60_000, Date.now() + 55 * 60_000);
+    if (expiresAt > Date.now()) {
+      const oldest = installationTokens.keys().next().value;
+      if (installationTokens.size >= 50 && oldest) installationTokens.delete(oldest);
+      installationTokens.set(key, { token: data.token, expiresAt });
+    }
+    return data.token;
+  }).finally(() => tokenRequests.delete(key));
+  tokenRequests.set(key, request);
+  return request;
 }

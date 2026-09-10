@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/App.tsx",
-  "purpose": "Define the editor app's root React component: wraps all routes in QueryClientProvider + BrowserRouter and mounts Toaster.",
+  "purpose": "Provide the shared query cache and data-router routes supporting unsaved-navigation guards.",
   "confidence": "verified",
-  "reviewed_hash": "866bc8ac8f4d",
+  "reviewed_hash": "56e9b19c47cd",
   "symbols": {
     "App": {
       "purpose": "Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/App.tsx" language="tsx" loc="45" blast_radius="medium" current_hash="866bc8ac8f4d" review_status="verified">
+<file_context path="src/App.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="56e9b19c47cd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the editor app's root React component: wraps all routes in QueryClientProvider + BrowserRouter and mounts Toaster.
+Provide the shared query cache and data-router routes supporting unsaved-navigation guards.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] App (line 18) — Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor. [verified]
+- [fn] App (line 36) — Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,6 +49,7 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 - -> src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - -> src/pages/SignIn.tsx::SignIn (calls, medium)
 - -> src/components/public/ScrollManager.tsx (imports, medium)
+- -> src/lib/query-client.ts (imports, medium)
 - -> src/pages/AuthCallback.tsx (imports, medium)
 - -> src/pages/Blog.tsx (imports, medium)
 - -> src/pages/BlogPost.tsx (imports, medium)
@@ -78,16 +79,13 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- DevEditorPreview route (/dev/editor) is only mounted in DEV mode via import.meta.env.DEV — it must never appear in production builds.
-- A single QueryClient instance is created at module scope; it is shared across all routes for the session lifetime.
-- Route order matters: /:slug must come after all named routes (blog, p/:slug, edit, etc.) or it will shadow them.
+One query client is shared across routes. Data-router context permits useBlocker; preserve named routes before generic slugs and DEV-only editor preview gating.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 28-30: The DEV-only route uses a JSX conditional inline in Routes; React Router v6 requires Route elements to be direct children of Routes — the conditional works because the expression evaluates to a Route element or false, but adding non-Route elements here would break routing silently.
-- Line 15: queryClient is module-level; tests that import App share the same instance unless they reset it.
+Do not wrap RouterProvider in another router. Query state must be cleared when the authenticated user changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorLayout.tsx",
-  "purpose": "Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.",
+  "purpose": "Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.",
   "confidence": "verified",
-  "reviewed_hash": "4541b9a05a17",
+  "reviewed_hash": "5f7c75c0656d",
   "symbols": {
     "EditorLayout": {
-      "purpose": "Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks.",
+      "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
       "confidence": "verified"
     },
     "getInitialSidebarSize": {
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="432" blast_radius="high" current_hash="4541b9a05a17" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="443" blast_radius="high" current_hash="5f7c75c0656d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.
+Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,8 +35,8 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 43) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 77, exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
+- [fn] getInitialSidebarSize (line 45) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 79, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,6 +49,7 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - -> src/components/editor/EditorStatusBar.tsx::EditorStatusBar (calls, medium)
 - -> src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - -> src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- -> src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizableHandle (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizablePanel (calls, medium)
@@ -58,6 +59,7 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
 - -> src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
+- -> src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
 - -> src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
 - -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
@@ -76,13 +78,11 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - -> src/components/editor/EditorStatusBar.tsx (imports, medium)
 - -> src/components/editor/EditorToolbar.tsx (imports, medium)
 - -> src/components/editor/LivePreview.tsx (imports, medium)
+- -> src/components/editor/SaveRecovery.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/resizable.tsx (imports, medium)
 - -> src/components/ui/sheet.tsx (imports, medium)
-- -> src/contexts/EditorLanguageContext.tsx (imports, medium)
-- -> src/hooks/editor/use-auto-backup.ts (imports, medium)
-- -> src/hooks/editor/use-backup-recovery.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -108,16 +108,13 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- useEditorPublish owns save-before-export ordering, busy state, and publishing notifications. A false save result prevents export.
-- useBackupRecovery owns eligibility and restore/discard policy. Forward skipBackupRecovery/onBackupRecoveryResolved from the surviving boundary and wire its candidate/actions to the dialog.
-- On shell retry after recovery was resolved, flush the surviving page through triggerBackup once on mount. Never overwrite an unresolved startup candidate.
-- Store subscriptions drive document/save state and temporal controls. Undo/redo use the factory-wrapped temporal actions, which mark changed snapshots dirty.
-- EditorLanguageProvider is keyed by page ID. Chrome theme and sidebar width remain editor-only, and sidebar width is clamped to [15,50] percent.
+Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+A monitoring timeout is not a failed server job. Do not overwrite unresolved local backups or dirty drafts during reload.
 - Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
 - The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
 - History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
@@ -130,6 +127,10 @@ Compose editor chrome and preview layout, delegating page persistence, publishin
 - src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- EditorRecovery.test.tsx uses real backup hooks and migrations to cover pending writes, quota failures, unresolved recovery across initial/interrupted crashes, restore/discard resolution, migration-only reload, and late-mounted fullscreen preview reload.
+- Test file: `src/components/editor/__tests__/EditorLayout.test.tsx`
+- Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx`
+- Key cases: publish flow (save then export), backup recovery (restore merges, discard clears), undo/redo state propagation, keyboard shortcut wiring, tab title updates.
 Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/components/editor/__tests__/EditorRecovery.test.tsx src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-backup-recovery.test.ts`. Keep crash/recovery tests on real backup hooks; publishing tests include real snapshot-safe page saves.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
@@ -145,6 +146,11 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- This is the root editor shell; changes here affect all editor pages (Edit.tsx and DevEditorPreview.tsx).
+- Adding a new editor-wide hook or dialog: mount it here alongside the existing pattern (useAutoBackup, useBeforeUnload, etc.).
+- Changing the publish flow (save-then-export sequence) must preserve the invariant that savePage() is awaited and checked before startExport() is called.
+- Changing the backup recovery logic requires reviewing src/lib/backup.ts (getLatestBackup, isBackupNewer, clearBackups) for contract changes.
+- The shared_state edges to editor-store and ui-store are high criticality — any change to store action signatures must be reflected here.
 The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior and use-backup-recovery for recovery policy. Preserve the boundary startup-resolution contract.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>

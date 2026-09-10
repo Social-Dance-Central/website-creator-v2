@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
-- …and 71 more — query the graph parts for the full list
+- …and 78 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -146,6 +146,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
+- src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
@@ -167,10 +168,13 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/ButtonSection.test.tsx
+- src/components/public/sections/__tests__/FormSection.a11y.test.tsx
+- src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/LinksSection.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts

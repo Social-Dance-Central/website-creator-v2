@@ -1,19 +1,30 @@
-import { createClient } from "@supabase/supabase-js";
+import { createHash } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import type { Request, Response, NextFunction } from "express";
 
-function createTokenValidationClient() {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Supabase not configured");
-  return createClient(url, key);
-}
+let tokenClient: SupabaseClient | undefined;
+let serviceClient: SupabaseClient | undefined;
+const verifiedTokens = new Map<string, { user: NonNullable<Request["user"]>; expires: number }>();
 
+/** Clear short-lived verification state after an explicit local invalidation. */
+export function clearAuthenticationCache(): void { verifiedTokens.clear(); tokenClient = serviceClient = undefined; }
+
+const clientOptions = {
+  auth: { persistSession: false, autoRefreshToken: false },
+  global: { fetch: (input: Parameters<typeof fetch>[0], init?: RequestInit) => fetch(input, {
+    ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
+  }) },
+};
+function createTokenValidationClient() {
+  const url = env.VITE_SUPABASE_URL; const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw new Error("Supabase not configured");
+  return tokenClient ??= createClient(url, key, clientOptions);
+}
 function createServiceRoleClient() {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = env.VITE_SUPABASE_URL; const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Supabase service client not configured");
-  return createClient(url, key);
+  return serviceClient ??= createClient(url, key, clientOptions);
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -25,20 +36,35 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   const token = authHeader.slice(7);
+  if (!token || token.length > 8192) { res.status(401).json({ error: "Invalid token" }); return; }
+  const key = createHash("sha256").update(token).digest("hex");
+  const cached = verifiedTokens.get(key);
+  if (cached && cached.expires > Date.now()) { req.user = cached.user; next(); return; }
+  verifiedTokens.delete(key);
 
   try {
     const supabase = createTokenValidationClient();
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {
-      res.status(401).json({ error: "Invalid token" });
+      const unavailable = error && (!error.status || error.status >= 500);
+      res.status(unavailable ? 503 : 401).json({ error: unavailable ? "Authentication service unavailable" : "Invalid token" });
       return;
     }
 
     req.user = { id: user.id, email: user.email };
+    // Cache only successful remote verification, never past the verified JWT expiry.
+    try {
+      const claims = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString()) as { exp?: number };
+      if (typeof claims.exp === "number") {
+        const oldest = verifiedTokens.keys().next().value;
+        if (verifiedTokens.size >= 1000 && oldest) verifiedTokens.delete(oldest);
+        verifiedTokens.set(key, { user: req.user, expires: Math.min(Date.now() + 30_000, claims.exp * 1000) });
+      }
+    } catch { /* Opaque tokens can validate remotely but are never cached. */ }
     next();
   } catch {
-    res.status(401).json({ error: "Token validation failed" });
+    res.status(503).json({ error: "Authentication service unavailable" });
   }
 }
 

@@ -73,7 +73,6 @@ Client-side (browser) structured logger: emits one parseable JSON line per call 
 - <- src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - <- src/lib/supabase/queries.ts::removeCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)

@@ -6,32 +6,19 @@ import {
 } from "@/components/ui/accordion";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-
-interface InfoItem {
-  title: string;
-  content: string;
-  openByDefault: boolean;
-}
+import type { FaqItem } from "@/types";
 
 interface InfoSectionProps {
-  items?: unknown[];
+  /** Normalized by `toFaqItems` at the SectionRenderer boundary. */
+  items?: FaqItem[];
 }
 
-function toInfoItem(item: unknown): InfoItem | null {
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.title !== "string" || typeof obj.content !== "string") return null;
-  return { title: obj.title, content: obj.content, openByDefault: obj.openByDefault === true };
-}
-
-export default function InfoSection({ items = [] }: InfoSectionProps) {
-  const validItems = items.map(toInfoItem).filter((x): x is InfoItem => x !== null);
-
+export default function InfoSection({ items: validItems = [] }: InfoSectionProps) {
   if (!validItems.length) {
     return <p className="text-muted-foreground">No information items added yet</p>;
   }
 
-  const defaultIndex = validItems.findIndex((item) => item.openByDefault);
+  const defaultIndex = validItems.findIndex((item) => item.openByDefault === true);
   const defaultValue = defaultIndex >= 0 ? [`item-${String(defaultIndex)}`] : [];
 
   return (

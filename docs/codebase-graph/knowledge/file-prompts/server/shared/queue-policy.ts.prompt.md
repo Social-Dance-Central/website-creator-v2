@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/schemas/index.ts",
-  "purpose": "Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.",
+  "path": "server/shared/queue-policy.ts",
+  "purpose": "Centralize send-side retries, expiry, retention, and dead-letter routing for worker queues.",
   "confidence": "verified",
-  "reviewed_hash": "e0444d0b5814",
+  "reviewed_hash": "031a86d6c6b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,38 +14,41 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/index.ts" language="ts" loc="7" blast_radius="low" current_hash="e0444d0b5814" review_status="verified">
+<file_context path="server/shared/queue-policy.ts" language="ts" loc="10" blast_radius="high" current_hash="031a86d6c6b6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.
+Centralize send-side retries, expiry, retention, and dead-letter routing for worker queues.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel file — no logic, no symbols of its own. Adding a new schema module requires adding one `export * from` line here and a corresponding file under `src/schemas/`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] queuePolicy (line 5, exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/schemas/blog.ts (imports, medium)
-- -> src/schemas/common.ts (imports, medium)
-- -> src/schemas/page.ts (imports, medium)
-- -> src/schemas/section-content.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
-- -> src/schemas/translation.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- scripts/backfill-image-variants.ts::main (calls, medium)
+- <- scripts/export-local.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
+- <- server/web/services/job-queue.ts::enqueue (calls, medium)
+- <- server/worker/index.ts (calls, medium)
+- <- scripts/backfill-image-variants.ts (imports, medium)
+- <- scripts/export-local.ts (imports, medium)
+- <- scripts/migrate-media-prefixes.ts (imports, medium)
+- <- server/web/services/job-queue.ts (imports, medium)
+- <- server/worker/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,14 +60,13 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All six sub-modules are re-exported with `export *`; any name collision between modules would be a compile error caught immediately.
-- The graph records `blast_radius="low"` because nothing imports this barrel directly (consumers import sub-modules directly); if that changes this file becomes high blast-radius.
+Every supported queue sends with three retries, exponential 60-second delay, one-hour expiry, seven-day retention, and failed-jobs dead-letter routing. Unknown queues reject.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Removing or renaming any `export *` line silently drops all exported names from that sub-module for any consumer that imports from `src/schemas/index.ts` (currently none per graph, but this may change).
+Worker constructor defaults do not govern web or CLI senders; all producers must use this policy.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,7 +75,6 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No test file imports this barrel directly. Schema correctness is tested via the individual sub-module tests. This file itself requires no dedicated tests.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

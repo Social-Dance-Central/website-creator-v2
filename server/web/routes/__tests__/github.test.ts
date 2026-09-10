@@ -24,6 +24,7 @@ vi.mock("../../middleware/auth.js", () => ({
   },
 }));
 vi.mock("../../middleware/rate-limit.js", () => ({
+  repoProbeLimiter: (_req: any, _res: any, next: any) => next(),
   exportLimiter: (_req: any, _res: any, next: any) => next(),
   uploadLimiter: (_req: any, _res: any, next: any) => next(),
   formLimiter: (_req: any, _res: any, next: any) => next(),
@@ -75,15 +76,15 @@ describe("POST /check-repo", () => {
       .post("/api/v1/check-repo")
       .send({ repoName: "myrepo" });
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: false, error: "GitHub not configured" });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "GitHub not configured" });
   });
 
   it("returns exists:true when the repo fetch is ok", async () => {
     setGithubEnv();
     vi.mocked(getInstallationAccessToken).mockResolvedValue("token");
     vi.mocked(getInstallationOwner).mockResolvedValue("acme");
-    vi.mocked(fetch).mockResolvedValue({ ok: true } as Response);
+    vi.mocked(fetch).mockResolvedValue(new Response("{}"));
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
@@ -97,7 +98,7 @@ describe("POST /check-repo", () => {
     setGithubEnv();
     vi.mocked(getInstallationAccessToken).mockResolvedValue("token");
     vi.mocked(getInstallationOwner).mockResolvedValue("acme");
-    vi.mocked(fetch).mockResolvedValue({ ok: false } as Response);
+    vi.mocked(fetch).mockResolvedValue(new Response("{}", { status: 404 }));
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
@@ -115,7 +116,7 @@ describe("POST /check-repo", () => {
       .post("/api/v1/check-repo")
       .send({ repoName: "myrepo" });
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: false, error: "boom" });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "Repository check unavailable. Please try again." });
   });
 });

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/zip-generator.ts",
-  "purpose": "Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.",
+  "purpose": "Stream generated files into bounded site archives using the shared S3 transport.",
   "confidence": "verified",
-  "reviewed_hash": "ddf732a7eb27",
+  "reviewed_hash": "904afed42387",
   "symbols": {
     "createZipFromFiles": {
       "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="106" blast_radius="medium" current_hash="ddf732a7eb27" review_status="verified">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="100" blast_radius="medium" current_hash="904afed42387" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.
+Stream generated files into bounded site archives using the shared S3 transport.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,14 +31,16 @@ Pack in-memory export files and on-disk media into a site.zip archive and upload
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createZipFromFiles (line 32, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
+- [fn] createZipFromFiles (line 33, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/r2-client.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -61,17 +63,13 @@ Pack in-memory export files and on-disk media into a site.zip archive and upload
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- ZIP is built entirely in memory via JSZip; total input must not exceed MAX_ZIP_INPUT_BYTES (200 MB) or null is returned without uploading.
-- Output key is always `exports/{jobId}/site.zip` in the PUBLIC media bucket (R2_MEDIA_BUCKET / sdc-media), not the private exports/staging bucket.
-- Missing/unreadable media files are silently skipped during size estimation but will throw at readFileSync time if they actually disappear between the check and the read.
+Reuse the configured R2 client and existing archive size limits. Large files remain stream-backed. Missing or oversized secondary archives must be reported without pretending a ZIP exists.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 38-56: Size estimation uses statSync for disk files but base64 byte estimate is approximate (floor of 3/4 ratio); actual compressed zip could still OOM for highly compressible content. The 200 MB cap is conservative but not guaranteed to prevent all OOM.
-- Lines 70-71: readFileSync is called inside the zip loop with no error handling; if a media file is deleted between size check and read, the worker job will crash.
-- Lines 76-96: S3Client is constructed with empty-string credentials when env vars are absent rather than throwing early; the PutObjectCommand will fail at runtime with an obscure auth error instead of a clear config error.
+ZIP generation is secondary to the required durable export artifact.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

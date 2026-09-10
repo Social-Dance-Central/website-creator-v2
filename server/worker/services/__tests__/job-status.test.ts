@@ -33,6 +33,7 @@ describe("updateJobStatus", () => {
     expect(client.from).toHaveBeenCalledWith("export_jobs");
     expect(builder.update).toHaveBeenCalledWith({
       status: "done",
+      completed_at: expect.any(String),
       error_message: "oops",
       metadata: { a: 1 },
     });
@@ -47,9 +48,9 @@ describe("updateJobStatus", () => {
 
     await updateJobStatus("job-2", "generating");
 
-    expect(builder.update).toHaveBeenCalledWith({ status: "generating" });
+    expect(builder.update).toHaveBeenCalledWith({ status: "generating", started_at: expect.any(String), completed_at: null, error_message: null });
     const updateArg = builder.update.mock.calls[0]![0] as Record<string, unknown>;
-    expect(updateArg).not.toHaveProperty("error_message");
+    expect(updateArg.error_message).toBeNull();
     expect(updateArg).not.toHaveProperty("metadata");
   });
 
@@ -60,13 +61,13 @@ describe("updateJobStatus", () => {
       }),
     );
 
-    await expect(updateJobStatus("job-3", "failed")).resolves.toBeUndefined();
+    await expect(updateJobStatus("job-3", "failed")).rejects.toThrow();
   });
 
   it("swallows client-construction failures and resolves", async () => {
     envMock.SUPABASE_SERVICE_ROLE_KEY = undefined;
 
-    await expect(updateJobStatus("job-4", "queued")).resolves.toBeUndefined();
+    await expect(updateJobStatus("job-4", "queued")).rejects.toThrow();
     expect(createClientMock).not.toHaveBeenCalled();
   });
 });

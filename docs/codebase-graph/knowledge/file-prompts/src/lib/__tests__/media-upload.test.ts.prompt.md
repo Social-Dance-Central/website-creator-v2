@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/media-upload.test.ts",
   "purpose": "Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 presigned-URL path, and Supabase fallback behaviour.",
   "confidence": "verified",
-  "reviewed_hash": "d377be58e85d",
+  "reviewed_hash": "4c0bca55b0c1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" loc="415" blast_radius="low" current_hash="d377be58e85d" review_status="verified" template="light">
+<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" loc="471" blast_radius="low" current_hash="4c0bca55b0c1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 pres
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run src/lib/__tests__/media-upload.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

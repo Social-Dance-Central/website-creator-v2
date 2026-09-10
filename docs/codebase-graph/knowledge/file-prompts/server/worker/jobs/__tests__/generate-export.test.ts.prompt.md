@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.",
+  "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
-  "reviewed_hash": "8a0b99fe57e0",
+  "reviewed_hash": "9dd220895c2a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="509" blast_radius="low" current_hash="8a0b99fe57e0" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="488" blast_radius="low" current_hash="9dd220895c2a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.
+Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,7 +31,7 @@ Verify queued page/repository authorization, JSONB fallback rejection, generatio
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-- Verifies a queued row mutated to an unauthorized page fails before `get_full_page_service` or webapp generation, and authorization RPC errors fail closed.
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

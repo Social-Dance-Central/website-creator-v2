@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Pure per-route SEO <head> model builder for the static-export prerender. buildRouteHead(route, page, blogPosts) returns a HeadModel for home, section (/<slug>), blog-index (/blog) and blog-post (/blog/<slug>) routes, mirroring the exact precedence the client hooks use (use-document-head/use-schema-org, the SectionPage sub-page head, and the exported Blog/BlogPost templates). Prerender emits the default-language document, so currentLanguage === defaultLanguage.",
   "confidence": "verified",
-  "reviewed_hash": "6d7c200200e0",
+  "reviewed_hash": "47721e69d558",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" loc="209" blast_radius="medium" current_hash="6d7c200200e0" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" loc="209" blast_radius="medium" current_hash="47721e69d558" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -78,6 +78,7 @@ Pure per-route SEO <head> model builder for the static-export prerender. buildRo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `Section` is a real discriminated union here, so `mainSection?.type === "metadata"` narrows `content` to what `metadataContentSchema` declares — do not cast it back to `Record<string, unknown>`.
 - Pure / no DOM / no React — imported by the exported entry-server (ENTRY_SERVER_TSX in
   scaffold.ts) at prerender time, which only has `pageData` + `blogPosts` in scope.
 - Branch mapping MUST mirror the client call sites: home (generateIndexHtml semantics),

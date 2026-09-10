@@ -16,7 +16,11 @@ export function normalizeGalleryImages(images: unknown[]): GalleryImage[] {
     if (typeof img === "string") {
       return { url: img, altText: `Gallery image ${String(index + 1)}` };
     }
-    const obj = img as Record<string, unknown>;
+    // Not `img as Record<...>`: a stored `null` entry would make the reads below throw
+    // and take the whole page down. A non-object entry degrades to an empty image, which
+    // is what a numeric/boolean entry already did.
+    const obj: Record<string, unknown> =
+      typeof img === "object" && img !== null ? (img as Record<string, unknown>) : {};
     return {
       url: typeof obj.url === "string" ? obj.url : "",
       altText:

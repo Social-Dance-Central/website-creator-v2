@@ -226,3 +226,20 @@ describe("rate-limit middleware", () => {
     });
   });
 });
+
+
+it("allows a 1,000-image selection plus variant requests and retry headroom per user", async () => {
+  const { uploadLimiter } = await freshModule();
+  const app = makeApp(uploadLimiter, { id: "bulk-uploader" });
+  const server = app.listen(0);
+  try {
+    for (let batch = 0; batch < 11; batch++) {
+      const responses = await Promise.all(Array.from({ length: 100 }, () => request(server).get("/test")));
+      expect(responses.every((res) => res.status === 200)).toBe(true);
+    }
+    const response = await request(server).get("/test");
+    expect(Number(response.headers["ratelimit-remaining"])).toBeGreaterThan(1000);
+  } finally {
+    await new Promise<void>((resolve) => { server.close(() => { resolve(); }); });
+  }
+}, 15_000);

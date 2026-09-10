@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.",
+  "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.",
   "confidence": "verified",
-  "reviewed_hash": "c6b2f04429d9",
+  "reviewed_hash": "73b7cf403157",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -19,14 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="82" blast_radius="high" current_hash="c6b2f04429d9" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="91" blast_radius="high" current_hash="73b7cf403157" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.
+Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Five pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), `uploadLimiter` (1000 req/hr, user-id or client key), and `deleteMediaLimiter` (30 req/hr, user-id or client key — admin bulk deletion is irreversible). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
+Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (5000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
+
+The upload quota is 5,000 requests per account per hour, including presigns and image-processing batches. This permits a 1,000-image selection plus retries and previous activity. Retain the independent 500/minute global IP burst limit; bulk clients honor Retry-After rather than bypassing it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -48,14 +50,17 @@ Five pre-configured `express-rate-limit` instances with different windows and li
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
+- <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/index.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
+- <- server/web/routes/github.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -68,12 +73,13 @@ Five pre-configured `express-rate-limit` instances with different windows and li
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All five limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
+- All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
 - `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
 - `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
-- `exportLimiter`, `uploadLimiter` and `deleteMediaLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
+- `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
 - `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
 - Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
+- `deleteMediaLimiter` (30 req/hour, `req.user.id` or client key) guards admin bulk media deletion (irreversible); `requireAuth` must run before it like the other user-keyed limiters.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
