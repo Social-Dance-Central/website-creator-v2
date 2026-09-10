@@ -1,0 +1,71 @@
+/**
+ * @file use-section-list-actions.ts
+ * @description Add/export/import actions for SectionsPanel's LIST view header
+ * and empty states.
+ */
+import { useCallback, useRef } from "react";
+import { toast } from "sonner";
+import { pluralize } from "@/lib/editor/format";
+import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
+import { assignToPageNodePatch } from "@/lib/page-nodes";
+import { useUIStore } from "@/store";
+import type { EditorStoreApi } from "@/store";
+import type { SectionType } from "@/types";
+
+export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) {
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAdd = useCallback(
+    (type: SectionType) => {
+      // Drop the new section onto whatever page the live preview is showing: if a
+      // sub-page is being previewed (previewSlug), attach it there; otherwise Main.
+      const slug = useUIStore.getState().previewSlug;
+      if (slug) {
+        const anchor = (storeApi.getState().page?.sections ?? []).find(
+          (s) =>
+            s.page_slug === slug &&
+            (s.navigation_mode === "page" ||
+              (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+        );
+        if (anchor) {
+          storeApi.getState().addSection(type, undefined, assignToPageNodePatch(anchor.id));
+          return;
+        }
+      }
+      storeApi.getState().addSection(type);
+    },
+    [storeApi],
+  );
+
+  const handleExport = useCallback(() => {
+    const json = exportSectionsToJson(storeApi.getState().page?.sections ?? []);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sections-${pageId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [storeApi, pageId]);
+
+  const handleImportFile = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      const file = e.target.files?.[0];
+      if (importInputRef.current) importInputRef.current.value = "";
+      if (!file) return;
+      void file.text().then((text) => {
+        const imported = parseSectionsFromJson(text);
+        const existing = storeApi.getState().page?.sections ?? [];
+        storeApi.getState().updatePage({
+          sections: [...existing, ...imported.map((s, i) => ({ ...s, sort_order: existing.length + i }))],
+        });
+        toast.success(`Imported ${pluralize(imported.length, "section")}`);
+      }).catch((err: unknown) => {
+        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      });
+    },
+    [storeApi],
+  );
+
+  return { importInputRef, handleAdd, handleExport, handleImportFile };
+}

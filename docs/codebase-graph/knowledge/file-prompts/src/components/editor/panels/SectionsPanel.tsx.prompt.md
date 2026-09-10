@@ -4,56 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/SectionsPanel.tsx",
-  "purpose": "Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.",
+  "purpose": "The Sections tab: a master -> detail editor over content sections, assembling hooks + views from ./sections/* (store mirror, selection sync, group toggling, drag-and-drop, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "4ca1ad7b2f8e",
+  "reviewed_hash": "6b278b0e3663",
   "symbols": {
-    "buildGroups": {
-      "purpose": "Build section-list groups for Main and eligible page nodes, including empty targetable pages.",
-      "confidence": "verified"
-    },
-    "DetailView": {
-      "purpose": "Edit section content, translations, layout, appearance and page assignment through grouped controls.",
-      "confidence": "verified"
-    },
-    "moveByOne": {
-      "purpose": "Swap a section with its adjacent global-order neighbor for keyboard reordering.",
-      "confidence": "verified"
-    },
-    "moveTo": {
-      "purpose": "Move a section to the beginning or end of the full editor section order.",
-      "confidence": "verified"
-    },
-    "NavigationAssign": {
-      "purpose": "Assign a content section to Main, a routable sub-page or a hidden page through store actions.",
-      "confidence": "verified"
-    },
-    "navSummary": {
-      "purpose": "Describe whether a section belongs to the main menu, main page or an assigned page node.",
-      "confidence": "verified"
-    },
-    "sectionPageSlug": {
-      "purpose": "Resolve the slug of a content section’s assigned parent page, or null for Main.",
-      "confidence": "verified"
-    },
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
-      "confidence": "verified"
-    },
-    "Segmented": {
-      "purpose": "Render the compact icon or label choice buttons used in section-style popovers.",
-      "confidence": "verified"
-    },
-    "selectPage": {
-      "purpose": "Select the page currently being edited.",
-      "confidence": "verified"
-    },
-    "selectSections": {
-      "purpose": "Select the page's sections, falling back to the shared EMPTY_SECTIONS identity.",
-      "confidence": "verified"
-    },
-    "SortableSectionRow": {
-      "purpose": "Render a sortable section row with identity, placement, visibility and edit actions.",
       "confidence": "verified"
     }
   },
@@ -63,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="4ca1ad7b2f8e" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="6b278b0e3663" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,17 +29,6 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionRow — Render a sortable section row with identity, placement, visibility and edit actions. [verified]
-- [fn] moveTo — Move a section to the beginning or end of the full editor section order. [verified]
-- [fn] moveByOne — Swap a section with its adjacent global-order neighbor for keyboard reordering. [verified]
-- [fn] DetailView — Edit section content, translations, layout, appearance and page assignment through grouped controls. [verified]
-- [fn] Segmented — Render the compact icon or label choice buttons used in section-style popovers. [verified]
-- [fn] navSummary — Describe whether a section belongs to the main menu, main page or an assigned page node. [verified]
-- [fn] NavigationAssign — Assign a content section to Main, a routable sub-page or a hidden page through store actions. [verified]
-- [fn] buildGroups — Build section-list groups for Main and eligible page nodes, including empty targetable pages. [verified]
-- [fn] sectionPageSlug — Resolve the slug of a content section’s assigned parent page, or null for Main. [verified]
-- [fn] selectPage — Select the page currently being edited. [verified]
-- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
 - [fn] SectionsPanel (exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -91,46 +36,26 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
-- -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
-- -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeLabel (calls, medium)
-- -> src/components/editor/panels/sectionVisual.ts::getSectionTileClass (calls, medium)
-- -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
-- -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
-- -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
-- -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
-- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
-- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- -> src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/popover.tsx::Popover (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
-- -> src/components/ui/select.tsx::Select (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectGroup (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectLabel (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
-- -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
-- -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
-- …and 55 more — query the graph parts for the full list
+- -> src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
+- -> src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
+- -> src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
+- -> src/components/editor/panels/sections/use-section-group-toggle.ts::useSectionGroupToggle (calls, medium)
+- -> src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
+- -> src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
+- -> src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
+- -> src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
+- -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
+- -> src/components/editor/AddSectionDialog.tsx (imports, medium)
+- -> src/components/editor/panels/sections/DetailView.tsx (imports, medium)
+- -> src/components/editor/panels/sections/SectionGroupList.tsx (imports, medium)
+- -> src/components/editor/panels/sections/SectionsListHeader.tsx (imports, medium)
+- -> src/components/editor/panels/sections/use-section-group-toggle.ts (imports, medium)
+- -> src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
+- -> src/components/editor/panels/sections/use-section-selection.ts (imports, medium)
+- -> src/components/editor/panels/sections/use-sections-dnd.ts (imports, medium)
+- -> src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
+- -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -144,9 +69,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
-- shares_data_with -> src/store/ui-store.ts (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

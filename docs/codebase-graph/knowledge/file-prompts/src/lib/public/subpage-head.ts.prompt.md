@@ -53,10 +53,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

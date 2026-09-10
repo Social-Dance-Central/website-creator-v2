@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="medium" current_hash="69f835f2514b" review_status="verified">
+<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="high" current_hash="69f835f2514b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,8 +47,15 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
+- <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
+- <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

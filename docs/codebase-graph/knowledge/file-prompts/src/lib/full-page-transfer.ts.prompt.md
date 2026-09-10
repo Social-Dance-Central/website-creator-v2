@@ -63,8 +63,8 @@ export format is supported — the legacy v1 full-page importer was removed.
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
+- <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

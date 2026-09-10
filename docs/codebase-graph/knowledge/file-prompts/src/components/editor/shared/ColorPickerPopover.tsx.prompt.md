@@ -53,11 +53,11 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

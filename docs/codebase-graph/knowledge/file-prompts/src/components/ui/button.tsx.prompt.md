@@ -52,15 +52,18 @@
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
+- <- src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
+- <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
+- <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
@@ -83,10 +86,7 @@
 - <- src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
-- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
-- …and 51 more — query the graph parts for the full list
+- …and 59 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

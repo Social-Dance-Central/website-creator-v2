@@ -68,8 +68,8 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
+- <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

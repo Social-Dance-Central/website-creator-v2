@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" blast_radius="medium" current_hash="22577903f66f" review_status="verified">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" blast_radius="high" current_hash="22577903f66f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,14 +47,19 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
+- <- src/components/editor/panels/sections/TypeChangeDialog.tsx::TypeChangeDialog (calls, medium)
 - <- src/lib/editor/panel-summaries.ts::sectionContentSummary (calls, medium)
 - <- src/lib/editor/panel-summaries.ts::sectionTypeSummary (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
+- <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
+- <- src/components/editor/panels/sections/TypeChangeDialog.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

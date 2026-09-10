@@ -94,7 +94,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/use-line-background.ts::useLineBackground (calls, medium)
 - <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
@@ -102,7 +103,9 @@
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/store/editor-store.ts::createEditorStore (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
+- <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
+- <- src/components/editor/panels/sections/use-line-background.ts (imports, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)

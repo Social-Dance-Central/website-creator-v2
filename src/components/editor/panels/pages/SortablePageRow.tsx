@@ -1,0 +1,132 @@
+/**
+ * @file SortablePageRow.tsx
+ * @description Hosts the per-row `useSortable` hook and renders the shared
+ * <ObjectRow> for a page node in the Pages tab list.
+ *
+ * While dragging, the active row previews its PROJECTED depth (`dragDepth`) so you
+ * can see which level it will land at (L1…L5) before releasing. The drag transform
+ * lives on an OUTER wrapper (the element dnd-kit measures), while the indentation
+ * lives on the INNER <ObjectRow> — so changing the previewed depth never moves the
+ * measured box, which is what previously fought dnd-kit's transform and flickered.
+ */
+import { memo, useState, type CSSProperties } from "react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Copy, Trash2, ArrowUpToLine, ArrowDownToLine } from "lucide-react";
+import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
+import { useUIStore } from "@/store";
+import type { EditorStoreApi } from "@/store";
+import type { Section } from "@/types";
+import { levelTileFor, moveTo, pageRowPresentation } from "./page-node-presentation";
+import { PageDeleteDialog } from "./PageDeleteDialog";
+
+export const SortablePageRow = memo(function SortablePageRow({
+  node,
+  attachedCount,
+  depth,
+  dragDepth,
+  colorByLevel,
+  canIndent,
+  canOutdent,
+  storeApi,
+  onSelect,
+  onIndent,
+  onOutdent,
+  onDuplicate,
+}: {
+  node: Section;
+  attachedCount: number;
+  depth: number;
+  /** Projected depth while this row is the one being dragged (overrides `depth`). */
+  dragDepth?: number;
+  /** Colour the row by its nesting level (nav tree only, not the flat hidden list). */
+  colorByLevel?: boolean;
+  /** Indent controls — omitted for the flat "hidden pages" list (no nesting there). */
+  canIndent?: boolean;
+  canOutdent?: boolean;
+  storeApi: EditorStoreApi;
+  onSelect: (id: string) => void;
+  onIndent?: (id: string) => void;
+  onOutdent?: (id: string) => void;
+  onDuplicate: (id: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: node.id,
+  });
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const wrapperStyle: CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+  const effectiveDepth = dragDepth ?? depth;
+
+  const { icon: KindIcon, meta, title, hasUrl } = pageRowPresentation(node, attachedCount);
+
+  return (
+    <div ref={setNodeRef} style={wrapperStyle}>
+    <ObjectRow
+      icon={KindIcon}
+      title={title}
+      meta={meta}
+      depth={effectiveDepth}
+      levelColor={colorByLevel ? levelTileFor(effectiveDepth) : undefined}
+      // While dragging, this in-list row becomes the PREDICTED-LOCATION ghost (2nd
+      // shadow): dashed accent outline, faded, indented to the projected level. The
+      // floating clone (DragOverlay) is the 1st shadow that follows the cursor.
+      className={
+        isDragging
+          ? "border-dashed !border-chrome-line-strong opacity-60"
+          : undefined
+      }
+      dragHandleProps={{ ...attributes, ...listeners }}
+      onSelect={() => { onSelect(node.id); }}
+      onIndent={onIndent ? () => { onIndent(node.id); } : undefined}
+      onOutdent={onOutdent ? () => { onOutdent(node.id); } : undefined}
+      canIndent={canIndent}
+      canOutdent={canOutdent}
+      onPreview={
+        hasUrl && node.page_slug
+          ? () => { useUIStore.getState().setPreviewSlug(node.page_slug ?? null); }
+          : undefined
+      }
+      menu={
+        <>
+          <ObjectRowMenuItem
+            icon={ArrowUpToLine}
+            onClick={() => { moveTo(storeApi, node.id, "top"); }}
+          >
+            Move to top
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={ArrowDownToLine}
+            onClick={() => { moveTo(storeApi, node.id, "bottom"); }}
+          >
+            Move to bottom
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={Copy}
+            onClick={() => { onDuplicate(node.id); }}
+          >
+            Duplicate
+          </ObjectRowMenuItem>
+          <div className="my-1 h-px bg-chrome-line" />
+          <ObjectRowMenuItem
+            icon={Trash2}
+            destructive
+            onClick={() => { setConfirmOpen(true); }}
+          >
+            Delete
+          </ObjectRowMenuItem>
+        </>
+      }
+    />
+    <PageDeleteDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      label={node.label}
+      attachedCount={attachedCount}
+      onDelete={(deleteSections) => { storeApi.getState().deletePageNode(node.id, deleteSections); }}
+    />
+    </div>
+  );
+});

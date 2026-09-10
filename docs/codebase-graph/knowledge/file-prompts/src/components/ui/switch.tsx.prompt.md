@@ -43,12 +43,12 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - <- src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
