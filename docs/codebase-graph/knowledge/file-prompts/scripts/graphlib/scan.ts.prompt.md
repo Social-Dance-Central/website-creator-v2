@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "9fe5ad03a9fb",
+  "reviewed_hash": "172544ab6da3",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -14,6 +14,10 @@
     },
     "collectMountPrefixes": {
       "purpose": "Collect Express app.use mount-prefix strings per router module path.",
+      "confidence": "verified"
+    },
+    "collectQueueConstants": {
+      "purpose": "Parse the `QUEUES` const in server/shared/queues.ts into a key -> queue-name map.",
       "confidence": "verified"
     },
     "createPrograms": {
@@ -64,6 +68,10 @@
       "purpose": "Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API.",
       "confidence": "verified"
     },
+    "queueNameOf": {
+      "purpose": "Resolve a pg-boss call's first argument to a queue name, from a string literal or `QUEUES.<key>` property access.",
+      "confidence": "verified"
+    },
     "resolveDynamicImportBinding": {
       "purpose": "Resolve a dynamic-import binding element to its target module node id.",
       "confidence": "verified"
@@ -87,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="658" blast_radius="medium" current_hash="172544ab6da3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -115,9 +123,11 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
 - [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
 - [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
-- [fn] collectMountPrefixes (line 363) — Collect Express app.use mount-prefix strings per router module path. [verified]
-- [fn] extractEndpoints (line 395, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
-- [fn] scanKnowledge (line 519, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
+- [fn] collectQueueConstants (line 368) — Parse the `QUEUES` const in server/shared/queues.ts into a key -> queue-name map. [verified]
+- [fn] queueNameOf (line 401) — Resolve a pg-boss call's first argument to a queue name, from a string literal or `QUEUES.<key>` property access. [verified]
+- [fn] collectMountPrefixes (line 415) — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (line 447, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (line 571, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -155,7 +165,8 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
 - Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
 - `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
-- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 is a string literal naming an already-registered queue (`jobNodeByQueue.get`), so no false edges.
+- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 resolves to an already-registered queue name via `queueNameOf` — a string literal, or a `QUEUES.<key>` property access resolved through `collectQueueConstants` — so no false edges.
+- `boss.work()`/`boss.send()` registration and sending both go through `queueNameOf`, so a queue name spelled any other way (e.g. a local alias, template literal, or re-exported constant) silently fails to resolve and drops that job/edge from the graph.
 - JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -163,9 +174,10 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 266–308 (`resolveTargetId` + `resolveDynamicImportBinding`): the alias-unwrapping loop (max 10 iterations) is the source of cross-barrel edge attribution. Changing the loop limit or the `allowSameFile` logic will alter which edges are emitted for all files — verify with the scan test suite.
-- Lines 513–598 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
-- `extractEndpoints`: the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit send→job edges from `boss.send*` and the `enqueue()` wrapper) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges.
-- Lines 359–383 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
+- Lines 571–657 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
+- `extractEndpoints`: the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit send→job edges from `boss.send*` and the `enqueue()` wrapper) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges. Both passes resolve their queue argument through `queueNameOf`.
+- Lines 415–440 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
+- Lines 368–413 (`collectQueueConstants` + `queueNameOf`): hard-codes the path `"server/shared/queues.ts"` and the identifier `QUEUES`. Renaming or moving that module, or importing it under an alias other than `QUEUES`, makes `collectQueueConstants` return an empty map — every `boss.work(QUEUES.x)`/`boss.send(QUEUES.x)` call then fails to resolve, silently dropping the corresponding `job:<queue>` node and its enqueue edges from the graph (no warning is emitted).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

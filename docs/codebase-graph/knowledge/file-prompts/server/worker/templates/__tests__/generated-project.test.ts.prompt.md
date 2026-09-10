@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/generated-project.test.ts",
-  "purpose": "Compile generated client and SSR projects and run the native prerender program, checking home, child, blog, and 404 content.",
+  "purpose": "Compile generated client/SSR projects, run prerender checking home/child/blog/404 content, and prove prerender.mjs exits 1 when a route's SSR render throws.",
   "confidence": "verified",
-  "reviewed_hash": "71e6b7b24bbd",
+  "reviewed_hash": "012b1c04edac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="67" blast_radius="low" current_hash="71e6b7b24bbd" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="102" blast_radius="low" current_hash="012b1c04edac" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compile generated client and SSR projects and run the native prerender program, checking home, child, blog, and 404 content.
+Compile generated client/SSR projects, run prerender checking home/child/blog/404 content, and prove prerender.mjs exits 1 when a route's SSR render throws.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -35,6 +35,19 @@ Compile generated client and SSR projects and run the native prerender program, 
 Generates a temporary project through the real webapp generator and filesystem sink, then symlinks the repository's installed dependencies; no package installation or network is needed. Checks generated server syntax, builds both Vite client and SSR bundles, and executes the emitted native prerender program against home, child, blog, and 404 routes. Assertions reject prerender fallback failures and require route content in the output HTML. The native `server/worker/templates/prerender.mjs` asset is read by `scaffold.ts` and copied verbatim into the generated project; it is intentionally outside the TypeScript graph scanner.
 
 Run `npx vitest run server/worker/templates/__tests__/generated-project.test.ts`; the integration test has a 120-second deadline to accommodate compilation on CI.
+
+Mocks `../../config/env.js` (webapp-generator now reads the validated worker env via
+`isR2Configured`/`shouldEmbedMedia`, which throws at import without DATABASE_URL & friends) with
+R2_* unset so the fixture builds without a database, and so media is embedded on disk (what the
+fixture needs).
+
+C5 regression case: after the normal prerender run succeeds, the test overwrites the compiled
+`dist-ssr/entry-server.js` in place with a minimal stub whose `render()` always throws (same
+`getRoutes()` route table), reruns `prerender.mjs`, and asserts it now exits with code 1 and
+stderr contains `[prerender] BUILD FAILED` and the failing route path (`/about`). It restores the
+original `entry-server.js` and reruns the good prerender afterward so the later home/about/blog/404
+assertions read real output — previously a route that failed to render silently fell back to the
+CSR shell and the build exited 0.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

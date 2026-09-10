@@ -20,6 +20,7 @@ import {
 } from "../server/shared/r2-media.js";
 import { isRasterKey, isVariantKey } from "../server/shared/image-variants.js";
 import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
+import { QUEUES } from "../server/shared/queues.js";
 
 async function main(): Promise<void> {
   const prefixArg = process.argv[2];
@@ -71,10 +72,10 @@ async function main(): Promise<void> {
   const boss = new PgBoss(bossOptions);
   try {
     await boss.start();
-    await boss.createQueue("generate-image-variants");
+    await boss.createQueue(QUEUES.generateImageVariants);
     for (const key of keys) {
       await boss.send(
-        "generate-image-variants",
+        QUEUES.generateImageVariants,
         { key },
         { retryLimit: 3, retryDelay: 60 },
       );

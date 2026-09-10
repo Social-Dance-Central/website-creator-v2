@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/env.ts" language="ts" loc="17" blast_radius="medium" current_hash="0d6658ed6bd3" review_status="verified">
+<file_context path="server/worker/config/env.ts" language="ts" loc="17" blast_radius="high" current_hash="0d6658ed6bd3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,6 +51,7 @@ Load and validate worker process environment variables at startup using workerEn
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 - <- server/worker/services/job-status.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -85,9 +85,9 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/worker/services/github-push.ts::fetchWithRetry (calls, medium)
 - <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
+- <- server/worker/services/job-status.ts::recordJobRetry (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 32 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

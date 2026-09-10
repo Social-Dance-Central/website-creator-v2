@@ -16,6 +16,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
+import { QUEUES } from "../server/shared/queues.js";
 
 async function main(): Promise<void> {
   const [pageId, targetRepo] = process.argv.slice(2);
@@ -74,8 +75,8 @@ async function main(): Promise<void> {
   const boss = new PgBoss(bossOptions);
   try {
     await boss.start();
-    await boss.createQueue("generate-export");
-    await boss.send("generate-export", { jobId });
+    await boss.createQueue(QUEUES.generateExport);
+    await boss.send(QUEUES.generateExport, { jobId });
   } finally {
     // Also runs on a failed start()/send(): pg-boss's own stop() is a no-op
     // after a failed start, so this closes the pool directly (bounded).

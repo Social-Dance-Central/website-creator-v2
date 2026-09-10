@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import type { GenerateWebappInput, GenerateWebappOutput, InMemoryFile, DiskFile } from "../../shared/types.js";
 import { getLogger } from "../../shared/logger.js";
+import { env } from "../config/env.js";
+import { EXPORT_MANIFEST } from "../config/export-manifest.js";
 import {
   collectPublicComponentFiles,
   collectUIComponentFiles,
@@ -221,14 +223,30 @@ function collectIndexCss(projectRoot: string): InMemoryFile | null {
   return null;
 }
 
-// ── R2 availability check ─────────────────────────────────────────────────────
+// ── Media strategy ────────────────────────────────────────────────────────────
 
-function isR2Available(): boolean {
-  return !!(
-    process.env.R2_ENDPOINT &&
-    process.env.R2_ACCESS_KEY &&
-    process.env.R2_SECRET_KEY
-  );
+/**
+ * True when R2 object storage is configured for this worker. Reads the
+ * validated `env` (server/worker/config/env.ts) rather than raw `process.env`
+ * so the generator and server/worker/jobs/generate-export.ts always agree about
+ * which sink is active.
+ */
+export function isR2Configured(): boolean {
+  return !!(env.R2_ENDPOINT && env.R2_ACCESS_KEY && env.R2_SECRET_KEY);
+}
+
+/**
+ * Whether remote media must be downloaded and shipped INSIDE the export.
+ *
+ * The meaning is inverted from what the name of the old `isR2Available()` helper
+ * suggested, which is why it is spelled out here: when R2 IS configured we
+ * deliberately do NOT embed anything — the exported site keeps referencing the
+ * R2/CDN URLs, so the published site stays dependent on R2 remaining reachable
+ * and on generate-export.ts having uploaded every file. Only the no-R2 fallback
+ * (local dev, self-contained zip) downloads media into the export directory.
+ */
+export function shouldEmbedMedia(): boolean {
+  return !isR2Configured();
 }
 
 // ── Main export ───────────────────────────────────────────────────────────────
@@ -277,7 +295,7 @@ export async function generateWebapp(
     let rewrittenBlogData: Array<Record<string, unknown>>;
     let mediaFiles: DiskFile[] = [];
 
-    if (isR2Available()) {
+    if (!shouldEmbedMedia()) {
       getLogger().info("step 2: R2 configured, skipping media download");
       rewrittenPageData = input.pageData;
       rewrittenBlogData = input.blogData ?? [];
@@ -437,10 +455,8 @@ export async function generateWebapp(
     // ── Step 12: Filter blocked files ─────────────────────────────────────────
     getLogger().info("step 12: filtering blocked files");
 
-    const BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"];
-
     const filteredFiles = files.filter((f) => {
-      if (BLOCKED_FILES.includes(f.path)) {
+      if (EXPORT_MANIFEST.blockedFiles.includes(f.path)) {
         getLogger().info({ path: f.path }, "blocking file");
         return false;
       }

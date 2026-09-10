@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/job-status.test.ts",
-  "purpose": "Verify updateJobStatus writes status, error_message, and metadata to the export_jobs table and swallows Supabase errors.",
+  "purpose": "Verify updateJobStatus throws on a failed update, isFinalAttempt's retryCount>=retryLimit boundary, and recordJobRetry's status-untouched metadata write.",
   "confidence": "verified",
-  "reviewed_hash": "de99ed49aa55",
+  "reviewed_hash": "1a86ecf962d1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="73" blast_radius="low" current_hash="de99ed49aa55" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="127" blast_radius="low" current_hash="1a86ecf962d1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify updateJobStatus writes status, error_message, and metadata to the export_jobs table and swallows Supabase errors.
+Verify updateJobStatus throws on a failed update, isFinalAttempt's retryCount>=retryLimit boundary, and recordJobRetry's status-untouched metadata write.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,17 @@ Verify updateJobStatus writes status, error_message, and metadata to the export_
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `updateJobStatus` no longer swallows: a rejected Supabase update now throws
+  `Failed to update export job <id> to "<status>": <message>`, and a missing service client
+  throws `Supabase service client not configured` instead of resolving silently.
+- `isFinalAttempt` tests the retry-count boundary directly: `undefined` attempt is final (direct
+  callers/scripts, unchanged historical behavior); `retryCount < retryLimit` is not final;
+  `retryCount === retryLimit` is final (pg-boss increments retryCount only on re-activation, so the
+  first attempt is retryCount 0).
+- `recordJobRetry` tests assert the update payload has NO `status` key (export_status has no
+  "retrying" member) and writes `error_message` + `metadata: { retrying: true, attempt: retryCount+1,
+  maxAttempts: retryLimit+1, lastError }`; it also throws on a failed update
+  (`Failed to record retry for export job <id>: <message>`).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

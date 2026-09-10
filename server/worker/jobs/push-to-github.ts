@@ -3,14 +3,20 @@ import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
-import { updateJobStatus } from "../services/job-status.js";
+import {
+  updateJobStatus,
+  recordJobRetry,
+  isFinalAttempt,
+  type JobAttempt,
+} from "../services/job-status.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
 
 export async function handlePushToGitHub(
   jobId: string,
   targetRepo: string,
-  files: ExportFile[]
+  files: ExportFile[],
+  attempt?: JobAttempt,
 ): Promise<string> {
   getLogger().info({ targetRepo }, "starting push");
 
@@ -83,7 +89,17 @@ export async function handlePushToGitHub(
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     getLogger().error({ err: error }, "push failed");
-    await updateJobStatus(jobId, "failed", { error: msg });
+    // Only the LAST pg-boss attempt is terminal. Writing `failed` on an earlier
+    // attempt would flicker back to `pushing` when the retry starts.
+    try {
+      if (attempt && !isFinalAttempt(attempt)) {
+        await recordJobRetry(jobId, { ...attempt, error: msg });
+      } else {
+        await updateJobStatus(jobId, "failed", { error: msg });
+      }
+    } catch (statusError) {
+      getLogger().error({ err: statusError }, "could not persist the failed job status");
+    }
     throw error;
   }
 }

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/export-import-resolution.test.ts",
-  "purpose": "Guard against uncollected-dependency export bugs by running the real webapp generator and asserting every runtime @/ import in exported TS/TSX files resolves to a collected file.",
+  "purpose": "Guard against uncollected-dependency bugs: run the webapp generator, assert every runtime @/ import in exported TS/TSX files resolves to a collected file.",
   "confidence": "verified",
-  "reviewed_hash": "97378fe7f479",
+  "reviewed_hash": "b19a22f30aad",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="187" blast_radius="low" current_hash="97378fe7f479" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="194" blast_radius="low" current_hash="b19a22f30aad" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Guard against uncollected-dependency export bugs by running the real webapp generator and asserting every runtime @/ import in exported TS/TSX files resolves to a collected file.
+Guard against uncollected-dependency bugs: run the webapp generator, assert every runtime @/ import in exported TS/TSX files resolves to a collected file.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -32,6 +32,10 @@ Guard against uncollected-dependency export bugs by running the real webapp gene
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
 Slow: beforeAll runs the real generateWebapp() against the live filesystem and then esbuild-strips every collected TS/TSX file; intended as a CI regression guard, not a fast unit test.
+Mocks `../../config/env.js` (webapp-generator now reads the VALIDATED worker env via
+`isR2Configured`/`shouldEmbedMedia` instead of raw `process.env`, and `config/env.ts` throws at
+import time when DATABASE_URL & friends are absent) — this suite only cares about which source
+files get collected, so the stub just needs R2_* unset/empty.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

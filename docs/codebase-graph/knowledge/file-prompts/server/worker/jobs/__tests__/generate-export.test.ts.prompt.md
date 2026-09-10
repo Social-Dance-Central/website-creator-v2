@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.",
+  "purpose": "Verify authorization, upload failures reject and never mark 'generated', retry-vs-final status writes, contentTypeForPath, one S3 client/job, temp-dir cleanup.",
   "confidence": "verified",
-  "reviewed_hash": "417af297aca1",
+  "reviewed_hash": "8ab79e0a6172",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="466" blast_radius="low" current_hash="417af297aca1" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="642" blast_radius="low" current_hash="8ab79e0a6172" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.
+Verify authorization, upload failures reject and never mark 'generated', retry-vs-final status writes, contentTypeForPath, one S3 client/job, temp-dir cleanup.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -32,6 +32,27 @@ Verify queued page/repository authorization, JSONB fallback rejection, generatio
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Verifies a queued row mutated to an unauthorized page fails before `get_full_page_service` or webapp generation, and authorization RPC errors fail closed.
+- Every failure path now REJECTS the returned promise (handler rethrows so pg-boss can retry); tests
+  use the local `runExpectingFailure()` helper to await the rejection and assert on the caught error
+  instead of a resolved call.
+- "R2 upload error is non-fatal" is now "a failed R2 upload fails the job": any failed file/media
+  upload collects into one thrown error (`R2 upload failed for N of M files — <path>: <msg>; ...`)
+  and the job row is never written as `generated`.
+- Asserts exactly one S3 client is constructed per job (`S3SendMock.mock.instances` has size 1)
+  even across multiple text + media files, and that `contentTypeForPath` (now exported and used for
+  both in-memory and on-disk files) maps `.jpg`/`.JPEG` to `image/jpeg` — never the old invalid
+  `image/jpg`. `contentTypeForPath` itself is table-tested for the full extension set.
+- webapp-generator mock exposes `isR2Configured` (mirroring the real implementation's use of the
+  validated worker env) instead of the old locally-defined `isR2Available`; toggling `envMock.R2_*`
+  still switches the sink.
+- New "temp directory cleanup" describe block asserts `rmSync(<tmp>/export-<jobId>, { recursive: true, force: true })`
+  runs on both success and failure (the export scratch dir is removed in a `finally`).
+- New "retry-aware status writes" describe block: a non-final `attempt` ({retryCount, retryLimit})
+  calls `recordJobRetry` instead of writing `failed`; the final attempt calls `updateJobStatus(..., "failed", ...)`
+  and skips `recordJobRetry`; if the status write itself also fails, the ORIGINAL error is still
+  what gets rethrown (not the status-write error). The `job-status.js` mock keeps the REAL
+  `isFinalAttempt` predicate rather than stubbing it, since the retry-boundary behavior is what's
+  under test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

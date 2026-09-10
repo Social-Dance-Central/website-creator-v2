@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/__tests__/scan.test.ts",
   "purpose": "Exercise the knowledge scanner's symbol extraction, barrel alias unwrap, JSX/lazy-import edge detection, endpoint/queue mining, and structural invariants over the real repository graph.",
   "confidence": "verified",
-  "reviewed_hash": "e15942fb06fd",
+  "reviewed_hash": "1bf7dcf85dc0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" loc="365" blast_radius="low" current_hash="e15942fb06fd" review_status="verified" template="light">
+<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" loc="434" blast_radius="low" current_hash="1bf7dcf85dc0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,6 +33,8 @@ Exercise the knowledge scanner's symbol extraction, barrel alias unwrap, JSX/laz
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
 Slow: Part 1 builds a real ts.Program from a temp-dir fixture (beforeAll); Part 2 runs scanKnowledge on the entire real repo with a 120 000 ms timeout.
+
+Queue-name resolution has two layers of coverage, because queue names now come from the `QUEUES` const in server/shared/queues.ts rather than inline literals — without `collectQueueConstants`/`queueNameOf` in scan.ts, every `job:` endpoint node and enqueue edge silently disappears from the graph. Part 1's "resolves QUEUES.<key> constants back to the queue name" case feeds `extractEndpoints` a `serverSfs` map whose key is the literal path `"server/shared/queues.ts"` (that exact string is what the scanner looks up) plus fixture worker/sender modules calling `boss.work(QUEUES.doIt, …)` / `boss.send(QUEUES.doIt, …)`, and asserts the resolved node id and both edges. Part 2 then asserts the real repo still yields `server/worker/index.ts::job:<queue>` for all four worked queues, and the cross-service `server/web/routes/media.ts` → `job:transcode-video` edge (web still uses a literal, the worker uses the const, so that edge only exists if BOTH spellings resolve).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { JSDOM } from "jsdom";
 import { describe, it, expect, vi } from "vitest";
@@ -35,7 +38,9 @@ import {
   generateServerJs,
   canonicalHostFromUrl,
   generateLlmsTxt,
+  EDITOR_ONLY_DEPENDENCIES,
 } from "../scaffold.js";
+import { generateWebapp } from "../../services/webapp-generator.js";
 
 describe("JSON-LD HTML boundary", () => {
   it.each(["title", "seo_description", "business_name"])(
@@ -1314,5 +1319,115 @@ describe("generateLlmsTxt", () => {
     const txt = generateLlmsTxt({ title: "A\nB", seo_description: "line1\nline2" }, []);
     expect(txt).toContain("# A B");
     expect(txt).toContain("> line1 line2");
+  });
+});
+
+
+// ── Dependency ratchet ────────────────────────────────────────────────────────
+
+/**
+ * Dependencies that legitimately survive into the exported package.json without
+ * appearing as a bare import specifier in any generated .ts/.tsx/.js/.mjs file.
+ * Each entry must be justified — an unjustified one is exactly the dead weight
+ * this ratchet exists to catch.
+ */
+const RUNTIME_ONLY_DEPENDENCIES: Record<string, string> = {
+  // CSS-only: src/index.css does `@import "tw-animate-css";`, which Tailwind
+  // resolves at build time. Nothing imports it from JS.
+  "tw-animate-css": 'imported by src/index.css via @import, never from JS',
+};
+
+/** Bare package name behind an import specifier ("react-dom/client" → "react-dom"). */
+function packageOf(specifier: string): string | undefined {
+  if (specifier.startsWith(".") || specifier.startsWith("/") || specifier.startsWith("@/")) return undefined;
+  if (specifier.startsWith("node:")) return undefined;
+  const parts = specifier.split("/");
+  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
+describe("exported package.json dependency ratchet", () => {
+  it("ships no dependency that the generated sources never import", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dep-ratchet-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: {
+            id: "ratchet", slug: "ratchet", title: "Dependency ratchet fixture",
+            default_language: "en", sections: [],
+          },
+          blogData: [],
+          supabaseUrl: "",
+          supabaseAnonKey: "",
+        },
+        dir,
+      );
+      expect(output.success).toBe(true);
+
+      const pkgFile = output.files.find((f) => f.path === "package.json");
+      expect(pkgFile).toBeDefined();
+      const dependencies = Object.keys(
+        (JSON.parse(pkgFile!.content) as { dependencies: Record<string, string> }).dependencies,
+      );
+      // Sanity: the fixture really did produce a populated export.
+      expect(dependencies.length).toBeGreaterThan(5);
+
+      const imported = new Set<string>();
+      const specifierRe = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
+      for (const file of output.files) {
+        if (file.encoding === "base64") continue;
+        if (!/\.(?:ts|tsx|js|mjs)$/.test(file.path)) continue;
+        let match: RegExpExecArray | null;
+        while ((match = specifierRe.exec(file.content)) !== null) {
+          const pkg = packageOf(match[1] ?? "");
+          if (pkg) imported.add(pkg);
+        }
+      }
+
+      const unimported = dependencies.filter(
+        (dep) => !imported.has(dep) && !(dep in RUNTIME_ONLY_DEPENDENCIES),
+      );
+      expect(
+        unimported,
+        `Unused export dependencies: ${unimported.join(", ")}. Add them to ` +
+          "EDITOR_ONLY_DEPENDENCIES in scaffold.ts, or to RUNTIME_ONLY_DEPENDENCIES here " +
+          "with the reason they cannot appear as a JS import.",
+      ).toEqual([]);
+
+      // Every allowance must still be a real dependency (no stale exemptions).
+      for (const allowed of Object.keys(RUNTIME_ONLY_DEPENDENCIES)) {
+        expect(dependencies, `stale RUNTIME_ONLY entry: ${allowed}`).toContain(allowed);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
+
+  it("keeps the server-only logger and every deleted dep out of EDITOR_ONLY drift", () => {
+    const pkg = JSON.parse(generatePackageJson()) as { dependencies: Record<string, string> };
+    // pino is the SERVER logger (server/shared/logger.ts); the exported site's
+    // logger is src/lib/logger.ts, which has no dependencies.
+    expect(pkg.dependencies).not.toHaveProperty("pino");
+    // sonner stays: the generated App.tsx renders <Toaster /> from it.
+    expect(pkg.dependencies).toHaveProperty("sonner");
+  });
+
+  // S7: the list carried four names (@supabase/ssr, @lovable.dev/cloud-auth-js,
+  // next-themes, @types/dompurify) that the root package.json had not declared
+  // for a long time. A stale exclusion is invisible dead weight that also hides
+  // whether a REAL editor-only dep is still being filtered.
+  it("excludes only packages the root package.json actually declares", () => {
+    const rootPkg = JSON.parse(
+      readFileSync(new URL("../../../../package.json", import.meta.url), "utf8"),
+    ) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const declared = new Set([
+      ...Object.keys(rootPkg.dependencies ?? {}),
+      ...Object.keys(rootPkg.devDependencies ?? {}),
+    ]);
+
+    const stale = [...EDITOR_ONLY_DEPENDENCIES].filter((dep) => !declared.has(dep));
+    expect(
+      stale,
+      `EDITOR_ONLY_DEPENDENCIES names packages the root package.json no longer has: ${stale.join(", ")}`,
+    ).toEqual([]);
   });
 });

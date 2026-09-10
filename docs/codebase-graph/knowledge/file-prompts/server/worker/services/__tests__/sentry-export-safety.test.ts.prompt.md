@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/sentry-export-safety.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "de4ad724e25a",
+  "purpose": "Regression-guard that Sentry never reaches an export: run the generator, assert no @sentry/* import, init module, or package.json dependency is collected.",
+  "confidence": "verified",
+  "reviewed_hash": "302d63736d3b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" loc="80" blast_radius="low" current_hash="de4ad724e25a" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" loc="87" blast_radius="low" current_hash="302d63736d3b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Regression-guard that Sentry never reaches an export: run the generator, assert no @sentry/* import, init module, or package.json dependency is collected.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,15 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Mirrors chrome-export-safety.test.ts but for Sentry: `@sentry/{node,react}` are already excluded
+  via the scaffold's EDITOR_ONLY_DEPENDENCIES; this test proves the collected *source* is clean too
+  (no `@sentry/*` import string, no `src/sentry.client.ts` or other sentry/instrument-named path,
+  no `@sentry/` in the exported package.json).
+- beforeAll runs the real `generateWebapp()` once against a tmpdir and shares the result across all
+  `it` blocks.
+- Mocks `../../config/env.js` for the same reason as export-import-resolution.test.ts: webapp-generator
+  now reads the validated worker env (`isR2Configured`/`shouldEmbedMedia`), which throws at import
+  time without a full env; this suite stubs R2_* to empty so it only exercises file collection.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

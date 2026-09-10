@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
-  "purpose": "Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.",
+  "purpose": "Verify exported scaffold outputs, dependency filtering, SEO/app templates, hardened server.js forms, and ratchets keeping EDITOR_ONLY_DEPENDENCIES honest.",
   "confidence": "verified",
-  "reviewed_hash": "30e55891c789",
+  "reviewed_hash": "493d574dc2a3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1319" blast_radius="low" current_hash="30e55891c789" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1434" blast_radius="low" current_hash="493d574dc2a3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.
+Verify exported scaffold outputs, dependency filtering, SEO/app templates, hardened server.js forms, and ratchets keeping EDITOR_ONLY_DEPENDENCIES honest.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/worker/services/webapp-generator.ts
 - server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>
@@ -33,6 +34,21 @@ Verify exported scaffold outputs, dependency filtering, SEO files, app templates
 - The generateServerJs security-header test checks that the generated source contains all four header assignments and omits Content-Security-Policy. These are template assertions, not HTTP response integration tests.
 - Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`.
 - JSON-LD regression cases round-trip metadata and reject script/prerender-marker injection before and after simulated successful head replacement.
+- New "exported package.json dependency ratchet" describe block, three tests:
+  1. Runs the REAL `generateWebapp()` against a tmpdir fixture, regex-scans every generated
+     `.ts`/`.tsx`/`.js`/`.mjs` file for `from`/`import(`/`require(` specifiers, and asserts every
+     dependency listed in the exported `package.json` is either actually imported or explicitly
+     justified in the local `RUNTIME_ONLY_DEPENDENCIES` map (currently just `tw-animate-css`, pulled
+     in via a CSS `@import`, never a JS import) — this is what would have caught `EDITOR_ONLY_DEPENDENCIES`
+     drifting stale. Also asserts every `RUNTIME_ONLY_DEPENDENCIES` entry is still a real dependency
+     (no stale exemptions in the test's own allowlist either).
+  2. Asserts `pino` (server-only structured logger) is absent from the generated package.json
+     dependencies (the exported site's logger is `src/lib/logger.ts`, dependency-free) and that
+     `sonner` is present (generated `App.tsx` renders `<Toaster />` from it).
+  3. Asserts every name in the now-`export`ed `EDITOR_ONLY_DEPENDENCIES` set exists in the root
+     `package.json`'s `dependencies` or `devDependencies` — catches the stale-exclusion class of bug
+     (four names — `@supabase/ssr`, `@lovable.dev/cloud-auth-js`, `next-themes`, `@types/dompurify` —
+     were removed from EDITOR_ONLY_DEPENDENCIES because the root package.json no longer declared them).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

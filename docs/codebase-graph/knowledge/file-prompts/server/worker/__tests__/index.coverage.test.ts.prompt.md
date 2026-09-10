@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/__tests__/index.coverage.test.ts",
-  "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exits (non-transient start, handler registration) with pool release, transcode queue registration, SIGINT shutdown, and the startup connect retry against a transient session-pooler error (fresh instance per attempt, 503 'connecting' meanwhile, bounded budget then exit 1).",
+  "purpose": "Cover worker bootstrap gaps: health routes, startWorker failure exits, transcode queue policy, SIGINT shutdown, connect-retry with no constructor retry policy.",
   "confidence": "verified",
-  "reviewed_hash": "4e9dd7677e3b",
+  "reviewed_hash": "3d78a118af48",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="602" blast_radius="low" current_hash="4e9dd7677e3b" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="616" blast_radius="low" current_hash="3d78a118af48" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exits (non-transient start, handler registration) with pool release, transcode queue registration, SIGINT shutdown, and the startup connect retry against a transient session-pooler error (fresh instance per attempt, 503 'connecting' meanwhile, bounded budget then exit 1).
+Cover worker bootstrap gaps: health routes, startWorker failure exits, transcode queue policy, SIGINT shutdown, connect-retry with no constructor retry policy.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,16 @@ Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, sta
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- The connect-retry startup test now asserts the PgBoss constructor options have NO
+  retryLimit/retryDelay/expireInSeconds properties — that policy moved to the per-queue
+  createQueue/updateQueue calls in index.ts, so the constructor-level defaults would only ever
+  apply to jobs THIS instance sends, not the web service's generate-export sends.
+- The transient-createQueue-failure retry test now expects `1 + 6` total createQueue calls (was
+  `1 + 4`): 1 failed call on the first attempt, then a full 6-queue pass (4 work queues + 2 DLQs)
+  on the fresh instance used for the second attempt.
+- Transcode-video queue registration asserts createQueue is called with a second arg
+  `expect.objectContaining({ name: "transcode-video" })`, not the queue name alone.
+- pg-boss mock class was extended with `updateQueue` and `send` mocks alongside `createQueue`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

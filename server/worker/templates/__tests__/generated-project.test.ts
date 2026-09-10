@@ -1,14 +1,21 @@
 // @vitest-environment node
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { JSDOM } from "jsdom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { generateWebapp } from "../../services/webapp-generator.js";
 import { writeGeneratedFilesToLocalDir } from "../../services/local-fs-sink.js";
 import { PRERENDER_MJS } from "../scaffold.js";
+
+// webapp-generator reads the VALIDATED worker env (config/env.ts throws at import
+// time when DATABASE_URL & friends are absent). Stub it so this build fixture does
+// not need a database; R2 unset = media embedded on disk, which is what we want.
+vi.mock("../../config/env.js", () => ({
+  env: { R2_ENDPOINT: "", R2_ACCESS_KEY: "", R2_SECRET_KEY: "" } as Record<string, string | undefined>,
+}));
 
 const runFile = promisify(execFile);
 
@@ -50,6 +57,34 @@ describe("generated project compilation", () => {
       const rendered = await runFile(process.execPath, ["prerender.mjs"], options);
       expect(rendered.stderr).not.toContain("[prerender] Failed");
       expect(rendered.stdout).toContain("4 route(s), 4 prerendered");
+
+      // C5: a route that fails to render used to write the CSR shell and exit 0,
+      // so a build shipped pages with an empty #root and no per-route SEO head.
+      // Break entry-server's render and prove the build now fails loudly.
+      const ssrEntry = join(project, "dist-ssr/entry-server.js");
+      const originalSsr = readFileSync(ssrEntry, "utf8");
+      try {
+        // Deterministic break: same route table, a render() that always throws.
+        writeFileSync(
+          ssrEntry,
+          [
+            "export function getRoutes() { return ['/', '/about']; }",
+            "export function render() { throw new Error('boom'); }",
+          ].join("\n"),
+        );
+        const failed = await runFile(process.execPath, ["prerender.mjs"], options).then(
+          () => undefined,
+          (err: unknown) => err as { code?: number; stderr?: string; stdout?: string },
+        );
+        expect(failed, "prerender must exit non-zero when a route fails").toBeDefined();
+        expect(failed?.code).toBe(1);
+        expect(failed?.stderr).toContain("[prerender] BUILD FAILED");
+        expect(failed?.stderr).toContain("/about");
+      } finally {
+        writeFileSync(ssrEntry, originalSsr);
+      }
+      // Re-run the good prerender so the assertions below read real output.
+      await runFile(process.execPath, ["prerender.mjs"], options);
 
       const home = new JSDOM(readFileSync(join(project, "dist/index.html"), "utf8")).window.document;
       const about = new JSDOM(readFileSync(join(project, "dist/about/index.html"), "utf8")).window.document;

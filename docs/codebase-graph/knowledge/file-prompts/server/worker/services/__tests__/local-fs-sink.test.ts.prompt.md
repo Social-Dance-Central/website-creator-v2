@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/local-fs-sink.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "c28b2093d007",
+  "purpose": "Verify local-fs-sink's EXPORT_LOCAL_DIR gating, in-memory/disk file writes for both InMemoryFile and ExportFile shapes, and the path-traversal guard.",
+  "confidence": "verified",
+  "reviewed_hash": "8ed1bc60f333",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/local-fs-sink.test.ts" language="ts" loc="80" blast_radius="low" current_hash="c28b2093d007" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/local-fs-sink.test.ts" language="ts" loc="81" blast_radius="low" current_hash="8ed1bc60f333" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify local-fs-sink's EXPORT_LOCAL_DIR gating, in-memory/disk file writes for both InMemoryFile and ExportFile shapes, and the path-traversal guard.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,16 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Needs `// @vitest-environment node` (real fs + os.tmpdir() writes) — without it vitest's default
+  jsdom environment can misbehave for tests that mkdtempSync/writeFileSync/readFileSync against the
+  real filesystem.
+- Covers: EXPORT_LOCAL_DIR unset/blank disables the sink (`getLocalSinkDir()` null,
+  `isLocalSinkEnabled()` false); a set value resolves to an absolute path.
+  `writeGeneratedFilesToLocalDir` writes utf8 + base64 InMemoryFiles and copies a DiskFile's bytes
+  verbatim. `writeExportFilesToLocalDir` writes ExportFile[] (the github-push shape), honoring both
+  `"utf-8"` and `"base64"` encodings. A `../` path is rejected before any write
+  (`/outside sink dir/`), with `beforeEach`/`afterEach` restoring `process.env.EXPORT_LOCAL_DIR` and
+  cleaning up the tmpdir.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

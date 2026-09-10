@@ -57,6 +57,7 @@ import {
 } from "../server/shared/r2-media.js";
 import { isVariantKey } from "../server/shared/image-variants.js";
 import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
+import { QUEUES } from "../server/shared/queues.js";
 
 // ── Pure helpers (exported for unit tests) ───────────────────────────────────
 
@@ -798,10 +799,10 @@ async function runMigrate(
   const boss = new PgBoss(bossOptions);
   try {
     await boss.start();
-    await boss.createQueue("generate-image-variants");
+    await boss.createQueue(QUEUES.generateImageVariants);
     for (const m of resolved) {
       await boss.send(
-        "generate-image-variants",
+        QUEUES.generateImageVariants,
         { key: m.newKey },
         { retryLimit: 3, retryDelay: 60 },
       );

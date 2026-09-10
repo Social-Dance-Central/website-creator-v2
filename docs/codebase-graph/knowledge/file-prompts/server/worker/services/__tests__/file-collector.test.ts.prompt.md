@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/file-collector.test.ts",
-  "purpose": "Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.",
+  "purpose": "Verify file-collector helpers collect/transform files, throw on stale swap config instead of failing open, EXPORT_MANIFEST swap lists pass manifestPathProblems.",
   "confidence": "verified",
-  "reviewed_hash": "2195bf25229d",
+  "reviewed_hash": "41938f6bfc13",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" loc="469" blast_radius="low" current_hash="2195bf25229d" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" loc="459" blast_radius="low" current_hash="41938f6bfc13" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.
+Verify file-collector helpers collect/transform files, throw on stale swap config instead of failing open, EXPORT_MANIFEST swap lists pass manifestPathProblems.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,24 @@ Verify file-collector helpers collect, transform, and swap source files correctl
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `componentSwaps` was deleted from EXPORT_MANIFEST and `uiSwaps`/`hookSwaps`/`excludedUiComponents`
+  are now empty (their old targets — BlogSectionExport.tsx, sonner-static.tsx, calendar-export.tsx,
+  useFormSubmitStatic.ts, use-mobile-static.tsx — no longer exist). Tests that exercised the swap
+  MECHANISMS now use local `withUiSwap(name, replacement, body)` / `withHookSwap(swap, body)`
+  helpers (top of file) that temporarily mutate the live `EXPORT_MANIFEST` object (its `as const` is
+  compile-time only) and always restore it in a `finally`, so the mechanism stays covered without
+  resurrecting dead config.
+- `collectPublicComponentFiles` no longer has a swap path at all; BlogSection is now asserted to
+  collect verbatim.
+- `collectUIComponentFiles`/`collectHookFiles` missing-replacement cases changed from "silently
+  drops the file" to "throws" — `EXPORT_MANIFEST.uiSwaps["<name>"] points at a missing file: <path>`
+  and `EXPORT_MANIFEST.hookSwaps replacement is missing: <path> (for <sourceRelative>)` respectively.
+- New `EXPORT_MANIFEST` test: `manifestPathProblems(process.cwd())` must return `[]` against the
+  real repo tree (the ratchet that would have caught the stale swap entries), plus a case that
+  installs one bad `uiSwaps` entry via `withUiSwap` and asserts it's reported by both the
+  `uiSwaps.target` and `uiSwaps.replacement` field names.
+- The EXPORT_MANIFEST hookSwaps assertion was replaced with a `blockedFiles` check
+  (`src/hooks/index.ts`), since hookSwaps content moved out of this manifest test's scope.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

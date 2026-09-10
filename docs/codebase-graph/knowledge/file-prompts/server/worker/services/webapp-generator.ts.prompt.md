@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
   "confidence": "verified",
-  "reviewed_hash": "fe631e01abc7",
+  "reviewed_hash": "1ae8ab4a8150",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -36,12 +36,16 @@
       "purpose": "Return process.cwd() as the project root for all file-collector calls",
       "confidence": "verified"
     },
-    "isR2Available": {
-      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set",
+    "isR2Configured": {
+      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env (config/env.ts), not raw process.env",
       "confidence": "verified"
     },
     "sanitizeForExport": {
       "purpose": "Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization",
+      "confidence": "verified"
+    },
+    "shouldEmbedMedia": {
+      "purpose": "Negation of isR2Configured: true only when remote media must be downloaded INTO the export, because no R2 origin will serve it",
       "confidence": "verified"
     }
   },
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="471" blast_radius="medium" current_hash="fe631e01abc7" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="487" blast_radius="medium" current_hash="1ae8ab4a8150" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -63,15 +67,16 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 53) — Return process.cwd() as the project root for all file-collector calls [verified]
-- [fn] sanitizeForExport (line 61, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
-- [fn] extractChildPages (line 81, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] extractFormRecipients (line 145, exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
-- [fn] generatePageDataFile (line 192) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 202) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 215) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Available (line 226) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
-- [fn] generateWebapp (line 240, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] getProjectRoot (line 55) — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (line 63, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (line 83, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] extractFormRecipients (line 147, exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
+- [fn] generatePageDataFile (line 194) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile (line 204) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss (line 217) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Configured (line 234, exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env (config/env.ts), not raw process.env [verified]
+- [fn] shouldEmbedMedia (line 248, exported) — Negation of isR2Configured: true only when remote media must be downloaded INTO the export, because no R2 origin will serve it [verified]
+- [fn] generateWebapp (line 258, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,6 +105,8 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
+- -> server/worker/config/env.ts (imports, medium)
+- -> server/worker/config/export-manifest.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
 - -> server/worker/templates/scaffold.ts (imports, medium)
@@ -122,13 +129,14 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- 12-step ordered pipeline: (1) scaffold files, (2) media (embedMedia when R2 absent, passthrough when R2 configured), (2b) extractChildPages → pageDataWithChildren, (3) data files (pageData.ts + blogData.ts), (4) index.html, (4b) sitemap.xml + robots.txt, (5) App.tsx + page components (Blog pages only when hasBlog), (6) public/ui/shared components, (7) lib/root-lib/shared-registry/constants, (8) hooks, (9) types, (10) index.css, (11) static branding + font assets, (12) filter BLOCKED_FILES.
-- When R2 is available, media URLs in pageData/blogData are NOT rewritten — they remain pointing to the R2/CDN origin; media download (embedMedia) is skipped entirely.
+- 12-step ordered pipeline: (1) scaffold files, (2) media (embedMedia when `shouldEmbedMedia()`, passthrough when R2 is configured), (2b) extractChildPages → pageDataWithChildren, (3) data files (pageData.ts + blogData.ts), (4) index.html, (4b) sitemap.xml + robots.txt, (5) App.tsx + page components (Blog pages only when hasBlog), (6) public/ui/shared components, (7) lib/root-lib/shared-registry/constants, (8) hooks, (9) types, (10) index.css, (11) static branding + font assets, (12) filter `EXPORT_MANIFEST.blockedFiles`.
+- THE MEDIA DECISION IS INVERTED FROM WHAT ITS OLD NAME SUGGESTED. When R2 IS configured, media URLs in pageData/blogData are NOT rewritten and embedMedia is skipped entirely — the exported site keeps referencing R2/CDN URLs and depends on generate-export.ts having uploaded every file. `shouldEmbedMedia()` (= `!isR2Configured()`) spells that out; the old `isR2Available()` name read as "we can embed" and meant the opposite.
+- Both helpers read the VALIDATED worker `env` (server/worker/config/env.ts), never raw `process.env`, so this file and server/worker/jobs/generate-export.ts (which imports `isR2Configured` from here) can never disagree about which sink is active. That import is why suites exercising `generateWebapp` must `vi.mock("../../config/env.js")` — config/env.ts throws at import time on invalid env.
 - child_pages is injected into pageData before generating pageData.ts and index.html; sections with show===false are excluded from child pages.
 - The exported form-recipient allowlist includes normalized addresses from each base form section and its per-language content overrides. Translation-only or non-form section entries must not expand the allowlist.
 - `input.siteConfig` is threaded into generateIndexHtml AND (step 4b) into generateSitemapXml + generateRobotsTxt, so the canonical tag, sitemap `<loc>`s, and robots `Sitemap:` all resolve the SAME base (`normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url)`). Never drop the siteConfig arg on the sitemap/robots calls or they can diverge from the canonical tag.
 - `server.js` is generated AFTER `extractChildPages` (not in the Step-1 scaffold batch) because its canonical-host redirect exclude list is derived from noindexed child pages: `generateServerJs(canonicalHost, childPages.filter(p => p.noindex).map(p => "/"+p.slug))`. This keeps a noindexed ads/campaign landing serving on its own domain (e.g. `.com`) instead of 301-ing to the canonical host. Keep the `server.js` push below child-page extraction; don't move it back into Step 1.
-- BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"] — these barrel files are explicitly filtered out after collection to prevent editor-only hook re-exports reaching the export.
+- The blocked-file list lives in `EXPORT_MANIFEST.blockedFiles` (server/worker/config/export-manifest.ts), not in a local const here: every export exception belongs in the manifest so `manifestPathProblems()` and the collector can reason about them in one place. It currently holds the `src/hooks/index.{ts,tsx}` barrels, filtered out after collection so editor-only hook re-exports never reach the export.
 - sanitizeForExport strips null values (converts to undefined then removes); JSON.stringify omits undefined keys, so nulls become absent in the emitted data files.
 - generateWebapp catches all errors in a top-level try/catch and returns {success:false, files:[], mediaFiles:[], errors:[...]} rather than throwing.
 <!-- SEMANTIC:END invariants -->
@@ -136,10 +144,10 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 47 (getProjectRoot = process.cwd()): all file-collector calls use the CWD at runtime; if the worker process is started from a directory other than the repo root, all collectors will silently produce empty arrays and the export will be missing all source files.
-- Lines 198–208 (isR2Available branch): when R2 is configured, media URLs in the export data still point to the live Supabase/R2 CDN; if those URLs become unavailable (e.g. bucket policy change), the exported site breaks without any local media fallback.
-- Lines 248–249 (hasBlog check): uses `input.blogData?.length ?? 0`; if blogData is undefined (not just empty), blog pages are omitted even if the page has a blog section — callers must pass an empty array rather than undefined to get correct behavior.
-- Lines 328–336 (BLOCKED_FILES filter): filter runs after all collectors have pushed files; duplicate paths between scaffold and collector outputs (e.g. if a collector emits src/main.tsx) are not detected — the last writer wins silently.
+- Line 55 (getProjectRoot = process.cwd()): all file-collector calls use the CWD at runtime; if the worker process is started from a directory other than the repo root, all collectors will silently produce empty arrays and the export will be missing all source files.
+- Line 298 (`if (!shouldEmbedMedia())`): when R2 is configured, media URLs in the export data still point to the live Supabase/R2 CDN; if those URLs become unavailable (e.g. bucket policy change), the exported site breaks with no local fallback. This is also why a dropped R2 upload in generate-export.ts is fatal rather than cosmetic.
+- Line 374 (hasBlog check): uses `input.blogData?.length ?? 0`; if blogData is undefined (not just empty), blog pages are omitted even if the page has a blog section — callers must pass an empty array rather than undefined to get correct behavior.
+- Line 459 (blockedFiles filter): filter runs after all collectors have pushed files; duplicate paths between scaffold and collector outputs (e.g. if a collector emits src/main.tsx) are not detected — the last writer wins silently.
 - `collectSharedRegistryFiles`: every browser-safe `server/shared` module needed by exported components must be declared in `EXPORT_MANIFEST.sharedRegistryFiles`, or export import-resolution fails (see the file-collector change protocol).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -150,6 +158,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
+- server/worker/templates/__tests__/scaffold.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`

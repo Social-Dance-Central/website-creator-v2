@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/__tests__/index.test.ts",
-  "purpose": "Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).",
+  "purpose": "Exercise worker bootstrap: stub mode skip, 6-queue DLQ-first policy via createQueue+updateQueue, handler rejection propagating to pg-boss, SIGTERM shutdown.",
   "confidence": "verified",
-  "reviewed_hash": "3dd61be3c246",
+  "reviewed_hash": "9f26bd8beb4c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="333" blast_radius="low" current_hash="3dd61be3c246" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="503" blast_radius="low" current_hash="9f26bd8beb4c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).
+Exercise worker bootstrap: stub mode skip, 6-queue DLQ-first policy via createQueue+updateQueue, handler rejection propagating to pg-boss, SIGTERM shutdown.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,23 @@ Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Asserts createQueue is called for all 6 queues (generate-export, push-to-github, transcode-video,
+  generate-image-variants, generate-export-dlq, push-to-github-dlq), with each DLQ created BEFORE
+  the queue that references it as `dead_letter` (FK ordering).
+- Asserts every createQueue call carries an explicit policy object (retryLimit/retryDelay/
+  expireInSeconds, plus deadLetter and push-to-github's `policy: "short"`) and that every such
+  call is mirrored by an updateQueue call with the same (name, options) — createQueue alone is a
+  no-op against an already-existing queue row.
+- Asserts the PgBoss constructor options carry NO retryLimit/retryDelay/expireInSeconds (policy
+  now lives only on the queue rows, not the constructor).
+- The two former "swallows errors" tests are now "propagates rejection to pg-boss": the work()
+  handler's returned promise must reject with the same error the job handler threw. The pg-boss
+  mock's `work()` callback itself still swallows (`.catch(() => undefined)`) so module bootstrap
+  doesn't see an unhandled rejection — the propagation assertion is `await expect(handlerResult).rejects.toBe(boom)`.
+- Asserts handleGenerateExport/handlePushToGitHub are invoked with a 3rd `{ retryCount, retryLimit }`
+  arg (requires `work()` to pass `{ includeMetadata: true }`, asserted separately).
+- Asserts the generate-export handler's enqueue callback sends to push-to-github with
+  `{ singletonKey: data.jobId }` so a retried export dedupes its hand-off.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

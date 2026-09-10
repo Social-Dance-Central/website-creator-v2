@@ -6,8 +6,16 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Reauthorize queued page/repository access, generate and upload exports, then optionally enqueue the approved GitHub push.",
   "confidence": "verified",
-  "reviewed_hash": "521bd78e82a5",
+  "reviewed_hash": "b84392d6af6f",
   "symbols": {
+    "contentTypeForPath": {
+      "purpose": "Map an exported object's file extension to its Content-Type (one table for text + media; .jpg emits the valid image/jpeg).",
+      "confidence": "verified"
+    },
+    "createR2Client": {
+      "purpose": "Lazily import @aws-sdk/client-s3 and build ONE S3 client (with its connection pool) for the whole job.",
+      "confidence": "verified"
+    },
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
       "confidence": "verified"
@@ -17,11 +25,7 @@
       "confidence": "verified"
     },
     "handleGenerateExport": {
-      "purpose": "Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure.",
-      "confidence": "verified"
-    },
-    "isR2Available": {
-      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set",
+      "purpose": "Validate the queued user/page and raw protected repository column, generate + upload the export (failing the job if any upload fails), enqueue an approved push, and always clean up the temp dir.",
       "confidence": "verified"
     },
     "toExportFiles": {
@@ -29,11 +33,11 @@
       "confidence": "verified"
     },
     "uploadDiskFileToR2": {
-      "purpose": "Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key",
+      "purpose": "Read a DiskFile from disk and PUT it to exports/{jobId}/{path} through the job's shared R2 client; returns the key.",
       "confidence": "verified"
     },
     "uploadFileToR2": {
-      "purpose": "Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key",
+      "purpose": "PUT one InMemoryFile to exports/{jobId}/{path} through the job's shared R2 client; returns the key.",
       "confidence": "verified"
     }
   },
@@ -62,7 +66,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="424" blast_radius="high" current_hash="521bd78e82a5" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="487" blast_radius="high" current_hash="b84392d6af6f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,13 +79,14 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 33) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 42) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 51) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 65) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 119) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 167) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 185, exported) — Validate the queued user/page and raw protected repository column before generation, upload/zip output, and enqueue an approved push or mark failure. [verified]
+- [fn] getSupabaseServiceClient (line 38) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] getR2PublicUrl (line 57) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] createR2Client (line 76) — Lazily import @aws-sdk/client-s3 and build ONE S3 client (with its connection pool) for the whole job. [verified]
+- [fn] contentTypeForPath (line 100, exported) — Map an exported object's file extension to its Content-Type (one table for text + media; .jpg emits the valid image/jpeg). [verified]
+- [fn] uploadFileToR2 (line 126) — PUT one InMemoryFile to exports/{jobId}/{path} through the job's shared R2 client; returns the key. [verified]
+- [fn] uploadDiskFileToR2 (line 150) — Read a DiskFile from disk and PUT it to exports/{jobId}/{path} through the job's shared R2 client; returns the key. [verified]
+- [fn] toExportFiles (line 177) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 195, exported) — Validate the queued user/page and raw protected repository column, generate + upload the export (failing the job if any upload fails), enqueue an approved push, and always clean up the temp dir. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,10 +94,13 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/worker/services/job-status.ts::isFinalAttempt (calls, medium)
+- -> server/worker/services/job-status.ts::recordJobRetry (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- -> server/worker/services/webapp-generator.ts::isR2Configured (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - -> server/shared/github-repository.ts (imports, medium)
@@ -126,25 +134,28 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Before `get_full_page_service`, the worker must call `user_can_edit_page` with the `page_id` and `user_id` read together from the queued row. It then uses that same local `pageId` snapshot, closing the route-to-worker mutation window created by client-writable export_jobs rows.
-- R2 key format: `exports/{jobId}/{file.path}` for both InMemoryFiles and DiskFiles; zip key: `exports/{jobId}/site.zip`.
-- Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
-- `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
-- Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) to apply the published-only export policy even though the service RPC includes all blog posts.
-- Upload failures per-file are caught and logged (error swallowed), but the job still proceeds to generated; only total generation failure escalates to `failed` (improvement-plan B6: asymmetry between per-file swallow and job-level rethrow).
-- push-to-github is enqueued via the injected `enqueuePushToGitHub` callback (2nd param), which the worker wires to its OWN long-lived pg-boss instance (server/worker/index.ts). The job no longer opens its own `new PgBoss` — that avoided stacking a second Postgres pool on top of the worker's against the small session pooler. If the callback is absent (never in the worker runtime), the hand-off is skipped with a console.error, not silently dropped.
-- Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo preserves download-only exports; legacy JSONB-only targets require admin configuration.
+- Authorization is re-checked HERE, not just at enqueue time: `export_jobs` rows are client-writable under RLS, so the handler re-reads `page_id`/`user_id`, calls `user_can_edit_page`, and re-validates `target_repo` against the protected `page.github_repo_name` column (never settings JSONB) before anything touches the GitHub App token.
+- The handler REJECTS on failure (it used to resolve). server/worker/index.ts turns that rejection into a pg-boss failure so the job is retried under the queue policy and eventually dead-lettered. Never turn this back into a swallow.
+- Terminal vs retry status: `updateJobStatus(..., "failed")` is written ONLY on the final pg-boss attempt (`isFinalAttempt(attempt)`); earlier attempts call `recordJobRetry`, which annotates `metadata` and leaves `status` alone so the row never flickers failed → generating. `attempt` comes from the worker's `includeMetadata: true` job object; omitting it means "final" (scripts/tests).
+- R2 uploads are all-or-nothing. Per-file failures are collected and rethrown as one error naming the first few paths; the job must NEVER reach status `generated` with a manifest that silently omits files that did not upload (that shipped half-published sites reported as successes).
+- Exactly ONE S3 client per job (`createR2Client`), reused for every text and media PUT — the AWS SDK client owns an HTTP agent/connection pool, so one-per-file threw away the pool and re-did TLS for each of hundreds of files.
+- `contentTypeForPath` is the single content-type table for both text and media objects. `.jpg`/`.jpeg` must emit `image/jpeg` (the old text-file ladder emitted the invalid `image/jpg`).
+- `exportDir` (`<tmpdir>/export-<jobId>`) is declared before the try and removed in a `finally` on EVERY path — success, failure and rethrow. It used to leak one directory per job into the container's /tmp.
+- Sink precedence is fixed: EXPORT_LOCAL_DIR local mock → R2 → in-memory no-op. `isR2Configured()` is imported from webapp-generator.ts so the sink decision here and the media-embedding decision there (`shouldEmbedMedia()` = its negation) can never disagree.
+- The push-to-github hand-off goes through the injected `enqueuePushToGitHub` callback (the worker's already-open pg-boss pool), never a new PgBoss instance — see the connection budget in server/worker/index.ts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 199–237 (authorization + page fetch): `get_full_page_service` deliberately bypasses RLS. Do not remove the worker-side `user_can_edit_page` check or authorize a different page/user snapshot; authenticated clients can mutate their own queued export_jobs rows.
-- Lines 311–323 (upload loop): per-file upload errors are caught and swallowed — a partially-uploaded export will still reach `generated` status, giving no signal that files are missing (improvement-plan B6).
-- Lines 101–140 (uploadDiskFileToR2): `readFileSync(file.diskPath)` is synchronous I/O on the event loop inside an async function; for large media files this blocks the Node.js thread (improvement-plan B4).
-- Lines 79–81 (uploadFileToR2): base64 content is decoded into a Buffer in memory before upload; very large files could spike RSS.
+- Lines 217-262 (authorization + page fetch): `get_full_page_service` deliberately bypasses RLS. Do not remove the worker-side `user_can_edit_page` check or authorize a different page/user snapshot; authenticated clients can mutate their own queued export_jobs rows.
+- Line 224 (`jobErr.message`): TypeScript types `jobErr` as `{ message: string } | null`, and the message is built unconditionally — if `data` is missing for a reason that leaves `jobErr` null, this throws a secondary TypeError that obscures the root cause.
+- Line 156 (uploadDiskFileToR2): `readFileSync(file.diskPath)` is synchronous I/O on the event loop inside an async function; for large media files this blocks the Node.js thread (improvement-plan B4).
+- Line 134 (uploadFileToR2): base64 content is decoded into a Buffer in memory before upload; very large files could spike RSS.
+- The upload loop's per-file `catch` still logs and continues — that is intentional (it gathers EVERY failing path for one aggregate error) but it means the loop must always be followed by the `uploadFailures.length > 0` throw. Deleting that throw silently restores the original bug: status `generated` with a manifest missing whatever failed to upload.
+- The `catch` block's status write is itself wrapped in a try/catch so a Supabase outage cannot mask the real job error. Keep the outer `throw error` OUTSIDE that inner catch — rethrowing the status-write error instead would send the wrong exception to Sentry and to pg-boss.
+- The `finally` runs `rmSync(exportDir, …)` even when the job failed before `mkdirSync`. It is `force: true`, so a missing dir is fine, but do not move any state that must outlive the job into `exportDir`.
 - push-to-github hand-off: reuses the worker's shared pg-boss pool via the injected `enqueuePushToGitHub` callback. Do NOT revert to a fresh `new PgBoss` per job — that stacked a second pool on the worker's and helped exhaust the Supabase session pooler (EMAXCONNSESSION).
-- Line 206 (jobErr): `jobErr` is accessed unconditionally in the error string but TypeScript types it as `{ message: string } | null` — if `jobErr` is null (which is possible when data is missing for other reasons), this will throw a secondary TypeError and obscure the root cause.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -154,7 +165,9 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - server/worker/jobs/__tests__/generate-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`
+`npx vitest run server/worker/jobs/__tests__/generate-export.test.ts server/worker/jobs/__tests__/generate-export.e2e.test.ts`
+
+The unit test mocks Supabase, webapp-generator (including `isR2Configured`), zip-generator, `@aws-sdk/client-s3` and `node:fs` (`mkdirSync`/`rmSync`/`readFileSync`). Every failure path now REJECTS, so those cases go through the local `runExpectingFailure` helper. Coverage includes: upload failure ⇒ never `generated` + terminal `failed`, one S3 client per job, `image/jpeg` for `.jpg`, `contentTypeForPath` table, temp-dir removal on success and failure, and the retry-vs-final status split (`recordJobRetry` vs `updateJobStatus("failed")`).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

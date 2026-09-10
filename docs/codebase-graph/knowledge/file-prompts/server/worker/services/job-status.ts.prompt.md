@@ -4,20 +4,32 @@
 ```json
 {
   "path": "server/worker/services/job-status.ts",
-  "purpose": "Update the export_jobs Supabase table row with a new status and optional error_message or metadata payload; swallows DB errors so job handlers never fail due to status-write failures.",
+  "purpose": "Write export_jobs status/error/metadata rows for the worker, throwing when the update fails, and record non-final pg-boss retries without a terminal status.",
   "confidence": "verified",
-  "reviewed_hash": "e9828f58b721",
+  "reviewed_hash": "0cf33e80d933",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
+      "confidence": "verified"
+    },
+    "isFinalAttempt": {
+      "purpose": "True when pg-boss will not retry again (retryCount >= retryLimit, or no attempt info), so writing a terminal `failed` row is accurate",
+      "confidence": "verified"
+    },
+    "JobAttempt": {
+      "purpose": "pg-boss attempt counters ({ retryCount, retryLimit }) read off a job registered with includeMetadata: true",
       "confidence": "verified"
     },
     "JobStatus": {
       "purpose": "Union type: 'queued' | 'generating' | 'generated' | 'pushing' | 'done' | 'failed'",
       "confidence": "verified"
     },
+    "recordJobRetry": {
+      "purpose": "Record a non-final failure in error_message + metadata (retrying/attempt/maxAttempts/lastError) WITHOUT moving status to `failed`; throws when the update fails",
+      "confidence": "verified"
+    },
     "updateJobStatus": {
-      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error",
+      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); THROWS when the update fails so the caller can fail the pg-boss job",
       "confidence": "verified"
     }
   },
@@ -40,11 +52,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" loc="41" blast_radius="high" current_hash="e9828f58b721" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" loc="112" blast_radius="high" current_hash="0cf33e80d933" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Update the export_jobs Supabase table row with a new status and optional error_message or metadata payload; swallows DB errors so job handlers never fail due to status-write failures.
+Write export_jobs status/error/metadata rows for the worker, throwing when the update fails, and record non-final pg-boss retries without a terminal status.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,8 +64,10 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 7) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (line 14, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
+- [fn] isFinalAttempt (line 31, exported) — True when pg-boss will not retry again (retryCount >= retryLimit, or no attempt info), so writing a terminal `failed` row is accurate [verified]
+- [fn] getSupabaseServiceClient (line 36) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
+- [fn] updateJobStatus (line 51, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); THROWS when the update fails so the caller can fail the pg-boss job [verified]
+- [fn] recordJobRetry (line 84, exported) — Record a non-final failure in error_message + metadata (retrying/attempt/maxAttempts/lastError) WITHOUT moving status to `failed`; throws when the update fails [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,6 +84,7 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -89,16 +104,19 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 <!-- SEMANTIC:BEGIN invariants -->
 - Column mapping: extra.error → error_message column; extra.result → metadata column (NOT columns named "error"/"result" — the schema uses different names per greenfield_schema.sql).
 - Status machine (export_jobs.status): queued → generating → generated → (pushing →) done | failed. The full allowed transitions are enforced by convention, not by DB constraints.
-- DB errors are caught and logged but never thrown; callers always continue regardless of whether the status write succeeded.
+- A failed UPDATE THROWS (both in `updateJobStatus` and `recordJobRetry`). It used to log-and-continue, which let a job report success while its row still said `generating` — an export that looked stuck forever with no error recorded. Callers that must not die on a status-write failure wrap the call themselves (generate-export.ts / push-to-github.ts do, so the ORIGINAL job error is what propagates).
+- `export_status` (supabase/migrations/20260419000000_greenfield_schema.sql:32-34) has exactly six members and NO `retrying`. A mid-flight pg-boss retry is therefore recorded in `metadata` (jsonb) + `error_message` by `recordJobRetry`, leaving `status` untouched; adding a new status value requires a migration first.
+- Only the FINAL pg-boss attempt writes a terminal `failed` row. pg-boss increments `retry_count` when it RE-activates a job (`retry_count = CASE WHEN started_on IS NOT NULL THEN retry_count + 1 …`, node_modules/pg-boss/src/plans.js:532), so attempt #1 is `retryCount === 0` and the last allowed attempt is `retryCount === retryLimit` — which is exactly `isFinalAttempt`. A missing `JobAttempt` (direct callers, scripts, tests) is treated as final, preserving the historical behavior.
+- `recordJobRetry` REPLACES the whole `metadata` object rather than merging. Nothing durable lives there mid-run (the success payload is written later by `updateJobStatus`), but do not start relying on metadata surviving a retry.
 - A new Supabase service-role client is created on every call (no connection pooling at this layer).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 33–36 (error swallow): DB errors are caught and logged but never rethrown; a silent Supabase outage or misconfiguration will leave job rows stuck in intermediate states (generating/pushing) with no error recorded and no signal to operators (improvement-plan B6: error swallowing asymmetry).
-- Line 21 (getSupabaseServiceClient per call): a new Supabase client is instantiated on every updateJobStatus call; under high concurrency this creates many short-lived HTTP connections rather than reusing a pooled client.
-- No optimistic concurrency: two concurrent writes (e.g. generate-export and a retried pg-boss attempt) could overwrite each other's status without conflict detection.
+- The throw is now load-bearing in both directions: callers MUST keep their own try/catch around the terminal status write, or a Supabase outage during failure handling would mask the real job error with a "could not update export job" error and hide the root cause from Sentry.
+- `getSupabaseServiceClient()` is called per write: a new Supabase client is instantiated on every `updateJobStatus`/`recordJobRetry` call, so under high concurrency this creates many short-lived HTTP connections rather than reusing a pooled client.
+- No optimistic concurrency: two concurrent writes (e.g. an expired generate-export attempt still running while pg-boss re-activated the job) could overwrite each other's status without conflict detection. The `singletonKey` on the push-to-github hand-off narrows but does not close this.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

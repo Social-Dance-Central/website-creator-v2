@@ -23,6 +23,7 @@ const {
   pgBossStartMock,
   pgBossStopMock,
   pgBossCreateQueueMock,
+  pgBossUpdateQueueMock,
   pgBossWorkMock,
   pgBossDbCloseMock,
   pgBossCtorMock,
@@ -30,6 +31,7 @@ const {
   pgBossStartMock: vi.fn().mockResolvedValue(undefined),
   pgBossStopMock: vi.fn().mockResolvedValue(undefined),
   pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+  pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
   pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
   // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
   pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
@@ -137,7 +139,9 @@ vi.mock("pg-boss", () => ({
       if (this.started && this.db.opened) await this.db.close();
     };
     createQueue = pgBossCreateQueueMock;
+    updateQueue = pgBossUpdateQueueMock;
     work = pgBossWorkMock;
+    send = vi.fn().mockResolvedValue("sent-job-id");
     getDb = () => this.db;
   },
 }));
@@ -423,6 +427,12 @@ describe("worker/index coverage: startup connect retry (session pooler exhausted
       application_name: "pgboss-worker",
       schedule: false,
     }));
+    // C7/A-24: constructor-level retry/expiry only defaults jobs sent by THIS
+    // instance, so the real policy lives on the queue rows instead.
+    const options = pgBossCtorMock.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(options).not.toHaveProperty("retryLimit");
+    expect(options).not.toHaveProperty("retryDelay");
+    expect(options).not.toHaveProperty("expireInSeconds");
   });
 
   it("retries a transient createQueue failure with a fresh instance and reports 'connecting' meanwhile", async () => {
@@ -453,7 +463,8 @@ describe("worker/index coverage: startup connect retry (session pooler exhausted
     // Second attempt used a brand-new instance (never start() the same one twice).
     expect(pgBossCtorMock).toHaveBeenCalledTimes(2);
     expect(pgBossStartMock).toHaveBeenCalledTimes(2);
-    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 4);
+    // 1 failed call on attempt 1 + the full 6-queue pass on attempt 2.
+    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 6);
     expect(exitStub).not.toHaveBeenCalled();
   });
 
@@ -502,7 +513,10 @@ describe("worker/index coverage: transcode-video queue registration", () => {
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
 
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video");
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith(
+      "transcode-video",
+      expect.objectContaining({ name: "transcode-video" }),
+    );
     const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
     expect(queueNames).toContain("transcode-video");
   });

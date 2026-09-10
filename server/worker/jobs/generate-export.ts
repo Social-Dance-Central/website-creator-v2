@@ -1,12 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
-import { updateJobStatus } from "../services/job-status.js";
-import { generateWebapp } from "../services/webapp-generator.js";
+import {
+  updateJobStatus,
+  recordJobRetry,
+  isFinalAttempt,
+  type JobAttempt,
+} from "../services/job-status.js";
+import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
@@ -38,10 +43,11 @@ function getSupabaseServiceClient() {
 }
 
 // ── R2 availability check ─────────────────────────────────────────────────────
-
-function isR2Available(): boolean {
-  return !!(env.R2_ENDPOINT && env.R2_ACCESS_KEY && env.R2_SECRET_KEY);
-}
+// The single source of truth lives in webapp-generator.ts (isR2Configured /
+// shouldEmbedMedia) so the sink decision here and the media-embedding decision
+// there can never disagree: when R2 is configured the generator does NOT embed
+// media and the exported site keeps pointing at R2 URLs, so the upload below is
+// the only thing that makes those URLs resolve.
 
 /**
  * Public base URL for download links. Mirrors the resolution in
@@ -58,16 +64,20 @@ function getR2PublicUrl(): string {
 
 // ── File streaming ────────────────────────────────────────────────────────────
 
-/**
- * Stream a single InMemoryFile to R2 (or log path if R2 unavailable).
- * Returns the R2 key on success.
- */
-async function uploadFileToR2(
-  jobId: string,
-  file: InMemoryFile,
-): Promise<string> {
-  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+/** Minimal surface of the lazily-imported S3 client we use for R2 uploads. */
+type R2Client = { send: (command: unknown) => Promise<unknown> };
 
+/**
+ * Build ONE S3 client for the whole job. The AWS SDK client owns an HTTP agent
+ * with a connection pool; constructing one per file (as this used to) threw
+ * that pool away on every upload and re-did the TLS handshake for each of the
+ * hundreds of files an export contains.
+ */
+async function createR2Client(): Promise<{
+  client: R2Client;
+  PutObjectCommand: new (input: Record<string, unknown>) => unknown;
+}> {
+  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
   const client = new S3Client({
     region: "auto",
     endpoint: env.R2_ENDPOINT,
@@ -75,82 +85,82 @@ async function uploadFileToR2(
       accessKeyId: env.R2_ACCESS_KEY ?? "",
       secretAccessKey: env.R2_SECRET_KEY ?? "",
     },
-  });
+  }) as unknown as R2Client;
+  return { client, PutObjectCommand: PutObjectCommand as unknown as new (input: Record<string, unknown>) => unknown };
+}
 
+/**
+ * Content-Type for an exported object, keyed off its extension.
+ *
+ * ONE table for both the in-memory text files and the on-disk media files —
+ * they used to have separate inline ladders that disagreed (the text ladder
+ * emitted the invalid `image/jpg` for `.jpg`, which some CDNs pass through
+ * verbatim). Anything unrecognized falls back to `application/octet-stream`.
+ */
+export function contentTypeForPath(path: string): string {
+  const ext = path.toLowerCase().split(".").pop() ?? "";
+  switch (ext) {
+    case "html": return "text/html";
+    case "css": return "text/css";
+    case "js":
+    case "mjs": return "application/javascript";
+    case "json": return "application/json";
+    case "xml": return "application/xml";
+    case "ts":
+    case "tsx":
+    case "txt": return "text/plain";
+    case "jpg":
+    case "jpeg": return "image/jpeg";
+    case "png": return "image/png";
+    case "webp": return "image/webp";
+    case "gif": return "image/gif";
+    case "svg": return "image/svg+xml";
+    case "ico": return "image/x-icon";
+    case "mp4": return "video/mp4";
+    case "webm": return "video/webm";
+    default: return "application/octet-stream";
+  }
+}
+
+/** Stream a single InMemoryFile to R2. Returns the R2 key. */
+async function uploadFileToR2(
+  r2: { client: R2Client; PutObjectCommand: new (input: Record<string, unknown>) => unknown },
+  jobId: string,
+  file: InMemoryFile,
+): Promise<string> {
   const key = `exports/${jobId}/${file.path}`;
   const body =
     file.encoding === "base64"
       ? Buffer.from(file.content, "base64")
       : Buffer.from(file.content, "utf8");
 
-  const contentType = file.path.endsWith(".html")
-    ? "text/html"
-    : file.path.endsWith(".css")
-      ? "text/css"
-      : file.path.endsWith(".js") || file.path.endsWith(".mjs")
-        ? "application/javascript"
-        : file.path.endsWith(".ts") || file.path.endsWith(".tsx")
-          ? "text/plain"
-          : file.path.endsWith(".json")
-            ? "application/json"
-            : file.path.endsWith(".xml")
-              ? "application/xml"
-              : file.path.endsWith(".txt")
-                ? "text/plain"
-                : file.path.match(/\.(png|jpg|jpeg|gif|webp|ico)$/)
-                  ? `image/${file.path.split(".").pop() ?? "png"}`
-                  : "application/octet-stream";
-
-  await client.send(
-    new PutObjectCommand({
+  await r2.client.send(
+    new r2.PutObjectCommand({
       Bucket: env.R2_EXPORTS_BUCKET,
       Key: key,
       Body: body,
-      ContentType: contentType,
+      ContentType: contentTypeForPath(file.path),
     }),
   );
 
   return key;
 }
 
-/**
- * Upload a DiskFile (binary media) to R2.
- */
+/** Upload a DiskFile (binary media) to R2. Returns the R2 key. */
 async function uploadDiskFileToR2(
+  r2: { client: R2Client; PutObjectCommand: new (input: Record<string, unknown>) => unknown },
   jobId: string,
   file: DiskFile,
 ): Promise<string> {
-  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
-  const { readFileSync } = await import("node:fs");
-
-  const client = new S3Client({
-    region: "auto",
-    endpoint: env.R2_ENDPOINT,
-    credentials: {
-      accessKeyId: env.R2_ACCESS_KEY ?? "",
-      secretAccessKey: env.R2_SECRET_KEY ?? "",
-    },
-  });
-
   const key = `exports/${jobId}/${file.path}`;
   const body = readFileSync(file.diskPath);
-  const ext = file.diskPath.split(".").pop() ?? "";
-  const contentType = ["jpg", "jpeg"].includes(ext)
-    ? "image/jpeg"
-    : ext === "png"
-      ? "image/png"
-      : ext === "webp"
-        ? "image/webp"
-        : ext === "gif"
-          ? "image/gif"
-          : "application/octet-stream";
 
-  await client.send(
-    new PutObjectCommand({
+  await r2.client.send(
+    new r2.PutObjectCommand({
       Bucket: env.R2_EXPORTS_BUCKET,
       Key: key,
       Body: body,
-      ContentType: contentType,
+      ContentType: contentTypeForPath(file.diskPath),
     }),
   );
 
@@ -185,11 +195,17 @@ function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFil
 export async function handleGenerateExport(
   jobId: string,
   enqueuePushToGitHub?: EnqueuePushToGitHub,
+  attempt?: JobAttempt,
 ): Promise<void> {
   getLogger().info("starting generate-export job");
 
   // 1. Update status → generating
   await updateJobStatus(jobId, "generating");
+
+  // Temp scratch dir for downloaded media. Declared out here so the finally at
+  // the bottom always removes it — it used to leak one directory per job under
+  // the container's /tmp on every failure path (and on every success too).
+  const exportDir = join(tmpdir(), `export-${jobId}`);
 
   try {
     const supabase = getSupabaseServiceClient();
@@ -277,8 +293,7 @@ export async function handleGenerateExport(
       getLogger().warn({ pageId }, "could not fetch blog posts");
     }
 
-    // 5. Create a temp export directory for media files
-    const exportDir = join(tmpdir(), `export-${jobId}`);
+    // 5. Create the temp export directory for media files (removed in `finally`)
     mkdirSync(exportDir, { recursive: true });
 
     // 6. Generate all webapp files
@@ -319,8 +334,20 @@ export async function handleGenerateExport(
         { fileCount: written, dir: localSiteDir },
         "local sink: wrote files",
       );
-    } else if (isR2Available()) {
+    } else if (isR2Configured()) {
       getLogger().info({ fileCount: result.files.length }, "uploading files to R2");
+
+      // Per-file upload errors used to be logged and dropped, after which the
+      // job still recorded status "generated" with a manifest listing only the
+      // files that happened to succeed — a half-published site reported as a
+      // success. Collect every failure and throw below so pg-boss retries and
+      // the row ends up `failed`, never `generated`-with-holes.
+      const uploadFailures: { path: string; error: string }[] = [];
+      const noteFailure = (path: string, err: unknown) => {
+        uploadFailures.push({ path, error: err instanceof Error ? err.message : String(err) });
+      };
+
+      const r2 = await createR2Client();
 
       const BATCH_SIZE = 10;
       for (let i = 0; i < result.files.length; i += BATCH_SIZE) {
@@ -328,10 +355,11 @@ export async function handleGenerateExport(
         await Promise.all(
           batch.map(async (file) => {
             try {
-              const key = await uploadFileToR2(jobId, file);
+              const key = await uploadFileToR2(r2, jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
               getLogger().error({ err, path: file.path }, "failed to upload file");
+              noteFailure(file.path, err);
             }
           }),
         );
@@ -345,12 +373,25 @@ export async function handleGenerateExport(
         await Promise.all(
           result.mediaFiles.map(async (file) => {
             try {
-              const key = await uploadDiskFileToR2(jobId, file);
+              const key = await uploadDiskFileToR2(r2, jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
               getLogger().error({ err, path: file.path }, "failed to upload media file");
+              noteFailure(file.path, err);
             }
           }),
+        );
+      }
+
+      if (uploadFailures.length > 0) {
+        const detail = uploadFailures
+          .slice(0, 5)
+          .map((f) => `${f.path}: ${f.error}`)
+          .join("; ");
+        const more = uploadFailures.length > 5 ? ` (+${String(uploadFailures.length - 5)} more)` : "";
+        throw new Error(
+          `R2 upload failed for ${String(uploadFailures.length)} of ` +
+          `${String(result.files.length + result.mediaFiles.length)} files — ${detail}${more}`,
         );
       }
 
@@ -366,7 +407,7 @@ export async function handleGenerateExport(
     // 7b. Bundle the generated files into a downloadable site.zip on R2.
     //     Skipped silently when R2 is not configured (no public URL to serve).
     let downloadUrl: string | undefined;
-    if (isR2Available() && result.files.length > 0) {
+    if (isR2Configured() && result.files.length > 0) {
       try {
         const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
         if (zipKey) {
@@ -418,6 +459,28 @@ export async function handleGenerateExport(
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     getLogger().error({ err: error }, "job failed");
-    await updateJobStatus(jobId, "failed", { error: errMsg });
+    // Only the LAST pg-boss attempt writes a terminal `failed` row. On an
+    // earlier attempt the row keeps its in-progress status and just records the
+    // error in metadata, so the UI never shows failed → generating flicker.
+    try {
+      if (attempt && !isFinalAttempt(attempt)) {
+        await recordJobRetry(jobId, { ...attempt, error: errMsg });
+      } else {
+        await updateJobStatus(jobId, "failed", { error: errMsg });
+      }
+    } catch (statusError) {
+      getLogger().error({ err: statusError }, "could not persist the failed job status");
+    }
+    // Rethrow: the worker turns this into a pg-boss failure so the job is
+    // retried (and eventually dead-lettered) instead of silently completing.
+    throw error;
+  } finally {
+    // A-25: the media scratch dir is per-job and never read again once the
+    // files are uploaded/handed off, so drop it on every path.
+    try {
+      rmSync(exportDir, { recursive: true, force: true });
+    } catch (cleanupError) {
+      getLogger().warn({ err: cleanupError, exportDir }, "failed to remove temp export dir");
+    }
   }
 }

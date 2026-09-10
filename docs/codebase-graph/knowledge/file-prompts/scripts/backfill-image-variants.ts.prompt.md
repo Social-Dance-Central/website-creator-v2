@@ -6,7 +6,7 @@
   "path": "scripts/backfill-image-variants.ts",
   "purpose": "List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.",
   "confidence": "inferred",
-  "reviewed_hash": "fc372d7b01f4",
+  "reviewed_hash": "dd9752bf767d",
   "symbols": {
     "main": {
       "purpose": "Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="93" blast_radius="low" current_hash="fc372d7b01f4" review_status="verified">
+<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="94" blast_radius="low" current_hash="dd9752bf767d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ List existing R2 raster originals and enqueue missing-variant backfill jobs thro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 24) — Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key. [inferred]
+- [fn] main (line 25) — Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,6 +44,7 @@ List existing R2 raster originals and enqueue missing-variant backfill jobs thro
 - -> server/shared/r2-media.ts::listKeysByPrefix (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
+- -> server/shared/queues.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -66,6 +67,7 @@ List existing R2 raster originals and enqueue missing-variant backfill jobs thro
 - The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 
 Manual CLI defaults to pages/ and uploads/; an argument replaces those prefixes. Excludes generated variants and non-raster keys, deduplicates keys, and sends retryLimit=3/retryDelay=60 jobs.
+- The queue name is spelled `QUEUES.generateImageVariants` (imported from `server/shared/queues.ts`), not the raw `"generate-image-variants"` string literal — keep it that way so the knowledge-graph scanner (`scripts/graphlib/scan.ts`, `queueNameOf`) still resolves the `boss.createQueue`/`boss.send` calls into the `job:generate-image-variants` node/edge.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

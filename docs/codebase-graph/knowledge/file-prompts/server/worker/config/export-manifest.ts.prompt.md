@@ -4,21 +4,30 @@
 ```json
 {
   "path": "server/worker/config/export-manifest.ts",
-  "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
+  "purpose": "Declare every exceptional static-export allowlist, exclusion, swap and blocked path in one registry, and expose a ratchet that fails when any named file is gone.",
   "confidence": "verified",
-  "reviewed_hash": "038c2b999fda",
-  "symbols": {},
+  "reviewed_hash": "79dcabda2545",
+  "symbols": {
+    "HookSwap": {
+      "purpose": "Shape of a hook replacement entry: sourceRelative (under src/), replacement (repo-relative), output path, optional renameFrom/renameTo",
+      "confidence": "verified"
+    },
+    "manifestPathProblems": {
+      "purpose": "Return a `<field>: <path>` string for every manifest path that no longer resolves under projectRoot; empty array when the manifest is clean",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="51" blast_radius="medium" current_hash="038c2b999fda" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="118" blast_radius="medium" current_hash="79dcabda2545" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.
+Declare every exceptional static-export allowlist, exclusion, swap and blocked path in one registry, and expose a ratchet that fails when any named file is gone.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] manifestPathProblems (line 89, exported) — Return a `<field>: <path>` string for every manifest path that no longer resolves under projectRoot; empty array when the manifest is clean [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,6 +49,7 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/file-collector.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -51,13 +61,19 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
+- Convention-based public directories are collected recursively by file-collector.ts and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, replacement path or blocked output must be represented exactly once in `EXPORT_MANIFEST`.
+- EVERY PATH IN THIS FILE MUST NAME A FILE THAT EXISTS. `manifestPathProblems(projectRoot)` is the ratchet (asserted `[]` by file-collector.test.ts) and the collector throws on a missing swap target. This is not decorative: `componentSwaps`, `uiSwaps`, `excludedUiComponents` and `hookSwaps` all pointed at files that had been deleted, the collector failed OPEN, and the "swaps" silently did nothing for months.
+- `componentSwaps` was deleted outright (its only entry, BlogSection → BlogSectionExport, no longer exists). `uiSwaps`, `excludedUiComponents` and `hookSwaps` are deliberately EMPTY: the mechanisms are kept because they are generic, but there is no live entry. Adding one means adding the real file too.
+- `blockedFiles` moved here from a local const in webapp-generator.ts, so that "which paths never ship" is answerable from this one file.
+- The header comment is a contract, not prose. If you change what is convention-based vs exceptional, update it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module or missing replacement can break generated-site builds; run both collector and export-import-resolution tests after changes.
+- Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module can break generated-site builds; run both the collector and export-import-resolution tests after changes.
+- `manifestPathProblems` derives the on-disk location of `sharedRegistryFiles` (`server/shared/<name>`) and `excludedUiComponents`/`uiSwaps` targets (`src/components/ui/<name>`) from a convention. If a collector ever changes where it looks for those, this ratchet goes green while the export breaks.
+- The `as const` object is only compile-time frozen. file-collector.test.ts mutates `uiSwaps`/`hookSwaps`/`excludedUiComponents` at runtime to exercise the (now empty) swap mechanisms and restores them in a `finally`; a test that throws outside that `finally` would leak synthetic entries into later tests in the same file.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/worker/jobs/push-to-github.ts",
-  "purpose": "Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.",
+  "purpose": "Handle the push-to-github pg-boss job: acquire a GitHub App token, delegate the push, and record done, a retry note, or a terminal failed on the last attempt.",
   "confidence": "verified",
-  "reviewed_hash": "dd1938dfca57",
+  "reviewed_hash": "003ceb5ffc14",
   "symbols": {
     "handlePushToGitHub": {
-      "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
+      "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount; on error records a retry note (non-final attempt) or status→failed, then always rethrows",
       "confidence": "verified"
     }
   },
@@ -26,11 +26,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="90" blast_radius="high" current_hash="dd1938dfca57" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="106" blast_radius="high" current_hash="003ceb5ffc14" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.
+Handle the push-to-github pg-boss job: acquire a GitHub App token, delegate the push, and record done, a retry note, or a terminal failed on the last attempt.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -38,7 +38,7 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 10, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
+- [fn] handlePushToGitHub (line 15, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount; on error records a retry note (non-final attempt) or status→failed, then always rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,8 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
+- -> server/worker/services/job-status.ts::isFinalAttempt (calls, medium)
+- -> server/worker/services/job-status.ts::recordJobRetry (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeExportFilesToLocalDir (calls, medium)
@@ -79,15 +81,18 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 <!-- SEMANTIC:BEGIN invariants -->
 - Requires GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID in env; throws (→ failed) if any are absent.
 - Status transitions: (generated) → pushing → done | failed. The `done` state is the terminal success state for the full export+push pipeline.
-- On error: updateJobStatus→failed is called then the error is rethrown so pg-boss can record/retry the job.
+- On error the original error is ALWAYS rethrown so pg-boss records a failure and applies the queue policy. The status write before it is retry-aware: `updateJobStatus(..., "failed")` only when `isFinalAttempt(attempt)`, otherwise `recordJobRetry` annotates metadata and leaves `status` alone — a terminal `failed` on an earlier attempt would flicker back to `pushing` when the retry starts.
+- `attempt` is optional and comes from the worker's `includeMetadata: true` job object. Omitting it (scripts, direct callers, tests) means "final", i.e. the historical behavior.
+- Retry policy is NOT configured here: it lives on the `push-to-github` queue row (`WORKER_QUEUE_POLICIES` in server/worker/index.ts), including a 40-minute expiry sized to this handler's real worst case and a `push-to-github-dlq` dead-letter target.
 - The function returns the commitUrl string on success (consumed by the worker dispatcher for logging).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 62–66: error is rethrown after updateJobStatus→failed; if updateJobStatus itself throws, the rethrow is suppressed and pg-boss sees the updateJobStatus error instead of the original push error.
-- No retry orchestration at this layer — pg-boss retry policy (configured in index.ts) governs retries; the handler itself does not limit re-entrancy.
+- The status write in the `catch` is itself wrapped in a try/catch, because `updateJobStatus`/`recordJobRetry` now THROW on a failed UPDATE. Keep the `throw error` outside that inner catch — otherwise a Supabase outage during failure handling would replace the real push error in Sentry and pg-boss with a status-write error.
+- No retry orchestration at this layer — the queue row's policy governs retries; the handler itself does not limit re-entrancy. Re-entrancy is bounded upstream instead, by the `singletonKey: jobId` + `policy: "short"` on the generate-export hand-off.
+- `isFinalAttempt` is the only thing preventing a half-failed push from being reported as terminally failed while pg-boss is still retrying it. Changing the queue's `retryLimit` without re-checking this logic changes when the UI first sees `failed`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

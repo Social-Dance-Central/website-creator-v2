@@ -129,7 +129,7 @@ Extract external media URLs from page/blog data, download them to disk under exp
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Media is only embedded when R2 is NOT available (webapp-generator skips embedMedia when isR2Available()); in production R2 mode, original URLs remain in the page data pointing to the R2/CDN origin.
+- Media is only embedded when R2 is NOT configured (webapp-generator calls embedMedia only when `shouldEmbedMedia()`, i.e. `!isR2Configured()`); in production R2 mode the original URLs remain in the page data, pointing at the R2/CDN origin.
 - Downloaded files land at exportDir/media/{filename} (full size) and exportDir/media/t/{filename} (gallery thumbnails); DiskFile.path is `public/media/{filename}` and `public/media/t/{filename}` respectively.
 - URL deduplication: the Map<string, MediaMapping> keyed by original URL prevents double-downloads.
 - Gallery thumbnail treatment applies only to Supabase storage URLs (getSupabaseThumbUrl returns null for non-Supabase URLs; such images fall back to full-size only with a console.warn).
