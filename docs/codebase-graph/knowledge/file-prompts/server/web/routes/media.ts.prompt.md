@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "bf8e94e66306",
+  "reviewed_hash": "c86cd4754199",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="bf8e94e66306" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="c86cd4754199" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

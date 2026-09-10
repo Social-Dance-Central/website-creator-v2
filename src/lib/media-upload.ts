@@ -45,7 +45,10 @@ const ALLOWED_VIDEO_TYPES = new Set([
   "video/webm",
 ]);
 
-const ALLOWED_FILE_TYPES = new Set([
+// Exported so callers (e.g. DownloadsEditor's file-picker `accept` attribute,
+// and the upload-allowlist parity test) derive from this single source
+// instead of hand-typing a second/third list that can drift.
+export const ALLOWED_FILE_TYPES = new Set([
   ...ALLOWED_IMAGE_TYPES,
   ...ALLOWED_VIDEO_TYPES,
   "application/pdf",

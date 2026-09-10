@@ -10,14 +10,16 @@ import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { Plus, Loader2, FileText } from "lucide-react";
-import { uploadFile, uploadErrorMessage } from "@/lib/media-upload";
+import { uploadFile, uploadErrorMessage, ALLOWED_FILE_TYPES } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
-// Explicit image MIME types (not `image/*`) so the picker filter matches the
-// server-side ALLOWED_FILE_TYPES set — otherwise e.g. .heic/.tiff would pass the
-// picker but be rejected at upload.
-const FILE_UPLOAD_ACCEPT =
-  "image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,audio/mpeg,audio/wav,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv";
+// Derived from the client's ALLOWED_FILE_TYPES (src/lib/media-upload.ts) so the
+// picker filter never drifts from what uploadFile() actually accepts — e.g.
+// .heic/.tiff would otherwise pass the picker but be rejected at upload. The
+// server-side presign allow-list (server/web/routes/media.ts) is kept in
+// parity with this set (minus svg, which routes through a separate sanitized
+// endpoint) by src/lib/__tests__/upload-allowlist-parity.test.ts.
+const FILE_UPLOAD_ACCEPT = Array.from(ALLOWED_FILE_TYPES).join(",");
 
 interface DownloadsEditorProps {
   sectionId: string;

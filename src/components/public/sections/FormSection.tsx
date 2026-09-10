@@ -140,7 +140,17 @@ export default function FormSection({
     if (acceptedTypes) {
       const extensions = acceptedTypes.split(",").map((t) => t.trim().toLowerCase());
       const fileExt = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
-      if (!extensions.some((ext) => ext === fileExt || ext === file.type)) {
+      // Mirror the native <input accept> matching rules: a wildcard MIME
+      // (`image/*`) matches by type prefix, a full MIME (`image/png`) matches
+      // exactly, and a dot-less extension (`jpg`) is normalized to `.jpg`
+      // before comparing against the file's extension.
+      const ok = extensions.some((ext) => {
+        if (ext.endsWith("/*")) return file.type.startsWith(ext.slice(0, -1));
+        if (ext.includes("/")) return ext === file.type;
+        const dotted = ext.startsWith(".") ? ext : `.${ext}`;
+        return dotted === fileExt;
+      });
+      if (!ok) {
         setErrors((prev) => ({ ...prev, [fieldId]: `Please upload: ${acceptedTypes}` }));
         return;
       }

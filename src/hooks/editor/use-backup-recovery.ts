@@ -68,7 +68,11 @@ export function useBackupRecovery(
     if (!page || page.id !== backup.pageId) return;
     // Merge the snapshot onto the current page: a full backup restores
     // palette/hero/SEO + sections; a normalized legacy backup restores sections.
-    setPage({ ...page, ...backup.page });
+    // Keep the freshly-loaded row's optimistic-concurrency identity (version/
+    // updated_at) — the backup can carry a stale version captured before a
+    // later save bumped the DB row, and spreading that stale value here would
+    // make every subsequent save fail with a version-conflict error forever.
+    setPage({ ...page, ...backup.page, version: page.version, updated_at: page.updated_at });
     store.getState().markDirty();
     setBackup(null);
     onResolved?.();
