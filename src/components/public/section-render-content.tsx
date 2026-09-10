@@ -3,13 +3,12 @@
  * @description The shared "render one section" helper for the public page renderers.
  * Extracted from the byte-identical `renderContent` / `renderSectionContent` copies in
  * PublicLanding and SectionPagePreview: it wires a `Section` into `<SectionRenderer>`
- * with the page-derived props (pageId, plain-text pageTitle). Export-safe (public tree).
- * NB: SectionPage keeps its own null-safe variant (its page/pageId/pageTitle can be
+ * with the page-derived prop (pageId). Export-safe (public tree).
+ * NB: SectionPage keeps its own null-safe variant (its page/pageId can be
  * undefined mid-load), so it is intentionally not folded in here.
  */
 
 import type { Section, Page, EffectiveColors, StyleSettings } from "@/types";
-import { toPlainText } from "@/lib/public/rich-text";
 import { SectionRenderer } from "./sections/SectionRenderer";
 
 export function renderSectionContent(
@@ -28,7 +27,6 @@ export function renderSectionContent(
       styleSettings={styleSettings}
       page={page}
       pageId={page.id}
-      pageTitle={toPlainText(page.title)}
       isPreview={isPreview}
       cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}

@@ -6,7 +6,7 @@
   "path": "src/components/public/section-render-content.tsx",
   "purpose": "Wire public section content into SectionRenderer with page identity, plain-text page title, effective styles and preview callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "f45ae3fb3f0b",
+  "reviewed_hash": "328811518be1",
   "symbols": {
     "renderSectionContent": {
       "purpose": "Render one section using the resolved page, colors, style settings, optional card width and blog-navigation callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/section-render-content.tsx" language="tsx" blast_radius="medium" current_hash="f45ae3fb3f0b" review_status="verified">
+<file_context path="src/components/public/section-render-content.tsx" language="tsx" blast_radius="medium" current_hash="328811518be1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,9 +36,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx (imports, medium)
-- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

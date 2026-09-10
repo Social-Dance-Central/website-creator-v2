@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "6d706c1a05d2",
+  "reviewed_hash": "b58434023bff",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="6d706c1a05d2" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="b58434023bff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

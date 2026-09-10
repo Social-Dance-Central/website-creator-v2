@@ -109,6 +109,28 @@ describe("page adapter round-trip: every registry field survives save → load",
 });
 
 // ---------------------------------------------------------------------------
+// Registry ⊆ pageSchema guard.
+//
+// The round-trip test above feeds `buildFullyPopulatedPage()` straight to
+// `appPageToDbWrites`, bypassing `pageSchema.parse` entirely — but the editor's
+// real save path (src/lib/supabase/queries.ts fetchPage) parses every page
+// through `pageSchema` first. If a field is added to HERO_CONTENT_FIELDS or
+// SETTINGS_JSONB_FIELDS but forgotten in `pageSchema`, the round-trip test
+// above stays green while `pageSchema.parse` silently strips the field on the
+// very next save — this repo's recurring silent-data-loss class. This test
+// asserts every registry field is declared on `pageSchema` so that class of
+// bug fails loudly here instead.
+// ---------------------------------------------------------------------------
+
+describe("registry fields are declared in pageSchema (else editor save strips them)", () => {
+  const declared = new Set(Object.keys(pageSchema.shape));
+
+  it.each([...REGISTRY_FIELDS])("%s is declared in pageSchema", (field) => {
+    expect(declared.has(field)).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Section-level `design` jsonb round-trip.
 //
 // The `design` jsonb is a second, independent field registry

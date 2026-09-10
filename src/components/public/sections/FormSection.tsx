@@ -25,11 +25,11 @@ interface FormSectionProps {
   fields?: FormField[];
   submitLabel?: string;
   successMessage?: string;
-  notificationEmail?: string;
-  emailSubject?: string;
+  // Notification recipient/subject and page title are resolved server-side
+  // by pageId/sectionId at submit time — never passed to (or used by) this
+  // client component.
   pageId?: string;
   sectionId?: string;
-  pageTitle?: string;
   spamProtection?: SpamProtection;
 }
 
