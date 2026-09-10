@@ -6,7 +6,6 @@
   "path": "server/worker/jobs/__tests__/generate-export.e2e.test.ts",
   "purpose": "Real end-to-end export test for handleGenerateExport: mocks only Supabase, runs the real page-adapter → generateWebapp → local-fs sink chain to disk (no R2/GitHub creds) and asserts the generated pageData.ts preserves every section.",
   "confidence": "heuristic",
-  "reviewed_hash": "845a1ea24d5b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.e2e.test.ts" language="ts" loc="259" blast_radius="low" current_hash="845a1ea24d5b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Real end-to-end export test for handleGenerateExport: mocks only Supabase, runs the real page-adapter → generateWebapp → local-fs sink chain to disk (no R2/GitHub creds) and asserts the generated pageData.ts preserves every section.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/jobs/__tests__/generate-export.e2e.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.",
   "confidence": "verified",
-  "reviewed_hash": "4541b9a05a17",
+  "reviewed_hash": "53fd2420544d",
   "symbols": {
     "EditorLayout": {
       "purpose": "Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="432" blast_radius="high" current_hash="4541b9a05a17" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="53fd2420544d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 43) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 77, exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
+- [fn] getInitialSidebarSize — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -136,13 +133,7 @@ Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/c
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior and use-backup-recovery for recovery policy. Preserve the boundary startup-resolution contract.

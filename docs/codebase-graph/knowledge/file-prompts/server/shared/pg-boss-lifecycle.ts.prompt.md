@@ -6,7 +6,7 @@
   "path": "server/shared/pg-boss-lifecycle.ts",
   "purpose": "Provide pure pg-boss lifecycle helpers shared by the worker and web service: classify transient DB/pooler errors, compute jittered backoff, release a PgBoss instance's pool in any state, and run a bounded connect-with-retry loop.",
   "confidence": "verified",
-  "reviewed_hash": "d2bf29538a06",
+  "reviewed_hash": "84594bf06522",
   "symbols": {
     "backoffDelayMs": {
       "purpose": "Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler.",
@@ -39,12 +39,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" loc="222" blast_radius="high" current_hash="d2bf29538a06" review_status="verified">
+<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" blast_radius="high" current_hash="84594bf06522" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide pure pg-boss lifecycle helpers shared by the worker and web service: classify transient DB/pooler errors, compute jittered backoff, release a PgBoss instance's pool in any state, and run a bounded connect-with-retry loop.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is shared by every replica of both services, and pg-boss makes startup fragile against it: one PgBoss = one pg.Pool, and an instance whose `start()` failed is permanently "starting" (second `start()` silently returns, `stop()` is a no-op, the pool is never ended). Deploy overlap makes hitting the cap a transient condition worth retrying rather than crash-looping. Consumers: server/worker/index.ts (connectWithRetry + releasePgBoss) and server/web/services/job-queue.ts (releasePgBoss).
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,12 +49,12 @@ Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isTransientDbError (line 69, exported) — True when the error (or its cause chain, ≤5 deep) matches a transient connection/capacity pattern by message regex (incl. Supavisor 'max clients reached') or SQLSTATE/syscall code; false for auth/unknown errors and non-objects. [verified]
-- [fn] backoffDelayMs (line 109, exported) — Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler. [verified]
-- [fn] withDeadline (line 129) — Race a promise against an unref'd timer; rejects with a labelled Error on timeout. Used to bound pg-boss stop()/pool.end(), which have no bounds of their own. [verified]
-- [fn] releasePgBoss (line 152, exported) — Never-throwing, never-hanging pool release: stop({graceful:false}) for a started instance, then getDb().close() when db.opened is true (a failed start() leaves stop() a no-op); each step bounded by RELEASE_STEP_TIMEOUT_MS (2 s) via withDeadline; errors/timeouts go to the optional log callback. [verified]
-- [fn] defaultSleep (line 194) — setTimeout-backed sleep used when connectWithRetry is not given an injected sleep. [verified]
-- [fn] connectWithRetry (line 203, exported) — Call attempt(n) until it resolves; on a retryable error (default isTransientDbError) sleep backoffDelayMs then retry, rethrowing the ORIGINAL error when not retryable, at maxAttempts, or when the next delay would exceed maxElapsedMs. sleep/now/random are injectable. [verified]
+- [fn] isTransientDbError (exported) — True when the error (or its cause chain, ≤5 deep) matches a transient connection/capacity pattern by message regex (incl. Supavisor 'max clients reached') or SQLSTATE/syscall code; false for auth/unknown errors and non-objects. [verified]
+- [fn] backoffDelayMs (exported) — Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler. [verified]
+- [fn] withDeadline — Race a promise against an unref'd timer; rejects with a labelled Error on timeout. Used to bound pg-boss stop()/pool.end(), which have no bounds of their own. [verified]
+- [fn] releasePgBoss (exported) — Never-throwing, never-hanging pool release: stop({graceful:false}) for a started instance, then getDb().close() when db.opened is true (a failed start() leaves stop() a no-op); each step bounded by RELEASE_STEP_TIMEOUT_MS (2 s) via withDeadline; errors/timeouts go to the optional log callback. [verified]
+- [fn] defaultSleep — setTimeout-backed sleep used when connectWithRetry is not given an injected sleep. [verified]
+- [fn] connectWithRetry (exported) — Call attempt(n) until it resolves; on a retryable error (default isTransientDbError) sleep backoffDelayMs then retry, rethrowing the ORIGINAL error when not retryable, at maxAttempts, or when the next delay would exceed maxElapsedMs. sleep/now/random are injectable. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -120,13 +117,7 @@ Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

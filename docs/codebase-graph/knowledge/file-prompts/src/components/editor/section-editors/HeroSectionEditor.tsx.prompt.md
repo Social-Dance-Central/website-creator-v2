@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "eaee52516fac",
+  "reviewed_hash": "45e951b6f1d1",
   "symbols": {
     "HeroSectionEditor": {
       "purpose": "Default-exported editor component for the hero-block section type.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="eaee52516fac" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="45e951b6f1d1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroSectionEditor (line 60, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] HeroSectionEditor (exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ No direct test file exists for this editor. Integration-level coverage comes fro
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

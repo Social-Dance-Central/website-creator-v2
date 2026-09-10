@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/ScriptSection.test.tsx",
   "purpose": "Verify ScriptSection renders empty state, applies alignment flex classes (center/left/right/none), isFullWidth and isHalfWidth width classes, and SafeHtml for non-script HTML content.",
   "confidence": "verified",
-  "reviewed_hash": "28e81580cfe8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ScriptSection.test.tsx" language="tsx" loc="113" blast_radius="low" current_hash="28e81580cfe8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ScriptSection renders empty state, applies alignment flex classes (center/left/right/none), isFullWidth and isHalfWidth width classes, and SafeHtml for non-script HTML content.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/ScriptSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

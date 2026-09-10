@@ -6,7 +6,7 @@
   "path": "server/shared/image-variants.ts",
   "purpose": "Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "bb0a431c1f87",
+  "reviewed_hash": "d2e4b616b63d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,27 +14,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" loc="201" blast_radius="high" current_hash="bb0a431c1f87" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" blast_radius="high" current_hash="d2e4b616b63d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRasterKey (line 79, exported) — True when `key` (an R2 object key) points at a raster image we can resize. [docstring]
-- [fn] isVariantKey (line 88, exported) — True when `key`/`url` is itself a generated variant (`…__w{n}.webp`). [docstring]
-- [fn] isRasterUrl (line 93, exported) — True when `url`'s pathname points at a raster image we can resize. [docstring]
-- [fn] variantSuffix (line 109) — The variant filename suffix for a width + profile + format. [docstring]
-- [fn] variantKeyForKey (line 129, exported) — Derive the R2 key of the `{width}` WebP variant for an original object key. [docstring]
-- [fn] variantUrlForUrl (line 147, exported) — Pure URL transform: append the `{width}` variant suffix to a public media URL's pathname (extension retained, mirroring {@link variantKeyForKey}), preserving origin and query string. [docstring]
-- [fn] webpQualityForWidth (line 169, exported) — The WebP quality the job encodes a lossy rung at: the large hero-only rungs (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
-- [fn] avifQualityForWidth (line 181, exported) — The AVIF quality the job encodes a lossy rung at. [docstring]
-- [fn] variantSrcSet (line 191, exported) — Build a `srcset` string of precomputed variant URLs at the given widths: `"{url} {w}w, …"`. [docstring]
+- [fn] isRasterKey (exported) — True when `key` (an R2 object key) points at a raster image we can resize. [docstring]
+- [fn] isVariantKey (exported) — True when `key`/`url` is itself a generated variant (`…__w{n}.webp`). [docstring]
+- [fn] isRasterUrl (exported) — True when `url`'s pathname points at a raster image we can resize. [docstring]
+- [fn] variantSuffix — The variant filename suffix for a width + profile + format. [docstring]
+- [fn] variantKeyForKey (exported) — Derive the R2 key of the `{width}` WebP variant for an original object key. [docstring]
+- [fn] variantUrlForUrl (exported) — Pure URL transform: append the `{width}` variant suffix to a public media URL's pathname (extension retained, mirroring {@link variantKeyForKey}), preserving origin and query string. [docstring]
+- [fn] webpQualityForWidth (exported) — The WebP quality the job encodes a lossy rung at: the large hero-only rungs (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
+- [fn] avifQualityForWidth (exported) — The AVIF quality the job encodes a lossy rung at. [docstring]
+- [fn] variantSrcSet (exported) — Build a `srcset` string of precomputed variant URLs at the given widths: `"{url} {w}w, …"`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -134,13 +131,7 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

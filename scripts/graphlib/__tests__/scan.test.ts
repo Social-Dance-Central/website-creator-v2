@@ -17,6 +17,7 @@ import {
   extractEndpoints,
   extractFileEdges,
   extractSymbolNodes,
+  normalizedSourceHash,
   scanKnowledge,
 } from "../scan.ts";
 import { rel, runStructural } from "../structural.ts";
@@ -235,14 +236,12 @@ describe("extractEndpoints", () => {
   it("prefixes routes with their app.use mount and links middleware + pg-boss queues", () => {
     const indexNode: FileNode = {
       path: fxPath("web-index.ts"),
-      loc: 3,
       exports: [],
       imports: [{ from: fxPath("routes/things.ts"), external: false, symbols: ["thingsRouter"] }],
       importedBy: [],
     };
     const structural: StructuralResult = {
       nodes: [indexNode],
-      routes: [],
       absFiles: [],
       fileSet: fx.fileSet,
     };
@@ -360,5 +359,50 @@ describe("scanKnowledge on the real repo", () => {
     expect(
       semantic.some((e) => /\.test\.tsx?(::|$)/.test(e.source) || e.source.includes("__tests__")),
     ).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Part 3 — normalised freshness hash
+// ---------------------------------------------------------------------------
+
+describe("normalizedSourceHash", () => {
+  const base = [
+    "import { cn } from './utils';",
+    "export function add(a: number, b: number): number {",
+    "  return a + b;",
+    "}",
+    'export const label = "hello world";',
+    "export const Widget = () => <div className={cn('x')}>{label}</div>;",
+    "",
+  ].join("\n");
+  const hash = (text: string, file = "src/thing.tsx"): string => normalizedSourceHash(text, file);
+
+  it("ignores comments, JSDoc, blank lines and re-indentation", () => {
+    const expected = hash(base);
+    const withLineComment = base.replace("  return a + b;", "  // sum them\n  return a + b; // trailing");
+    const withBlockComment = base.replace("export const label", "/* rename me */ export const label");
+    const withJsDoc = base.replace("export function add", "/**\n * Adds two numbers.\n * @param a first\n */\nexport function add");
+    const withBlankLines = base.replace("}\n", "}\n\n\n\n");
+    const reindented = base.replace("  return a + b;", "\t\t\treturn a + b;").replace("): number {", "): number\n{");
+    const trailingWhitespace = base.split("\n").map((l) => l + "   ").join("\n");
+    for (const variant of [withLineComment, withBlockComment, withJsDoc, withBlankLines, reindented, trailingWhitespace]) {
+      expect(variant).not.toBe(base);
+      expect(hash(variant)).toBe(expected);
+    }
+  });
+
+  it("changes when an identifier or a string literal's whitespace changes", () => {
+    const expected = hash(base);
+    expect(hash(base.replace("function add", "function sum"))).not.toBe(expected);
+    expect(hash(base.replace('"hello world"', '"hello  world"'))).not.toBe(expected);
+    expect(hash(base.replace('"hello world"', '"hello world "'))).not.toBe(expected);
+    expect(hash(base.replace("a + b", "a - b"))).not.toBe(expected);
+  });
+
+  it("is a 12-hex-char digest and is stable across calls", () => {
+    expect(hash(base)).toMatch(/^[0-9a-f]{12}$/);
+    expect(hash(base)).toBe(hash(base));
+    expect(hash("export const x = 1;\n", "src/x.ts")).toMatch(/^[0-9a-f]{12}$/);
   });
 });

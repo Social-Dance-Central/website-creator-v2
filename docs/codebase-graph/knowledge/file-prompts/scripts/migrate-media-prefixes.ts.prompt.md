@@ -6,7 +6,7 @@
   "path": "scripts/migrate-media-prefixes.ts",
   "purpose": "Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until references are rechecked.",
   "confidence": "verified",
-  "reviewed_hash": "617859975949",
+  "reviewed_hash": "219bf694d0e7",
   "symbols": {
     "main": {
       "purpose": "Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue.",
@@ -35,48 +35,45 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/migrate-media-prefixes.ts" language="ts" loc="1064" blast_radius="low" current_hash="617859975949" review_status="verified">
+<file_context path="scripts/migrate-media-prefixes.ts" language="ts" blast_radius="low" current_hash="219bf694d0e7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until references are rechecked.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] escapeRegExp (line 64, exported) — Escape a string so it can be embedded literally inside a RegExp. [docstring]
-- [fn] extractMediaUrls (line 75, exported) — Extract every distinct media public URL of the form `${mediaBaseUrl}/<key>` from a serialized blob. [docstring]
-- [fn] classifyKey (line 97, exported) — Classify an R2 object key relative to the target page: - `variant`: a generated variant (`…__w{n}.webp`) — regenerated at the destination, so never moved. [docstring]
-- [fn] basenameOf (line 104, exported) — Last path segment of a key (`pages/x/a/b.jpg` → `b.jpg`). [docstring]
-- [fn] dirOf (line 110, exported) — Directory portion of a key (`pages/x/a/b.jpg` → `pages/x/a`; `b.jpg` → ``). [docstring]
-- [fn] shortHash (line 116, exported) — Short hex digest (default 6 chars) of an input — deterministic disambiguator. [docstring]
-- [fn] deriveNewKey (line 121, exported) — The destination key for a foreign original: `pages/{targetPageId}/{basename}`. [docstring]
-- [fn] disambiguateKey (line 132, exported) — Disambiguate a destination key by inserting a short hash of the SOURCE key's directory before the basename's extension, so two foreign originals sharing a basename (or a pre-existing distinct object at the destination… [docstring]
-- [fn] buildMovePlan (line 162, exported) — Classify keys and build the foreign → own move plan, resolving in-batch basename collisions (two distinct foreign keys mapping to the same `newKey`) by hash-disambiguating all but the first. [docstring]
-- [fn] withCounter (line 191, exported) — Append a numeric suffix before the extension (`a.jpg` → `a.2.jpg`) — the last-resort disambiguator when even the hashed key is already taken. [docstring]
-- [fn] isKeySharedByOtherPage (line 207, exported) — True when `oldKey` appears in the content of any page OTHER than the target — i.e. [docstring]
-- [fn] makeClient (line 226) — Create an untyped Supabase client and anchor DbClient inference for service-role migration queries. [inferred]
-- [fn] resolveFreeDestKey (line 282, exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
-- [fn] variantDeletionKeys (line 310, exported) — From the objects listed under an old original's key prefix, select ONLY the old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` / `.nl.webp`). [docstring]
-- [fn] deletableOldKeys (line 324, exported) — The old keys that phase D would delete: exactly the EXCLUSIVE (non-shared) originals that were actually migrated. [docstring]
-- [fn] encodeDeleteKeysB64 (line 331, exported) — Encode a key list as base64 of its JSON string-array form. [docstring]
-- [fn] decodeDeleteKeysB64 (line 340, exported) — Inverse of {@link encodeDeleteKeysB64}. [docstring]
-- [fn] formatDeleteAfterRepublishBlock (line 357, exported) — Render the machine-readable block printed after a `--skip-delete` (and after a full `--apply`, for records) run: the delimited instructions plus the base64 of the old keys to delete once the site has been re-published. [docstring]
-- [fn] partitionKeysBySharing (line 374, exported) — Split candidate delete keys into `safe` (referenced by NO page in `pageBlobs`) and `kept` (still referenced somewhere → must not be deleted). [docstring]
-- [fn] orderedMappingEntries (line 395, exported) — Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a string prefix of another (e.g. [docstring]
-- [fn] rewriteJsonValue (line 401, exported) — Replace media URLs longest-first in serialized JSON and return parsed content plus whether anything changed. [verified]
-- [fn] rewriteStringValue (line 415, exported) — Replace media URLs longest-first in nullable text and report whether the result changed. [verified]
-- [fn] parseArgs (line 433, exported) — Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence. [verified]
-- [fn] main (line 473) — Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue. [inferred]
-- [fn] runDelete (line 527) — Deferred delete mode (`--delete-keys-b64`). [docstring]
-- [fn] runMigrate (line 584) — Migrate mode (`--page`). [docstring]
-- [fn] printDeleteAfterRepublish (line 870) — Print the DELETE-AFTER-REPUBLISH block, or a note when nothing is deletable. [docstring]
-- [fn] buildOtherPageBlobs (line 888) — Fetch EVERY media-bearing content surface of EVERY page (paginated — Supabase caps at 1000 rows/request) and build one concatenated searchable blob per page id, EXCLUDING the target. [docstring]
-- [fn] paginate (line 953) — Async generator over every row of a table, following the 1000-row REST cap. [docstring]
-- [fn] rewriteAndPersist (line 980) — Rewrite every old→new URL across ALL of the target page's media-bearing surfaces and PATCH only the rows/columns that changed: pages_v2 (hero_content jsonb, custom_css / custom_head_html text), page_settings (settings… [docstring]
+- [fn] escapeRegExp (exported) — Escape a string so it can be embedded literally inside a RegExp. [docstring]
+- [fn] extractMediaUrls (exported) — Extract every distinct media public URL of the form `${mediaBaseUrl}/<key>` from a serialized blob. [docstring]
+- [fn] classifyKey (exported) — Classify an R2 object key relative to the target page: - `variant`: a generated variant (`…__w{n}.webp`) — regenerated at the destination, so never moved. [docstring]
+- [fn] basenameOf (exported) — Last path segment of a key (`pages/x/a/b.jpg` → `b.jpg`). [docstring]
+- [fn] dirOf (exported) — Directory portion of a key (`pages/x/a/b.jpg` → `pages/x/a`; `b.jpg` → ``). [docstring]
+- [fn] shortHash (exported) — Short hex digest (default 6 chars) of an input — deterministic disambiguator. [docstring]
+- [fn] deriveNewKey (exported) — The destination key for a foreign original: `pages/{targetPageId}/{basename}`. [docstring]
+- [fn] disambiguateKey (exported) — Disambiguate a destination key by inserting a short hash of the SOURCE key's directory before the basename's extension, so two foreign originals sharing a basename (or a pre-existing distinct object at the destination… [docstring]
+- [fn] buildMovePlan (exported) — Classify keys and build the foreign → own move plan, resolving in-batch basename collisions (two distinct foreign keys mapping to the same `newKey`) by hash-disambiguating all but the first. [docstring]
+- [fn] withCounter (exported) — Append a numeric suffix before the extension (`a.jpg` → `a.2.jpg`) — the last-resort disambiguator when even the hashed key is already taken. [docstring]
+- [fn] isKeySharedByOtherPage (exported) — True when `oldKey` appears in the content of any page OTHER than the target — i.e. [docstring]
+- [fn] makeClient — Create an untyped Supabase client and anchor DbClient inference for service-role migration queries. [inferred]
+- [fn] resolveFreeDestKey (exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
+- [fn] variantDeletionKeys (exported) — From the objects listed under an old original's key prefix, select ONLY the old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` / `.nl.webp`). [docstring]
+- [fn] deletableOldKeys (exported) — The old keys that phase D would delete: exactly the EXCLUSIVE (non-shared) originals that were actually migrated. [docstring]
+- [fn] encodeDeleteKeysB64 (exported) — Encode a key list as base64 of its JSON string-array form. [docstring]
+- [fn] decodeDeleteKeysB64 (exported) — Inverse of {@link encodeDeleteKeysB64}. [docstring]
+- [fn] formatDeleteAfterRepublishBlock (exported) — Render the machine-readable block printed after a `--skip-delete` (and after a full `--apply`, for records) run: the delimited instructions plus the base64 of the old keys to delete once the site has been re-published. [docstring]
+- [fn] partitionKeysBySharing (exported) — Split candidate delete keys into `safe` (referenced by NO page in `pageBlobs`) and `kept` (still referenced somewhere → must not be deleted). [docstring]
+- [fn] orderedMappingEntries (exported) — Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a string prefix of another (e.g. [docstring]
+- [fn] rewriteJsonValue (exported) — Replace media URLs longest-first in serialized JSON and return parsed content plus whether anything changed. [verified]
+- [fn] rewriteStringValue (exported) — Replace media URLs longest-first in nullable text and report whether the result changed. [verified]
+- [fn] parseArgs (exported) — Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence. [verified]
+- [fn] main — Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue. [inferred]
+- [fn] runDelete — Deferred delete mode (`--delete-keys-b64`). [docstring]
+- [fn] runMigrate — Migrate mode (`--page`). [docstring]
+- [fn] printDeleteAfterRepublish — Print the DELETE-AFTER-REPUBLISH block, or a note when nothing is deletable. [docstring]
+- [fn] buildOtherPageBlobs — Fetch EVERY media-bearing content surface of EVERY page (paginated — Supabase caps at 1000 rows/request) and build one concatenated searchable blob per page id, EXCLUDING the target. [docstring]
+- [fn] paginate — Async generator over every row of a table, following the 1000-row REST cap. [docstring]
+- [fn] rewriteAndPersist — Rewrite every old→new URL across ALL of the target page's media-bearing surfaces and PATCH only the rows/columns that changed: pages_v2 (hero_content jsonb, custom_css / custom_head_html text), page_settings (settings… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -134,13 +131,7 @@ Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

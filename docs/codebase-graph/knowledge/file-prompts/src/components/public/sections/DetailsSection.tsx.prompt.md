@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DetailsSection.tsx",
   "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "19d08336c367",
+  "reviewed_hash": "c70ca4860500",
   "symbols": {
     "DetailsSection": {
       "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="19d08336c367" review_status="verified">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" blast_radius="medium" current_hash="c70ca4860500" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDetailItems (line 19) — Filters an unknown[] to DetailItem[] via object type guard. [verified]
-- [fn] DetailsSection (line 23, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
+- [fn] toDetailItems — Filters an unknown[] to DetailItem[] via object type guard. [verified]
+- [fn] DetailsSection (exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,7 +59,7 @@ Render event detail cards (dance styles, instructors, DJs, dress code, custom de
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). Each field is optional and defaults to empty/undefined — missing fields simply render no card. No paired editor recorded in CODEMAP renderer↔editor matrix for this section type (details editor unknown).
+Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). Each field is optional and defaults to empty/undefined — missing fields simply render no card. Paired editor: `DetailsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -82,13 +79,7 @@ Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `dj
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

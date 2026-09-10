@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/AttributesSection.tsx",
   "purpose": "Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.",
   "confidence": "verified",
-  "reviewed_hash": "34e2b8530362",
+  "reviewed_hash": "312777c62e5e",
   "symbols": {
     "AttributesSection": {
       "purpose": "verified",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" loc="106" blast_radius="medium" current_hash="34e2b8530362" review_status="verified">
+<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" blast_radius="medium" current_hash="312777c62e5e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `toAttributeItem` normalises the `attributes` array which accepts either plain strings or objects with `{label, icon?, url?}` — unknown shapes are filtered out. Badges without a URL render as `<span>`; badges with a URL render as `<a>` with `target="_blank"` unless the URL is internal (internalPathSlug returns a slug), in which case onPreviewNavigate intercepts the click in editor preview. Glow color is applied via inline alpha-suffixed hex (`${glowColor}26` fill, `${glowColor}4d` border, `${glowColor}40` hover).
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toAttributeItem (line 17) — verified [verified]
-- [fn] AttributesSection (line 29, exported) — verified [verified]
+- [fn] toAttributeItem — verified [verified]
+- [fn] AttributesSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,7 +66,7 @@ Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Consumes content fields: `attributes` (unknown[], normalised by toAttributeItem), `glowColor` (optional hex string), `alignment` ("left"|"center"|"right", default "left") — all passed from SectionRenderer.
-- Paired editor: AttributesSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- Paired editor: `AttributesEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — labels are plain strings; RichTextContent/SafeHtml are not used.
 - Internal link detection uses `internalPathSlug(attribute.url)` — if non-null, onClick calls previewNavigate and prevents default; otherwise the link opens externally.
 - usePreviewNav() returns null outside the editor preview — gated on `previewNavigate !== null`.
@@ -97,13 +94,7 @@ Key cases: plain string attribute renders label, object with icon renders icon, 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

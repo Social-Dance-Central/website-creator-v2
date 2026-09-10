@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "4649d7a19917",
+  "reviewed_hash": "3b638d3e5a83",
   "symbols": {
     "getContent": {
       "purpose": "safely extracts section.content as Record<string,unknown>",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="362" blast_radius="medium" current_hash="4649d7a19917" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="3b638d3e5a83" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Adapt section content and render environment into props for the typed lazy public section components.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns only content/environment adaptation and fallback behavior.
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,10 +41,10 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] UnknownSectionFallback (line 46) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 54) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 60) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] SectionRenderer (line 68, exported) — Adapt section records into concrete public component props and structural or unknown fallbacks. [verified]
+- [fn] UnknownSectionFallback — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] SectionRenderer (exported) — Adapt section records into concrete public component props and structural or unknown fallbacks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -121,13 +118,7 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

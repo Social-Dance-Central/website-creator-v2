@@ -6,7 +6,7 @@
   "path": "src/lib/editor/page-tree.ts",
   "purpose": "Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.",
   "confidence": "heuristic",
-  "reviewed_hash": "c0ba195e8fc4",
+  "reviewed_hash": "135bdf9cf2c5",
   "symbols": {
     "clampDepth": {
       "purpose": "Clamp a proposed tree depth to the inclusive allowed range.",
@@ -19,25 +19,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/page-tree.ts" language="ts" loc="240" blast_radius="medium" current_hash="c0ba195e8fc4" review_status="verified">
+<file_context path="src/lib/editor/page-tree.ts" language="ts" blast_radius="medium" current_hash="135bdf9cf2c5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] orderTree (line 34, exported) — Orders page nodes as a tree: each parent is immediately followed by its children (nested under `parent_section_id`), carrying a depth for indentation. [docstring]
-- [fn] clampDepth (line 63) — Clamp a proposed tree depth to the inclusive allowed range. [verified]
-- [fn] computeDropOrder (line 76, exported) — Resolve a drag drop into the full new visible tree. [docstring]
-- [fn] getIndentTargetId (line 134, exported) — Target parent for INDENTING a row (the ← / → arrows, equivalent to dragging right): a row nests under its nearest preceding sibling at the same depth. [docstring]
-- [fn] getOutdentTarget (line 155, exported) — New parent for OUTDENTING a row (equivalent to dragging left): it moves up to sit beside its current parent, i.e. [docstring]
-- [fn] collectDescendants (line 168) — Ids of every descendant of `activeId` within the flat list (children, grand- children, …). [docstring]
-- [fn] getProjection (line 193, exported) — Horizontal-offset projection (dnd-kit "sortable tree" pattern): quantise the pointer's horizontal travel into indentation steps to decide the dragged row's projected depth + parent. [docstring]
+- [fn] orderTree (exported) — Orders page nodes as a tree: each parent is immediately followed by its children (nested under `parent_section_id`), carrying a depth for indentation. [docstring]
+- [fn] clampDepth — Clamp a proposed tree depth to the inclusive allowed range. [verified]
+- [fn] computeDropOrder (exported) — Resolve a drag drop into the full new visible tree. [docstring]
+- [fn] getIndentTargetId (exported) — Target parent for INDENTING a row (the ← / → arrows, equivalent to dragging right): a row nests under its nearest preceding sibling at the same depth. [docstring]
+- [fn] getOutdentTarget (exported) — New parent for OUTDENTING a row (equivalent to dragging left): it moves up to sit beside its current parent, i.e. [docstring]
+- [fn] collectDescendants — Ids of every descendant of `activeId` within the flat list (children, grand- children, …). [docstring]
+- [fn] getProjection (exported) — Horizontal-offset projection (dnd-kit "sortable tree" pattern): quantise the pointer's horizontal travel into indentation steps to decide the dragged row's projected depth + parent. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree rend
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

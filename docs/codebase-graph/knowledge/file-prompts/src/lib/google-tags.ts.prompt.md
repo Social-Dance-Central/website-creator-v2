@@ -6,7 +6,7 @@
   "path": "src/lib/google-tags.ts",
   "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) and fires GA4 events + a single Ads conversion only after marketing consent.",
   "confidence": "heuristic",
-  "reviewed_hash": "e6affb2e98ed",
+  "reviewed_hash": "53d83df125a1",
   "symbols": {
     "googleWindow": {
       "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
@@ -19,28 +19,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" loc="135" blast_radius="medium" current_hash="e6affb2e98ed" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="medium" current_hash="53d83df125a1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) and fires GA4 events + a single Ads conversion only after marketing consent.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] googleWindow (line 35) — Return the browser window with the local Google-tags shape, or undefined during server rendering. [verified]
-- [fn] getGa4Id (line 42, exported) — The configured GA4 measurement id (`G-…`), injected into the exported `<head>`. [docstring]
-- [fn] getGoogleAdsId (line 47, exported) — The configured Google Ads id (`AW-…`), injected into the exported `<head>`. [docstring]
-- [fn] getGoogleAdsConversionLabel (line 52, exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). [docstring]
-- [fn] isGoogleTagsConfigured (line 57, exported) — True when the exported page advertises at least one Google id (⇒ Google tags enabled). [docstring]
-- [fn] getGtag (line 62, exported) — Returns the `gtag` global once the library has actually loaded (⇒ consent granted), else undefined. [docstring]
-- [fn] loadGoogleTags (line 72) — Injects `gtag.js` for the primary id (GA4 if present, else Google Ads), defines the `gtag` queue, and `config`s GA4 and/or Google Ads. [docstring]
-- [fn] applyGoogleTagsConsent (line 102, exported) — Reconcile the Google tags with the visitor's stored decision. [docstring]
-- [fn] trackGoogleEvent (line 115, exported) — Send a GA4 event (e.g. [docstring]
-- [fn] trackGoogleAdsConversion (line 127, exported) — Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`. [docstring]
+- [fn] googleWindow — Return the browser window with the local Google-tags shape, or undefined during server rendering. [verified]
+- [fn] getGa4Id (exported) — The configured GA4 measurement id (`G-…`), injected into the exported `<head>`. [docstring]
+- [fn] getGoogleAdsId (exported) — The configured Google Ads id (`AW-…`), injected into the exported `<head>`. [docstring]
+- [fn] getGoogleAdsConversionLabel (exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). [docstring]
+- [fn] isGoogleTagsConfigured (exported) — True when the exported page advertises at least one Google id (⇒ Google tags enabled). [docstring]
+- [fn] getGtag (exported) — Returns the `gtag` global once the library has actually loaded (⇒ consent granted), else undefined. [docstring]
+- [fn] loadGoogleTags — Injects `gtag.js` for the primary id (GA4 if present, else Google Ads), defines the `gtag` queue, and `config`s GA4 and/or Google Ads. [docstring]
+- [fn] applyGoogleTagsConsent (exported) — Reconcile the Google tags with the visitor's stored decision. [docstring]
+- [fn] trackGoogleEvent (exported) — Send a GA4 event (e.g. [docstring]
+- [fn] trackGoogleAdsConversion (exported) — Fire the (single, shared) Google Ads conversion — `gtag('event', 'conversion', { send_to })`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,13 +110,7 @@ only when Ads id + label are set. Head-injection is covered in `scaffold.test.ts
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/forms.test.ts",
   "purpose": "Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.",
   "confidence": "verified",
-  "reviewed_hash": "ea66d44f0661",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="209" blast_radius="low" current_hash="ea66d44f0661" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

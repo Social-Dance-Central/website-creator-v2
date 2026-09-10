@@ -6,7 +6,7 @@
   "path": "src/components/public/BottomCTA.tsx",
   "purpose": "Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.",
   "confidence": "verified",
-  "reviewed_hash": "1dbb0d41789c",
+  "reviewed_hash": "fcf0fc6da90e",
   "symbols": {
     "BottomCTA": {
       "purpose": "Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick.",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="1dbb0d41789c" review_status="verified">
+<file_context path="src/components/public/BottomCTA.tsx" language="tsx" blast_radius="medium" current_hash="fcf0fc6da90e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null (scroll-to-section, external URL, or internal page nav); falls back to a plain Button with onCTAClick when the target is empty/unsafe. The --cta-glow CSS custom property is set on the button's inline style so the pulseGlow keyframe (index.css) tracks the button's own color rather than the global --glow-color card token. Button styles (solid/outline/gradient) mirror usePublicStyles.getButtonStyle — keep them in sync if either changes. Background image type renders an absolute black/50 overlay div on top of the background-image container.
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,10 +41,10 @@ Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAnimationClass (line 40) — Map animationType string to a Tailwind animation class for the CTA button. [verified]
-- [fn] getButtonStyle (line 52) — Compute inline CSSProperties for solid/outline/gradient button styles including --cta-glow custom property. [verified]
-- [fn] getBackgroundStyle (line 98) — Compute inline CSSProperties for the section background (solid/gradient/image/default). [verified]
-- [fn] BottomCTA (line 119, exported) — Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick. [verified]
+- [fn] getAnimationClass — Map animationType string to a Tailwind animation class for the CTA button. [verified]
+- [fn] getButtonStyle — Compute inline CSSProperties for solid/outline/gradient button styles including --cta-glow custom property. [verified]
+- [fn] getBackgroundStyle — Compute inline CSSProperties for the section background (solid/gradient/image/default). [verified]
+- [fn] BottomCTA (exported) — Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -115,13 +112,7 @@ Key scenarios: anchor rendered when useCtaAnchorProps returns props; button+onCT
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "server/shared/color-tokens.ts",
   "purpose": "Declare the single-source-of-truth color-token registry mapping EffectiveColors properties to DB columns and SDC_DEFAULTS keys.",
   "confidence": "verified",
-  "reviewed_hash": "700a00f51816",
+  "reviewed_hash": "f707d0c01d4b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/color-tokens.ts" language="ts" loc="66" blast_radius="medium" current_hash="700a00f51816" review_status="verified">
+<file_context path="server/shared/color-tokens.ts" language="ts" blast_radius="medium" current_hash="f707d0c01d4b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Declare the single-source-of-truth color-token registry mapping EffectiveColors properties to DB columns and SDC_DEFAULTS keys.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Intentionally dependency-free so it is importable from both the Vite (src/) build via the `@shared` alias and the NodeNext (server/) build via a relative `.js` import. Never import SDC_DEFAULTS here — the `def` string is validated at the point of use in the editor hook.
 <!-- SEMANTIC:END purpose-notes -->
@@ -79,13 +76,7 @@ NO TESTS COVER THIS FILE directly. Manual verification: add a token entry, run `
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

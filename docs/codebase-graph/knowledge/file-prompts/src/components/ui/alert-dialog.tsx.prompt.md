@@ -6,7 +6,7 @@
   "path": "src/components/ui/alert-dialog.tsx",
   "purpose": "Wrap @base-ui/react/alert-dialog primitives with project styling, a size variant (default/sm), and a media slot into a composable alert-dialog component set.",
   "confidence": "verified",
-  "reviewed_hash": "7abcaccfeb70",
+  "reviewed_hash": "8ba6f236b550",
   "symbols": {
     "AlertDialog": {
       "purpose": "Root provider; forwards props to AlertDialogPrimitive.Root with data-slot='alert-dialog'.",
@@ -63,30 +63,27 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert-dialog.tsx" language="tsx" loc="186" blast_radius="high" current_hash="7abcaccfeb70" review_status="verified">
+<file_context path="src/components/ui/alert-dialog.tsx" language="tsx" blast_radius="high" current_hash="8ba6f236b550" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/alert-dialog primitives with project styling, a size variant (default/sm), and a media slot into a composable alert-dialog component set.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AlertDialog (line 7) — Root provider; forwards props to AlertDialogPrimitive.Root with data-slot='alert-dialog'. [verified]
-- [fn] AlertDialogTrigger (line 11) — Button that opens the dialog; thin wrapper around AlertDialogPrimitive.Trigger. [verified]
-- [fn] AlertDialogPortal (line 17) — Renders dialog outside DOM tree via AlertDialogPrimitive.Portal. [verified]
-- [fn] AlertDialogOverlay (line 23) — Blurred backdrop (Backdrop primitive) with fade-in/out animations and z-50. [verified]
-- [fn] AlertDialogContent (line 39) — Popup container accepting size prop (default|sm); adds grid layout, rounded-xl, popover colours, and enter/exit zoom animations. [verified]
-- [fn] AlertDialogHeader (line 62) — Flex/grid header region; adapts layout when media slot is present via has-data-[slot] selectors. [verified]
-- [fn] AlertDialogFooter (line 78) — Footer bar with muted background, border-t, and two-column grid in size=sm. [verified]
-- [fn] AlertDialogMedia (line 94) — Icon/image container (10×10) placed in header; triggers grid-row-span adjustments via data-slot detection. [verified]
-- [fn] AlertDialogTitle (line 110) — Accessible title (AlertDialogPrimitive.Title); shifts to col-start-2 when media present. [verified]
-- [fn] AlertDialogDescription (line 126) — Muted, balanced description text; inlines underline styles for child anchors. [verified]
-- [fn] AlertDialogAction (line 142) — Primary action rendered as Button; passes className and all Button props through. [verified]
-- [fn] AlertDialogCancel (line 155) — Dismiss action using AlertDialogPrimitive.Close rendered as a Button via the render prop pattern; defaults to outline/default size. [verified]
+- [fn] AlertDialog — Root provider; forwards props to AlertDialogPrimitive.Root with data-slot='alert-dialog'. [verified]
+- [fn] AlertDialogTrigger — Button that opens the dialog; thin wrapper around AlertDialogPrimitive.Trigger. [verified]
+- [fn] AlertDialogPortal — Renders dialog outside DOM tree via AlertDialogPrimitive.Portal. [verified]
+- [fn] AlertDialogOverlay — Blurred backdrop (Backdrop primitive) with fade-in/out animations and z-50. [verified]
+- [fn] AlertDialogContent — Popup container accepting size prop (default|sm); adds grid layout, rounded-xl, popover colours, and enter/exit zoom animations. [verified]
+- [fn] AlertDialogHeader — Flex/grid header region; adapts layout when media slot is present via has-data-[slot] selectors. [verified]
+- [fn] AlertDialogFooter — Footer bar with muted background, border-t, and two-column grid in size=sm. [verified]
+- [fn] AlertDialogMedia — Icon/image container (10×10) placed in header; triggers grid-row-span adjustments via data-slot detection. [verified]
+- [fn] AlertDialogTitle — Accessible title (AlertDialogPrimitive.Title); shifts to col-start-2 when media present. [verified]
+- [fn] AlertDialogDescription — Muted, balanced description text; inlines underline styles for child anchors. [verified]
+- [fn] AlertDialogAction — Primary action rendered as Button; passes className and all Button props through. [verified]
+- [fn] AlertDialogCancel — Dismiss action using AlertDialogPrimitive.Close rendered as a Button via the render prop pattern; defaults to outline/default size. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -158,13 +155,7 @@ No automated tests. Manual check: open any editor dialog (e.g. delete-section co
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

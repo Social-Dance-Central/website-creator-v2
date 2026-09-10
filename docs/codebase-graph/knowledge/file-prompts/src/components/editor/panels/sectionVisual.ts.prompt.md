@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionVisual.ts",
   "purpose": "Maps a section type to its category and the category's tinted tile colours (background + foreground) for the category icon tiles used by the redesigned Sections/Pages panels. Colours mirror the design mock.",
   "confidence": "heuristic",
-  "reviewed_hash": "b66d7fab5abd",
+  "reviewed_hash": "7ba22cbf409f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,21 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" loc="57" blast_radius="medium" current_hash="b66d7fab5abd" review_status="verified">
+<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" blast_radius="medium" current_hash="7ba22cbf409f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Maps a section type to its category and the category's tinted tile colours (background + foreground) for the category icon tiles used by the redesigned Sections/Pages panels. Colours mirror the design mock.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionCategory (line 30, exported) — The section type's category (falls back to "content" for unknown/page-node types). [docstring]
-- [fn] getCategoryTileClass (line 49, exported) — Icon-tile classes (bg + ink) for a category. [docstring]
-- [fn] getSectionTileClass (line 54, exported) — Icon-tile classes for a section type — the common `getCategoryTileClass(getSectionCategory(t))`. [docstring]
+- [fn] getSectionCategory (exported) — The section type's category (falls back to "content" for unknown/page-node types). [docstring]
+- [fn] getCategoryTileClass (exported) — Icon-tile classes (bg + ink) for a category. [docstring]
+- [fn] getSectionTileClass (exported) — Icon-tile classes for a section type — the common `getCategoryTileClass(getSectionCategory(t))`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,13 +74,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

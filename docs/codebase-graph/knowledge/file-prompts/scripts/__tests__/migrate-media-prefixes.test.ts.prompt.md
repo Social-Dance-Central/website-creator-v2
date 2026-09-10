@@ -6,7 +6,6 @@
   "path": "scripts/__tests__/migrate-media-prefixes.test.ts",
   "purpose": "Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe, own/variant/foreign classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection (incl. og_image_url-only and translation-only references), the async R2 destination-key resolver (in-memory exists predicate — no network), longest-first URL rewrite (rewriteJsonValue/rewriteStringValue don't mangle a variant URL of the original), variantDeletionKeys selecting only the original + its own variants (never a sibling prefix), plus the two-phase deferred-delete logic: deletableOldKeys (exclusive-only), delete-keys base64 round-trip + malformed-payload rejection + DELETE-AFTER-REPUBLISH block, partitionKeysBySharing safety re-check (refuses a still-referenced key), and parseArgs mode routing (migrate vs. standalone delete).",
   "confidence": "verified",
-  "reviewed_hash": "2795c9a17742",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/__tests__/migrate-media-prefixes.test.ts" language="ts" loc="482" blast_radius="low" current_hash="2795c9a17742" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe, own/variant/foreign classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection (incl. og_image_url-only and translation-only references), the async R2 destination-key resolver (in-memory exists predicate — no network), longest-first URL rewrite (rewriteJsonValue/rewriteStringValue don't mangle a variant URL of the original), variantDeletionKeys selecting only the original + its own variants (never a sibling prefix), plus the two-phase deferred-delete logic: deletableOldKeys (exclusive-only), delete-keys base64 round-trip + malformed-payload rejection + DELETE-AFTER-REPUBLISH block, partitionKeysBySharing safety re-check (refuses a still-referenced key), and parseArgs mode routing (migrate vs. standalone delete).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/__tests__/migrate-media-prefixes.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

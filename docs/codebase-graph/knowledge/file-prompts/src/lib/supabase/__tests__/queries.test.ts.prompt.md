@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/queries.test.ts",
   "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
   "confidence": "verified",
-  "reviewed_hash": "6c641b8a51db",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="722" blast_radius="low" current_hash="6c641b8a51db" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

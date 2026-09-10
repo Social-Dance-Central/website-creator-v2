@@ -6,7 +6,7 @@
   "path": "src/components/shared/RichButtonLabel.tsx",
   "purpose": "Render a CTA button label as a sanitized inline <span> supporting **bold** and *italic* markdown, without block-level rich-text styling or link parsing.",
   "confidence": "inferred",
-  "reviewed_hash": "92b253eb43c7",
+  "reviewed_hash": "56cbe08f9a0f",
   "symbols": {
     "RichButtonLabel": {
       "purpose": "Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" loc="30" blast_radius="high" current_hash="92b253eb43c7" review_status="verified">
+<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" blast_radius="high" current_hash="56cbe08f9a0f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a CTA button label as a sanitized inline <span> supporting **bold** and *italic* markdown, without block-level rich-text styling or link parsing.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RichButtonLabel (line 18, exported) — Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>. [verified]
+- [fn] RichButtonLabel (exported) — Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ No automated tests. Manual verification: set a CTA label with **bold** and *ital
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

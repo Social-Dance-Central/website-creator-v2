@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageEditor.tsx",
   "purpose": "Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.",
   "confidence": "verified",
-  "reviewed_hash": "38959f9161cf",
+  "reviewed_hash": "7e58dd3a47e6",
   "symbols": {
     "LanguageEditor": {
       "purpose": "Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="38959f9161cf" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" blast_radius="medium" current_hash="7e58dd3a47e6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageEditor (line 43, exported) — Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default [verified]
+- [fn] LanguageEditor (exported) — Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Run: `npx vitest run src/components/editor/panels/__tests__/LanguageEditor.test.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

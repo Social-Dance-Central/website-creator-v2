@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/VideoEditor.tsx",
   "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.",
   "confidence": "verified",
-  "reviewed_hash": "3809618f28b7",
+  "reviewed_hash": "0e023c983abe",
   "symbols": {
     "VideoEditor": {
       "purpose": "Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" loc="69" blast_radius="medium" current_hash="3809618f28b7" review_status="verified">
+<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" blast_radius="medium" current_hash="0e023c983abe" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 videoType controls which input is shown: "youtube" and "vimeo" show a URL text field; "upload" shows the VideoUpload component. The caption field is always visible regardless of videoType. pageId is forwarded to VideoUpload to scope uploaded files to the correct page.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ videoType controls which input is shown: "youtube" and "vimeo" show a URL text f
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] VideoEditor (line 14, exported) — Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType. [verified]
+- [fn] VideoEditor (exported) — Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ No test file covers this component. Manual verification: open a video section in
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

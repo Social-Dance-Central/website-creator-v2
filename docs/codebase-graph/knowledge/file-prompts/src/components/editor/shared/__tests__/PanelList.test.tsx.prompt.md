@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/PanelList.test.tsx",
   "purpose": "Unit tests for <PanelList>: single-open (opening B closes A), localStorage persistence + restore, filter hides non-matches and auto-opens a lone match, and collapse-all sets null.",
   "confidence": "heuristic",
-  "reviewed_hash": "55b3d932d190",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/PanelList.test.tsx" language="tsx" loc="68" blast_radius="low" current_hash="55b3d932d190" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for <PanelList>: single-open (opening B closes A), localStorage persistence + restore, filter hides non-matches and auto-opens a lone match, and collapse-all sets null.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/PanelList.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

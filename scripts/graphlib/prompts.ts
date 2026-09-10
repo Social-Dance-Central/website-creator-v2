@@ -13,12 +13,29 @@
  *     on parse. Content anywhere else is a hard build error (never silently
  *     dropped) — the guard tells the agent which line to move into a span.
  *
- * Test files use a light template (purpose + covers + testing-notes only).
+ * Test files use a light template (META purpose + covers + testing-notes only) and are
+ * untracked: no `reviewed_hash`, no freshness attributes — see `trackingFor`.
  */
 import path from "node:path";
 import { isTestPath } from "./structural.ts";
 import { SEMANTIC_SPAN_IDS } from "./types.ts";
-import type { Confidence, Criticality, PromptMeta, Relationship, SemanticSpanId } from "./types.ts";
+import type {
+  Confidence,
+  Criticality,
+  PromptMeta,
+  Relationship,
+  ReviewStatus,
+  ReviewTracking,
+  SemanticSpanId,
+} from "./types.ts";
+
+/**
+ * Test files describe what they cover; they make no reviewed claim about behaviour,
+ * so they carry no `reviewed_hash` and never go stale. Everything else is hash-tracked.
+ */
+export function trackingFor(relPath: string): ReviewTracking {
+  return isTestPath(relPath) ? "none" : "hash";
+}
 
 export const KNOWLEDGE_DIR_REL = "docs/codebase-graph/knowledge";
 export const PROMPTS_DIR_REL = `${KNOWLEDGE_DIR_REL}/file-prompts`;
@@ -186,13 +203,16 @@ export function normalizeMeta(raw: unknown, relPath: string): { meta: PromptMeta
   return { meta, errors };
 }
 
-/** Deterministic META serialization: fixed key order, sorted symbol names, 2-space indent. */
-export function serializeMeta(meta: PromptMeta): string {
+/**
+ * Deterministic META serialization: fixed key order, sorted symbol names, 2-space indent.
+ * `reviewed_hash` is omitted for untracked (test) files — see `trackingFor`.
+ */
+export function serializeMeta(meta: PromptMeta, tracking: ReviewTracking = trackingFor(meta.path)): string {
   const ordered = {
     path: meta.path,
     purpose: meta.purpose,
     confidence: meta.confidence,
-    reviewed_hash: meta.reviewed_hash,
+    ...(tracking === "hash" ? { reviewed_hash: meta.reviewed_hash } : {}),
     symbols: Object.fromEntries(
       Object.entries(meta.symbols)
         .sort(([a], [b]) => a.localeCompare(b))
@@ -318,7 +338,9 @@ export function parsePromptFile(text: string, relPath: string): ParsedPrompt {
       mode.body.push(line);
       continue;
     }
-    // mode.kind === "auto" — bodies are regenerated; discard.
+    // mode.kind === "auto" — bodies are regenerated; discard. This is also what retires
+    // the legacy AUTO span `purpose` (a verbatim echo of META.purpose or its [FILL:]
+    // placeholder): it never reaches `chrome`, so the guard below never sees it.
     const aEnd = AUTO_END.exec(line);
     if (aEnd) {
       if (aEnd[1] !== mode.id) {
@@ -340,10 +362,10 @@ export function parsePromptFile(text: string, relPath: string): ParsedPrompt {
 
 export interface AutoSections {
   language: string;
-  loc: number;
   blastRadius: "high" | "medium" | "low";
+  /** Ignored when the file is untracked (light template). */
   currentHash: string;
-  reviewStatus: "verified" | "stale" | "unreviewed";
+  reviewStatus: ReviewStatus;
   owns: string[];
   dependsOn: string[];
   dependedOnBy: string[];
@@ -363,14 +385,13 @@ function semanticSpan(id: SemanticSpanId, spans: Partial<Record<SemanticSpanId, 
   return [`<!-- SEMANTIC:BEGIN ${id} -->`, ...(body ? [body] : []), `<!-- SEMANTIC:END ${id} -->`];
 }
 
-const CHANGE_PROTOCOL_DEFAULT = [
-  "Before editing this file, read every high-criticality entry in <depended_on_by>.",
-  "Do not rename or change the signature of exported symbols without updating every",
-  "inbound `calls`/`imports` edge listed above. Any change touching names in",
-  "<shared_state> requires re-checking every file that shares them. After editing,",
-  "update this prompt's META/SEMANTIC content if behavior changed, re-stamp with",
-  "`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.",
-  "If a change would introduce an import cycle, stop and restructure instead.",
+/**
+ * The generic protocol used to be inlined into every full-template prompt — 383
+ * byte-identical copies of the same paragraph. It lives in HANDOFF.md now; prompts
+ * carry a pointer, and the SEMANTIC span below it holds whatever is specific to the file.
+ */
+const CHANGE_PROTOCOL_POINTER = [
+  "Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).",
 ];
 
 export function renderPromptFile(
@@ -380,24 +401,25 @@ export function renderPromptFile(
 ): string {
   const relPath = meta.path;
   const light = isTestPath(relPath);
-  const purposeLine = meta.purpose || "[FILL: one verb-first sentence — what does this file do?]";
+  const tracking = trackingFor(relPath);
+  // Untracked (test) files carry no freshness attrs. No template carries a line count:
+  // it would rewrite this committed line on every comment-only edit, which the
+  // normalised hash deliberately ignores.
   const attrs = [
     `path="${relPath}"`,
     `language="${auto.language}"`,
-    `loc="${String(auto.loc)}"`,
-    `blast_radius="${auto.blastRadius}"`,
-    `current_hash="${auto.currentHash}"`,
-    `review_status="${auto.reviewStatus}"`,
-    ...(light ? ['template="light"'] : []),
+    ...(light
+      ? ['template="light"']
+      : [
+          `blast_radius="${auto.blastRadius}"`,
+          `current_hash="${auto.currentHash}"`,
+          `review_status="${auto.reviewStatus}"`,
+        ]),
   ].join(" ");
 
   const out: string[] = [HEADER, ""];
-  out.push(META_BEGIN, "```json", serializeMeta(meta), "```", META_END, "");
+  out.push(META_BEGIN, "```json", serializeMeta(meta, tracking), "```", META_END, "");
   out.push(`<file_context ${attrs}>`, "");
-  out.push("<purpose>");
-  out.push(...autoSpan("purpose", [purposeLine]));
-  if (!light) out.push(...semanticSpan("purpose-notes", spans));
-  out.push("</purpose>", "");
 
   if (light) {
     out.push("<covers>");
@@ -409,6 +431,12 @@ export function renderPromptFile(
     out.push("</file_context>");
     return out.join("\n") + "\n";
   }
+
+  // The file's own purpose is in META directly above; echoing it here would store the
+  // same sentence twice in one file.
+  out.push("<purpose>");
+  out.push(...semanticSpan("purpose-notes", spans));
+  out.push("</purpose>", "");
 
   out.push("<owns>");
   out.push(...autoSpan("owns", auto.owns));
@@ -439,7 +467,7 @@ export function renderPromptFile(
   out.push(...semanticSpan("testing-notes", spans));
   out.push("</testing>", "");
   out.push("<change_protocol>");
-  out.push(...autoSpan("change-protocol-default", CHANGE_PROTOCOL_DEFAULT));
+  out.push(...autoSpan("change-protocol-default", CHANGE_PROTOCOL_POINTER));
   out.push(...semanticSpan("change-protocol", spans));
   out.push("</change_protocol>", "");
   out.push("</file_context>");
@@ -453,8 +481,27 @@ export function renderPromptFile(
 const isFileContextLine = (l: string): boolean => l.startsWith("<file_context ");
 
 /**
+ * Builder chrome that earlier prompt-doc v1 renders emitted and the current template no
+ * longer does. Every entry was pure regenerable structure — never agent-authored — so
+ * dropping it on the one-time re-render loses nothing:
+ *
+ *   - `<purpose>` / `</purpose>`: the light (test) template used to wrap an AUTO span
+ *     `purpose` that echoed META.purpose verbatim (or a `[FILL: …]` placeholder). The
+ *     light template has no <purpose> block any more; the full template still emits the
+ *     tags, so for it they are ordinary allowed chrome.
+ *   - The old AUTO span `purpose` itself needs no entry: AUTO bodies are regenerated and
+ *     never reach `chrome` (see `parsePromptFile`), so it is dropped like any AUTO span.
+ *
+ * Keep this an explicit allowlist. The general rule — any other chrome line that the
+ * re-render would drop is a hard error — must stay intact so a real stray sentence is
+ * still caught.
+ */
+const LEGACY_REGENERABLE_CHROME: ReadonlySet<string> = new Set(["<purpose>", "</purpose>"]);
+
+/**
  * Every non-empty chrome line of the input must exist in the rendered output's
- * chrome (the <file_context …> attr line is exempt — its hashes/attrs move).
+ * chrome (the <file_context …> attr line is exempt — its hashes/attrs move; and the
+ * `LEGACY_REGENERABLE_CHROME` lines are tolerated so old renders migrate cleanly).
  * Anything else would be silently dropped by the re-render → hard error.
  */
 export function strayContentErrors(inputChrome: string[], renderedText: string, relPath: string): string[] {
@@ -463,7 +510,7 @@ export function strayContentErrors(inputChrome: string[], renderedText: string, 
   const errors: string[] = [];
   for (const line of inputChrome) {
     const t = line.trim();
-    if (t === "" || allowed.has(t) || isFileContextLine(t)) continue;
+    if (t === "" || allowed.has(t) || isFileContextLine(t) || LEGACY_REGENERABLE_CHROME.has(t)) continue;
     errors.push(
       `${promptPathFor(relPath)}: content outside META/SEMANTIC spans would be lost: "${t.slice(0, 80)}" — move it into a SEMANTIC span`,
     );

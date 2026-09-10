@@ -6,7 +6,7 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse one pool-capped pg-boss client (max 2, no cron/maintenance) for queue writes and readiness, with finite connection and query deadlines, releasing the pool if its lazy start fails.",
   "confidence": "verified",
-  "reviewed_hash": "c46fd66251e8",
+  "reviewed_hash": "f1dc18a46a3a",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" loc="168" blast_radius="medium" current_hash="c46fd66251e8" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="f1dc18a46a3a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Reuse one pool-capped pg-boss client (max 2, no cron/maintenance) for queue writes and readiness, with finite connection and query deadlines, releasing the pool if its lazy start fails.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isQueueConfigured (line 46, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
-- [fn] getBoss (line 55) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX, schedule/supervise off), memoized via bossPromise; on start failure resets the memo AND closes the orphaned pool via releasePgBoss so a later request retries with a fresh instance. [verified]
-- [fn] enqueue (line 106, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
-- [fn] checkQueueConnection (line 133, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
-- [fn] stopWebBoss (line 146, exported) — Mark the module shutting down (getBoss() then rejects instead of opening a new pool), gracefully stop the shared instance if it was ever started, then releasePgBoss() as a bounded fallback so the pool is closed even if graceful stop rejected. [verified]
+- [fn] isQueueConfigured (exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
+- [fn] getBoss — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX, schedule/supervise off), memoized via bossPromise; on start failure resets the memo AND closes the orphaned pool via releasePgBoss so a later request retries with a fresh instance. [verified]
+- [fn] enqueue (exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
+- [fn] checkQueueConnection (exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
+- [fn] stopWebBoss (exported) — Mark the module shutting down (getBoss() then rejects instead of opening a new pool), gracefully stop the shared instance if it was ever started, then releasePgBoss() as a bounded fallback so the pool is closed even if graceful stop rejected. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,13 +114,7 @@ Reuse one pool-capped pg-boss client (max 2, no cron/maintenance) for queue writ
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

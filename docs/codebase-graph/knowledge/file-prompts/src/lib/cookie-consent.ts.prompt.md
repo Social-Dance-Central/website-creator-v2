@@ -6,7 +6,7 @@
   "path": "src/lib/cookie-consent.ts",
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
-  "reviewed_hash": "94d984c40e74",
+  "reviewed_hash": "bd3d7c5c2f44",
   "symbols": {
     "getBannerSeen": {
       "purpose": "Read and schema-validate the banner-seen storage record without checking its age.",
@@ -31,28 +31,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/cookie-consent.ts" language="ts" loc="127" blast_radius="medium" current_hash="94d984c40e74" review_status="verified">
+<file_context path="src/lib/cookie-consent.ts" language="ts" blast_radius="medium" current_hash="bd3d7c5c2f44" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isExpired (line 42) — True when an ISO timestamp is missing, unparseable, or older than the consent TTL. [docstring]
-- [fn] getPosthog (line 58, exported) — Returns the PostHog global if the (exported) page loaded it, else undefined. [docstring]
-- [fn] getCookiePreferences (line 64, exported) — The raw stored preference, regardless of age (null if absent/invalid). [docstring]
-- [fn] getActiveCookiePreferences (line 72, exported) — The stored preference only if it is still within the consent TTL. [docstring]
-- [fn] saveCookiePreferences (line 78, exported) — Persist the supplied preferences through the shared storage adapter without applying tracker side effects. [inferred]
-- [fn] getBannerSeen (line 82) — Read and schema-validate the banner-seen storage record without checking its age. [inferred]
-- [fn] hasBannerBeenSeen (line 86, exported) — Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner. [inferred]
-- [fn] markBannerSeen (line 90, exported) — Persist the supplied timestamp as the banner-seen record. [inferred]
-- [fn] shouldShowBanner (line 99, exported) — Whether the first-visit banner should be shown. [docstring]
-- [fn] applyPosthogConsent (line 112, exported) — Push the current stored decision into PostHog. [docstring]
+- [fn] isExpired — True when an ISO timestamp is missing, unparseable, or older than the consent TTL. [docstring]
+- [fn] getPosthog (exported) — Returns the PostHog global if the (exported) page loaded it, else undefined. [docstring]
+- [fn] getCookiePreferences (exported) — The raw stored preference, regardless of age (null if absent/invalid). [docstring]
+- [fn] getActiveCookiePreferences (exported) — The stored preference only if it is still within the consent TTL. [docstring]
+- [fn] saveCookiePreferences (exported) — Persist the supplied preferences through the shared storage adapter without applying tracker side effects. [inferred]
+- [fn] getBannerSeen — Read and schema-validate the banner-seen storage record without checking its age. [inferred]
+- [fn] hasBannerBeenSeen (exported) — Report whether a valid banner-seen record exists; TTL decisions belong to shouldShowBanner. [inferred]
+- [fn] markBannerSeen (exported) — Persist the supplied timestamp as the banner-seen record. [inferred]
+- [fn] shouldShowBanner (exported) — Whether the first-visit banner should be shown. [docstring]
+- [fn] applyPosthogConsent (exported) — Push the current stored decision into PostHog. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -110,13 +107,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/CdnPicture.tsx",
   "purpose": "Render responsive AVIF/WebP picture sources with an image fallback and delegated CDN error recovery.",
   "confidence": "verified",
-  "reviewed_hash": "fe00f6972ce5",
+  "reviewed_hash": "4f9fc9d7e1f3",
   "symbols": {
     "CdnPicture": {
       "purpose": "Build picture sources from media URLs and widths, then render the image with caller-provided attributes.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CdnPicture.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="fe00f6972ce5" review_status="verified">
+<file_context path="src/components/public/CdnPicture.tsx" language="tsx" blast_radius="medium" current_hash="4f9fc9d7e1f3" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render responsive AVIF/WebP picture sources with an image fallback and delegated CDN error recovery.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - cdnPictureSources decides eligibility and source URLs. imgProps are spread last and may override the default image error handler; fallback behavior is tested without such an override.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Render responsive AVIF/WebP picture sources with an image fallback and delegated
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CdnPicture (line 38, exported) — Build picture sources from media URLs and widths, then render the image with caller-provided attributes. [verified]
+- [fn] CdnPicture (exported) — Build picture sources from media URLs and widths, then render the image with caller-provided attributes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,13 +78,7 @@ Render responsive AVIF/WebP picture sources with an image fallback and delegated
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

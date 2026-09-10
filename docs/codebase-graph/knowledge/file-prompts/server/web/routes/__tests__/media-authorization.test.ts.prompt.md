@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/media-authorization.test.ts",
   "purpose": "Verify media deletion with real authentication/admin middleware and mocked external Supabase/R2 boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "bc953554bfac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" loc="82" blast_radius="low" current_hash="bc953554bfac" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify media deletion with real authentication/admin middleware and mocked external Supabase/R2 boundaries.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

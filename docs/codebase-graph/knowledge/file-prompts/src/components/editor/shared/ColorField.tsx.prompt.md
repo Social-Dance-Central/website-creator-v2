@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorField.tsx",
   "purpose": "Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.",
   "confidence": "verified",
-  "reviewed_hash": "cb07c1e59d7a",
+  "reviewed_hash": "e1881ca19e32",
   "symbols": {
     "ColorField": {
       "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" loc="154" blast_radius="high" current_hash="cb07c1e59d7a" review_status="verified">
+<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" blast_radius="high" current_hash="e1881ca19e32" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorField (line 44, exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
+- [fn] ColorField (exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ Tests cover: swatch always gets valid hex (fallback, uppercase normalization), t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

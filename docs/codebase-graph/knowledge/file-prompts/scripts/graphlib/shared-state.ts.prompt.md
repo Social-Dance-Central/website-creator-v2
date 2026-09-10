@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/shared-state.ts",
   "purpose": "Derive shared_globals node annotations and shares_data_with edges by combining the curated SHARED_STATE_REGISTRY with syntactically detected zustand/context globals.",
   "confidence": "verified",
-  "reviewed_hash": "c151408aad52",
+  "reviewed_hash": "2051e5dce150",
   "symbols": {
     "deriveSharedState": {
       "purpose": "Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/shared-state.ts" language="ts" loc="104" blast_radius="medium" current_hash="c151408aad52" review_status="verified">
+<file_context path="scripts/graphlib/shared-state.ts" language="ts" blast_radius="medium" current_hash="2051e5dce150" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Derive shared_globals node annotations and shares_data_with edges by combining the curated SHARED_STATE_REGISTRY with syntactically detected zustand/context globals.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `SHARED_STATE_REGISTRY` is the authoritative extension point: adding a new entry here is the only way to give a file `shares_data_with` edges based on import coupling (used for `env.ts`) rather than call coupling (used for zustand stores and the R2 bucket). Syntactic detection from `scan.ts` supplements the registry for any zustand/context globals not yet listed, but registry entries take precedence and fix the criticality/basis.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,7 +33,7 @@ Derive shared_globals node annotations and shares_data_with edges by combining t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] deriveSharedState (line 51, exported) — Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file. [verified]
+- [fn] deriveSharedState (exported) — Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ Derive shared_globals node annotations and shares_data_with edges by combining t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.

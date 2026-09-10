@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "4c04fbc39fb6",
+  "reviewed_hash": "503afcb8da00",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="286" blast_radius="medium" current_hash="4c04fbc39fb6" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="medium" current_hash="503afcb8da00" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - This route is gated behind `import.meta.env.DEV` in App.tsx and is unreachable in production builds.
 - The SAMPLE_PAGE fixture intentionally uses a non-blue (forest-green) theme to exercise the card glow color-tracking fix.
@@ -33,9 +30,9 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildGallerySection (line 183) — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
-- [fn] buildTicketTailorSection (line 219) — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
-- [fn] DevEditorPreview (line 238, exported) — default export dev harness component [verified]
+- [fn] buildGallerySection — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
+- [fn] buildTicketTailorSection — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
+- [fn] DevEditorPreview (exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

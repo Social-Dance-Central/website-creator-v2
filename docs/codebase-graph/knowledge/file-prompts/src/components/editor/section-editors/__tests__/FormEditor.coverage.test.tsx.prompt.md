@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/FormEditor.coverage.test.tsx",
   "purpose": "Cover FormEditor gaps: checkbox/file type switches, option removal, spam-protection defaults, and numeric parse fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "1501d32b94c3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/FormEditor.coverage.test.tsx" language="tsx" loc="249" blast_radius="low" current_hash="1501d32b94c3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover FormEditor gaps: checkbox/file type switches, option removal, spam-protection defaults, and numeric parse fallbacks.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/FormEditor.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

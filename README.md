@@ -30,8 +30,9 @@ before submitting changes.
   codebase graph, reusing the shared editor-chrome kit, and the "Adding a new section type" runbook.
 - [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — one-line definitions for terms used across the docs and
   codebase (chrome vs site tokens, Surface A/B, panels, sections, and more).
-- [Codebase graph + knowledge layer](docs/codebase-graph/knowledge/HANDOFF.md) — how to traverse the
-  committed semantic graph; [`INSIGHTS.md`](docs/codebase-graph/knowledge/INSIGHTS.md) is the
+- [Codebase knowledge graph](docs/codebase-graph/knowledge/HANDOFF.md) — how to traverse the
+  committed graph (files, symbols, endpoints, edges, per-file prompts);
+  [`INSIGHTS.md`](docs/codebase-graph/knowledge/INSIGHTS.md) is the
   architecture overview + known risks.
 - [Publish / Export pipeline](docs/publish-export-pipeline.md) — how Publish generates a site and pushes it to GitHub, the two-service Railway topology, required env vars, and the operational gotchas (read before touching the export worker, GitHub integration, or deploy config).
 - [`docs/history/`](docs/history/) — point-in-time audits (historical); do not treat open items in

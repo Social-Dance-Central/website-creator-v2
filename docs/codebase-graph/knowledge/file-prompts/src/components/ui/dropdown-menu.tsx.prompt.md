@@ -6,7 +6,7 @@
   "path": "src/components/ui/dropdown-menu.tsx",
   "purpose": "Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkbox items, radio items, sub-menus, separators, shortcuts, and default/destructive variants.",
   "confidence": "verified",
-  "reviewed_hash": "b4150b838b53",
+  "reviewed_hash": "115df68fa430",
   "symbols": {
     "DropdownMenu": {
       "purpose": "root Menu.Root wrapper",
@@ -75,33 +75,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" loc="269" blast_radius="medium" current_hash="b4150b838b53" review_status="verified">
+<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" blast_radius="medium" current_hash="115df68fa430" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkbox items, radio items, sub-menus, separators, shortcuts, and default/destructive variants.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DropdownMenu (line 9) — root Menu.Root wrapper [verified]
-- [fn] DropdownMenuPortal (line 13) — thin portal wrapper [verified]
-- [fn] DropdownMenuTrigger (line 17) — thin trigger wrapper [verified]
-- [fn] DropdownMenuContent (line 21) — positioned popup with slide/fade animations; owns positioner defaults (bottom/start/4px) [verified]
-- [fn] DropdownMenuGroup (line 52) — thin group wrapper [verified]
-- [fn] DropdownMenuLabel (line 56) — muted group label; inset prop shifts left padding [verified]
-- [fn] DropdownMenuItem (line 76) — interactive item; default/destructive variant via data-variant [verified]
-- [fn] DropdownMenuSub (line 99) — submenu root wrapper [verified]
-- [fn] DropdownMenuSubTrigger (line 103) — submenu trigger with auto ChevronRight [verified]
-- [fn] DropdownMenuSubContent (line 127) — reuses DropdownMenuContent with w-auto/min-w overrides [verified]
-- [fn] DropdownMenuCheckboxItem (line 148) — item with right-side CheckIcon indicator [verified]
-- [fn] DropdownMenuRadioGroup (line 182) — radio group wrapper [verified]
-- [fn] DropdownMenuRadioItem (line 191) — item with right-side CheckIcon radio indicator [verified]
-- [fn] DropdownMenuSeparator (line 223) — full-width 1px border divider [verified]
-- [fn] DropdownMenuShortcut (line 236) — right-aligned keyboard shortcut label [verified]
+- [fn] DropdownMenu — root Menu.Root wrapper [verified]
+- [fn] DropdownMenuPortal — thin portal wrapper [verified]
+- [fn] DropdownMenuTrigger — thin trigger wrapper [verified]
+- [fn] DropdownMenuContent — positioned popup with slide/fade animations; owns positioner defaults (bottom/start/4px) [verified]
+- [fn] DropdownMenuGroup — thin group wrapper [verified]
+- [fn] DropdownMenuLabel — muted group label; inset prop shifts left padding [verified]
+- [fn] DropdownMenuItem — interactive item; default/destructive variant via data-variant [verified]
+- [fn] DropdownMenuSub — submenu root wrapper [verified]
+- [fn] DropdownMenuSubTrigger — submenu trigger with auto ChevronRight [verified]
+- [fn] DropdownMenuSubContent — reuses DropdownMenuContent with w-auto/min-w overrides [verified]
+- [fn] DropdownMenuCheckboxItem — item with right-side CheckIcon indicator [verified]
+- [fn] DropdownMenuRadioGroup — radio group wrapper [verified]
+- [fn] DropdownMenuRadioItem — item with right-side CheckIcon radio indicator [verified]
+- [fn] DropdownMenuSeparator — full-width 1px border divider [verified]
+- [fn] DropdownMenuShortcut — right-aligned keyboard shortcut label [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -161,13 +158,7 @@ No automated tests. Manual: verify open/close, keyboard navigation, destructive 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

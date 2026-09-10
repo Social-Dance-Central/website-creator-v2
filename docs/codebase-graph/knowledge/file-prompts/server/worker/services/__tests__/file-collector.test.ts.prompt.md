@@ -6,7 +6,6 @@
   "path": "server/worker/services/__tests__/file-collector.test.ts",
   "purpose": "Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.",
   "confidence": "verified",
-  "reviewed_hash": "cf95906107bd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" loc="421" blast_radius="low" current_hash="cf95906107bd" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

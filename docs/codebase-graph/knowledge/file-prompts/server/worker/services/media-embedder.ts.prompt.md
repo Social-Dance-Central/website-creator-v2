@@ -6,7 +6,7 @@
   "path": "server/worker/services/media-embedder.ts",
   "purpose": "Extract external media URLs from page/blog data, download them to disk under exportDir/media/, and rewrite the page data to use local paths for the static export.",
   "confidence": "verified",
-  "reviewed_hash": "d5e13721d609",
+  "reviewed_hash": "a6f6d6fd8657",
   "symbols": {
     "addUrlToMap": {
       "purpose": "Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath",
@@ -75,33 +75,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" loc="472" blast_radius="medium" current_hash="d5e13721d609" review_status="verified">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="a6f6d6fd8657" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Extract external media URLs from page/blog data, download them to disk under exportDir/media/, and rewrite the page data to use local paths for the static export.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] simpleHash (line 48) — Compute a simple 32-bit integer hash of a string (used to disambiguate filenames) [verified]
-- [fn] urlToFilename (line 58) — Convert an external URL to a deterministic local filename: sanitize path segment + 8-char hash suffix [verified]
-- [fn] getExtensionFromUrl (line 84) — Detect image extension from URL by substring match against IMAGE_EXTENSIONS set [verified]
-- [fn] isExcludedUrl (line 92) — Return true for video-hosting domains (YouTube/Vimeo/etc.) and video-extension URLs — these are not downloaded [verified]
-- [fn] isHttpsUrl (line 110) — Type guard: value is a string starting with https:// [verified]
-- [fn] getSupabaseThumbUrl (line 116) — Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails [verified]
-- [fn] addUrlToMap (line 124) — Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath [verified]
-- [fn] extractFieldUrls (line 152) — Walk known page and blog image fields (logo, favicon, seo_image, hero_image, etc.) to collect URLs [verified]
-- [fn] extractSectionImageUrls (line 181) — Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment [verified]
-- [fn] extractPatternUrls (line 224) — Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex [verified]
-- [fn] extractMediaUrls (line 252, exported) — Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[] [verified]
-- [fn] rewriteMediaUrls (line 262, exported) — Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths [verified]
-- [fn] streamToDisk (line 291) — Stream media through a 10MB byte limiter under a 30s deadline; cancel failures, remove temporary files and atomically rename successes. [verified]
-- [fn] downloadMediaFiles (line 353, exported) — Download all MediaMappings in batches of 5 (concurrent); returns DiskFile[] and string[] errors [verified]
-- [fn] embedMedia (line 430, exported) — Full pipeline: extractMediaUrls → downloadMediaFiles → rewriteMediaUrls for page and blog data [verified]
+- [fn] simpleHash — Compute a simple 32-bit integer hash of a string (used to disambiguate filenames) [verified]
+- [fn] urlToFilename — Convert an external URL to a deterministic local filename: sanitize path segment + 8-char hash suffix [verified]
+- [fn] getExtensionFromUrl — Detect image extension from URL by substring match against IMAGE_EXTENSIONS set [verified]
+- [fn] isExcludedUrl — Return true for video-hosting domains (YouTube/Vimeo/etc.) and video-extension URLs — these are not downloaded [verified]
+- [fn] isHttpsUrl — Type guard: value is a string starting with https:// [verified]
+- [fn] getSupabaseThumbUrl — Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails [verified]
+- [fn] addUrlToMap — Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath [verified]
+- [fn] extractFieldUrls — Walk known page and blog image fields (logo, favicon, seo_image, hero_image, etc.) to collect URLs [verified]
+- [fn] extractSectionImageUrls — Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment [verified]
+- [fn] extractPatternUrls — Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex [verified]
+- [fn] extractMediaUrls (exported) — Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[] [verified]
+- [fn] rewriteMediaUrls (exported) — Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths [verified]
+- [fn] streamToDisk — Stream media through a 10MB byte limiter under a 30s deadline; cancel failures, remove temporary files and atomically rename successes. [verified]
+- [fn] downloadMediaFiles (exported) — Download all MediaMappings in batches of 5 (concurrent); returns DiskFile[] and string[] errors [verified]
+- [fn] embedMedia (exported) — Full pipeline: extractMediaUrls → downloadMediaFiles → rewriteMediaUrls for page and blog data [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -163,13 +160,7 @@ Run: `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

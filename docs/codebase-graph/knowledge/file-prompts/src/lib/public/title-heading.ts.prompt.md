@@ -6,7 +6,7 @@
   "path": "src/lib/public/title-heading.ts",
   "purpose": "Map a section's TitleHeadingLevel (h1/h2/h3) to responsive Tailwind text-size classes for default and card layout variants.",
   "confidence": "verified",
-  "reviewed_hash": "e765e13371c4",
+  "reviewed_hash": "c4de39a0db82",
   "symbols": {
     "getTitleSizeClasses": {
       "purpose": "Return responsive Tailwind text-size classes for a given heading level and layout variant.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/title-heading.ts" language="ts" loc="32" blast_radius="medium" current_hash="e765e13371c4" review_status="verified">
+<file_context path="src/lib/public/title-heading.ts" language="ts" blast_radius="medium" current_hash="c4de39a0db82" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Map a section's TitleHeadingLevel (h1/h2/h3) to responsive Tailwind text-size classes for default and card layout variants.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Tailwind Preflight resets heading font-size to 1rem, so the semantic tag alone gives no visual size difference. These classes are the sole driver of visual heading scale for section titles.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,7 +33,7 @@ Tailwind Preflight resets heading font-size to 1rem, so the semantic tag alone g
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getTitleSizeClasses (line 14, exported) — Return responsive Tailwind text-size classes for a given heading level and layout variant. [verified]
+- [fn] getTitleSizeClasses (exported) — Return responsive Tailwind text-size classes for a given heading level and layout variant. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ Run: `npx vitest run src/lib/public/__tests__/title-heading.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

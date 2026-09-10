@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ShortcodeSection.tsx",
   "purpose": "Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injection, structurally identical to ScriptSection.",
   "confidence": "verified",
-  "reviewed_hash": "d0699e8d565c",
+  "reviewed_hash": "52a70f35c8d2",
   "symbols": {
     "ShortcodeSection": {
       "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="d0699e8d565c" review_status="verified">
+<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" blast_radius="medium" current_hash="52a70f35c8d2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injection, structurally identical to ScriptSection.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ShortcodeSection (line 14, exported) — default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode [verified]
+- [fn] ShortcodeSection (exported) — default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injec
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.",
   "confidence": "verified",
-  "reviewed_hash": "cd5c4c2c2dd9",
+  "reviewed_hash": "fb0f60e23ca7",
   "symbols": {
     "usePageCrud": {
       "purpose": "Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store.",
@@ -30,19 +30,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="178" blast_radius="medium" current_hash="cd5c4c2c2dd9" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="fb0f60e23ca7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 21, exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store. [verified]
+- [fn] usePageCrud (exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,13 +110,7 @@ Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Covers b
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

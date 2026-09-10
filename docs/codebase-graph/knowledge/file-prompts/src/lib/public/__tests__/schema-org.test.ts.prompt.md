@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/schema-org.test.ts",
   "purpose": "Unit tests for buildSchemaOrgSchemas (WebSite/Organization/FAQPage field-presence + multi-language) and getOgLocale mapping/fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "7a15046324b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/schema-org.test.ts" language="ts" loc="102" blast_radius="low" current_hash="7a15046324b6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for buildSchemaOrgSchemas (WebSite/Organization/FAQPage field-presence + multi-language) and getOgLocale mapping/fallback.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/schema-org.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

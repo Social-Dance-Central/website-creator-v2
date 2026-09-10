@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx",
   "purpose": "Verify AdvancedPanel accordion sections render and handle v1 import, ownership transfer, GitHub repo check, cookie consent, and color maintenance flows.",
   "confidence": "verified",
-  "reviewed_hash": "5d002b3a4a91",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.test.tsx" language="tsx" loc="737" blast_radius="low" current_hash="5d002b3a4a91" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify AdvancedPanel accordion sections render and handle v1 import, ownership transfer, GitHub repo check, cookie consent, and color maintenance flows.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

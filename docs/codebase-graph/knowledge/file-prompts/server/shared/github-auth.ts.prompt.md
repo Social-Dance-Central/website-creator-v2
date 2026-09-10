@@ -6,7 +6,7 @@
   "path": "server/shared/github-auth.ts",
   "purpose": "Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.",
   "confidence": "verified",
-  "reviewed_hash": "93fdd0c335dc",
+  "reviewed_hash": "9ef6d51b2f2d",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -55,12 +55,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" loc="249" blast_radius="medium" current_hash="93fdd0c335dc" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="9ef6d51b2f2d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope.
 <!-- SEMANTIC:END purpose-notes -->
@@ -68,16 +65,16 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pemNormalize (line 35) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
-- [fn] pemToDer (line 46) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
-- [fn] derToPem (line 55) — Encode a DER byte array to PEM format with the given header label. [verified]
-- [fn] asn1Len (line 61) — Encode an ASN.1 length field in DER form. [verified]
-- [fn] asn1 (line 72) — Encode a tag-length-value ASN.1 TLV structure. [verified]
-- [fn] concatBytes (line 81) — Concatenate multiple Uint8Array buffers into one. [verified]
-- [fn] pkcs1DerToPkcs8Der (line 92) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
-- [fn] generateGitHubAppJWT (line 108, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
-- [fn] getInstallationAccessToken (line 172, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
-- [fn] getInstallationOwner (line 216, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] pemNormalize — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
+- [fn] pemToDer — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
+- [fn] derToPem — Encode a DER byte array to PEM format with the given header label. [verified]
+- [fn] asn1Len — Encode an ASN.1 length field in DER form. [verified]
+- [fn] asn1 — Encode a tag-length-value ASN.1 TLV structure. [verified]
+- [fn] concatBytes — Concatenate multiple Uint8Array buffers into one. [verified]
+- [fn] pkcs1DerToPkcs8Der — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
+- [fn] generateGitHubAppJWT (exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
+- [fn] getInstallationAccessToken (exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
+- [fn] getInstallationOwner (exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -135,13 +132,7 @@ Route-level integration: `npx vitest run server/web/routes/__tests__/github.test
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Do not log, store, or expose key material beyond the PEM header line already logged. When changing JWT claim values (iat offset, exp window) verify against the GitHub App JWT documentation — GitHub enforces a 10-minute maximum. Any change to the PKCS#1→PKCS#8 conversion path must be validated against a real GitHub App private key before merging.

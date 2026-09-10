@@ -6,7 +6,7 @@
   "path": "scripts/section-scaffold.ts",
   "purpose": "Plan and apply validation-first new-section scaffolds across every typed registration point and generated component/test file.",
   "confidence": "verified",
-  "reviewed_hash": "d76a0abe9ce0",
+  "reviewed_hash": "01e49f25f1b9",
   "symbols": {
     "applySectionScaffoldPlan": {
       "purpose": "Write a fully validated scaffold plan to disk.",
@@ -39,24 +39,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/section-scaffold.ts" language="ts" loc="247" blast_radius="medium" current_hash="d76a0abe9ce0" review_status="verified">
+<file_context path="scripts/section-scaffold.ts" language="ts" blast_radius="medium" current_hash="01e49f25f1b9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Plan and apply validation-first new-section scaffolds across every typed registration point and generated component/test file.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSectionScaffoldArgs (line 43, exported) — Parse and validate section type, label, icon, category, and layout CLI arguments. [verified]
-- [fn] toPascal (line 78) — Convert an underscore-delimited section type to its PascalCase component stem. [verified]
-- [fn] insertBeforeMarker (line 84) — Require exactly one named scaffold marker and insert generated text immediately before it. [verified]
-- [fn] readRequired (line 95) — Read a required scaffold target and fail with its repository-relative path when missing. [verified]
-- [fn] createSectionScaffoldPlan (line 101, exported) — Validate all targets and build every file update in memory before any write. [verified]
-- [fn] applySectionScaffoldPlan (line 240, exported) — Write a fully validated scaffold plan to disk. [verified]
+- [fn] parseSectionScaffoldArgs (exported) — Parse and validate section type, label, icon, category, and layout CLI arguments. [verified]
+- [fn] toPascal — Convert an underscore-delimited section type to its PascalCase component stem. [verified]
+- [fn] insertBeforeMarker — Require exactly one named scaffold marker and insert generated text immediately before it. [verified]
+- [fn] readRequired — Read a required scaffold target and fail with its repository-relative path when missing. [verified]
+- [fn] createSectionScaffoldPlan (exported) — Validate all targets and build every file update in memory before any write. [verified]
+- [fn] applySectionScaffoldPlan (exported) — Write a fully validated scaffold plan to disk. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -103,13 +100,7 @@ Run `npx vitest run scripts/__tests__/section-scaffold.test.ts` and `npm run typ
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

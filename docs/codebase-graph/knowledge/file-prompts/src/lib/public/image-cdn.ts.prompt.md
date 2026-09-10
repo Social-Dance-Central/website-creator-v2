@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "0a624160fcb5",
+  "reviewed_hash": "237af4045914",
   "symbols": {
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
@@ -39,31 +39,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="281" blast_radius="medium" current_hash="0a624160fcb5" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="medium" current_hash="237af4045914" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mediaCdnOrigin (line 35) — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
-- [fn] isCfEnabled (line 41) — Cloudflare Image Resizing fallback path — enabled by default. [docstring]
-- [fn] isPrecomputedEnabled (line 47) — Precomputed-variant path — enabled by default. [docstring]
-- [fn] isMediaCdnUrl (line 53) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
-- [fn] nearestVariantWidth (line 67) — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
-- [fn] nearestNearLosslessWidth (line 79) — Snap a requested width up to the nearest near-lossless rung (logos only). [docstring]
-- [fn] cfTransformUrl (line 99) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
-- [fn] cdnImage (line 114, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
-- [fn] cdnImageSrcSet (line 135, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
-- [fn] cdnPictureSources (line 188, exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
-- [fn] cdnFallbackUrl (line 217, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
-- [fn] cdnHeroUrl (line 230, exported) — URL for a HERO background image. [docstring]
-- [fn] handleImgVariantError (line 252, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
+- [fn] mediaCdnOrigin — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
+- [fn] isCfEnabled — Cloudflare Image Resizing fallback path — enabled by default. [docstring]
+- [fn] isPrecomputedEnabled — Precomputed-variant path — enabled by default. [docstring]
+- [fn] isMediaCdnUrl — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
+- [fn] nearestVariantWidth — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
+- [fn] nearestNearLosslessWidth — Snap a requested width up to the nearest near-lossless rung (logos only). [docstring]
+- [fn] cfTransformUrl — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
+- [fn] cdnImage (exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
+- [fn] cdnImageSrcSet (exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
+- [fn] cdnPictureSources (exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
+- [fn] cdnFallbackUrl (exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
+- [fn] cdnHeroUrl (exported) — URL for a HERO background image. [docstring]
+- [fn] handleImgVariantError (exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,13 +114,7 @@ Pure builders, no window/document at module scope (SSR/hydration-safe) — the o
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionTypeIcon.ts",
   "purpose": "Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.",
   "confidence": "verified",
-  "reviewed_hash": "17116301b9c0",
+  "reviewed_hash": "b4b6acda3043",
   "symbols": {
     "getSectionTypeIcon": {
       "purpose": "Return the LucideIcon for a section type value; falls back to FileText when the type is unknown.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="85" blast_radius="medium" current_hash="17116301b9c0" review_status="verified">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" blast_radius="medium" current_hash="b4b6acda3043" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionTypeIcon (line 72, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
-- [fn] getSectionTypeLabel (line 81, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
+- [fn] getSectionTypeIcon (exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
+- [fn] getSectionTypeLabel (exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,13 +90,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

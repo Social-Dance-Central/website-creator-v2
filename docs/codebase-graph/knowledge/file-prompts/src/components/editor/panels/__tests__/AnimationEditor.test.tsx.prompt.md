@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/AnimationEditor.test.tsx",
   "purpose": "Verify AnimationEditor renders all animation selects and calls updatePage with the correct field when each select changes.",
   "confidence": "verified",
-  "reviewed_hash": "81c3973463a1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" loc="162" blast_radius="low" current_hash="81c3973463a1" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify AnimationEditor renders all animation selects and calls updatePage with the correct field when each select changes.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

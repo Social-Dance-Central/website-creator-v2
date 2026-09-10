@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
   "purpose": "Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.",
   "confidence": "verified",
-  "reviewed_hash": "0e65780a360c",
+  "reviewed_hash": "211bd0792175",
   "symbols": {
     "MediaMigrationSection": {
       "purpose": "Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics.",
@@ -32,19 +32,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="289" blast_radius="medium" current_hash="0e65780a360c" review_status="verified">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" blast_radius="medium" current_hash="211bd0792175" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MediaMigrationSection (line 52, exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
+- [fn] MediaMigrationSection (exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -121,13 +118,7 @@ Regression coverage checks the diagnostics URL and bearer token, repaired page p
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

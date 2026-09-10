@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ButtonSection.tsx",
   "purpose": "Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.",
   "confidence": "verified",
-  "reviewed_hash": "77db22a198c9",
+  "reviewed_hash": "32c6a44da42a",
   "symbols": {
     "ButtonSection": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="95" blast_radius="medium" current_hash="77db22a198c9" review_status="verified">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" blast_radius="medium" current_hash="32c6a44da42a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Delegates rendering to the shared `CtaButton` (src/components/public/shared/CtaButton.tsx), so the standalone button section and the hero CTAs render identically. Builds the style helpers via `usePublicStyles(styleSettings, colors)` using the accent/primary/gradientEnd/buttonText tokens from the passed `effectiveColors` plus the page's button-gradient colors. Legacy stored values normalize on read: `buttonStyle:"primary"` → "solid", `buttonType:"scroll"` → "scroll-to-section" (via normalizeButtonStyle / normalizeActionType from @/schemas/button). When buttonStyle is unset the shared style helper falls back to the page's global button_style. NO auto-icon is rendered anymore (dropped to unify with the hero CTAs). Alignment stays section-level (buttonAlignment: left/center/right; the subtitle `<p>` and wrapper flex alignment are unchanged). Anchor vs. inert `<button>` is still decided inside CtaButton via useCtaAnchorProps.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Delegates rendering to the shared `CtaButton` (src/components/public/shared/CtaB
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonSection (line 36, exported) — verified [verified]
+- [fn] ButtonSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ No direct test coverage. Test via SectionRenderer integration with section.type=
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

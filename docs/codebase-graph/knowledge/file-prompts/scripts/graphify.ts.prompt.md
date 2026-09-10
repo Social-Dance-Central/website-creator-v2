@@ -4,12 +4,12 @@
 ```json
 {
   "path": "scripts/graphify.ts",
-  "purpose": "Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.",
+  "purpose": "Orchestrate the deterministic scan and the sharded knowledge-graph emission (parts, prompts, staleness gate) under docs/codebase-graph/knowledge/.",
   "confidence": "verified",
-  "reviewed_hash": "c79836bb9e15",
+  "reviewed_hash": "16ac73074c3f",
   "symbols": {
     "main": {
-      "purpose": "Parse build/check/stamp flags, scan sources, run deterministic structural and knowledge emission, and fail validation or stale-artifact checks.",
+      "purpose": "Parse build/check/stamp/restamp-all flags, scan sources, run knowledge emission, and fail on validation errors, ratchet violations or stale artifacts.",
       "confidence": "verified"
     }
   },
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" loc="77" blast_radius="low" current_hash="c79836bb9e15" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="16ac73074c3f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 26) — Parse build/check/stamp flags, scan sources, run deterministic structural and knowledge emission, and fail validation or stale-artifact checks. [verified]
+- [fn] main — Parse build/check/stamp/restamp-all flags, scan sources, run knowledge emission, and fail on validation errors, ratchet violations or stale artifacts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,10 +36,9 @@ Orchestrate generation of the committed codebase graph (structural layer) and se
 <!-- AUTO:BEGIN depends_on -->
 - -> scripts/graphlib/knowledge-emit.ts::buildKnowledge (calls, medium)
 - -> scripts/graphlib/scan.ts::scanKnowledge (calls, medium)
-- -> scripts/graphlib/structural.ts::emitStructural (calls, medium)
-- -> scripts/graphlib/structural.ts::rel (calls, medium)
 - -> scripts/graphlib/structural.ts::runStructural (calls, medium)
 - -> scripts/graphlib/knowledge-emit.ts (imports, medium)
+- -> scripts/graphlib/prompts.ts (imports, medium)
 - -> scripts/graphlib/scan.ts (imports, medium)
 - -> scripts/graphlib/structural.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -65,13 +61,14 @@ Orchestrate generation of the committed codebase graph (structural layer) and se
 <!-- SEMANTIC:BEGIN invariants -->
 - Generated graph artifacts are deterministic and committed. --check compares current bytes with the generated plan without writing, deleting, or stamping. It works before committing changes.
 - --check fails on validation errors, ratchet violations or artifact drift; warnings alone do not fail. Ordinary builds also fail on validation errors.
-- --stamp regenerates structure and updates only the specified source review hashes. Combining --stamp and --check is an error.
+- --stamp regenerates structure and updates only the specified source review hashes. --restamp-all is the one-shot hash-function migration: it carries `verified` onto the new normalised hash only for files whose committed `reviewed_hash` equals the legacy raw-bytes hash, leaving stale/unreviewed files as they are. Combining --check with --stamp or --restamp-all is an error.
+- The summary line reports verified / stale / unreviewed / untracked (test files) separately; untracked files are never part of the gate.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Keep check propagation through both structural and knowledge emission; checking only one layer can hide stale artifacts.
+- Check mode must propagate every planned artifact difference (parts, index, prompts, STALENESS.md) to the exit code.
 - Source scanning runs once; the semantic scan consumes the structural result.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -87,13 +84,7 @@ No unit tests. Validate by running `npm run graph:build` (should complete withou
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Changes to CLI flags or pipeline steps must keep deterministic output. After modifying, run `npm run graph:build` and commit the docs/codebase-graph/ output together with the script change so CI graph:check passes. Run `npm run graph:build -- --stamp scripts/graphify.ts` to mark this file reviewed.

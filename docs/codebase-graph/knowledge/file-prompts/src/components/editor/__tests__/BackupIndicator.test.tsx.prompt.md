@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/BackupIndicator.test.tsx",
   "purpose": "Verify BackupIndicator renders correct status text (no backup, just now, minutes, hours, days ago) based on lastBackupTime.",
   "confidence": "verified",
-  "reviewed_hash": "7e1df1ae1e8a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/BackupIndicator.test.tsx" language="tsx" loc="62" blast_radius="low" current_hash="7e1df1ae1e8a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify BackupIndicator renders correct status text (no backup, just now, minutes, hours, days ago) based on lastBackupTime.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/BackupIndicator.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

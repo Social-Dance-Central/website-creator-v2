@@ -6,7 +6,7 @@
   "path": "src/lib/public/responsive-image-css.ts",
   "purpose": "Build scoped <style> CSS that swaps a background-image to an optional mobile variant below 768px, with no JS (export-safe).",
   "confidence": "heuristic",
-  "reviewed_hash": "c14cc6bb79b8",
+  "reviewed_hash": "e36f3c2ec683",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,20 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/responsive-image-css.ts" language="ts" loc="52" blast_radius="high" current_hash="c14cc6bb79b8" review_status="verified">
+<file_context path="src/lib/public/responsive-image-css.ts" language="ts" blast_radius="high" current_hash="e36f3c2ec683" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build scoped <style> CSS that swaps a background-image to an optional mobile variant below 768px, with no JS (export-safe).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] responsiveBgMediaCss (line 34, exported) — Build the CSS for a scoped `<style>` tag that swaps `background-image` to `mobileImage` below {@link MOBILE_MAX} for the given selector. [docstring]
-- [fn] blackOverlayGradient (line 48, exported) — The black overlay `linear-gradient(...)` layer that `getBackgroundStyle` stacks ahead of an image background, for a given 0–100 overlay-darkness value. [docstring]
+- [fn] responsiveBgMediaCss (exported) — Build the CSS for a scoped `<style>` tag that swaps `background-image` to `mobileImage` below {@link MOBILE_MAX} for the given selector. [docstring]
+- [fn] blackOverlayGradient (exported) — The black overlay `linear-gradient(...)` layer that `getBackgroundStyle` stacks ahead of an image background, for a given 0–100 overlay-darkness value. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ Build scoped <style> CSS that swaps a background-image to an optional mobile var
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

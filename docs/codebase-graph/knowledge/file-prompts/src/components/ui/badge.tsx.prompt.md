@@ -6,7 +6,7 @@
   "path": "src/components/ui/badge.tsx",
   "purpose": "Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).",
   "confidence": "verified",
-  "reviewed_hash": "584a5ec11795",
+  "reviewed_hash": "5f8707c58fe5",
   "symbols": {
     "Badge": {
       "purpose": "Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition.",
@@ -23,19 +23,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/badge.tsx" language="tsx" loc="54" blast_radius="high" current_hash="584a5ec11795" review_status="verified">
+<file_context path="src/components/ui/badge.tsx" language="tsx" blast_radius="high" current_hash="5f8707c58fe5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Badge (line 31) — Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition. [verified]
+- [fn] Badge — Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ No automated tests. Visual check: inspect Badge in EditorSidebar (status badges)
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

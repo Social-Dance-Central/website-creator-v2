@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/section.test.ts",
   "purpose": "Unit tests for src/schemas/section.ts parseSection: strict discriminated-union parse, fallback to unknownSectionSchema for unknown types/bad content, and sectionTypeSchema ↔ sectionContentSchemaMap key sync.",
   "confidence": "heuristic",
-  "reviewed_hash": "59da60de98cd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/section.test.ts" language="ts" loc="85" blast_radius="low" current_hash="59da60de98cd" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/schemas/section.ts parseSection: strict discriminated-union parse, fallback to unknownSectionSchema for unknown types/bad content, and sectionTypeSchema ↔ sectionContentSchemaMap key sync.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/section.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

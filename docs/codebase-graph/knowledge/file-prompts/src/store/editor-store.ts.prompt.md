@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
   "confidence": "verified",
-  "reviewed_hash": "03b7abd04cd5",
+  "reviewed_hash": "262ba9586d38",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="435" blast_radius="high" current_hash="03b7abd04cd5" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="262ba9586d38" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection (line 69) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createEditorStore (line 85, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
+- [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
+- [fn] createEditorStore (exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -171,13 +168,7 @@ Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/_
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

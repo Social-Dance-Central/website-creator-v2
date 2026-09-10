@@ -6,7 +6,7 @@
   "path": "src/lib/public/head-serialize.ts",
   "purpose": "Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exported route's <!--ROUTE_HEAD:START-->…END--> region by the prerender. Emits the EXACT selectors/attributes the client hooks query (updateMetaTag names, link[rel=canonical], data-schema-org, #blog-post-jsonld) so post-hydration effects update in place instead of duplicating. All values HTML-escaped.",
   "confidence": "verified",
-  "reviewed_hash": "7b1999c401bd",
+  "reviewed_hash": "d901052399e4",
   "symbols": {
     "metaName": {
       "purpose": "Serialize a name-based meta tag with HTML-escaped name and content.",
@@ -27,23 +27,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/head-serialize.ts" language="ts" loc="124" blast_radius="low" current_hash="7b1999c401bd" review_status="verified">
+<file_context path="src/lib/public/head-serialize.ts" language="ts" blast_radius="low" current_hash="d901052399e4" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exported route's <!--ROUTE_HEAD:START-->…END--> region by the prerender. Emits the EXACT selectors/attributes the client hooks query (updateMetaTag names, link[rel=canonical], data-schema-org, #blog-post-jsonld) so post-hydration effects update in place instead of duplicating. All values HTML-escaped.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] escapeHtml (line 16) — HTML-escape for attribute values and text nodes. [docstring]
-- [fn] serializeJsonLd (line 26) — Serialize a JSON-LD payload safely inside a `<script>` (escape `<`). [docstring]
-- [fn] metaName (line 30) — Serialize a name-based meta tag with HTML-escaped name and content. [verified]
-- [fn] metaProperty (line 34) — Serialize a property-based meta tag with HTML-escaped property and content. [verified]
-- [fn] serializeHead (line 38, exported) — Emit title/description, canonical+og:url (or the data-dynamic-url placeholder when no base), og+twitter tags, robots, hreflang alternates + x-default (?lang= for non-default, >1 language), og:locale(+alternate), and the JSON-LD scripts. [verified]
+- [fn] escapeHtml — HTML-escape for attribute values and text nodes. [docstring]
+- [fn] serializeJsonLd — Serialize a JSON-LD payload safely inside a `<script>` (escape `<`). [docstring]
+- [fn] metaName — Serialize a name-based meta tag with HTML-escaped name and content. [verified]
+- [fn] metaProperty — Serialize a property-based meta tag with HTML-escaped property and content. [verified]
+- [fn] serializeHead (exported) — Emit title/description, canonical+og:url (or the data-dynamic-url placeholder when no base), og+twitter tags, robots, hreflang alternates + x-default (?lang= for non-default, >1 language), og:locale(+alternate), and the JSON-LD scripts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,13 +95,7 @@ Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exp
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

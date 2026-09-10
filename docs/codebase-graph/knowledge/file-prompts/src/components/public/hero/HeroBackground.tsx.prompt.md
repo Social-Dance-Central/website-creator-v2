@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
   "confidence": "verified",
-  "reviewed_hash": "6e8b4e6023a2",
+  "reviewed_hash": "71232dfa97eb",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="6e8b4e6023a2" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="71232dfa97eb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBackground (line 20, exported) — verified [verified]
+- [fn] HeroBackground (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,13 +91,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

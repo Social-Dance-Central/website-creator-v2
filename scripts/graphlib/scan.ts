@@ -113,7 +113,49 @@ function languageOf(relPath: string): string {
   return relPath.endsWith(".tsx") ? "tsx" : "ts";
 }
 
-const sha12 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+const sha12 = (bytes: Buffer | string): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+
+// ---------------------------------------------------------------------------
+// Normalised source hashing (freshness signal)
+// ---------------------------------------------------------------------------
+
+/**
+ * Token stream of a source file, comments dropped, inter-token whitespace collapsed
+ * to a single space.
+ *
+ * The point is what it *ignores*: reformatting, re-indenting, blank lines and every
+ * comment (including JSDoc, which the parser attaches as child nodes — hence the
+ * explicit JSDoc skip) leave the string untouched, so they never mark a prompt stale.
+ * Leaf tokens are emitted via their own text, so string/template/regex/JSX-text
+ * contents — where whitespace really is content — still register as changes.
+ */
+export function normalizedSourceText(sf: ts.SourceFile): string {
+  const parts: string[] = [];
+  const walk = (node: ts.Node): void => {
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    const children = node.getChildren(sf);
+    if (children.length === 0) {
+      const text = node.getText(sf);
+      if (text !== "") parts.push(text);
+      return;
+    }
+    for (const child of children) walk(child);
+  };
+  walk(sf);
+  return parts.join(" ");
+}
+
+/** Convenience wrapper for callers (and tests) that only have the file's text. */
+export function normalizedSourceHash(text: string, fileName: string): string {
+  const sf = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    false,
+    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  return sha12(normalizedSourceText(sf));
+}
 
 // ---------------------------------------------------------------------------
 // Symbol nodes (top-level functions/classes) + shared-state globals detection
@@ -522,8 +564,23 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   const scriptFiles = structural.absFiles.filter((f) => rel(f).startsWith("scripts/"));
   const bundles = createPrograms(scriptFiles);
 
+  // Freshness hashes. `hashes` is the normalised (comment/format-insensitive) signal
+  // the review gate runs on; `legacyHashes` is the old raw-bytes digest, kept only so
+  // `--restamp-all` can carry a still-valid `verified` state across the change.
   const hashes = new Map<string, string>();
-  for (const abs of structural.absFiles) hashes.set(rel(abs), sha12(readFileSync(abs)));
+  const legacyHashes = new Map<string, string>();
+  for (const abs of structural.absFiles) {
+    const relPath = rel(abs);
+    const bytes = readFileSync(abs);
+    legacyHashes.set(relPath, sha12(bytes));
+    // Reuse the program's already-parsed tree when it owns the file; parsing every
+    // file a second time would roughly double the scan cost.
+    const parsed = bundleFor(relPath, bundles).program.getSourceFile(abs);
+    hashes.set(
+      relPath,
+      parsed ? sha12(normalizedSourceText(parsed)) : normalizedSourceHash(bytes.toString("utf8"), relPath),
+    );
+  }
 
   // Pass A: symbol nodes, shared-state detection, source files per substantive file.
   const symbolNodes: KGNode[] = [];
@@ -602,5 +659,13 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   symbolNodes.sort((a, b) => a.id.localeCompare(b.id));
   const endpointNodes = endpoints.nodes.sort((a, b) => a.id.localeCompare(b.id));
 
-  return { symbolNodes, endpointNodes, edges, sharedGlobalsByFile: shared.globalsByFile, hashes, warnings };
+  return {
+    symbolNodes,
+    endpointNodes,
+    edges,
+    sharedGlobalsByFile: shared.globalsByFile,
+    hashes,
+    legacyHashes,
+    warnings,
+  };
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
   "purpose": "Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.",
   "confidence": "inferred",
-  "reviewed_hash": "8e0e18b1aa06",
+  "reviewed_hash": "b48cfccbe320",
   "symbols": {
     "GalleryUploadTile": {
       "purpose": "Render a gallery file picker that appends successful sequential uploads and reports progress or failures.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" loc="112" blast_radius="medium" current_hash="8e0e18b1aa06" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="b48cfccbe320" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] GalleryUploadTile (line 34, exported) — Render a gallery file picker that appends successful sequential uploads and reports progress or failures. [inferred]
+- [fn] GalleryUploadTile (exported) — Render a gallery file picker that appends successful sequential uploads and reports progress or failures. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

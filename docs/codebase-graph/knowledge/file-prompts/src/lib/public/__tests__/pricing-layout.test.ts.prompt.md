@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/pricing-layout.test.ts",
   "purpose": "Verify pricingConfiguredColumns, pricingEffectiveColumns, and pricingCardMaxWidthClass compute correct column counts and max-width class for the pricing section.",
   "confidence": "verified",
-  "reviewed_hash": "bb5ac8617f3c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/pricing-layout.test.ts" language="ts" loc="58" blast_radius="low" current_hash="bb5ac8617f3c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify pricingConfiguredColumns, pricingEffectiveColumns, and pricingCardMaxWidthClass compute correct column counts and max-width class for the pricing section.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/pricing-layout.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

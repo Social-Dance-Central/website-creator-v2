@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TestimonialsSection.tsx",
   "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
   "confidence": "verified",
-  "reviewed_hash": "46ba410c9a60",
+  "reviewed_hash": "8d9d8911a413",
   "symbols": {
     "TestimonialsSection": {
       "purpose": "default-exported public section component; renders testimonial cards grid",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="46ba410c9a60" review_status="verified">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="8d9d8911a413" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Receives pre-validated effectiveColors from the SectionWrapper layer; does not read color stores directly. Quote HTML is rendered through SafeHtml in permissive mode — never inject unescaped quote string directly. Avatar fallback uses first char of authorName, so authorName is required (validated by toTestimonialItem).
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toTestimonialItem (line 28) — runtime validator that narrows unknown[] items to typed TestimonialItem or null [verified]
-- [fn] TestimonialsSection (line 41, exported) — default-exported public section component; renders testimonial cards grid [verified]
+- [fn] toTestimonialItem — runtime validator that narrows unknown[] items to typed TestimonialItem or null [verified]
+- [fn] TestimonialsSection (exported) — default-exported public section component; renders testimonial cards grid [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ No test file currently covers this component. Manual verification: add testimoni
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

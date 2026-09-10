@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/sentry.test.ts",
   "purpose": "Verify editor origin secrets are stripped from error and transaction telemetry while worker behavior and DSN opt-out are preserved.",
   "confidence": "verified",
-  "reviewed_hash": "88f5abb7a538",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/sentry.test.ts" language="ts" loc="53" blast_radius="low" current_hash="88f5abb7a538" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify editor origin secrets are stripped from error and transaction telemetry while worker behavior and DSN opt-out are preserved.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/sentry.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

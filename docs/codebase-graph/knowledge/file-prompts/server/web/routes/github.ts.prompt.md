@@ -6,7 +6,7 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.",
   "confidence": "verified",
-  "reviewed_hash": "c89fa2488efc",
+  "reviewed_hash": "1866fc7de707",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" loc="65" blast_radius="medium" current_hash="c89fa2488efc" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="1866fc7de707" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -65,7 +62,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo (line 30) — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
+- POST /api/v1/check-repo — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -96,13 +93,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupIndicator.tsx",
   "purpose": "Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.",
   "confidence": "verified",
-  "reviewed_hash": "ee07ac257303",
+  "reviewed_hash": "852816a054c1",
   "symbols": {
     "BackupIndicator": {
       "purpose": "Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint.",
@@ -30,20 +30,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" loc="68" blast_radius="medium" current_hash="ee07ac257303" review_status="verified">
+<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" blast_radius="medium" current_hash="852816a054c1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] relativeTime (line 23) — Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns. [verified]
-- [fn] BackupIndicator (line 33, exported) — Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint. [verified]
+- [fn] relativeTime — Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns. [verified]
+- [fn] BackupIndicator (exported) — Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ Display a Cloud/CloudOff icon with relative-time label in the editor toolbar sho
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - Changing relativeTime thresholds requires updating BackupIndicator.test.tsx expectations.

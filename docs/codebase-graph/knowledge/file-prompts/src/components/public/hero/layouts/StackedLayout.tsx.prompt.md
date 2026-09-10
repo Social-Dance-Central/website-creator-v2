@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
   "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
   "confidence": "verified",
-  "reviewed_hash": "32d13e5fba95",
+  "reviewed_hash": "3070ad536abd",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="130" blast_radius="medium" current_hash="32d13e5fba95" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="3070ad536abd" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders page.title via SafeHtml+parseSimpleMarkdown and page.tagline via SafeHtml+richTextHtml (mode permissive, class richTextContentClass). Media (video or image) appears at the top of the column; text content is center-aligned below it. titleAs/showTitle/showTagline props support the synthetic hero-section-in-page embedding pattern (sr-only when hidden).
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StackedLayout (line 35, exported) — verified [verified]
+- [fn] StackedLayout (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,13 +97,7 @@ No direct test coverage. Test via HeroSection integration tests with layout="sta
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

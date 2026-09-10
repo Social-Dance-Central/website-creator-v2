@@ -6,7 +6,7 @@
   "path": "src/components/public/ScrollManager.tsx",
   "purpose": "Reset scrolling on React Router pathname transitions without overriding hash-target navigation or the initial page load.",
   "confidence": "verified",
-  "reviewed_hash": "dd2c1fd8b8d3",
+  "reviewed_hash": "5cded8f7947f",
   "symbols": {
     "ScrollManager": {
       "purpose": "Track the previous pathname and scroll to the top on a changed path only when the destination has no hash.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/ScrollManager.tsx" language="tsx" loc="38" blast_radius="medium" current_hash="dd2c1fd8b8d3" review_status="verified">
+<file_context path="src/components/public/ScrollManager.tsx" language="tsx" blast_radius="medium" current_hash="5cded8f7947f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Reset scrolling on React Router pathname transitions without overriding hash-target navigation or the initial page load.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Mount under a router. Hash destinations defer scrolling to use-hash-scroll; rendering creates no DOM element.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Reset scrolling on React Router pathname transitions without overriding hash-tar
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScrollManager (line 19, exported) — Track the previous pathname and scroll to the top on a changed path only when the destination has no hash. [verified]
+- [fn] ScrollManager (exported) — Track the previous pathname and scroll to the top on a changed path only when the destination has no hash. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,13 +73,7 @@ Reset scrolling on React Router pathname transitions without overriding hash-tar
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

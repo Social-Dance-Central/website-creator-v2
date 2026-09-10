@@ -6,7 +6,7 @@
   "path": "src/lib/editor/format.ts",
   "purpose": "Format editor-chrome count labels with configurable zero and irregular plural forms.",
   "confidence": "inferred",
-  "reviewed_hash": "e8ed87733c18",
+  "reviewed_hash": "ecd960236b98",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/format.ts" language="ts" loc="21" blast_radius="high" current_hash="e8ed87733c18" review_status="verified">
+<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="ecd960236b98" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Format editor-chrome count labels with configurable zero and irregular plural forms.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pluralize (line 12, exported) — `"3 sections"` / `"1 section"` / `"0 sections"`. [docstring]
+- [fn] pluralize (exported) — `"3 sections"` / `"1 section"` / `"0 sections"`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

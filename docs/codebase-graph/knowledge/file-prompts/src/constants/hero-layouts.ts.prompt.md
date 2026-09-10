@@ -6,7 +6,7 @@
   "path": "src/constants/hero-layouts.ts",
   "purpose": "Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.",
   "confidence": "verified",
-  "reviewed_hash": "432f559cd6c3",
+  "reviewed_hash": "9eeb1c124200",
   "symbols": {
     "HERO_LAYOUT": {
       "purpose": "Enum-style `as const` object with keys CENTERED, SPLIT, LEFT, RIGHT, STACKED, MINIMAL mapping to string values.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/hero-layouts.ts" language="ts" loc="20" blast_radius="medium" current_hash="432f559cd6c3" review_status="verified">
+<file_context path="src/constants/hero-layouts.ts" language="ts" blast_radius="medium" current_hash="9eeb1c124200" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -85,13 +82,7 @@ No direct test coverage. Validated indirectly through any hero layout picker or 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/worker/services/__tests__/webapp-generator.test.ts",
   "purpose": "Verify export sanitization, child-page extraction, and base/translated form-recipient collection.",
   "confidence": "verified",
-  "reviewed_hash": "e34704b545a9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="153" blast_radius="low" current_hash="e34704b545a9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify export sanitization, child-page extraction, and base/translated form-recipient collection.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Expose R2 upload signing, admin deletion/cleanup, encoding queues, and admin media migration.",
   "confidence": "verified",
-  "reviewed_hash": "995b6429ef07",
+  "reviewed_hash": "162b20a17e4c",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -47,12 +47,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="333" blast_radius="high" current_hash="995b6429ef07" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="162b20a17e4c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Expose R2 upload signing, admin deletion/cleanup, encoding queues, and admin media migration.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 R2 is the sole upload store. Missing configuration returns configured:false for the client to surface an error; foreign or legacy media URLs cannot be transcoded in place.
 <!-- SEMANTIC:END purpose-notes -->
@@ -60,8 +57,8 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] shortHash (line 25) — Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions [verified]
-- [fn] deriveMigrationFilename (line 38) — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
+- [fn] shortHash — Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions [verified]
+- [fn] deriveMigrationFilename — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -109,12 +106,12 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/upload-url (line 85) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
-- POST /api/v1/delete-media (line 115) — Delete supplied R2 keys only after requireAuth and requireAdmin; ordinary authenticated users cannot delete objects.
-- POST /api/v1/transcode-video (line 144) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
-- POST /api/v1/generate-image-variants (line 198) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
-- POST /api/v1/cleanup-page-media (line 254) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 (line 287) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/upload-url — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
+- POST /api/v1/delete-media — Delete supplied R2 keys only after requireAuth and requireAdmin; ordinary authenticated users cannot delete objects.
+- POST /api/v1/transcode-video — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
+- POST /api/v1/generate-image-variants — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
+- POST /api/v1/cleanup-page-media — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -143,13 +140,7 @@ Run `npx vitest run server/web/routes/__tests__/media.test.ts server/web/routes/
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

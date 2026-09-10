@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).",
   "confidence": "verified",
-  "reviewed_hash": "cfb368edad13",
+  "reviewed_hash": "72e707e8feac",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" loc="204" blast_radius="medium" current_hash="cfb368edad13" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="72e707e8feac" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Companion to the sections-only transfer (`section-transfer.ts`): moves a *whole*
 page (settings, hero, colors, fonts, footer, CTAs, sections) plus its blog posts
@@ -43,12 +40,12 @@ export format is supported — the legacy v1 full-page importer was removed.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] exportFullPageToJson (line 71, exported) — serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string [verified]
-- [fn] copyKnownPageFields (line 87) — Copy every v2-known page field from `raw` into an updates object, skipping identity/system fields ({@link SKIP_FIELDS}) and validating each field independently via `pageSchema.shape` so a single bad field is dropped (… [docstring]
-- [fn] remapSectionIdReferences (line 118) — Section ids are regenerated on import, so id references that live OUTSIDE the section objects must be remapped or they'd dangle: page-level "scroll to section" CTA targets and section-level button scroll targets. [docstring]
-- [fn] unwrapFullPage (line 141) — Unwrap a parsed payload into its page object + raw blog posts. [docstring]
-- [fn] normalizeBlogPosts (line 160) — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
-- [fn] convertFullPage (line 175, exported) — parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape [verified]
+- [fn] exportFullPageToJson (exported) — serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string [verified]
+- [fn] copyKnownPageFields — Copy every v2-known page field from `raw` into an updates object, skipping identity/system fields ({@link SKIP_FIELDS}) and validating each field independently via `pageSchema.shape` so a single bad field is dropped (… [docstring]
+- [fn] remapSectionIdReferences — Section ids are regenerated on import, so id references that live OUTSIDE the section objects must be remapped or they'd dangle: page-level "scroll to section" CTA targets and section-level button scroll targets. [docstring]
+- [fn] unwrapFullPage — Unwrap a parsed payload into its page object + raw blog posts. [docstring]
+- [fn] normalizeBlogPosts — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
+- [fn] convertFullPage (exported) — parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,13 +115,7 @@ Run: `npx vitest run src/lib/__tests__/full-page-transfer.test.ts src/components
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

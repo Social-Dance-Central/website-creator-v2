@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/AboutSection.tsx",
   "purpose": "Renders an about section's rich-text content through RichTextContent with a plain-string fallback.",
   "confidence": "verified",
-  "reviewed_hash": "a9f809b69ae8",
+  "reviewed_hash": "628d85d75884",
   "symbols": {
     "AboutSection": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" loc="12" blast_radius="medium" current_hash="a9f809b69ae8" review_status="verified">
+<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" blast_radius="medium" current_hash="628d85d75884" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders an about section's rich-text content through RichTextContent with a plain-string fallback.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Minimal wrapper: the entire rendering contract is delegated to RichTextContent which applies the .rich-text class and SafeHtml permissive mode. The only logic here is the null-fallback to a placeholder paragraph.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Minimal wrapper: the entire rendering contract is delegated to RichTextContent w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AboutSection (line 7, exported) — verified [verified]
+- [fn] AboutSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,7 +56,7 @@ Minimal wrapper: the entire rendering contract is delegated to RichTextContent w
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Consumes content field: `content` (HTML string, passed directly from SectionRenderer as section.content).
-- Paired editor: AboutSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- Paired editor: `AboutEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - Rich-text rendering MUST go through RichTextContent (which wraps SafeHtml with mode="permissive" and applies the .rich-text class) — do not render raw HTML directly.
 - Fallback when content is undefined/null: renders `<p>No content available</p>` via RichTextContent.
 <!-- SEMANTIC:END invariants -->
@@ -81,13 +78,7 @@ No direct test coverage. Test via SectionRenderer integration with section.type=
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

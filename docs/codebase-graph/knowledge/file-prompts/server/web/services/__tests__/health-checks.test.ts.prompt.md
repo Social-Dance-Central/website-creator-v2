@@ -6,7 +6,6 @@
   "path": "server/web/services/__tests__/health-checks.test.ts",
   "purpose": "Verify real Supabase SDK readiness clients leave no timers and cancel stalled fetches before recovering.",
   "confidence": "verified",
-  "reviewed_hash": "12ef68764e0d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/__tests__/health-checks.test.ts" language="ts" loc="64" blast_radius="low" current_hash="12ef68764e0d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify real Supabase SDK readiness clients leave no timers and cancel stalled fetches before recovering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/services/__tests__/health-checks.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

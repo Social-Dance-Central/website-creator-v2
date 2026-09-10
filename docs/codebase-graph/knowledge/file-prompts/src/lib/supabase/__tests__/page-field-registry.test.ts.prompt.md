@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/page-field-registry.test.ts",
   "purpose": "Assert every pageSchema key is covered by HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS or an explicit DB-column allowlist so a new page field cannot silently fail to persist.",
   "confidence": "verified",
-  "reviewed_hash": "73485da00d43",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/page-field-registry.test.ts" language="ts" loc="86" blast_radius="low" current_hash="73485da00d43" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Assert every pageSchema key is covered by HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS or an explicit DB-column allowlist so a new page field cannot silently fail to persist.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/page-field-registry.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

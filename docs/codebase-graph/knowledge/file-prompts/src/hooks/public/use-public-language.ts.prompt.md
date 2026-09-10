@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-language.ts",
   "purpose": "Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.",
   "confidence": "verified",
-  "reviewed_hash": "14642f79cc70",
+  "reviewed_hash": "99e7e3d990f1",
   "symbols": {
     "detectBrowserLanguage": {
       "purpose": "matches navigator.languages against enabledLanguages (exact then base-lang fallback)",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="254" blast_radius="medium" current_hash="14642f79cc70" review_status="verified">
+<file_context path="src/hooks/public/use-public-language.ts" language="ts" blast_radius="medium" current_hash="99e7e3d990f1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] detectBrowserLanguage (line 33) — matches navigator.languages against enabledLanguages (exact then base-lang fallback) [verified]
-- [fn] getUrlLanguage (line 54) — reads ?lang= from window.location.search [verified]
-- [fn] getStoredLanguage (line 60) — reads sdc-language key from localStorage [verified]
-- [fn] storeLanguage (line 69) — writes sdc-language key to localStorage [verified]
-- [fn] usePublicLanguage (line 78, exported) — hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward [verified]
+- [fn] detectBrowserLanguage — matches navigator.languages against enabledLanguages (exact then base-lang fallback) [verified]
+- [fn] getUrlLanguage — reads ?lang= from window.location.search [verified]
+- [fn] getStoredLanguage — reads sdc-language key from localStorage [verified]
+- [fn] storeLanguage — writes sdc-language key to localStorage [verified]
+- [fn] usePublicLanguage (exported) — hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ beforeEach/afterEach clear localStorage and URL lang param. Covers: initial sele
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

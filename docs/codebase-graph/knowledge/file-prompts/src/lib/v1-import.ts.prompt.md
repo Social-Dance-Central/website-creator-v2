@@ -6,7 +6,7 @@
   "path": "src/lib/v1-import.ts",
   "purpose": "Convert a parsed v1 section export into v2-shaped raw section objects, splitting multi-concern sections and stringifying numeric ids.",
   "confidence": "verified",
-  "reviewed_hash": "4ce30630eb2a",
+  "reviewed_hash": "38384860cc35",
   "symbols": {
     "baseFrom": {
       "purpose": "internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids",
@@ -71,31 +71,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-import.ts" language="ts" loc="293" blast_radius="medium" current_hash="4ce30630eb2a" review_status="verified">
+<file_context path="src/lib/v1-import.ts" language="ts" blast_radius="medium" current_hash="38384860cc35" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Convert a parsed v1 section export into v2-shaped raw section objects, splitting multi-concern sections and stringifying numeric ids.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isNumericId (line 23) — internal: true when object has a numeric id field (v1 Date.now() ids) [verified]
-- [fn] isV1Export (line 31, exported) — detects v1 export by exportVersion key or numeric section ids [verified]
-- [fn] extractRawSections (line 43) — internal: unwraps flat array or {sections:[]} wrapper [verified]
-- [fn] str (line 61) — internal: safely coerces primitive to string, never '[object Object]' [verified]
-- [fn] isBlankHtml (line 68) — internal: true when HTML string has no visible text after tag/&nbsp; strip [verified]
-- [fn] nonEmptyArray (line 77) — internal: type-guarded non-empty array check [verified]
-- [fn] pick (line 81) — internal: returns subset of RawSection by key allowlist [verified]
-- [fn] clean (line 89) — internal: removes undefined-valued keys from a RawSection [verified]
-- [fn] baseFrom (line 148) — internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids [verified]
-- [fn] extraPlacement (line 164) — internal: computes hidden/page nav placement for split-off sections [verified]
-- [fn] makeExtra (line 184) — internal: builds a split-off section with synthetic id suffix and extraPlacement [verified]
-- [fn] convertSection (line 207) — internal: dispatches by type and emits 1..n v2 sections per v1 section [verified]
-- [fn] convertV1Export (line 290, exported) — entry point: extracts raw sections from any v1 shape and flatMaps through convertSection [verified]
+- [fn] isNumericId — internal: true when object has a numeric id field (v1 Date.now() ids) [verified]
+- [fn] isV1Export (exported) — detects v1 export by exportVersion key or numeric section ids [verified]
+- [fn] extractRawSections — internal: unwraps flat array or {sections:[]} wrapper [verified]
+- [fn] str — internal: safely coerces primitive to string, never '[object Object]' [verified]
+- [fn] isBlankHtml — internal: true when HTML string has no visible text after tag/&nbsp; strip [verified]
+- [fn] nonEmptyArray — internal: type-guarded non-empty array check [verified]
+- [fn] pick — internal: returns subset of RawSection by key allowlist [verified]
+- [fn] clean — internal: removes undefined-valued keys from a RawSection [verified]
+- [fn] baseFrom — internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids [verified]
+- [fn] extraPlacement — internal: computes hidden/page nav placement for split-off sections [verified]
+- [fn] makeExtra — internal: builds a split-off section with synthetic id suffix and extraPlacement [verified]
+- [fn] convertSection — internal: dispatches by type and emits 1..n v2 sections per v1 section [verified]
+- [fn] convertV1Export (exported) — entry point: extracts raw sections from any v1 shape and flatMaps through convertSection [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -148,13 +145,7 @@ Run: `npx vitest run src/lib/__tests__/v1-import.test.ts src/lib/__tests__/v1-im
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

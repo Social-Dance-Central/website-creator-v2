@@ -6,7 +6,7 @@
   "path": "src/components/ui/alert.tsx",
   "purpose": "Provide a cva-based Alert primitive (default/destructive variants) with composable AlertTitle, AlertDescription, and AlertAction sub-components; no base-ui dependency.",
   "confidence": "verified",
-  "reviewed_hash": "126a26b401ab",
+  "reviewed_hash": "92d3a90c3691",
   "symbols": {
     "Alert": {
       "purpose": "root alert div; accepts variant prop; sets role=alert and data-slot=alert",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="126a26b401ab" review_status="verified">
+<file_context path="src/components/ui/alert.tsx" language="tsx" blast_radius="medium" current_hash="92d3a90c3691" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a cva-based Alert primitive (default/destructive variants) with composable AlertTitle, AlertDescription, and AlertAction sub-components; no base-ui dependency.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Alert (line 22) — root alert div; accepts variant prop; sets role=alert and data-slot=alert [verified]
-- [fn] AlertTitle (line 37) — bold label slot; auto-aligns to col-start-2 when a leading SVG icon is present [verified]
-- [fn] AlertDescription (line 50) — muted helper-text slot; styles nested <p> spacing and <a> links [verified]
-- [fn] AlertAction (line 66) — absolute-positioned action slot (top-right); triggers pr-18 padding on Alert [verified]
+- [fn] Alert — root alert div; accepts variant prop; sets role=alert and data-slot=alert [verified]
+- [fn] AlertTitle — bold label slot; auto-aligns to col-start-2 when a leading SVG icon is present [verified]
+- [fn] AlertDescription — muted helper-text slot; styles nested <p> spacing and <a> links [verified]
+- [fn] AlertAction — absolute-positioned action slot (top-right); triggers pr-18 padding on Alert [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ No automated tests. Manual: verify default and destructive variants render corre
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

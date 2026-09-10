@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HighlightsSection.tsx",
   "purpose": "Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.",
   "confidence": "verified",
-  "reviewed_hash": "264fd27bd284",
+  "reviewed_hash": "0f56dc11a1a1",
   "symbols": {
     "HighlightsSection": {
       "purpose": "Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="264fd27bd284" review_status="verified">
+<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" blast_radius="medium" current_hash="0f56dc11a1a1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toHighlightItem (line 17) — Coerces unknown to HighlightItem (requires text string) or null. [verified]
-- [fn] HighlightsSection (line 27, exported) — Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent. [verified]
+- [fn] toHighlightItem — Coerces unknown to HighlightItem (requires text string) or null. [verified]
+- [fn] HighlightsSection (exported) — Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,7 +61,7 @@ Render highlight bullet items (rich-text + icon) in either a stacked lines layou
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `highlights` ({text: string, icon?: string}[]), `displayMode` ("lines"|other, default wrap), `alignment` ("left"|"center"|"right"), `cardColumns` (number|undefined). Each item renders rich-text via `SafeHtml mode="permissive"` with `.rich-text` class. Icons resolved via `getIconComponent`. In "lines" mode items stack full-width and `cardColumns` is ignored. In wrap mode `cardColumns >= 4` switches to full-width at lg. No paired editor recorded in CODEMAP matrix.
+Consumes content fields: `highlights` ({text: string, icon?: string}[]), `displayMode` ("lines"|other, default wrap), `alignment` ("left"|"center"|"right"), `cardColumns` (number|undefined). Each item renders rich-text via `SafeHtml mode="permissive"` with `.rich-text` class. Icons resolved via `getIconComponent`. In "lines" mode items stack full-width and `cardColumns` is ignored. In wrap mode `cardColumns >= 4` switches to full-width at lg. Paired editor: `HighlightsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -84,13 +81,7 @@ Consumes content fields: `highlights` ({text: string, icon?: string}[]), `displa
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

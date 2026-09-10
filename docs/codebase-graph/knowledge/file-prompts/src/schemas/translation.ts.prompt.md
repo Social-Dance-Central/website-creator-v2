@@ -6,7 +6,7 @@
   "path": "src/schemas/translation.ts",
   "purpose": "Define the Zod schema for a per-language translation overlay that overrides page-level text fields.",
   "confidence": "verified",
-  "reviewed_hash": "8ecb92a281ec",
+  "reviewed_hash": "8179932e2d28",
   "symbols": {
     "translationSchema": {
       "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/translation.ts" language="ts" loc="25" blast_radius="medium" current_hash="8ecb92a281ec" review_status="verified">
+<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="8179932e2d28" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the Zod schema for a per-language translation overlay that overrides page-level text fields.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -79,13 +76,7 @@ No direct test file. Validate with `npx tsc --noEmit`; integration-test translat
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Adding a translatable field: (1) add optional field here, (2) add key to TRANSLATABLE_PAGE_FIELDS in EditorLanguageContext, (3) confirm the Supabase translations JSONB column stores arbitrary keys (no migration needed for JSONB). Run `npm run graph:build -- --stamp src/schemas/translation.ts` after changes.

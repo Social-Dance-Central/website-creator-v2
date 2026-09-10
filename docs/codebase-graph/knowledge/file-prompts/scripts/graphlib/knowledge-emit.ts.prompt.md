@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-emit.ts",
   "purpose": "Read agent-maintained knowledge inputs, then apply or check the artifact plan returned by the pure compiler.",
   "confidence": "verified",
-  "reviewed_hash": "b0c63d7c5ad2",
+  "reviewed_hash": "fa2c411bfaa3",
   "symbols": {
     "buildKnowledge": {
       "purpose": "Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="40" blast_radius="medium" current_hash="b0c63d7c5ad2" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" blast_radius="medium" current_hash="fa2c411bfaa3" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Read agent-maintained knowledge inputs, then apply or check the artifact plan returned by the pure compiler.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] readKnowledgeInputs (line 13, exported) — Snapshot existing prompt and ratchet files without reading generated graph parts. [verified]
-- [fn] buildKnowledge (line 31, exported) — Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts. [verified]
+- [fn] readKnowledgeInputs (exported) — Snapshot existing prompt and ratchet files without reading generated graph parts. [verified]
+- [fn] buildKnowledge (exported) — Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,13 +90,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 All outputs from this file are committed artifacts diffed by CI (`npm run graph:check`). Keep all emission deterministic: nodes and edges must be sorted before serialization, no timestamps or random values may appear in output files. After any change, run `npm run graph:build` and verify `git diff docs/codebase-graph/` shows only intentional changes before committing. Never raise `ratchet.json` allowances automatically.

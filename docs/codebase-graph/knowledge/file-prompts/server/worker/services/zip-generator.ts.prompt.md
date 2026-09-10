@@ -6,7 +6,7 @@
   "path": "server/worker/services/zip-generator.ts",
   "purpose": "Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.",
   "confidence": "verified",
-  "reviewed_hash": "ddf732a7eb27",
+  "reviewed_hash": "370a3e587b6f",
   "symbols": {
     "createZipFromFiles": {
       "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="106" blast_radius="medium" current_hash="ddf732a7eb27" review_status="verified">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" blast_radius="medium" current_hash="370a3e587b6f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createZipFromFiles (line 32, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
+- [fn] createZipFromFiles (exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ Pack in-memory export files and on-disk media into a site.zip archive and upload
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - Caller (generate-export.ts::handleGenerateExport) passes InMemoryFile[] + DiskFile[]; changing those type shapes requires updating server/shared/types.ts and the caller.

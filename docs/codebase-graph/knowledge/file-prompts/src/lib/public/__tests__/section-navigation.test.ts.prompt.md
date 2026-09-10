@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/section-navigation.test.ts",
   "purpose": "Tests goToSection routing contracts: page-mode navigation, inline hash-scroll, cross-page fallback, and preview-iframe callback delegation.",
   "confidence": "verified",
-  "reviewed_hash": "95b675e07e12",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/section-navigation.test.ts" language="ts" loc="168" blast_radius="low" current_hash="95b675e07e12" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests goToSection routing contracts: page-mode navigation, inline hash-scroll, cross-page fallback, and preview-iframe callback delegation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/section-navigation.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -56,6 +56,15 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
 - [x] **KG4 — Remove navigation import cycle:** `NavItem` lives in a neutral types module.
 - [ ] **KG5 — Generated fact blocks:** add generated, replaceable fact blocks if mutable metrics are
   ever needed in architecture prose; never hand-maintain counts.
+- [x] **KG6 — Single graph layer:** the legacy structural artifacts (`graph.json`, `CODEMAP.md`) are
+  retired; files, symbols, endpoints and imports/importedBy live only in the sharded knowledge graph
+  and per-file prompts.
+- [x] **KG7 — Format-insensitive freshness:** `reviewed_hash` covers the normalised source; test
+  prompts are untracked (light template, never stale); prompts no longer echo META.purpose or the
+  refactor-protocol boilerplate; `--stamp` refuses prompts that hold no knowledge.
+- [ ] **KG8 — Retire `--restamp-all`:** delete the one-shot hash-migration flag and
+  `ScanResult.legacyHashes` once the normalised-hash change is on `main` (it can no longer match
+  anything after that).
 
 ## Production readiness
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "fd81d0d27879",
+  "reviewed_hash": "b5af02ba44e2",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="46" blast_radius="medium" current_hash="fd81d0d27879" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" blast_radius="medium" current_hash="b5af02ba44e2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonEditor (line 20, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
+- [fn] ButtonEditor (exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ Tests cover: rendering all fields, label/target/subtitle editing, whatsapp/url/s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

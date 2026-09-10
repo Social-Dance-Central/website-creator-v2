@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/CountdownSection.tsx",
   "purpose": "Renders a live countdown timer section in six visual styles (cards, simple, flip, minimal, circles, underline) with timezone-aware target resolution.",
   "confidence": "verified",
-  "reviewed_hash": "038f66957084",
+  "reviewed_hash": "8bc7c96d81b7",
   "symbols": {
     "CountdownSection": {
       "purpose": "verified",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" loc="304" blast_radius="medium" current_hash="038f66957084" review_status="verified">
+<file_context path="src/components/public/sections/CountdownSection.tsx" language="tsx" blast_radius="medium" current_hash="8bc7c96d81b7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders a live countdown timer section in six visual styles (cards, simple, flip, minimal, circles, underline) with timezone-aware target resolution.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `resolveTargetMoment` converts a date+time+optional-timezone into a UTC Date by computing the wall-clock offset via toLocaleString — this is a workaround for environments without Intl.DateTimeFormat offset support. The section uses a 1-second setInterval in a useEffect; the interval is cleared on unmount or when targetDate/targetTime/timezone change. Six style variants share the same unit data array (days/hours/minutes/seconds); style="cards" is the default fallback. glowColor is an optional hex string applied as direct color or alpha-suffixed hex.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ Renders a live countdown timer section in six visual styles (cards, simple, flip
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] resolveTargetMoment (line 13) — verified [verified]
-- [fn] CountdownSection (line 30, exported) — verified [verified]
+- [fn] resolveTargetMoment — verified [verified]
+- [fn] CountdownSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,7 +60,7 @@ Renders a live countdown timer section in six visual styles (cards, simple, flip
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Consumes content fields: `targetDate` (YYYY-MM-DD string), `targetTime` (HH:MM, default "00:00"), `timezone` (IANA tz string, optional), `expiredText`, `style`, `alignment`, `glowColor` — all passed from SectionRenderer.
-- Paired editor: CountdownSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- Paired editor: `CountdownEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 - No rich-text rendering — all text is plain strings.
 - `resolveTargetMoment` is pure (no hooks); its timezone offset algorithm relies on `toLocaleString` which requires a valid IANA timezone string — invalid timezones will produce NaN and the countdown will show expired.
 - The setInterval is set up in useEffect with [targetDate, targetTime, timezone] deps — changes to these props restart the timer cleanly.
@@ -94,13 +91,7 @@ Key cases: no targetDate shows placeholder, expired target shows expiredText, ea
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

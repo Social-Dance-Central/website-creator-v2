@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/PricingSection.test.tsx",
   "purpose": "Verify PricingSection renders tier names, prices, period labels, CTA buttons, highlighted badge, translated UI strings via PublicLanguageProvider, configurable column layout, and filters invalid tiers.",
   "confidence": "verified",
-  "reviewed_hash": "84e0c438110d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/PricingSection.test.tsx" language="tsx" loc="342" blast_radius="low" current_hash="84e0c438110d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify PricingSection renders tier names, prices, period labels, CTA buttons, highlighted badge, translated UI strings via PublicLanguageProvider, configurable column layout, and filters invalid tiers.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/PricingSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

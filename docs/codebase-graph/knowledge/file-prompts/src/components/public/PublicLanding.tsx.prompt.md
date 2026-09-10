@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "21022e224611",
+  "reviewed_hash": "ec5f9f12d12a",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="285" blast_radius="medium" current_hash="21022e224611" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="ec5f9f12d12a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 PublicLanding is ONE OF THREE near-triplicated public renderers, together with `src/pages/SectionPage.tsx` and `src/components/public/SectionPagePreview.tsx`. These three share approximately 500 LOC of structural logic. Any rendering change here — section iteration, card-grid row packing, SectionWrapper prop set, theme-vars application, CTA resolution, language/context wiring — almost certainly needs the same change in the other two (improvement-plan task D1).
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PublicLanding (line 46, exported) — verified [verified]
+- [fn] PublicLanding (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -127,13 +124,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 TRIPLICATION SYNC RULE: This file is one of three near-identical public renderers. Before committing any change, check whether the same change is required in `src/pages/SectionPage.tsx` and `src/components/public/SectionPagePreview.tsx`. Structural changes (section filtering, card-grid packing, SectionWrapper props, theme-vars, CTA logic, context providers) almost always require identical edits in all three files. Reference improvement-plan task D1 in PRs that touch this file.

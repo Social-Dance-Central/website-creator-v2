@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-auto-backup.ts",
   "purpose": "Debounce-and-save full page snapshots to localStorage on every store change, exposing backup status and an imperative triggerBackup for pre-save flushes.",
   "confidence": "verified",
-  "reviewed_hash": "091c19e22ea2",
+  "reviewed_hash": "28b8824c6ef9",
   "symbols": {
     "useAutoBackup": {
       "purpose": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts.",
@@ -36,19 +36,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" loc="115" blast_radius="high" current_hash="091c19e22ea2" review_status="verified">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="28b8824c6ef9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Debounce-and-save full page snapshots to localStorage on every store change, exposing backup status and an imperative triggerBackup for pre-save flushes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useAutoBackup (line 14, exported) — Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts. [verified]
+- [fn] useAutoBackup (exported) — Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ Two test files: unit tests and coverage tests. Run: `npx vitest run src/hooks/ed
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

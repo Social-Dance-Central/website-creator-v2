@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-export.test.ts",
   "purpose": "Test useExport status-machine transitions: idle start, queued on POST, done/generated success paths, isExporting flag, and failed states for HTTP errors, poll failures, and auth errors.",
   "confidence": "verified",
-  "reviewed_hash": "ffb9f1023684",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-export.test.ts" language="ts" loc="214" blast_radius="low" current_hash="ffb9f1023684" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useExport status-machine transitions: idle start, queued on POST, done/generated success paths, isExporting flag, and failed states for HTTP errors, poll failures, and auth errors.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-export.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

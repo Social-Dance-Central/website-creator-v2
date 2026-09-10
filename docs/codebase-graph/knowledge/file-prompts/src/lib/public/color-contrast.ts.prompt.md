@@ -6,7 +6,7 @@
   "path": "src/lib/public/color-contrast.ts",
   "purpose": "Shared auto-contrast helpers for surfaces that sit on the footer background (the footer and the cookie consent banner): isDarkColor() judges a resolved CSS color's luminance, and resolveFooterTextColors() derives heading/body/link/icon colors from an explicit override, else auto-contrast vs the background, else theme tokens — one source of truth so footer and banner can't drift.",
   "confidence": "verified",
-  "reviewed_hash": "9f2fe8008766",
+  "reviewed_hash": "c42ddcc3273e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,20 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/color-contrast.ts" language="ts" loc="76" blast_radius="medium" current_hash="9f2fe8008766" review_status="verified">
+<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="c42ddcc3273e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Shared auto-contrast helpers for surfaces that sit on the footer background (the footer and the cookie consent banner): isDarkColor() judges a resolved CSS color's luminance, and resolveFooterTextColors() derives heading/body/link/icon colors from an explicit override, else auto-contrast vs the background, else theme tokens — one source of truth so footer and banner can't drift.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isDarkColor (line 16, exported) — Whether a resolved CSS color (hex `#rgb`/`#rrggbb` or `hsl(h s% l%)`, as produced by `toCSS`) reads as dark, so text on top can auto-contrast. [docstring]
-- [fn] resolveFooterTextColors (line 58, exported) — Resolve the footer's (and cookie banner's) text/accent colors against the footer background. [docstring]
+- [fn] isDarkColor (exported) — Whether a resolved CSS color (hex `#rgb`/`#rrggbb` or `hsl(h s% l%)`, as produced by `toCSS`) reads as dark, so text on top can auto-contrast. [docstring]
+- [fn] resolveFooterTextColors (exported) — Resolve the footer's (and cookie banner's) text/accent colors against the footer background. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,13 +78,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupRecoveryDialog.tsx",
   "purpose": "Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.",
   "confidence": "verified",
-  "reviewed_hash": "dffd6e19258e",
+  "reviewed_hash": "c49cac6243a4",
   "symbols": {
     "BackupRecoveryDialog": {
       "purpose": "AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings.",
@@ -30,20 +30,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="dffd6e19258e" review_status="verified">
+<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" blast_radius="medium" current_hash="c49cac6243a4" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] countChangedSections (line 31) — Computes the number of sections that differ between backup and current saved state (added + modified + removed). [verified]
-- [fn] BackupRecoveryDialog (line 53, exported) — AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings. [verified]
+- [fn] countChangedSections — Computes the number of sections that differ between backup and current saved state (added + modified + removed). [verified]
+- [fn] BackupRecoveryDialog (exported) — AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -110,13 +107,7 @@ Show an AlertDialog when a newer localStorage backup exists, letting the user re
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - BackupEntry type is imported from src/lib/backup.ts; any change to that shape (e.g. adding fields) requires checking this file's rendering and countChangedSections logic.

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "315774a7353a",
+  "reviewed_hash": "4a81be342b31",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,20 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="162" blast_radius="high" current_hash="315774a7353a" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" blast_radius="high" current_hash="4a81be342b31" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonStyleField (line 59, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
-- [fn] ButtonConfigEditor (line 92, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
+- [fn] ButtonStyleField (exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
+- [fn] ButtonConfigEditor (exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

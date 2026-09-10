@@ -6,7 +6,7 @@
   "path": "src/components/ui/tooltip.tsx",
   "purpose": "Wrap @base-ui/react/tooltip into TooltipProvider, Tooltip, TooltipTrigger, and TooltipContent with positioned arrow used in the editor.",
   "confidence": "verified",
-  "reviewed_hash": "2cea2294d494",
+  "reviewed_hash": "146e2ba9f82d",
   "symbols": {
     "Tooltip": {
       "purpose": "root state (data-slot=tooltip)",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tooltip.tsx" language="tsx" loc="67" blast_radius="medium" current_hash="2cea2294d494" review_status="verified">
+<file_context path="src/components/ui/tooltip.tsx" language="tsx" blast_radius="medium" current_hash="146e2ba9f82d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/tooltip into TooltipProvider, Tooltip, TooltipTrigger, and TooltipContent with positioned arrow used in the editor.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TooltipProvider (line 7) — delay/hover config provider (data-slot=tooltip-provider); default delay=0 [verified]
-- [fn] Tooltip (line 20) — root state (data-slot=tooltip) [verified]
-- [fn] TooltipTrigger (line 24) — trigger element (data-slot=tooltip-trigger) [verified]
-- [fn] TooltipContent (line 28) — portal+positioner+popup+arrow (data-slot=tooltip-content); side/align/offsets; supports kbd slot [verified]
+- [fn] TooltipProvider — delay/hover config provider (data-slot=tooltip-provider); default delay=0 [verified]
+- [fn] Tooltip — root state (data-slot=tooltip) [verified]
+- [fn] TooltipTrigger — trigger element (data-slot=tooltip-trigger) [verified]
+- [fn] TooltipContent — portal+positioner+popup+arrow (data-slot=tooltip-content); side/align/offsets; supports kbd slot [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ No automated tests. Manual: hover over the BackupIndicator in the editor header,
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

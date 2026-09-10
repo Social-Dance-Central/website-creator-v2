@@ -6,7 +6,7 @@
   "path": "src/components/ui/toggle-group.tsx",
   "purpose": "Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with shared variant/size/spacing/orientation context propagated from parent to items.",
   "confidence": "verified",
-  "reviewed_hash": "0edd71799780",
+  "reviewed_hash": "fc3f622d3442",
   "symbols": {
     "ToggleGroup": {
       "purpose": "group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle-group.tsx" language="tsx" loc="90" blast_radius="low" current_hash="0edd71799780" review_status="verified">
+<file_context path="src/components/ui/toggle-group.tsx" language="tsx" blast_radius="low" current_hash="fc3f622d3442" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with shared variant/size/spacing/orientation context propagated from parent to items.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleGroup (line 23) — group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext [verified]
-- [fn] ToggleGroupItem (line 59) — individual toggle item (data-slot=toggle-group-item); reads context for variant/size; applies outline border-collapse at spacing=0 [verified]
+- [fn] ToggleGroup — group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext [verified]
+- [fn] ToggleGroupItem — individual toggle item (data-slot=toggle-group-item); reads context for variant/size; applies outline border-collapse at spacing=0 [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ No automated tests. Manual: check RichTextEditor toolbar alignment/justify butto
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

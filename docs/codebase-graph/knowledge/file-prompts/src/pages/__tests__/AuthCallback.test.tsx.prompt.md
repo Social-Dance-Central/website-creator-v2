@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/AuthCallback.test.tsx",
   "purpose": "Smoke-tests the AuthCallback page: verifies the processing-authentication message and loading spinner render while awaiting the auth state change.",
   "confidence": "verified",
-  "reviewed_hash": "3b6ca83ef9ee",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/AuthCallback.test.tsx" language="tsx" loc="44" blast_radius="low" current_hash="3b6ca83ef9ee" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Smoke-tests the AuthCallback page: verifies the processing-authentication message and loading spinner render while awaiting the auth state change.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/AuthCallback.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

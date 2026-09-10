@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "2200880fa4ff",
+  "reviewed_hash": "907059aec4a6",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="2200880fa4ff" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="907059aec4a6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageProvider (line 61, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
-- [fn] useEditorLanguage (line 269, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
+- [fn] EditorLanguageProvider (exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
+- [fn] useEditorLanguage (exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -136,13 +133,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

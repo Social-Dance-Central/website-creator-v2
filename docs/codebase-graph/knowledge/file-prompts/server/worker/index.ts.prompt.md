@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Bootstrap worker readiness and four pg-boss queues with bounded connection retries, pool cleanup, graceful shutdown and environment-driven stub mode.",
   "confidence": "verified",
-  "reviewed_hash": "e6073cd2c75f",
+  "reviewed_hash": "a96968fd4f31",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
@@ -35,19 +35,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="368" blast_radius="high" current_hash="e6073cd2c75f" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a96968fd4f31" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Bootstrap worker readiness and four pg-boss queues with bounded connection retries, pool cleanup, graceful shutdown and environment-driven stub mode.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 96) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,10 +87,10 @@ Bootstrap worker readiness and four pg-boss queues with bounded connection retri
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 231) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
-- job:push-to-github (line 255) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
-- job:transcode-video (line 273) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 305) — Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.
+- job:generate-export — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
+- job:push-to-github — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
+- job:transcode-video — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
+- job:generate-image-variants — Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -139,13 +136,7 @@ index.test.ts covers stub mode (missing env → no pg-boss), full mode (valid en
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

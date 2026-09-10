@@ -6,7 +6,7 @@
   "path": "src/lib/public/theme-vars.ts",
   "purpose": "Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.",
   "confidence": "verified",
-  "reviewed_hash": "8e9f72b08d2c",
+  "reviewed_hash": "3ba351406197",
   "symbols": {
     "buildThemeVars": {
       "purpose": "Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/theme-vars.ts" language="ts" loc="57" blast_radius="high" current_hash="8e9f72b08d2c" review_status="verified">
+<file_context path="src/lib/public/theme-vars.ts" language="ts" blast_radius="high" current_hash="3ba351406197" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Single source for all --* CSS custom property names consumed by index.css, Tailwind @theme mappings, and shadcn utilities. The three public renderers (PublicLanding, SectionPage, SectionPagePreview) spread the result onto their root element; they must never define --* vars independently.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Single source for all --* CSS custom property names consumed by index.css, Tailw
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildThemeVars (line 21, exported) — Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties. [verified]
+- [fn] buildThemeVars (exported) — Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ Run: `npx vitest run src/lib/public/__tests__/theme-vars.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

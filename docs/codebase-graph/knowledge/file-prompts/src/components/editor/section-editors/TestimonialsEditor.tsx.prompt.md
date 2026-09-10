@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TestimonialsEditor.tsx",
   "purpose": "Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.",
   "confidence": "verified",
-  "reviewed_hash": "b0c3ed9e1d9c",
+  "reviewed_hash": "abf705fdf055",
   "symbols": {
     "TestimonialsEditor": {
       "purpose": "Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="b0c3ed9e1d9c" review_status="verified">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="abf705fdf055" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Each testimonial is stored inline as an element of the content.testimonials array; there is no separate data model. The star rating click-toggle pattern (clicking the active star sets rating to undefined) on line 88 is intentional UX — do not change to a clear button without updating tests.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Each testimonial is stored inline as an element of the content.testimonials arra
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TestimonialsEditor (line 23, exported) — Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange. [verified]
+- [fn] TestimonialsEditor (exported) — Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ Cover: add testimonial, remove testimonial, update quote/author fields, star tog
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

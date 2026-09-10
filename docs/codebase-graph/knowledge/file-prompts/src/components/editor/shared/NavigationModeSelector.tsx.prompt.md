@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "2de300c0a4dd",
+  "reviewed_hash": "037248bbc53d",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="low" current_hash="2de300c0a4dd" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" blast_radius="low" current_hash="037248bbc53d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu" (nested under a parent section in the nav), "page" (own URL slug, optionally nested), and "hidden" (rendered but not linked — sub-modes: main page without nav link, separate URL, or embedded on another page). Mode changes clear irrelevant fields (page_slug, parent_section_id, hidden_location, hidden_parent_id) to avoid stale data. PageSlugInput enforces lowercase alphanumeric-and-dash-only input and warns on reserved slugs via isReservedSlug.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,8 +37,8 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSlugInput (line 31) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
-- [fn] NavigationModeSelector (line 79, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
+- [fn] PageSlugInput — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
+- [fn] NavigationModeSelector (exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -107,13 +104,7 @@ Key scenarios to cover: mode switching clears correct sibling fields; reserved-s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

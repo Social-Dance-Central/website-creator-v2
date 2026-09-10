@@ -34,10 +34,14 @@ export interface KGNode {
   // Optional additive fields (consumers must ignore fields they don't recognize).
   language?: string;
   parent?: string;
+  /**
+   * 1-based declaration line, in-memory only: it orders a file's `<owns>`/`<endpoints>`
+   * bullets and is never serialized. Committed artifacts carry no line numbers or line
+   * counts, so a comment-only edit (same normalised hash) changes no committed byte.
+   */
   line?: number;
   exported?: boolean;
   confidence?: Confidence;
-  loc?: number;
 }
 
 export interface KGEdge {
@@ -49,8 +53,20 @@ export interface KGEdge {
   note?: string;
 }
 
+/**
+ * How a file's semantic annotations are kept honest.
+ *
+ * `hash` — full-template source files: the prompt records a `reviewed_hash` of the
+ * file's *normalised* source (comments and formatting stripped), so the CI gate can
+ * tell "an agent reviewed this exact behaviour" from "the behaviour moved on".
+ * `none` — light-template test files: their prompt states what the test covers, which
+ * is a description rather than a reviewed claim about behaviour. Tracking them would
+ * rotate a hash line in `docs/` on every test edit for no reviewer benefit.
+ */
+export type ReviewTracking = "hash" | "none";
+
 /** Review state of a file's semantic annotations relative to its current source. */
-export type ReviewStatus = "verified" | "stale" | "unreviewed";
+export type ReviewStatus = "verified" | "stale" | "unreviewed" | "untracked";
 
 /** Agent-editable data embedded in a prompt file's META JSON block. */
 export interface PromptMeta {
@@ -58,7 +74,11 @@ export interface PromptMeta {
   /** One verb-first sentence; the file node's `purpose`. */
   purpose: string;
   confidence: Confidence;
-  /** First 12 hex chars of sha256 of the source file when last reviewed, or "unreviewed". */
+  /**
+   * First 12 hex chars of sha256 over the file's *normalised* source when last
+   * reviewed, or "unreviewed". Omitted entirely on light-template (test) prompts,
+   * which are `ReviewTracking = "none"`.
+   */
   reviewed_hash: string;
   /** Per-symbol purposes, keyed by the symbol-node name part (after `::`). */
   symbols: Record<string, { purpose: string; confidence: Confidence }>;
@@ -95,8 +115,14 @@ export interface ScanResult {
   edges: KGEdge[];
   /** Detected + registry shared-state globals, keyed by defining file path. */
   sharedGlobalsByFile: Map<string, string[]>;
-  /** First 12 hex chars of sha256 per file, keyed by repo-relative path. */
+  /** First 12 hex chars of sha256 over each file's normalised source, keyed by repo-relative path. */
   hashes: Map<string, string>;
+  /**
+   * Pre-normalisation hashes (raw file bytes) for the same files. Only used by
+   * `--restamp-all` to migrate a still-valid `verified` state forward onto the new
+   * hash instead of forcing every file to be re-reviewed.
+   */
+  legacyHashes: Map<string, string>;
   /** Non-fatal scanner diagnostics (unresolved config, files missing from programs…). */
   warnings: string[];
 }

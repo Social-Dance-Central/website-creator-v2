@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx",
   "purpose": "Tests ImageSectionEditor core fields and optional on-click link controls across url, whatsapp, and scroll link types.",
   "confidence": "verified",
-  "reviewed_hash": "f6ef2e9e4718",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx" language="tsx" loc="90" blast_radius="low" current_hash="f6ef2e9e4718" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests ImageSectionEditor core fields and optional on-click link controls across url, whatsapp, and scroll link types.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

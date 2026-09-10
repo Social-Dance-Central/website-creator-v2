@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx",
   "purpose": "Verify BrandMediaEditor logo upload and alt-text fields emit updatePage (ImageUpload mocked).",
   "confidence": "verified",
-  "reviewed_hash": "721bf08e1be3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx" language="tsx" loc="112" blast_radius="low" current_hash="721bf08e1be3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify BrandMediaEditor logo upload and alt-text fields emit updatePage (ImageUpload mocked).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

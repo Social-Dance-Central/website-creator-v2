@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.",
   "confidence": "verified",
-  "reviewed_hash": "36bb612aa316",
+  "reviewed_hash": "26ec0959e4ba",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,20 +27,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="186" blast_radius="medium" current_hash="36bb612aa316" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="26ec0959e4ba" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 30) — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
-- [fn] buildEmailHtml (line 61) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
+- [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,7 +72,7 @@ Accept public form submissions, resolve trusted published-form configuration, an
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 107) — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
+- POST /api/v1/submit-form — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -102,13 +99,7 @@ Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Tests exercise t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

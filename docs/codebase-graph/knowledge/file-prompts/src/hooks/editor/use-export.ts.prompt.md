@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-export.ts",
   "purpose": "Manage export job lifecycle: POST to create a job then poll GET status until terminal, exposing status, result, and error to callers.",
   "confidence": "verified",
-  "reviewed_hash": "7141ec3c888e",
+  "reviewed_hash": "8dc2aeb97f95",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,21 +31,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" loc="158" blast_radius="medium" current_hash="7141ec3c888e" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="8dc2aeb97f95" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage export job lifecycle: POST to create a job then poll GET status until terminal, exposing status, result, and error to callers.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isInProgress (line 39) — Helper: returns true when status is in IN_PROGRESS_STATUSES. [verified]
-- [fn] getAuthHeader (line 43) — Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated. [verified]
-- [fn] useExport (line 63, exported) — Hook(): UseExportResult — calls POST /api/v1/exports to create job, polls GET /api/v1/exports/:jobId every 2000 ms while in-progress; treats 'generated' as terminal success when no targetRepo provided. [verified]
+- [fn] isInProgress — Helper: returns true when status is in IN_PROGRESS_STATUSES. [verified]
+- [fn] getAuthHeader — Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated. [verified]
+- [fn] useExport (exported) — Hook(): UseExportResult — calls POST /api/v1/exports to create job, polls GET /api/v1/exports/:jobId every 2000 ms while in-progress; treats 'generated' as terminal success when no targetRepo provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,13 +91,7 @@ Covered by src/hooks/editor/__tests__/use-export.test.ts. Run: `npx vitest run s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

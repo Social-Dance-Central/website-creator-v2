@@ -6,7 +6,6 @@
   "path": "server/worker/jobs/__tests__/push-to-github.test.ts",
   "purpose": "Exercise handlePushToGitHub covering missing GitHub App env vars, successful push with owner/commitUrl propagation, push failure, and token/owner-lookup error paths.",
   "confidence": "verified",
-  "reviewed_hash": "f2e1c5ae1d5e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/push-to-github.test.ts" language="ts" loc="235" blast_radius="low" current_hash="f2e1c5ae1d5e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise handlePushToGitHub covering missing GitHub App env vars, successful push with owner/commitUrl propagation, push failure, and token/owner-lookup error paths.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/jobs/__tests__/push-to-github.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

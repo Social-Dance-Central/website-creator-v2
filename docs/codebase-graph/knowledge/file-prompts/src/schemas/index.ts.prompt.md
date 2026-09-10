@@ -6,7 +6,7 @@
   "path": "src/schemas/index.ts",
   "purpose": "Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.",
   "confidence": "verified",
-  "reviewed_hash": "e0444d0b5814",
+  "reviewed_hash": "17bf02aa060b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/index.ts" language="ts" loc="7" blast_radius="low" current_hash="e0444d0b5814" review_status="verified">
+<file_context path="src/schemas/index.ts" language="ts" blast_radius="low" current_hash="17bf02aa060b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Pure barrel file — no logic, no symbols of its own. Adding a new schema module requires adding one `export * from` line here and a corresponding file under `src/schemas/`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -79,13 +76,7 @@ No test file imports this barrel directly. Schema correctness is tested via the 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

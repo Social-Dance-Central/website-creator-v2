@@ -6,7 +6,7 @@
   "path": "src/components/ui/toggle.tsx",
   "purpose": "Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVariants CVA config consumed by ToggleGroupItem and RichTextEditor.",
   "confidence": "verified",
-  "reviewed_hash": "38b81d3872be",
+  "reviewed_hash": "bfeed0bb527c",
   "symbols": {
     "Toggle": {
       "purpose": "stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg",
@@ -23,19 +23,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle.tsx" language="tsx" loc="44" blast_radius="medium" current_hash="38b81d3872be" review_status="verified">
+<file_context path="src/components/ui/toggle.tsx" language="tsx" blast_radius="medium" current_hash="bfeed0bb527c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVariants CVA config consumed by ToggleGroupItem and RichTextEditor.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Toggle (line 28) — stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg [verified]
+- [fn] Toggle — stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ No automated tests. Manual: verify bold/italic/underline toggles in RichTextEdit
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

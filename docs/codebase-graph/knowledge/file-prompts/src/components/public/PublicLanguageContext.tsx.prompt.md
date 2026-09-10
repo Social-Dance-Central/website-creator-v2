@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanguageContext.tsx",
   "purpose": "Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.",
   "confidence": "verified",
-  "reviewed_hash": "899cc097f1f5",
+  "reviewed_hash": "40b2489fa812",
   "symbols": {
     "usePublicLanguageCode": {
       "purpose": "verified",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" loc="21" blast_radius="high" current_hash="899cc097f1f5" review_status="verified">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="40b2489fa812" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicLanguageCode (line 18, exported) — verified [verified]
+- [fn] usePublicLanguageCode (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -97,13 +94,7 @@ Provide and expose the current page language code via React context so descendan
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

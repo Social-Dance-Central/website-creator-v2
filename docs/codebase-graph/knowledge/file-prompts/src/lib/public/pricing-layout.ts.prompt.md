@@ -6,7 +6,7 @@
   "path": "src/lib/public/pricing-layout.ts",
   "purpose": "Provide shared column-count and card-width math for the Pricing section so renderer and section-wrapper agree on layout.",
   "confidence": "verified",
-  "reviewed_hash": "60b66341815e",
+  "reviewed_hash": "7ccfd9e01eeb",
   "symbols": {
     "pricingCardMaxWidthClass": {
       "purpose": "returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/pricing-layout.ts" language="ts" loc="37" blast_radius="medium" current_hash="60b66341815e" review_status="verified">
+<file_context path="src/lib/public/pricing-layout.ts" language="ts" blast_radius="medium" current_hash="7ccfd9e01eeb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide shared column-count and card-width math for the Pricing section so renderer and section-wrapper agree on layout.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pricingConfiguredColumns (line 11, exported) — normalises raw columns config to 2|3|4; defaults to 3 for any other value [verified]
-- [fn] pricingEffectiveColumns (line 19, exported) — caps configured columns at actual tier count (min 1) to prevent empty columns [verified]
-- [fn] pricingCardMaxWidthClass (line 31, exported) — returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown [verified]
+- [fn] pricingConfiguredColumns (exported) — normalises raw columns config to 2|3|4; defaults to 3 for any other value [verified]
+- [fn] pricingEffectiveColumns (exported) — caps configured columns at actual tier count (min 1) to prevent empty columns [verified]
+- [fn] pricingCardMaxWidthClass (exported) — returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,13 +86,7 @@ Run: `npx vitest run src/lib/public/__tests__/pricing-layout.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

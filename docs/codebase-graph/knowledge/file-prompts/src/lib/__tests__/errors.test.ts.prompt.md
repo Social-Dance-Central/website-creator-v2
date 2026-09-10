@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/errors.test.ts",
   "purpose": "Test AppError constructor properties and defaults, isAppError type-guard against plain Error and non-errors, and getErrorMessage extraction with fallback for unknown types.",
   "confidence": "verified",
-  "reviewed_hash": "386165cb988e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/errors.test.ts" language="ts" loc="53" blast_radius="low" current_hash="386165cb988e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test AppError constructor properties and defaults, isAppError type-guard against plain Error and non-errors, and getErrorMessage extraction with fallback for unknown types.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/errors.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

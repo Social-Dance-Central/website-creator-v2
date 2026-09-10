@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketTailorEditor.tsx",
   "purpose": "Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.",
   "confidence": "verified",
-  "reviewed_hash": "104775705b12",
+  "reviewed_hash": "1b8799b306a9",
   "symbols": {
     "TicketTailorEditor": {
       "purpose": "Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" loc="84" blast_radius="medium" current_hash="104775705b12" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" blast_radius="medium" current_hash="1b8799b306a9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The debounce (500 ms) on shortcode changes prevents spamming onContentChange while the user types multi-line embed HTML. The local state (`localShortcode`) keeps the textarea responsive while the debounce timer runs. The alignment default is "none" (Original) — unlike ShortcodeEditor which defaults to "center".
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ The debounce (500 ms) on shortcode changes prevents spamming onContentChange whi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TicketTailorEditor (line 23, exported) — Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content. [verified]
+- [fn] TicketTailorEditor (exported) — Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ Cover: typing in the textarea triggers onContentChange after debounce delay, ali
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

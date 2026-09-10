@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelDivision.tsx",
   "purpose": "Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.",
   "confidence": "verified",
-  "reviewed_hash": "a8b470d63943",
+  "reviewed_hash": "c4a862435240",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" loc="92" blast_radius="medium" current_hash="a8b470d63943" review_status="verified">
+<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" blast_radius="medium" current_hash="c4a862435240" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelDivision (line 43, exported) — A single flat, hairline-divided, multi-open group. [docstring]
+- [fn] PanelDivision (exported) — A single flat, hairline-divided, multi-open group. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,13 +73,7 @@ Render an independent collapsible group inside an editor panel, supporting contr
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

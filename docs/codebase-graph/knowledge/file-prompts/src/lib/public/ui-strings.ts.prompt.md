@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "3426432e5014",
+  "reviewed_hash": "03c791ec6630",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="388" blast_radius="medium" current_hash="3426432e5014" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="medium" current_hash="03c791ec6630" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The t() dict for UI-chrome translation keyed by language via PublicLanguageContext. Extend by adding a new UiStringKey entry with translations; renames break all callsites silently since the key type is a string union, not an enum.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,7 +33,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] t (line 378, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
+- [fn] t (exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ Run: `npx vitest run src/lib/public/__tests__/ui-strings.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

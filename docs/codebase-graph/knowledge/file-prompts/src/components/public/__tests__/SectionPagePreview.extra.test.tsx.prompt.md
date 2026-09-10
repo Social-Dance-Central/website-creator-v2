@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/SectionPagePreview.extra.test.tsx",
   "purpose": "Test SectionPagePreview extra branches: hidden_location=page resolution, show=false child exclusion, BottomCTA/FloatingCTA all-pages flags, and isPreview navigation header.",
   "confidence": "verified",
-  "reviewed_hash": "7865dc6925ce",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.extra.test.tsx" language="tsx" loc="258" blast_radius="low" current_hash="7865dc6925ce" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test SectionPagePreview extra branches: hidden_location=page resolution, show=false child exclusion, BottomCTA/FloatingCTA all-pages flags, and isPreview navigation header.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/SectionPagePreview.extra.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

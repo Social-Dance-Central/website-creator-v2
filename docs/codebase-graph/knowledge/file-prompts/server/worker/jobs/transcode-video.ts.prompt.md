@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/transcode-video.ts",
   "purpose": "Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.",
   "confidence": "verified",
-  "reviewed_hash": "dc42900babe1",
+  "reviewed_hash": "56a55b45ec87",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
@@ -30,20 +30,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" loc="140" blast_radius="medium" current_hash="dc42900babe1" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="56a55b45ec87" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] probeVideo (line 45) — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
-- [fn] handleTranscodeVideo (line 72, exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
+- [fn] probeVideo — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
+- [fn] handleTranscodeVideo (exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,13 +102,7 @@ Run: `npx vitest run server/worker/jobs/__tests__/transcode-video.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

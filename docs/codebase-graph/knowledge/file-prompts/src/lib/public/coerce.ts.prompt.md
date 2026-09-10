@@ -6,7 +6,7 @@
   "path": "src/lib/public/coerce.ts",
   "purpose": "Shared never-throw runtime type-coercers (str/num/bool/arr/toStr/toStringArray) for reading loosely-typed section `content` and page fields in the public renderers.",
   "confidence": "heuristic",
-  "reviewed_hash": "b53917885506",
+  "reviewed_hash": "5a2a10707106",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,24 +14,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/coerce.ts" language="ts" loc="40" blast_radius="high" current_hash="b53917885506" review_status="verified">
+<file_context path="src/lib/public/coerce.ts" language="ts" blast_radius="high" current_hash="5a2a10707106" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Shared never-throw runtime type-coercers (str/num/bool/arr/toStr/toStringArray) for reading loosely-typed section `content` and page fields in the public renderers.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] str (line 12, exported) — A string, or undefined if `v` isn't a string. [docstring]
-- [fn] num (line 17, exported) — A number, or undefined if `v` isn't a number. [docstring]
-- [fn] bool (line 22, exported) — A boolean, or undefined if `v` isn't a boolean. [docstring]
-- [fn] arr (line 27, exported) — The array, or undefined if `v` isn't an array. [docstring]
-- [fn] toStr (line 32, exported) — A string, or `fallback` (default "") if `value` isn't a string. [docstring]
-- [fn] toStringArray (line 37, exported) — Keep only the string members of an array. [docstring]
+- [fn] str (exported) — A string, or undefined if `v` isn't a string. [docstring]
+- [fn] num (exported) — A number, or undefined if `v` isn't a number. [docstring]
+- [fn] bool (exported) — A boolean, or undefined if `v` isn't a boolean. [docstring]
+- [fn] arr (exported) — The array, or undefined if `v` isn't an array. [docstring]
+- [fn] toStr (exported) — A string, or `fallback` (default "") if `value` isn't a string. [docstring]
+- [fn] toStringArray (exported) — Keep only the string members of an array. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

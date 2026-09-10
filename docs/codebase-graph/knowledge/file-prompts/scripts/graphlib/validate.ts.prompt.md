@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/validate.ts",
   "purpose": "Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.",
   "confidence": "verified",
-  "reviewed_hash": "f8aef127c247",
+  "reviewed_hash": "d80ddc799a2f",
   "symbols": {
     "findCycles": {
       "purpose": "Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/validate.ts" language="ts" loc="101" blast_radius="medium" current_hash="f8aef127c247" review_status="verified">
+<file_context path="scripts/graphlib/validate.ts" language="ts" blast_radius="medium" current_hash="d80ddc799a2f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Schema violations are hard errors. Empty purposes and import cycles are returned as structured counts and warnings; knowledge-emit compares them with committed non-increasing ratchets.
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,8 +33,8 @@ Schema violations are hard errors. Empty purposes and import cycles are returned
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validateKnowledge (line 21, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
-- [fn] findCycles (line 74, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
+- [fn] validateKnowledge (exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
+- [fn] findCycles (exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,7 +63,7 @@ Schema violations are hard errors. Empty purposes and import cycles are returned
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Schema errors are hard: duplicate node ids, invalid `type`/`relationship`/`criticality` values, dangling edge endpoints (source or target not in node id set), and symbol node `parent` mismatches all go to `errors[]`.
-- Empty substantive purposes and import cycles are returned as structured debt in addition to human-readable warnings; the emitter enforces their ratchets.
+- Empty purposes are counted for every *file* node — test files included, since their one-line purpose is the whole light template — and for symbol nodes of substantive files (the scanner emits no symbol nodes inside tests). Import cycles are returned as structured debt alongside human-readable warnings; the emitter enforces both ratchets.
 - `findCycles` uses WHITE/GRAY/BLACK DFS with sorted adjacency lists for deterministic output. It only traverses file-level import edges (no `::` in source or target).
 - `validateKnowledge` does not modify the input arrays — it is a pure read-only validation pass.
 <!-- SEMANTIC:END invariants -->
@@ -90,13 +87,7 @@ Run `npx vitest run scripts/graphlib/__tests__/validate.test.ts scripts/graphlib
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.

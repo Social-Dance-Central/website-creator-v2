@@ -6,7 +6,7 @@
   "path": "server/test/supabase-mock.ts",
   "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.",
   "confidence": "verified",
-  "reviewed_hash": "e75a8e5a7667",
+  "reviewed_hash": "496800923392",
   "symbols": {
     "makeQueryBuilder": {
       "purpose": "fn",
@@ -39,12 +39,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/test/supabase-mock.ts" language="ts" loc="96" blast_radius="low" current_hash="e75a8e5a7667" review_status="verified">
+<file_context path="server/test/supabase-mock.ts" language="ts" blast_radius="low" current_hash="496800923392" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Not a *.test.ts file so it is held to full strict TypeScript rules (no `any`). Five test files import it; it has no `depended_on_by` AUTO entries because the graph tracks only non-test imports, but it is effectively a shared test fixture for all server middleware and route tests.
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,8 +49,8 @@ Not a *.test.ts file so it is held to full strict TypeScript rules (no `any`). F
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeQueryBuilder (line 41, exported) — fn [verified]
-- [fn] makeSupabaseClient (line 78, exported) — fn [verified]
+- [fn] makeQueryBuilder (exported) — fn [verified]
+- [fn] makeSupabaseClient (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -114,13 +111,7 @@ Run the consuming test suites to validate mock contracts:
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

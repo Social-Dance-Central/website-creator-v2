@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "2b7248bc3815",
+  "reviewed_hash": "9bcbdf9f92f0",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="344" blast_radius="medium" current_hash="2b7248bc3815" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" blast_radius="medium" current_hash="9bcbdf9f92f0" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional hero buttons (4 total), (2) Bottom CTA section with heading/description/background style, (3) Floating CTA fixed button. The optional hero buttons are driven by the module-level `EXTRA_CTA_SLOTS` array (`secondary_*`, `cta3_*`, `cta4_*`); a slot exists if any of its three fields is defined. "Add button" seeds the first absent slot (`*_type: "url"`, `*_label: ""`); the trash icon clears a slot's three fields to `undefined`; the add button is hidden once all 4 buttons exist. Bottom and floating CTA types fall back to `main_cta_type` when unset. The `TargetInput` helper switches between a section-picker Select and a plain Input based on `ctaType`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CTAPanel (line 53, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
+- [fn] CTAPanel (exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,13 +110,7 @@ Extra-hero-CTA slot presence is computed by checking whether any of a slot's thr
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

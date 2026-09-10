@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketTailorSection.tsx",
   "purpose": "Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.",
   "confidence": "verified",
-  "reviewed_hash": "8a7f711b8bcc",
+  "reviewed_hash": "35191416b2f2",
   "symbols": {
     "isValidAttrValue": {
       "purpose": "allowlist-validates individual widget attribute values before injecting onto script element",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="8a7f711b8bcc" review_status="verified">
+<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" blast_radius="medium" current_hash="35191416b2f2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe to ~300px; index.css `.ticket-tailor-container ... iframe { width: 100% !important }` restores full width. The component adds `ticket-tailor-container` class and alignment-specific max-w-4xl + margin classes on top of that. Do not attempt to fix width in-component.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,9 +37,9 @@ Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidAttrValue (line 18) — allowlist-validates individual widget attribute values before injecting onto script element [verified]
-- [fn] parseTicketTailorInput (line 33) — parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes [verified]
-- [fn] TicketTailorSection (line 86, exported) — default-exported public section; manages widget script lifecycle via useEffect + containerRef [verified]
+- [fn] isValidAttrValue — allowlist-validates individual widget attribute values before injecting onto script element [verified]
+- [fn] parseTicketTailorInput — parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes [verified]
+- [fn] TicketTailorSection (exported) — default-exported public section; manages widget script lifecycle via useEffect + containerRef [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ Tests cover: empty state placeholder, invalid shortcode error, non-TT domain rej
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

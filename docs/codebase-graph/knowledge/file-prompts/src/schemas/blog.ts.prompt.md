@@ -6,7 +6,7 @@
   "path": "src/schemas/blog.ts",
   "purpose": "Define the Zod validation schema for blog post records fetched from Supabase.",
   "confidence": "verified",
-  "reviewed_hash": "c3afbaa52ecc",
+  "reviewed_hash": "573f21d3dc90",
   "symbols": {
     "blogPostSchema": {
       "purpose": "Zod object schema for a blog post; fields cover identity (id, page_id, slug), content (title, content, excerpt, featured_image), authorship (author, tags, published, published_at), timestamps, and optional SEO overrides (seo_title, seo_description, focus_keyword).",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/blog.ts" language="ts" loc="24" blast_radius="medium" current_hash="c3afbaa52ecc" review_status="verified">
+<file_context path="src/schemas/blog.ts" language="ts" blast_radius="medium" current_hash="573f21d3dc90" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the Zod validation schema for blog post records fetched from Supabase.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -81,13 +78,7 @@ No direct test coverage. Changes should be validated by running `npx vitest run`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Field renames are DB migrations: rename the Supabase column, update this schema, update src/types/index.ts, update any SELECT in src/lib/supabase/queries.ts. Adding optional SEO fields is low-risk. Run `npm run graph:build -- --stamp src/schemas/blog.ts` after changes.

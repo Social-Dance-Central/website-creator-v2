@@ -6,7 +6,7 @@
   "path": "src/components/public/SiteNavigateContext.tsx",
   "purpose": "Provide react-router's client-side navigate to the public render tree so CTA / nav / section links navigate without a full-page reload.",
   "confidence": "verified",
-  "reviewed_hash": "6e2915eff92d",
+  "reviewed_hash": "765490d9e610",
   "symbols": {
     "useSiteNavigate": {
       "purpose": "Read react-router's client-side navigate from context; returns null when no provider (preview / editor / tests) so links keep native full navigation.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" loc="32" blast_radius="medium" current_hash="6e2915eff92d" review_status="verified">
+<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" blast_radius="medium" current_hash="765490d9e610" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide react-router's client-side navigate to the public render tree so CTA / nav / section links navigate without a full-page reload.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSiteNavigate (line 29, exported) — Read react-router's client-side navigate from context; returns null when no provider (preview / editor / tests) so links keep native full navigation. [verified]
+- [fn] useSiteNavigate (exported) — Read react-router's client-side navigate from context; returns null when no provider (preview / editor / tests) so links keep native full navigation. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ Provide react-router's client-side navigate to the public render tree so CTA / n
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

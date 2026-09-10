@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-before-unload.test.ts",
   "purpose": "Verify useBeforeUnload registers/removes beforeunload listeners on dirty/clean transitions and preventDefaults only when dirty.",
   "confidence": "verified",
-  "reviewed_hash": "92588980c251",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-before-unload.test.ts" language="ts" loc="131" blast_radius="low" current_hash="92588980c251" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify useBeforeUnload registers/removes beforeunload listeners on dirty/clean transitions and preventDefaults only when dirty.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-before-unload.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

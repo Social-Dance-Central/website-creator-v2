@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/MediaUpload.tsx",
   "purpose": "Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.",
   "confidence": "inferred",
-  "reviewed_hash": "8c72ef4ba435",
+  "reviewed_hash": "1b964c90252f",
   "symbols": {
     "filenameOf": {
       "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" loc="223" blast_radius="medium" current_hash="8c72ef4ba435" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="1b964c90252f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 60) — Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes. [inferred]
-- [fn] MediaUpload (line 69, exported) — Upload or replace image/video media, report friendly errors and emit the resulting URL to its caller. [inferred]
+- [fn] filenameOf — Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes. [inferred]
+- [fn] MediaUpload (exported) — Upload or replace image/video media, report friendly errors and emit the resulting URL to its caller. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,13 +95,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/components/public/__tests__/ScrollManager.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "90aaade5b649",
+  "purpose": "Verify ScrollManager scrolls to the top on pathname changes without a hash and leaves scroll alone when navigating to a hash deep link.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/ScrollManager.test.tsx" language="tsx" loc="51" blast_radius="low" current_hash="90aaade5b649" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/ScrollManager.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

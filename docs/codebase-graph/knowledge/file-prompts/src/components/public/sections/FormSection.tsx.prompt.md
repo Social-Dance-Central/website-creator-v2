@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "71881eb36df3",
+  "reviewed_hash": "999156a37438",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="482" blast_radius="medium" current_hash="71881eb36df3" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="999156a37438" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toFormFields (line 49) — Filters unknown[] to FormField[] requiring an id property. [verified]
-- [fn] toSpamProtection (line 55) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
-- [fn] cls (line 60) — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (line 64, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
+- [fn] toFormFields — Filters unknown[] to FormField[] requiring an id property. [verified]
+- [fn] toSpamProtection — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
+- [fn] cls — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,13 +115,7 @@ Client honeypot/time checks are convenience defenses, not server authorization. 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

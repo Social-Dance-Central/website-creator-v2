@@ -6,7 +6,6 @@
   "path": "scripts/graphlib/__tests__/validate.test.ts",
   "purpose": "Verify deterministic semantic-debt counts and import-cycle detection from the knowledge validator.",
   "confidence": "verified",
-  "reviewed_hash": "91dca92f7138",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/validate.test.ts" language="ts" loc="33" blast_radius="low" current_hash="91dca92f7138" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify deterministic semantic-debt counts and import-cycle detection from the knowledge validator.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/graphlib/__tests__/validate.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

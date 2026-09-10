@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BrandMediaEditor.tsx",
   "purpose": "Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "abeceff1e210",
+  "reviewed_hash": "ca3c6d521053",
   "symbols": {
     "BrandMediaEditor": {
       "purpose": "Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="abeceff1e210" review_status="verified">
+<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" blast_radius="medium" current_hash="ca3c6d521053" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Hero background media (image/video) was moved to the Content tab's Hero Media section. This panel is intentionally scoped to logo only. The `logo_alt` field placeholder falls back to `page.title` for a sensible default.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Hero background media (image/video) was moved to the Content tab's Hero Media se
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BrandMediaEditor (line 19, exported) — Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi. [verified]
+- [fn] BrandMediaEditor (exported) — Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ No automated tests cover this file. Manual check: open the Design tab → Brand 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

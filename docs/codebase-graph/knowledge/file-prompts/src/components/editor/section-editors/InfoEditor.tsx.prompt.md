@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/InfoEditor.tsx",
   "purpose": "Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.",
   "confidence": "verified",
-  "reviewed_hash": "f1da9699278c",
+  "reviewed_hash": "3d7da04e39e2",
   "symbols": {
     "InfoEditor": {
       "purpose": "verified",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="f1da9699278c" review_status="verified">
+<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="3d7da04e39e2" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] InfoEditor (line 21, exported) — verified [verified]
+- [fn] InfoEditor (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ Test file: `src/components/editor/section-editors/__tests__/InfoEditor.test.tsx`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

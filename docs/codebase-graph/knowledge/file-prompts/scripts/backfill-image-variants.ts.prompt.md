@@ -6,7 +6,7 @@
   "path": "scripts/backfill-image-variants.ts",
   "purpose": "List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.",
   "confidence": "inferred",
-  "reviewed_hash": "fc372d7b01f4",
+  "reviewed_hash": "00913858cf93",
   "symbols": {
     "main": {
       "purpose": "Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="93" blast_radius="low" current_hash="fc372d7b01f4" review_status="verified">
+<file_context path="scripts/backfill-image-variants.ts" language="ts" blast_radius="low" current_hash="00913858cf93" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 24) — Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key. [inferred]
+- [fn] main — Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ No direct CLI tests were found. Main purpose is inferred from source; do not run
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

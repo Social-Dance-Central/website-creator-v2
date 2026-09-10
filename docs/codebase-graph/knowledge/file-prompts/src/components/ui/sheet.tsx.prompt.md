@@ -6,7 +6,7 @@
   "path": "src/components/ui/sheet.tsx",
   "purpose": "Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/left side variants, backdrop, and auto close button used in the editor layout.",
   "confidence": "verified",
-  "reviewed_hash": "a8ff25079c11",
+  "reviewed_hash": "e74ab46413dd",
   "symbols": {
     "Sheet": {
       "purpose": "root dialog state (data-slot=sheet)",
@@ -55,28 +55,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/sheet.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="a8ff25079c11" review_status="verified">
+<file_context path="src/components/ui/sheet.tsx" language="tsx" blast_radius="medium" current_hash="e74ab46413dd" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/left side variants, backdrop, and auto close button used in the editor layout.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Sheet (line 10) — root dialog state (data-slot=sheet) [verified]
-- [fn] SheetTrigger (line 14) — open trigger (data-slot=sheet-trigger) [verified]
-- [fn] SheetClose (line 18) — close action (data-slot=sheet-close) [verified]
-- [fn] SheetPortal (line 22) — portal wrapper (data-slot=sheet-portal) [verified]
-- [fn] SheetOverlay (line 26) — backdrop (data-slot=sheet-overlay); blurred bg-black/10 [verified]
-- [fn] SheetContent (line 39) — slide panel (data-slot=sheet-content); side=top|right|bottom|left; showCloseButton prop [verified]
-- [fn] SheetHeader (line 83) — header layout div (data-slot=sheet-header) [verified]
-- [fn] SheetFooter (line 93) — footer layout div (data-slot=sheet-footer) [verified]
-- [fn] SheetTitle (line 103) — accessible title (data-slot=sheet-title) [verified]
-- [fn] SheetDescription (line 116) — accessible description (data-slot=sheet-description) [verified]
+- [fn] Sheet — root dialog state (data-slot=sheet) [verified]
+- [fn] SheetTrigger — open trigger (data-slot=sheet-trigger) [verified]
+- [fn] SheetClose — close action (data-slot=sheet-close) [verified]
+- [fn] SheetPortal — portal wrapper (data-slot=sheet-portal) [verified]
+- [fn] SheetOverlay — backdrop (data-slot=sheet-overlay); blurred bg-black/10 [verified]
+- [fn] SheetContent — slide panel (data-slot=sheet-content); side=top|right|bottom|left; showCloseButton prop [verified]
+- [fn] SheetHeader — header layout div (data-slot=sheet-header) [verified]
+- [fn] SheetFooter — footer layout div (data-slot=sheet-footer) [verified]
+- [fn] SheetTitle — accessible title (data-slot=sheet-title) [verified]
+- [fn] SheetDescription — accessible description (data-slot=sheet-description) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -130,13 +127,7 @@ No automated tests. Manual: trigger sheet from EditorLayout on mobile breakpoint
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

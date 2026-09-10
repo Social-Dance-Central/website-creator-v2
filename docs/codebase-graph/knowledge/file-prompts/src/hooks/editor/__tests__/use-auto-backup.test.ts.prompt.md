@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-auto-backup.test.ts",
   "purpose": "Test useAutoBackup debounce behaviour: no backup on initial page load or page-switch, backup fires after real section or palette edits within the 2 s debounce window.",
   "confidence": "verified",
-  "reviewed_hash": "d6f9498aa731",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-auto-backup.test.ts" language="ts" loc="148" blast_radius="low" current_hash="d6f9498aa731" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test useAutoBackup debounce behaviour: no backup on initial page load or page-switch, backup fires after real section or palette edits within the 2 s debounce window.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-auto-backup.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/shared/RichTextContent.tsx",
   "purpose": "Provide the canonical permissive renderer for Tiptap rich-text fields, emitting the .rich-text class and shared theme-aware styling so content renders identically across preview, publish, and export.",
   "confidence": "inferred",
-  "reviewed_hash": "7886295cfa11",
+  "reviewed_hash": "1e8a5df8fd24",
   "symbols": {
     "RichTextContent": {
       "purpose": "Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography).",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="7886295cfa11" review_status="verified">
+<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" blast_radius="medium" current_hash="1e8a5df8fd24" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide the canonical permissive renderer for Tiptap rich-text fields, emitting the .rich-text class and shared theme-aware styling so content renders identically across preview, publish, and export.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This is the single source of truth for rich-text rendering on the public site. Any new rich-text field (subtitle, tagline, body copy) should route through RichTextContent rather than calling SafeHtml + richTextContentClass directly, to guarantee `.rich-text` is always present.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ This is the single source of truth for rich-text rendering on the public site. A
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RichTextContent (line 30, exported) — Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography). [verified]
+- [fn] RichTextContent (exported) — Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ No automated tests. Manual verification: author subtitles, taglines, and body co
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

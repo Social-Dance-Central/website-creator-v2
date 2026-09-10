@@ -59,8 +59,8 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 124,
-      "edge_count": 104
+      "node_count": 125,
+      "edge_count": 105
     }
   ],
   "stats": {
@@ -69,15 +69,16 @@
       "api_endpoint": 17,
       "class": 4,
       "file": 694,
-      "function": 1020
+      "function": 1021
     },
     "edges_by_relationship": {
       "calls": 1756,
-      "imports": 1954,
+      "imports": 1955,
       "shares_data_with": 111
     },
     "review_status": {
-      "verified": 694
+      "untracked": 311,
+      "verified": 383
     },
     "semantic_debt": {
       "empty_purposes": 0,

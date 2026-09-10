@@ -6,7 +6,7 @@
   "path": "src/lib/media/external-media-urls.ts",
   "purpose": "Scan a serialised Page for external asset URLs eligible for R2 migration, excluding embed hosts and already-migrated R2 assets.",
   "confidence": "verified",
-  "reviewed_hash": "001e60b43e04",
+  "reviewed_hash": "83ea7f8f45d0",
   "symbols": {
     "isSupabaseStorageUrl": {
       "purpose": "internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed)",
@@ -35,22 +35,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media/external-media-urls.ts" language="ts" loc="132" blast_radius="medium" current_hash="001e60b43e04" review_status="verified">
+<file_context path="src/lib/media/external-media-urls.ts" language="ts" blast_radius="medium" current_hash="83ea7f8f45d0" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Scan a serialised Page for external asset URLs eligible for R2 migration, excluding embed hosts and already-migrated R2 assets.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSupabaseStorageUrl (line 75) — internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed) [verified]
-- [fn] pathExtension (line 83) — internal: lowercased extension of the URL's last path segment [verified]
-- [fn] shouldMigrate (line 94) — internal: keep Supabase Storage URLs or known asset extensions; drop embed hosts, R2 host, R2 key-path pattern, unparseable URLs [verified]
-- [fn] scanExternalMediaUrls (line 116, exported) — serialises the full Page to JSON, regex-matches all https:// URLs, de-dupes, filters via shouldMigrate, caps at MAX_URLS=200; returns {urls, truncated} [verified]
+- [fn] isSupabaseStorageUrl — internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed) [verified]
+- [fn] pathExtension — internal: lowercased extension of the URL's last path segment [verified]
+- [fn] shouldMigrate — internal: keep Supabase Storage URLs or known asset extensions; drop embed hosts, R2 host, R2 key-path pattern, unparseable URLs [verified]
+- [fn] scanExternalMediaUrls (exported) — serialises the full Page to JSON, regex-matches all https:// URLs, de-dupes, filters via shouldMigrate, caps at MAX_URLS=200; returns {urls, truncated} [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ Run: `npx vitest run src/lib/media/__tests__/external-media-urls.test.ts`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

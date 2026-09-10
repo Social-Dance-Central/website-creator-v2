@@ -6,7 +6,7 @@
   "path": "server/web/middleware/authorize.ts",
   "purpose": "Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.",
   "confidence": "verified",
-  "reviewed_hash": "f17cc6ad15be",
+  "reviewed_hash": "4f909544ec79",
   "symbols": {
     "authorizeOwnership": {
       "purpose": "fn",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" loc="50" blast_radius="low" current_hash="f17cc6ad15be" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="low" current_hash="4f909544ec79" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `depended_on_by` AUTO span is empty — the graph does not detect dynamic route-level middleware wiring. This middleware is applied per-route, not globally. The deep-analysis memo (docs/improvement-plan.md) flags IDOR risk on exports/media routes — this middleware is the primary countermeasure; any route that mutates page data must apply it.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Guard routes by verifying the authenticated user owns the requested page via a S
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (line 5, exported) — fn [verified]
+- [fn] authorizeOwnership (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ Guard routes by verifying the authenticated user owns the requested page via a S
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

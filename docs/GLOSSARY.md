@@ -21,9 +21,9 @@ file for the authoritative detail.
   `server/worker/config/export-manifest.ts` for exceptions.
 - **Group** — a single collapsible section inside a `PanelList`, rendered by `PanelGroup`. See
   `docs/editor-chrome-panel-system.md`.
-- **Knowledge graph** — the committed semantic layer under `docs/codebase-graph/knowledge/`
-  (per-file `.prompt.md` context, `INSIGHTS.md`, `HANDOFF.md`) layered on top of the structural
-  graph (`graph.json`, `CODEMAP.md`). Maintained per
+- **Knowledge graph** — the committed graph under `docs/codebase-graph/knowledge/`: sharded v1
+  nodes/edges (files, symbols, endpoints, imports/calls/shared-state), per-file `.prompt.md` context,
+  `INSIGHTS.md`, `HANDOFF.md`. Maintained per
   `.claude/skills/codebase-knowledge-graph/SKILL.md`.
 - **Layout matrix** — `src/lib/section-layout-matrix.ts`, the single source of truth for which
   `SectionLayout` values are valid for each `SectionType`; drives the editor's layout dropdown.
@@ -74,8 +74,9 @@ file for the authoritative detail.
 - **Site tokens** — the customer's own theme colors (`--primary`, `--secondary`, `--accent`,
   `shadow-card`), exported to customer sites. Contrast with chrome tokens.
 - **Slug** — the URL segment for a page node (`page_slug`), used for internal links and routing.
-- **Stamp** — the `npm run graph:build -- --stamp <paths...>` step that refreshes a prompt file's
-  structural hash after its source changes; required before `graph:check` passes.
+- **Stamp** — the `npm run graph:build -- --stamp <paths...>` step that records a prompt file's
+  `reviewed_hash` (over the normalised source) after its source changes; required before
+  `graph:check` passes. Test files are untracked and need no stamp.
 - **Surface A** — the editor SaaS itself: the React SPA, Express `/api/v1` web service, and pg-boss
   worker, all deployed and controlled by this team. See Part 0 of
   `docs/history/2026-09-production-readiness-audit.md`.

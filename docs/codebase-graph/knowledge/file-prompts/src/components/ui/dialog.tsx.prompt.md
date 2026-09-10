@@ -6,7 +6,7 @@
   "path": "src/components/ui/dialog.tsx",
   "purpose": "Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.",
   "confidence": "verified",
-  "reviewed_hash": "dd373d38c46f",
+  "reviewed_hash": "c5e92e376027",
   "symbols": {
     "Dialog": {
       "purpose": "root wrapper over DialogPrimitive.Root",
@@ -55,28 +55,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="dd373d38c46f" review_status="verified">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="medium" current_hash="c5e92e376027" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Dialog (line 8) — root wrapper over DialogPrimitive.Root [verified]
-- [fn] DialogTrigger (line 12) — thin trigger wrapper [verified]
-- [fn] DialogPortal (line 16) — thin portal wrapper [verified]
-- [fn] DialogClose (line 20) — thin close wrapper [verified]
-- [fn] DialogOverlay (line 24) — backdrop with blur + fade animations; maps Backdrop.Props [verified]
-- [fn] DialogContent (line 40) — main popup; includes DialogOverlay, optional close XIcon Button, open/close animations [verified]
-- [fn] DialogHeader (line 81) — flex-col gap-2 layout slot [verified]
-- [fn] DialogFooter (line 91) — bottom bar with optional built-in Close button; reverses column on mobile [verified]
-- [fn] DialogTitle (line 118) — font-heading title slot [verified]
-- [fn] DialogDescription (line 131) — muted description slot with link styling [verified]
+- [fn] Dialog — root wrapper over DialogPrimitive.Root [verified]
+- [fn] DialogTrigger — thin trigger wrapper [verified]
+- [fn] DialogPortal — thin portal wrapper [verified]
+- [fn] DialogClose — thin close wrapper [verified]
+- [fn] DialogOverlay — backdrop with blur + fade animations; maps Backdrop.Props [verified]
+- [fn] DialogContent — main popup; includes DialogOverlay, optional close XIcon Button, open/close animations [verified]
+- [fn] DialogHeader — flex-col gap-2 layout slot [verified]
+- [fn] DialogFooter — bottom bar with optional built-in Close button; reverses column on mobile [verified]
+- [fn] DialogTitle — font-heading title slot [verified]
+- [fn] DialogDescription — muted description slot with link styling [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -137,13 +134,7 @@ No automated tests. Manual: verify open/close animations, backdrop blur, close b
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

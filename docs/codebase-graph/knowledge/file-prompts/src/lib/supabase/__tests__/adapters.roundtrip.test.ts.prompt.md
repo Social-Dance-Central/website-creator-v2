@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/adapters.roundtrip.test.ts",
   "purpose": "Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, preventing read/write adapter drift (the cta3/cta4 & hero-scroll data-loss class).",
   "confidence": "verified",
-  "reviewed_hash": "107a71d42e2f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" loc="83" blast_radius="low" current_hash="107a71d42e2f" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, preventing read/write adapter drift (the cta3/cta4 & hero-scroll data-loss class).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

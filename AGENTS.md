@@ -30,7 +30,9 @@ Treat the graph as a map, not as source. Confirm behavioral claims against the r
 2. Use `docs/codebase-graph/knowledge/graph.index.json` to select a graph shard.
 3. Before editing a source file, read its matching prompt under
    `docs/codebase-graph/knowledge/file-prompts/`.
-4. Use `docs/codebase-graph/CODEMAP.md` and `graph.json` for structural navigation.
+4. For structural navigation (a file's symbols and endpoints, its importers, routes) grep the shards:
+   `grep '"id": "<repo-path>' docs/codebase-graph/knowledge/graph.part-*.json` and
+   `grep '"target": "<repo-path>' …` (HANDOFF.md query cookbook #1-#5).
 5. Open only the source and tests needed to confirm the graph's claims.
 
 After changing source behavior, update the prompt's editable META/SEMANTIC regions and run:

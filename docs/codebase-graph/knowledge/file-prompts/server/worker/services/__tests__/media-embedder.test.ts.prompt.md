@@ -6,7 +6,6 @@
   "path": "server/worker/services/__tests__/media-embedder.test.ts",
   "purpose": "Verify media-embedder extracts, downloads, and rewrites media URLs including gallery thumbnails and content-type rejection.",
   "confidence": "verified",
-  "reviewed_hash": "f528913dabf2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" loc="603" blast_radius="low" current_hash="f528913dabf2" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify media-embedder extracts, downloads, and rewrites media URLs including gallery thumbnails and content-type rejection.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

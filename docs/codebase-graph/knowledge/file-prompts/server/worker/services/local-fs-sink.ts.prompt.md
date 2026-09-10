@@ -6,7 +6,7 @@
   "path": "server/worker/services/local-fs-sink.ts",
   "purpose": "Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.",
   "confidence": "verified",
-  "reviewed_hash": "e9887d20cce1",
+  "reviewed_hash": "3c663d2e6163",
   "symbols": {
     "writeOne": {
       "purpose": "Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/local-fs-sink.ts" language="ts" loc="84" blast_radius="medium" current_hash="e9887d20cce1" review_status="verified">
+<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="medium" current_hash="3c663d2e6163" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - EXPORT_LOCAL_DIR enables the local sink. Callers control the destination; this helper writes files and copies media, but does not clear stale contents or perform remote publishing.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,12 +29,12 @@ Write generated site and GitHub export files to a configured local directory whi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getLocalSinkDir (line 19, exported) — Resolved absolute path of the local export sink, or null when disabled. [docstring]
-- [fn] isLocalSinkEnabled (line 25, exported) — True when the local-filesystem sink is enabled (mocks R2 + GitHub). [docstring]
-- [fn] safeJoin (line 34) — Join `relPath` under `destDir`, refusing to escape it. [docstring]
-- [fn] writeOne (line 43) — Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes. [verified]
-- [fn] writeGeneratedFilesToLocalDir (line 53, exported) — Write a generated webapp (in-memory text files + disk-backed media) to `destDir`. [docstring]
-- [fn] writeExportFilesToLocalDir (line 76, exported) — Write the `ExportFile[]` that the GitHub push would commit to `destDir` instead. [docstring]
+- [fn] getLocalSinkDir (exported) — Resolved absolute path of the local export sink, or null when disabled. [docstring]
+- [fn] isLocalSinkEnabled (exported) — True when the local-filesystem sink is enabled (mocks R2 + GitHub). [docstring]
+- [fn] safeJoin — Join `relPath` under `destDir`, refusing to escape it. [docstring]
+- [fn] writeOne — Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes. [verified]
+- [fn] writeGeneratedFilesToLocalDir (exported) — Write a generated webapp (in-memory text files + disk-backed media) to `destDir`. [docstring]
+- [fn] writeExportFilesToLocalDir (exported) — Write the `ExportFile[]` that the GitHub push would commit to `destDir` instead. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ Write generated site and GitHub export files to a configured local directory whi
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

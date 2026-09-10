@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/types.ts",
   "purpose": "Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).",
   "confidence": "verified",
-  "reviewed_hash": "66abb1267e2c",
+  "reviewed_hash": "db01daff4c58",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/types.ts" language="ts" loc="103" blast_radius="high" current_hash="66abb1267e2c" review_status="verified">
+<file_context path="scripts/graphlib/types.ts" language="ts" blast_radius="high" current_hash="db01daff4c58" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Zero-dependency pure-types module consumed by every graphlib sub-module (scan, prompts, knowledge-emit, shared-state, validate). Node IDs follow the encoding: `path/to/file.ts` for files, `path/to/file.ts::Name` for declarations, `path/to/file.ts::METHOD /route` for endpoints.
 <!-- SEMANTIC:END purpose-notes -->
@@ -60,7 +57,9 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 - Node ID encoding is a hard contract: `file.ts` for files, `file.ts::Symbol` for declarations, `file.ts::METHOD /route` for endpoints, `file.ts::job:<queue>` for pg-boss jobs. All graphlib modules that produce or consume IDs must follow this scheme.
 - `SEMANTIC_SPAN_IDS` is a `const` tuple — its order and values determine which prompt-file spans survive a rebuild. Adding a span ID here requires corresponding builder support in knowledge-emit.ts; removing one silently discards existing agent content.
 - `Confidence` type must always include `"verified"` and `"inferred"` as the two agent-settable values; `"docstring"` and `"heuristic"` are scanner-assigned and must not be used by agents.
+- `ReviewTracking` (`hash` | `none`) decides whether a prompt serializes `reviewed_hash` at all; `ReviewStatus` includes `untracked` for `none` files. `PromptMeta.reviewed_hash` is over the *normalised* source; `ScanResult.legacyHashes` (raw bytes) is migration-only input for `--restamp-all`.
 - `PromptMeta.symbols` values are `{ purpose: string; confidence: Confidence }` objects OR the string shorthand accepted by the builder — keep both forms compatible.
+- `KGNode.line` is in-memory only (declaration order for prompt rendering) and `KGNode` has no `loc`: committed shards and prompts must never carry line numbers or line counts, or comment-only edits would rewrite committed bytes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -85,13 +84,7 @@ Types are exercised transitively through all three test suites — no direct typ
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

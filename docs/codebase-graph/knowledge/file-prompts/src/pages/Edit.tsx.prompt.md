@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.",
   "confidence": "verified",
-  "reviewed_hash": "cc2d8ed5071a",
+  "reviewed_hash": "2aa802b2ad94",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="174" blast_radius="medium" current_hash="cc2d8ed5071a" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="2aa802b2ad94" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - `/edit` loads the most-recent owned page; admins without owned pages can fall back to an existing page. Empty accounts receive an explicit empty state rather than automatic creation.
 - `/edit/:pageId` is the source of truth; load generations prevent stale requests replacing the latest navigation.
@@ -33,7 +30,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 24, exported) — default export editor route component [verified]
+- [fn] Edit (exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,13 +105,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

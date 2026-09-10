@@ -6,7 +6,6 @@
   "path": "server/web/middleware/__tests__/authorize.test.ts",
   "purpose": "Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.",
   "confidence": "verified",
-  "reviewed_hash": "425369602fe7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="138" blast_radius="low" current_hash="425369602fe7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

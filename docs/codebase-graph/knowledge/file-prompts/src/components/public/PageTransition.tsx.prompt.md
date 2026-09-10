@@ -6,7 +6,7 @@
   "path": "src/components/public/PageTransition.tsx",
   "purpose": "Fade the published site's routed content in on client-side (SPA) page changes, skipping the initial load and honoring reduced motion.",
   "confidence": "verified",
-  "reviewed_hash": "8a477e13b2ff",
+  "reviewed_hash": "3593d4fec5ab",
   "symbols": {
     "PageTransition": {
       "purpose": "Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option).",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageTransition.tsx" language="tsx" loc="70" blast_radius="low" current_hash="8a477e13b2ff" review_status="verified">
+<file_context path="src/components/public/PageTransition.tsx" language="tsx" blast_radius="low" current_hash="3593d4fec5ab" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Fade the published site's routed content in on client-side (SPA) page changes, skipping the initial load and honoring reduced motion.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTransition (line 35, exported) — Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option). [verified]
+- [fn] PageTransition (exported) — Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,13 +75,7 @@ Fade the published site's routed content in on client-side (SPA) page changes, s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

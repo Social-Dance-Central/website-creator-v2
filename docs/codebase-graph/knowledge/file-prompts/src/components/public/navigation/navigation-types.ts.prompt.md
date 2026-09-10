@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/navigation-types.ts",
   "purpose": "Define the recursive NavItem contract shared by desktop and mobile navigation without creating a component import cycle.",
   "confidence": "verified",
-  "reviewed_hash": "67f0c16cc2b3",
+  "reviewed_hash": "287ef356804e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/navigation-types.ts" language="ts" loc="8" blast_radius="medium" current_hash="67f0c16cc2b3" review_status="verified">
+<file_context path="src/components/public/navigation/navigation-types.ts" language="ts" blast_radius="medium" current_hash="287ef356804e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the recursive NavItem contract shared by desktop and mobile navigation without creating a component import cycle.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -72,13 +69,7 @@ Covered through NavigationHeader and MobileMenu tests.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

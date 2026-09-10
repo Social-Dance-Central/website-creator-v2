@@ -6,7 +6,7 @@
   "path": "src/lib/logger.ts",
   "purpose": "Client-side (browser) structured logger: emits one parseable JSON line per call ({ level, time, msg, ...context }) via console.*, gating debug to DEV. Separate from the server's pino logger (server/shared/logger.ts).",
   "confidence": "verified",
-  "reviewed_hash": "002d3048169e",
+  "reviewed_hash": "7550416ee7d1",
   "symbols": {
     "emit": {
       "purpose": "Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/logger.ts" language="ts" loc="54" blast_radius="high" current_hash="002d3048169e" review_status="verified">
+<file_context path="src/lib/logger.ts" language="ts" blast_radius="high" current_hash="7550416ee7d1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Client-side (browser) structured logger: emits one parseable JSON line per call ({ level, time, msg, ...context }) via console.*, gating debug to DEV. Separate from the server's pino logger (server/shared/logger.ts).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] errorReplacer (line 11) — `JSON.stringify` replacer that makes `Error` values legible. [docstring]
-- [fn] emit (line 24) — Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*. [verified]
+- [fn] errorReplacer — `JSON.stringify` replacer that makes `Error` values legible. [docstring]
+- [fn] emit — Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -120,13 +117,7 @@ Client-side (browser) structured logger: emits one parseable JSON line per call 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

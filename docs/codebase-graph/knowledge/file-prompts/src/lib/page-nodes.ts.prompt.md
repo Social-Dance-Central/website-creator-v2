@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "3529e77e64b5",
+  "reviewed_hash": "3296350390c9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,31 +14,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" loc="303" blast_radius="high" current_hash="3529e77e64b5" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="3296350390c9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isPageNodeSection (line 36, exported) — True when the section is a page node (structure), not page content. [docstring]
-- [fn] pageNodeKind (line 47, exported) — The node's kind, derived from its navigation_mode (single source of truth). [docstring]
-- [fn] getDescendantIds (line 62, exported) — All transitive descendant ids of `sectionId` following `parent_section_id` (children, grandchildren, …). [docstring]
-- [fn] getParentCandidates (line 84, exported) — Sections that can parent a submenu/nested page: not self, not a submenu, and not any descendant of self (prevents cycles at every nesting depth). [docstring]
-- [fn] getHiddenParentCandidates (line 95, exported) — Sections that can serve as a hidden-parent page (must own a URL slug). [docstring]
-- [fn] makeUniquePageSlug (line 106, exported) — Derive a unique page slug from `base`, avoiding both `taken` slugs and reserved system slugs. [docstring]
-- [fn] newPageNodeOverrides (line 120, exported) — Overrides for a freshly created page node of a given kind. [docstring]
-- [fn] assignToMainPatch (line 142, exported) — Patch that attaches a CONTENT section to the Main page (in nav = scroll link). [docstring]
-- [fn] assignToPageNodePatch (line 161, exported) — Patch that attaches a CONTENT section below a page node (renders on that sub-page). [docstring]
-- [fn] getSectionAssignment (line 181, exported) — Where a CONTENT section currently lives (which page it renders on). [docstring]
-- [fn] groupContentByPage (line 201, exported) — Split content sections (excludes page nodes) by the page they render on. [docstring]
-- [fn] isLegacyAnchor (line 229) — A "legacy anchor" is a CONTENT section that predates the Pages tab and itself carries a page's structure — `navigation_mode: "page"` (or `"hidden"` + `hidden_location: "page"`) with a `page_slug`. [docstring]
-- [fn] ensurePageNodes (line 247, exported) — Normalise legacy pages into the metadata-node model. [docstring]
+- [fn] isPageNodeSection (exported) — True when the section is a page node (structure), not page content. [docstring]
+- [fn] pageNodeKind (exported) — The node's kind, derived from its navigation_mode (single source of truth). [docstring]
+- [fn] getDescendantIds (exported) — All transitive descendant ids of `sectionId` following `parent_section_id` (children, grandchildren, …). [docstring]
+- [fn] getParentCandidates (exported) — Sections that can parent a submenu/nested page: not self, not a submenu, and not any descendant of self (prevents cycles at every nesting depth). [docstring]
+- [fn] getHiddenParentCandidates (exported) — Sections that can serve as a hidden-parent page (must own a URL slug). [docstring]
+- [fn] makeUniquePageSlug (exported) — Derive a unique page slug from `base`, avoiding both `taken` slugs and reserved system slugs. [docstring]
+- [fn] newPageNodeOverrides (exported) — Overrides for a freshly created page node of a given kind. [docstring]
+- [fn] assignToMainPatch (exported) — Patch that attaches a CONTENT section to the Main page (in nav = scroll link). [docstring]
+- [fn] assignToPageNodePatch (exported) — Patch that attaches a CONTENT section below a page node (renders on that sub-page). [docstring]
+- [fn] getSectionAssignment (exported) — Where a CONTENT section currently lives (which page it renders on). [docstring]
+- [fn] groupContentByPage (exported) — Split content sections (excludes page nodes) by the page they render on. [docstring]
+- [fn] isLegacyAnchor — A "legacy anchor" is a CONTENT section that predates the Pages tab and itself carries a page's structure — `navigation_mode: "page"` (or `"hidden"` + `hidden_location: "page"`) with a `page_slug`. [docstring]
+- [fn] ensurePageNodes (exported) — Normalise legacy pages into the metadata-node model. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -116,13 +113,7 @@ Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

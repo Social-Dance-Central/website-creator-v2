@@ -6,7 +6,6 @@
   "path": "server/worker/services/__tests__/github-push.test.ts",
   "purpose": "Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked trees, rate-limiting, and guard clauses correctly.",
   "confidence": "verified",
-  "reviewed_hash": "a6ef433e5df1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" loc="1285" blast_radius="low" current_hash="a6ef433e5df1" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked trees, rate-limiting, and guard clauses correctly.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

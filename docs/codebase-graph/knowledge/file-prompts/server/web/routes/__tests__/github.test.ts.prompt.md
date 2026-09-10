@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/github.test.ts",
   "purpose": "Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and github-auth token-acquisition errors.",
   "confidence": "verified",
-  "reviewed_hash": "67b75414c7e3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" loc="122" blast_radius="low" current_hash="67b75414c7e3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise the /check-repo route covering missing env config, repo-exists/not-exists fetch results, and github-auth token-acquisition errors.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/github.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

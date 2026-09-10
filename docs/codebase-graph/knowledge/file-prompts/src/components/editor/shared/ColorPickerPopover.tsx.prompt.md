@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorPickerPopover.tsx",
   "purpose": "Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.",
   "confidence": "verified",
-  "reviewed_hash": "207b898f9ca6",
+  "reviewed_hash": "32938da29276",
   "symbols": {
     "ColorPickerPopover": {
       "purpose": "Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" loc="106" blast_radius="medium" current_hash="207b898f9ca6" review_status="verified">
+<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" blast_radius="medium" current_hash="32938da29276" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Ported from the v1 editor so that the title/subtitle color pickers and the rich-text color control share one consistent UX. The trigger button shows a small color bar under a palette icon using the effectiveColor (custom value OR defaultColor), making the current state visible without opening the popover.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorPickerPopover (line 27, exported) — Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color. [verified]
+- [fn] ColorPickerPopover (exported) — Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,13 +92,7 @@ No test file covers this component. Manual verification: open any editor panel t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

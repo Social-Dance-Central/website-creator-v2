@@ -6,7 +6,6 @@
   "path": "src/constants/__tests__/section-types.test.ts",
   "purpose": "Guards the deprecated-but-renderable split: deprecated section types stay in SECTION_TYPES but are filtered out of the picker map SECTION_TYPES_BY_CATEGORY (asserts legacy gallery is hidden while enhanced_gallery stays offered).",
   "confidence": "heuristic",
-  "reviewed_hash": "eed713b24980",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/__tests__/section-types.test.ts" language="ts" loc="34" blast_radius="low" current_hash="eed713b24980" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Guards the deprecated-but-renderable split: deprecated section types stay in SECTION_TYPES but are filtered out of the picker map SECTION_TYPES_BY_CATEGORY (asserts legacy gallery is hidden while enhanced_gallery stays offered).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/constants/__tests__/section-types.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

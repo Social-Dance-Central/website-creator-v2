@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/SectionRenderer.test.tsx",
   "purpose": "Verify SectionRenderer dispatches the correct lazy component for DOWNLOADS, COUNTDOWN, GALLERY, ENHANCED_GALLERY, FORM, TICKET_TAILOR, EMPTY, unknown type, and ABOUT section types via Suspense.",
   "confidence": "verified",
-  "reviewed_hash": "774555122e62",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/SectionRenderer.test.tsx" language="tsx" loc="181" blast_radius="low" current_hash="774555122e62" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify SectionRenderer dispatches the correct lazy component for DOWNLOADS, COUNTDOWN, GALLERY, ENHANCED_GALLERY, FORM, TICKET_TAILOR, EMPTY, unknown type, and ABOUT section types via Suspense.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/SectionRenderer.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

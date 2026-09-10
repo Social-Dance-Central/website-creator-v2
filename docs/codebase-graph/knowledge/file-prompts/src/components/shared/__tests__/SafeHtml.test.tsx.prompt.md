@@ -6,7 +6,6 @@
   "path": "src/components/shared/__tests__/SafeHtml.test.tsx",
   "purpose": "Verify SafeHtml isolates embed content with a style block in a shadow root, renders styleless embeds in the light DOM, strips scripts in both paths, and injects html-block media sizing only for the html-block-content class.",
   "confidence": "verified",
-  "reviewed_hash": "34240f734f1c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/__tests__/SafeHtml.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="34240f734f1c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify SafeHtml isolates embed content with a style block in a shadow root, renders styleless embeds in the light DOM, strips scripts in both paths, and injects html-block media sizing only for the html-block-content class.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/shared/__tests__/SafeHtml.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

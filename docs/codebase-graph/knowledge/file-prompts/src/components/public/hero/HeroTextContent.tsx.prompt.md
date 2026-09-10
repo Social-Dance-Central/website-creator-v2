@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroTextContent.tsx",
   "purpose": "Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons) for left- or right-aligned split/right layouts.",
   "confidence": "verified",
-  "reviewed_hash": "0c9c32461cb2",
+  "reviewed_hash": "6941f110f64e",
   "symbols": {
     "HeroTextContent": {
       "purpose": "Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="107" blast_radius="medium" current_hash="0c9c32461cb2" review_status="verified">
+<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" blast_radius="medium" current_hash="6941f110f64e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons) for left- or right-aligned split/right layouts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroTextContent (line 34, exported) — Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array. [verified]
+- [fn] HeroTextContent (exported) — Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ No direct test coverage. HeroSection is tested via `src/components/public/hero/_
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - New hero text fields (e.g. a subtitle) must be: (1) added to heroContentSchema, (2) added to the Page type, (3) threaded through HeroSection's pre-built `textContentNodeLeft` and `textContentNodeRight` (lines 207–253), and (4) added as a prop here.

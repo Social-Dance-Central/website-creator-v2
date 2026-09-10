@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/KineticDecor.tsx",
   "purpose": "Provide the full-bleed decorative Kinetic Flow brand-geometry background used by authentication screens.",
   "confidence": "verified",
-  "reviewed_hash": "94e8dff0e291",
+  "reviewed_hash": "9f95c4c9d7b4",
   "symbols": {
     "CirclePlusMark": {
       "purpose": "Internal SVG: circle with plus, emotion-pink.",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="75" blast_radius="medium" current_hash="94e8dff0e291" review_status="verified">
+<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" blast_radius="medium" current_hash="9f95c4c9d7b4" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide the full-bleed decorative Kinetic Flow brand-geometry background used by authentication screens.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these are decorative marks tied to the Kinetic Flow identity palette, not theme-driven surfaces. Changing them requires a brand decision, not a token wiring update. The float animation is controlled by the `kinetic-float` CSS class defined in index.css and respects `prefers-reduced-motion`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,10 +41,10 @@ Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SquareMark (line 18) — Internal SVG: outlined square with diagonal cross, energy-blue. [verified]
-- [fn] CirclePlusMark (line 27) — Internal SVG: circle with plus, emotion-pink. [verified]
-- [fn] TriangleMark (line 36) — Internal SVG: filled triangle, shine-teal. [verified]
-- [fn] KineticDecorBackground (line 48, exported) — Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen. [verified]
+- [fn] SquareMark — Internal SVG: outlined square with diagonal cross, energy-blue. [verified]
+- [fn] CirclePlusMark — Internal SVG: circle with plus, emotion-pink. [verified]
+- [fn] TriangleMark — Internal SVG: filled triangle, shine-teal. [verified]
+- [fn] KineticDecorBackground (exported) — Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,13 +91,7 @@ No test file covers this component. Manual verification: view the sign-in page a
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

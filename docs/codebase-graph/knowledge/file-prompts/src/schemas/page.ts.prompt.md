@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Define the authoritative Zod schema for a Page record, including all color token fields derived from the shared COLOR_TOKENS registry.",
   "confidence": "verified",
-  "reviewed_hash": "9cde12e8bf06",
+  "reviewed_hash": "bf1c42e7647d",
   "symbols": {
     "pageSchema": {
       "purpose": "Comprehensive Zod object schema for a page; groups: identity (id, owner_id, slug, title, tagline, location_text, start/end_date, status, attributes), branding (logo, favicon, banner, hero_image/video, hero_layout, hero_height, show_hero_*, hero_blur, hero_overlay_opacity, hero_shadow_*, hero_title/tagline/info_color), colors (all color_* fields from COLOR_TOKENS registry), typography (font_heading, font_body), animation/effects (animation_style/speed, cta/floating/bottom/section_animation_type, card_*, gradient_direction, button_style/gradient_start/end), main CTA (main_cta_label/target/type), secondary CTA (secondary_cta_label/target/type, show_hero_buttons), bottom CTA (show_bottom_cta, bottom_cta_*, bottom_cta_bg_*), floating CTA (show_floating_cta, floating_cta_*), footer/business (business_name/tagline/description/email/phone/address/website, show_footer_branding), SEO (seo_title/description/keywords/image, logo_alt, robots_index/follow, focus_keyword, canonical_url, og_*, twitter_card_type), privacy (cookie_consent_enabled), content (sections array, social_links, footer_links), metadata (page_views, created_at, updated_at), multi-language (translations record, default_language, enabled_languages, language_switcher_*), GitHub (github_repo_name).",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" loc="246" blast_radius="medium" current_hash="9cde12e8bf06" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="bf1c42e7647d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the authoritative Zod schema for a Page record, including all color token fields derived from the shared COLOR_TOKENS registry.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -84,13 +81,7 @@ No direct test file. Validate with `npx tsc --noEmit` after changes. Integration
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Adding a new page field: add the optional Zod field here, add the corresponding Supabase column (migration), update queries.ts SELECT if needed, and update useEffectiveColors/COLOR_TOKENS if it is a color token. Field renames are DB migrations. Run `npm run graph:build -- --stamp src/schemas/page.ts` after changes.

@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export shared Zod sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "cb3e4940c342",
+  "reviewed_hash": "04b171440d7e",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,12 +75,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" loc="112" blast_radius="medium" current_hash="cb3e4940c342" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="04b171440d7e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Export shared Zod sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -136,13 +133,7 @@ No direct test file. Validate via `npx tsc --noEmit` (catches type drift) and `n
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Field renames in sub-schemas are DB migrations — update the Supabase column and all consumers (page.ts, section-content.ts, types barrel). New sub-schemas belong here if shared by two or more section types; section-specific schemas go in section-content.ts. Run `npm run graph:build -- --stamp src/schemas/common.ts` after changes.

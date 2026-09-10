@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelGroup.tsx",
   "purpose": "The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.",
   "confidence": "heuristic",
-  "reviewed_hash": "602970bd9c32",
+  "reviewed_hash": "dce478b5450c",
   "symbols": {
     "PanelGroup": {
       "purpose": "Render a summarized disclosure group using controlled or list-context state, with optional header toggle and badge.",
@@ -19,21 +19,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="225" blast_radius="high" current_hash="602970bd9c32" review_status="verified">
+<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" blast_radius="high" current_hash="dce478b5450c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelGroup (line 85, exported) — Render a summarized disclosure group using controlled or list-context state, with optional header toggle and badge. [verified]
-- [fn] PanelEyebrow (line 211, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
-- [fn] PanelFieldLabel (line 220, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
+- [fn] PanelGroup (exported) — Render a summarized disclosure group using controlled or list-context state, with optional header toggle and badge. [verified]
+- [fn] PanelEyebrow (exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
+- [fn] PanelFieldLabel (exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -129,13 +126,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

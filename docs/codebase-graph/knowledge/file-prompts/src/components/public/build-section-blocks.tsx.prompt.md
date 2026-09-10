@@ -6,7 +6,7 @@
   "path": "src/components/public/build-section-blocks.tsx",
   "purpose": "Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.",
   "confidence": "verified",
-  "reviewed_hash": "ca9afdb20dd5",
+  "reviewed_hash": "455ee212fa3c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="ca9afdb20dd5" review_status="verified">
+<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="455ee212fa3c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Inputs are already filtered/ordered by the host. PublicLanding and SectionPagePreview share this packer; SectionPage owns a separate null-safe renderer.
 <!-- SEMANTIC:END purpose-notes -->
@@ -27,7 +24,7 @@ Pack ordered public sections into span-aware card rows and full-width blocks wit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildSectionBlocks (line 53, exported) — Pack `sections` (already ordered/filtered by the caller) into the body blocks. [docstring]
+- [fn] buildSectionBlocks (exported) — Pack `sections` (already ordered/filtered by the caller) into the body blocks. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,13 +81,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

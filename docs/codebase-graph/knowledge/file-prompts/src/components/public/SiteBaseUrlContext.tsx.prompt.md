@@ -6,7 +6,7 @@
   "path": "src/components/public/SiteBaseUrlContext.tsx",
   "purpose": "Provide the site's own canonical base URL (origin) to the render tree so CTA/nav link resolution can detect same-site absolute URLs.",
   "confidence": "verified",
-  "reviewed_hash": "d9bffef66800",
+  "reviewed_hash": "d6f86d41ca33",
   "symbols": {
     "useSiteBaseUrl": {
       "purpose": "Read the site's canonical base URL (origin) from context; returns null when unset.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SiteBaseUrlContext.tsx" language="tsx" loc="32" blast_radius="medium" current_hash="d9bffef66800" review_status="verified">
+<file_context path="src/components/public/SiteBaseUrlContext.tsx" language="tsx" blast_radius="medium" current_hash="d6f86d41ca33" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide the site's own canonical base URL (origin) to the render tree so CTA/nav link resolution can detect same-site absolute URLs.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSiteBaseUrl (line 29, exported) — Read the site's canonical base URL (origin) from context; returns null when unset. [verified]
+- [fn] useSiteBaseUrl (exported) — Read the site's canonical base URL (origin) from context; returns null when unset. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

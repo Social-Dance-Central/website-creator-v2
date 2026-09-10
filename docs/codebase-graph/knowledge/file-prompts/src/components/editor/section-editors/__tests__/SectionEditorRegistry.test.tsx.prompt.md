@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx",
   "purpose": "Tests SectionEditorRegistry lazy-dispatch: verifies every SECTION_TYPE constant routes to the correct stubbed editor, null for empty spacer, and UnknownEditor for unrecognised types.",
   "confidence": "verified",
-  "reviewed_hash": "a487d7e8daab",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" loc="125" blast_radius="low" current_hash="a487d7e8daab" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests SectionEditorRegistry lazy-dispatch: verifies every SECTION_TYPE constant routes to the correct stubbed editor, null for empty spacer, and UnknownEditor for unrecognised types.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

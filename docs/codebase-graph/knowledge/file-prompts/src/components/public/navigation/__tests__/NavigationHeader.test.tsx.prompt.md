@@ -6,7 +6,6 @@
   "path": "src/components/public/navigation/__tests__/NavigationHeader.test.tsx",
   "purpose": "Test NavigationHeader core contracts: anchor rendering for visible sections, hidden/navigation_mode filtering, logo text/image, mobile menu open/close, language switcher visibility, and page-type Links.",
   "confidence": "verified",
-  "reviewed_hash": "9c3112beae2c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/NavigationHeader.test.tsx" language="tsx" loc="205" blast_radius="low" current_hash="9c3112beae2c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test NavigationHeader core contracts: anchor rendering for visible sections, hidden/navigation_mode filtering, logo text/image, mobile menu open/close, language switcher visibility, and page-type Links.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/NavigationHeader.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

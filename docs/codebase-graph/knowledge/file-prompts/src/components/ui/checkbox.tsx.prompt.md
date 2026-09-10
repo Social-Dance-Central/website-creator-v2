@@ -6,7 +6,7 @@
   "path": "src/components/ui/checkbox.tsx",
   "purpose": "Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled states) and a CheckIcon indicator; exposes Checkbox as the single export.",
   "confidence": "verified",
-  "reviewed_hash": "57ff948d17d2",
+  "reviewed_hash": "40e3fac585dc",
   "symbols": {
     "Checkbox": {
       "purpose": "styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/checkbox.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="57ff948d17d2" review_status="verified">
+<file_context path="src/components/ui/checkbox.tsx" language="tsx" blast_radius="medium" current_hash="40e3fac585dc" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled states) and a CheckIcon indicator; exposes Checkbox as the single export.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Checkbox (line 6) — styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection [verified]
+- [fn] Checkbox — styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ No automated tests. Manual: verify checked/unchecked toggle, focus ring, disable
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

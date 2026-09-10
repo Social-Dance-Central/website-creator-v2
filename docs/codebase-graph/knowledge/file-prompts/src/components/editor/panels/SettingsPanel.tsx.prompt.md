@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SettingsPanel.tsx",
   "purpose": "Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).",
   "confidence": "verified",
-  "reviewed_hash": "f9be1b3a14c6",
+  "reviewed_hash": "41572b11e081",
   "symbols": {
     "SettingsPanel": {
       "purpose": "Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="87" blast_radius="medium" current_hash="f9be1b3a14c6" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" blast_radius="medium" current_hash="41572b11e081" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SettingsPanel (line 29, exported) — Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state. [verified]
+- [fn] SettingsPanel (exported) — Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

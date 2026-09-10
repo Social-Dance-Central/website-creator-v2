@@ -6,7 +6,7 @@
   "path": "src/pages/AuthCallback.tsx",
   "purpose": "Handle magic-link auth callback: redirect to /edit on SIGNED_IN or to /sign-in on error, showing a spinner meanwhile.",
   "confidence": "verified",
-  "reviewed_hash": "ee61ced41686",
+  "reviewed_hash": "b24f71974fe6",
   "symbols": {
     "AuthCallback": {
       "purpose": "React page component that processes the Supabase auth callback and routes based on outcome.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/AuthCallback.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="ee61ced41686" review_status="verified">
+<file_context path="src/pages/AuthCallback.tsx" language="tsx" blast_radius="medium" current_hash="b24f71974fe6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Handle magic-link auth callback: redirect to /edit on SIGNED_IN or to /sign-in on error, showing a spinner meanwhile.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Mounted at the /auth/callback route by App.tsx. It bridges the Supabase magic-link flow: the browser lands here after the link is clicked, and this component decides where to send the user next.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Mounted at the /auth/callback route by App.tsx. It bridges the Supabase magic-li
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AuthCallback (line 7) — React page component that processes the Supabase auth callback and routes based on outcome. [verified]
+- [fn] AuthCallback — React page component that processes the Supabase auth callback and routes based on outcome. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ Run: `npx vitest run src/pages/__tests__/AuthCallback.test.tsx`
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/page-adapter.test.ts",
   "purpose": "Direct unit tests for server/shared/page-adapter.ts (rpcResponseToAppPage/dbSectionToApp): the section-drop guard (N sections in → N out, 1:1), bg_type/bg_value resolution, idempotent card-grid background migration, hero/settings jsonb unpack, and per-locale section overrides.",
   "confidence": "heuristic",
-  "reviewed_hash": "7339f821652f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/page-adapter.test.ts" language="ts" loc="397" blast_radius="low" current_hash="7339f821652f" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Direct unit tests for server/shared/page-adapter.ts (rpcResponseToAppPage/dbSectionToApp): the section-drop guard (N sections in → N out, 1:1), bg_type/bg_value resolution, idempotent card-grid background migration, hero/settings jsonb unpack, and per-locale section overrides.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/page-adapter.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroScrollIndicator.tsx",
   "purpose": "Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.",
   "confidence": "verified",
-  "reviewed_hash": "2d8c06084721",
+  "reviewed_hash": "7304687a8c4d",
   "symbols": {
     "HeroScrollIndicator": {
       "purpose": "Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" loc="48" blast_radius="medium" current_hash="2d8c06084721" review_status="verified">
+<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" blast_radius="medium" current_hash="7304687a8c4d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroScrollIndicator (line 17, exported) — Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied. [verified]
+- [fn] HeroScrollIndicator (exported) — Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ No direct test coverage. To manually verify: load a published page or the editor
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - Always pass scroll actions through `previewDoc` (not bare `document`/`window`) to keep preview-iframe and published-page behavior in sync.

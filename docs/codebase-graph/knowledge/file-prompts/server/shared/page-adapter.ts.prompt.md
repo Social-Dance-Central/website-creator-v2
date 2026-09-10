@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
   "confidence": "verified",
-  "reviewed_hash": "bc6405d43048",
+  "reviewed_hash": "a397e64ccf08",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,12 +51,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="387" blast_radius="high" current_hash="bc6405d43048" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="a397e64ccf08" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This file is intentionally loosely typed (returns `Record<string, unknown>`) so it can be compiled in both the `src/` (Vite, `@/` alias) and `server/` (tsc, no alias) build contexts without importing `Page`/`Section` from `@/types`. The editor re-applies the typed contract via thin wrappers in `src/lib/supabase/adapters.ts`; the worker uses the plain object directly. Any new DB field that the editor or worker needs must be added to BOTH the `DbSection`/`RpcPageRow`/`RpcSettingsRow` interfaces AND the corresponding mapping in `dbSectionToApp`/`rpcResponseToAppPage` — omitting either half causes silent field loss.
 <!-- SEMANTIC:END purpose-notes -->
@@ -64,8 +61,8 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 171, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 308, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] dbSectionToApp (exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -127,13 +124,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 This is the single DB→app transform shared by editor and worker. Any field mapping change must be verified against both consumers: run the editor locally and trigger a worker export, then confirm the field appears correctly in both. Adding a new DB field requires updating the interface, the mapping function, and ideally a unit test fixture — all three in the same PR to avoid drift.

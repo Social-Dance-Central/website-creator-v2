@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/v1-import.test.ts",
   "purpose": "Verify isV1Export detection and convertV1Export section splitting (button→button+form, image→image+about+info) with a realistic v1 fixture.",
   "confidence": "verified",
-  "reviewed_hash": "aa0042fb2708",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/v1-import.test.ts" language="ts" loc="142" blast_radius="low" current_hash="aa0042fb2708" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify isV1Export detection and convertV1Export section splitting (button→button+form, image→image+about+info) with a realistic v1 fixture.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/v1-import.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

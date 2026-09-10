@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.",
   "confidence": "verified",
-  "reviewed_hash": "beb3c4bf38da",
+  "reviewed_hash": "fbc55b5076f1",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -67,33 +67,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="497" blast_radius="medium" current_hash="beb3c4bf38da" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" blast_radius="medium" current_hash="fbc55b5076f1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyImportTransforms (line 36, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
-- [fn] resolveManifestPath (line 66) — Resolve a path declared in EXPORT_MANIFEST, failing loudly when it is missing. [docstring]
-- [fn] collectFilesRecursive (line 83) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
-- [fn] collectPublicComponentFiles (line 117, exported) — Collect src/components/public/ files, applying manifest-declared component swaps and import transforms [verified]
-- [fn] collectUIComponentFiles (line 175, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
-- [fn] collectLibFiles (line 212, exported) — Collect src/lib/public/ files with import transforms [verified]
-- [fn] collectRootLibFiles (line 240, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
-- [fn] collectSchemaFiles (line 267, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
-- [fn] collectSharedRegistryFiles (line 296, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
-- [fn] collectConstantFiles (line 316, exported) — Collect src/constants/ files with import transforms [verified]
-- [fn] collectSharedComponentFiles (line 338, exported) — Collect src/components/shared/ files with import transforms [verified]
-- [fn] collectHookFiles (line 360, exported) — Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST [verified]
-- [fn] collectTypeFiles (line 405, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
-- [fn] collectStaticAssets (line 445, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
-- [fn] collectFontAssets (line 470, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
+- [fn] applyImportTransforms (exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
+- [fn] resolveManifestPath — Resolve a path declared in EXPORT_MANIFEST, failing loudly when it is missing. [docstring]
+- [fn] collectFilesRecursive — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
+- [fn] collectPublicComponentFiles (exported) — Collect src/components/public/ files, applying manifest-declared component swaps and import transforms [verified]
+- [fn] collectUIComponentFiles (exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
+- [fn] collectLibFiles (exported) — Collect src/lib/public/ files with import transforms [verified]
+- [fn] collectRootLibFiles (exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
+- [fn] collectSchemaFiles (exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
+- [fn] collectSharedRegistryFiles (exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
+- [fn] collectConstantFiles (exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (exported) — Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST [verified]
+- [fn] collectTypeFiles (exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -152,13 +149,7 @@ Run: `npx vitest run server/worker/services/__tests__/file-collector.test.ts ser
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Change exceptional export membership only in `server/worker/config/export-manifest.ts`; keep collector logic generic and run the manifest, browser-safety, and import-resolution tests.

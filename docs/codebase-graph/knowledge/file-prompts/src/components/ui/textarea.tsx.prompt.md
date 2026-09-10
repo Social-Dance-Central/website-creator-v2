@@ -6,7 +6,7 @@
   "path": "src/components/ui/textarea.tsx",
   "purpose": "Provide a styled native textarea with field-sizing-content auto-resize and project Tailwind tokens.",
   "confidence": "verified",
-  "reviewed_hash": "55af53aae69c",
+  "reviewed_hash": "e40f81a68e4c",
   "symbols": {
     "Textarea": {
       "purpose": "Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/textarea.tsx" language="tsx" loc="19" blast_radius="high" current_hash="55af53aae69c" review_status="verified">
+<file_context path="src/components/ui/textarea.tsx" language="tsx" blast_radius="high" current_hash="e40f81a68e4c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a styled native textarea with field-sizing-content auto-resize and project Tailwind tokens.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Textarea (line 5) — Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props. [verified]
+- [fn] Textarea — Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -112,13 +109,7 @@ No automated tests. Manually verify auto-resize in HtmlBlockEditor or ScriptEdit
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

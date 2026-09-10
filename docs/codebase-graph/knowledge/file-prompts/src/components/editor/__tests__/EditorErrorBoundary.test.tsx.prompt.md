@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/EditorErrorBoundary.test.tsx",
   "purpose": "Verify boundary fallback variants, retry rendering, chrome scope, and error reporting.",
   "confidence": "verified",
-  "reviewed_hash": "af813ea49a20",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorErrorBoundary.test.tsx" language="tsx" loc="150" blast_radius="low" current_hash="af813ea49a20" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify boundary fallback variants, retry rendering, chrome scope, and error reporting.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/EditorErrorBoundary.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

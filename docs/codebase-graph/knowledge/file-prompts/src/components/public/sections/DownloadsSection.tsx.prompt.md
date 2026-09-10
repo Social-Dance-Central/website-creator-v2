@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DownloadsSection.tsx",
   "purpose": "Render a list of downloadable file links with icon, name, description, and size from content.files array.",
   "confidence": "verified",
-  "reviewed_hash": "b1f01253cbec",
+  "reviewed_hash": "1000a8a81ac9",
   "symbols": {
     "DownloadsSection": {
       "purpose": "Public section renderer consuming content.files; renders each valid item as an anchor with download attribute.",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b1f01253cbec" review_status="verified">
+<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" blast_radius="medium" current_hash="1000a8a81ac9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a list of downloadable file links with icon, name, description, and size from content.files array.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDownloadFile (line 16) — Coerces an unknown item to DownloadFileItem or null; requires url string. [verified]
-- [fn] getFileIcon (line 30) — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
-- [fn] formatFileSize (line 43) — Formats byte count to human-readable B/KB/MB string. [verified]
-- [fn] DownloadsSection (line 50, exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
+- [fn] toDownloadFile — Coerces an unknown item to DownloadFileItem or null; requires url string. [verified]
+- [fn] getFileIcon — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
+- [fn] formatFileSize — Formats byte count to human-readable B/KB/MB string. [verified]
+- [fn] DownloadsSection (exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -71,7 +68,7 @@ Render a list of downloadable file links with icon, name, description, and size 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (requires `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; no paired editor in CODEMAP matrix recorded.
+Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (requires `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; paired editor: `DownloadsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -91,13 +88,7 @@ Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->
