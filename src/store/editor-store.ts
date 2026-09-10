@@ -117,6 +117,54 @@ export interface EditorActions {
 
 export type EditorStore = EditorState & EditorActions;
 
+/** The six id-less nested content arrays that need a stable per-item id (Slice 2). */
+const ITEM_ARRAY_KEYS = ["highlights", "items", "attributes", "links", "testimonials", "tiers"] as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/**
+ * Stamp a stable `id` (crypto.randomUUID()) onto any item — across the six
+ * id-less nested content arrays (`highlights`, `items`, `attributes`, `links`,
+ * `testimonials`, `tiers`) — that is missing one. This is a lazy, load-time
+ * backfill (no SQL migration): legacy pages heal the first time they're opened.
+ *
+ * Mirrors `ensurePageNodes`'s idempotent-by-reference contract: returns the
+ * SAME `sections` array when nothing needed an id, and only clones the
+ * sections/content/arrays/items it actually touches — so a page with every
+ * item already ided round-trips through this function by reference, keeping
+ * the digest no-op guard and undo history stable in steady state.
+ */
+export function ensureItemIds(sections: Section[]): Section[] {
+  const out = sections.map((section) => {
+    const content = section.content;
+    if (!isRecord(content)) return section;
+    let contentChanged = false;
+    const nextContent: Record<string, unknown> = { ...content };
+    for (const key of ITEM_ARRAY_KEYS) {
+      const arr = content[key];
+      if (!Array.isArray(arr)) continue;
+      const arrItems = arr as unknown[];
+      const nextArr = arrItems.map((item) =>
+        isRecord(item) && typeof item.id !== "string" ? { ...item, id: crypto.randomUUID() } : item,
+      );
+      // Reference-equality per element (never mutated above), not a flag reassigned
+      // inside the .map callback — avoids narrowing that a value set only inside a
+      // closure back to a variable read after the call resolves.
+      const arrChanged = nextArr.some((item, i) => item !== arrItems[i]);
+      if (arrChanged) {
+        nextContent[key] = nextArr;
+        contentChanged = true;
+      }
+    }
+    return contentChanged ? ({ ...section, content: nextContent } as Section) : section;
+  });
+  // Same reference-equality approach at the section level: whether `out` differs
+  // from `sections` is derived, not tracked via a mutated flag inside `.map`.
+  return out.some((s, i) => s !== sections[i]) ? out : sections;
+}
+
 function createNewSection(
   type: SectionType,
   sortOrder: number,
@@ -164,10 +212,15 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.loadDiagnostics =
               quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null;
             const existingSections = page.sections ?? [];
-            const migrated = ensurePageNodes(existingSections);
-            state.page = migrated === existingSections ? page : { ...page, sections: migrated };
-            // If we normalised anything, mark dirty so a Save persists the migration.
-            state.saveStatus = migrated === existingSections ? "clean" : "dirty";
+            const nodesMigrated = ensurePageNodes(existingSections);
+            // Slice 2: backfill stable ids onto id-less nested content-array items
+            // (highlights/items/attributes/links/testimonials/tiers), chained after
+            // the page-nodes migration so both run idempotently in one load.
+            const itemsMigrated = ensureItemIds(nodesMigrated);
+            const anyMigration = nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated;
+            state.page = anyMigration ? { ...page, sections: itemsMigrated } : page;
+            // If either migration normalised anything, mark dirty so a Save persists it.
+            state.saveStatus = anyMigration ? "dirty" : "clean";
           });
         },
 

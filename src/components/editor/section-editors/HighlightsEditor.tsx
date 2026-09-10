@@ -9,6 +9,7 @@ import { getIconComponent } from "@/components/editor/shared/iconUtils";
 import { IconPicker } from "@/components/editor/shared/IconPicker";
 
 interface Highlight {
+  id?: string;
   text: string;
   icon?: string;
 }
@@ -30,7 +31,7 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
 
   const updateHighlights = (updated: Highlight[]) => { onContentChange({ highlights: updated }); };
 
-  const addHighlight = () => { updateHighlights([...highlights, { text: "", icon: "sparkles" }]); };
+  const addHighlight = () => { updateHighlights([...highlights, { id: crypto.randomUUID(), text: "", icon: "sparkles" }]); };
 
   const updateText = (index: number, text: string) => {
     const updated = highlights.map((h, i) => (i === index ? { ...h, text } : h));
@@ -76,7 +77,7 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
         <PanelFieldLabel>Highlights</PanelFieldLabel>
         <ChromeItemList
           items={highlights}
-          getKey={(_, i) => String(i)}
+          getKey={(highlight, i) => highlight.id ?? String(i)}
           reorderable={false}
           onAdd={addHighlight}
           addLabel="Add highlight"

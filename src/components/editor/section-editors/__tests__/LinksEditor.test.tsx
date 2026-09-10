@@ -41,7 +41,7 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({ links: [] });
       await user.click(screen.getByRole("button", { name: /Add Link/i }));
       expect(onContentChange).toHaveBeenCalledWith({
-        links: [{ label: "", type: "url", target: "" }],
+        links: [{ id: expect.any(String), label: "", type: "url", target: "" }],
       });
     });
 
