@@ -452,6 +452,14 @@ describe("Exported wrappers render the real 404 page for unknown paths (no soft-
 // ── generateSitemapXml ────────────────────────────────────────────────────────
 
 describe("generateSitemapXml", () => {
+  it.each([false, true])("emits the authored Blog landing once, respecting noindex=%s", (noindex) => {
+    const xml = generateSitemapXml({ canonical_url: "https://example.com",
+      child_pages: [{ slug: "blog", noindex }],
+    }, [{ slug: "article", published: true }]);
+    expect(xml?.match(/<loc>https:\/\/example.com\/blog<\/loc>/g) ?? []).toHaveLength(noindex ? 0 : 1);
+    expect(xml).toContain("<loc>https://example.com/blog/article</loc>");
+  });
+
   it("returns a string starting with the XML declaration", () => {
     const xml = generateSitemapXml({}, []);
     expect(xml).not.toBeNull();
@@ -995,8 +1003,9 @@ describe("generateAppTsx", () => {
 
   it("excludes Blog routes when hasBlog is false", () => {
     const tsx = generateAppTsx({}, false);
-    expect(tsx).not.toContain('import Blog');
-    expect(tsx).not.toContain("/blog");
+    expect(tsx).not.toContain('import Blog from');
+    expect(tsx).not.toContain('path="/blog"');
+    expect(tsx).not.toContain('path="/blog/:slug"');
   });
 
   it("always includes Index and SectionPage routes", () => {

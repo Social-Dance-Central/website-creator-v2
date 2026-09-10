@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911000000_add_empty_section_type.sql` (25 migrations, including the remediation additions below).
+Current as of migration `20260911010000_allow_blog_landing_page.sql` (26 migrations, including the remediation additions below).
 
 ---
 
@@ -30,6 +30,7 @@ precedence over its function and RLS rows:
 | `20260910020000_page_navigation_constraints.sql` | Enforces page status and navigation-tree validity. |
 | `20260910030000_section_page_identity.sql` | Rejects moving existing section IDs between pages. |
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
+| `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

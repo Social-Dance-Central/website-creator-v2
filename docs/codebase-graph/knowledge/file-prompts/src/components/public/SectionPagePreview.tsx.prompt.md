@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/SectionPagePreview.tsx",
-  "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
+  "purpose": "Render editable page content and SEO, including a default article list for blog landings without a Blog section.",
   "confidence": "verified",
-  "reviewed_hash": "939309abe5fa",
+  "reviewed_hash": "ee7467be52c4",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="321" blast_radius="medium" current_hash="939309abe5fa" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="342" blast_radius="medium" current_hash="ee7467be52c4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.
+Render editable page content and SEO, including a default article list for blog landings without a Blog section.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 SectionPagePreview is ONE OF THREE near-triplicated public renderers, together with `src/components/public/PublicLanding.tsx` and `src/pages/SectionPage.tsx`. Approximately 500 LOC of structural logic is shared across all three (improvement-plan task D1). Any rendering change here almost always needs the same change in the other two.
@@ -32,12 +32,14 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 48, exported) — verified [verified]
+- [fn] SectionPagePreview (line 50, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
@@ -58,6 +60,8 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
+- -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -74,9 +78,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
-- -> src/lib/public/subpage-head.ts (imports, medium)
-- -> src/schemas/button.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -84,18 +86,21 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/pages/Blog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/public/blog/BlogPostsContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- /blog renders its authored page and attached sections. When neither its anchor nor an assigned child is a Blog section, append BlogIndexContent from BlogPostsContext, without a second page heading. A hidden assigned Blog section suppresses this default list. Normal pages remain unchanged.
 - `mainSection` is the section whose `page_slug === slug` and `navigation_mode === "page"` (or `"hidden"` with `hidden_location === "page"`). If not found, renders a "Section not found" error div instead of crashing.
 - `childSections` are sections with `navigation_mode === "hidden"`, `hidden_location === "parent"`, and `hidden_parent_id === mainSection.id`. They are rendered after `mainSection` in sort order, effectively as sub-content of the page.
 - Editor-only: new sections inserted via `AddSectionGap` on a sub-page automatically receive `childOverrides` (`navigation_mode: "hidden"`, `hidden_location: "parent"`, `hidden_parent_id: mainSection.id`) so they are anchored to the correct parent and do not leak to the main landing page.

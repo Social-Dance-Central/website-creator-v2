@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/Blog.test.tsx",
-  "purpose": "Smoke-tests the Blog page: verifies a loading indicator renders immediately and the component survives a null page-data response after the 1 s fallback timer.",
+  "purpose": "Verify native and editable Blog pages, adapted loading, article visibility, metadata and failure states.",
   "confidence": "verified",
-  "reviewed_hash": "d6c4871c893d",
+  "reviewed_hash": "1513ba3a384c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,22 +14,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" loc="64" blast_radius="low" current_hash="d6c4871c893d" review_status="verified" template="light">
+<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" loc="83" blast_radius="low" current_hash="1513ba3a384c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Smoke-tests the Blog page: verifies a loading indicator renders immediately and the component survives a null page-data response after the 1 s fallback timer.
+Verify native and editable Blog pages, adapted loading, article visibility, metadata and failure states.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/pages/Blog.tsx
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Loads adapted page data; checks authored title/description/canonical, default listing, draft exclusion, deliberate list hiding, native fallback, empty state and visible errors.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

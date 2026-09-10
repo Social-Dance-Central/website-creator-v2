@@ -6,7 +6,7 @@
   "path": "server/worker/templates/__tests__/generated-project.test.ts",
   "purpose": "Compile generated client and SSR projects and run the native prerender program, checking home, child, blog, and 404 content.",
   "confidence": "verified",
-  "reviewed_hash": "9b55e8d1ae3c",
+  "reviewed_hash": "45adcfc66577",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="103" blast_radius="low" current_hash="9b55e8d1ae3c" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/generated-project.test.ts" language="ts" loc="133" blast_radius="low" current_hash="45adcfc66577" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,6 +32,7 @@ Compile generated client and SSR projects and run the native prerender program, 
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Builds and prerenders both native and authored Blog sites; checks editable content and listing, article links, custom head/noindex/canonical and sitemap behavior.
 Generates a temporary project through the real webapp generator and filesystem sink, then symlinks the repository's installed dependencies; no package installation or network is needed. Checks generated server syntax, builds both Vite client and SSR bundles, and executes the emitted native prerender program against home, child, blog, and 404 routes. Assertions reject prerender fallback failures and require route content in the output HTML. The native `server/worker/templates/prerender.mjs` asset is read by `scaffold.ts` and copied verbatim into the generated project; it is intentionally outside the TypeScript graph scanner.
 
 Run `npx vitest run server/worker/templates/__tests__/generated-project.test.ts`; the integration test has a 120-second deadline to accommodate compilation on CI.

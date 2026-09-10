@@ -309,13 +309,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1757 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
+- scaffold.ts — 1777 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- generated-project.test.ts 🧪 — 103 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1319 LOC — (no exports)
+- generated-project.test.ts 🧪 — 133 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1328 LOC — (no exports)
 
 ### src/
 
@@ -333,7 +333,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorSidebar.tsx — 329 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 309 LOC — EditorToolbar
-- LivePreview.tsx — 271 LOC — LivePreview
+- LivePreview.tsx — 285 LOC — LivePreview
 - PageSelector.tsx — 153 LOC — PageSelector
 - PanelErrorBoundary.tsx — 33 LOC — PanelErrorBoundary
 - PreviewIframe.tsx — 172 LOC — PreviewSize, PreviewIframe
@@ -350,7 +350,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorSidebar.test.tsx 🧪 — 244 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 266 LOC — (no exports)
-- LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
+- LivePreview.test.tsx 🧪 — 257 LOC — (no exports)
 - PageSelector.test.tsx 🧪 — 108 LOC — (no exports)
 - PanelErrorBoundary.test.tsx 🧪 — 92 LOC — (no exports)
 - PreviewIframe.portal.test.tsx 🧪 — 247 LOC — (no exports)
@@ -360,7 +360,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AdvancedPanel.tsx — 529 LOC — AdvancedPanel
 - AnimationEditor.tsx — 138 LOC — AnimationEditor
-- BlogPanel.tsx — 576 LOC — BlogPanel
+- BlogPanel.tsx — 587 LOC — BlogPanel
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 229 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
@@ -374,7 +374,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 294 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1136 LOC — PagesPanel
+- PagesPanel.tsx — 1146 LOC — PagesPanel
 - SectionsPanel.tsx — 1399 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
@@ -537,7 +537,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.test.tsx 🧪 — 193 LOC — (no exports)
 - FieldRow.a11y.test.tsx 🧪 — 171 LOC — (no exports)
 - ImageUpload.test.tsx 🧪 — 197 LOC — (no exports)
-- NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
+- NavigationModeSelector.test.tsx 🧪 — 209 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
 - PanelDivision.test.tsx 🧪 — 87 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
@@ -574,7 +574,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 321 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 342 LOC — SectionPagePreview
 - SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -606,9 +606,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/blog/
 
-- BlogIndexContent.tsx — 70 LOC — BlogIndexContentColors, BlogIndexContent
+- BlogIndexContent.tsx — 73 LOC — BlogIndexContentColors, BlogIndexContent
 - BlogPostCard.tsx — 247 LOC — BlogPostCardColors, BlogPostCard, BlogPostListCard, EffectiveColors
 - BlogPostContent.tsx — 91 LOC — BlogPostContentColors, BlogPostContent
+- BlogPostsContext.tsx — 12 LOC — BlogPostsProvider, useBlogPosts
 
 ### src/components/public/blog/__tests__/
 
@@ -663,7 +664,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AboutSection.tsx — 12 LOC — AboutSection
 - AttributesSection.tsx — 89 LOC — AttributesSection
-- BlogSection.tsx — 220 LOC — BlogSection
+- BlogSection.tsx — 244 LOC — BlogSection
 - ButtonSection.tsx — 95 LOC — ButtonSection
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 99 LOC — DetailsSection
@@ -690,7 +691,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AboutSection.test.tsx 🧪 — 45 LOC — (no exports)
 - AttributesSection.test.tsx 🧪 — 131 LOC — (no exports)
-- BlogSection.test.tsx 🧪 — 269 LOC — (no exports)
+- BlogSection.test.tsx 🧪 — 296 LOC — (no exports)
 - ButtonSection.test.tsx 🧪 — 155 LOC — (no exports)
 - CountdownSection.test.tsx 🧪 — 127 LOC — (no exports)
 - DetailsSection.test.tsx 🧪 — 149 LOC — (no exports)
@@ -879,7 +880,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - section-transfer.test.ts 🧪 — 147 LOC — (no exports)
 - simple-markdown.test.ts 🧪 — 30 LOC — (no exports)
 - site-name.test.ts 🧪 — 37 LOC — (no exports)
-- slug.test.ts 🧪 — 42 LOC — (no exports)
+- slug.test.ts 🧪 — 47 LOC — (no exports)
 - storage.test.ts 🧪 — 91 LOC — (no exports)
 - v1-import.coverage.test.ts 🧪 — 349 LOC — (no exports)
 - v1-import.test.ts 🧪 — 142 LOC — (no exports)
@@ -925,7 +926,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - pricing-layout.ts — 42 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - responsive-image-css.ts — 52 LOC — MOBILE_MAX, responsiveBgMediaCss, blackOverlayGradient
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
-- route-head.ts — 209 LOC — HeadModel, buildRouteHead
+- route-head.ts — 211 LOC — HeadModel, buildRouteHead
 - schema-org.ts — 176 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
 - section-fields.ts — 138 LOC — ContentOf, ContentBag, SectionContentBag, sectionFields, readStr, readNum, readBool, readArr, readRaw, readLegacy
 - section-items.ts — 198 LOC — PublicDownloadFile, PublicLinkItem, PublicPricingTier, PublicTestimonial, toHighlightItems, toAttributeItems, toFaqItems, toDownloadFiles, toLinkItems, toTestimonialItems, +5 more
@@ -951,7 +952,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - normalize-site-base-url.test.ts 🧪 — 46 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 67 LOC — (no exports)
 - responsive-image-css.test.ts 🧪 — 40 LOC — (no exports)
-- route-head.test.ts 🧪 — 139 LOC — (no exports)
+- route-head.test.ts 🧪 — 163 LOC — (no exports)
 - schema-org.test.ts 🧪 — 102 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 168 LOC — (no exports)
 - section-spacing.test.ts 🧪 — 52 LOC — (no exports)
@@ -978,7 +979,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/pages/
 
 - AuthCallback.tsx — 41 LOC — AuthCallback
-- Blog.tsx — 152 LOC — Blog
+- Blog.tsx — 149 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
 - DevEditorPreview.tsx — 286 LOC — DevEditorPreview
 - Edit.tsx — 181 LOC — Edit
@@ -991,7 +992,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/pages/__tests__/
 
 - AuthCallback.test.tsx 🧪 — 44 LOC — (no exports)
-- Blog.test.tsx 🧪 — 64 LOC — (no exports)
+- Blog.test.tsx 🧪 — 83 LOC — (no exports)
 - BlogPost.test.tsx 🧪 — 113 LOC — (no exports)
 - DevEditorPreview.test.tsx 🧪 — 98 LOC — (no exports)
 - Edit.coverage.test.tsx 🧪 — 115 LOC — (no exports)

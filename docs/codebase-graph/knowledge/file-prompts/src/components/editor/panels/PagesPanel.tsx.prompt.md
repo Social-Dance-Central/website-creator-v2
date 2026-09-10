@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/PagesPanel.tsx",
-  "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
-  "confidence": "heuristic",
-  "reviewed_hash": "7fb565134ba0",
+  "purpose": "Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.",
+  "confidence": "verified",
+  "reviewed_hash": "708aab6a3e12",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
@@ -47,11 +47,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1136" blast_radius="medium" current_hash="7fb565134ba0" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1146" blast_radius="medium" current_hash="708aab6a3e12" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.
+Edit and arrange page nodes, including the blog homepage URL, content assignment and per-page SEO.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -65,10 +65,10 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - [fn] NodeSlugInput (line 159) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
 - [fn] PageDeleteDialog (line 207) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
 - [fn] PageDetail (line 376) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
-- [fn] AddPageDialog (line 691) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
-- [fn] selectPage (line 748) — Select the page currently being edited. [verified]
-- [fn] selectSections (line 750) — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
-- [fn] PagesPanel (line 752, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
+- [fn] AddPageDialog (line 701) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
+- [fn] selectPage (line 758) — Select the page currently being edited. [verified]
+- [fn] selectSections (line 760) — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
+- [fn] PagesPanel (line 762, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -136,6 +136,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A Page URL of blog is supported. Its settings explain that /blog is the homepage, articles use /blog/article-slug, Advanced SEO controls metadata, and assigning a Blog section replaces the default article list.
 - `PageDetail` edits a page-node section's structural nav fields via `update()` →
   `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware

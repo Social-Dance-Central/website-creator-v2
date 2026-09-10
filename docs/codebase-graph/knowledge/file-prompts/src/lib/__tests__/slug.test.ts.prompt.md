@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/slug.test.ts",
   "purpose": "Verify generateSlug lowercases and hyphenates text and isReservedSlug rejects built-in route names case-insensitively.",
   "confidence": "verified",
-  "reviewed_hash": "ae607fac9159",
+  "reviewed_hash": "e84ae06d3e87",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/slug.test.ts" language="ts" loc="42" blast_radius="low" current_hash="ae607fac9159" review_status="verified" template="light">
+<file_context path="src/lib/__tests__/slug.test.ts" language="ts" loc="47" blast_radius="low" current_hash="e84ae06d3e87" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Verify generateSlug lowercases and hyphenates text and isReservedSlug rejects bu
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Allows blog (including normalized input) while retaining all SQL-reserved system routes.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
