@@ -110,7 +110,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - knowledge-compile.ts — 651 LOC — BuildOptions, BuildOutcome, KnowledgeInputs, KnowledgeCompilation, compileKnowledge
 - knowledge-emit.ts — 40 LOC — readKnowledgeInputs, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
-- scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
+- scan.ts — 658 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
 - structural.ts — 416 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +9 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
@@ -121,7 +121,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - artifact-io.test.ts 🧪 — 46 LOC — (no exports)
 - knowledge-compile.test.ts 🧪 — 68 LOC — (no exports)
 - prompts.test.ts 🧪 — 165 LOC — (no exports)
-- scan.test.ts 🧪 — 365 LOC — (no exports)
+- scan.test.ts 🧪 — 434 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
 - validate.test.ts 🧪 — 33 LOC — (no exports)
 
@@ -141,7 +141,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - media-keys.ts — 7 LOC — isPageMediaKey
 - page-adapter.ts — 479 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, SectionBackgroundSlots, +3 more
 - pg-boss-lifecycle.ts — 222 LOC — LifecycleLog, isTransientDbError, BackoffPolicy, STARTUP_BACKOFF, backoffDelayMs, RELEASE_STEP_TIMEOUT_MS, releasePgBoss, RetryInfo, ConnectWithRetryOptions, connectWithRetry
-- queue-policy.ts — 10 LOC — DEAD_LETTER_QUEUE, JOB_QUEUES, queuePolicy
+- queue-policy.ts — 89 LOC — DEAD_LETTER_QUEUE, QUEUES, QueueName, JOB_QUEUES, queuePolicy, queueRowPolicy
 - r2-client.ts — 17 LOC — getR2Client
 - r2-media.ts — 489 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - safe-download.ts — 89 LOC — isPublicAddress, resolvePublicUrl, safeFetch
@@ -248,18 +248,18 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 385 LOC — (no exports)
+- index.ts — 443 LOC — (no exports)
 - instrument.ts — 6 LOC — (no exports)
 
 ### server/worker/__tests__/
 
-- index.coverage.test.ts 🧪 — 604 LOC — (no exports)
-- index.test.ts 🧪 — 329 LOC — (no exports)
+- index.coverage.test.ts 🧪 — 607 LOC — (no exports)
+- index.test.ts 🧪 — 381 LOC — (no exports)
 
 ### server/worker/config/
 
 - env.ts — 17 LOC — env
-- export-manifest.ts — 51 LOC — EXPORT_MANIFEST
+- export-manifest.ts — 118 LOC — HookSwap, EXPORT_MANIFEST, manifestPathProblems
 
 ### server/worker/config/__tests__/
 
@@ -267,7 +267,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 379 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
+- generate-export.ts — 384 LOC — PushToGitHubPayload, EnqueuePushToGitHub, contentTypeForPath, handleGenerateExport
 - generate-image-variants.ts — 232 LOC — handleGenerateImageVariants
 - push-to-github.ts — 92 LOC — handlePushToGitHub
 - transcode-video.ts — 140 LOC — handleTranscodeVideo
@@ -275,7 +275,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/jobs/__tests__/
 
 - generate-export.e2e.test.ts 🧪 — 308 LOC — (no exports)
-- generate-export.test.ts 🧪 — 449 LOC — (no exports)
+- generate-export.test.ts 🧪 — 498 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
@@ -283,37 +283,37 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/services/
 
 - export-artifact.ts — 66 LOC — createExportArtifact, loadExportArtifact
-- file-collector.ts — 472 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
+- file-collector.ts — 454 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
 - github-push.ts — 576 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 45 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 470 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
 - media-job-access.ts — 19 LOC — MediaJob, authorizeMediaJob
-- webapp-generator.ts — 483 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, generateWebapp
+- webapp-generator.ts — 499 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, isR2Configured, shouldEmbedMedia, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
 
 - chrome-export-safety.test.ts 🧪 — 135 LOC — (no exports)
-- export-import-resolution.test.ts 🧪 — 207 LOC — (no exports)
-- file-collector.test.ts 🧪 — 469 LOC — (no exports)
+- export-import-resolution.test.ts 🧪 — 271 LOC — (no exports)
+- file-collector.test.ts 🧪 — 459 LOC — (no exports)
 - github-push.test.ts 🧪 — 1283 LOC — (no exports)
 - job-status.test.ts 🧪 — 74 LOC — (no exports)
-- local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
+- local-fs-sink.test.ts 🧪 — 81 LOC — (no exports)
 - media-embedder.test.ts 🧪 — 604 LOC — (no exports)
 - media-job-access.test.ts 🧪 — 27 LOC — (no exports)
-- sentry-export-safety.test.ts 🧪 — 80 LOC — (no exports)
+- sentry-export-safety.test.ts 🧪 — 88 LOC — (no exports)
 - webapp-generator.test.ts 🧪 — 153 LOC — (no exports)
 - zip-generator.test.ts 🧪 — 100 LOC — (no exports)
 
 ### server/worker/templates/
 
-- scaffold.ts — 1755 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
+- scaffold.ts — 1757 LOC — generatePackageJson, PACKAGE_JSON, PACKAGE_LOCK_JSON, EXPORT_DOCKERFILE, EXPORT_RAILWAY_TOML, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, +17 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- generated-project.test.ts 🧪 — 67 LOC — (no exports)
+- generated-project.test.ts 🧪 — 103 LOC — (no exports)
 - scaffold.test.ts 🧪 — 1319 LOC — (no exports)
 
 ### src/

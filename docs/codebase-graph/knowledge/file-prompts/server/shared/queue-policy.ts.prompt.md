@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/queue-policy.ts",
-  "purpose": "Centralize send-side retries, expiry, retention, and dead-letter routing for worker queues.",
+  "purpose": "Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row.",
   "confidence": "verified",
-  "reviewed_hash": "031a86d6c6b6",
+  "reviewed_hash": "33b1eec69dcd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/queue-policy.ts" language="ts" loc="10" blast_radius="high" current_hash="031a86d6c6b6" review_status="verified">
+<file_context path="server/shared/queue-policy.ts" language="ts" loc="89" blast_radius="high" current_hash="33b1eec69dcd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Centralize send-side retries, expiry, retention, and dead-letter routing for worker queues.
+Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +26,8 @@ Centralize send-side retries, expiry, retention, and dead-letter routing for wor
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] queuePolicy (line 5, exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
+- [fn] queuePolicy (line 47, exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
+- [fn] queueRowPolicy (line 76, exported) — The same policy shaped for `createQueue`/`updateQueue`, plus the one setting that CANNOT be sent per job: `policy`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,18 +62,25 @@ Centralize send-side retries, expiry, retention, and dead-letter routing for wor
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Every supported queue sends with three retries, exponential 60-second delay, one-hour expiry, seven-day retention, and failed-jobs dead-letter routing. Unknown queues reject.
+- One definition, two application points: `queuePolicy()` for producers (`send` options) and `queueRowPolicy()` for the worker (`createQueue`/`updateQueue`). Never re-spell the numbers at a call site — pg-boss resolves each value as COALESCE(job option, queue row, sender constructor default, built-in), so a drifting copy silently wins or loses depending on the path.
+- `QUEUES` is the only place a queue name is spelled. Producers and consumers import it; a bare literal creates a queue nothing drains.
+- `queueRowPolicy` must speak `expireInSeconds` + `retentionMinutes`: pg-boss's `createQueue`/`updateQueue` read those exact keys off the raw options object, so `retentionDays`/`expireInMinutes` (valid for `send`) would be dropped to a NULL queue row.
+- `push-to-github` runs under the `short` queue policy so a `singletonKey` actually dedupes; `policy` cannot be passed per job, only on the queue row.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Worker constructor defaults do not govern web or CLI senders; all producers must use this policy.
+- The `short` policy's unique index keys on `COALESCE(singleton_key, '')`, so on `push-to-github` a send WITHOUT a `singletonKey` collapses onto a single queued slot and extra sends are silently dropped. Always pass `singletonKey: jobId`.
+- `updateQueue` COALESCEs a non-null policy in and pg-boss defaults an absent `policy` to "standard" — always pass the FULL `queueRowPolicy()` object or an existing queue's policy is reset.
+- `DEAD_LETTER_QUEUE` must exist before any queue that names it (FK from the job table onto `queue(name)`); it is deliberately absent from `JOB_QUEUES` and carries no policy of its own.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/worker/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

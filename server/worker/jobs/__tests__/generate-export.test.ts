@@ -49,7 +49,13 @@ vi.mock("../../../shared/logger.js", () => ({
 vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
-vi.mock("../../services/webapp-generator.js", () => ({ generateWebapp: generateWebappMock }));
+// isR2Configured lives beside generateWebapp so the sink decision here and the
+// media-embedding decision there can never disagree; keep the stub reading the
+// same envMock the tests mutate.
+vi.mock("../../services/webapp-generator.js", () => ({
+  generateWebapp: generateWebappMock,
+  isR2Configured: () => !!(envMock.R2_ENDPOINT && envMock.R2_ACCESS_KEY && envMock.R2_SECRET_KEY),
+}));
 vi.mock("../../services/zip-generator.js", () => ({
   createZipFromFiles: createZipFromFilesMock,
 }));
@@ -80,7 +86,7 @@ vi.mock("node:fs", () => ({
   readFileSync: vi.fn(() => Buffer.from("media-bytes")),
 }));
 
-import { handleGenerateExport } from "../generate-export.js";
+import { handleGenerateExport, contentTypeForPath } from "../generate-export.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -444,5 +450,48 @@ describe("handleGenerateExport: media files handled", () => {
     const generatedCall = calls.find((c) => c[1] === "generated");
     const manifest = (generatedCall?.[2] as { result?: { mediaFileCount?: number } })?.result;
     expect(manifest?.mediaFileCount).toBe(1);
+    // Both upload paths run through the one contentTypeForPath table, so a .jpg
+    // is uploaded as the valid image/jpeg (never the old inline `image/jpg`).
+    const contentTypes = S3SendMock.mock.calls.map((c) => (c[0] as { ContentType?: string }).ContentType);
+    expect(contentTypes).toContain("image/jpeg");
+    expect(contentTypes).not.toContain("image/jpg");
   });
+});
+
+// C4: the in-memory files and the on-disk media files used to carry two separate
+// inline Content-Type ladders. The text one derived image types from the raw
+// extension, so every uploaded `.jpg` went to R2 as the INVALID `image/jpg`
+// while the media ladder (correctly) said `image/jpeg` for the same file.
+describe("contentTypeForPath", () => {
+  it.each([
+    ["index.html", "text/html"],
+    ["assets/app.css", "text/css"],
+    ["assets/app.js", "application/javascript"],
+    ["prerender.mjs", "application/javascript"],
+    ["src/App.tsx", "text/plain"],
+    ["data/page.json", "application/json"],
+    ["sitemap.xml", "application/xml"],
+    ["robots.txt", "text/plain"],
+    ["media/photo.jpg", "image/jpeg"],
+    ["media/photo.JPEG", "image/jpeg"],
+    ["media/logo.png", "image/png"],
+    ["media/hero.webp", "image/webp"],
+    ["media/anim.gif", "image/gif"],
+    ["media/icon.svg", "image/svg+xml"],
+    ["favicon.ico", "image/x-icon"],
+    ["media/clip.mp4", "video/mp4"],
+    ["media/clip.webm", "video/webm"],
+  ])("maps %s to %s", (path, expected) => {
+    expect(contentTypeForPath(path)).toBe(expected);
+  });
+
+  it("never emits the invalid image/jpg type", () => {
+    expect(contentTypeForPath("media/photo.jpg")).not.toBe("image/jpg");
+  });
+
+  it("falls back to application/octet-stream for unknown extensions", () => {
+    expect(contentTypeForPath("archive.tar.zst")).toBe("application/octet-stream");
+    expect(contentTypeForPath("LICENSE")).toBe("application/octet-stream");
+  });
+
 });
