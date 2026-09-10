@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "645fbf046564",
+  "reviewed_hash": "9b2b1cd62915",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="645fbf046564" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="9b2b1cd62915" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,13 +81,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content field: `files` (DownloadFile[]: {name, url, fileName, fileSize, fileType, description?}). Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is an explicit MIME-type list (not `image/*`) to match server-side ALLOWED_FILE_TYPES. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
+Writes content field: `files` (DownloadFile[]: {name, url, fileName, fileSize, fileType, description?}). Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is derived from `ALLOWED_FILE_TYPES` (exported by `src/lib/media-upload.ts`) — a single source of truth shared with the client-side upload guard — rather than a hand-typed string. The server's presign allow-list (`ALLOWED_CONTENT_TYPES` in `server/web/routes/media.ts`) is kept in parity with the client set (minus svg, which is routed to a separate sanitized endpoint) by `src/lib/__tests__/upload-allowlist-parity.test.ts`. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 13-15: FILE_UPLOAD_ACCEPT is a hardcoded explicit MIME-type list — must stay in sync with server-side ALLOWED_FILE_TYPES; adding a new type here without adding it server-side will silently fail at upload. Line 54: upload path embeds `sectionId` (not `pageId`), which differs from gallery editors that use `pageId`.
+FILE_UPLOAD_ACCEPT is derived from the client's `ALLOWED_FILE_TYPES`, but the server's `ALLOWED_CONTENT_TYPES` is a hand-maintained parallel list — adding a new type to the client set without also adding it to `server/web/routes/media.ts` will silently fail at upload (the parity test catches this, but only for non-svg types). Line 54: upload path embeds `sectionId` (not `pageId`), which differs from gallery editors that use `pageId`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
