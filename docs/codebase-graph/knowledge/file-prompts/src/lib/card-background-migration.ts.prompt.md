@@ -6,7 +6,7 @@
   "path": "src/lib/card-background-migration.ts",
   "purpose": "App-shape (client) card-background migration: move a card-grid section's legacy in-line background into the card_background_* slot, mirroring the DB-side shim in server/shared/page-adapter.ts.",
   "confidence": "verified",
-  "reviewed_hash": "da697e6cff72",
+  "reviewed_hash": "d1fb389fac72",
   "symbols": {
     "migrateAppSectionCardBackground": {
       "purpose": "Move a card-grid section's in-line background_* into card_background_* and reset the line background to default; idempotent, no-op for non-card-grid or already-migrated sections.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/card-background-migration.ts" language="ts" loc="55" blast_radius="medium" current_hash="da697e6cff72" review_status="verified">
+<file_context path="src/lib/card-background-migration.ts" language="ts" blast_radius="medium" current_hash="d1fb389fac72" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-App-shape (client) card-background migration: move a card-grid section's legacy in-line background into the card_background_* slot, mirroring the DB-side shim in server/shared/page-adapter.ts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The DB adapter (`server/shared/page-adapter.ts` `dbSectionToApp`) migrates sections
 loaded from Supabase, but app-shaped sections arriving via JSON import / page-export
@@ -41,8 +38,8 @@ Keep the CARD_GRID_LAYOUTS set and the field list in sync with the DB-side shim.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] migrateAppSectionCardBackground (line 25, exported) — Move a card-grid section's in-line background_* into card_background_* and reset the line background to default; idempotent, no-op for non-card-grid or already-migrated sections. [verified]
-- [fn] migrateAppSectionsCardBackground (line 52, exported) — Map migrateAppSectionCardBackground over an array of sections. [verified]
+- [fn] migrateAppSectionCardBackground (exported) — Move a card-grid section's in-line background_* into card_background_* and reset the line background to default; idempotent, no-op for non-card-grid or already-migrated sections. [verified]
+- [fn] migrateAppSectionsCardBackground (exported) — Map migrateAppSectionCardBackground over an array of sections. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,13 +83,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

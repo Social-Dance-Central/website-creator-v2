@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/MinimalLayout.tsx",
   "purpose": "Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.",
   "confidence": "verified",
-  "reviewed_hash": "48e9a3ae3406",
+  "reviewed_hash": "435493b08c79",
   "symbols": {
     "MinimalLayout": {
       "purpose": "Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="48e9a3ae3406" review_status="verified">
+<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" blast_radius="medium" current_hash="435493b08c79" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MinimalLayout (line 26, exported) — Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card. [verified]
+- [fn] MinimalLayout (exported) — Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ No direct test coverage. To exercise: set page.hero_layout="minimal" and run `np
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - If location/dates info needs to appear in minimal layout, add an infoNode slot as a new prop and thread it through HeroSection's minimal case (lines 381–401).

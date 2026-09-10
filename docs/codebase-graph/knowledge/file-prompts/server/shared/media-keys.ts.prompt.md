@@ -6,7 +6,7 @@
   "path": "server/shared/media-keys.ts",
   "purpose": "Validate canonical media keys within an authorized page prefix.",
   "confidence": "verified",
-  "reviewed_hash": "4f6fa1ff27eb",
+  "reviewed_hash": "e3f3075fda97",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,19 +14,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/media-keys.ts" language="ts" loc="7" blast_radius="medium" current_hash="4f6fa1ff27eb" review_status="verified">
+<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="e3f3075fda97" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Validate canonical media keys within an authorized page prefix.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isPageMediaKey (line 3, exported) — Require a canonical key under the complete authorized page prefix. [docstring]
+- [fn] isPageMediaKey (exported) — Require a canonical key under the complete authorized page prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -74,13 +71,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

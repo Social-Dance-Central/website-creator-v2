@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx",
   "purpose": "Cover CTAPanel gaps: scroll-to-section selects, whatsapp phone inputs, bottom/floating background fields, and disabled all-pages switches.",
   "confidence": "verified",
-  "reviewed_hash": "961103f34e0a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx" language="tsx" loc="345" blast_radius="low" current_hash="961103f34e0a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover CTAPanel gaps: scroll-to-section selects, whatsapp phone inputs, bottom/floating background fields, and disabled all-pages switches.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

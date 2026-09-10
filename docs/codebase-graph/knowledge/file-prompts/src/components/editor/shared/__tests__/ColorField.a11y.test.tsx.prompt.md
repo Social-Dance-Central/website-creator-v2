@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/ColorField.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for shared ColorField — swatch plus hex box labelled, no WCAG violations.",
   "confidence": "heuristic",
-  "reviewed_hash": "5fea84df16c8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ColorField.a11y.test.tsx" language="tsx" loc="72" blast_radius="low" current_hash="5fea84df16c8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-vitest-axe a11y coverage for shared ColorField — swatch plus hex box labelled, no WCAG violations.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/ColorField.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

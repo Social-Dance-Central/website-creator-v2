@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/LocationEditor.test.tsx",
   "purpose": "Verify LocationEditor venue/address/city/country inputs emit content updates.",
   "confidence": "verified",
-  "reviewed_hash": "89402a094b86",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/LocationEditor.test.tsx" language="tsx" loc="102" blast_radius="low" current_hash="89402a094b86" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify LocationEditor venue/address/city/country inputs emit content updates.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/LocationEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

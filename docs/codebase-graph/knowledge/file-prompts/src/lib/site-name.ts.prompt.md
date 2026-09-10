@@ -6,7 +6,7 @@
   "path": "src/lib/site-name.ts",
   "purpose": "Derives a friendly possessive website title from a user's email local-part, falling back to 'My Website'.",
   "confidence": "verified",
-  "reviewed_hash": "6c326ed01fda",
+  "reviewed_hash": "235c6ec3e5b1",
   "symbols": {
     "defaultSiteTitleFromEmail": {
       "purpose": "Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/site-name.ts" language="ts" loc="18" blast_radius="low" current_hash="6c326ed01fda" review_status="verified">
+<file_context path="src/lib/site-name.ts" language="ts" blast_radius="low" current_hash="235c6ec3e5b1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Derives a friendly possessive website title from a user's email local-part, falling back to 'My Website'.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Used at site-creation time to pre-populate a default page title from the authenticated user's email. No runtime dependencies; pure string manipulation.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Used at site-creation time to pre-populate a default page title from the authent
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] defaultSiteTitleFromEmail (line 5, exported) — Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input. [verified]
+- [fn] defaultSiteTitleFromEmail (exported) — Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ Tests cover: simple email, dotted local-part, underscore/hyphen separators, name
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

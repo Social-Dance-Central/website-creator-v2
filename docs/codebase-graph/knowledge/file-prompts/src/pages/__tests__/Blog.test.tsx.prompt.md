@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/Blog.test.tsx",
   "purpose": "Smoke-tests the Blog page: verifies a loading indicator renders immediately and the component survives a null page-data response after the 1 s fallback timer.",
   "confidence": "verified",
-  "reviewed_hash": "d6c4871c893d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" loc="64" blast_radius="low" current_hash="d6c4871c893d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Smoke-tests the Blog page: verifies a loading indicator renders immediately and the component survives a null page-data response after the 1 s fallback timer.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/Blog.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

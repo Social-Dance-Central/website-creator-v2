@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for the Advanced panel groups, code/danger controls and consent-gated fields.",
   "confidence": "heuristic",
-  "reviewed_hash": "2484f6d15972",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx" language="tsx" loc="137" blast_radius="low" current_hash="2484f6d15972" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-vitest-axe a11y coverage for the Advanced panel groups, code/danger controls and consent-gated fields.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

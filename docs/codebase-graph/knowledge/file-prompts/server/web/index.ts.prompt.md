@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.",
   "confidence": "verified",
-  "reviewed_hash": "9360ed7c5eda",
+  "reviewed_hash": "cf818fd97bc5",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="122" blast_radius="low" current_hash="9360ed7c5eda" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" blast_radius="low" current_hash="cf818fd97bc5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The bootstrap integration test exercises actual router and middleware ordering with the production listener intercepted. CSP is intentionally disabled (`contentSecurityPolicy: false`) so owners can paste arbitrary third-party embeds (Billetweb, TicketTailor, maps, …) into Script/Shortcode/HTML-Block sections. Other helmet protections (HSTS, frameguard) remain on. Exported/published sites never had a CSP.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 68) — fn [verified]
+- [fn] start — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -106,13 +103,7 @@ Run `npx vitest run server/web/__tests__/index.test.ts`. It covers actual bootst
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/ToggleChip.test.tsx",
   "purpose": "Unit tests for <ToggleChip>: aria-pressed reflects on/off, the check icon appears only when checked (non-colour state cue), and onChange fires on click.",
   "confidence": "heuristic",
-  "reviewed_hash": "8f071e70d619",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ToggleChip.test.tsx" language="tsx" loc="31" blast_radius="low" current_hash="8f071e70d619" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for <ToggleChip>: aria-pressed reflects on/off, the check icon appears only when checked (non-colour state cue), and onChange fires on click.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/ToggleChip.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

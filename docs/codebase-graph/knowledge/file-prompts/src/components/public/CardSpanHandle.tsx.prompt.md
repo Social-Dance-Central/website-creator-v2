@@ -6,7 +6,7 @@
   "path": "src/components/public/CardSpanHandle.tsx",
   "purpose": "Render an editor-preview-only drag/click handle on a card's right edge that snaps the card between 1 and 2 grid-column slots.",
   "confidence": "verified",
-  "reviewed_hash": "8a2979e49d79",
+  "reviewed_hash": "db66aa83d39b",
   "symbols": {
     "CardSpanHandle": {
       "purpose": "Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="8a2979e49d79" review_status="verified">
+<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" blast_radius="medium" current_hash="db66aa83d39b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render an editor-preview-only drag/click handle on a card's right edge that snaps the card between 1 and 2 grid-column slots.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This is an EDITOR-ONLY affordance rendered inside the public card tree during preview — it must never appear on the published/exported site. CardGridRow mounts it only when canResize (isPreview && onCardSpanChange && columns >= 3). Interaction model: pointer capture is used for drag tracking so the handle stays responsive even when the cursor leaves the button; CLICK_SLOP_PX=4 distinguishes a tap from a drag; a tap toggles between 1 and maxSpan; a drag snaps to round(startSpan + dx/slotWidth). slotWidth is estimated from the card's current DOM width divided by its current span. maxSpan is capped at min(2, cols) so a 2-col row can never produce a span-2 card.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ This is an EDITOR-ONLY affordance rendered inside the public card tree during pr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardSpanHandle (line 25, exported) — Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site. [verified]
+- [fn] CardSpanHandle (exported) — Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,13 +82,7 @@ Key scenarios: click-to-toggle calls onCommit with toggled span; drag beyond CLI
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

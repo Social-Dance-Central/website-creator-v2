@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx",
   "purpose": "Tests TicketTailorEditor: shortcode textarea display/debounce (500 ms via fake timers), alignment radio group immediate callbacks, and existing-value pre-population.",
   "confidence": "verified",
-  "reviewed_hash": "ebaae693f7b1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx" language="tsx" loc="108" blast_radius="low" current_hash="ebaae693f7b1" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests TicketTailorEditor: shortcode textarea display/debounce (500 ms via fake timers), alignment radio group immediate callbacks, and existing-value pre-population.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

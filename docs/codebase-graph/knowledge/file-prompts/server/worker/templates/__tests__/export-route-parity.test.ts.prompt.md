@@ -4,9 +4,8 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/export-route-parity.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "82a9a1ecb789",
+  "purpose": "Verify the exported site's route table stays in sync with the editor app's public routes in both directions and always includes the core content routes.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/export-route-parity.test.ts" language="ts" loc="74" blast_radius="low" current_hash="82a9a1ecb789" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/templates/__tests__/export-route-parity.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AboutEditor.tsx",
   "purpose": "Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b8a91bed90a7",
+  "reviewed_hash": "8ceaf4300048",
   "symbols": {
     "AboutEditor": {
       "purpose": "Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" loc="23" blast_radius="medium" current_hash="b8a91bed90a7" review_status="verified">
+<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" blast_radius="medium" current_hash="8ceaf4300048" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AboutEditor (line 10, exported) — Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange. [verified]
+- [fn] AboutEditor (exported) — Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -79,13 +76,7 @@ No dedicated test file. Test via the RichTextEditor integration: `npx vitest run
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

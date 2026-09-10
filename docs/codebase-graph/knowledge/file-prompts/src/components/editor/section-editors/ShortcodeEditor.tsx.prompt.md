@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ShortcodeEditor.tsx",
   "purpose": "Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "c32083f77a57",
+  "reviewed_hash": "5958387d2606",
   "symbols": {
     "ShortcodeEditor": {
       "purpose": "Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" loc="59" blast_radius="medium" current_hash="c32083f77a57" review_status="verified">
+<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" blast_radius="medium" current_hash="5958387d2606" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Structurally mirrors TicketTailorEditor but without debouncing — changes are propagated immediately via onContentChange. The security warning (AlertTriangle) is intentional and must remain visible to users pasting arbitrary embed code.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Structurally mirrors TicketTailorEditor but without debouncing — changes are p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ShortcodeEditor (line 22, exported) — Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange. [verified]
+- [fn] ShortcodeEditor (exported) — Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,13 +83,7 @@ No test file covers this component. Manual verification: open a shortcode sectio
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/InfoEditor.test.tsx",
   "purpose": "Tests InfoEditor accordion-item management: empty state, adding/removing/reordering items, title input, open-by-default switch exclusivity, and RichTextEditor integration.",
   "confidence": "verified",
-  "reviewed_hash": "7b53267a9c2a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/InfoEditor.test.tsx" language="tsx" loc="174" blast_radius="low" current_hash="7b53267a9c2a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests InfoEditor accordion-item management: empty state, adding/removing/reordering items, title input, open-by-default switch exclusivity, and RichTextEditor integration.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/InfoEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

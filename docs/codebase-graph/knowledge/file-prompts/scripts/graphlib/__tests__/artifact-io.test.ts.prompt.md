@@ -6,7 +6,6 @@
   "path": "scripts/graphlib/__tests__/artifact-io.test.ts",
   "purpose": "Verify read-only artifact comparison and deterministic filesystem synchronization in temporary directories.",
   "confidence": "verified",
-  "reviewed_hash": "ef1e7ea131ef",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/artifact-io.test.ts" language="ts" loc="46" blast_radius="low" current_hash="ef1e7ea131ef" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify read-only artifact comparison and deterministic filesystem synchronization in temporary directories.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/graphlib/__tests__/artifact-io.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

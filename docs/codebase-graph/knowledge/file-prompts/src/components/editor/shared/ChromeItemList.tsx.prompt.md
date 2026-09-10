@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeItemList.tsx",
   "purpose": "The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounded block of ChromeItem rows (grip, 22px tile, name/selector, neutral-until-hover delete, indented URL on line 2) with an inline Add row + empty state; Alt+up/down reorder with a polite announcement; delete is immediate + undoable (no dialog). Generic over the item type.",
   "confidence": "heuristic",
-  "reviewed_hash": "5538186e62e6",
+  "reviewed_hash": "c7ee115ec1c1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,21 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="341" blast_radius="high" current_hash="5538186e62e6" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" blast_radius="high" current_hash="c7ee115ec1c1" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounded block of ChromeItem rows (grip, 22px tile, name/selector, neutral-until-hover delete, indented URL on line 2) with an inline Add row + empty state; Alt+up/down reorder with a polite announcement; delete is immediate + undoable (no dialog). Generic over the item type.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeItem (line 109, exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
-- [fn] SortableChromeItem (line 177) — Sortable wrapper: wires one row to dnd-kit and forwards the drag handle to the grip. [docstring]
-- [fn] ChromeItemList (line 222, exported) — Generic repeatable-list control. [docstring]
+- [fn] ChromeItem (exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
+- [fn] SortableChromeItem — Sortable wrapper: wires one row to dnd-kit and forwards the drag handle to the grip. [docstring]
+- [fn] ChromeItemList (exported) — Generic repeatable-list control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounde
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

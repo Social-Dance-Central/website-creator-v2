@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterLinksEditor.tsx",
   "purpose": "Manage the page footer_links array, allowing add/remove/edit of external URL or internal page links with label and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "fc9f577908ac",
+  "reviewed_hash": "4abe85f1c845",
   "symbols": {
     "FooterLinksEditor": {
       "purpose": "CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="fc9f577908ac" review_status="verified">
+<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="4abe85f1c845" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage the page footer_links array, allowing add/remove/edit of external URL or internal page links with label and target fields.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FooterLinksEditor (line 33, exported) — CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes [verified]
+- [fn] FooterLinksEditor (exported) — CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ Run: `npx vitest run src/components/editor/panels/__tests__/FooterLinksEditor.te
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

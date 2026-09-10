@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Manage advanced settings with cached repository probes and explicit unavailable feedback.",
   "confidence": "verified",
-  "reviewed_hash": "c545480e67ce",
+  "reviewed_hash": "aa27910af90e",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="529" blast_radius="medium" current_hash="c545480e67ce" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="aa27910af90e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage advanced settings with cached repository probes and explicit unavailable feedback.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Tracking and cookie-consent controls are composed by advanced/tracking-settings-groups.tsx. The factory returns direct PanelGroup children so PanelList search can inspect their titles and summaries.
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,10 +41,10 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 50) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField (line 83) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections (line 102) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
-- [fn] AdvancedPanel (line 122, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
+- [fn] applyThemeColorToHtml — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -156,13 +153,7 @@ Run npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

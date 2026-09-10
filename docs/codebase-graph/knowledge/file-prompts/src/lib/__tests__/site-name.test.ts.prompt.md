@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/site-name.test.ts",
   "purpose": "Verify defaultSiteTitleFromEmail derives possessive titles from email local parts including dot/underscore/hyphen word splitting and fallbacks for empty input.",
   "confidence": "verified",
-  "reviewed_hash": "37c18c97ec2b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/site-name.test.ts" language="ts" loc="37" blast_radius="low" current_hash="37c18c97ec2b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify defaultSiteTitleFromEmail derives possessive titles from email local parts including dot/underscore/hyphen word splitting and fallbacks for empty input.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/site-name.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

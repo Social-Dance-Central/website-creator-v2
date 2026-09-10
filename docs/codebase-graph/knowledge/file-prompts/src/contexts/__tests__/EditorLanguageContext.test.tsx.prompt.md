@@ -6,7 +6,6 @@
   "path": "src/contexts/__tests__/EditorLanguageContext.test.tsx",
   "purpose": "Verify EditorLanguageContext provider/hook: initial state, setLanguage isDefaultLanguage tracking, getTranslatedValue/getTranslatedSectionContent fallback, updateTranslation/updateSectionTranslation merging, and copyFromDefault section copying.",
   "confidence": "verified",
-  "reviewed_hash": "a8d1ef1d246a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/__tests__/EditorLanguageContext.test.tsx" language="tsx" loc="302" blast_radius="low" current_hash="a8d1ef1d246a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify EditorLanguageContext provider/hook: initial state, setLanguage isDefaultLanguage tracking, getTranslatedValue/getTranslatedSectionContent fallback, updateTranslation/updateSectionTranslation merging, and copyFromDefault section copying.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/contexts/__tests__/EditorLanguageContext.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

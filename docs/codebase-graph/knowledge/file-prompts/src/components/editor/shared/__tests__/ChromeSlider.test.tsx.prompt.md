@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/ChromeSlider.test.tsx",
   "purpose": "Tests for ChromeSlider — aria-valuetext spoken unit, arrow-key step, value-0 flush knob, visible value aria-hidden.",
   "confidence": "heuristic",
-  "reviewed_hash": "cbd84275f22f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ChromeSlider.test.tsx" language="tsx" loc="35" blast_radius="low" current_hash="cbd84275f22f" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests for ChromeSlider — aria-valuetext spoken unit, arrow-key step, value-0 flush knob, visible value aria-hidden.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/ChromeSlider.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

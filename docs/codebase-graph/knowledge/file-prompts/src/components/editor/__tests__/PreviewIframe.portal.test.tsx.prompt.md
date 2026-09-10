@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/PreviewIframe.portal.test.tsx",
   "purpose": "Verify PreviewIframe jsdom branch and exercise syncHead/keyForNode head-sync logic (add/dedupe/remove) via mirrored helpers.",
   "confidence": "verified",
-  "reviewed_hash": "6316ca28a8bc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/PreviewIframe.portal.test.tsx" language="tsx" loc="247" blast_radius="low" current_hash="6316ca28a8bc" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify PreviewIframe jsdom branch and exercise syncHead/keyForNode head-sync logic (add/dedupe/remove) via mirrored helpers.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/PreviewIframe.portal.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

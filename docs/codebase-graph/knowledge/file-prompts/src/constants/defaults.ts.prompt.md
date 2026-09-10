@@ -6,7 +6,7 @@
   "path": "src/constants/defaults.ts",
   "purpose": "Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.",
   "confidence": "verified",
-  "reviewed_hash": "4e4b612a679e",
+  "reviewed_hash": "3893c9791585",
   "symbols": {
     "DEFAULT_ANIMATION_SPEED": {
       "purpose": "Default animation speed string ('normal').",
@@ -87,12 +87,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" loc="51" blast_radius="medium" current_hash="4e4b612a679e" review_status="verified">
+<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="3893c9791585" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -146,13 +143,7 @@ Indirectly covered via src/store/__tests__/editor-store.test.ts which exercises 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/__tests__/start-all.test.ts",
   "purpose": "Verify Sentry ESM instrumentation and service tags using real Node processes and the development, production, and combined startup flags.",
   "confidence": "verified",
-  "reviewed_hash": "02f84da6698c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/__tests__/start-all.test.ts" language="ts" loc="103" blast_radius="low" current_hash="02f84da6698c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify Sentry ESM instrumentation and service tags using real Node processes and the development, production, and combined startup flags.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/__tests__/start-all.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

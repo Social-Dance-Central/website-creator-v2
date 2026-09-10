@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.",
   "confidence": "verified",
-  "reviewed_hash": "73b7cf403157",
+  "reviewed_hash": "cd5fa8435b8a",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="91" blast_radius="high" current_hash="73b7cf403157" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="cd5fa8435b8a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (5000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
 
@@ -34,7 +31,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clientIpKey (line 11) — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
+- [fn] clientIpKey — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -101,13 +98,7 @@ Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The sui
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

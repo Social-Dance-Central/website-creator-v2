@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx",
   "purpose": "Cover SEOPanel gaps: canonical URL validation warnings, char counts, robots/twitter/OG fields, and the SEO score collapsible.",
   "confidence": "verified",
-  "reviewed_hash": "84461560ae32",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx" language="tsx" loc="248" blast_radius="low" current_hash="84461560ae32" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover SEOPanel gaps: canonical URL validation warnings, char counts, robots/twitter/OG fields, and the SEO score collapsible.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

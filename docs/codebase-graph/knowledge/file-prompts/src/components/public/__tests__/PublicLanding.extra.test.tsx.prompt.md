@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/PublicLanding.extra.test.tsx",
   "purpose": "Test PublicLanding orchestration: show=false filtering, hidden_location variants, FloatingCTA/BottomCTA visibility toggles, cookie consent, and section sort order.",
   "confidence": "verified",
-  "reviewed_hash": "a0ac09292cc4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/PublicLanding.extra.test.tsx" language="tsx" loc="235" blast_radius="low" current_hash="a0ac09292cc4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test PublicLanding orchestration: show=false filtering, hidden_location variants, FloatingCTA/BottomCTA visibility toggles, cookie consent, and section sort order.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/PublicLanding.extra.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

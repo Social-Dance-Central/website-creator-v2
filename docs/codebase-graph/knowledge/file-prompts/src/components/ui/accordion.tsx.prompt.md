@@ -6,7 +6,7 @@
   "path": "src/components/ui/accordion.tsx",
   "purpose": "Wrap @base-ui/react/accordion primitives with project design tokens, exposing Accordion, AccordionItem, AccordionTrigger, and AccordionContent as styled, composable components.",
   "confidence": "inferred",
-  "reviewed_hash": "38fec90a34d8",
+  "reviewed_hash": "a58d7af61612",
   "symbols": {
     "Accordion": {
       "purpose": "Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'.",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/accordion.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="38fec90a34d8" review_status="verified">
+<file_context path="src/components/ui/accordion.tsx" language="tsx" blast_radius="medium" current_hash="a58d7af61612" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/accordion primitives with project design tokens, exposing Accordion, AccordionItem, AccordionTrigger, and AccordionContent as styled, composable components.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Accordion (line 6) — Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'. [verified]
-- [fn] AccordionItem (line 16) — Single accordion item with bottom border via not-last:border-b and data-slot='accordion-item'. [verified]
-- [fn] AccordionTrigger (line 26) — Accessible trigger button inside AccordionPrimitive.Header; toggles ChevronDown/ChevronUp icons via group-aria-expanded; carries focus-visible ring styling. [verified]
-- [fn] AccordionContent (line 49) — Animated panel (data-open/data-closed animations) with h-(--accordion-panel-height) CSS var for smooth height transition; inner div applies link underline and paragraph spacing. [verified]
+- [fn] Accordion — Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'. [verified]
+- [fn] AccordionItem — Single accordion item with bottom border via not-last:border-b and data-slot='accordion-item'. [verified]
+- [fn] AccordionTrigger — Accessible trigger button inside AccordionPrimitive.Header; toggles ChevronDown/ChevronUp icons via group-aria-expanded; carries focus-visible ring styling. [verified]
+- [fn] AccordionContent — Animated panel (data-open/data-closed animations) with h-(--accordion-panel-height) CSS var for smooth height transition; inner div applies link underline and paragraph spacing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,13 +95,7 @@ No automated tests. Manual verification: render InfoSection (the public consumer
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

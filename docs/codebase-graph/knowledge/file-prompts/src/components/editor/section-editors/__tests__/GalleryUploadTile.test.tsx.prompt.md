@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx",
   "purpose": "Verify 1,000-image uploads, four-worker concurrency, ordered incremental commits, retries, concurrent edits, and unmount cancellation.",
   "confidence": "verified",
-  "reviewed_hash": "648fc8f4a2c8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx" language="tsx" loc="115" blast_radius="low" current_hash="648fc8f4a2c8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify 1,000-image uploads, four-worker concurrency, ordered incremental commits, retries, concurrent edits, and unmount cancellation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

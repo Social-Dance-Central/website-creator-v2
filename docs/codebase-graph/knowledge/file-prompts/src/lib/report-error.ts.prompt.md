@@ -6,7 +6,7 @@
   "path": "src/lib/report-error.ts",
   "purpose": "Single reporting seam for caught runtime errors: routes them through the structured client logger today and is the one place to later wire a client error tracker (e.g. Sentry.captureException).",
   "confidence": "verified",
-  "reviewed_hash": "1cfd1da4743e",
+  "reviewed_hash": "ef1d31dacf0f",
   "symbols": {
     "reportError": {
       "purpose": "Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/report-error.ts" language="ts" loc="32" blast_radius="medium" current_hash="1cfd1da4743e" review_status="verified">
+<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="ef1d31dacf0f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Single reporting seam for caught runtime errors: routes them through the structured client logger today and is the one place to later wire a client error tracker (e.g. Sentry.captureException).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] reportError (line 19, exported) — Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point [verified]
+- [fn] reportError (exported) — Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ Single reporting seam for caught runtime errors: routes them through the structu
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

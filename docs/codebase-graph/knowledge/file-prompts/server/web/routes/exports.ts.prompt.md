@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "479def75c5dd",
+  "reviewed_hash": "af01cf47020f",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -40,19 +40,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="162" blast_radius="medium" current_hash="479def75c5dd" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="af01cf47020f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Authorize and enqueue export jobs and expose owner-scoped status polling.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 21) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
+- [fn] getSupabaseServiceClient — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,8 +88,8 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 30) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
-- GET /api/v1/exports/:id (line 121) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -129,13 +126,7 @@ Worker execution must repeat authorization against the queued user/page snapshot
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

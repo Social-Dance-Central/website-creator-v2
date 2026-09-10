@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/schemas/__tests__/section-content.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "debdb45f0bb7",
+  "purpose": "Verify pricingColumns accepts 2/3/4 or omission and normalizes legacy values, and metadata hide_nav/hide_footer/noindex flags parse with undefined defaults.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/section-content.test.ts" language="ts" loc="57" blast_radius="low" current_hash="debdb45f0bb7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/section-content.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

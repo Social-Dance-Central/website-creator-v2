@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/ChromeSwitchRow.test.tsx",
   "purpose": "Tests for ChromeSwitchRow — On/Off word, role=switch, aria-checked flips, onChange on toggle.",
   "confidence": "heuristic",
-  "reviewed_hash": "9573e6dafc64",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ChromeSwitchRow.test.tsx" language="tsx" loc="42" blast_radius="low" current_hash="9573e6dafc64" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests for ChromeSwitchRow — On/Off word, role=switch, aria-checked flips, onChange on toggle.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/ChromeSwitchRow.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

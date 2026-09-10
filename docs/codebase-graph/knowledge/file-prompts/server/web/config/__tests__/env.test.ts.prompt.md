@@ -6,7 +6,6 @@
   "path": "server/web/config/__tests__/env.test.ts",
   "purpose": "Verify web env parsing, defaults, required keys, URL preprocessing, Cloudflare origin-secret length validation, and absent/blank/explicit/invalid log levels.",
   "confidence": "verified",
-  "reviewed_hash": "b2badaa44000",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/__tests__/env.test.ts" language="ts" loc="124" blast_radius="low" current_hash="b2badaa44000" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify web env parsing, defaults, required keys, URL preprocessing, Cloudflare origin-secret length validation, and absent/blank/explicit/invalid log levels.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/config/__tests__/env.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/TicketTailorSection.coverage.test.tsx",
   "purpose": "Cover TicketTailorSection URL format parsing (url=/data-url=/id=), alignment classes, and widget attribute passthrough.",
   "confidence": "verified",
-  "reviewed_hash": "e70260ff7920",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/TicketTailorSection.coverage.test.tsx" language="tsx" loc="204" blast_radius="low" current_hash="e70260ff7920" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover TicketTailorSection URL format parsing (url=/data-url=/id=), alignment classes, and widget attribute passthrough.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/TicketTailorSection.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

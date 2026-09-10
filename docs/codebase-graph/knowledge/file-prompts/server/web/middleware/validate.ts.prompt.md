@@ -6,7 +6,7 @@
   "path": "server/web/middleware/validate.ts",
   "purpose": "Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.",
   "confidence": "inferred",
-  "reviewed_hash": "37461cc16a45",
+  "reviewed_hash": "d497dee53821",
   "symbols": {
     "validate": {
       "purpose": "Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next().",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" loc="19" blast_radius="high" current_hash="37461cc16a45" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="d497dee53821" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validate (line 4, exported) — Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next(). [verified]
+- [fn] validate (exported) — Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next(). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,13 +93,7 @@ NO TESTS COVER THIS FILE. Manual verification: add a route using `validate(schem
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

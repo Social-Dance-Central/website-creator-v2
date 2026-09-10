@@ -17,6 +17,7 @@ import {
   renderPromptFile,
   scaffoldMeta,
   strayContentErrors,
+  trackingFor,
 } from "./prompts.ts";
 import type { AutoSections } from "./prompts.ts";
 import { validateKnowledge } from "./validate.ts";
@@ -33,6 +34,13 @@ const PART_SCOPES: { file: string; scopes: string[] }[] = [
 
 export interface BuildOptions {
   stampPaths: string[];
+  /**
+   * One-shot migration: carry `verified` forward onto a new hash function. A file whose
+   * `reviewed_hash` matches its *legacy* hash was genuinely reviewed at its current
+   * content, so re-stamping it re-states an existing fact; anything already stale or
+   * unreviewed keeps that status and still needs a human/agent pass.
+   */
+  restampAll?: boolean;
 }
 
 export interface BuildOutcome {
@@ -43,6 +51,8 @@ export interface BuildOutcome {
   fileCount: number;
   staleCount: number;
   unreviewedCount: number;
+  /** Test files (`ReviewTracking = "none"`): never stale/unreviewed, not part of the gate. */
+  untrackedCount: number;
   ratchet: KnowledgeRatchet;
   ratchetViolations: string[];
   promptsWritten: number;
@@ -66,6 +76,20 @@ interface PromptState {
 }
 
 const fileOf = (id: string): string => id.split("::")[0] ?? id;
+
+/**
+ * A stamp is a claim that an agent reviewed this file. Refuse the claim when the prompt
+ * still holds no knowledge at all — no purpose, no invariants, no danger zones — so
+ * `--stamp` can't be used to mark an empty template "verified".
+ */
+function stampContentGate(relPath: string, state: PromptState): string | null {
+  const has = (id: SemanticSpanId): boolean => (state.spans[id] ?? "").trim() !== "";
+  if (state.meta.purpose.trim() !== "" || has("invariants") || has("danger-zones")) return null;
+  return (
+    `--stamp: "${relPath}" has an empty META.purpose and empty <invariants_and_conventions> and ` +
+    `<danger_zones> — write at least one sentence of real knowledge in ${promptPathFor(relPath)} before stamping`
+  );
+}
 const CRIT_RANK = new Map([
   ["high", 0],
   ["medium", 1],
@@ -120,6 +144,21 @@ export function compileKnowledge(
       state = { meta: scaffoldMeta(node.path), spans: {}, chrome: [], existedText: null, frozen: false };
     }
     if (stampSet.has(node.path)) {
+      if (trackingFor(node.path) === "none") {
+        warnings.push(
+          `--stamp: "${node.path}" is a test file — test prompts are not hash-tracked, so stamping is a no-op`,
+        );
+      } else {
+        const gate = stampContentGate(node.path, state);
+        if (gate) errors.push(gate);
+        else state.meta.reviewed_hash = scan.hashes.get(node.path) ?? state.meta.reviewed_hash;
+      }
+    } else if (
+      opts.restampAll === true &&
+      trackingFor(node.path) === "hash" &&
+      state.meta.reviewed_hash !== "unreviewed" &&
+      state.meta.reviewed_hash === scan.legacyHashes.get(node.path)
+    ) {
       state.meta.reviewed_hash = scan.hashes.get(node.path) ?? state.meta.reviewed_hash;
     }
     prompts.set(node.path, state);
@@ -127,6 +166,7 @@ export function compileKnowledge(
 
   // ---- Phase 2: compile nodes ---------------------------------------------
   const reviewStatusOf = (p: string): ReviewStatus => {
+    if (trackingFor(p) === "none") return "untracked";
     const meta = prompts.get(p)?.meta;
     const current = scan.hashes.get(p);
     if (!meta || meta.reviewed_hash === "unreviewed") return "unreviewed";
@@ -141,7 +181,6 @@ export function compileKnowledge(
       purpose: meta?.purpose ?? "",
       shared_globals: scan.sharedGlobalsByFile.get(n.path) ?? [],
       language: n.path.endsWith(".tsx") ? "tsx" : "ts",
-      loc: n.loc,
       confidence: meta?.confidence ?? "heuristic",
     };
   });
@@ -243,6 +282,8 @@ export function compileKnowledge(
     list.push(n);
     childrenByFile.set(filePart, list);
   }
+  // Declaration order. `line` is an in-memory ordering key only — it is never rendered
+  // or serialized (a comment-only edit would otherwise rewrite committed bytes).
   for (const list of childrenByFile.values()) list.sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || a.id.localeCompare(b.id));
 
   const inbound = new Map<string, KGEdge[]>();
@@ -341,6 +382,7 @@ export function compileKnowledge(
   const reviewCounts = countBy(structural.nodes, (n) => reviewStatusOf(n.path));
   const staleFiles = structural.nodes.filter((n) => reviewStatusOf(n.path) === "stale").map((n) => n.path);
   const unreviewedFiles = structural.nodes.filter((n) => reviewStatusOf(n.path) === "unreviewed").map((n) => n.path);
+  const untrackedCount = structural.nodes.filter((n) => reviewStatusOf(n.path) === "untracked").length;
 
   const index = {
     schema: "codebase-knowledge-graph/v1-sharded",
@@ -435,6 +477,7 @@ export function compileKnowledge(
       reviewedHashOf: (p) => prompts.get(p)?.meta.reviewed_hash ?? "unreviewed",
       currentHashOf: (p) => scan.hashes.get(p) ?? "unknown",
       totalFiles: structural.nodes.length,
+      untrackedCount,
     }),
   );
 
@@ -446,6 +489,7 @@ export function compileKnowledge(
     fileCount: structural.nodes.length,
     staleCount: staleFiles.length,
     unreviewedCount: unreviewedFiles.length,
+    untrackedCount,
     ratchet,
     ratchetViolations,
     promptsWritten,
@@ -502,15 +546,15 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
     .map((n) => {
       const name = n.id.slice(relPath.length + 2);
       const tag = n.type === "class" ? "class" : "fn";
-      const exported = n.exported ? ", exported" : "";
+      const exported = n.exported ? " (exported)" : "";
       const purpose = n.purpose ? ` — ${n.purpose}` : " — (purpose not filled)";
-      return `- [${tag}] ${name} (line ${String(n.line ?? 0)}${exported})${purpose} [${n.confidence ?? "heuristic"}]`;
+      return `- [${tag}] ${name}${exported}${purpose} [${n.confidence ?? "heuristic"}]`;
     });
   const endpoints = inputs.children
     .filter((n) => n.type === "api_endpoint")
     .map((n) => {
       const name = n.id.slice(relPath.length + 2);
-      return `- ${name} (line ${String(n.line ?? 0)})${n.purpose ? ` — ${n.purpose}` : " — (purpose not filled)"}`;
+      return `- ${name}${n.purpose ? ` — ${n.purpose}` : " — (purpose not filled)"}`;
     });
 
   const sharedState: string[] = inputs.sharedGlobals.map((g) => `- global: ${g}`);
@@ -532,7 +576,6 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
 
   return {
     language: relPath.endsWith(".tsx") ? "tsx" : "ts",
-    loc: node.loc,
     blastRadius: computeBlastRadius(inboundNonTest),
     currentHash: inputs.currentHash,
     reviewStatus: inputs.reviewStatus,
@@ -552,16 +595,25 @@ function computeAutoSections(node: FileNode, inputs: AutoInputs): AutoSections {
 // Serialization helpers
 // ---------------------------------------------------------------------------
 
-/** Fixed key order so committed bytes are stable; `{"id": "` spacing keeps nodes grep-able. */
+/**
+ * One JSON object per line with `"key": value` spacing on EVERY key, so the documented
+ * greps (`"id": "<path>`, `"source": "<path>`, `"target": "<path>`) all match. Keys keep
+ * their insertion order, which the callers fix, so committed bytes are stable.
+ */
+function flatJson(ordered: Record<string, unknown>): string {
+  return `{${Object.entries(ordered)
+    .map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+    .join(", ")}}`;
+}
+
+/** Fixed key order. `line` is deliberately not emitted: it churns on comment-only edits. */
 function serializeNode(n: KGNode): string {
   const ordered: Record<string, unknown> = { id: n.id, type: n.type, purpose: n.purpose, shared_globals: n.shared_globals };
   if (n.language !== undefined) ordered["language"] = n.language;
   if (n.parent !== undefined) ordered["parent"] = n.parent;
-  if (n.line !== undefined) ordered["line"] = n.line;
   if (n.exported !== undefined) ordered["exported"] = n.exported;
   if (n.confidence !== undefined) ordered["confidence"] = n.confidence;
-  if (n.loc !== undefined) ordered["loc"] = n.loc;
-  return JSON.stringify(ordered).replace('{"id":', '{"id": ');
+  return flatJson(ordered);
 }
 
 function serializeEdge(e: KGEdge): string {
@@ -572,7 +624,7 @@ function serializeEdge(e: KGEdge): string {
     criticality: e.criticality,
   };
   if (e.note !== undefined) ordered["note"] = e.note;
-  return JSON.stringify(ordered).replace('{"source":', '{"source": ');
+  return flatJson(ordered);
 }
 
 function countBy<T>(items: T[], key: (t: T) => string): Record<string, number> {
@@ -604,6 +656,7 @@ interface StalenessInputs {
   reviewedHashOf: (p: string) => string;
   currentHashOf: (p: string) => string;
   totalFiles: number;
+  untrackedCount: number;
 }
 
 function renderStaleness(s: StalenessInputs): string {
@@ -618,9 +671,27 @@ function renderStaleness(s: StalenessInputs): string {
   );
   lines.push("> `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.");
   lines.push("");
-  const verified = s.totalFiles - s.staleFiles.length - s.unreviewedFiles.length;
   lines.push(
-    `**${String(verified)}** verified · **${String(s.staleFiles.length)}** stale (allowed ${String(s.ratchet.max_stale)}) · **${String(s.unreviewedFiles.length)}** unreviewed (allowed ${String(s.ratchet.max_unreviewed)}) · ${String(s.totalFiles)} files total`,
+    "> Hashes cover **normalised AST structure and literal text**, ignoring ordinary comments and formatting.",
+  );
+  lines.push(
+    "> Behavior-changing newlines and JSX whitespace still change the hash. Prompts and graph",
+  );
+  lines.push(
+    "> parts carry no line numbers or line counts, avoiding churn from harmless line shifts. **Test files",
+  );
+  lines.push(
+    "> are untracked**: their prompt states what the test covers rather than a reviewed claim about behaviour, so they",
+  );
+  lines.push(
+    "> carry no `reviewed_hash`, never go stale, and are excluded from the counts below. `--stamp` on a test path is",
+  );
+  lines.push("> a no-op. Their purposes are still gated by the empty-purpose ratchet.");
+  lines.push("");
+  const tracked = s.totalFiles - s.untrackedCount;
+  const verified = tracked - s.staleFiles.length - s.unreviewedFiles.length;
+  lines.push(
+    `**${String(verified)}** verified · **${String(s.staleFiles.length)}** stale (allowed ${String(s.ratchet.max_stale)}) · **${String(s.unreviewedFiles.length)}** unreviewed (allowed ${String(s.ratchet.max_unreviewed)}) · ${String(tracked)} tracked files (+ ${String(s.untrackedCount)} untracked test files = ${String(s.totalFiles)} total)`,
   );
   lines.push(
     `**Semantic debt:** ${String(s.emptyPurposeCount)} empty purposes (allowed ${String(s.ratchet.max_empty_purpose)}) · ${String(s.importCycleCount)} import cycles (allowed ${String(s.ratchet.max_import_cycles)})`,

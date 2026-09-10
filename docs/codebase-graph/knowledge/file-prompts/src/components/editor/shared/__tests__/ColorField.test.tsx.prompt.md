@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/ColorField.test.tsx",
   "purpose": "Tests ColorField shared color input: swatch hex sanitization, text-box buffering with blur/Enter commit, allowUnset empty-string behaviour, aria labels, and gradient-picker drag regression cases.",
   "confidence": "verified",
-  "reviewed_hash": "248ff17b43f8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ColorField.test.tsx" language="tsx" loc="278" blast_radius="low" current_hash="248ff17b43f8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests ColorField shared color input: swatch hex sanitization, text-box buffering with blur/Enter commit, allowUnset empty-string behaviour, aria labels, and gradient-picker drag regression cases.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/ColorField.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.",
   "confidence": "verified",
-  "reviewed_hash": "ff94a574165b",
+  "reviewed_hash": "360c002a77b7",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,25 +23,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="442" blast_radius="high" current_hash="ff94a574165b" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="360c002a77b7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Coordinate editor saving, backup recovery, publishing, and persistent recovery controls.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] selectPage (line 49) — Select the page currently being edited. [docstring]
-- [fn] selectSaveStatus (line 51) — Select the save-lifecycle status driving the status strip's dot. [docstring]
-- [fn] selectLastSavedAt (line 53) — Select the timestamp of the last successful save. [docstring]
-- [fn] selectPastCount (line 55) — Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). [docstring]
-- [fn] selectFutureCount (line 57) — Count the zundo redo stack (drives `canRedo`). [docstring]
-- [fn] getInitialSidebarSize (line 59) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 93, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] selectPage — Select the page currently being edited. [docstring]
+- [fn] selectSaveStatus — Select the save-lifecycle status driving the status strip's dot. [docstring]
+- [fn] selectLastSavedAt — Select the timestamp of the last successful save. [docstring]
+- [fn] selectPastCount — Count the zundo undo stack (drives `canUndo` + the unsaved-change counter). [docstring]
+- [fn] selectFutureCount — Count the zundo redo stack (drives `canRedo`). [docstring]
+- [fn] getInitialSidebarSize — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -144,13 +141,7 @@ Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/c
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 - This is the root editor shell; changes here affect all editor pages (Edit.tsx and DevEditorPreview.tsx).

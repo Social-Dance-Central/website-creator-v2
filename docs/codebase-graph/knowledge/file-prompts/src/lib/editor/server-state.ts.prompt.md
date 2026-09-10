@@ -6,7 +6,7 @@
   "path": "src/lib/editor/server-state.ts",
   "purpose": "Reuse auth-scoped React Query requests for editor pages, page lists and blog posts.",
   "confidence": "verified",
-  "reviewed_hash": "ca537b43d259",
+  "reviewed_hash": "a4faa271f9ed",
   "symbols": {
     "editorQueryKey": {
       "purpose": "Scope editor cache identity by authenticated user and resource.",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/server-state.ts" language="ts" loc="24" blast_radius="medium" current_hash="ca537b43d259" review_status="verified">
+<file_context path="src/lib/editor/server-state.ts" language="ts" blast_radius="medium" current_hash="a4faa271f9ed" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Reuse auth-scoped React Query requests for editor pages, page lists and blog posts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] editorQueryKey (line 5, exported) — Scope editor cache identity by authenticated user and resource. [verified]
-- [fn] fetchEditorPage (line 9, exported) — Deduplicate page reads in the auth-scoped query cache. [verified]
-- [fn] fetchEditorPosts (line 12, exported) — Cache blog reads by authenticated user and page. [verified]
-- [fn] fetchEditorPages (line 15, exported) — Load and optionally invalidate the user's page list. [verified]
-- [fn] invalidateEditorData (line 21, exported) — Invalidate editor server data after mutations. [verified]
+- [fn] editorQueryKey (exported) — Scope editor cache identity by authenticated user and resource. [verified]
+- [fn] fetchEditorPage (exported) — Deduplicate page reads in the auth-scoped query cache. [verified]
+- [fn] fetchEditorPosts (exported) — Cache blog reads by authenticated user and page. [verified]
+- [fn] fetchEditorPages (exported) — Load and optionally invalidate the user's page list. [verified]
+- [fn] invalidateEditorData (exported) — Invalidate editor server data after mutations. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,13 +105,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

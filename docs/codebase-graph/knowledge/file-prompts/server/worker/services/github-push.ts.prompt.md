@@ -6,7 +6,7 @@
   "path": "server/worker/services/github-push.ts",
   "purpose": "Push GitHub file deltas through bounded retry requests and reject incomplete remote tree reads.",
   "confidence": "verified",
-  "reviewed_hash": "2b56b5a6238d",
+  "reviewed_hash": "fd7bdd40c13b",
   "symbols": {
     "checkRepoExists": {
       "purpose": "GET /repos/{owner}/{repo} and return true if HTTP 200",
@@ -71,29 +71,26 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" loc="576" blast_radius="medium" current_hash="2b56b5a6238d" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="fd7bdd40c13b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Push GitHub file deltas through bounded retry requests and reject incomplete remote tree reads.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] githubHeaders (line 100) — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
-- [fn] delay (line 109) — Promise-based sleep helper [verified]
-- [fn] computeGitBlobSha (line 117) — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
-- [fn] getExistingTree (line 133, exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
-- [fn] createBlobs (line 175, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
-- [fn] createTree (line 259, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
-- [fn] createCommit (line 344, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
-- [fn] updateBranchRef (line 377, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
-- [fn] checkRepoExists (line 402) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
-- [fn] getBranchParentSha (line 411) — GET branch data and return current HEAD commit SHA [verified]
-- [fn] pushToGitHub (line 434, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
+- [fn] githubHeaders — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
+- [fn] delay — Promise-based sleep helper [verified]
+- [fn] computeGitBlobSha — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
+- [fn] getExistingTree (exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
+- [fn] createBlobs (exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
+- [fn] createTree (exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
+- [fn] createCommit (exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
+- [fn] updateBranchRef (exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
+- [fn] checkRepoExists — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
+- [fn] getBranchParentSha — GET branch data and return current HEAD commit SHA [verified]
+- [fn] pushToGitHub (exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -153,13 +150,7 @@ Run: `npx vitest run server/worker/services/__tests__/github-push.test.ts server
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

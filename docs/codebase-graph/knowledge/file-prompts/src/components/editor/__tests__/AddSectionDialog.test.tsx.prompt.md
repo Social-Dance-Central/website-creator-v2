@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/AddSectionDialog.test.tsx",
   "purpose": "Verify AddSectionDialog renders category headings and emits onAdd with the picked SectionType, then closes.",
   "confidence": "verified",
-  "reviewed_hash": "b8962609a093",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/AddSectionDialog.test.tsx" language="tsx" loc="103" blast_radius="low" current_hash="b8962609a093" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify AddSectionDialog renders category headings and emits onAdd with the picked SectionType, then closes.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/AddSectionDialog.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

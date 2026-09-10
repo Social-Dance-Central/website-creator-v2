@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-before-unload.ts",
   "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "576c71d453db",
+  "reviewed_hash": "000dbe692dbe",
   "symbols": {
     "useBeforeUnload": {
       "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="576c71d453db" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="000dbe692dbe" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Warn before browser close whenever editor work is not clean.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBeforeUnload (line 4, exported) — Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally. [verified]
+- [fn] useBeforeUnload (exported) — Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,13 +78,7 @@ Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Test
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

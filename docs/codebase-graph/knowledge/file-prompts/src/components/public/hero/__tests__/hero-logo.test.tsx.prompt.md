@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/components/public/hero/__tests__/hero-logo.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "288c970f8282",
+  "purpose": "Verify the hero logo renders through the nearLossless CDN variant rather than the raw upload and is omitted when show_hero_logo is false.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/__tests__/hero-logo.test.tsx" language="tsx" loc="68" blast_radius="low" current_hash="288c970f8282" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/hero/__tests__/hero-logo.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

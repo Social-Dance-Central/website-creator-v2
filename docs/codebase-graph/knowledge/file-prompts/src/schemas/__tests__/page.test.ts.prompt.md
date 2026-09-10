@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/page.test.ts",
   "purpose": "Unit tests for src/schemas/page.ts: pageSchema round-trip and lenientPageSchema degrading a malformed section instead of failing the whole page.",
   "confidence": "heuristic",
-  "reviewed_hash": "aee05fdfa18b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/page.test.ts" language="ts" loc="76" blast_radius="low" current_hash="aee05fdfa18b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/schemas/page.ts: pageSchema round-trip and lenientPageSchema degrading a malformed section instead of failing the whole page.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/page.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -4,9 +4,8 @@
 ```json
 {
   "path": "src/components/public/navigation/__tests__/language-switcher-slots.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "67c66da0d895",
+  "purpose": "Verify resolveSwitcherPlacement gating (master toggle, single language, hidden/explicit positions) and buildLanguageSwitcherSlots per-placement output.",
+  "confidence": "inferred",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/language-switcher-slots.test.tsx" language="tsx" loc="116" blast_radius="low" current_hash="67c66da0d895" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/language-switcher-slots.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

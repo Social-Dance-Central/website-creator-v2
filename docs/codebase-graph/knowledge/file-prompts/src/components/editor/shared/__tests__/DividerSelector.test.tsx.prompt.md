@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/DividerSelector.test.tsx",
   "purpose": "Verify DividerSelector radio options, live preview, conditional color/intensity pickers, and Auto reset callback.",
   "confidence": "verified",
-  "reviewed_hash": "83bc99a73b82",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/DividerSelector.test.tsx" language="tsx" loc="193" blast_radius="low" current_hash="83bc99a73b82" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify DividerSelector radio options, live preview, conditional color/intensity pickers, and Auto reset callback.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/DividerSelector.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

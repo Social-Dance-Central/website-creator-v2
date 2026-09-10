@@ -6,7 +6,7 @@
   "path": "src/components/shared/SafeHtml.tsx",
   "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.",
   "confidence": "verified",
-  "reviewed_hash": "6ae8b282d12d",
+  "reviewed_hash": "85095c9db129",
   "symbols": {
     "EmbedShadow": {
       "purpose": "Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination.",
@@ -34,12 +34,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" loc="80" blast_radius="high" current_hash="6ae8b282d12d" review_status="verified">
+<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="85095c9db129" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 EmbedShadow is intentionally internal (not exported). The shadow root is attached in useEffect with an idempotency guard (host.shadowRoot ?? host.attachShadow) so React StrictMode double-invoke does not throw. The `as` prop is ignored for the shadow path because EmbedShadow always renders a <div> host.
 <!-- SEMANTIC:END purpose-notes -->
@@ -47,8 +44,8 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EmbedShadow (line 36) — Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination. [verified]
-- [fn] SafeHtml (line 61, exported) — Public entry point: dispatches to EmbedShadow when mode=embed AND the sanitized output contains a real <style> element, otherwise renders via dangerouslySetInnerHTML into a configurable Tag element. [verified]
+- [fn] EmbedShadow — Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination. [verified]
+- [fn] SafeHtml (exported) — Public entry point: dispatches to EmbedShadow when mode=embed AND the sanitized output contains a real <style> element, otherwise renders via dangerouslySetInnerHTML into a configurable Tag element. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -141,13 +138,7 @@ Tests cover: shadow isolation when <style> present (html-block-content class); l
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

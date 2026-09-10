@@ -1,7 +1,12 @@
 /**
  * @file sectionTypeIcon.ts
  * @description Maps a section type value to its lucide icon component and label,
- * resolving against SECTION_TYPES. Falls back to FileText / the raw type.
+ * resolving against SECTION_TYPES.
+ *
+ * ICON_MAP is compile-time exhaustive: its keys are typed as `SectionIconName`,
+ * derived from the literal `icon` strings in SECTION_TYPES. Adding a section type
+ * whose icon is not mapped here is a TYPE ERROR, not a silent FileText fallback
+ * (which is how the `hero` section shipped with the wrong icon).
  */
 
 import {
@@ -12,7 +17,6 @@ import {
   Quote,
   Newspaper,
   Timer,
-  Image,
   Frame,
   Video,
   Download,
@@ -27,13 +31,18 @@ import {
   Code,
   Terminal,
   Brackets,
+  Presentation,
   SquareDashed,
+  // section-scaffold:icon-import
   Files,
   type LucideIcon,
 } from "lucide-react";
 import { SECTION_TYPES, SECTION_TYPE } from "@/constants/section-types";
 
-const ICON_MAP: Record<string, LucideIcon> = {
+/** Every `icon` string declared by SECTION_TYPES. */
+export type SectionIconName = (typeof SECTION_TYPES)[number]["icon"];
+
+const ICON_MAP = {
   FileText,
   Star,
   HelpCircle,
@@ -41,7 +50,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Quote,
   Newspaper,
   Timer,
-  Image,
   Frame,
   Video,
   Download,
@@ -56,16 +64,18 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Code,
   Terminal,
   Brackets,
+  Presentation,
   SquareDashed,
-  Files,
-};
+  // section-scaffold:icon-entry
+} satisfies Record<SectionIconName, LucideIcon>;
 
 export function getSectionTypeIcon(type: string): LucideIcon {
   // Metadata (page node) is intentionally absent from SECTION_TYPES, so resolve it here.
   if (type === SECTION_TYPE.METADATA) return Files;
   const config = SECTION_TYPES.find((s) => s.value === type);
+  // Only genuinely unknown type strings fall back — every SECTION_TYPES icon is mapped.
   if (!config) return FileText;
-  return ICON_MAP[config.icon] ?? FileText;
+  return ICON_MAP[config.icon];
 }
 
 export function getSectionTypeLabel(type: string): string {

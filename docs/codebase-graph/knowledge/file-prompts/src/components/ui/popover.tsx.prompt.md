@@ -6,7 +6,7 @@
   "path": "src/components/ui/popover.tsx",
   "purpose": "Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, and PopoverDescription components for the editor.",
   "confidence": "verified",
-  "reviewed_hash": "67aa5f28d07c",
+  "reviewed_hash": "732a9272dab8",
   "symbols": {
     "Popover": {
       "purpose": "root state container (data-slot=popover)",
@@ -39,24 +39,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/popover.tsx" language="tsx" loc="91" blast_radius="high" current_hash="67aa5f28d07c" review_status="verified">
+<file_context path="src/components/ui/popover.tsx" language="tsx" blast_radius="high" current_hash="732a9272dab8" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, and PopoverDescription components for the editor.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Popover (line 8) — root state container (data-slot=popover) [verified]
-- [fn] PopoverTrigger (line 12) — trigger element (data-slot=popover-trigger) [verified]
-- [fn] PopoverContent (line 16) — portal+positioner+popup (data-slot=popover-content); accepts align/alignOffset/side/sideOffset [verified]
-- [fn] PopoverHeader (line 50) — layout div (data-slot=popover-header) [verified]
-- [fn] PopoverTitle (line 60) — accessible title (data-slot=popover-title) [verified]
-- [fn] PopoverDescription (line 70) — accessible description (data-slot=popover-description) [verified]
+- [fn] Popover — root state container (data-slot=popover) [verified]
+- [fn] PopoverTrigger — trigger element (data-slot=popover-trigger) [verified]
+- [fn] PopoverContent — portal+positioner+popup (data-slot=popover-content); accepts align/alignOffset/side/sideOffset [verified]
+- [fn] PopoverHeader — layout div (data-slot=popover-header) [verified]
+- [fn] PopoverTitle — accessible title (data-slot=popover-title) [verified]
+- [fn] PopoverDescription — accessible description (data-slot=popover-description) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -117,13 +114,7 @@ No automated tests. Manual: open ColorPickerPopover or AttributesEditor popover 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

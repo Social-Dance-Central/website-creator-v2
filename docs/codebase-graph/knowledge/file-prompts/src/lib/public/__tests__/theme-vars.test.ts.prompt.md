@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/theme-vars.test.ts",
   "purpose": "Tests buildThemeVars output completeness and correct mapping of color tokens to CSS custom-property names across all three page renderers.",
   "confidence": "verified",
-  "reviewed_hash": "7321f20254ec",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/theme-vars.test.ts" language="ts" loc="71" blast_radius="low" current_hash="7321f20254ec" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests buildThemeVars output completeness and correct mapping of color tokens to CSS custom-property names across all three page renderers.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/theme-vars.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

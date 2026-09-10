@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-id.ts",
   "purpose": "Assign a unique request-ID to every inbound HTTP request, honoring x-request-id if supplied, and echo it in the response header.",
   "confidence": "verified",
-  "reviewed_hash": "781c190d126d",
+  "reviewed_hash": "86942b216603",
   "symbols": {
     "requestId": {
       "purpose": "Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-id.ts" language="ts" loc="10" blast_radius="medium" current_hash="781c190d126d" review_status="verified">
+<file_context path="server/web/middleware/request-id.ts" language="ts" blast_radius="medium" current_hash="86942b216603" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Assign a unique request-ID to every inbound HTTP request, honoring x-request-id if supplied, and echo it in the response header.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] requestId (line 4, exported) — Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header [verified]
+- [fn] requestId (exported) — Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,13 +77,7 @@ Assign a unique request-ID to every inbound HTTP request, honoring x-request-id 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

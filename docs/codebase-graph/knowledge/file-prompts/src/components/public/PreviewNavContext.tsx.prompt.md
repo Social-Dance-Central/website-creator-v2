@@ -6,7 +6,7 @@
   "path": "src/components/public/PreviewNavContext.tsx",
   "purpose": "Provide a context function that switches the editor preview pane to an internal sub-page slug without triggering real browser navigation.",
   "confidence": "verified",
-  "reviewed_hash": "2cb765656fa3",
+  "reviewed_hash": "9c94929ead94",
   "symbols": {
     "usePreviewNav": {
       "purpose": "Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" loc="26" blast_radius="high" current_hash="2cb765656fa3" review_status="verified">
+<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" blast_radius="high" current_hash="9c94929ead94" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a context function that switches the editor preview pane to an internal sub-page slug without triggering real browser navigation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePreviewNav (line 23, exported) — Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks. [verified]
+- [fn] usePreviewNav (exported) — Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,13 +92,7 @@ PreviewNavContext is exercised indirectly: the AttributesSection test wraps with
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

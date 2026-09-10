@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/HighlightsSection.test.tsx",
   "purpose": "Verify HighlightsSection renders text and icons, applies alignment classes, filters invalid items, supports both card and lines display modes, and handles named vs fallback icons.",
   "confidence": "verified",
-  "reviewed_hash": "465c63454dc0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/HighlightsSection.test.tsx" language="tsx" loc="150" blast_radius="low" current_hash="465c63454dc0" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify HighlightsSection renders text and icons, applies alignment classes, filters invalid items, supports both card and lines display modes, and handles named vs fallback icons.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/HighlightsSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

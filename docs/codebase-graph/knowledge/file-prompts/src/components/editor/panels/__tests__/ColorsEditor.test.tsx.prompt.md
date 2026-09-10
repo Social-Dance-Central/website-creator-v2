@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/ColorsEditor.test.tsx",
   "purpose": "Verify ColorsEditor renders all color section headings and ColorField controls, and wires each field to the correct updatePage page field.",
   "confidence": "verified",
-  "reviewed_hash": "0d8f529cbd7c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ColorsEditor.test.tsx" language="tsx" loc="182" blast_radius="low" current_hash="0d8f529cbd7c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ColorsEditor renders all color section headings and ColorField controls, and wires each field to the correct updatePage page field.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/ColorsEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

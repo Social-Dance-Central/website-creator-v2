@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "f452c723a700",
+  "reviewed_hash": "0252402af93e",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="436" blast_radius="medium" current_hash="f452c723a700" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="0252402af93e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Submit public form values by saved page and section identity.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] cls (line 36) — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (line 40, exported) — Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). [verified]
+- [fn] cls — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (exported) — Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Client honeypot/time checks are convenience defenses, not server authorization. 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

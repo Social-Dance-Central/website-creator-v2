@@ -6,7 +6,7 @@
   "path": "src/lib/errors.ts",
   "purpose": "Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.",
   "confidence": "verified",
-  "reviewed_hash": "8532a405f3fb",
+  "reviewed_hash": "bf946b1b6a40",
   "symbols": {
     "AppError": {
       "purpose": "class",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/errors.ts" language="ts" loc="29" blast_radius="medium" current_hash="8532a405f3fb" review_status="verified">
+<file_context path="src/lib/errors.ts" language="ts" blast_radius="medium" current_hash="bf946b1b6a40" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] AppError (line 1, exported) — class [verified]
-- [fn] isAppError (line 20, exported) — fn [verified]
-- [fn] getErrorMessage (line 24, exported) — fn [verified]
+- [class] AppError (exported) — class [verified]
+- [fn] isAppError (exported) — fn [verified]
+- [fn] getErrorMessage (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ Define AppError (typed operational error with code + statusCode) and utility hel
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

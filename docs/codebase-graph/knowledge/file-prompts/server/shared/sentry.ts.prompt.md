@@ -6,7 +6,7 @@
   "path": "server/shared/sentry.ts",
   "purpose": "Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.",
   "confidence": "verified",
-  "reviewed_hash": "cd5a7a84dea9",
+  "reviewed_hash": "b2d405dcf614",
   "symbols": {
     "stripEditorOriginSecret": {
       "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
@@ -19,20 +19,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" loc="49" blast_radius="medium" current_hash="cd5a7a84dea9" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="b2d405dcf614" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stripEditorOriginSecret (line 3) — Remove the case-insensitive editor origin-secret header from outgoing error and transaction events. [verified]
-- [fn] initSentry (line 29, exported) — Shared Sentry initializer for the Node services (web + worker). [docstring]
+- [fn] stripEditorOriginSecret — Remove the case-insensitive editor origin-secret header from outgoing error and transaction events. [verified]
+- [fn] initSentry (exported) — Shared Sentry initializer for the Node services (web + worker). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,13 +81,7 @@ Run `npx vitest run server/shared/__tests__/sentry.test.ts`.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

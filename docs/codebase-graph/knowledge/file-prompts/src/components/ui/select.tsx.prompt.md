@@ -6,7 +6,7 @@
   "path": "src/components/ui/select.tsx",
   "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
   "confidence": "verified",
-  "reviewed_hash": "cc01f08741a4",
+  "reviewed_hash": "e41fbc6327d9",
   "symbols": {
     "Select": {
       "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
@@ -55,29 +55,26 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" loc="244" blast_radius="high" current_hash="cc01f08741a4" review_status="verified">
+<file_context path="src/components/ui/select.tsx" language="tsx" blast_radius="high" current_hash="e41fbc6327d9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] collectSelectItems (line 10) — Walk a subtree collecting every <SelectItem>'s value + label (its children). [docstring]
-- [fn] Select (line 34) — Root re-export of SelectPrimitive.Root (no wrapper). [verified]
-- [fn] SelectGroup (line 53) — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
-- [fn] SelectValue (line 63) — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
-- [fn] SelectTrigger (line 73) — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
-- [fn] SelectContent (line 101) — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
-- [fn] SelectLabel (line 140) — Muted xs group label inside SelectGroup. [verified]
-- [fn] SelectItem (line 153) — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
-- [fn] SelectSeparator (line 181) — Full-width 1px border-t divider (h-px bg-border). [verified]
-- [fn] SelectScrollUpButton (line 194) — Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive. [verified]
-- [fn] SelectScrollDownButton (line 213) — Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive. [verified]
+- [fn] collectSelectItems — Walk a subtree collecting every <SelectItem>'s value + label (its children). [docstring]
+- [fn] Select — Root re-export of SelectPrimitive.Root (no wrapper). [verified]
+- [fn] SelectGroup — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
+- [fn] SelectValue — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
+- [fn] SelectTrigger — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
+- [fn] SelectContent — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
+- [fn] SelectLabel — Muted xs group label inside SelectGroup. [verified]
+- [fn] SelectItem — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
+- [fn] SelectSeparator — Full-width 1px border-t divider (h-px bg-border). [verified]
+- [fn] SelectScrollUpButton — Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive. [verified]
+- [fn] SelectScrollDownButton — Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -173,13 +170,7 @@ No automated tests. Manual check: open a Select in TypographyEditor or ContentPa
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/web/middleware/__tests__/rate-limit.test.ts",
   "purpose": "Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation, and rejection of spoofed proxy headers.",
   "confidence": "verified",
-  "reviewed_hash": "572ac84e2547",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="246" blast_radius="low" current_hash="572ac84e2547" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation, and rejection of spoofed proxy headers.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

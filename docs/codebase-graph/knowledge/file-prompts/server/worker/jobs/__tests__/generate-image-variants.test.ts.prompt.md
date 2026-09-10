@@ -6,7 +6,6 @@
   "path": "server/worker/jobs/__tests__/generate-image-variants.test.ts",
   "purpose": "Unit tests for the generate-image-variants worker job with mocked r2-media and a real sharp-generated test image: asserts correct ladder widths (<= original), real WebP output, no upscaling, skip-existing idempotency, and non-raster / svg-gif skips.",
   "confidence": "verified",
-  "reviewed_hash": "9be8d7a2f9e4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-image-variants.test.ts" language="ts" loc="287" blast_radius="low" current_hash="9be8d7a2f9e4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for the generate-image-variants worker job with mocked r2-media and a real sharp-generated test image: asserts correct ladder widths (<= original), real WebP output, no upscaling, skip-existing idempotency, and non-raster / svg-gif skips.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/jobs/__tests__/generate-image-variants.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "server/shared/types.ts",
   "purpose": "Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "83763a9102ae",
+  "reviewed_hash": "b4011ce0bbac",
   "symbols": {
     "isDiskFile": {
       "purpose": "Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/types.ts" language="ts" loc="61" blast_radius="high" current_hash="83763a9102ae" review_status="verified">
+<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="b4011ce0bbac" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isDiskFile (line 25, exported) — Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files. [verified]
+- [fn] isDiskFile (exported) — Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +87,7 @@ Types are exercised transitively; `isDiskFile` is specifically validated in zip-
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

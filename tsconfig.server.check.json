@@ -1,0 +1,24 @@
+{
+  // Check-only twin of tsconfig.server.json. `npm run typecheck` (tsc -b) must
+  // never write server-dist/: an emitting typecheck leaves compiled copies of
+  // the server tests on disk (vitest then has to exclude them) and makes the
+  // build artifact a side effect of a "read-only" command. This project type-
+  // checks the SAME files plus the tests the emitting config excludes, and
+  // emits nothing. The emit still happens exactly as before in `npm run build`,
+  // which invokes tsconfig.server.json directly.
+  "extends": "./tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // declaration/sourceMap are emit-only options; TypeScript rejects them
+    // alongside noEmit, so turn them off for the check pass.
+    "declaration": false,
+    "sourceMap": false,
+    // Keep the incremental state out of server-dist (and out of the repo root),
+    // next to the other projects' build info.
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.check.tsbuildinfo"
+  },
+  "include": ["server"],
+  // Reset the emit config's test exclusion: the tests are not shipped, but they
+  // must still be type-checked.
+  "exclude": []
+}

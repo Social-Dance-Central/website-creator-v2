@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "dbf24a514b72",
+  "reviewed_hash": "2425b6a0e0b5",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,12 +75,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" loc="137" blast_radius="medium" current_hash="dbf24a514b72" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="2425b6a0e0b5" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -144,13 +141,7 @@ src/schemas/__tests__/common.test.ts covers shape/validation. The passthrough + 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Field renames in sub-schemas are DB migrations — update the Supabase column and all consumers (page.ts, section-content.ts, types barrel). New sub-schemas belong here if shared by two or more section types; section-specific schemas go in section-content.ts. New object schemas MUST be `.passthrough()`. When a writer in src/schemas/button.ts starts emitting a new flat key, declare it here in the same change or it will be stripped on read. Re-stamp with `npx tsx scripts/graphify.ts --stamp src/schemas/common.ts` after changes.

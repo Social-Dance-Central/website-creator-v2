@@ -6,7 +6,7 @@
   "path": "src/lib/meta-pixel.ts",
   "purpose": "Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published site: reads the pixel id advertised in the exported <head> (window.__metaPixelId), loads the base code + fires PageView only once marketing consent is granted, and tracks standard events (Lead/Contact). No-op in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "4afe296f5e57",
+  "reviewed_hash": "64bdb517438d",
   "symbols": {
     "metaWindow": {
       "purpose": "Return the browser window with the local Meta Pixel shape, or undefined during server rendering.",
@@ -19,25 +19,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/meta-pixel.ts" language="ts" loc="115" blast_radius="medium" current_hash="4afe296f5e57" review_status="verified">
+<file_context path="src/lib/meta-pixel.ts" language="ts" blast_radius="medium" current_hash="64bdb517438d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published site: reads the pixel id advertised in the exported <head> (window.__metaPixelId), loads the base code + fires PageView only once marketing consent is granted, and tracks standard events (Lead/Contact). No-op in the editor preview.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] metaWindow (line 30) — Return the browser window with the local Meta Pixel shape, or undefined during server rendering. [verified]
-- [fn] getMetaPixelId (line 37, exported) — The configured pixel id, injected into the exported `<head>`. [docstring]
-- [fn] isMetaPixelConfigured (line 42, exported) — True when the exported page advertises a pixel id (⇒ Meta Pixel enabled for this site). [docstring]
-- [fn] getMetaPixel (line 47, exported) — Returns the `fbq` global once the pixel has actually loaded (⇒ consent granted), else undefined. [docstring]
-- [fn] loadMetaPixel (line 54) — Injects Meta's base code (defines `fbq`, loads `fbevents.js`), inits the pixel, and sends the initial PageView. [docstring]
-- [fn] applyMetaPixelConsent (line 92, exported) — Reconcile the Meta Pixel with the visitor's stored decision. [docstring]
-- [fn] trackMetaPixelEvent (line 109, exported) — Track a Meta standard event (e.g. [docstring]
+- [fn] metaWindow — Return the browser window with the local Meta Pixel shape, or undefined during server rendering. [verified]
+- [fn] getMetaPixelId (exported) — The configured pixel id, injected into the exported `<head>`. [docstring]
+- [fn] isMetaPixelConfigured (exported) — True when the exported page advertises a pixel id (⇒ Meta Pixel enabled for this site). [docstring]
+- [fn] getMetaPixel (exported) — Returns the `fbq` global once the pixel has actually loaded (⇒ consent granted), else undefined. [docstring]
+- [fn] loadMetaPixel — Injects Meta's base code (defines `fbq`, loads `fbevents.js`), inits the pixel, and sends the initial PageView. [docstring]
+- [fn] applyMetaPixelConsent (exported) — Reconcile the Meta Pixel with the visitor's stored decision. [docstring]
+- [fn] trackMetaPixelEvent (exported) — Track a Meta standard event (e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -97,13 +94,7 @@ Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published si
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

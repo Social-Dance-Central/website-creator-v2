@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.",
   "confidence": "verified",
-  "reviewed_hash": "d18e8432ffc6",
+  "reviewed_hash": "10c3655fb313",
   "symbols": {
     "generateSlug": {
       "purpose": "fn",
@@ -27,20 +27,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" loc="18" blast_radius="medium" current_hash="d18e8432ffc6" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="10c3655fb313" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isReservedSlug (line 3, exported) — fn [verified]
-- [fn] generateSlug (line 9, exported) — fn [verified]
+- [fn] isReservedSlug (exported) — fn [verified]
+- [fn] generateSlug (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ Generate URL-safe page slugs from text and guard against reserved route names th
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

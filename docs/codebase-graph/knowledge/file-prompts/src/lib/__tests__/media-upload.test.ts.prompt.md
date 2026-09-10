@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/media-upload.test.ts",
   "purpose": "Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 presigned-URL path, and Supabase fallback behaviour.",
   "confidence": "verified",
-  "reviewed_hash": "4c0bca55b0c1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" loc="471" blast_radius="low" current_hash="4c0bca55b0c1" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 presigned-URL path, and Supabase fallback behaviour.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "scripts/export-local.ts",
   "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "d6dc33ea961a",
+  "reviewed_hash": "a219e7948a8e",
   "symbols": {
     "main": {
       "purpose": "Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="93" blast_radius="low" current_hash="d6dc33ea961a" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" blast_radius="low" current_hash="a219e7948a8e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Run explicit operator maintenance with shared send-side queue policy.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 21) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
+- [fn] main — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ No direct CLI tests were found. Main purpose is inferred from source; the CLI wr
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/safe-download-transport.test.ts",
   "purpose": "Verify safe download transport behavior and regression boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "034cb7f2cd4a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/safe-download-transport.test.ts" language="ts" loc="53" blast_radius="low" current_hash="034cb7f2cd4a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify safe download transport behavior and regression boundaries.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/safe-download-transport.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

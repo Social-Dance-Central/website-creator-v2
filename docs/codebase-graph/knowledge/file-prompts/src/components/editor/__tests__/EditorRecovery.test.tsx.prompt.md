@@ -6,7 +6,6 @@
   "path": "src/components/editor/__tests__/EditorRecovery.test.tsx",
   "purpose": "Verify reload snapshots, failed storage protection, preview edits, and retry without stale backup recovery using the real editor backup hooks.",
   "confidence": "verified",
-  "reviewed_hash": "de97aa20bd95",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorRecovery.test.tsx" language="tsx" loc="306" blast_radius="low" current_hash="de97aa20bd95" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify reload snapshots, failed storage protection, preview edits, and retry without stale backup recovery using the real editor backup hooks.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/__tests__/EditorRecovery.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

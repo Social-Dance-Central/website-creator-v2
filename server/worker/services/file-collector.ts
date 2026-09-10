@@ -50,6 +50,15 @@ export function applyImportTransforms(content: string): string {
   return transformed;
 }
 
+/** Resolve a manifest source path, failing before read-error handling can hide missing files. */
+function resolveManifestPath(projectRoot: string, field: string, source: string): string {
+  const fullPath = join(projectRoot, source);
+  if (!existsSync(fullPath)) {
+    throw new Error(`EXPORT_MANIFEST.${field} points at a file that does not exist: "${source}"`);
+  }
+  return fullPath;
+}
+
 // ── Recursive file collector ──────────────────────────────────────────────────
 
 function collectFilesRecursive(
@@ -107,15 +116,13 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
   }
 
   for (const filePath of EXPORT_MANIFEST.rootComponentFiles) {
-    const fullPath = join(projectRoot, filePath);
-    if (existsSync(fullPath)) {
-      try {
-        let content = readFileSync(fullPath, "utf8");
-        content = applyImportTransforms(content);
-        files.push({ path: filePath, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read root component file");
-      }
+    const fullPath = resolveManifestPath(projectRoot, "rootComponentFiles", filePath);
+    try {
+      let content = readFileSync(fullPath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: filePath, content, encoding: "utf8" });
+    } catch (error) {
+      getLogger().warn({ err: error, fullPath }, "failed to read root component file");
     }
   }
 
@@ -141,12 +148,9 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
     // about. Silently skipping one used to ship the editor-only original (or
     // nothing at all) into the export.
     const swapSource = EXPORT_MANIFEST.uiSwaps[fileName];
-    if (swapSource !== undefined && !existsSync(join(projectRoot, swapSource))) {
-      throw new Error(
-        `EXPORT_MANIFEST.uiSwaps["${fileName}"] points at a missing file: ${swapSource}`,
-      );
-    }
-    const sourcePath = swapSource !== undefined ? join(projectRoot, swapSource) : absolutePath;
+    const sourcePath = swapSource === undefined
+      ? absolutePath
+      : resolveManifestPath(projectRoot, `uiSwaps["${fileName}"]`, swapSource);
 
     try {
       const content = readFileSync(sourcePath, "utf8");
@@ -193,15 +197,13 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
   for (const libFile of EXPORT_MANIFEST.rootLibFiles) {
-    const fullPath = join(projectRoot, libFile);
-    if (existsSync(fullPath)) {
-      try {
-        let content = readFileSync(fullPath, "utf8");
-        content = applyImportTransforms(content);
-        files.push({ path: libFile, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read root lib file");
-      }
+    const fullPath = resolveManifestPath(projectRoot, "rootLibFiles", libFile);
+    try {
+      let content = readFileSync(fullPath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: libFile, content, encoding: "utf8" });
+    } catch (error) {
+      getLogger().warn({ err: error, fullPath }, "failed to read root lib file");
     }
   }
 
@@ -221,15 +223,13 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
   for (const schemaFile of EXPORT_MANIFEST.rootSchemaFiles) {
-    const fullPath = join(projectRoot, schemaFile);
-    if (existsSync(fullPath)) {
-      try {
-        let content = readFileSync(fullPath, "utf8");
-        content = applyImportTransforms(content);
-        files.push({ path: schemaFile, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read schema file");
-      }
+    const fullPath = resolveManifestPath(projectRoot, "rootSchemaFiles", schemaFile);
+    try {
+      let content = readFileSync(fullPath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: schemaFile, content, encoding: "utf8" });
+    } catch (error) {
+      getLogger().warn({ err: error, fullPath }, "failed to read schema file");
     }
   }
 
@@ -251,15 +251,13 @@ export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] 
   const files: InMemoryFile[] = [];
 
   for (const name of EXPORT_MANIFEST.sharedRegistryFiles) {
-    const fullPath = join(projectRoot, "server/shared", name);
-    if (existsSync(fullPath)) {
-      try {
-        let content = readFileSync(fullPath, "utf8");
-        content = applyImportTransforms(content);
-        files.push({ path: `src/shared/${name}`, content, encoding: "utf8" });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read shared registry file");
-      }
+    const fullPath = resolveManifestPath(projectRoot, "sharedRegistryFiles", `server/shared/${name}`);
+    try {
+      let content = readFileSync(fullPath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: `src/shared/${name}`, content, encoding: "utf8" });
+    } catch (error) {
+      getLogger().warn({ err: error, fullPath }, "failed to read shared registry file");
     }
   }
 
@@ -336,13 +334,11 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
     // Fail loudly: a missing replacement means the ORIGINAL hook was skipped
     // above and nothing took its place, so the export would ship a dangling
     // import that only surfaces at deploy-time build.
-    const replacementPath = join(projectRoot, swap.replacement);
-    if (!existsSync(replacementPath)) {
-      throw new Error(
-        `EXPORT_MANIFEST.hookSwaps replacement is missing: ${swap.replacement} ` +
-        `(for ${swap.sourceRelative})`,
-      );
-    }
+    const replacementPath = resolveManifestPath(
+      projectRoot,
+      `hookSwaps["${swap.sourceRelative}"].replacement`,
+      swap.replacement,
+    );
     let content = readFileSync(replacementPath, "utf8");
     content = applyImportTransforms(content);
     if (swap.renameFrom && swap.renameTo) {
@@ -401,18 +397,16 @@ export function collectStaticAssets(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
   for (const asset of EXPORT_MANIFEST.staticAssets) {
-    const fullPath = join(projectRoot, asset.source);
-    if (existsSync(fullPath)) {
-      try {
-        const content = readFileSync(fullPath);
-        files.push({
-          path: asset.output,
-          content: content.toString("base64"),
-          encoding: "base64",
-        });
-      } catch (error) {
-        getLogger().warn({ err: error, fullPath }, "failed to read static asset");
-      }
+    const fullPath = resolveManifestPath(projectRoot, "staticAssets", asset.source);
+    try {
+      const content = readFileSync(fullPath);
+      files.push({
+        path: asset.output,
+        content: content.toString("base64"),
+        encoding: "base64",
+      });
+    } catch (error) {
+      getLogger().warn({ err: error, fullPath }, "failed to read static asset");
     }
   }
 
