@@ -14,6 +14,7 @@ vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().m
  * listen call but never opens a socket.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NonRetryableJobError } from "../../shared/job-errors.js";
 import { queuePolicy, queueRowPolicy } from "../../shared/queue-policy.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
@@ -332,6 +333,23 @@ describe("worker/index: full mode (valid env)", () => {
     const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }])).rejects.toThrow("push failed");
     expect(handlePushToGitHubMock).toHaveBeenCalledWith("push-job-id", "owner/repo", []);
+  });
+
+  it("completes generate-export without retry when the job failed permanently", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handleGenerateExportMock.mockRejectedValue(new NonRetryableJobError("Export authorization denied"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "test-job-id" } }])).resolves.toBeUndefined();
+    expect(handleGenerateExportMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("completes push-to-github without retry when the job failed permanently", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    handlePushToGitHubMock.mockRejectedValue(new NonRetryableJobError("target repository was deleted"));
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "push-to-github")?.[1] as (jobs: unknown[]) => Promise<void>;
+    await expect(handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", artifactKey: "exports/push-job-id/artifact.json" } }])).resolves.toBeUndefined();
   });
 
   it("marks exhausted export retries as failed in the dead-letter queue", async () => {

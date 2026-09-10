@@ -6,7 +6,6 @@
   "path": "src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx",
   "purpose": "Cover NavigationHeader branch gaps: logo image fallback, page-section Link in non-preview, language-switcher in navbar, hidden/show=false section exclusion, and mobile toggle.",
   "confidence": "verified",
-  "reviewed_hash": "975d2a4c10a0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx" language="tsx" loc="171" blast_radius="low" current_hash="975d2a4c10a0" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover NavigationHeader branch gaps: logo image fallback, page-section Link in non-preview, language-switcher in navbar, hidden/show=false section exclusion, and mobile toggle.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

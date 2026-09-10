@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx",
   "purpose": "Verify SocialLinksEditor and FooterLinksEditor label every visible form control to satisfy no-unlabelled-field accessibility requirement.",
   "confidence": "verified",
-  "reviewed_hash": "d54fcb3ff058",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx" language="tsx" loc="69" blast_radius="low" current_hash="d54fcb3ff058" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify SocialLinksEditor and FooterLinksEditor label every visible form control to satisfy no-unlabelled-field accessibility requirement.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

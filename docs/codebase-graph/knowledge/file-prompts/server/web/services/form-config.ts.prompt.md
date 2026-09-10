@@ -6,7 +6,7 @@
   "path": "server/web/services/form-config.ts",
   "purpose": "Resolve a visible published form section's notification settings through the shared service-role Supabase client.",
   "confidence": "verified",
-  "reviewed_hash": "dcfa39bd8c26",
+  "reviewed_hash": "78a4f60f9434",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" loc="37" blast_radius="medium" current_hash="dcfa39bd8c26" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="78a4f60f9434" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Resolve a visible published form section's notification settings through the shared service-role Supabase client.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadPublishedFormConfig (line 21, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
+- [fn] loadPublishedFormConfig (exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -79,13 +76,7 @@ Exercised through the route with the real helper and mocked external Supabase bo
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

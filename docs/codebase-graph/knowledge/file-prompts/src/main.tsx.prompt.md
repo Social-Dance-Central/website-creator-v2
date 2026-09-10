@@ -6,7 +6,7 @@
   "path": "src/main.tsx",
   "purpose": "Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
   "confidence": "verified",
-  "reviewed_hash": "a2182fe775e7",
+  "reviewed_hash": "cf37371d5b55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,12 +14,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" loc="30" blast_radius="low" current_hash="a2182fe775e7" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="cf37371d5b55" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 No tests cover this file and none are expected — it is the Vite entry point. No depended_on_by entries; nothing imports this file.
 <!-- SEMANTIC:END purpose-notes -->
@@ -78,13 +75,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

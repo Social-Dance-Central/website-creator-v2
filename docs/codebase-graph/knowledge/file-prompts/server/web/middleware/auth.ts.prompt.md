@@ -6,7 +6,7 @@
   "path": "server/web/middleware/auth.ts",
   "purpose": "Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.",
   "confidence": "verified",
-  "reviewed_hash": "368fc04b7f6d",
+  "reviewed_hash": "b0cf6bc06dae",
   "symbols": {
     "clearAuthenticationCache": {
       "purpose": "Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" loc="96" blast_radius="high" current_hash="368fc04b7f6d" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="b0cf6bc06dae" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Two Supabase clients are created on every request (not cached): one anon-key client for token validation via `getUser`, one service-role client for the `user_roles` RLS-bypass lookup. `requireAdmin` must always be composed after `requireAuth` — it reads `req.user.id` which is only set by `requireAuth`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,9 +37,9 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clearAuthenticationCache (line 8, exported) — Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients. [verified]
-- [fn] requireAuth (line 10, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
-- [fn] requireAdmin (line 58, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
+- [fn] clearAuthenticationCache (exported) — Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients. [verified]
+- [fn] requireAuth (exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
+- [fn] requireAdmin (exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -111,13 +108,7 @@ Tests mock `../../config/env.js` with a mutable `envMock` object and `@supabase/
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "server/web/lib/__tests__/html-utils.test.ts",
   "purpose": "Exercise escapeHtml XSS-safety and formatFieldValue type-dispatch (null, checkbox, date, file, number, string) for server-side form email rendering.",
   "confidence": "verified",
-  "reviewed_hash": "6f2a79f56d4a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/lib/__tests__/html-utils.test.ts" language="ts" loc="95" blast_radius="low" current_hash="6f2a79f56d4a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise escapeHtml XSS-safety and formatFieldValue type-dispatch (null, checkbox, date, file, number, string) for server-side form email rendering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/lib/__tests__/html-utils.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/TypographyEditor.tsx",
   "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "0ba605df4b6e",
+  "reviewed_hash": "e220f5e93c1a",
   "symbols": {
     "TypographyEditor": {
       "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="0ba605df4b6e" review_status="verified">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" blast_radius="medium" current_hash="e220f5e93c1a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TypographyEditor (line 55, exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
+- [fn] TypographyEditor (exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,13 +91,7 @@ Render font selectors and pairing shortcuts that write page.font_heading and pag
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

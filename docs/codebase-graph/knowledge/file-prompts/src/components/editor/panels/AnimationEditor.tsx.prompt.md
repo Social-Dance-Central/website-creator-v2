@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AnimationEditor.tsx",
   "purpose": "Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "3946bd2d4406",
+  "reviewed_hash": "55bf2cc61f55",
   "symbols": {
     "AnimationEditor": {
       "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="138" blast_radius="medium" current_hash="3946bd2d4406" review_status="verified">
+<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" blast_radius="medium" current_hash="55bf2cc61f55" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Floating and bottom CTA animation selectors fall back to the main CTA animation value when their page fields are unset (lines 39–40), so changing `cta_animation_type` implicitly affects all three unless overridden.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Floating and bottom CTA animation selectors fall back to the main CTA animation 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AnimationEditor (line 27, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
+- [fn] AnimationEditor (exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,13 +92,7 @@ Lines 38–40: fallback chain — `floatingCtaAnimation` and `bottomCtaAnimation
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

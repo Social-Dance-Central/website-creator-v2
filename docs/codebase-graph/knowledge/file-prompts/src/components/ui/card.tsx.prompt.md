@@ -6,7 +6,7 @@
   "path": "src/components/ui/card.tsx",
   "purpose": "Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).",
   "confidence": "verified",
-  "reviewed_hash": "e134b90d8ed1",
+  "reviewed_hash": "540c3313298a",
   "symbols": {
     "Card": {
       "purpose": "Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border.",
@@ -43,25 +43,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/card.tsx" language="tsx" loc="104" blast_radius="high" current_hash="e134b90d8ed1" review_status="verified">
+<file_context path="src/components/ui/card.tsx" language="tsx" blast_radius="high" current_hash="540c3313298a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Card (line 5) — Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border. [verified]
-- [fn] CardHeader (line 23) — @container/card-header grid; auto-adapts to two columns when CardAction present (has-data-[slot=card-action]). [verified]
-- [fn] CardTitle (line 36) — font-heading medium text; shrinks at size=sm via group-data-[size=sm]/card:text-sm. [verified]
-- [fn] CardDescription (line 49) — Muted small text for secondary card description. [verified]
-- [fn] CardAction (line 59) — Top-right action slot; col-start-2 row-span-2 in header grid. [verified]
-- [fn] CardContent (line 72) — Main body padding wrapper; adjusts px at size=sm. [verified]
-- [fn] CardFooter (line 82) — Muted footer with border-t, rounded-b-xl; padding adjusts at size=sm. [verified]
+- [fn] Card — Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border. [verified]
+- [fn] CardHeader — @container/card-header grid; auto-adapts to two columns when CardAction present (has-data-[slot=card-action]). [verified]
+- [fn] CardTitle — font-heading medium text; shrinks at size=sm via group-data-[size=sm]/card:text-sm. [verified]
+- [fn] CardDescription — Muted small text for secondary card description. [verified]
+- [fn] CardAction — Top-right action slot; col-start-2 row-span-2 in header grid. [verified]
+- [fn] CardContent — Main body padding wrapper; adjusts px at size=sm. [verified]
+- [fn] CardFooter — Muted footer with border-t, rounded-b-xl; padding adjusts at size=sm. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -129,13 +126,7 @@ No automated tests. Visual check: inspect Card usage in SectionsPanel (section c
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

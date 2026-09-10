@@ -6,7 +6,7 @@
   "path": "server/shared/media-keys.ts",
   "purpose": "Own the R2 media key layout: the per-page prefix, the upload path, and the canonical-key ownership check.",
   "confidence": "verified",
-  "reviewed_hash": "12134219192b",
+  "reviewed_hash": "049b69004dc4",
   "symbols": {
     "isPageMediaKey": {
       "purpose": "Return true only for a canonical, traversal-free key under the page's complete prefix.",
@@ -27,21 +27,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/media-keys.ts" language="ts" loc="41" blast_radius="medium" current_hash="12134219192b" review_status="verified">
+<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="049b69004dc4" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Own the R2 media key layout: the per-page prefix, the upload path, and the canonical-key ownership check.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mediaKeyPrefixForPage (line 21, exported) — Return `pages/{pageId}/` — the whole subtree a page owns, used for cleanup and ownership checks. [verified]
-- [fn] mediaUploadPathForPage (line 32, exported) — Return `pages/{pageId}/media` (no trailing slash) — the `path` argument generateMediaUploadUrl appends a filename to. [verified]
-- [fn] isPageMediaKey (line 37, exported) — Return true only for a canonical, traversal-free key under the page's complete prefix. [verified]
+- [fn] mediaKeyPrefixForPage (exported) — Return `pages/{pageId}/` — the whole subtree a page owns, used for cleanup and ownership checks. [verified]
+- [fn] mediaUploadPathForPage (exported) — Return `pages/{pageId}/media` (no trailing slash) — the `path` argument generateMediaUploadUrl appends a filename to. [verified]
+- [fn] isPageMediaKey (exported) — Return true only for a canonical, traversal-free key under the page's complete prefix. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,13 +92,7 @@ Use this check before storage mutation, not only when forming a presigned URL.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

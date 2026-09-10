@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx",
   "purpose": "Fail-fast CI guard asserting every section type in ALL_SECTION_TYPES resolves an editor in SectionEditorRegistry (no UnknownEditor fallback) — the editor-side twin of the SSG prerender-parity renderer guard.",
   "confidence": "verified",
-  "reviewed_hash": "7c1b9439b8ff",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx" language="tsx" loc="62" blast_radius="low" current_hash="7c1b9439b8ff" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Fail-fast CI guard asserting every section type in ALL_SECTION_TYPES resolves an editor in SectionEditorRegistry (no UnknownEditor fallback) — the editor-side twin of the SSG prerender-parity renderer guard.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Check installation repository existence with authentication, bounded retries, and a per-user probe quota.",
   "confidence": "verified",
-  "reviewed_hash": "e9e8ec44e60a",
+  "reviewed_hash": "2eb90ab5120f",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" loc="66" blast_radius="medium" current_hash="e9e8ec44e60a" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="2eb90ab5120f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Check installation repository existence with authentication, bounded retries, and a per-user probe quota.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -69,7 +66,7 @@ Check installation repository existence with authentication, bounded retries, an
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo (line 30) — Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503
+- POST /api/v1/check-repo — Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -96,13 +93,7 @@ Do not conflate provider outages with nonexistent repositories or forward raw to
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/pages/__tests__/SectionPage.coverage.test.tsx",
   "purpose": "Tests SectionPage coverage gaps in preview mode: BottomCTA and FloatingCTA visibility on sub-pages, cookie consent suppression, and card-grid child section rendering.",
   "confidence": "verified",
-  "reviewed_hash": "096e973a607a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SectionPage.coverage.test.tsx" language="tsx" loc="241" blast_radius="low" current_hash="096e973a607a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests SectionPage coverage gaps in preview mode: BottomCTA and FloatingCTA visibility on sub-pages, cookie consent suppression, and card-grid child section rendering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/__tests__/SectionPage.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

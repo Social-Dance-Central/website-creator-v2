@@ -6,7 +6,6 @@
   "path": "scripts/graphlib/__tests__/prompts.test.ts",
   "purpose": "Exercise .prompt.md parse/render roundtrip, META validation, SEMANTIC span grammar guards, light test-file template rendering, and blast-radius classification.",
   "confidence": "verified",
-  "reviewed_hash": "e9dd2e8c980d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/prompts.test.ts" language="ts" loc="165" blast_radius="low" current_hash="e9dd2e8c980d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise .prompt.md parse/render roundtrip, META validation, SEMANTIC span grammar guards, light test-file template rendering, and blast-radius classification.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="scripts/graphlib/__tests__/prompts.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "server/web/middleware/__tests__/validate.test.ts",
   "purpose": "Verify validated(schema, handler): coerced typed body, 400 with flattened field errors, and async/sync handler throws routed to the error handler.",
   "confidence": "verified",
-  "reviewed_hash": "77e2b7bc7805",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/validate.test.ts" language="ts" loc="75" blast_radius="low" current_hash="77e2b7bc7805" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify validated(schema, handler): coerced typed body, 400 with flattened field errors, and async/sync handler throws routed to the error handler.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/middleware/__tests__/validate.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

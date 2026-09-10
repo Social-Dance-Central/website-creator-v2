@@ -6,7 +6,7 @@
   "path": "src/pages/section-page/use-section-page-data.ts",
   "purpose": "Resolve hosted sub-page data with effect cancellation while allowing supplied preview pages to skip IO.",
   "confidence": "verified",
-  "reviewed_hash": "9601cfc86f08",
+  "reviewed_hash": "fb7cbcdec741",
   "symbols": {
     "useSectionPageData": {
       "purpose": "Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/section-page/use-section-page-data.ts" language="ts" loc="54" blast_radius="medium" current_hash="9601cfc86f08" review_status="verified">
+<file_context path="src/pages/section-page/use-section-page-data.ts" language="ts" blast_radius="medium" current_hash="fb7cbcdec741" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Resolve hosted sub-page data with effect cancellation while allowing supplied preview pages to skip IO.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSectionPageData (line 7, exported) — Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests. [verified]
+- [fn] useSectionPageData (exported) — Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ Run npx vitest run src/pages/section-page/__tests__/use-section-page-data.test.t
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

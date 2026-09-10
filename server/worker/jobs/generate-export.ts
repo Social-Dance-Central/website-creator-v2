@@ -7,6 +7,7 @@ import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { NonRetryableJobError, isNonRetryableJobError } from "../../shared/job-errors.js";
 import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
 import { createExportArtifact } from "../services/export-artifact.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
@@ -176,16 +177,24 @@ export async function handleGenerateExport(
       .single();
 
     if (!jobRow) {
-      throw new Error(`Export job not found: ${jobId}: ${jobErr.message}`);
+      throw new NonRetryableJobError(
+        `Export job not found: ${jobId}: ${jobErr.message}`,
+      );
     }
 
     const pageId = jobRow.page_id as string;
     const userId = jobRow.user_id as string;
-    const targetRepo = jobRow.target_repo == null
+    const parsedTargetRepo = jobRow.target_repo == null
       ? null
-      : githubRepositoryNameSchema.parse(jobRow.target_repo);
+      : githubRepositoryNameSchema.safeParse(jobRow.target_repo);
+    if (parsedTargetRepo && !parsedTargetRepo.success) {
+      throw new NonRetryableJobError(
+        `Export job ${jobId} has an invalid target repository: ${parsedTargetRepo.error.message}`,
+      );
+    }
+    const targetRepo = parsedTargetRepo ? parsedTargetRepo.data : null;
     if (!userId) {
-      throw new Error(`Export job ${jobId} is missing user_id`);
+      throw new NonRetryableJobError(`Export job ${jobId} is missing user_id`);
     }
 
     const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
@@ -197,7 +206,7 @@ export async function handleGenerateExport(
       throw new Error(`user_can_edit_page failed for ${pageId}: ${authzError.message}`);
     }
     if (!canEdit) {
-      throw new Error(`Export authorization denied for page ${pageId}`);
+      throw new NonRetryableJobError(`Export authorization denied for page ${pageId}`);
     }
 
     getLogger().info({ pageId }, "fetching page data");
@@ -214,7 +223,7 @@ export async function handleGenerateExport(
       throw new Error(`get_full_page_service failed for ${pageId}: ${rpcError.message}`);
     }
     if (!fullPage) {
-      throw new Error(`Page not found: ${pageId}`);
+      throw new NonRetryableJobError(`Page not found: ${pageId}`);
     }
 
     // Queued rows are client-writable. Recheck the protected DB column, never
@@ -223,7 +232,7 @@ export async function handleGenerateExport(
       const repositoryConfig = exportPageRepositorySchema.safeParse(fullPage);
       if (!repositoryConfig.success ||
         repositoryConfig.data.page.github_repo_name !== targetRepo) {
-        throw new Error("Repository is not configured for this page");
+        throw new NonRetryableJobError("Repository is not configured for this page");
       }
     }
 
@@ -258,8 +267,9 @@ export async function handleGenerateExport(
     );
 
     if (!result.success) {
+      // Same code + same data → same result; a retry cannot fix a generation error.
       const errMsg = result.errors?.join("; ") ?? "Unknown generation error";
-      throw new Error(errMsg);
+      throw new NonRetryableJobError(errMsg);
     }
 
     getLogger().info(
@@ -374,8 +384,20 @@ export async function handleGenerateExport(
     }
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    getLogger().error({ err: error }, "job failed");
-    await updateJobStatus(jobId, "queued", { error: errMsg });
+    const permanent = isNonRetryableJobError(error);
+    getLogger().error({ err: error, permanent }, "job failed");
+    // Permanent (NonRetryableJobError: authz denied, page/job gone, repo not
+    // configured, generation error) → `failed` now; the worker completes the
+    // job without retry. Anything else → back to `queued` so the editor keeps
+    // polling while pg-boss retries per queuePolicy; the dead-letter handler
+    // writes the terminal `failed` once retries are exhausted. The status write
+    // must never mask the original error (DB-down IS the transient case), so
+    // its own failure is only logged.
+    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: errMsg }).catch(
+      (statusErr: unknown) => {
+        getLogger().error({ err: statusErr }, "failed to record job failure");
+      },
+    );
     throw error;
   } finally {
     rmSync(exportDir, { recursive: true, force: true });

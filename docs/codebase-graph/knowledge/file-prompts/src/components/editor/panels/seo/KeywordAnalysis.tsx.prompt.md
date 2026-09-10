@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/KeywordAnalysis.tsx",
   "purpose": "Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.",
   "confidence": "verified",
-  "reviewed_hash": "8593daca5f8f",
+  "reviewed_hash": "15f0d9cb7deb",
   "symbols": {
     "KeywordAnalysis": {
       "purpose": "Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="8593daca5f8f" review_status="verified">
+<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" blast_radius="medium" current_hash="15f0d9cb7deb" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] KeywordAnalysis (line 14, exported) — Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%. [verified]
+- [fn] KeywordAnalysis (exported) — Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

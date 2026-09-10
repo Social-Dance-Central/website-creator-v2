@@ -6,10 +6,10 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "07c6972d0d8a",
+  "reviewed_hash": "a4ef4492d1a9",
   "symbols": {
     "job:generate-export": {
-      "purpose": "pg-boss worker for the 'generate-export' queue: calls handleGenerateExport(jobId) per job, hands the push off on this worker's pool with a per-job singletonKey, and rethrows so pg-boss retries and eventually dead-letters.",
+      "purpose": "Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.",
       "confidence": "verified"
     },
     "job:generate-image-variants": {
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "job:push-to-github": {
-      "purpose": "pg-boss worker for the 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, artifactKeyOrFiles) per job and rethrows so pg-boss retries.",
+      "purpose": "Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.",
       "confidence": "verified"
     },
     "job:transcode-video": {
@@ -35,24 +35,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="443" blast_radius="high" current_hash="07c6972d0d8a" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a4ef4492d1a9" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 111) — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer — Bind an HTTP server on PORT (default 8080) for GET /api/v1/health; returns 200 only when workerReady (pg-boss connected + handlers registered), else 503 with a status/missing-keys body; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::runWithLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
@@ -67,6 +65,7 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
 - -> server/shared/env.ts (imports, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/shared/queue-policy.ts (imports, medium)
@@ -97,16 +96,16 @@ Run worker queues with retry propagation, dead-letter reporting, and media autho
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 280) — pg-boss worker for the 'generate-export' queue: calls handleGenerateExport(jobId) per job, hands the push off on this worker's pool with a per-job singletonKey, and rethrows so pg-boss retries and eventually dead-letters.
-- job:push-to-github (line 314) — pg-boss worker for the 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, artifactKeyOrFiles) per job and rethrows so pg-boss retries.
-- job:transcode-video (line 333) — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
-- job:generate-image-variants (line 366) — Process authorized image variants with explicit queue retry handling.
+- job:generate-export — Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.
+- job:push-to-github — Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.
+- job:transcode-video — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
+- job:generate-image-variants — Process authorized image variants with explicit queue retry handling.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Retain bounded connection pools, fresh-instance startup retries and release on startup failure from main. Create failed-jobs before other queues, register all five handlers before readiness, propagate errors and recheck media authorization. Artifact references and legacy inline export files remain accepted.
+Retain bounded connection pools, fresh-instance startup retries and release on startup failure from main. Create failed-jobs before other queues, register all five handlers before readiness, propagate retryable errors and recheck media authorization. Export and push handlers acknowledge NonRetryableJobError after the job records terminal failure. Artifact references and legacy inline export files remain accepted.
 - Queue names come from `QUEUES` (server/shared/queue-policy.ts), never from literals.
 - Every boot applies `queueRowPolicy()` to each job queue with BOTH `createQueue` and `updateQueue`: `create_queue` is ON CONFLICT DO NOTHING and returns early for an existing queue, so only `updateQueue` migrates a pre-existing deployment's row.
 - The pg-boss constructor deliberately carries NO retryLimit/retryDelay/expireInSeconds: those only default jobs this instance sends, so they never governed the web service's enqueues.
@@ -131,24 +130,15 @@ Old inline export payloads remain readable; old media jobs without authorization
 - server/worker/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run server/worker/__tests__/index.test.ts`
+Run `npx vitest run server/worker/__tests__/index.test.ts server/worker/__tests__/index.coverage.test.ts server/shared/__tests__/pg-boss-lifecycle.test.ts`.
 
-Tests cover stub mode (missing env → no pg-boss), full mode (valid env → pg-boss started, queues created, handlers registered), error swallowing for generate-export and push-to-github, rethrow for transcode-video not directly tested (handler mock always resolves). Signal cleanup is handled by beforeEach/afterEach listener snapshots.
-`npx vitest run server/worker/__tests__/index.test.ts server/worker/__tests__/index.coverage.test.ts server/shared/__tests__/pg-boss-lifecycle.test.ts`
-
-index.test.ts covers stub mode (missing env → no pg-boss), full mode (valid env → pg-boss started, queues created, handlers registered, 200 only after startWorker completes) and error swallowing for generate-export / push-to-github. index.coverage.test.ts covers the 404 path, port-bind error, transcode-video handler, SIGTERM/SIGINT shutdown, the non-transient start failure (one attempt → pool closed → exit 1), handler-registration failure (pool released → exit 1), and the startup connect retry: constructor options (max 2, timeouts, schedule false), a transient createQueue failure retried with a fresh instance while health reports 503 `connecting`, and retry-budget exhaustion (8 attempts, every pool closed, exit 1). The retry tests keep the REAL lifecycle helpers but gate the backoff sleep through a hoisted resolver list instead of fake timers. Both files mock pg-boss as a class with `getDb()` returning `{ opened: true, close }` because `releasePgBoss` closes the pool through it.
+Cover stub mode, queue creation and policy updates, singleton push handoffs, retryable error propagation, permanent failure acknowledgement, dead-letter status persistence, readiness, startup connection retries and pool release, and graceful shutdown. Restore process signal listeners after each test so worker shutdown handlers do not leak into the test runner.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

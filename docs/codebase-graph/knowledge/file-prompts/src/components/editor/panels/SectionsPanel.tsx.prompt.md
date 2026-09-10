@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.",
   "confidence": "verified",
-  "reviewed_hash": "92918d868a8d",
+  "reviewed_hash": "6d9ac27255ca",
   "symbols": {
     "buildGroups": {
       "purpose": "Build section-list groups for Main and eligible page nodes, including empty targetable pages.",
@@ -63,12 +63,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1399" blast_radius="medium" current_hash="92918d868a8d" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="6d9ac27255ca" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Known high-cognitive-load file. `SortableSectionRow` owns most per-section editing behavior while `SectionsPanel` owns filtering, drag-and-drop coordination, and import/export. Splitting those responsibilities remains an improvement backlog item.
 <!-- SEMANTIC:END purpose-notes -->
@@ -76,18 +73,18 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionRow (line 168) — Render a sortable section row with identity, placement, visibility and edit actions. [verified]
-- [fn] moveTo (line 255) — Move a section to the beginning or end of the full editor section order. [verified]
-- [fn] moveByOne (line 267) — Swap a section with its adjacent global-order neighbor for keyboard reordering. [verified]
-- [fn] DetailView (line 292) — Edit section content, translations, layout, appearance and page assignment through grouped controls. [verified]
-- [fn] Segmented (line 887) — Render the compact icon or label choice buttons used in section-style popovers. [verified]
-- [fn] navSummary (line 926) — Describe whether a section belongs to the main menu, main page or an assigned page node. [verified]
-- [fn] NavigationAssign (line 936) — Assign a content section to Main, a routable sub-page or a hidden page through store actions. [verified]
-- [fn] buildGroups (line 1025) — Build section-list groups for Main and eligible page nodes, including empty targetable pages. [verified]
-- [fn] sectionPageSlug (line 1054) — Resolve the slug of a content section’s assigned parent page, or null for Main. [verified]
-- [fn] selectPage (line 1073) — Select the page currently being edited. [verified]
-- [fn] selectSections (line 1075) — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
-- [fn] SectionsPanel (line 1077, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SortableSectionRow — Render a sortable section row with identity, placement, visibility and edit actions. [verified]
+- [fn] moveTo — Move a section to the beginning or end of the full editor section order. [verified]
+- [fn] moveByOne — Swap a section with its adjacent global-order neighbor for keyboard reordering. [verified]
+- [fn] DetailView — Edit section content, translations, layout, appearance and page assignment through grouped controls. [verified]
+- [fn] Segmented — Render the compact icon or label choice buttons used in section-style popovers. [verified]
+- [fn] navSummary — Describe whether a section belongs to the main menu, main page or an assigned page node. [verified]
+- [fn] NavigationAssign — Assign a content section to Main, a routable sub-page or a hidden page through store actions. [verified]
+- [fn] buildGroups — Build section-list groups for Main and eligible page nodes, including empty targetable pages. [verified]
+- [fn] sectionPageSlug — Resolve the slug of a content section’s assigned parent page, or null for Main. [verified]
+- [fn] selectPage — Select the page currently being edited. [verified]
+- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
+- [fn] SectionsPanel (exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -189,13 +186,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -10,7 +10,8 @@ confirm against real code before asserting details the graph doesn't contain.
   path you care about against `scopes` (longest prefix wins).
 - Each part is `{nodes: […], edges: […]}` with **one JSON object per line**.
 - Nodes: `{id, type: file|class|function|api_endpoint, purpose, shared_globals[], language,
-  parent?, line?, exported?, confidence?, loc?}`. Containment is encoded in the id:
+  parent?, exported?, confidence?}` — deliberately no `line`/`loc` (line-derived numbers would
+  churn on comment-only edits). Containment is encoded in the id:
   `src/lib/colors.ts::sanitizeHex` lives in `src/lib/colors.ts`;
   `server/web/routes/media.ts::POST /api/v1/upload-url` and
   `server/worker/index.ts::job:transcode-video` are endpoints.
@@ -24,15 +25,25 @@ confirm against real code before asserting details the graph doesn't contain.
   - Recall is deliberately < 100%: dynamic dispatch the checker can't resolve emits no edge.
 - Purpose `confidence`: `docstring`/`heuristic` are machine drafts; `verified` means an agent
   read the code and its tests; `inferred` means reasoned-from-context.
+- Freshness: full-template `reviewed_hash` / `current_hash` is the first 12 hex chars of sha256
+  over normalized AST kinds/nesting and literal text. Ordinary comments, JSDoc and formatting
+  are ignored; automatic-semicolon-insertion changes and JSX whitespace remain significant.
+  Committed artifacts carry no line numbers or counts, so harmless line shifts cause no churn.
+- Test files (`*.test.ts(x)`, anything under `__tests__/`) are **untracked**: their light-template
+  prompt has no `reviewed_hash`, no `current_hash`/`review_status`, is never stale or
+  unreviewed, and `--stamp` on one is a no-op. Their one-line META `purpose` is still gated by the
+  empty-purpose ratchet.
 
 ## Query cookbook
 
 1. **Locate a file's node + children**
    `grep '"id": "src/lib/colors.ts' docs/codebase-graph/knowledge/graph.part-*.json`
    (the trailing-quote-less pattern also returns `::symbol` children).
-2. **Locate a symbol by name** (declaration site with line):
-   `grep '::sanitizeHex"' docs/codebase-graph/knowledge/graph.part-*.json`
-   — or use the structural layer: `grep '"sanitizeHex"' docs/codebase-graph/graph.json`.
+2. **Locate a symbol by name** (declaring file; nodes carry no line number):
+   `grep '::sanitizeHex"' docs/codebase-graph/knowledge/graph.part-*.json`, then
+   `grep -n 'sanitizeHex' <that file>` for the line — types, interfaces, consts and re-exports
+   have no symbol node; locate them with `grep -n 'export .*sanitizeHex' src server scripts`
+   (or the editor's LSP).
 3. **Neighbors of X**: outbound = lines matching `"source": "X` ; inbound = `"target": "X`
    (match without `::` to include symbol-level edges via the file prefix).
 4. **Execution trace A→B**: BFS from A over `calls` + `imports` edges; report each hop's
@@ -62,6 +73,17 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
    `docs/codebase-graph/` with the code. Check mode is read-only: it compares planned artifact
    bytes (including missing files and orphan deletions) and never rewrites the worktree.
 
+### Per-file protocol (what every `.prompt.md` `<change_protocol>` points at)
+
+Before editing a file, read every high-criticality entry in its `<depended_on_by>`. Do not
+rename or change the signature of exported symbols without updating every inbound
+`calls`/`imports` edge listed there. Any change touching names in its `<shared_state>` requires
+re-checking every file that shares them. After editing, update that prompt's META/SEMANTIC
+content if behaviour changed, re-stamp with `npm run graph:build -- --stamp <file>`, and run the
+commands in its `<testing>` section. If a change would introduce an import cycle, stop and
+restructure instead. A prompt's own `<!-- SEMANTIC:BEGIN change-protocol -->` span holds only
+what is specific to that file on top of this.
+
 ## Repo facts
 
 - Coverage boundary: SQL migrations, database grants/RLS, and programs embedded
@@ -70,14 +92,18 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
   For persistence or authorization changes, inspect the latest applicable SQL
   definitions and their callers. For exported behavior, inspect generated output
   and parity tests as well as the template generator.
-- A current reviewed_hash establishes source freshness. Check META confidence
-  and semantic content separately before relying on a behavioral claim.
+- A current `reviewed_hash` (over the normalised source, see "Graph format") establishes source
+  freshness. Check META confidence and semantic content separately before relying on a
+  behavioral claim.
 - Entry points: `src/main.tsx` → `src/App.tsx` (editor SPA + public renderers),
   `server/web/index.ts` (Express, routers mounted at `/api/v1`),
   `server/worker/index.ts` (pg-boss jobs: `generate-export`, `push-to-github`, `transcode-video`).
 - Architecture overview, module wikipedia, and known risks: see `INSIGHTS.md` (same directory).
-- Structural layer (exports with line numbers, imports, `importedBy`, route table,
-  section renderer ↔ editor matrix): `docs/codebase-graph/CODEMAP.md` + `graph.json`.
+- Reverse dependencies (`importedBy`): every `imports` edge whose `"target"` is the file (cookbook #3),
+  or the file's `.prompt.md` `<depended_on_by>`. Routes: the `api_endpoint` nodes (`::METHOD /path`,
+  mount prefix included) and each route file's `<endpoints>` prompt section. Section renderer ↔ editor
+  pairing: the typed registries `src/components/public/sections/section-loaders.ts` and
+  `src/components/editor/section-editors/SectionEditorRegistry.tsx`.
 - Improvement backlog with stable task IDs: `docs/improvement-plan.md`.
 - Coverage caveats: test files carry file nodes and `imports` edges only — their coverage
   relationship is surfaced in each subject file's `<testing>` section instead.

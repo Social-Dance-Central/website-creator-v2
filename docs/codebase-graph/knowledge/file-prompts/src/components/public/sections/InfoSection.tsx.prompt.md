@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/InfoSection.tsx",
   "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
   "confidence": "verified",
-  "reviewed_hash": "51305862d3c5",
+  "reviewed_hash": "ec273908ba12",
   "symbols": {
     "InfoSection": {
       "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="53" blast_radius="medium" current_hash="51305862d3c5" review_status="verified">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" blast_radius="medium" current_hash="ec273908ba12" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] InfoSection (line 16, exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
+- [fn] InfoSection (exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ Render a FAQ-style accordion section where each item has a title (simple-markdow
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

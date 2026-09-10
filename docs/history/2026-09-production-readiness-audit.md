@@ -1,3 +1,7 @@
+> Historical, point-in-time audit of commit `97b9b574` (2026-09-09). Many findings have since been
+> fixed (e.g. #376 email relay, #387–#391 authorization work). Do not treat open items here as
+> current; see [`docs/improvement-plan.md`](../improvement-plan.md) for the live backlog.
+
 # Elite Production Readiness Audit — website-creator-v2
 
 **Audited commit:** `97b9b574` · branch `rodriwp/Main-Audit` · 2026-09-09

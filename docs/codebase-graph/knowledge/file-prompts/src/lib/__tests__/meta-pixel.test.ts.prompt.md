@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/meta-pixel.test.ts",
   "purpose": "Unit tests for src/lib/meta-pixel.ts: verifies the pixel never loads or sends without a configured id + marketing consent, that loading is idempotent, and that trackMetaPixelEvent is a no-op until the pixel has loaded.",
   "confidence": "verified",
-  "reviewed_hash": "ea55358bd498",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/meta-pixel.test.ts" language="ts" loc="122" blast_radius="low" current_hash="ea55358bd498" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/lib/meta-pixel.ts: verifies the pixel never loads or sends without a configured id + marketing consent, that loading is idempotent, and that trackMetaPixelEvent is a no-op until the pixel has loaded.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/meta-pixel.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

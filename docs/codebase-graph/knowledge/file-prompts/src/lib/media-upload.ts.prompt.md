@@ -6,7 +6,7 @@
   "path": "src/lib/media-upload.ts",
   "purpose": "Upload page-scoped media with SVG sanitization and 200-item processing batches.",
   "confidence": "verified",
-  "reviewed_hash": "9f135fa3353a",
+  "reviewed_hash": "6b03184bd247",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
@@ -51,31 +51,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" loc="377" blast_radius="high" current_hash="9f135fa3353a" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" blast_radius="high" current_hash="6b03184bd247" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Upload page-scoped media with SVG sanitization and 200-item processing batches.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] UploadError (line 12, exported) — Error thrown by the upload pipeline. [docstring]
-- [fn] uploadErrorMessage (line 28, exported) — The message to show a user for a failed upload: the friendly `userMessage` from an {@link UploadError}, or a generic fallback for anything unexpected (never the raw technical message — that stays in the logs). [docstring]
-- [fn] sanitizeFilename (line 68) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
-- [fn] fetchUploadApi (line 95) — Honor the server's cooldown without retrying an already successful R2 PUT. [docstring]
-- [fn] uploadToR2 (line 130) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
-- [fn] pageIdFromMediaUrl (line 224) — Extract page identity from canonical public media URLs. [verified]
-- [fn] enqueueTranscode (line 235) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
-- [fn] enqueueImageVariants (line 263, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
-- [fn] uploadImage (line 302, exported) — Validate MIME type and size, then upload an image to R2. [verified]
-- [fn] uploadVideo (line 324, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
-- [fn] uploadFile (line 349, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
-- [fn] isAllowedFileType (line 370, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (line 374, exported) — Return true if a MIME type is in the allowed-image set. [verified]
+- [class] UploadError (exported) — Error thrown by the upload pipeline. [docstring]
+- [fn] uploadErrorMessage (exported) — The message to show a user for a failed upload: the friendly `userMessage` from an {@link UploadError}, or a generic fallback for anything unexpected (never the raw technical message — that stays in the logs). [docstring]
+- [fn] sanitizeFilename — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
+- [fn] fetchUploadApi — Honor the server's cooldown without retrying an already successful R2 PUT. [docstring]
+- [fn] uploadToR2 — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
+- [fn] pageIdFromMediaUrl — Extract page identity from canonical public media URLs. [verified]
+- [fn] enqueueTranscode — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
+- [fn] enqueueImageVariants (exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
+- [fn] uploadImage (exported) — Validate MIME type and size, then upload an image to R2. [verified]
+- [fn] uploadVideo (exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
+- [fn] uploadFile (exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
+- [fn] isAllowedFileType (exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
+- [fn] isAllowedImageType (exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -140,13 +137,7 @@ Successful uploads must not be repeated during failed-file retry. A 200-item API
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

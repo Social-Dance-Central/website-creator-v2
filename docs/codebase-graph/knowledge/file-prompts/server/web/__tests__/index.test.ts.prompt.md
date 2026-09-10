@@ -6,7 +6,6 @@
   "path": "server/web/__tests__/index.test.ts",
   "purpose": "Verify the createApp() middleware ordering: single-count API quotas, liveness in front of the limiter and readiness behind it, origin rejection, and CORS preflights.",
   "confidence": "verified",
-  "reviewed_hash": "d11d9b2586d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="124" blast_radius="low" current_hash="d11d9b2586d4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify the createApp() middleware ordering: single-count API quotas, liveness in front of the limiter and readiness behind it, origin rejection, and CORS preflights.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/__tests__/index.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

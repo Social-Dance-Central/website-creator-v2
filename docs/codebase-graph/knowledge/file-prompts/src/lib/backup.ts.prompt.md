@@ -6,7 +6,7 @@
   "path": "src/lib/backup.ts",
   "purpose": "Persist and retrieve rotating full-page snapshots in localStorage, with legacy section-only migration and recency comparison.",
   "confidence": "verified",
-  "reviewed_hash": "0156243d235d",
+  "reviewed_hash": "0f4682abd97f",
   "symbols": {
     "BackupEntry": {
       "purpose": "interface",
@@ -51,27 +51,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/backup.ts" language="ts" loc="138" blast_radius="medium" current_hash="0156243d235d" review_status="verified">
+<file_context path="src/lib/backup.ts" language="ts" blast_radius="medium" current_hash="0f4682abd97f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Persist and retrieve rotating full-page snapshots in localStorage, with legacy section-only migration and recency comparison.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeBackup (line 34) — Older backups only stored `sections` (no full `page`). [docstring]
-- [fn] getBackupKey (line 41) — Build the localStorage key `sdc_backup_<pageId>_<index>` for one backup slot. [verified]
-- [fn] getIndexKey (line 45) — Build the localStorage key `sdc_backup_index_<pageId>` holding the current ring-buffer slot index. [verified]
-- [fn] getCurrentIndex (line 49) — Read the current ring-buffer slot index from localStorage, returning 0 on absence or storage errors. [verified]
-- [fn] saveBackup (line 58, exported) — fn [verified]
-- [fn] getLatestBackup (line 81, exported) — fn [verified]
-- [fn] getAllBackups (line 102, exported) — fn [verified]
-- [fn] clearBackups (line 121, exported) — fn [verified]
-- [fn] isBackupNewer (line 132, exported) — fn [verified]
+- [fn] normalizeBackup — Older backups only stored `sections` (no full `page`). [docstring]
+- [fn] getBackupKey — Build the localStorage key `sdc_backup_<pageId>_<index>` for one backup slot. [verified]
+- [fn] getIndexKey — Build the localStorage key `sdc_backup_index_<pageId>` holding the current ring-buffer slot index. [verified]
+- [fn] getCurrentIndex — Read the current ring-buffer slot index from localStorage, returning 0 on absence or storage errors. [verified]
+- [fn] saveBackup (exported) — fn [verified]
+- [fn] getLatestBackup (exported) — fn [verified]
+- [fn] getAllBackups (exported) — fn [verified]
+- [fn] clearBackups (exported) — fn [verified]
+- [fn] isBackupNewer (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -146,13 +143,7 @@ Persist and retrieve rotating full-page snapshots in localStorage, with legacy s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

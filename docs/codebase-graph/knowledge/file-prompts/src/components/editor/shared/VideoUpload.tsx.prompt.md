@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/VideoUpload.tsx",
   "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
   "confidence": "verified",
-  "reviewed_hash": "d27d1195cab0",
+  "reviewed_hash": "93e184d6525f",
   "symbols": {
     "VideoUpload": {
       "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="20" blast_radius="medium" current_hash="d27d1195cab0" review_status="verified">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" blast_radius="medium" current_hash="93e184d6525f" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Two UI states: (1) a value is set — shows a native <video> preview with a destructive remove button; (2) no value — shows a two-tab panel: "Upload" (file input, mp4/webm, 50 MB limit noted in UI) and "URL" (text input + submit button, Enter key triggers submit). Upload path calls uploadVideo(file, path) from src/lib/media-upload.ts which handles R2 upload and returns { url }; the returned URL is passed to onChange. Errors are logged via logger.error but not surfaced to the user as a toast. Note: uploaded videos are auto-transcoded server-side to H.264+faststart via the transcode-video queue — the URL returned by uploadVideo may briefly point to the original until transcoding completes.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Two UI states: (1) a value is set — shows a native <video> preview with a dest
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] VideoUpload (line 17, exported) — Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL. [verified]
+- [fn] VideoUpload (exported) — Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,13 +88,7 @@ Key scenarios: file upload triggers uploadVideo and calls onChange with result U
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

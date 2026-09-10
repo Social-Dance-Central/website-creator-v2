@@ -22,6 +22,8 @@ interface BlogIndexContentProps {
   formatDate: (dateString: string | null) => string;
   isPreview?: boolean;
   onPostClick?: (slug: string) => void;
+  /** The editable landing supplies its own page heading. */
+  showHeading?: boolean;
 }
 
 export function BlogIndexContent({
@@ -30,15 +32,16 @@ export function BlogIndexContent({
   formatDate,
   isPreview = false,
   onPostClick,
+  showHeading = true,
 }: BlogIndexContentProps) {
   return (
-    <main className="container mx-auto px-4 py-12">
-      <h1
+    <section className="container mx-auto px-4 py-12">
+      {showHeading && <h1
         className="text-4xl md:text-5xl font-bold mb-8"
         style={{ color: effectiveColors.text }}
       >
         Blog
-      </h1>
+      </h1>}
 
       {posts.length === 0 ? (
         <div className="text-center py-12">
@@ -64,6 +67,6 @@ export function BlogIndexContent({
           ))}
         </div>
       )}
-    </main>
+    </section>
   );
 }

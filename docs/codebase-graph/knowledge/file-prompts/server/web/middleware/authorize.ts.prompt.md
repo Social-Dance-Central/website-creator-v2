@@ -6,7 +6,7 @@
   "path": "server/web/middleware/authorize.ts",
   "purpose": "Authorize page mutations through the shared user_can_edit_page predicate using the caller's own bearer token, failing closed.",
   "confidence": "verified",
-  "reviewed_hash": "42793e92cdf0",
+  "reviewed_hash": "b63b48570819",
   "symbols": {
     "authorizeOwnership": {
       "purpose": "Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" loc="37" blast_radius="high" current_hash="42793e92cdf0" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="b63b48570819" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Authorize page mutations through the shared user_can_edit_page predicate using the caller's own bearer token, failing closed.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 `depended_on_by` AUTO span is empty — the graph does not detect dynamic route-level middleware wiring. This middleware is applied per-route, not globally. The deep-analysis memo (docs/improvement-plan.md) flags IDOR risk on exports/media routes — this middleware is the primary countermeasure; any route that mutates page data must apply it.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Authorize page mutations through the shared user_can_edit_page predicate using t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (line 14, exported) — Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable. [verified]
+- [fn] authorizeOwnership (exported) — Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,13 +89,7 @@ Never skip authorization because pageId was omitted. Every batch must validate a
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "server/web/routes/diagnostics.ts",
   "purpose": "Serve the health-shaped endpoints that are not constant-cost: rate-limited readiness probes and admin-only process/R2 diagnostics.",
   "confidence": "verified",
-  "reviewed_hash": "d2c032c3e2cf",
+  "reviewed_hash": "18724f1f7067",
   "symbols": {
     "GET /api/v1/health/diagnostics": {
       "purpose": "Return process memory/uptime and the R2 config snapshot to authenticated admins only.",
@@ -23,12 +23,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/diagnostics.ts" language="ts" loc="65" blast_radius="medium" current_hash="d2c032c3e2cf" review_status="verified">
+<file_context path="server/web/routes/diagnostics.ts" language="ts" blast_radius="medium" current_hash="18724f1f7067" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Serve the health-shaped endpoints that are not constant-cost: rate-limited readiness probes and admin-only process/R2 diagnostics.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -70,8 +67,8 @@ Serve the health-shaped endpoints that are not constant-cost: rate-limited readi
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/readiness (line 28) — Run live Postgres/Supabase/R2 round-trips behind readinessLimiter and answer 200/503 with allow-listed check fields only.
-- GET /api/v1/health/diagnostics (line 48) — Return process memory/uptime and the R2 config snapshot to authenticated admins only.
+- GET /api/v1/readiness — Run live Postgres/Supabase/R2 round-trips behind readinessLimiter and answer 200/503 with allow-listed check fields only.
+- GET /api/v1/health/diagnostics — Return process memory/uptime and the R2 config snapshot to authenticated admins only.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -100,13 +97,7 @@ Serve the health-shaped endpoints that are not constant-cost: rate-limited readi
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "2035baf84b6f",
+  "reviewed_hash": "43c3b4efdc05",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,28 +55,25 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="499" blast_radius="medium" current_hash="2035baf84b6f" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="43c3b4efdc05" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 58) — Return process.cwd() as the project root for all file-collector calls [verified]
-- [fn] sanitizeForExport (line 66, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
-- [fn] extractChildPages (line 86, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] extractFormRecipients (line 150, exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
-- [fn] generatePageDataFile (line 197) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 207) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 220) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Configured (line 237, exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
-- [fn] shouldEmbedMedia (line 251, exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
-- [fn] generateWebapp (line 261, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] getProjectRoot — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] extractFormRecipients (exported) — Collect normalized form notification recipients from base content and per-language overrides for known form section IDs [verified]
+- [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Configured (exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
+- [fn] shouldEmbedMedia (exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
+- [fn] generateWebapp (exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -137,7 +134,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
+Manifest path validation is covered by the collector tests; the generator no longer calls the removed assertManifestPaths API. New public imports must pass the collector and external-package allowlist tests. Never include editor/server-only runtime dependencies.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -155,13 +152,7 @@ Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

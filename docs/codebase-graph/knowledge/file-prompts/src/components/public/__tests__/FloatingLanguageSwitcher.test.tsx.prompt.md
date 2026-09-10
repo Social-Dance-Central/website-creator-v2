@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx",
   "purpose": "Tests FloatingLanguageSwitcher: null render for single language, trigger button open/close (click, Escape, outside click, X button), language selection callback, aria-selected, and displayStyle modes.",
   "confidence": "verified",
-  "reviewed_hash": "8150c3a99601",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx" language="tsx" loc="187" blast_radius="low" current_hash="8150c3a99601" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests FloatingLanguageSwitcher: null render for single language, trigger button open/close (click, Escape, outside click, X button), language selection callback, aria-selected, and displayStyle modes.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

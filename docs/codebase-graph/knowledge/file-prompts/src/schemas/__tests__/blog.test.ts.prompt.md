@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/blog.test.ts",
   "purpose": "Unit tests for src/schemas/blog.ts blogPostSchema: happy-path post, nullish tags (undefined/null/array), and published flags.",
   "confidence": "heuristic",
-  "reviewed_hash": "985b6de29646",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/blog.test.ts" language="ts" loc="49" blast_radius="low" current_hash="985b6de29646" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/schemas/blog.ts blogPostSchema: happy-path post, nullish tags (undefined/null/array), and published flags.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/blog.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

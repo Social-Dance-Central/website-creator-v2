@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "e70a1498e68d",
+  "reviewed_hash": "de086c7a8a8b",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" loc="84" blast_radius="medium" current_hash="e70a1498e68d" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="de086c7a8a8b" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] warmSectionChunks (line 68, exported) — Prefetch every registered public section chunk once during browser idle time. [verified]
+- [fn] warmSectionChunks (exported) — Prefetch every registered public section chunk once during browser idle time. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,13 +97,7 @@ Run SectionRenderer tests and `src/components/public/__tests__/ssg-prerender.tes
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

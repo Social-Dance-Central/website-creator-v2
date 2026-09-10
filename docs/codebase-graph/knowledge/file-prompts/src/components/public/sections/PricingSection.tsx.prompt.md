@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PricingSection.tsx",
   "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
   "confidence": "verified",
-  "reviewed_hash": "88a8fc519f81",
+  "reviewed_hash": "9918c7ff086d",
   "symbols": {
     "getPeriodLabel": {
       "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="88a8fc519f81" review_status="verified">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" blast_radius="medium" current_hash="9918c7ff086d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getPeriodLabel (line 29) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
-- [fn] PricingSection (line 45, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
+- [fn] getPeriodLabel — translates period string (month/year/event) via ui-strings t() + lang code [verified]
+- [fn] PricingSection (exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,13 +115,7 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

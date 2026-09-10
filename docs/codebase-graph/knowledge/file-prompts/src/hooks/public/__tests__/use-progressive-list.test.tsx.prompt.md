@@ -6,7 +6,6 @@
   "path": "src/hooks/public/__tests__/use-progressive-list.test.tsx",
   "purpose": "Unit tests for useProgressiveList: initial window size, sentinel-driven batch reveal, total cap, no-IntersectionObserver fallback, and unmount cleanup.",
   "confidence": "verified",
-  "reviewed_hash": "54271e644fa7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-progressive-list.test.tsx" language="tsx" loc="108" blast_radius="low" current_hash="54271e644fa7" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for useProgressiveList: initial window size, sentinel-driven batch reveal, total cap, no-IntersectionObserver fallback, and unmount cleanup.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/public/__tests__/use-progressive-list.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

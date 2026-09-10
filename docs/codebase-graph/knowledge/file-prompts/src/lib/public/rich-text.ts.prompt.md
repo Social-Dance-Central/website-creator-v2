@@ -6,7 +6,7 @@
   "path": "src/lib/public/rich-text.ts",
   "purpose": "Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.",
   "confidence": "verified",
-  "reviewed_hash": "51df91a3906e",
+  "reviewed_hash": "0d31ac6200d6",
   "symbols": {
     "richTextHtml": {
       "purpose": "Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render.",
@@ -23,20 +23,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/rich-text.ts" language="ts" loc="39" blast_radius="high" current_hash="51df91a3906e" review_status="verified">
+<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="0d31ac6200d6" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] richTextHtml (line 14, exported) — Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render. [verified]
-- [fn] toPlainText (line 25, exported) — Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required. [verified]
+- [fn] richTextHtml (exported) — Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render. [verified]
+- [fn] toPlainText (exported) — Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -110,13 +107,7 @@ Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields th
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

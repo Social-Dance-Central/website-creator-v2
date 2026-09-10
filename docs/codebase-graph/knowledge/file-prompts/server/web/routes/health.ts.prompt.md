@@ -6,7 +6,7 @@
   "path": "server/web/routes/health.ts",
   "purpose": "Serve the minimal, constant-cost public liveness probe mounted ahead of the global rate limiter.",
   "confidence": "verified",
-  "reviewed_hash": "ce3ec227b0fe",
+  "reviewed_hash": "aa613bae4520",
   "symbols": {
     "GET /api/v1/health": {
       "purpose": "Return only status, service, and timestamp for unauthenticated liveness probes.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="24" blast_radius="high" current_hash="ce3ec227b0fe" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" blast_radius="high" current_hash="aa613bae4520" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Serve the minimal, constant-cost public liveness probe mounted ahead of the global rate limiter.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -57,7 +54,7 @@ Serve the minimal, constant-cost public liveness probe mounted ahead of the glob
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 15) — Return only status, service, and timestamp for unauthenticated liveness probes.
+- GET /api/v1/health — Return only status, service, and timestamp for unauthenticated liveness probes.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -91,13 +88,7 @@ Run: `npx vitest run server/web/routes/__tests__/health.test.ts server/web/route
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

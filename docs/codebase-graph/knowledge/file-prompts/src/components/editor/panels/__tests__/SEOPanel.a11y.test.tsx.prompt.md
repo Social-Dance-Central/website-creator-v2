@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for the Analytics SEO panel field-model controls and switches.",
   "confidence": "heuristic",
-  "reviewed_hash": "c4d1c1884709",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx" language="tsx" loc="101" blast_radius="low" current_hash="c4d1c1884709" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-vitest-axe a11y coverage for the Analytics SEO panel field-model controls and switches.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

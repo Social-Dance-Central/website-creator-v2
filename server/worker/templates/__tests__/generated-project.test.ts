@@ -21,7 +21,7 @@ vi.mock("../../config/env.js", () => ({
 const runFile = promisify(execFile);
 
 describe("generated project compilation", () => {
-  it("builds client and SSR bundles and runs the shipped prerender program", async () => {
+  it.each([false, true])("builds client/SSR and prerenders Blog (editable landing: %s)", async (editableBlog) => {
     const project = mkdtempSync(join(tmpdir(), "generated-project-"));
     const marker = "Generated project content";
     try {
@@ -29,7 +29,21 @@ describe("generated project compilation", () => {
         pageData: {
           id: "compile-site", slug: "compile-site", title: "Export compilation fixture",
           default_language: "en", canonical_url: "https://export.example",
-          sections: [{
+          sections: [...(editableBlog ? [{
+            id: "blog", type: "metadata", show: true, layout: "full-width", label: "Health journal",
+            navigation_mode: "page", page_slug: "blog", content: {
+              advanced_seo: true, seo_title: "Clínica Ando Blog", seo_description: "Advice from our team",
+              canonical_url: "https://export.example/blog", noindex: true,
+            },
+          }, {
+            id: "intro", type: "about", show: true, layout: "full", label: "Journal introduction",
+            navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "blog",
+            content: { title: "Our health journal", text: "Editable blog introduction" },
+          }, {
+            id: "listing", type: "blog", show: true, layout: "full-width", label: "Articles",
+            navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "blog",
+            content: { title: "Latest advice", blogLayout: "list", postCount: 2, showViewAll: false },
+          }] : []), {
             id: "about", type: "about", show: true, layout: "full", label: "About",
             navigation_mode: "page", page_slug: "about",
             content: { title: "About export", text: `<p>${marker}</p>` },
@@ -90,6 +104,22 @@ describe("generated project compilation", () => {
       const home = new JSDOM(readFileSync(join(project, "dist/index.html"), "utf8")).window.document;
       const about = new JSDOM(readFileSync(join(project, "dist/about/index.html"), "utf8")).window.document;
       const post = new JSDOM(readFileSync(join(project, "dist/blog/sample/index.html"), "utf8")).window.document;
+      const blog = new JSDOM(readFileSync(join(project, "dist/blog/index.html"), "utf8")).window.document;
+      const sitemap = readFileSync(join(project, "public/sitemap.xml"), "utf8");
+      expect(blog.querySelector('a[href="/blog/sample"]')).not.toBeNull();
+      if (editableBlog) {
+        expect(blog.title).toBe("Clínica Ando Blog");
+        expect(blog.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Advice from our team");
+        expect(blog.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
+        expect(blog.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://export.example/blog");
+        expect(blog.querySelector("#root")?.textContent).toContain("Editable blog introduction");
+        expect(blog.querySelector("#root")?.textContent).toContain("Latest advice");
+        expect(blog.querySelectorAll('a[href="/blog/sample"]')).toHaveLength(1);
+        expect(sitemap).not.toContain("<loc>https://export.example/blog</loc>");
+      } else {
+        expect(blog.title).toBe("Blog - Export compilation fixture");
+        expect(sitemap.match(/<loc>https:\/\/export.example\/blog<\/loc>/g)).toHaveLength(1);
+      }
       const missing = new JSDOM(readFileSync(join(project, "dist/404.html"), "utf8")).window.document;
       expect(home.querySelector("#root")?.textContent).toContain("Export compilation fixture");
       expect(about.querySelector("#root")?.textContent).toContain(marker);

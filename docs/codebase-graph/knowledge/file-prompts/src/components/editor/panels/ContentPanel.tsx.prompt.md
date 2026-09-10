@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "79c8e1f53a8f",
+  "reviewed_hash": "f2e759169c9e",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="79c8e1f53a8f" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="f2e759169c9e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.) are read via `getTranslatedValue` and written via `setT` which dispatches to `updatePage({ [field]: value })` on the default language or to `updatePage({ translations: ... })` on non-default languages. Non-translatable fields (`hero_layout`, `hero_height`, booleans, media URLs, numeric sliders) always write directly to the page record. The `show_media_card` toggle is only rendered for layouts that support a media card: `split`, `right`, `stacked`.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,11 +37,11 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useHeroFields (line 76) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
-- [fn] DisplayChips (line 97) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
-- [fn] HeroMainFields (line 123, exported) — Render translation-aware hero title, tagline, location, and supporting text controls. [verified]
-- [fn] HeroLayoutFields (line 246, exported) — Render hero layout, height, visibility, date, and per-text color controls. [verified]
-- [fn] HeroMediaFields (line 292, exported) — Render hero background image/video, alternative text, blur, overlay, and shadow controls. [verified]
+- [fn] useHeroFields — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
+- [fn] DisplayChips — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
+- [fn] HeroMainFields (exported) — Render translation-aware hero title, tagline, location, and supporting text controls. [verified]
+- [fn] HeroLayoutFields (exported) — Render hero layout, height, visibility, date, and per-text color controls. [verified]
+- [fn] HeroMediaFields (exported) — Render hero background image/video, alternative text, blur, overlay, and shadow controls. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -134,13 +131,7 @@ Lines 86–87: `supportsMediaCard` derives from `heroLayout` at render time — 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 Reuse the shared editor-chrome kit for any new field — `FieldRow` for label+control, and

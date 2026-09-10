@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/media-keys.test.ts",
   "purpose": "Verify the R2 media key layout helpers: page subtree prefix, upload path, and cross-page ownership rejection.",
   "confidence": "verified",
-  "reviewed_hash": "48e87c7b08f4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/media-keys.test.ts" language="ts" loc="38" blast_radius="low" current_hash="48e87c7b08f4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify the R2 media key layout helpers: page subtree prefix, upload path, and cross-page ownership rejection.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/media-keys.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

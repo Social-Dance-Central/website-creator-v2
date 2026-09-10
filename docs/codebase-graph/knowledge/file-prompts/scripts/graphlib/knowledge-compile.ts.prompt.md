@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-compile.ts",
   "purpose": "Compile deterministic semantic graph artifacts and validation results from source scans and agent-maintained prompt inputs.",
   "confidence": "verified",
-  "reviewed_hash": "35b391d5cd4f",
+  "reviewed_hash": "7a67833ab3cc",
   "symbols": {
     "compileKnowledge": {
       "purpose": "Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes.",
@@ -28,6 +28,10 @@
       "purpose": "Extract the file path from a node id by splitting at '::' and taking the first segment.",
       "confidence": "verified"
     },
+    "flatJson": {
+      "purpose": "Serialize an ordered record as one-line JSON with `\"key\": value` spacing on every key so shard lines stay grep-able.",
+      "confidence": "verified"
+    },
     "normalizeStampPath": {
       "purpose": "Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative.",
       "confidence": "verified"
@@ -41,7 +45,11 @@
       "confidence": "verified"
     },
     "serializeNode": {
-      "purpose": "Serialize a KGNode to a JSON string with fixed key order for deterministic committed output.",
+      "purpose": "Serialize a KGNode to a one-line JSON string with fixed key order, omitting the in-memory `line` so committed output never churns on comment-only edits.",
+      "confidence": "verified"
+    },
+    "stampContentGate": {
+      "purpose": "Refuse a --stamp on a prompt whose META.purpose, invariants and danger-zones are all empty, so an empty template can never be marked verified.",
       "confidence": "verified"
     }
   },
@@ -51,27 +59,27 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" loc="651" blast_radius="medium" current_hash="35b391d5cd4f" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" blast_radius="medium" current_hash="7a67833ab3cc" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compile deterministic semantic graph artifacts and validation results from source scans and agent-maintained prompt inputs.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Phase 1 decides each file's review state before anything is rendered: `--stamp` (gated by `stampContentGate`, a warning-only no-op on untracked test files) and `--restamp-all` (carries `verified` onto the new hash only where the committed `reviewed_hash` equals `scan.legacyHashes`) both rewrite `meta.reviewed_hash` there; `reviewStatusOf` then maps test paths to `untracked` before any hash comparison.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fileOf (line 68) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
-- [fn] compileKnowledge (line 87, exported) — Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes. [verified]
-- [fn] edgeLines (line 471) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
-- [fn] computeAutoSections (line 497) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
-- [fn] serializeNode (line 556) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] serializeEdge (line 567) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] countBy (line 578) — Group an array by a string key function and return sorted count map. [verified]
-- [fn] normalizeStampPath (line 587) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
-- [fn] renderStaleness (line 609) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
+- [fn] fileOf — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
+- [fn] stampContentGate — Refuse a --stamp on a prompt whose META.purpose, invariants and danger-zones are all empty, so an empty template can never be marked verified. [verified]
+- [fn] compileKnowledge (exported) — Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes. [verified]
+- [fn] edgeLines — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
+- [fn] computeAutoSections — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
+- [fn] flatJson — Serialize an ordered record as one-line JSON with `"key": value` spacing on every key so shard lines stay grep-able. [verified]
+- [fn] serializeNode — Serialize a KGNode to a one-line JSON string with fixed key order, omitting the in-memory `line` so committed output never churns on comment-only edits. [verified]
+- [fn] serializeEdge — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] countBy — Group an array by a string key function and return sorted count map. [verified]
+- [fn] normalizeStampPath — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
+- [fn] renderStaleness — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,6 +92,7 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 - -> scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
 - -> scripts/graphlib/prompts.ts::scaffoldMeta (calls, medium)
 - -> scripts/graphlib/prompts.ts::strayContentErrors (calls, medium)
+- -> scripts/graphlib/prompts.ts::trackingFor (calls, medium)
 - -> scripts/graphlib/structural.ts::isTestPath (calls, medium)
 - -> scripts/graphlib/validate.ts::validateKnowledge (calls, medium)
 - -> scripts/graphlib/prompts.ts (imports, medium)
@@ -112,8 +121,12 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 - Inputs are read-only snapshots. Return all desired artifacts, orphan deletions and validation outcomes; filesystem effects belong to artifact-io.ts and knowledge-emit.ts.
 - Sort nodes, edges and rendered data for a deterministic fixed point. Preserve agent META/SEMANTIC content and freeze malformed/stray prompts.
 - Agent edges_extra override scanner-derived edges on identical source/target/relationship. Orphaned META symbols and unmatched edge overrides are errors.
+- Review states: test files are `untracked` (never stale/unreviewed, excluded from the ratchet, counted in `untrackedCount` and shown separately in STALENESS.md); everything else is `verified` when `reviewed_hash === scan.hashes`, `stale` otherwise, `unreviewed` when never stamped.
+- `--stamp` on a test path is a warning + no-op; on a tracked file it is refused (error) while META.purpose, `<invariants_and_conventions>` and `<danger_zones>` are all empty. `--restamp-all` never touches stale or unreviewed files.
+- No committed artifact carries line-derived data: file nodes have no `loc`, symbol/endpoint nodes have no `line` (kept in memory only to order `<owns>`/`<endpoints>`), prompts have no `loc=` attribute and no `(line N)` in AUTO bullets — so a comment-only edit (same normalised hash) rewrites nothing and `graph:check` stays green without a rebuild.
+- Shard lines are written by `flatJson` with `"key": value` spacing on every key (`{"id": …`, `{"source": …, "target": …`); the grep recipes in AGENTS.md and HANDOFF.md cookbook #1/#3 rely on exactly that spacing.
 - Existing ratchet bytes are preserved and allowances are never raised automatically. The caller decides whether violations fail the CLI.
-- Source hashes establish freshness only; META confidence and semantic descriptions establish the limits of reviewed behavior. Direct test imports do not measure transitive coverage.
+- The report describes AST-sensitive hashing, including newline and JSX whitespace changes. Source hashes establish freshness only; META confidence and semantic descriptions establish the limits of reviewed behavior. Direct test imports do not measure transitive coverage.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -122,6 +135,7 @@ Compile deterministic semantic graph artifacts and validation results from sourc
 - Stamp requests only acknowledge explicitly selected scanned files; invalid targets must fail.
 - Prompt inputs include orphans for deletion planning. Never silently drop stray agent notes during rendering.
 - PART_SCOPES uses longest-prefix assignment. Scope changes alter graph shard placement.
+- `--restamp-all` matches `reviewed_hash` against `scan.legacyHashes`: if the scanner's legacy digest ever stops computing the previous hash function, the flag silently migrates nothing (everything reads stale) instead of failing — check the stale count after running it.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -136,13 +150,7 @@ Run npx vitest run scripts/graphlib/__tests__/knowledge-compile.test.ts scripts/
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

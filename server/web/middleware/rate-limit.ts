@@ -111,6 +111,21 @@ export const uploadLimiter = rateLimit({
   message: { error: "Upload rate limit exceeded" },
 });
 
+/**
+ * Admin-only bulk media deletion. Deletion is irreversible (no R2 versioning),
+ * so bound how many batches a single admin session can fire per hour on top of
+ * the per-request key cap in the route schema.
+ */
+export const deleteMediaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Media deletion rate limit exceeded" },
+});
+
 export const repoProbeLimiter = rateLimit({
   windowMs: 60_000,
   max: 30,

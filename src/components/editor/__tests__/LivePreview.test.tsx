@@ -6,12 +6,17 @@
  * device-size cycling, language selector, and scroll/back navigation buttons.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LivePreview } from "../LivePreview";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { useUIStore } from "@/store/ui-store";
+import { fetchBlogPosts } from "@/lib/supabase/queries";
+import { queryClient } from "@/lib/query-client";
+import { invalidateEditorData } from "@/lib/editor/server-state";
 import type { Page, Section } from "@/types";
+
+vi.mock("@/lib/supabase/queries", () => ({ fetchBlogPosts: vi.fn().mockResolvedValue([]) }));
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -23,11 +28,14 @@ vi.mock("@/components/public/PublicLanding", () => ({
   ),
 }));
 
-vi.mock("@/components/public/SectionPagePreview", () => ({
-  SectionPagePreview: ({ slug }: { slug: string }) => (
-    <div data-testid="section-page-preview" data-slug={slug} />
-  ),
-}));
+vi.mock("@/components/public/SectionPagePreview", async () => {
+  const { useBlogPosts } = await import("@/components/public/blog/BlogPostsContext");
+  return { SectionPagePreview: ({ slug }: { slug: string }) => (
+    <div data-testid="section-page-preview" data-slug={slug}>
+      {useBlogPosts()?.map((p) => <span key={p.id}>{p.title}</span>)}
+    </div>
+  ) };
+});
 
 // PreviewIframe: render children directly (same as IS_JSDOM branch does)
 vi.mock("@/components/editor/PreviewIframe", () => ({
@@ -229,5 +237,20 @@ describe("LivePreview", () => {
       renderPreview(makePage({ enabled_languages: ["en", "es"] }));
       expect(screen.getByRole("combobox")).toBeInTheDocument();
     });
+  });
+});
+
+
+describe("LivePreview blog data", () => {
+  it("refreshes the article list after Blog tab mutations invalidate cached posts", async () => {
+    queryClient.clear();
+    useUIStore.getState().setPreviewSlug("blog");
+    vi.mocked(fetchBlogPosts).mockResolvedValueOnce([{ id: "post", title: "Original article", published: true }] as never);
+    renderPreview(makePage());
+    expect(await screen.findByText("Original article")).toBeInTheDocument();
+    vi.mocked(fetchBlogPosts).mockResolvedValueOnce([{ id: "post", title: "Updated article", published: true }] as never);
+    await invalidateEditorData();
+    await waitFor(() => { expect(screen.getByText("Updated article")).toBeInTheDocument(); });
+    expect(screen.queryByText("Original article")).not.toBeInTheDocument();
   });
 });

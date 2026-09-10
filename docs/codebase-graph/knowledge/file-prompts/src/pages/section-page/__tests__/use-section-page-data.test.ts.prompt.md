@@ -6,7 +6,6 @@
   "path": "src/pages/section-page/__tests__/use-section-page-data.test.ts",
   "purpose": "Exercise preview IO bypass, stale hosted page requests, loading ownership, rejection and unmount behavior.",
   "confidence": "verified",
-  "reviewed_hash": "b568ca7749e9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/section-page/__tests__/use-section-page-data.test.ts" language="ts" loc="77" blast_radius="low" current_hash="b568ca7749e9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise preview IO bypass, stale hosted page requests, loading ownership, rejection and unmount behavior.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/pages/section-page/__tests__/use-section-page-data.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

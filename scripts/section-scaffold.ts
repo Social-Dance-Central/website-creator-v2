@@ -37,6 +37,7 @@ const TARGETS = {
   publicLoaders: "src/components/public/sections/section-loaders.ts",
   publicRegistry: "src/components/public/sections/SectionRenderer.tsx",
   editorRegistry: "src/components/editor/section-editors/SectionEditorRegistry.tsx",
+  sectionIcons: "src/components/editor/panels/sectionTypeIcon.ts",
 } as const;
 
 export function parseSectionScaffoldArgs(args: string[]): SectionScaffoldOptions {
@@ -169,6 +170,18 @@ export function createSectionScaffoldPlan(
     "editor-registry",
     `  [SECTION_TYPE.${constant}]: lazy(() => import("./${pascal}Editor")),`,
   );
+  // sectionTypeIcon.ts ICON_MAP is compile-time exhaustive over the SECTION_TYPES
+  // `icon` literals, so a new type MUST bring its icon along or the app stops
+  // type-checking. Icons are shared between section types, so only register one
+  // that is not already imported/mapped (a duplicate would be a compile error too).
+  const iconsSource = contents.get(TARGETS.sectionIcons) ?? "";
+  const iconAlreadyMapped = iconsSource
+    .split("\n")
+    .some((line) => line.trim() === `${options.icon},`);
+  if (!iconAlreadyMapped) {
+    update(TARGETS.sectionIcons, "icon-import", `  ${options.icon},`);
+    update(TARGETS.sectionIcons, "icon-entry", `  ${options.icon},`);
+  }
 
   const editorContent = `import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Input } from "@/components/ui/input";

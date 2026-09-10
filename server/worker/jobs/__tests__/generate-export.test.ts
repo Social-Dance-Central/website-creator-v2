@@ -170,13 +170,13 @@ describe("handleGenerateExport: job row not found", () => {
     );
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await expect(handleGenerateExport("job-1")).rejects.toThrow();
+    await expect(handleGenerateExport("job-1")).rejects.toThrow("not found");
 
     // First call → generating; last call → failed
     expect(updateJobStatusMock).toHaveBeenCalledWith("job-1", "generating");
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("queued");
+    expect(lastCall?.[1]).toBe("failed");
     expect(lastCall?.[2]).toMatchObject({ error: expect.stringContaining("not found") as unknown });
   });
 });
@@ -192,12 +192,14 @@ describe("handleGenerateExport: authorization", () => {
           settings: { settings: { github_repo_name: "repo" } },
         },
       }));
-      await expect(handleGenerateExport("job-tampered-target", enqueuePushMock)).rejects.toThrow("Repository is not configured for this page");
+      await expect(handleGenerateExport("job-tampered-target", enqueuePushMock)).rejects.toThrow(
+        "Repository is not configured for this page",
+      );
       expect(generateWebappMock).not.toHaveBeenCalled();
       expect(S3SendMock).not.toHaveBeenCalled();
       expect(enqueuePushMock).not.toHaveBeenCalled();
       expect(updateJobStatusMock).toHaveBeenLastCalledWith(
-        "job-tampered-target", "queued", { error: "Repository is not configured for this page" },
+        "job-tampered-target", "failed", { error: "Repository is not configured for this page" },
       );
     },
   );
@@ -211,7 +213,7 @@ describe("handleGenerateExport: authorization", () => {
       expect(generateWebappMock).not.toHaveBeenCalled();
       expect(enqueuePushMock).not.toHaveBeenCalled();
       expect(updateJobStatusMock).toHaveBeenLastCalledWith(
-        "job-invalid-target", "queued", expect.objectContaining({ error: expect.any(String) }),
+        "job-invalid-target", "failed", expect.objectContaining({ error: expect.any(String) }),
       );
     },
   );
@@ -224,7 +226,9 @@ describe("handleGenerateExport: authorization", () => {
     createClientMock.mockReturnValue(supabase);
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await expect(handleGenerateExport("job-mutated", enqueuePushMock)).rejects.toThrow();
+    await expect(handleGenerateExport("job-mutated", enqueuePushMock)).rejects.toThrow(
+      "authorization denied",
+    );
 
     expect(supabase.rpc).toHaveBeenCalledWith("user_can_edit_page", {
       p_page_id: "victim-page",
@@ -234,7 +238,7 @@ describe("handleGenerateExport: authorization", () => {
     expect(generateWebappMock).not.toHaveBeenCalled();
     expect(updateJobStatusMock).toHaveBeenLastCalledWith(
       "job-mutated",
-      "queued",
+      "failed",
       expect.objectContaining({
         error: expect.stringContaining("authorization denied") as unknown,
       }),
@@ -249,7 +253,7 @@ describe("handleGenerateExport: authorization", () => {
     createClientMock.mockReturnValue(supabase);
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await expect(handleGenerateExport("job-authz-error")).rejects.toThrow();
+    await expect(handleGenerateExport("job-authz-error")).rejects.toThrow("authorization unavailable");
 
     expect(supabase.rpc).not.toHaveBeenCalledWith("get_full_page_service", expect.anything());
     expect(generateWebappMock).not.toHaveBeenCalled();
@@ -270,7 +274,7 @@ describe("handleGenerateExport: RPC failure", () => {
     );
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await expect(handleGenerateExport("job-rpc-fail")).rejects.toThrow();
+    await expect(handleGenerateExport("job-rpc-fail")).rejects.toThrow("RPC boom");
 
     expect(updateJobStatusMock).toHaveBeenCalledWith("job-rpc-fail", "generating");
     const calls = updateJobStatusMock.mock.calls;
@@ -285,12 +289,47 @@ describe("handleGenerateExport: RPC failure", () => {
     );
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await expect(handleGenerateExport("job-null-page")).rejects.toThrow();
+    await expect(handleGenerateExport("job-null-page")).rejects.toThrow("Page not found");
 
     const calls = updateJobStatusMock.mock.calls;
     const last = calls[calls.length - 1];
-    expect(last?.[1]).toBe("queued");
+    expect(last?.[1]).toBe("failed");
     expect(last?.[2]).toMatchObject({ error: expect.stringContaining("Page not found") as unknown });
+  });
+});
+
+describe("handleGenerateExport: failure status", () => {
+  it("records a retryable failure as queued so the editor keeps polling while pg-boss retries", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ rpcError: { message: "RPC boom" }, rpcData: null }),
+    );
+
+    await expect(handleGenerateExport("job-retry")).rejects.toThrow("RPC boom");
+
+    expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+      "job-retry", "queued", expect.objectContaining({ error: expect.stringContaining("RPC boom") as unknown }),
+    );
+  });
+
+  it("records a permanent failure as failed immediately", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase({ authzData: false }));
+
+    await expect(handleGenerateExport("job-permanent")).rejects.toThrow("authorization denied");
+
+    expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+      "job-permanent", "failed", expect.objectContaining({ error: expect.any(String) as unknown }),
+    );
+  });
+
+  it("still rethrows the original error when the failure status write itself fails", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ rpcError: { message: "RPC boom" }, rpcData: null }),
+    );
+    updateJobStatusMock.mockImplementation((_id: string, status: string) =>
+      status === "queued" ? Promise.reject(new Error("db down")) : Promise.resolve(undefined),
+    );
+
+    await expect(handleGenerateExport("job-db-down")).rejects.toThrow("RPC boom");
   });
 });
 
@@ -301,11 +340,11 @@ describe("handleGenerateExport: webapp generation failure", () => {
       makeWebappResult({ success: false, errors: ["template error"] }),
     );
 
-    await expect(handleGenerateExport("job-gen-fail")).rejects.toThrow();
+    await expect(handleGenerateExport("job-gen-fail")).rejects.toThrow("template error");
 
     const calls = updateJobStatusMock.mock.calls;
     const last = calls[calls.length - 1];
-    expect(last?.[1]).toBe("queued");
+    expect(last?.[1]).toBe("failed");
     expect(last?.[2]).toMatchObject({ error: expect.stringContaining("template error") as unknown });
   });
 });

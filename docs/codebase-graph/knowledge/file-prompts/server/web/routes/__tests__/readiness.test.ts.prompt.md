@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/readiness.test.ts",
   "purpose": "Test readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, the dedicated readiness limiter, and unrestricted liveness.",
   "confidence": "verified",
-  "reviewed_hash": "65a4124aae7a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="243" blast_radius="low" current_hash="65a4124aae7a" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, the dedicated readiness limiter, and unrestricted liveness.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "9203910bee60",
+  "reviewed_hash": "4f1d5c8ec411",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -36,12 +36,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="153" blast_radius="medium" current_hash="9203910bee60" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="4f1d5c8ec411" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Authorize and enqueue export jobs and expose owner-scoped status polling.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -91,8 +88,8 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 30) — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss job; returns 202 {jobId}
-- GET /api/v1/exports/:id (line 104) — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -111,7 +108,7 @@ Authorize and enqueue export jobs and expose owner-scoped status polling.
 <!-- SEMANTIC:BEGIN danger-zones -->
 Worker execution must repeat authorization against the queued user/page snapshot. Polling cannot expose other users' jobs.
 - S1 (IDOR) is FIXED with defense in depth: the route gates job creation and the worker reauthorizes the queued page_id+user_id snapshot before its RLS-bypassing `get_full_page_service` read. Keep both checks; a route-only check is vulnerable because authenticated clients can mutate their own export_jobs rows, while owner-only authorization would regress collaborators/admins.
-- Lines 83-88: Silent skip — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
+- Silent skip in the enqueue branch — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
 - B2 (per-request PgBoss instantiation) is FIXED: enqueue now uses the shared `job-queue` singleton. Do NOT reintroduce `new PgBoss()` in this handler — under load it exhausts the Supabase session pooler (EMAXCONNSESSION).
 - Repository authorization must also remain in generate-export: export_jobs target_repo can be mutated by its user after enqueue. Legacy JSONB-only repository settings require explicit admin approval, not automatic backfill.
 <!-- SEMANTIC:END danger-zones -->
@@ -128,13 +125,7 @@ Worker execution must repeat authorization against the queued user/page snapshot
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

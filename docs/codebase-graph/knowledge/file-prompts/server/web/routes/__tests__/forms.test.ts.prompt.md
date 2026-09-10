@@ -6,7 +6,6 @@
   "path": "server/web/routes/__tests__/forms.test.ts",
   "purpose": "Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.",
   "confidence": "verified",
-  "reviewed_hash": "afa838a0e7d5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="222" blast_radius="low" current_hash="afa838a0e7d5" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

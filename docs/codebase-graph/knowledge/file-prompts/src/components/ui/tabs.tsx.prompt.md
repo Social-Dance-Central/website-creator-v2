@@ -6,7 +6,7 @@
   "path": "src/components/ui/tabs.tsx",
   "purpose": "Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line variants and horizontal/vertical orientation.",
   "confidence": "verified",
-  "reviewed_hash": "84c1ebcee9c6",
+  "reviewed_hash": "aef07bb1b038",
   "symbols": {
     "Tabs": {
       "purpose": "Root tab container; forwards orientation to data-attr for CSS-driven flex layout.",
@@ -35,22 +35,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tabs.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="84c1ebcee9c6" review_status="verified">
+<file_context path="src/components/ui/tabs.tsx" language="tsx" blast_radius="medium" current_hash="aef07bb1b038" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line variants and horizontal/vertical orientation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Tabs (line 6) — Root tab container; forwards orientation to data-attr for CSS-driven flex layout. [verified]
-- [fn] TabsList (line 39) — Tab strip with default (muted bg pill) or line (transparent underline) variants via CVA. [verified]
-- [fn] TabsTrigger (line 54) — Individual tab button; active state via data-active, line-variant underline via ::after. [verified]
-- [fn] TabsContent (line 70) — Tab panel wrapper with outline-none and flex-1 layout. [verified]
+- [fn] Tabs — Root tab container; forwards orientation to data-attr for CSS-driven flex layout. [verified]
+- [fn] TabsList — Tab strip with default (muted bg pill) or line (transparent underline) variants via CVA. [verified]
+- [fn] TabsTrigger — Individual tab button; active state via data-active, line-variant underline via ::after. [verified]
+- [fn] TabsContent — Tab panel wrapper with outline-none and flex-1 layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,13 +97,7 @@ No automated tests. Manually verify in `/dev/editor`: EditorSidebar panel tabs s
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

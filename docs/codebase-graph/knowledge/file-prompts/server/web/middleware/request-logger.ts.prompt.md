@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-logger.ts",
   "purpose": "Emit correlated access logs with the full path captured before routing, excluding query strings and liveness probes.",
   "confidence": "verified",
-  "reviewed_hash": "97462ac9050b",
+  "reviewed_hash": "20e6b4d685ef",
   "symbols": {
     "requestLogger": {
       "purpose": "Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-logger.ts" language="ts" loc="45" blast_radius="medium" current_hash="97462ac9050b" review_status="verified">
+<file_context path="server/web/middleware/request-logger.ts" language="ts" blast_radius="medium" current_hash="20e6b4d685ef" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Emit correlated access logs with the full path captured before routing, excluding query strings and liveness probes.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] requestLogger (line 19, exported) — Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes. [verified]
+- [fn] requestLogger (exported) — Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,13 +75,7 @@ Run npm test -- server/web/middleware/__tests__/request-correlation.test.ts; tes
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

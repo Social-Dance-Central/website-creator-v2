@@ -6,7 +6,6 @@
   "path": "server/worker/services/__tests__/media-job-access.test.ts",
   "purpose": "Verify media job access behavior and regression boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "92cc04e760d2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/media-job-access.test.ts" language="ts" loc="27" blast_radius="low" current_hash="92cc04e760d2" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify media job access behavior and regression boundaries.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/media-job-access.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

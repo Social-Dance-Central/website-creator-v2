@@ -6,7 +6,6 @@
   "path": "server/shared/__tests__/pg-boss-lifecycle.test.ts",
   "purpose": "Unit-test server/shared/pg-boss-lifecycle.ts: transient-error classification matrix, jittered backoff bounds, pool release in every pg-boss state, and the bounded connect-with-retry loop with injected sleep/clock/random.",
   "confidence": "verified",
-  "reviewed_hash": "ffda4c380168",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/pg-boss-lifecycle.test.ts" language="ts" loc="263" blast_radius="low" current_hash="ffda4c380168" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit-test server/shared/pg-boss-lifecycle.ts: transient-error classification matrix, jittered backoff bounds, pool release in every pg-boss state, and the bounded connect-with-retry loop with injected sleep/clock/random.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/shared/__tests__/pg-boss-lifecycle.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

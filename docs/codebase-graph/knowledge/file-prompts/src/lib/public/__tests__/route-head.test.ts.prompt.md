@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/route-head.test.ts",
   "purpose": "Unit tests for buildRouteHead across home/section/blog-index/blog-post routes: title/description/canonical precedence, Advanced-SEO noindex, BlogPosting schema, malformed-base repair, and language derivation.",
   "confidence": "heuristic",
-  "reviewed_hash": "12a4cf778f8d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/route-head.test.ts" language="ts" loc="139" blast_radius="low" current_hash="12a4cf778f8d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for buildRouteHead across home/section/blog-index/blog-post routes: title/description/canonical precedence, Advanced-SEO noindex, BlogPosting schema, malformed-base repair, and language derivation.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/route-head.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
@@ -31,6 +24,7 @@ Unit tests for buildRouteHead across home/section/blog-index/blog-post routes: t
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covers authored Blog metadata/canonical/noindex, hidden-in-menu pages, Advanced SEO off and native fallback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

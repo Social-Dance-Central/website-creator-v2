@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-items.ts",
   "purpose": "Normalize a public section's stored list items (highlights, links, tiers, form fields) into typed items once, at the SectionRenderer boundary.",
   "confidence": "verified",
-  "reviewed_hash": "af48742fa62e",
+  "reviewed_hash": "06222421ea78",
   "symbols": {
     "DEFAULT_SPAM_PROTECTION": {
       "purpose": "the honeypot + time-check defaults applied when a form stores no usable config",
@@ -67,12 +67,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-items.ts" language="ts" loc="198" blast_radius="high" current_hash="af48742fa62e" review_status="verified">
+<file_context path="src/lib/public/section-items.ts" language="ts" blast_radius="high" current_hash="06222421ea78" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Normalize a public section's stored list items (highlights, links, tiers, form fields) into typed items once, at the SectionRenderer boundary.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Introduced by audit T4. Ten section components each hand-rolled the same kind of `toXItem()` parser for the list its own schema already describes; they drifted and forced every list prop to be `unknown[]`. They now run ONCE here, at the renderer boundary, and the components render typed items.
 <!-- SEMANTIC:END purpose-notes -->
@@ -80,18 +77,18 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRecord (line 35) — narrows an unknown value to a non-null object [verified]
-- [fn] str (line 39) — returns the value only when it is a string [verified]
-- [fn] toHighlightItems (line 82, exported) — keeps highlights that carry a string `text`; drops a non-string icon, not the item [verified]
-- [fn] toAttributeItems (line 90, exported) — keeps attributes with a string label; a bare string is a legacy label-only attribute [verified]
-- [fn] toFaqItems (line 99, exported) — keeps info/FAQ items that carry both a string title and a string content [verified]
-- [fn] toDownloadFiles (line 108, exported) — keeps downloads that carry a string `url`; the display name is resolved by the component [verified]
-- [fn] toLinkItems (line 123, exported) — keeps links with a label and a target; a missing `type` defaults to "url" [verified]
-- [fn] toTestimonialItems (line 138, exported) — keeps testimonials with a string authorName; a missing quote renders as empty [verified]
-- [fn] toPricingTiers (line 152, exported) — maps every tier (never drops one) and narrows `features` to strings [verified]
-- [fn] toCustomDetails (line 174, exported) — keeps any object row - every custom-detail field is optional [verified]
-- [fn] toFormFields (line 183, exported) — keeps entries carrying an `id`, deliberately tolerating an unknown field `type` [verified]
-- [fn] toSpamProtection (line 195, exported) — returns the stored spam-protection config or the honeypot + time-check defaults [verified]
+- [fn] isRecord — narrows an unknown value to a non-null object [verified]
+- [fn] str — returns the value only when it is a string [verified]
+- [fn] toHighlightItems (exported) — keeps highlights that carry a string `text`; drops a non-string icon, not the item [verified]
+- [fn] toAttributeItems (exported) — keeps attributes with a string label; a bare string is a legacy label-only attribute [verified]
+- [fn] toFaqItems (exported) — keeps info/FAQ items that carry both a string title and a string content [verified]
+- [fn] toDownloadFiles (exported) — keeps downloads that carry a string `url`; the display name is resolved by the component [verified]
+- [fn] toLinkItems (exported) — keeps links with a label and a target; a missing `type` defaults to "url" [verified]
+- [fn] toTestimonialItems (exported) — keeps testimonials with a string authorName; a missing quote renders as empty [verified]
+- [fn] toPricingTiers (exported) — maps every tier (never drops one) and narrows `features` to strings [verified]
+- [fn] toCustomDetails (exported) — keeps any object row - every custom-detail field is optional [verified]
+- [fn] toFormFields (exported) — keeps entries carrying an `id`, deliberately tolerating an unknown field `type` [verified]
+- [fn] toSpamProtection (exported) — returns the stored spam-protection config or the honeypot + time-check defaults [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -157,13 +154,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

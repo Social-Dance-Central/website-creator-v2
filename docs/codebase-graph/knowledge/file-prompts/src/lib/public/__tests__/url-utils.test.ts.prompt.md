@@ -6,7 +6,6 @@
   "path": "src/lib/public/__tests__/url-utils.test.ts",
   "purpose": "Tests internalPathSlug, isExternalUrl, and normalizeUrl contracts: slug extraction, root mapping, external URL rejection, and special-scheme nullification.",
   "confidence": "verified",
-  "reviewed_hash": "f4e79ec69896",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/url-utils.test.ts" language="ts" loc="82" blast_radius="low" current_hash="f4e79ec69896" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests internalPathSlug, isExternalUrl, and normalizeUrl contracts: slug extraction, root mapping, external URL rejection, and special-scheme nullification.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/public/__tests__/url-utils.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

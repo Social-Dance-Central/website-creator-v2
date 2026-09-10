@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/EditorLanguageChip.tsx",
   "purpose": "Show the editor’s active language, switch among enabled languages and copy default content into a translation.",
   "confidence": "inferred",
-  "reviewed_hash": "a02c045c5260",
+  "reviewed_hash": "ab077490b9f7",
   "symbols": {
     "EditorLanguageChip": {
       "purpose": "Render the multilingual editing menu and write copied default translations through the editor store.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" loc="128" blast_radius="medium" current_hash="a02c045c5260" review_status="verified">
+<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" blast_radius="medium" current_hash="ab077490b9f7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Show the editor’s active language, switch among enabled languages and copy default content into a translation.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageChip (line 41, exported) — Render the multilingual editing menu and write copied default translations through the editor store. [inferred]
+- [fn] EditorLanguageChip (exported) — Render the multilingual editing menu and write copied default translations through the editor store. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,13 +99,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

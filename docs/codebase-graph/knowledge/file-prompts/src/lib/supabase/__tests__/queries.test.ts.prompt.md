@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/queries.test.ts",
   "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client, including the A-21 empty-sections save floor and the dropped-section loadWarning that blocks a save.",
   "confidence": "verified",
-  "reviewed_hash": "2878a2d7f5d2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="762" blast_radius="low" current_hash="2878a2d7f5d2" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client, including the A-21 empty-sections save floor and the dropped-section loadWarning that blocks a save.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

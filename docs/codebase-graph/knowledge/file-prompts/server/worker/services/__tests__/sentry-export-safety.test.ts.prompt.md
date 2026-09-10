@@ -4,9 +4,8 @@
 ```json
 {
   "path": "server/worker/services/__tests__/sentry-export-safety.test.ts",
-  "purpose": "",
+  "purpose": "Verify exported customer files and dependencies exclude editor Sentry initialization and private configuration.",
   "confidence": "heuristic",
-  "reviewed_hash": "1bfb744e255b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" loc="88" blast_radius="low" current_hash="1bfb744e255b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/services/__tests__/sentry-export-safety.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

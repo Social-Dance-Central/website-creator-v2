@@ -6,7 +6,7 @@
   "path": "src/lib/section-transfer.ts",
   "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
   "confidence": "verified",
-  "reviewed_hash": "7d0cb924bc8d",
+  "reviewed_hash": "d3b72c23ce40",
   "symbols": {
     "exportSectionsToJson": {
       "purpose": "fn",
@@ -43,25 +43,22 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" loc="190" blast_radius="medium" current_hash="7d0cb924bc8d" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="d3b72c23ce40" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] exportSectionsToJson (line 19, exported) — fn [verified]
-- [fn] idToString (line 31) — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
-- [fn] remapReferences (line 44, exported) — fn [verified]
-- [fn] remapReferencesWithIdMap (line 53, exported) — fn [verified]
-- [fn] parseSectionsFromJson (line 94, exported) — fn [verified]
-- [fn] finalizeSections (line 140, exported) — fn [verified]
-- [fn] finalizeSectionsWithIdMap (line 149, exported) — fn [verified]
+- [fn] exportSectionsToJson (exported) — fn [verified]
+- [fn] idToString — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
+- [fn] remapReferences (exported) — fn [verified]
+- [fn] remapReferencesWithIdMap (exported) — fn [verified]
+- [fn] parseSectionsFromJson (exported) — fn [verified]
+- [fn] finalizeSections (exported) — fn [verified]
+- [fn] finalizeSectionsWithIdMap (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -131,13 +128,7 @@ Serialize and parse section JSON for editor export/import, assigning fresh IDs a
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

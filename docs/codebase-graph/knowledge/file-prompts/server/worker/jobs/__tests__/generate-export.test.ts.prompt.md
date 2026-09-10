@@ -6,7 +6,6 @@
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
   "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
-  "reviewed_hash": "aec841a95187",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="498" blast_radius="low" current_hash="aec841a95187" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
@@ -31,7 +24,7 @@ Exercise handleGenerateExport authorization, RPC/generation failures, success pa
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Preserve authorization checks, queued status for retryable failures, immediate failed status for permanent failures, and original-error propagation when status writes fail. Keep content-type parity and durable-storage failure assertions alongside the shared isR2Configured mock.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

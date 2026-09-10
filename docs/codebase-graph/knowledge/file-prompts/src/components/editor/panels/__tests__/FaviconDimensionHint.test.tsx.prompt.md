@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/FaviconDimensionHint.test.tsx",
   "purpose": "Verify favicon size assessment, SVG bypass, raster measurement and accessible dimension feedback.",
   "confidence": "verified",
-  "reviewed_hash": "5281f11aca9e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/FaviconDimensionHint.test.tsx" language="tsx" loc="79" blast_radius="low" current_hash="5281f11aca9e" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify favicon size assessment, SVG bypass, raster measurement and accessible dimension feedback.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/FaviconDimensionHint.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

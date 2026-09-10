@@ -6,7 +6,7 @@
   "path": "server/web/middleware/cloudflare-origin.ts",
   "purpose": "Verify Cloudflare-to-Railway origin requests and expose their authenticated visitor IP for editor rate limiting.",
   "confidence": "verified",
-  "reviewed_hash": "b90ae22b2b70",
+  "reviewed_hash": "c2855c1d5a88",
   "symbols": {
     "enforceCloudflareOrigin": {
       "purpose": "Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks.",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" loc="59" blast_radius="medium" current_hash="b90ae22b2b70" review_status="verified">
+<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" blast_radius="medium" current_hash="c2855c1d5a88" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify Cloudflare-to-Railway origin requests and expose their authenticated visitor IP for editor rate limiting.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] header (line 11) — Read and trim one Express request header, returning undefined when absent or empty. [verified]
-- [fn] validIp (line 16, exported) — Validate an IPv4/IPv6 string and normalize IPv4-mapped IPv6 socket addresses. [verified]
-- [fn] secretsEqual (line 24) — Compare equal-length origin-secret byte buffers with timingSafeEqual. [verified]
-- [fn] trustedCloudflareClientIp (line 33, exported) — Return CF-Connecting-IP only when the request carries the configured Cloudflare origin secret. [verified]
-- [fn] enforceCloudflareOrigin (line 45, exported) — Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks. [verified]
+- [fn] header — Read and trim one Express request header, returning undefined when absent or empty. [verified]
+- [fn] validIp (exported) — Validate an IPv4/IPv6 string and normalize IPv4-mapped IPv6 socket addresses. [verified]
+- [fn] secretsEqual — Compare equal-length origin-secret byte buffers with timingSafeEqual. [verified]
+- [fn] trustedCloudflareClientIp (exported) — Return CF-Connecting-IP only when the request carries the configured Cloudflare origin secret. [verified]
+- [fn] enforceCloudflareOrigin (exported) — Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -103,13 +100,7 @@ Run `npx vitest run server/web/middleware/__tests__/cloudflare-origin.test.ts`.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

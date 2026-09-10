@@ -76,9 +76,9 @@ describe("NavigationModeSelector", () => {
     });
 
     it("shows reserved slug validation error when page_slug is a reserved word", async () => {
-      // Reserved slugs are: blog, edit, sign-in, p (from src/lib/slug.ts).
+      // System routes remain reserved; blog is the editable article index.
       // The error is driven by a useEffect on `value`; use waitFor so it runs.
-      const reservedSection = makeSection({ navigation_mode: "page", page_slug: "blog" });
+      const reservedSection = makeSection({ navigation_mode: "page", page_slug: "edit" });
       render(
         <NavigationModeSelector
           section={reservedSection}
@@ -89,6 +89,13 @@ describe("NavigationModeSelector", () => {
       await waitFor(() => {
         expect(screen.getByText(/reserved for system use/i)).toBeInTheDocument();
       });
+    });
+
+    it("allows blog as an editable page URL", () => {
+      const section = makeSection({ navigation_mode: "page", page_slug: "blog" });
+      setup(section, [section]);
+      expect(screen.getByDisplayValue("blog")).toBeInTheDocument();
+      expect(screen.queryByText(/reserved for system use/i)).not.toBeInTheDocument();
     });
 
     it("shows Nest Under selector when mode is page and there are other sections", () => {

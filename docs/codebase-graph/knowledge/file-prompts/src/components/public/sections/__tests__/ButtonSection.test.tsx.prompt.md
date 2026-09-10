@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/ButtonSection.test.tsx",
   "purpose": "Verify ButtonSection alignment/style/icon variants, subtitle rendering, and anchor-vs-button CTA paths.",
   "confidence": "verified",
-  "reviewed_hash": "7af191561266",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ButtonSection.test.tsx" language="tsx" loc="155" blast_radius="low" current_hash="7af191561266" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ButtonSection alignment/style/icon variants, subtitle rendering, and anchor-vs-button CTA paths.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/ButtonSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

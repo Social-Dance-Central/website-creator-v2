@@ -6,7 +6,7 @@
   "path": "src/test/fixtures/all-sections-page.ts",
   "purpose": "Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.",
   "confidence": "verified",
-  "reviewed_hash": "fdded39d6ed7",
+  "reviewed_hash": "08fa9c557c9e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,21 +14,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" loc="87" blast_radius="low" current_hash="fdded39d6ed7" review_status="verified">
+<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" blast_radius="low" current_hash="08fa9c557c9e" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildSection (line 24, exported) — Build a minimally-valid inline section of a given type (mirrors createNewSection). [docstring]
-- [fn] buildSingleSectionPage (line 42, exported) — A single-section page (used to isolate one type per test case). [docstring]
-- [fn] buildKitchenSinkPage (line 58, exported) — A page containing one inline section of EVERY type, plus one metadata-anchored child page ("child") with a body section — so both the home renderer (PublicLanding) and the sub-page renderer (SectionPagePreview) are ex… [docstring]
+- [fn] buildSection (exported) — Build a minimally-valid inline section of a given type (mirrors createNewSection). [docstring]
+- [fn] buildSingleSectionPage (exported) — A single-section page (used to isolate one type per test case). [docstring]
+- [fn] buildKitchenSinkPage (exported) — A page containing one inline section of EVERY type, plus one metadata-anchored child page ("child") with a body section — so both the home renderer (PublicLanding) and the sub-page renderer (SectionPagePreview) are ex… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,13 +73,7 @@ Build schema-driven single-section and all-section page fixtures for renderer ex
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

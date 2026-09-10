@@ -6,7 +6,6 @@
   "path": "src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx",
   "purpose": "Test LanguageSwitcher across all display styles (dropdown, flags-only, compact, full-names): open/close, selection callback, aria-selected, and Escape-key close.",
   "confidence": "verified",
-  "reviewed_hash": "24b597d56d20",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx" language="tsx" loc="190" blast_radius="low" current_hash="24b597d56d20" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test LanguageSwitcher across all display styles (dropdown, flags-only, compact, full-names): open/close, selection callback, aria-selected, and Escape-key close.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

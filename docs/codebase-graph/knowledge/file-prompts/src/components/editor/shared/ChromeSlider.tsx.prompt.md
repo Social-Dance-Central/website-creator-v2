@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSlider.tsx",
   "purpose": "The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.",
   "confidence": "heuristic",
-  "reviewed_hash": "22ff6aab5c6d",
+  "reviewed_hash": "395ddfce846d",
   "symbols": {
     "ChromeSlider": {
       "purpose": "Render a labeled numeric slider with configurable bounds, visible formatting and spoken units.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="22ff6aab5c6d" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" blast_radius="medium" current_hash="395ddfce846d" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSlider (line 34, exported) — Render a labeled numeric slider with configurable bounds, visible formatting and spoken units. [verified]
+- [fn] ChromeSlider (exported) — Render a labeled numeric slider with configurable bounds, visible formatting and spoken units. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,13 +79,7 @@ The one editor slider (control-set §3.1): base-ui Slider in the 34px field-mode
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "server/web/middleware/validate.ts",
   "purpose": "Pair a Zod schema with its Express handler so req.body is typed at the call site, and route handler rejections to the error handler.",
   "confidence": "inferred",
-  "reviewed_hash": "61b0693fe209",
+  "reviewed_hash": "1d49f1f9ab3c",
   "symbols": {
     "validated": {
       "purpose": "Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next().",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" loc="64" blast_radius="high" current_hash="61b0693fe209" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="1d49f1f9ab3c" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Pair a Zod schema with its Express handler so req.body is typed at the call site, and route handler rejections to the error handler.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validated (line 39, exported) — Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next(). [verified]
+- [fn] validated (exported) — Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next(). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -97,13 +94,7 @@ Covered by `server/web/middleware/__tests__/validate.test.ts` (coerced body, 400
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/hero/__tests__/hero-text-colors.test.tsx",
   "purpose": "Verify hero_title_color/hero_tagline_color/hero_info_color reach the DOM across layouts and survive the appPageToDbWrites→rpcResponseToAppPage adapter round-trip.",
   "confidence": "verified",
-  "reviewed_hash": "e1b585e17ed3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/__tests__/hero-text-colors.test.tsx" language="tsx" loc="144" blast_radius="low" current_hash="e1b585e17ed3" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify hero_title_color/hero_tagline_color/hero_info_color reach the DOM across layouts and survive the appPageToDbWrites→rpcResponseToAppPage adapter round-trip.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/hero/__tests__/hero-text-colors.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "src/components/editor/shared/__tests__/RichTextEditor.coverage.test.tsx",
   "purpose": "Cover RichTextEditor gaps: theme recolor, link apply/unset, font-size dropdown, heading levels, and content re-sync on prop change.",
   "confidence": "verified",
-  "reviewed_hash": "e2a1c57fbe0b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/RichTextEditor.coverage.test.tsx" language="tsx" loc="485" blast_radius="low" current_hash="e2a1c57fbe0b" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover RichTextEditor gaps: theme recolor, link apply/unset, font-size dropdown, heading levels, and content re-sync on prop change.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/shared/__tests__/RichTextEditor.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,6 @@
   "path": "src/components/public/__tests__/BottomCTA.coverage.test.tsx",
   "purpose": "Cover BottomCTA background styles, button styles, animation classes, and inert-button vs anchor CTA paths.",
   "confidence": "verified",
-  "reviewed_hash": "d335d33349a8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/BottomCTA.coverage.test.tsx" language="tsx" loc="339" blast_radius="low" current_hash="d335d33349a8" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Cover BottomCTA background styles, button styles, animation classes, and inert-button vs anchor CTA paths.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/__tests__/BottomCTA.coverage.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

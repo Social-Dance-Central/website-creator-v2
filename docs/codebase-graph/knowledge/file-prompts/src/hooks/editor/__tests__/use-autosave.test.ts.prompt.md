@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-autosave.test.ts",
   "purpose": "Verify use autosave behavior and regression boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "2311caa57c6c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-autosave.test.ts" language="ts" loc="49" blast_radius="low" current_hash="2311caa57c6c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify use autosave behavior and regression boundaries.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-autosave.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/components/shared/LoadingScreen.tsx",
   "purpose": "Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.",
   "confidence": "inferred",
-  "reviewed_hash": "a1412a0ea6c6",
+  "reviewed_hash": "b4845a810728",
   "symbols": {
     "LoadingScreen": {
       "purpose": "Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'.",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" loc="11" blast_radius="high" current_hash="a1412a0ea6c6" review_status="verified">
+<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" blast_radius="high" current_hash="b4845a810728" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LoadingScreen (line 1, exported) — Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'. [verified]
+- [fn] LoadingScreen (exported) — Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,13 +84,7 @@ No automated tests. Manual verification: render in any of its callers (Edit, Pag
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

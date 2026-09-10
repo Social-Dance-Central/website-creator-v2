@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "be0e16ff07a9",
+  "reviewed_hash": "e30636b04ea0",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="123" blast_radius="high" current_hash="be0e16ff07a9" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="e30636b04ea0" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (5000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
 
@@ -42,9 +39,9 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clientIpKey (line 11) — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
-- [fn] limiterStore (line 36) — Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts. [verified]
-- [fn] resetRateLimiters (line 46, exported) — Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests. [verified]
+- [fn] clientIpKey — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
+- [fn] limiterStore — Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts. [verified]
+- [fn] resetRateLimiters (exported) — Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,6 +59,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
@@ -84,10 +82,17 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Every limiter must be constructed with `store: limiterStore()`, or `resetRateLimiters()` silently misses it and the flake it fixes comes back.
+- Every limiter is constructed with `store: limiterStore()`, or `resetRateLimiters()` silently misses it and the flake it fixes comes back.
 - `resetRateLimiters()` is test-only. Production limiters expire by window; never call it from a request path.
 - `readinessLimiter` exists because `/readiness` performs live dependency round-trips; it is mounted per-route in `server/web/routes/diagnostics.ts` on top of the global quota, not instead of it.
 - `uploadLimiter.max` is sized for a 1,000-image selection plus variant batches and retries; lowering it breaks bulk gallery uploads.
+- `deleteMediaLimiter` (30 req/hour, `req.user.id` or client key) guards admin bulk media deletion (irreversible); `requireAuth` must run before it like the other user-keyed limiters.
+- Every limiter uses `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
+- `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
+- `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
+- `exportLimiter`, `uploadLimiter`, `deleteMediaLimiter` and `repoProbeLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
+- `globalLimiter`, `readinessLimiter` and `formLimiter` always use `clientIpKey`; public liveness/readiness polling and public form submission have no authenticated identity.
+- Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -101,6 +106,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 <!-- AUTO:BEGIN test-files -->
 - server/web/__tests__/index.test.ts
 - server/web/middleware/__tests__/rate-limit.test.ts
+- server/web/routes/__tests__/media.test.ts
 - server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
@@ -110,13 +116,7 @@ Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The sui
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

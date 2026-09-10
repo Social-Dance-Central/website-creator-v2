@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "b42dddc72ecd",
+  "reviewed_hash": "004ab8239816",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -51,12 +51,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="385" blast_radius="high" current_hash="b42dddc72ecd" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="004ab8239816" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 R2 is the sole upload store. Missing configuration returns configured:false for the client to surface an error; foreign or legacy media URLs cannot be transcoded in place.
 <!-- SEMANTIC:END purpose-notes -->
@@ -64,9 +61,9 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] shortHash (line 34) — Derive a short non-cryptographic 32-bit hex token used to prefix migrated filenames; NOT collision-free and not a security boundary [verified]
-- [fn] deriveMigrationFilename (line 47) — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
-- [fn] keyFromUrl (line 69) — Strip any `?query`/`#hash` so a cache-busted URL resolves the stored key. [docstring]
+- [fn] shortHash — Derive a short non-cryptographic 32-bit hex token used to prefix migrated filenames; NOT collision-free and not a security boundary [verified]
+- [fn] deriveMigrationFilename — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
+- [fn] keyFromUrl — Strip any `?query`/`#hash` so a cache-busted URL resolves the stored key. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -124,31 +121,36 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/upload-url (line 104) — Generate a presigned R2 upload URL under the server-derived page prefix: requireAuth → uploadLimiter → authorizeOwnership → validated(uploadUrlSchema); no-ops with {configured:false} if R2 absent
-- POST /api/v1/upload-svg (line 139) — Sanitize and store an SVG under the page's upload path: requireAuth → uploadLimiter → authorizeOwnership → validated(svgUploadSchema)
-- POST /api/v1/delete-media (line 151) — Delete R2 objects by key: requireAuth → requireAdmin → authorizeOwnership → validated(deleteMediaSchema); every key must pass isPageMediaKey for the authorized page
-- POST /api/v1/transcode-video (line 184) — Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)
-- POST /api/v1/generate-image-variants (line 243) — Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
-- POST /api/v1/cleanup-page-media (line 306) — Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 (line 339) — Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/upload-url — Generate a presigned R2 upload URL under the server-derived page prefix: requireAuth → uploadLimiter → authorizeOwnership → validated(uploadUrlSchema); no-ops with {configured:false} if R2 absent
+- POST /api/v1/upload-svg — Sanitize and store an SVG under the page's upload path: requireAuth → uploadLimiter → authorizeOwnership → validated(svgUploadSchema)
+- POST /api/v1/delete-media — Delete R2 objects by key: requireAuth → requireAdmin → authorizeOwnership → validated(deleteMediaSchema); every key must pass isPageMediaKey for the authorized page
+- POST /api/v1/transcode-video — Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)
+- POST /api/v1/generate-image-variants — Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
+- POST /api/v1/cleanup-page-media — Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 — Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Callers name a page, never a key prefix. Every R2 path is derived server-side from `server/shared/media-keys.ts` (`mediaUploadPathForPage` / `mediaKeyPrefixForPage`); a caller-chosen path would let any authenticated user mint a presigned PUT anywhere in the shared bucket.
-- `authorizeOwnership` must be listed BEFORE `validated(...)` on every route here — `validated` occupies the handler position, so anything after it never runs.
+- `authorizeOwnership` must be listed BEFORE `validated(...)` on every route here — `validated` occupies the handler position, so anything after it never runs. It re-parses `pageId` itself and fails closed, so it is safe in front of body validation.
+- `/delete-media` keys must match `mediaKeySchema` (alnum-initial, `[a-zA-Z0-9/_.-]`, ≤ 1024 chars = R2 key limit) and are capped at `MAX_DELETE_KEYS` (200) per request; the route additionally runs `deleteMediaLimiter` (30/hour per admin) because R2 deletion is irreversible. Every key still has to pass the page-prefix ownership check (`isPageMediaKey`).
 - `/transcode-video` overwrites the object IN PLACE. The resolved key must both pass `isPageMediaKey` (404 otherwise) and match `VIDEO_KEY_PATTERN` (400 otherwise), or the job would destroy an image/PDF/export the caller happens to own.
 - `keyFromUrl` strips `?query`/`#hash` so a cache-busted URL resolves the same stored key the renderer targets; use it rather than calling `mediaKeyFromPublicUrl` directly.
 - `shortHash` is not a security boundary: two distinct source URLs can collide and overwrite one another *within the same page prefix*. Never use it for cross-tenant separation.
+- `/cleanup-page-media` and `/delete-media` require `requireAdmin` on top of `authorizeOwnership`; `/migrate-media-to-r2` is admin-only too and caps URLs at 200.
 - Success response shapes are fixed contracts for `src/lib/media-upload.ts`: `{configured, uploadUrl, publicUrl, key}`, `{publicUrl}`, `{deleted}`, `{enqueued}`, `{enqueued: n}`, `{success, deleted}`, `{configured, urlMapping, errors, migrated}`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Legacy shared media can be read but cannot be mutated through another page. Main's deletion endpoint also requires the global admin role, in addition to page/prefix authorization. Keep permission checks ahead of storage and job operations.
-Minting upload keys prevents signing an existing caller-selected object; it does not authorize the chosen prefix. Transcode and image-variant routes still accept other users' known R2 keys. Do not describe these bounded protections as a complete media ownership model. Namespace compatibility includes page prefixes, legacy section-id download prefixes, and uploads/. Preserve shared queue reuse to avoid extra Postgres pools.
+- Every page-scoped route now runs `authorizeOwnership` (the shared `user_can_edit_page` gate), and every route that names an object re-checks the resolved key with `isPageMediaKey`. Both layers are load-bearing: the middleware authorizes the page, the key check stops a key from another page slipping through an authorized request. Never drop one because the other is present.
+- `/delete-media` and `/cleanup-page-media` also require the global admin role on top of page authorization; `/migrate-media-to-r2` is admin-only as well. Keep permission checks ahead of storage and job operations.
+- Minting the upload key server-side prevents signing a caller-selected object, but it is a key-shape guarantee, not an authorization one — `authorizeOwnership` is what authorizes the prefix.
+- Namespace compatibility includes page prefixes, legacy section-id download prefixes, and `uploads/`: legacy shared media can be read but must not be mutated through another page.
+- Preserve shared queue reuse (`server/web/services/job-queue.ts`) to avoid extra Postgres pools; never construct a PgBoss instance per request here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -166,13 +168,7 @@ Run `npx vitest run server/web/routes/__tests__/media.test.ts server/web/routes/
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

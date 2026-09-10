@@ -6,7 +6,6 @@
   "path": "src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts",
   "purpose": "Verify coverage gaps in useAutoBackup: triggerBackup fires immediately, isBackingUp state transitions, mount-time backup restoration, and no-op when page is null.",
   "confidence": "verified",
-  "reviewed_hash": "7b792f7afca6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts" language="ts" loc="194" blast_radius="low" current_hash="7b792f7afca6" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify coverage gaps in useAutoBackup: triggerBackup fires immediately, isBackingUp state transitions, mount-time backup restoration, and no-op when page is null.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

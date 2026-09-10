@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/SplitLayout.tsx",
   "purpose": "Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.",
   "confidence": "verified",
-  "reviewed_hash": "eede76cea8e0",
+  "reviewed_hash": "6a37a1a2f238",
   "symbols": {
     "SplitLayout": {
       "purpose": "verified",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="eede76cea8e0" review_status="verified">
+<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" blast_radius="medium" current_hash="6a37a1a2f238" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Pure layout shell: renders a two-column grid (text left, media right) when showMediaCard && hasMedia; falls back to a single max-w-2xl column. All content is injected via render-node props — this component owns no data-fetching or content logic.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Pure layout shell: renders a two-column grid (text left, media right) when showM
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SplitLayout (line 15, exported) — verified [verified]
+- [fn] SplitLayout (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,13 +78,7 @@ No direct test coverage. Test via HeroSection integration tests or Storybook wit
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

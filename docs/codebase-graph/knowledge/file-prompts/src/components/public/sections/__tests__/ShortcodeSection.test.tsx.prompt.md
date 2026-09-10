@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/ShortcodeSection.test.tsx",
   "purpose": "Verify ShortcodeSection mirrors ScriptSection layout behaviour (alignment classes, isFullWidth/isHalfWidth width, no-flex for none alignment) and uses the shortcode-container class name instead of script-container.",
   "confidence": "verified",
-  "reviewed_hash": "46bb2b2fdf70",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ShortcodeSection.test.tsx" language="tsx" loc="146" blast_radius="low" current_hash="46bb2b2fdf70" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify ShortcodeSection mirrors ScriptSection layout behaviour (alignment classes, isFullWidth/isHalfWidth width, no-flex for none alignment) and uses the shortcode-container class name instead of script-container.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/ShortcodeSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

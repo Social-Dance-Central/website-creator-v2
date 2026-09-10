@@ -6,7 +6,7 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse the web pg-boss pool and enqueue every job with an explicit shared queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "311e286ac4cd",
+  "reviewed_hash": "7e67be4f8097",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" loc="167" blast_radius="medium" current_hash="311e286ac4cd" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="7e67be4f8097" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Reuse the web pg-boss pool and enqueue every job with an explicit shared queue policy.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isQueueConfigured (line 47, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
-- [fn] getBoss (line 56) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
-- [fn] enqueue (line 107, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
-- [fn] checkQueueConnection (line 132, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
-- [fn] stopWebBoss (line 145, exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
+- [fn] isQueueConfigured (exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
+- [fn] getBoss — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
+- [fn] enqueue (exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
+- [fn] checkQueueConnection (exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
+- [fn] stopWebBoss (exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,13 +110,7 @@ Keep the combined web/worker connection budget below the database pool limit. Do
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

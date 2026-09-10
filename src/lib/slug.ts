@@ -1,4 +1,4 @@
-export const RESERVED_SLUGS = ["blog", "edit", "sign-in", "p"] as const;
+export const RESERVED_SLUGS = ["api", "assets", "media", "edit", "sign-in", "auth", "p"] as const;
 
 export function isReservedSlug(slug: string): boolean {
   if (!slug) return false;

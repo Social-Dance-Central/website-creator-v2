@@ -6,7 +6,6 @@
   "path": "src/components/editor/panels/__tests__/EffectsEditor.test.tsx",
   "purpose": "Test EffectsEditor renders card-radius and card-effect-style controls and calls updatePage when either select changes.",
   "confidence": "verified",
-  "reviewed_hash": "3d031a098b25",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/EffectsEditor.test.tsx" language="tsx" loc="128" blast_radius="low" current_hash="3d031a098b25" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test EffectsEditor renders card-radius and card-effect-style controls and calls updatePage when either select changes.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/panels/__tests__/EffectsEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

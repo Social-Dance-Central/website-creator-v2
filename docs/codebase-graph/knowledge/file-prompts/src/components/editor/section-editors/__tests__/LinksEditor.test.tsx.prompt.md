@@ -6,7 +6,6 @@
   "path": "src/components/editor/section-editors/__tests__/LinksEditor.test.tsx",
   "purpose": "Tests LinksEditor CRUD: empty state, adding/removing links, label/target field updates, whatsapp placeholder, and scroll-to-section selector vs fallback text input.",
   "confidence": "verified",
-  "reviewed_hash": "aa35a477c34c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/LinksEditor.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="aa35a477c34c" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Tests LinksEditor CRUD: empty state, adding/removing links, label/target field updates, whatsapp placeholder, and scroll-to-section selector vs fallback text input.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/editor/section-editors/__tests__/LinksEditor.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

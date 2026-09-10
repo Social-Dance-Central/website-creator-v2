@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "89ca8d0c947d",
+  "reviewed_hash": "0ae5cc9b1b86",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,12 +31,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="89ca8d0c947d" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="0ae5cc9b1b86" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 SECTION_EDITORS is the single source of truth for editable section UI. Its `satisfies Record<EditableSectionType, RegisteredEditor>` contract makes a newly-added type or incompatible editor props fail typecheck. EMPTY and METADATA are explicit structural exceptions.
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,10 +41,10 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isEditableSectionType (line 48) — Narrow a string to a supported editor type using own-key membership in the typed registry. [verified]
-- [fn] EditorFallback (line 52) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
-- [fn] UnknownEditor (line 56) — Fallback displayed when sectionType has no registered case. [verified]
-- [fn] SectionEditorRegistry (line 68, exported) — Resolve known editable section types through the exhaustive SECTION_EDITORS map. [verified]
+- [fn] isEditableSectionType — Narrow a string to a supported editor type using own-key membership in the typed registry. [verified]
+- [fn] EditorFallback — Pulse skeleton shown while a lazy editor chunk loads. [verified]
+- [fn] UnknownEditor — Fallback displayed when sectionType has no registered case. [verified]
+- [fn] SectionEditorRegistry (exported) — Resolve known editable section types through the exhaustive SECTION_EDITORS map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,13 +115,7 @@ Tests verify dispatch and fallbacks; `npm run typecheck` verifies exhaustive key
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

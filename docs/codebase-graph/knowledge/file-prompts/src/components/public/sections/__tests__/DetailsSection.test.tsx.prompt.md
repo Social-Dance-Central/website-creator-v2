@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/DetailsSection.test.tsx",
   "purpose": "Test DetailsSection rendering: dance styles, instructors, DJs, dress code, and custom details (title/description and label/value fallback), including non-string item filtering.",
   "confidence": "verified",
-  "reviewed_hash": "bba7a443e30d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/DetailsSection.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="bba7a443e30d" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test DetailsSection rendering: dance styles, instructors, DJs, dress code, and custom details (title/description and label/value fallback), including non-string item filtering.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/DetailsSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

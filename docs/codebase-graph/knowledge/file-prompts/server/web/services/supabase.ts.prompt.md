@@ -6,7 +6,7 @@
   "path": "server/web/services/supabase.ts",
   "purpose": "Build every Supabase client the web server uses: one memoized service-role client, one anon client, and per-token user-scoped clients.",
   "confidence": "verified",
-  "reviewed_hash": "cde5f4003097",
+  "reviewed_hash": "dd799aa40256",
   "symbols": {
     "createUserScopedClient": {
       "purpose": "Build a per-call anon-key client carrying the caller's bearer token so PostgREST evaluates RLS as that user.",
@@ -31,22 +31,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/supabase.ts" language="ts" loc="99" blast_radius="high" current_hash="cde5f4003097" review_status="verified">
+<file_context path="server/web/services/supabase.ts" language="ts" blast_radius="high" current_hash="dd799aa40256" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Build every Supabase client the web server uses: one memoized service-role client, one anon client, and per-token user-scoped clients.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getServiceRoleClient (line 56, exported) — Return the memoized RLS-bypassing service-role client; throws when the URL or service key is absent. [verified]
-- [fn] getAnonClient (line 64, exported) — Return the memoized anon-key client used only to verify a bearer token via auth.getUser(token). [verified]
-- [fn] createUserScopedClient (line 76, exported) — Build a per-call anon-key client carrying the caller's bearer token so PostgREST evaluates RLS as that user. [verified]
-- [fn] resetSupabaseClients (line 96, exported) — Test-only: drop the memoized clients so a suite's swapped createClient mock is the one actually used. [verified]
+- [fn] getServiceRoleClient (exported) — Return the memoized RLS-bypassing service-role client; throws when the URL or service key is absent. [verified]
+- [fn] getAnonClient (exported) — Return the memoized anon-key client used only to verify a bearer token via auth.getUser(token). [verified]
+- [fn] createUserScopedClient (exported) — Build a per-call anon-key client carrying the caller's bearer token so PostgREST evaluates RLS as that user. [verified]
+- [fn] resetSupabaseClients (exported) — Test-only: drop the memoized clients so a suite's swapped createClient mock is the one actually used. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -106,13 +103,7 @@ Build every Supabase client the web server uses: one memoized service-role clien
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

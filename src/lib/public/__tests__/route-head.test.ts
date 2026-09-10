@@ -94,6 +94,30 @@ describe("buildRouteHead — section (/<slug>)", () => {
 });
 
 describe("buildRouteHead — blog index (/blog)", () => {
+  it("uses the editable landing's SEO, canonical and noindex instead of the native defaults", () => {
+    const page = basePage({ sections: [{ id: "blog", type: "metadata", show: true,
+      navigation_mode: "page", page_slug: "blog", label: "Health journal",
+      content: { advanced_seo: true, seo_title: "Custom Blog", seo_description: "Custom description",
+        canonical_url: "https://example.com/journal", noindex: true },
+    }] as Section[] });
+    const model = buildRouteHead("/blog", page, [post()]);
+    expect(model.title).toBe("Custom Blog");
+    expect(model.description).toBe("Custom description");
+    expect(model.ogTitle).toBe("Custom Blog");
+    expect(model.canonicalUrl).toBe("https://example.com/journal");
+    expect(model.robotsIndex).toBe(false);
+  });
+
+  it("honors a hidden-in-menu landing and falls back to its label with Advanced SEO off", () => {
+    const page = basePage({ sections: [{ id: "blog", type: "metadata", show: true,
+      navigation_mode: "hidden", hidden_location: "page", page_slug: "blog", label: "Health journal",
+      content: { advanced_seo: false, seo_title: "Ignore", noindex: true },
+    }] as Section[] });
+    const model = buildRouteHead("/blog", page, []);
+    expect(model.title).toBe("Health journal | Home Title");
+    expect(model.robotsIndex).toBe(true);
+  });
+
   it("builds a Blog title/description and canonical base/blog", () => {
     const model = buildRouteHead("/blog", basePage(), [post()]);
     expect(model.title).toBe("Blog - Home Title");

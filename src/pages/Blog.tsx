@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { fetchPage, fetchBlogPosts } from "@/lib/supabase/queries";
+import { SectionPagePreview } from "@/components/public/SectionPagePreview";
+import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { BlogPost, Page } from "@/types";
@@ -15,8 +18,12 @@ const Blog = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [page, setPage] = useState<Page | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const landing = page?.sections?.find((section) => section.show && section.page_slug === "blog" &&
+    (section.navigation_mode === "page" || (section.navigation_mode === "hidden" && section.hidden_location === "page")));
 
   useDocumentHead({
+    enabled: !landing,
     title: page ? `Blog - ${page.title ?? ""}` : "Blog",
     description: page?.seo_description || "Read our latest blog posts",
     favicon: page?.favicon,
@@ -24,45 +31,27 @@ const Blog = () => {
   });
 
   useEffect(() => {
-    const supabase = getSupabaseClient();
-    const fetchPageForStyling = async () => {
-      const result = await supabase
-        .from("pages_v2")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-      const pageData: Record<string,unknown> | null = result.data as Record<string,unknown> | null;
-
-      if (pageData) {
-        setPage(pageData as unknown as Page);
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const result = await getSupabaseClient().from("pages_v2").select("id").limit(1).maybeSingle();
+        if (result.error) throw result.error;
+        const row = result.data as { id?: string } | null;
+        if (!row?.id) return;
+        const [loadedPage, loadedPosts] = await Promise.all([fetchPage(row.id), fetchBlogPosts(row.id)]);
+        if (!cancelled) {
+          setPage(loadedPage);
+          setPosts(loadedPosts.filter((post) => post.published));
+        }
+      } catch {
+        if (!cancelled) setError("Could not load the blog. Please refresh to try again.");
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
-    void fetchPageForStyling();
+    void load();
+    return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => {
-    const supabase = getSupabaseClient();
-    const fetchPosts = async () => {
-      if (!page) return;
-
-      const { data: postsData } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .eq("page_id", page.id)
-        .eq("published", true)
-        .order("published_at", { ascending: false }) as { data: Record<string,unknown>[] | null };
-
-      setPosts((postsData ?? []) as unknown as BlogPost[]);
-      setLoading(false);
-    };
-
-    if (page) {
-      void fetchPosts();
-    } else {
-      const timer = setTimeout(() => { setLoading(false); }, 1000);
-      return () => { clearTimeout(timer); };
-    }
-  }, [page]);
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "";
@@ -102,6 +91,14 @@ const Blog = () => {
         <LoadingScreen />
       </div>
     );
+  }
+
+  if (error) return <p role="alert">{error}</p>;
+
+  if (landing) {
+    return <BlogPostsProvider value={posts}>
+      <SectionPagePreview page={page} slug="blog" />
+    </BlogPostsProvider>;
   }
 
   return (

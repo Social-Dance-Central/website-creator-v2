@@ -6,7 +6,6 @@
   "path": "src/components/public/sections/__tests__/TicketTailorSection.test.tsx",
   "purpose": "Verify TicketTailorSection shows empty state, error alert for invalid/non-TT-domain shortcodes, no alert for valid data-url or id= shortcodes, loading indicator, and correct max-width alignment classes.",
   "confidence": "verified",
-  "reviewed_hash": "2df07f900375",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/TicketTailorSection.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="2df07f900375" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Verify TicketTailorSection shows empty state, error alert for invalid/non-TT-domain shortcodes, no alert for valid data-url or id= shortcodes, loading indicator, and correct max-width alignment classes.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/components/public/sections/__tests__/TicketTailorSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

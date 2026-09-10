@@ -6,7 +6,7 @@
   "path": "server/shared/safe-download.ts",
   "purpose": "Download public HTTP(S) resources with DNS pinning, redirect revalidation, and byte and time bounds.",
   "confidence": "verified",
-  "reviewed_hash": "b8b9dbd36841",
+  "reviewed_hash": "32df77706559",
   "symbols": {
     "isPublicAddress": {
       "purpose": "Reject private and reserved IP destinations.",
@@ -19,21 +19,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/safe-download.ts" language="ts" loc="89" blast_radius="medium" current_hash="b8b9dbd36841" review_status="verified">
+<file_context path="server/shared/safe-download.ts" language="ts" blast_radius="medium" current_hash="32df77706559" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Download public HTTP(S) resources with DNS pinning, redirect revalidation, and byte and time bounds.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isPublicAddress (line 16, exported) — Reject private and reserved IP destinations. [verified]
-- [fn] resolvePublicUrl (line 23, exported) — Validate every DNS answer; callers pin the connection to one validated answer. [docstring]
-- [fn] safeFetch (line 36, exported) — Bounded download with DNS pinning and complete redirect revalidation. [docstring]
+- [fn] isPublicAddress (exported) — Reject private and reserved IP destinations. [verified]
+- [fn] resolvePublicUrl (exported) — Validate every DNS answer; callers pin the connection to one validated answer. [docstring]
+- [fn] safeFetch (exported) — Bounded download with DNS pinning and complete redirect revalidation. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,13 +80,7 @@ Private, mapped, reserved, link-local, and mixed DNS answers reject before netwo
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

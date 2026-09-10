@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/VideoSection.tsx",
   "purpose": "Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.",
   "confidence": "verified",
-  "reviewed_hash": "826c4d36cd37",
+  "reviewed_hash": "bfd5d647fc39",
   "symbols": {
     "getVimeoEmbedUrl": {
       "purpose": "extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null",
@@ -27,12 +27,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="826c4d36cd37" review_status="verified">
+<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" blast_radius="medium" current_hash="bfd5d647fc39" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" player configuration errors when the embed lacks a usable Referer header. referrerPolicy="strict-origin-when-cross-origin" is set on the iframe for the same reason.
 <!-- SEMANTIC:END purpose-notes -->
@@ -40,9 +37,9 @@ Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" pl
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getYouTubeEmbedUrl (line 9) — extracts 11-char video ID from watch/youtu.be/embed URLs; returns youtube-nocookie.com embed URL or null [verified]
-- [fn] getVimeoEmbedUrl (line 19) — extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null [verified]
-- [fn] VideoSection (line 25, exported) — default-exported public section; dispatches to upload/<video> or iframe embed path [verified]
+- [fn] getYouTubeEmbedUrl — extracts 11-char video ID from watch/youtu.be/embed URLs; returns youtube-nocookie.com embed URL or null [verified]
+- [fn] getVimeoEmbedUrl — extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null [verified]
+- [fn] VideoSection (exported) — default-exported public section; dispatches to upload/<video> or iframe embed path [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,13 +95,7 @@ Tests cover: empty/no URL placeholder, upload type `<video>`+`<source>`, YouTube
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "17890d3736af",
+  "reviewed_hash": "9a3e6147e95a",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,21 +31,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" loc="59" blast_radius="medium" current_hash="17890d3736af" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="9a3e6147e95a" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] bottomPadClass (line 34, exported) — Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default. [verified]
-- [fn] topPadClass (line 42, exported) — Top padding class; pt-0 when the previous section chose minimal (collapseTop) so the two sit flush, else the variant default. [verified]
-- [fn] fullWidthInsetClass (line 54, exported) — Horizontal inset (side margins) for FULL-WIDTH sections only. [docstring]
+- [fn] bottomPadClass (exported) — Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default. [verified]
+- [fn] topPadClass (exported) — Top padding class; pt-0 when the previous section chose minimal (collapseTop) so the two sit flush, else the variant default. [verified]
+- [fn] fullWidthInsetClass (exported) — Horizontal inset (side margins) for FULL-WIDTH sections only. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ Map a section's spacing_to_next field (minimal/default/large) to the top/bottom 
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

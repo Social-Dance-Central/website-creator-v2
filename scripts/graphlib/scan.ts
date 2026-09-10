@@ -54,7 +54,8 @@ export function createPrograms(scriptFiles: string[]): {
   scripts: ProgramBundle;
 } {
   const app = parseTsconfig("tsconfig.app.json");
-  const server = parseTsconfig("tsconfig.server.json");
+  // The check-only twin re-includes server tests, which the emitting config excludes.
+  const server = parseTsconfig("tsconfig.server.check.json");
   const mk = (program: ts.Program): ProgramBundle => ({ program, checker: program.getTypeChecker() });
   return {
     app: mk(ts.createProgram({ rootNames: app.fileNames, options: app.options })),
@@ -112,7 +113,47 @@ function languageOf(relPath: string): string {
   return relPath.endsWith(".tsx") ? "tsx" : "ts";
 }
 
-const sha12 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+const sha12 = (bytes: Buffer | string): string => createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+
+// ---------------------------------------------------------------------------
+// Normalised source hashing (freshness signal)
+// ---------------------------------------------------------------------------
+
+/**
+ * Serialize AST structure and literal text without ordinary comments or formatting.
+ * Node boundaries retain automatic-semicolon-insertion semantics (e.g. return followed
+ * by a newline). JSX text uses its full source range: getText() strips meaningful
+ * leading spaces. Quoted leaves keep token contents separate from structural markers.
+ */
+export function normalizedSourceText(sf: ts.SourceFile): string {
+  const parts: string[] = ["ast-v1:"];
+  const walk = (node: ts.Node): void => {
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    parts.push(`${String(node.kind)}(`);
+    const children = node.getChildren(sf);
+    if (children.length === 0) {
+      const text = ts.isJsxText(node) ? sf.text.slice(node.pos, node.end) : node.getText(sf);
+      parts.push(JSON.stringify(text));
+    } else {
+      for (const child of children) walk(child);
+    }
+    parts.push(")");
+  };
+  walk(sf);
+  return parts.join("");
+}
+
+/** Convenience wrapper for callers (and tests) that only have the file's text. */
+export function normalizedSourceHash(text: string, fileName: string): string {
+  const sf = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    false,
+    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  return sha12(normalizedSourceText(sf));
+}
 
 // ---------------------------------------------------------------------------
 // Symbol nodes (top-level functions/classes) + shared-state globals detection
@@ -573,8 +614,23 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   const scriptFiles = structural.absFiles.filter((f) => rel(f).startsWith("scripts/"));
   const bundles = createPrograms(scriptFiles);
 
+  // Freshness hashes. `hashes` is the normalised (comment/format-insensitive) signal
+  // the review gate runs on; `legacyHashes` is the old raw-bytes digest, kept only so
+  // `--restamp-all` can carry a still-valid `verified` state across the change.
   const hashes = new Map<string, string>();
-  for (const abs of structural.absFiles) hashes.set(rel(abs), sha12(readFileSync(abs)));
+  const legacyHashes = new Map<string, string>();
+  for (const abs of structural.absFiles) {
+    const relPath = rel(abs);
+    const bytes = readFileSync(abs);
+    legacyHashes.set(relPath, sha12(bytes));
+    // Reuse the program's already-parsed tree when it owns the file; parsing every
+    // file a second time would roughly double the scan cost.
+    const parsed = bundleFor(relPath, bundles).program.getSourceFile(abs);
+    hashes.set(
+      relPath,
+      parsed ? sha12(normalizedSourceText(parsed)) : normalizedSourceHash(bytes.toString("utf8"), relPath),
+    );
+  }
 
   // Pass A: symbol nodes, shared-state detection, source files per substantive file.
   const symbolNodes: KGNode[] = [];
@@ -653,5 +709,13 @@ export function scanKnowledge(structural: StructuralResult): ScanResult {
   symbolNodes.sort((a, b) => a.id.localeCompare(b.id));
   const endpointNodes = endpoints.nodes.sort((a, b) => a.id.localeCompare(b.id));
 
-  return { symbolNodes, endpointNodes, edges, sharedGlobalsByFile: shared.globalsByFile, hashes, warnings };
+  return {
+    symbolNodes,
+    endpointNodes,
+    edges,
+    sharedGlobalsByFile: shared.globalsByFile,
+    hashes,
+    legacyHashes,
+    warnings,
+  };
 }

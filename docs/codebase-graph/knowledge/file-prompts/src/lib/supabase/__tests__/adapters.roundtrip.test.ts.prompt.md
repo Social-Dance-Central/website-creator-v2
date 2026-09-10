@@ -6,7 +6,6 @@
   "path": "src/lib/supabase/__tests__/adapters.roundtrip.test.ts",
   "purpose": "Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, and that the passthrough item schemas keep animate/ctaAnimate/buttonAnimate and unknown keys through pageSchema.parse.",
   "confidence": "verified",
-  "reviewed_hash": "64ac8b847280",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" loc="230" blast_radius="low" current_hash="64ac8b847280" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Registry-keyed round-trip guard: asserts every HERO_CONTENT_FIELDS / SETTINGS_JSONB_FIELDS page field survives appPageToDbWrites -> reconstructed RPC -> rpcResponseToAppPage, and that the passthrough item schemas keep animate/ctaAnimate/buttonAnimate and unknown keys through pageSchema.parse.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/supabase/__tests__/adapters.roundtrip.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

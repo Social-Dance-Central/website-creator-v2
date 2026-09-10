@@ -6,7 +6,6 @@
   "path": "src/lib/__tests__/backup.test.ts",
   "purpose": "Test backup lib: saveBackup shape and full-page storage, getLatestBackup ordering and legacy section-only normalisation, rolling MAX_BACKUPS_PER_PAGE slot cap, clearBackups, and isBackupNewer comparisons.",
   "confidence": "verified",
-  "reviewed_hash": "0753867ea2d9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/backup.test.ts" language="ts" loc="129" blast_radius="low" current_hash="0753867ea2d9" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Test backup lib: saveBackup shape and full-page storage, getLatestBackup ordering and legacy section-only normalisation, rolling MAX_BACKUPS_PER_PAGE slot cap, clearBackups, and isBackupNewer comparisons.
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/lib/__tests__/backup.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

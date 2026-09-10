@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "468c2ff8ff95",
+  "reviewed_hash": "1d41d79e5ac7",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,12 +19,9 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" loc="180" blast_radius="medium" current_hash="468c2ff8ff95" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="1d41d79e5ac7" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - previewNavValue is used verbatim. The host controls preview navigation safety, CTA placement and hideNav/hideFooter; consent UI is excluded during preview.
 <!-- SEMANTIC:END purpose-notes -->
@@ -32,7 +29,7 @@ Compose public-page providers, theme variables, navigation, one main landmark, f
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageChrome (line 66, exported) — Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context. [verified]
+- [fn] PageChrome (exported) — Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,13 +96,7 @@ No direct test imports detected; transitive coverage is not measured here.
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

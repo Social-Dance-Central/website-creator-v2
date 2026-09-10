@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-video-fallback.ts",
   "purpose": "Track per-URL video load failure with a URL-keyed latch so swapping the src automatically resets the failed state.",
   "confidence": "verified",
-  "reviewed_hash": "d78539ea22e5",
+  "reviewed_hash": "34edaec04bd0",
   "symbols": {
     "useVideoFallback": {
       "purpose": "fn",
@@ -19,19 +19,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" loc="20" blast_radius="medium" current_hash="d78539ea22e5" review_status="verified">
+<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" blast_radius="medium" current_hash="34edaec04bd0" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Track per-URL video load failure with a URL-keyed latch so swapping the src automatically resets the failed state.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVideoFallback (line 10, exported) — fn [verified]
+- [fn] useVideoFallback (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +85,7 @@ Track per-URL video load failure with a URL-keyed latch so swapping the src auto
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 <!-- SEMANTIC:END change-protocol -->

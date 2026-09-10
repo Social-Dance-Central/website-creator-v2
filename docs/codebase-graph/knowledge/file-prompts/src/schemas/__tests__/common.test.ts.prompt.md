@@ -6,7 +6,6 @@
   "path": "src/schemas/__tests__/common.test.ts",
   "purpose": "Unit tests for src/schemas/common.ts leaf schemas: pricingTierSchema price coercion + legacy 'scroll' ctaType, plus smoke parses of the reused item schemas (social/faq/form-field/testimonial).",
   "confidence": "heuristic",
-  "reviewed_hash": "559653cf3db4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +13,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/common.test.ts" language="ts" loc="66" blast_radius="low" current_hash="559653cf3db4" review_status="verified" template="light">
-
-<purpose>
-<!-- AUTO:BEGIN purpose -->
-Unit tests for src/schemas/common.ts leaf schemas: pricingTierSchema price coercion + legacy 'scroll' ctaType, plus smoke parses of the reused item schemas (social/faq/form-field/testimonial).
-<!-- AUTO:END purpose -->
-</purpose>
+<file_context path="src/schemas/__tests__/common.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->

@@ -6,7 +6,7 @@
   "path": "src/lib/sanitize.ts",
   "purpose": "Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.",
   "confidence": "verified",
-  "reviewed_hash": "b6a199249400",
+  "reviewed_hash": "bef01e9891fc",
   "symbols": {
     "ensureIframeHook": {
       "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed).",
@@ -35,23 +35,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" loc="81" blast_radius="high" current_hash="b6a199249400" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="bef01e9891fc" review_status="verified">
 
 <purpose>
-<!-- AUTO:BEGIN purpose -->
-Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.
-<!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAllowedIframeSrc (line 6) — Accept an iframe src if it resolves to any real absolute host; reject only relative/empty/unparseable URLs. [verified]
-- [fn] ensureIframeHook (line 26) — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed). [verified]
-- [fn] sanitizeStrict (line 39, exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
-- [fn] sanitizePermissive (line 47, exported) — Sanitize with DOMPurify's html profile plus iframes from any host (empty/relative src dropped); forms/object/embed forbidden. [verified]
-- [fn] sanitizeEmbed (line 69, exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped. [verified]
+- [fn] isAllowedIframeSrc — Accept an iframe src if it resolves to any real absolute host; reject only relative/empty/unparseable URLs. [verified]
+- [fn] ensureIframeHook — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed). [verified]
+- [fn] sanitizeStrict (exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
+- [fn] sanitizePermissive (exported) — Sanitize with DOMPurify's html profile plus iframes from any host (empty/relative src dropped); forms/object/embed forbidden. [verified]
+- [fn] sanitizeEmbed (exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -104,13 +101,7 @@ Trusted Script/Shortcode execution remains an intentional editing-permission-con
 
 <change_protocol>
 <!-- AUTO:BEGIN change-protocol-default -->
-Before editing this file, read every high-criticality entry in <depended_on_by>.
-Do not rename or change the signature of exported symbols without updating every
-inbound `calls`/`imports` edge listed above. Any change touching names in
-<shared_state> requires re-checking every file that shares them. After editing,
-update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
-`npm run graph:build -- --stamp <file>`, and run the commands in <testing>.
-If a change would introduce an import cycle, stop and restructure instead.
+Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
 SECURITY BOUNDARY — any relaxation of allowed tags, attributes, URI patterns, or iframe hosts is a security change and MUST go through security review before merging.
