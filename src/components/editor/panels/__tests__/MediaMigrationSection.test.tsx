@@ -50,6 +50,9 @@ function makeStore(page: Page): EditorStoreApi {
   const state = {
     page,
     setPage: vi.fn((next: Page) => { state.page = next; }),
+    // The migration/repair flows write through replacePage (an edit, which keeps
+    // the document dirty), never setPage (a load, which resets it to clean).
+    replacePage: vi.fn((next: Page) => { state.page = next; }),
     updatePage: vi.fn(),
     markSaving: vi.fn(),
     markSaved: vi.fn(),
@@ -147,7 +150,7 @@ describe("MediaMigrationSection", () => {
       expect(mockFetch).toHaveBeenCalledExactlyOnceWith("/api/v1/health/diagnostics", {
         headers: { Authorization: "Bearer tok-123" },
       });
-      expect(store.getState().setPage).toHaveBeenCalledWith({
+      expect(store.getState().replacePage).toHaveBeenCalledWith({
         ...page,
         hero_image: "https://media.example.com/pages/page-1/media/img.jpg",
       });
@@ -165,7 +168,7 @@ describe("MediaMigrationSection", () => {
         expect(toast.error).toHaveBeenCalledWith("You must be signed in to repair media links");
       });
       expect(mockFetch).not.toHaveBeenCalled();
-      expect(store.getState().setPage).not.toHaveBeenCalled();
+      expect(store.getState().replacePage).not.toHaveBeenCalled();
       expect(mockSavePage).not.toHaveBeenCalled();
       expect(screen.getByRole("button", { name: /Fix media links/i })).toBeEnabled();
     });
@@ -195,7 +198,7 @@ describe("MediaMigrationSection", () => {
       await waitFor(() => {
         expect(toast.error).toHaveBeenCalledWith(`HTTP ${String(status)}`);
       });
-      expect(store.getState().setPage).not.toHaveBeenCalled();
+      expect(store.getState().replacePage).not.toHaveBeenCalled();
       expect(mockSavePage).not.toHaveBeenCalled();
     });
   });

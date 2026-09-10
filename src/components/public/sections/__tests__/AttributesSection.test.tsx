@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import AttributesSection from "@/components/public/sections/AttributesSection";
 import { PreviewNavProvider } from "@/components/public/PreviewNavContext";
+import { toAttributeItems } from "@/lib/public/section-items";
 
 // AttributesSection calls usePreviewNav() — no provider = null (no intercept).
 
@@ -18,14 +19,14 @@ describe("AttributesSection — empty state", () => {
 
   it("skips null and non-object items in the array", () => {
     const { getByText } = render(
-      <AttributesSection attributes={[null, 42, { label: "Valid" }]} />,
+      <AttributesSection attributes={toAttributeItems([null, 42, { label: "Valid" }])} />,
     );
     expect(getByText("Valid")).toBeTruthy();
   });
 
   it("skips object items that have no label string", () => {
     const { getByText } = render(
-      <AttributesSection attributes={[{ icon: "Star" }, { label: "Good" }]} />,
+      <AttributesSection attributes={toAttributeItems([{ icon: "Star" }, { label: "Good" }])} />,
     );
     expect(getByText("Good")).toBeTruthy();
   });
@@ -34,7 +35,7 @@ describe("AttributesSection — empty state", () => {
 describe("AttributesSection — string items", () => {
   it("renders a string item as a label", () => {
     const { getByText } = render(
-      <AttributesSection attributes={["Dance Studio"]} />,
+      <AttributesSection attributes={toAttributeItems(["Dance Studio"])} />,
     );
     expect(getByText("Dance Studio")).toBeTruthy();
   });

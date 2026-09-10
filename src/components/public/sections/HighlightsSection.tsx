@@ -1,37 +1,22 @@
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { getIconComponent } from "@/lib/public/icon-utils";
-
-interface HighlightItem {
-  text: string;
-  icon?: string;
-}
+import type { HighlightItem } from "@/types";
 
 interface HighlightsSectionProps {
-  highlights?: unknown[];
+  /** Normalized by `toHighlightItems` at the SectionRenderer boundary. */
+  highlights?: HighlightItem[];
   /** Cards in the card-grid row (2/3/4) when rendered inside one; undefined when full-width. */
   cardColumns?: number;
   displayMode?: string;
   alignment?: string;
 }
 
-function toHighlightItem(item: unknown): HighlightItem | null {
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.text !== "string") return null;
-  return {
-    text: obj.text,
-    icon: typeof obj.icon === "string" ? obj.icon : undefined,
-  };
-}
-
 export default function HighlightsSection({
-  highlights = [],
+  highlights: items = [],
   cardColumns,
   displayMode,
   alignment = "left",
 }: HighlightsSectionProps) {
-  const items = highlights.map(toHighlightItem).filter((x): x is HighlightItem => x !== null);
-
   if (!items.length) {
     return <p className="text-muted-foreground">No highlights added yet</p>;
   }

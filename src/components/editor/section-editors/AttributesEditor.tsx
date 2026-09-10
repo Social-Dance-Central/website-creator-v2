@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Plus, X, ExternalLink } from "lucide-react";
-import { getIconComponent } from "./iconUtils";
+import { getIconComponent } from "@/components/editor/shared/iconUtils";
 import { IconPicker } from "@/components/editor/shared/IconPicker";
 
 const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [

@@ -1,3 +1,14 @@
+/**
+ * @file iconUtils.ts
+ * @description The editor's curated icon registry: AVAILABLE_ICONS is the
+ * ordered, named list the shared <IconPicker> offers, and getIconComponent is
+ * re-exported from the public resolver so the picker, the editor preview and the
+ * published site all resolve a stored icon name identically.
+ *
+ * Lives under shared/ (not section-editors/) because IconPicker is a shared
+ * primitive — a shared component must never import from a leaf feature folder.
+ */
+
 import {
   Check, Star, Heart, Sparkles, Zap, Shield,
   Clock, MapPin, Wifi, Car, Accessibility, Music,

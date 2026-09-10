@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import DownloadsSection from "../DownloadsSection";
+import { toDownloadFiles } from "@/lib/public/section-items";
 
 describe("DownloadsSection", () => {
   it("renders empty state message when no files are provided", () => {
@@ -14,7 +15,7 @@ describe("DownloadsSection", () => {
   });
 
   it("renders empty state when all items have no url", () => {
-    const { getByText } = render(<DownloadsSection files={[{ name: "bad" }]} />);
+    const { getByText } = render(<DownloadsSection files={toDownloadFiles([{ name: "bad" }])} />);
     expect(getByText("No files available for download.")).toBeTruthy();
   });
 
@@ -78,7 +79,7 @@ describe("DownloadsSection", () => {
 
   it("skips null / non-object items in the files array", () => {
     const files = [null, "string", 42, { url: "https://example.com/f.pdf", name: "Good" }];
-    const { getAllByRole } = render(<DownloadsSection files={files} />);
+    const { getAllByRole } = render(<DownloadsSection files={toDownloadFiles(files)} />);
     expect(getAllByRole("link")).toHaveLength(1);
   });
 });

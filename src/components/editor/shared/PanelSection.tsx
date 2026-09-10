@@ -1,10 +1,12 @@
 /**
  * @file PanelSection.tsx
- * @description Editor-sidebar empty-state block. The former heading/division helpers
- * (`PanelSection`, `PanelDivisionHeading`, `CollapsibleDivision`, `panelHeadingClass`,
- * `panelDivisionClass`) were retired by the Editor Panel System refactor — every panel
- * now uses the shared <PanelGroup>/<PanelList> disclosure primitives, so only the
- * chrome-only `EmptyState` remains here.
+ * @description Editor-sidebar empty-state block. Despite the filename this module
+ * exports exactly one thing — the chrome-only `EmptyState` — and has one consumer,
+ * EditorSidebar, which renders it for every tab with no page loaded.
+ *
+ * Disclosure/heading structure lives elsewhere: use <PanelList> + <PanelGroup> for
+ * a panel's top-level groups and <PanelDivision> for stacked groups inside one
+ * PanelGroup body. Nothing new belongs in this file.
  */
 
 import type { ReactNode } from "react";

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import TestimonialsSection from "../TestimonialsSection";
+import { toTestimonialItems } from "@/lib/public/section-items";
 
 describe("TestimonialsSection — empty state", () => {
   it("renders the empty state when no testimonials are provided", () => {
@@ -15,7 +16,7 @@ describe("TestimonialsSection — empty state", () => {
 
   it("renders the empty state when all items are invalid (missing authorName)", () => {
     const { getByText } = render(
-      <TestimonialsSection testimonials={[{ quote: "Great!" }, null, 42]} />,
+      <TestimonialsSection testimonials={toTestimonialItems([{ quote: "Great!" }, null, 42])} />,
     );
     expect(getByText("No testimonials added yet")).toBeTruthy();
   });
@@ -122,7 +123,7 @@ describe("TestimonialsSection — multiple testimonials", () => {
       { authorName: "Kim", quote: "Loved it!" },
       { authorName: "Leo", quote: "Amazing!" },
     ];
-    const { getByText } = render(<TestimonialsSection testimonials={items} />);
+    const { getByText } = render(<TestimonialsSection testimonials={toTestimonialItems(items)} />);
     expect(getByText("Jake")).toBeTruthy();
     expect(getByText("Kim")).toBeTruthy();
     expect(getByText("Leo")).toBeTruthy();
@@ -135,7 +136,7 @@ describe("TestimonialsSection — multiple testimonials", () => {
       null,
     ];
     const { getByText, queryByText } = render(
-      <TestimonialsSection testimonials={items} />,
+      <TestimonialsSection testimonials={toTestimonialItems(items)} />,
     );
     expect(getByText("Valid Person")).toBeTruthy();
     expect(queryByText("No author name")).toBeNull();

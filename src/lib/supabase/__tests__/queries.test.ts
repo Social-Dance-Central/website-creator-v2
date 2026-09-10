@@ -124,6 +124,17 @@ vi.mock("../client", () => ({
   }),
 }));
 
+// `import type` is erased, so the hoisted vi.mock factory below can reference it.
+import type * as AdaptersModule from "../adapters";
+
+// Real adapters, but spy-able: the A-21 save floor guards against a serializer
+// that loses sections, which can only be provoked by controlling its output.
+vi.mock("../adapters", async (importOriginal) => {
+  const actual = await importOriginal<typeof AdaptersModule>();
+  return { ...actual, appPageToDbWrites: vi.fn(actual.appPageToDbWrites) };
+});
+
+import { appPageToDbWrites } from "../adapters";
 import {
   listMyPages,
   createPage,
@@ -476,6 +487,28 @@ describe("fetchPage", () => {
     expect(degraded.type).toBe("highlights");
     expect(degraded.content.highlights).toEqual([{ text: 123 }]);
   });
+
+  it("flags a load whose sections were dropped, so a save cannot silently delete them", async () => {
+    // A section whose `content` is not an object survives neither the strict nor
+    // the lenient schema, so it is dropped from the loaded page — and a save
+    // would then delete it server-side. The page must come back carrying the
+    // loadWarning that raises the recovery banner and makes savePage refuse.
+    rpc.mockResolvedValueOnce({
+      data: rpcPageWithSections([
+        { type: "about", content: { text: "Fine section" } },
+        { type: "about", content: "not-an-object" },
+      ]),
+      error: null,
+    });
+
+    const page = await fetchPage("p1");
+
+    expect(page?.sections).toHaveLength(1);
+    expect(page?.loadWarning).toEqual(expect.any(String));
+    await expect(savePage(page as NonNullable<typeof page>)).rejects.toThrow(
+      page?.loadWarning,
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -511,6 +544,21 @@ describe("savePage", () => {
     rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
 
     await expect(savePage(minimalPage as Parameters<typeof savePage>[0])).rejects.toThrow("save failed");
+  });
+
+  // A-21: the save deletes every baseline section absent from p_sections, so an
+  // empty p_sections wipes the page. Never send one while the in-memory page
+  // still has sections.
+  it("refuses to save when the page has sections but they serialize to none", async () => {
+    const page = {
+      ...minimalPage,
+      sections: [{ id: "s1", type: "text", label: "One", show: true, sort_order: 0, content: {} }],
+    } as unknown as Parameters<typeof savePage>[0];
+    const writes = appPageToDbWrites(page);
+    vi.mocked(appPageToDbWrites).mockReturnValueOnce({ ...writes, sections: [] });
+
+    await expect(savePage(page)).rejects.toThrow(/Refusing to save/);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

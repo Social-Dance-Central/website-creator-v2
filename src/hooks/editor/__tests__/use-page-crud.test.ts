@@ -9,9 +9,12 @@ import type { Page } from "@/types";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
-const { mockSavePageQuery } = vi.hoisted(() => ({
+const { mockSavePageQuery, mockToast } = vi.hoisted(() => ({
   mockSavePageQuery: vi.fn(),
+  mockToast: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
+
+vi.mock("sonner", () => ({ toast: mockToast }));
 
 vi.mock("@/lib/supabase/queries", () => ({
   savePage: mockSavePageQuery,
@@ -92,8 +95,11 @@ describe("usePageCrud.savePage", () => {
     expect(store.getState().saveStatus).toBe("clean");
   });
 
-  it("returns false and marks error when the query fails", async () => {
-    mockSavePageQuery.mockRejectedValue(new Error("Save failed"));
+  // A-27: a failed explicit save used to be entirely invisible — the query
+  // swallowed the Postgres error into `false` and nothing surfaced it. The
+  // reason must reach the user, not just the save-status dot.
+  it("returns false, marks error and toasts the reason when the query fails", async () => {
+    mockSavePageQuery.mockRejectedValue(new Error("permission denied for save_full_page"));
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -106,6 +112,26 @@ describe("usePageCrud.savePage", () => {
 
     expect(outcome).toBe(false);
     expect(store.getState().saveStatus).toBe("error");
+    expect(store.getState().saveError).toBe("permission denied for save_full_page");
+    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
+      description: "permission denied for save_full_page",
+    });
+  });
+
+  it("toasts a fallback description when the failure is not an Error", async () => {
+    mockSavePageQuery.mockRejectedValue("nope");
+    const store = createEditorStore();
+    store.getState().setPage(createTestPage());
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.savePage();
+    });
+
+    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
+      description: "Couldn't save. Please try again.",
+    });
   });
 
   it("returns false and marks error when the query throws", async () => {
