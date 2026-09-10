@@ -48,9 +48,11 @@ function shortHash(input: string): string {
 }
 
 /**
- * Build a collision-safe filename for a source URL: `{hash}-{basename}`, where
- * basename is the last path segment of the URL (sanitized). Falls back to a
- * generic name when the URL has no usable basename.
+ * Build a collision-resistant filename for a source URL: `{hash}-{basename}`,
+ * where basename is the last path segment of the URL (sanitized). Falls back
+ * to a generic name when the URL has no usable basename. As noted on
+ * {@link shortHash}, the hash is not collision-free, so a same-tenant
+ * overwrite is still possible.
  */
 function deriveMigrationFilename(url: string): string {
   let basename = "file";
@@ -267,17 +269,19 @@ router.post(
 const generateVariantsSchema = z.object({
   pageId: z.string().uuid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
-  // R2 key. Non-R2 / non-raster URLs are dropped. Batched so a big gallery drop
-  // enqueues in a single pg-boss connection.
+  // R2 key. Non-R2 / non-raster URLs are dropped. One request can cover a whole
+  // gallery drop, but each resolved key is still enqueued via its own awaited
+  // `enqueue()` call in a sequential loop (see below), not a single batched
+  // insert.
   urls: z.array(z.string().url()).min(1).max(200),
 });
 
 /**
  * Enqueue background jobs to generate resized WebP variants for just-uploaded
- * images. Fire-and-forget from the client (batched once per drop): a
- * missing/failed enqueue only means the public renderer falls back to
- * Cloudflare runtime transforms, never a failed upload. Non-R2 (foreign/legacy)
- * and non-raster (svg/gif) URLs are silently dropped.
+ * images. Fire-and-forget from the client (one request per drop, covering the
+ * whole gallery): a missing/failed enqueue only means the public renderer
+ * falls back to Cloudflare runtime transforms, never a failed upload. Non-R2
+ * (foreign/legacy) and non-raster (svg/gif) URLs are silently dropped.
  */
 router.post(
   "/generate-image-variants",
@@ -320,8 +324,11 @@ router.post(
         res.json({ enqueued: 0, reason: "queue-unavailable" });
         return;
       }
-      // One job per key on the shared web pg-boss instance (single process-wide
-      // pool). Retry policy comes from queuePolicy() inside enqueue() itself.
+      // One job per key, enqueued sequentially (awaited one at a time, not a
+      // single batched pg-boss insert) on the shared web pg-boss instance
+      // (single process-wide pool). Retry policy comes from queuePolicy()
+      // inside enqueue() itself. Perf follow-up: switch to a single
+      // boss.insert() call for the whole batch.
       for (const key of keys) {
         await enqueue(QUEUES.generateImageVariants, { key, pageId, userId: req.user?.id });
       }
