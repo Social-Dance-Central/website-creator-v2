@@ -137,6 +137,30 @@ the only thing that establishes ordering — always use a timestamp later than e
 [`supabase/README.md`](supabase/README.md) is the generated index of which migration currently owns
 each function, policy, and enum.
 
+**Migrations auto-apply on deploy.** There is no manual `supabase db push` step in the pipeline — a
+merged migration runs against the environment automatically. (Some older migration file headers still
+say "APPLY MANUALLY"; that is stale — ignore it.) So a broken or skipped migration is a silent
+production bug, not something a human catches while applying it by hand.
+
+**The runner keys on the 14-digit numeric version, and a duplicate version is _silently skipped_,
+not errored.** If two files share the same `YYYYMMDDHHMMSS` prefix (easy to do when two branches each
+pick "latest + 1" independently), whichever applied first wins and the second never runs — no error,
+no log you'll notice. This actually shipped: `20260911030000_add_collaborator_allow_admin` collided
+with `20260911030000_navigation_trigger_perf` (merged from a sibling branch); the collaborator one was
+skipped, so the RPC kept its old owner-only gate and admins hit `42501`. Fixed by renumbering to
+`20260911040000`. To avoid it:
+
+- Pick your version above the max on **latest `origin/main`**, not your branch — `git fetch origin main`
+  first, because a sibling branch may have taken the next slot since you branched.
+- Before committing, check the prefix is unique:
+  ```bash
+  git ls-tree --name-only origin/main supabase/migrations/ \
+    | sed -E 's#.*/##; s/_.*//' | sort | uniq -d   # empty output = no duplicate versions
+  ```
+- Symptom triage for a "function behaves like the old version" bug: the migration was likely skipped
+  on a version collision — confirm with the command above and the deployed project's applied-migrations
+  list (Studio → Database → Migrations) before assuming the SQL is wrong.
+
 **Functions are redefined by `CREATE OR REPLACE` across many migrations.** `save_full_page` has six
 definitions, `get_full_page` three. Never read the oldest one and assume it is live. Find the
 current definition first:
