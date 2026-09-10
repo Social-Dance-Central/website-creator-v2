@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 import PricingSectionImpl from "../PricingSection";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import type { EffectiveColors, StyleSettings } from "@/types";
+import { toPricingTiers } from "@/lib/public/section-items";
 
 // Minimal fixtures — PricingSection now builds its style helpers via
 // usePublicStyles(styleSettings, colors), so both are required props. Injected
@@ -29,17 +30,20 @@ const STYLE_PROPS = { styleSettings: STYLE_SETTINGS, effectiveColors: EFFECTIVE_
 // be repeated on every literal; runtime still receives them.
 const PricingSection = PricingSectionImpl as unknown as ComponentType<Record<string, unknown>>;
 
-function withStyle(ui: ReactElement) {
+function withStyle(ui: ReactElement<Record<string, unknown>>) {
   // cloneElement's props win only for the injected keys; tiers/columns on `ui`
-  // are preserved (no key overlap).
-  return cloneElement(ui, STYLE_PROPS);
+  // are preserved (no key overlap). `tiers` are written here as RAW stored tiers,
+  // so they go through the same boundary normalizer SectionRenderer applies
+  // (toPricingTiers) before reaching the component.
+  const raw = (ui.props as { tiers?: unknown[] }).tiers;
+  return cloneElement(ui, raw ? { ...STYLE_PROPS, tiers: toPricingTiers(raw) } : STYLE_PROPS);
 }
 
-function wrap(ui: ReactElement) {
+function wrap(ui: ReactElement<Record<string, unknown>>) {
   return render(<MemoryRouter>{withStyle(ui)}</MemoryRouter>);
 }
 
-function wrapLang(ui: ReactElement, lang: string) {
+function wrapLang(ui: ReactElement<Record<string, unknown>>, lang: string) {
   return render(
     <MemoryRouter>
       <PublicLanguageProvider value={lang}>{withStyle(ui)}</PublicLanguageProvider>
@@ -63,7 +67,7 @@ describe("PricingSection — button effect cohesion", () => {
     const { getByRole } = render(
       <MemoryRouter>
         <PricingSection
-          tiers={[{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com" }]}
+          tiers={toPricingTiers([{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com" }])}
           styleSettings={animatedSettings}
           effectiveColors={EFFECTIVE_COLORS}
         />

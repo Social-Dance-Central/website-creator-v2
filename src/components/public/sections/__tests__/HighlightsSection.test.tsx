@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import HighlightsSection from "../HighlightsSection";
+import { toHighlightItems } from "@/lib/public/section-items";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -31,7 +32,7 @@ describe("HighlightsSection — empty state", () => {
 
   it("filters out malformed highlight items that lack a text field", () => {
     const { getByText } = render(
-      <HighlightsSection highlights={[{ notText: "foo" }, null, 42]} />,
+      <HighlightsSection highlights={toHighlightItems([{ notText: "foo" }, null, 42])} />,
     );
     // All items filtered → empty state
     expect(getByText("No highlights added yet")).toBeTruthy();

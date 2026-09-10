@@ -6,12 +6,8 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "4649d7a19917",
+  "reviewed_hash": "437e641a73a9",
   "symbols": {
-    "getContent": {
-      "purpose": "safely extracts section.content as Record<string,unknown>",
-      "confidence": "verified"
-    },
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
       "confidence": "verified"
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="362" blast_radius="medium" current_hash="4649d7a19917" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="455" blast_radius="medium" current_hash="437e641a73a9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +35,15 @@ Adapt section content and render environment into props for the typed lazy publi
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns only content/environment adaptation and fallback behavior.
+Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields` + `readStr`/`readNum`/`readBool`/`readArr` from `src/lib/public/section-fields.ts`) and normalizes every list ONCE through `src/lib/public/section-items.ts`, instead of reading a `Record<string, unknown>` through blind coercers and letting each section component re-parse its own items.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] UnknownSectionFallback (line 46) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 54) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 60) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] SectionRenderer (line 68, exported) — Adapt section records into concrete public component props and structural or unknown fallbacks. [verified]
+- [fn] UnknownSectionFallback (line 92) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 100) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] SectionRenderer (line 108, exported) — Adapt section records into concrete public component props and structural or unknown fallbacks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +53,30 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/coerce.ts::arr (calls, medium)
 - -> src/lib/public/coerce.ts::bool (calls, medium)
-- -> src/lib/public/coerce.ts::num (calls, medium)
 - -> src/lib/public/coerce.ts::str (calls, medium)
+- -> src/lib/public/coerce.ts::toStringArray (calls, medium)
+- -> src/lib/public/section-fields.ts::readArr (calls, medium)
+- -> src/lib/public/section-fields.ts::readBool (calls, medium)
+- -> src/lib/public/section-fields.ts::readLegacy (calls, medium)
+- -> src/lib/public/section-fields.ts::readNum (calls, medium)
+- -> src/lib/public/section-fields.ts::readRaw (calls, medium)
+- -> src/lib/public/section-fields.ts::readStr (calls, medium)
+- -> src/lib/public/section-fields.ts::sectionFields (calls, medium)
+- -> src/lib/public/section-items.ts::toAttributeItems (calls, medium)
+- -> src/lib/public/section-items.ts::toCustomDetails (calls, medium)
+- -> src/lib/public/section-items.ts::toDownloadFiles (calls, medium)
+- -> src/lib/public/section-items.ts::toFaqItems (calls, medium)
+- -> src/lib/public/section-items.ts::toFormFields (calls, medium)
+- -> src/lib/public/section-items.ts::toHighlightItems (calls, medium)
+- -> src/lib/public/section-items.ts::toLinkItems (calls, medium)
+- -> src/lib/public/section-items.ts::toPricingTiers (calls, medium)
+- -> src/lib/public/section-items.ts::toSpamProtection (calls, medium)
+- -> src/lib/public/section-items.ts::toTestimonialItems (calls, medium)
 - -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
+- -> src/lib/public/section-fields.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -91,7 +106,11 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 - `isFullWidth` is derived from `section.layout === "full-width"`.
 - The `SECTION_TYPE.HERO` case requires the `page` prop; it renders null without it — callers must pass page for hero sections.
 - `SECTION_TYPE.EMPTY` renders null (spacer card).
-- Helper functions `str/num/bool/arr` are pure type-narrowing utilities; they never throw.
+- Content is read through `sectionFields(section, type)` + `readStr`/`readNum`/`readBool`/`readArr`, which check the KEY and its DECLARED schema type at compile time and the VALUE at runtime. `case`s must switch on the local `const type = section.type` (not `section.type` directly) — that is what narrows the literal and selects the content schema.
+- The narrowing is compile-time only and stays sound because every reader re-checks the value; a section whose content would fail `sectionSchema` renders exactly as before. Do NOT swap this for a render-time `sectionSchema.safeParse` (see the invariants of `src/lib/public/section-fields.ts` — it would break exported sites).
+- `readRaw` / `readLegacy` are the two escape hatches and each call must justify itself: `readLegacy(c, "images")` keeps the pre-rename enhanced-gallery key alive, and `bool(readRaw(c, "enhancedGalleryOverlayText"))` preserves a KNOWN schema/renderer disagreement (the schema declares a string) whose visual fix is owned elsewhere.
+- List props are normalized ONCE here via `src/lib/public/section-items.ts`; section components must not re-parse them.
+- The remaining `str/bool/arr` coercer calls are pure type-narrowing utilities used only on values that come through an escape hatch; they never throw.
 - Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.
 - ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
 - Typed lazy imports and warming are declared in `section-loaders.ts`; imported components keep their concrete prop types, so JSX here is checked against the real module contract.
@@ -101,10 +120,10 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 103-338: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
+- Lines 139-451: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
 - New types require both an exhaustive loader entry in `section-loaders.ts` and a content-adaptation case here; the validation-first section generator updates both.
-- Lines 319-330: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
-- Lines 95-100: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
+- Lines 422-433: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
+- Lines 126-131: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -112,6 +131,7 @@ Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
+- src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

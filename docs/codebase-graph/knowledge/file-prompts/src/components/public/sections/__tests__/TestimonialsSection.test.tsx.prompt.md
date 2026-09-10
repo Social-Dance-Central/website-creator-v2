@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/TestimonialsSection.test.tsx",
   "purpose": "Verify TestimonialsSection renders quotes, author metadata, avatar initials, star ratings, and filters invalid or blank items.",
   "confidence": "verified",
-  "reviewed_hash": "9791daf7644f",
+  "reviewed_hash": "977255507314",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/TestimonialsSection.test.tsx" language="tsx" loc="168" blast_radius="low" current_hash="9791daf7644f" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/TestimonialsSection.test.tsx" language="tsx" loc="169" blast_radius="low" current_hash="977255507314" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Verify TestimonialsSection renders quotes, author metadata, avatar initials, sta
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/TestimonialsSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

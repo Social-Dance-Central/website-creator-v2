@@ -6,22 +6,14 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "68c7a80d7936",
+  "reviewed_hash": "f452c723a700",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
       "confidence": "verified"
     },
     "FormSection": {
-      "purpose": "Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection.",
-      "confidence": "verified"
-    },
-    "toFormFields": {
-      "purpose": "Filters unknown[] to FormField[] requiring an id property.",
-      "confidence": "verified"
-    },
-    "toSpamProtection": {
-      "purpose": "Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3.",
+      "purpose": "Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread).",
       "confidence": "verified"
     }
   },
@@ -31,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="462" blast_radius="medium" current_hash="68c7a80d7936" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="436" blast_radius="medium" current_hash="f452c723a700" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +35,8 @@ Submit public form values by saved page and section identity.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toFormFields (line 49) — Filters unknown[] to FormField[] requiring an id property. [verified]
-- [fn] toSpamProtection (line 55) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
-- [fn] cls (line 60) — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (line 64, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
+- [fn] cls (line 36) — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (line 40, exported) — Public section renderer; renders the pre-normalised fields, runs client validation plus honeypot/time spam checks, and posts only formData, pageId and sectionId (notificationEmail, emailSubject and pageTitle are still accepted as props but deliberately unread). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,6 +65,8 @@ Submit public form values by saved page and section identity.
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -93,8 +85,7 @@ Submit public form values by saved page and section identity.
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Send only pageId, sectionId and formData. Notification recipient, subject and definitions are resolved server-side. Preserve public validation and success/failure UI.
-Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
+`fields` and `spamProtection` arrive already normalised from the SectionRenderer boundary (`toFormFields` / `toSpamProtection` in `src/lib/public/section-items.ts`); an absent `spamProtection` falls back to the shared `DEFAULT_SPAM_PROTECTION` (honeypot + time check + 3s), so changing that default changes every legacy form. Send only pageId, sectionId and formData to POST /api/v1/submit-form, shared by hosted and exported servers: notification recipient, subject, page/form title and field definitions are resolved server-side from the stored form, never from the request body. Hosted requests require valid UUIDs and a visible form on a published page. `notificationEmail`, `emailSubject` and `pageTitle` stay on the props interface because SectionRenderer still passes them, but they are deliberately unread and must not re-enter the payload. Preserve public validation and the success/failure UI. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
