@@ -23,7 +23,7 @@ import {
 } from "../../shared/r2-media.js";
 import { mediaKeyPrefixForPage, mediaUploadPathForPage } from "../../shared/media-keys.js";
 import { isRasterKey } from "../../shared/image-variants.js";
-import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { enqueue, enqueueMany, isQueueConfigured } from "../services/job-queue.js";
 import { QUEUES } from "../../shared/queue-policy.js";
 import { getLogger } from "../../shared/logger.js";
 
@@ -270,9 +270,8 @@ const generateVariantsSchema = z.object({
   pageId: z.string().uuid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
   // R2 key. Non-R2 / non-raster URLs are dropped. One request can cover a whole
-  // gallery drop, but each resolved key is still enqueued via its own awaited
-  // `enqueue()` call in a sequential loop (see below), not a single batched
-  // insert.
+  // gallery drop; all resolved keys are enqueued in a single batched pg-boss
+  // insert (see enqueueMany below), so the 200 cap is one INSERT, not 200.
   urls: z.array(z.string().url()).min(1).max(200),
 });
 
@@ -324,14 +323,15 @@ router.post(
         res.json({ enqueued: 0, reason: "queue-unavailable" });
         return;
       }
-      // One job per key, enqueued sequentially (awaited one at a time, not a
-      // single batched pg-boss insert) on the shared web pg-boss instance
-      // (single process-wide pool). Retry policy comes from queuePolicy()
-      // inside enqueue() itself. Perf follow-up: switch to a single
-      // boss.insert() call for the whole batch.
-      for (const key of keys) {
-        await enqueue(QUEUES.generateImageVariants, { key, pageId, userId: req.user?.id });
-      }
+      // One job per key, but enqueued as a SINGLE batched pg-boss insert on the
+      // shared web instance (single process-wide pool) rather than an awaited
+      // send() loop — a large gallery upload otherwise fired up to 200 single-row
+      // INSERTs against the session-pooler-capped pool, spiking Postgres CPU.
+      // Retry/retention/policy come from the queue row via enqueueMany().
+      await enqueueMany(
+        QUEUES.generateImageVariants,
+        keys.map((key) => ({ key, pageId, userId: req.user?.id })),
+      );
 
       res.json({ enqueued: keys.length });
     } catch (error) {

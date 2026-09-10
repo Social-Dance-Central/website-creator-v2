@@ -121,6 +121,46 @@ export async function enqueue(
 }
 
 /**
+ * Batch-enqueue many jobs on ONE queue in a single multi-row INSERT
+ * (`boss.insert()`), instead of an awaited `send()` loop that fires one INSERT
+ * per job. Used by fan-out producers like gallery image-variant generation,
+ * where one upload can enqueue up to 200 keys: a serial loop there was up to
+ * 200 single-row INSERTs against the session-pooler-capped pool, spiking
+ * Postgres CPU. One `insert()` collapses that to a single round-trip.
+ *
+ * Behaviour matches {@link enqueue}: pg-boss `insert()` (plans.js insertJobs)
+ * COALESCEs each job's retention (`keep_until` ← queue `retention_minutes`),
+ * `policy`, retry, expiry and dead-letter FROM THE QUEUE ROW we create here, so
+ * the per-job options only need the fields `JobInsert` accepts. `retentionDays`
+ * (a send-only spelling absent from `JobInsert`) is therefore supplied by the
+ * queue row, not per job — identical to the `send()` path's floor.
+ *
+ * NOTE: `insert()` resolves to void (no per-job ids), so unlike `enqueue()` it
+ * can't assert each job was individually accepted; a DB/constraint error still
+ * rejects the whole batch. A `[]` input is a no-op.
+ */
+export async function enqueueMany(queue: QueueName, dataItems: readonly object[]): Promise<void> {
+  if (dataItems.length === 0) return;
+  const boss = await getBoss();
+  if (!ensuredQueues.has(queue)) {
+    await boss.createQueue(DEAD_LETTER_QUEUE);
+    await boss.createQueue(queue, queueRowPolicy(queue));
+    ensuredQueues.add(queue);
+  }
+  const policy = queuePolicy(queue);
+  const jobs: PgBoss.JobInsert[] = dataItems.map((data) => ({
+    name: queue,
+    data,
+    retryLimit: policy.retryLimit,
+    retryDelay: policy.retryDelay,
+    retryBackoff: policy.retryBackoff,
+    expireInSeconds: policy.expireInSeconds,
+    deadLetter: policy.deadLetter,
+  }));
+  await boss.insert(jobs);
+}
+
+/**
  * Liveness probe for the Postgres backend, reusing the shared pg-boss pool.
  *
  * pg-boss is the only thing that opens raw Postgres connections here, and it

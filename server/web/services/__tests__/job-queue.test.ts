@@ -56,6 +56,7 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
     const dbClose = vi.fn(async () => undefined);
     const createQueue = vi.fn(async () => undefined);
     const send = vi.fn(async () => "job-id");
+    const insert = vi.fn<(jobs: unknown[]) => Promise<undefined>>(async () => undefined);
     vi.doMock("pg-boss", () => ({
       default: class PgBossMock {
         constructor(options: unknown) { ctor(options); }
@@ -64,12 +65,13 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
         stop = stop;
         createQueue = createQueue;
         send = send;
+        insert = insert;
         getDb = () => ({ opened: true, close: dbClose, executeSql: async () => ({ rows: [] }) });
       },
     }));
     vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:1/test");
     const mod = await import("../job-queue.js");
-    return { mod, ctor, stop, dbClose, createQueue, send };
+    return { mod, ctor, stop, dbClose, createQueue, send, insert };
   }
 
   afterEach(() => {
@@ -106,6 +108,44 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
     expect(ctor).toHaveBeenCalledTimes(2);
     expect(send).toHaveBeenCalledWith("generate-export", { jobId: "j2" }, expect.objectContaining({ retryLimit: 3, deadLetter: "failed-jobs" }));
     await mod.stopWebBoss();
+  });
+
+  it("enqueueMany batches N jobs into ONE insert() call, creating the queue once", async () => {
+    const { mod, createQueue, insert, send } = await mockPgBoss(async () => undefined);
+    const items = [
+      { key: "a", pageId: "p", userId: "u" },
+      { key: "b", pageId: "p", userId: "u" },
+      { key: "c", pageId: "p", userId: "u" },
+    ];
+    await mod.enqueueMany("generate-image-variants", items);
+
+    // Never falls back to per-job send().
+    expect(send).not.toHaveBeenCalled();
+    // A single multi-row insert carrying every job (exact 3-element array), each
+    // stamped with the queue's send-side policy (retry + dead-letter); retention/
+    // policy come from the queue row.
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(insert).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: "generate-image-variants",
+        data: { key: "a", pageId: "p", userId: "u" },
+        retryLimit: 3,
+        deadLetter: "failed-jobs",
+      }),
+      expect.objectContaining({ name: "generate-image-variants", data: { key: "b", pageId: "p", userId: "u" } }),
+      expect.objectContaining({ name: "generate-image-variants", data: { key: "c", pageId: "p", userId: "u" } }),
+    ]);
+    // Dead-letter sink + the work queue are ensured exactly once for the batch.
+    expect(createQueue).toHaveBeenCalledWith("failed-jobs");
+    expect(createQueue).toHaveBeenCalledWith("generate-image-variants", expect.objectContaining({ name: "generate-image-variants" }));
+    await mod.stopWebBoss();
+  });
+
+  it("enqueueMany is a no-op on an empty batch (no pool, no insert)", async () => {
+    const { mod, ctor, insert } = await mockPgBoss(async () => undefined);
+    await mod.enqueueMany("generate-image-variants", []);
+    expect(ctor).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("refuses to build a new pool once shutdown has begun", async () => {
