@@ -111,6 +111,45 @@ describe("SignIn page — invite-only sign-in", () => {
     );
   });
 
+  it("defaults emailRedirectTo to the current origin when no canonical origin is set", async () => {
+    const { getByLabelText, getByRole, findByText } = wrap(<SignIn />);
+    const input = getByLabelText(/email/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "known@example.com" } });
+    fireEvent.click(getByRole("button", { name: /send magic link/i }));
+    await findByText(/check your email/i);
+    expect(mockSignInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        }),
+      }),
+    );
+  });
+
+  it("pins emailRedirectTo to the canonical origin when configured", async () => {
+    vi.stubEnv(
+      "VITE_EDITOR_CANONICAL_ORIGIN",
+      "https://websitecreator.socialdancecentral.com",
+    );
+    try {
+      const { getByLabelText, getByRole, findByText } = wrap(<SignIn />);
+      const input = getByLabelText(/email/i) as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "known@example.com" } });
+      fireEvent.click(getByRole("button", { name: /send magic link/i }));
+      await findByText(/check your email/i);
+      expect(mockSignInWithOtp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          options: expect.objectContaining({
+            emailRedirectTo:
+              "https://websitecreator.socialdancecentral.com/auth/callback",
+          }),
+        }),
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("shows an explicit 'not registered' message for an unregistered email", async () => {
     mockSignInWithOtp.mockResolvedValue({
       error: Object.assign(new Error("Signups not allowed for otp"), {

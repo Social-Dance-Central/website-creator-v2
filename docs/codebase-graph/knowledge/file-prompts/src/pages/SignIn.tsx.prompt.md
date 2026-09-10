@@ -6,7 +6,7 @@
   "path": "src/pages/SignIn.tsx",
   "purpose": "Provide the magic-link email sign-in form; redirects to /edit if already authenticated.",
   "confidence": "verified",
-  "reviewed_hash": "0fc89e8fe3e2",
+  "reviewed_hash": "b06e2153c789",
   "symbols": {
     "BrandWordmark": {
       "purpose": "internal SDC stacked wordmark",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="0fc89e8fe3e2" review_status="verified">
+<file_context path="src/pages/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="b06e2153c789" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,12 +43,14 @@
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/lib/editor/canonical-origin.ts::getEditorBaseOrigin (calls, medium)
 - -> src/lib/errors.ts::getErrorMessage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/components/editor/shared/KineticDecor.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
+- -> src/lib/editor/canonical-origin.ts (imports, medium)
 - -> src/lib/errors.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -70,7 +72,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Sends a Supabase OTP magic link with `emailRedirectTo: ${origin}/auth/callback` — the redirect target must match the allowed redirect URLs configured in the Supabase project dashboard.
+- Sends a Supabase OTP magic link with `emailRedirectTo: ${getEditorBaseOrigin()}/auth/callback` — the origin comes from `src/lib/editor/canonical-origin.ts` (the canonical editor origin in prod, else `window.location.origin`), NOT directly from `window.location.origin`. This pins the link to one host so the per-origin session is not split; the target must match the allowed redirect URLs configured in the Supabase project dashboard.
 - On mount, checks for an existing session and immediately navigates to `/edit` if one is found — prevents double sign-in for already-authenticated users.
 - Authentication is magic-link only (no password); `signInWithOtp` is the sole auth path.
 - Sign-in is invite-only: `signInWithOtp` is called with `shouldCreateUser: false`, so an unknown email never auto-creates an `auth.users` row. Legitimate users must be provisioned out-of-band (Supabase dashboard). An unregistered email fails with `AuthApiError` code `otp_disabled` ("Signups not allowed for otp"), which is surfaced as the explicit "This email isn't registered — contact support for access." toast.
@@ -80,7 +82,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 53–56: `emailRedirectTo` uses `window.location.origin` — in production this must match Supabase allowed redirect URLs exactly; a trailing slash mismatch will silently fail auth.
+- `emailRedirectTo` uses `getEditorBaseOrigin()` (canonical origin in prod via `VITE_EDITOR_CANONICAL_ORIGIN`, else `window.location.origin`) — in production this must match Supabase allowed redirect URLs exactly; a trailing slash mismatch will silently fail auth.
 - Lines 37–45: session check on mount uses `getSession()` not `onAuthStateChange`; there is no subscription cleanup, so if the session is established asynchronously (e.g. OAuth) after mount, the redirect will not fire.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
