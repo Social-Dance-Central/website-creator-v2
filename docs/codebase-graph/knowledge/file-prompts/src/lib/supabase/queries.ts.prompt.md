@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "9d061cdf23c1",
+  "reviewed_hash": "807f33f88862",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="9d061cdf23c1" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="807f33f88862" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -101,6 +101,7 @@
 - [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
 - [fn] checkIsAdmin (exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
 - [fn] listCollaborators (exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] describeAddCollaboratorError — Map an `add_collaborator` RPC error to a human message. [docstring]
 - [fn] addCollaborator (exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
 - [fn] removeCollaborator (exported) — Delete a page_collaborators row by id. [verified]
 - [fn] updateCollaboratorRole (exported) — Change a collaborator's role. [docstring]

@@ -100,7 +100,24 @@ describe("addCollaborator", () => {
   it("throws a friendly Error when the RPC errors", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { message: "not authorized" } });
     await expect(addCollaborator("page-1", "x@y.com", "editor")).rejects.toThrow(
-      /Couldn't add collaborator/,
+      /Couldn't add collaborator: not authorized/,
+    );
+  });
+
+  it("maps a 42501 permission error to a clear message", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "42501", message: "not authorized" } });
+    await expect(addCollaborator("page-1", "x@y.com", "editor")).rejects.toThrow(
+      /don't have permission to add collaborators/,
+    );
+  });
+
+  it("maps a PostgREST missing-function error to a migration hint", async () => {
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: "PGRST202", message: "Could not find the function public.add_collaborator" },
+    });
+    await expect(addCollaborator("page-1", "x@y.com", "editor")).rejects.toThrow(
+      /migration hasn't been applied/,
     );
   });
 });
