@@ -56,6 +56,7 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
     const dbClose = vi.fn(async () => undefined);
     const createQueue = vi.fn(async () => undefined);
     const send = vi.fn(async () => "job-id");
+    const insert = vi.fn(async () => undefined);
     vi.doMock("pg-boss", () => ({
       default: class PgBossMock {
         constructor(options: unknown) { ctor(options); }
@@ -64,12 +65,13 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
         stop = stop;
         createQueue = createQueue;
         send = send;
+        insert = insert;
         getDb = () => ({ opened: true, close: dbClose, executeSql: async () => ({ rows: [] }) });
       },
     }));
     vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:1/test");
     const mod = await import("../job-queue.js");
-    return { mod, ctor, stop, dbClose, createQueue, send };
+    return { mod, ctor, stop, dbClose, createQueue, send, insert };
   }
 
   afterEach(() => {
@@ -118,5 +120,78 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
     await expect(mod.checkQueueConnection()).rejects.toThrow(/shutting down/);
     await expect(mod.enqueue("generate-export", { jobId: "j2" })).rejects.toThrow(/shutting down/);
     expect(ctor).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("enqueueMany (mocked pg-boss)", () => {
+  /** Register a pg-boss mock for this test only; afterEach resets modules + unmocks. */
+  async function mockPgBoss() {
+    const createQueue = vi.fn(async () => undefined);
+    const insert = vi.fn<(jobs: Array<Record<string, unknown>>) => Promise<undefined>>(async () => undefined);
+    vi.doMock("pg-boss", () => ({
+      default: class PgBossMock {
+        on = vi.fn();
+        start = vi.fn(async () => undefined);
+        stop = vi.fn(async () => undefined);
+        createQueue = createQueue;
+        insert = insert;
+        getDb = () => ({ opened: true, close: async () => undefined, executeSql: async () => ({ rows: [] }) });
+      },
+    }));
+    vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:1/test");
+    const mod = await import("../job-queue.js");
+    return { mod, createQueue, insert };
+  }
+
+  afterEach(() => {
+    vi.doUnmock("pg-boss");
+  });
+
+  it("enqueues every item in a single insert() call carrying the queue's retry/expiry/dead-letter policy", async () => {
+    const { mod, createQueue, insert } = await mockPgBoss();
+
+    await mod.enqueueMany("generate-image-variants", [
+      { key: "a.jpg" },
+      { key: "b.jpg" },
+      { key: "c.jpg" },
+    ]);
+
+    // Queue creation mirrors enqueue(): dead-letter sink + the queue itself,
+    // stamped with the same queueRowPolicy() the per-item path uses.
+    expect(createQueue).toHaveBeenCalledWith("failed-jobs");
+    expect(createQueue).toHaveBeenCalledWith(
+      "generate-image-variants",
+      expect.objectContaining({ policy: "standard", retryLimit: 3, deadLetter: "failed-jobs" }),
+    );
+
+    // A single round-trip for all 3 items, each row spelling out the same
+    // policy queuePolicy() would apply per-item via send().
+    expect(insert).toHaveBeenCalledTimes(1);
+    const jobs = insert.mock.calls[0]![0];
+    expect(jobs).toHaveLength(3);
+    for (const [i, key] of ["a.jpg", "b.jpg", "c.jpg"].entries()) {
+      expect(jobs[i]).toMatchObject({
+        name: "generate-image-variants",
+        data: { key },
+        retryLimit: 3,
+        retryDelay: 60,
+        retryBackoff: true,
+        expireInSeconds: 3600,
+        deadLetter: "failed-jobs",
+      });
+    }
+  });
+
+  it("does not open a pool or call insert() for an empty batch", async () => {
+    const { mod, createQueue, insert } = await mockPgBoss();
+    await mod.enqueueMany("generate-image-variants", []);
+    expect(createQueue).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a short-policy queue, which insert() cannot dedup the way send() does", async () => {
+    const { mod, insert } = await mockPgBoss();
+    await expect(mod.enqueueMany("push-to-github", [{ x: 1 }])).rejects.toThrow(/standard-policy/);
+    expect(insert).not.toHaveBeenCalled();
   });
 });

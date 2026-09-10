@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/job-queue.ts",
-  "purpose": "Reuse the web pg-boss pool and enqueue every job with an explicit shared queue policy.",
+  "purpose": "Reuse the web pg-boss pool and enqueue every job (singly or in a policy-preserving batch) with an explicit shared queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "08aefaf9f5aa",
+  "reviewed_hash": "4e678181bb2f",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -14,6 +14,10 @@
     },
     "enqueue": {
       "purpose": "Send a job on the shared instance, createQueue-ing (with queueRowPolicy) on first use (tracked in ensuredQueues); accepts a QueueName and forwards optional retry options.",
+      "confidence": "verified"
+    },
+    "enqueueMany": {
+      "purpose": "Batch-insert many jobs on one standard-policy queue via pg-boss's insert() in a single round-trip, spelling out the same retry/expiry/dead-letter policy queuePolicy() gives each item through send(); rejects short-policy queues since insert() has no singleton/short dedup.",
       "confidence": "verified"
     },
     "getBoss": {
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="08aefaf9f5aa" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" blast_radius="medium" current_hash="4e678181bb2f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +51,7 @@
 - [fn] isQueueConfigured (exported) — True when env.DATABASE_URL (server/web/config/env.ts) is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
 - [fn] getBoss — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
 - [fn] enqueue (exported) — Send a job on the shared instance, createQueue-ing (with queueRowPolicy) on first use (tracked in ensuredQueues); accepts a QueueName and forwards optional retry options. [verified]
+- [fn] enqueueMany (exported) — Batch-insert many jobs on one standard-policy queue via pg-boss's insert() in a single round-trip, spelling out the same retry/expiry/dead-letter policy queuePolicy() gives each item through send(); rejects short-policy queues since insert() has no singleton/short dedup. [verified]
 - [fn] checkQueueConnection (exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
 - [fn] stopWebBoss (exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
 <!-- AUTO:END owns -->
@@ -91,6 +96,7 @@ Use main's two-connection pool, release failed starts, disable scheduler/supervi
 - `DATABASE_URL` is read via `env.DATABASE_URL` (server/web/config/env.ts), not `process.env.DATABASE_URL` directly — tests that vary it must either mock `../config/env.js` or set `SUPABASE_SERVICE_ROLE_KEY` too (that module's env schema requires it, so importing this file transitively validates it).
 - `enqueue()`'s first param is typed `QueueName` (server/shared/queue-policy.ts) — callers should pass `QUEUES.xxx` rather than a bare string literal so a typo'd queue name is a compile error, not a silently-created dead queue.
 - The `createQueue(queue, queueRowPolicy(queue))` call on first use means even a web-side enqueue that races ahead of the worker's own boot-time `applyQueuePolicy()` still creates the queue row with the correct policy/deadLetter, instead of pg-boss's bare "standard" default.
+- `enqueueMany()` uses pg-boss's `insert()` (a single `json_to_recordset` INSERT), not `send()` — it spells `retryLimit`/`retryDelay`/`retryBackoff`/`expireInSeconds`/`deadLetter` on every job row from `queuePolicy()` rather than relying solely on the queue-row COALESCE fallback, and only accepts `standard`-policy queues (verified against `queueRowPolicy(queue).policy`) because `insert()` has no singleton/`short` dedup path.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -100,6 +106,7 @@ Keep the combined web/worker connection budget below the database pool limit. Do
 - Never reintroduce `new PgBoss(...)` per request in a route — that is exactly the session-pooler exhaustion (EMAXCONNSESSION "max clients reached in session mode") this module exists to fix. All web enqueues must go through `enqueue()`.
 - Raising WEB_DB_POOL_MAX, WORKER_DB_POOL_MAX, or either service's numReplicas without re-checking the overlap-aware connection budget above can exhaust the pooler and fail unrelated queue/DB operations.
 - Do not turn `supervise` back on here without a reason: its maintenance sweeps would run under this instance's 10 s statement_timeout and compete with the worker's.
+- Do not route a `short`-policy queue (currently only `push-to-github`) through `enqueueMany()` — `insert()` has no singleton/`short` dedup handling, so it would double-enqueue instead of collapsing onto one slot; `enqueueMany()` throws on this to make the misuse loud rather than silently dropping the policy.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

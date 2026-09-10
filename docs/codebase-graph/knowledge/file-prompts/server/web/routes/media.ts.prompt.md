@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "c86cd4754199",
+  "reviewed_hash": "11326172dc57",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "POST /api/v1/generate-image-variants": {
-      "purpose": "Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped",
+      "purpose": "Enqueue a generate-image-variants job for every raster key owned by the page, in one batched enqueueMany() round-trip: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped",
       "confidence": "verified"
     },
     "POST /api/v1/migrate-media-to-r2": {
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="c86cd4754199" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="11326172dc57" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,6 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/web/middleware/authorize.ts::authorizeOwnership (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
-- -> server/worker/index.ts::job:generate-image-variants (calls, high)
 - -> server/worker/index.ts::job:transcode-video (calls, high)
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
@@ -91,6 +90,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
 - -> server/shared/sanitize-svg.ts::sanitizeSvg (calls, medium)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
+- -> server/web/services/job-queue.ts::enqueueMany (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
@@ -126,7 +126,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - POST /api/v1/upload-svg — Sanitize and store an SVG under the page's upload path: requireAuth → uploadLimiter → authorizeOwnership → validated(svgUploadSchema)
 - POST /api/v1/delete-media — Delete R2 objects by key: requireAuth → requireAdmin → authorizeOwnership → validated(deleteMediaSchema); every key must pass isPageMediaKey for the authorized page
 - POST /api/v1/transcode-video — Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)
-- POST /api/v1/generate-image-variants — Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
+- POST /api/v1/generate-image-variants — Enqueue a generate-image-variants job for every raster key owned by the page, in one batched enqueueMany() round-trip: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
 - POST /api/v1/cleanup-page-media — Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)
 - POST /api/v1/migrate-media-to-r2 — Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
@@ -142,7 +142,8 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - `shortHash` is not a security boundary: two distinct source URLs can collide and overwrite one another *within the same page prefix*. Never use it for cross-tenant separation.
 - `/cleanup-page-media` and `/delete-media` require `requireAdmin` on top of `authorizeOwnership`; `/migrate-media-to-r2` is admin-only too and caps URLs at 200.
 - Success response shapes are fixed contracts for `src/lib/media-upload.ts`: `{configured, uploadUrl, publicUrl, key}`, `{publicUrl}`, `{deleted}`, `{enqueued}`, `{enqueued: n}`, `{success, deleted}`, `{configured, urlMapping, errors, migrated}`.
-- `/transcode-video` and `/generate-image-variants` enqueue via `QUEUES.transcodeVideo` / `QUEUES.generateImageVariants` (server/shared/queue-policy.ts), not string literals, and pass NO explicit retry options — `enqueue()` in `server/web/services/job-queue.ts` already applies `queuePolicy()` (retryLimit/retryDelay/deadLetter) internally, so repeating them here would be redundant, not additive.
+- `/transcode-video` and `/generate-image-variants` enqueue via `QUEUES.transcodeVideo` / `QUEUES.generateImageVariants` (server/shared/queue-policy.ts), not string literals, and pass NO explicit retry options — `enqueue()`/`enqueueMany()` in `server/web/services/job-queue.ts` already apply `queuePolicy()` (retryLimit/retryDelay/deadLetter) internally, so repeating them here would be redundant, not additive.
+- `/generate-image-variants` enqueues its whole deduped key set in ONE `enqueueMany()` call (a single pg-boss `insert()` round-trip), not a per-key `enqueue()` loop — the web pg-boss pool is capped at 2 connections (server/web/services/job-queue.ts), so a per-key loop would serialize N round-trips and hold the HTTP request open.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -41,6 +41,7 @@
 - <- scripts/export-local.ts::main (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
 - <- server/web/services/job-queue.ts::enqueue (calls, medium)
+- <- server/web/services/job-queue.ts::enqueueMany (calls, medium)
 - <- server/worker/index.ts (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/export-local.ts (imports, medium)
