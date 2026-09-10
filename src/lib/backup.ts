@@ -60,12 +60,21 @@ export function saveBackup(pageId: string, page: Page): BackupEntry | null {
     const currentIndex = getCurrentIndex(pageId);
     const nextIndex = (currentIndex + 1) % MAX_BACKUPS_PER_PAGE;
 
+    // Strip the optimistic-concurrency identity before persisting: the live
+    // store's page.version/updated_at can lag behind the DB row (markSaved
+    // only updates persistedPage, not the live page), so a backup must never
+    // carry a value that could later be spread over a freshly-loaded page and
+    // make every subsequent save fail with a stale-version conflict.
+    const clonedPage = structuredClone(page);
+    delete clonedPage.version;
+    delete clonedPage.updated_at;
+
     const backup: BackupEntry = {
       id: `backup_${String(Date.now())}`,
       pageId,
       timestamp: new Date().toISOString(),
       sectionCount: page.sections?.length ?? 0,
-      page: structuredClone(page),
+      page: clonedPage,
     };
 
     localStorage.setItem(getBackupKey(pageId, nextIndex), JSON.stringify(backup));

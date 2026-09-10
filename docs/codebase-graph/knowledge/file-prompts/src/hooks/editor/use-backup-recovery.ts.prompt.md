@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-backup-recovery.ts",
   "purpose": "Own live editor backup eligibility, restore/discard actions, and startup-recovery completion across page loads and shell retries.",
   "confidence": "verified",
-  "reviewed_hash": "b3a38d2b1321",
+  "reviewed_hash": "97f1fce7d2d1",
   "symbols": {
     "useBackupRecovery": {
       "purpose": "Check loaded pages for recoverable local snapshots and expose guarded restore/discard actions to EditorLayout.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="b3a38d2b1321" review_status="verified">
+<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="97f1fce7d2d1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
