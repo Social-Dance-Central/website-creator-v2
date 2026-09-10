@@ -6,7 +6,7 @@
   "path": "src/lib/media-upload.ts",
   "purpose": "Upload page-scoped media with SVG sanitization and 200-item processing batches.",
   "confidence": "verified",
-  "reviewed_hash": "6b03184bd247",
+  "reviewed_hash": "e8fa57bfe986",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" blast_radius="high" current_hash="6b03184bd247" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" blast_radius="high" current_hash="e8fa57bfe986" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -128,6 +128,7 @@ Successful uploads must not be repeated during failed-file retry. A 200-item API
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx
 - src/lib/__tests__/media-upload.test.ts
+- src/lib/__tests__/upload-allowlist-parity.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Run: `npx vitest run src/lib/__tests__/media-upload.test.ts`

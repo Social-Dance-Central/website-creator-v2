@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "0252402af93e",
+  "reviewed_hash": "6d706c1a05d2",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="0252402af93e" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="6d706c1a05d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,6 +90,7 @@
 <!-- SEMANTIC:BEGIN danger-zones -->
 Do not reintroduce client-selected email recipients or metadata as authority.
 Client honeypot/time checks are convenience defenses, not server authorization. Hosted translated display content does not select a different delivery recipient. FileReader loads complete files into JSON, so large inputs can exceed body limits.
+`handleFileChange`'s `acceptedTypes` guard must mirror native `<input accept>` matching: a wildcard MIME (`image/*`) matches by type prefix, a full MIME matches exactly, and a dot-less extension (`jpg`) is normalized to `.jpg` before comparing — a naive `===` comparison against both forms rejects every file for those two accept styles (P-F1).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

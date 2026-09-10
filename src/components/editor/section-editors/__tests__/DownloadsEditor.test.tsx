@@ -19,6 +19,8 @@ vi.mock("@/lib/media-upload", () => {
     UploadError,
     uploadErrorMessage: (error: unknown, fallback = "Upload failed. Please try again.") =>
       error instanceof UploadError ? error.userMessage : fallback,
+    // DownloadsEditor derives its file-picker `accept` string from this set.
+    ALLOWED_FILE_TYPES: new Set(["application/pdf", "application/zip", "image/jpeg"]),
   };
 });
 

@@ -78,7 +78,12 @@ function keyFromUrl(url: string): string | null {
   return mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null;
 }
 
-// Restrict uploads to a safe set of media MIME types.
+// Restrict uploads to a safe set of media MIME types. Kept in parity with the
+// client's `ALLOWED_FILE_TYPES` (src/lib/media-upload.ts) MINUS `image/svg+xml`:
+// SVG deliberately never reaches this presign path — it must go through
+// `/upload-svg`'s sanitizer instead (generateMediaUploadUrl hard-refuses any
+// "svg" content type; see server/shared/r2-media.ts). Parity enforced by
+// src/lib/__tests__/upload-allowlist-parity.test.ts.
 const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
   "image/png",
@@ -89,6 +94,19 @@ const ALLOWED_CONTENT_TYPES = [
   "application/pdf",
   "audio/mpeg",
   "audio/wav",
+  // Archives
+  "application/zip",
+  "application/x-zip-compressed",
+  // Office documents
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  // Plain text / CSV
+  "text/plain",
+  "text/csv",
 ] as const;
 
 const uploadUrlSchema = z.object({

@@ -180,6 +180,86 @@ describe("FormSection — file field structure", () => {
 });
 
 // ---------------------------------------------------------------------------
+// File field — accept-type matching (P-F1 regression coverage)
+//
+// The native <input accept> attribute treats a wildcard MIME ("image/*") and a
+// dot-less extension ("jpg") as valid matchers, so a required file field must
+// accept them too — otherwise the picker lets the file through but the
+// client-side guard immediately rejects it, making the field unsubmittable.
+//
+// Files are attached by defining `.files` directly and dispatching a `change`
+// event (see AdvancedPanel.test.tsx's `triggerFileInput`), not via
+// `userEvent.upload` — that helper pre-filters by the input's `accept`
+// attribute using its OWN (stricter) matching rules, which would hide exactly
+// the bug this suite guards against.
+// ---------------------------------------------------------------------------
+function triggerFileInput(fileInput: HTMLInputElement, file: File): void {
+  Object.defineProperty(fileInput, "files", {
+    value: [file],
+    configurable: true,
+  });
+  fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+describe("FormSection — file field accept matching", () => {
+  it("accepts a png file against a wildcard MIME accept (image/*)", async () => {
+    const { container, queryByText } = render(
+      <FormSection
+        fields={[
+          { id: "photo", label: "Photo", type: "file", acceptedFileTypes: "image/*" },
+        ]}
+      />,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["img"], "photo.png", { type: "image/png" });
+
+    triggerFileInput(input, file);
+
+    await waitFor(() => {
+      expect(screen.getByText("photo.png")).toBeTruthy();
+    });
+    expect(queryByText(/Please upload/)).toBeNull();
+  });
+
+  it("accepts a .jpg file against a dot-less extension accept (jpg)", async () => {
+    const { container, queryByText } = render(
+      <FormSection
+        fields={[
+          { id: "photo", label: "Photo", type: "file", acceptedFileTypes: "jpg" },
+        ]}
+      />,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+
+    triggerFileInput(input, file);
+
+    await waitFor(() => {
+      expect(screen.getByText("photo.jpg")).toBeTruthy();
+    });
+    expect(queryByText(/Please upload/)).toBeNull();
+  });
+
+  it("still rejects a file matching neither the wildcard type nor the extension", async () => {
+    const { container } = render(
+      <FormSection
+        fields={[
+          { id: "photo", label: "Photo", type: "file", acceptedFileTypes: "image/*" },
+        ]}
+      />,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["doc"], "report.pdf", { type: "application/pdf" });
+
+    triggerFileInput(input, file);
+
+    await waitFor(() => {
+      expect(screen.getByText("Please upload: image/*")).toBeTruthy();
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Email field type
 // ---------------------------------------------------------------------------
 describe("FormSection — email field type", () => {

@@ -66,7 +66,15 @@ describe("POST /upload-url", () => {
   it("400s on an invalid contentType", async () => {
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "text/plain" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "application/javascript" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("400s on image/svg+xml (SVG must go through the sanitized /upload-svg path, not presign)", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/upload-url")
+      .send({ pageId: VALID_UUID, filename: "a.svg", contentType: "image/svg+xml" });
 
     expect(res.status).toBe(400);
   });
