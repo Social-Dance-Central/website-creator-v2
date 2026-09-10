@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b2a3f0b1eb42",
+  "reviewed_hash": "6a9396cb1961",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="b2a3f0b1eb42" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="6a9396cb1961" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,10 +52,10 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/lib/public/icon-utils.ts::getIconComponent (calls, medium)
-- -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/IconPicker.tsx (imports, medium)
+- -> src/components/editor/shared/iconUtils.ts (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

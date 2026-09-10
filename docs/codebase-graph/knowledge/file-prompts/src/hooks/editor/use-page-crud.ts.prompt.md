@@ -83,13 +83,14 @@ Load cached pages and serialize revision-aware saves while preserving dirty draf
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Share one active save promise per store, persist against expected revision and acknowledge only the submitted snapshot; return false if edits/navigation superseded it. Both default and explicit loads share a generation guard invalidated on unmount. Cached reads never replace dirty same-page drafts; malformed data stays recoverable.
+- The query THROWS on failure instead of resolving `false`, and this hook is the layer that tells the user: it marks error, records `saveError`, and toasts "Couldn't save" with the underlying message (A-27). Never swallow that catch — a failed explicit save must never be silent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Expected revisions come from the persisted baseline, never undo history. A save conflict pauses autosave until explicit recovery.
-- Save outcomes intentionally remain boolean: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. useEditorPublish shows its existing save-failure toast and aborts export; manual-save callers observe the store status.
+- The hook's own boolean return is intentionally lossy: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. The *reason* is only ever conveyed by the toast and `saveError`, so removing either makes failures invisible again. useEditorPublish shows its existing save-failure toast and aborts export.
 - Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
 - The admin random fallback samples only the first 100 available rows.
 <!-- SEMANTIC:END danger-zones -->

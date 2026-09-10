@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx",
-  "purpose": "Verify AdvancedPanel accordion sections render and handle v1 import, ownership transfer, GitHub repo check, cookie consent, and color maintenance flows.",
+  "purpose": "Verify AdvancedPanel accordion sections render and handle v1 import (including per-post blog-import success/failure reporting), ownership transfer, GitHub repo check, cookie consent, and the live-sections colour-maintenance flow.",
   "confidence": "verified",
-  "reviewed_hash": "5d002b3a4a91",
+  "reviewed_hash": "33aca9dc2101",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.test.tsx" language="tsx" loc="737" blast_radius="low" current_hash="5d002b3a4a91" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.test.tsx" language="tsx" loc="841" blast_radius="low" current_hash="33aca9dc2101" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify AdvancedPanel accordion sections render and handle v1 import, ownership transfer, GitHub repo check, cookie consent, and color maintenance flows.
+Verify AdvancedPanel accordion sections render and handle v1 import (including per-post blog-import success/failure reporting), ownership transfer, GitHub repo check, cookie consent, and the live-sections colour-maintenance flow.
 <!-- AUTO:END purpose -->
 </purpose>
 

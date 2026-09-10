@@ -28,10 +28,11 @@ import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import type { Page, Translation } from "@/types";
+import type { UpdatePage } from "@/store";
 
 interface SEOPanelProps {
   page: Page;
-  updatePage: (updates: Partial<Page>) => void;
+  updatePage: UpdatePage;
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {
@@ -45,7 +46,12 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
     if (isDefaultLanguage) {
       updatePage({ [field]: value });
     } else {
-      updatePage({ translations: updateTranslation(page, field, value).translations });
+      // Derive the whole `translations` object from the LIVE page, not this
+      // render's snapshot — otherwise a concurrent edit to another language (or
+      // another field) is reverted by this write (C8).
+      updatePage((live) => ({
+        translations: updateTranslation(live, field, value).translations,
+      }));
     }
   };
 

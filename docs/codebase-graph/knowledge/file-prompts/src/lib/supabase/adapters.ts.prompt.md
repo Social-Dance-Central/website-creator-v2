@@ -102,6 +102,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
+- src/lib/supabase/__tests__/queries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/lib/supabase/__tests__/adapters.test.ts`

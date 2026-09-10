@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelSection.tsx",
-  "purpose": "Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.",
+  "purpose": "Editor-sidebar empty-state block: despite the filename this module exports only the chrome-only EmptyState, rendered by EditorSidebar for every tab with no page loaded.",
   "confidence": "verified",
-  "reviewed_hash": "5a1587e5d281",
+  "reviewed_hash": "da5f8e5a1254",
   "symbols": {
     "EmptyState": {
       "purpose": "Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="45" blast_radius="medium" current_hash="5a1587e5d281" review_status="verified">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="da5f8e5a1254" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.
+Editor-sidebar empty-state block: despite the filename this module exports only the chrome-only EmptyState, rendered by EditorSidebar for every tab with no page loaded.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Only `EmptyState` remains after the Editor Panel System refactor; the old heading/division helpers were deleted because every panel now uses `PanelGroup`/`PanelList`. No state of its own.
@@ -32,7 +32,7 @@ Only `EmptyState` remains after the Editor Panel System refactor; the old headin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EmptyState (line 21, exported) — Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders. [verified]
+- [fn] EmptyState (line 23, exported) — Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
