@@ -47,7 +47,7 @@
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
-- <- src/types/index.ts (imports, medium)
+- <- src/types/section.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

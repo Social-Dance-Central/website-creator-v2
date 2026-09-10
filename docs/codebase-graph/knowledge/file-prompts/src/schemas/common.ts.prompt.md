@@ -99,7 +99,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/schemas/page.ts (imports, medium)
 - <- src/schemas/section-content.ts (imports, medium)
-- <- src/types/index.ts (imports, medium)
+- <- src/types/common.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

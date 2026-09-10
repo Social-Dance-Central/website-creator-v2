@@ -1,3 +1,9 @@
+/**
+ * Owns: `POST /api/v1/exports` and `GET /api/v1/exports/:id` (base path
+ * `/api/v1`, mounted in server/web/app.ts). Authorizes and enqueues export
+ * jobs (ownership check + pg-boss enqueue) and exposes owner-scoped status
+ * polling; the worker owns the export_jobs lifecycle from there.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middleware/auth.js";

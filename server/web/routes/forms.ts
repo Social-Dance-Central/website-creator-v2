@@ -1,3 +1,10 @@
+/**
+ * Owns: `POST /api/v1/submit-form` (base path `/api/v1`, mounted in
+ * server/web/app.ts). Validates a public form submission against the page's
+ * saved section configuration (the published form is the authority for
+ * recipients/subject/labels, not the request body) and sends an
+ * escaped-HTML notification email via Resend.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { Resend } from "resend";

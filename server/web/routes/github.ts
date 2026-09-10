@@ -1,3 +1,10 @@
+/**
+ * Owns: `POST /api/v1/check-repo` (base path `/api/v1`, mounted in
+ * server/web/app.ts). Checks GitHub repository existence via the GitHub App
+ * installation token, authenticated and rate-limited per user; only a
+ * confirmed 404 is reported as "missing", provider failures return a
+ * redacted 503.
+ */
 import { fetchWithRetry } from "../../shared/github-request.js";
 import { repoProbeLimiter } from "../middleware/rate-limit.js";
 import { Router } from "express";

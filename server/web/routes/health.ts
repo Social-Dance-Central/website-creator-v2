@@ -1,3 +1,10 @@
+/**
+ * Owns: `GET /api/v1/health` — the pure liveness probe. Mounted at `/api/v1`
+ * in server/web/app.ts, ahead of the global rate limiter and every other
+ * router. See the route-level comment below for why it must stay
+ * constant-cost; everything that does real work (dependency checks, admin
+ * diagnostics) lives in server/web/routes/diagnostics.ts instead.
+ */
 import { Router } from "express";
 
 const router = Router();

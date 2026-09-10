@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/types/index.ts",
-  "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
+  "purpose": "The @/types barrel: re-exports every application TypeScript type from the domain modules in src/types/ (section.ts, page.ts, common.ts, style.ts, section-content.ts) via `export type *`, so the ~250 existing `@/types` importers keep a single stable import path. Contains zero type definitions of its own and zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "31b0c1827454",
+  "reviewed_hash": "29afbb585e54",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" blast_radius="high" current_hash="31b0c1827454" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" blast_radius="high" current_hash="29afbb585e54" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,13 +29,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/color-tokens.ts (imports, medium)
-- -> src/schemas/blog.ts (imports, medium)
-- -> src/schemas/common.ts (imports, medium)
-- -> src/schemas/page.ts (imports, medium)
-- -> src/schemas/section-content.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
-- -> src/schemas/translation.ts (imports, medium)
+- -> src/types/common.ts (imports, medium)
+- -> src/types/page.ts (imports, medium)
+- -> src/types/section-content.ts (imports, medium)
+- -> src/types/section.ts (imports, medium)
+- -> src/types/style.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -94,9 +92,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- This file must remain a type-only barrel: every export uses `type` or is derived via `z.infer<typeof …>`. Adding a runtime value would create real import edges across its many consumers.
-- `EffectiveColors` keys are driven by `COLOR_TOKENS[number]["eff"]` from `server/shared/color-tokens.ts` — changing that registry automatically changes this type.
-- `StyleSettings` interface documents the shape passed to public style helpers; it must stay in sync with the page schema's style fields.
+- This file must remain a type-only barrel: it re-exports the domain modules with `export type * from "./…"` and defines nothing itself. Adding a type definition (or a runtime value) directly here would break the one-place-per-domain convention and could create real import edges across its many consumers.
+- New types belong in the matching domain module (section.ts/page.ts/common.ts/style.ts/section-content.ts) or a new module re-exported here — not inline in this file.
+- `EffectiveColors`/`StyleSettings` invariants now live in `src/types/style.ts` — see that file's prompt.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

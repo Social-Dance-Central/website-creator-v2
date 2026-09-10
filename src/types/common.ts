@@ -1,0 +1,30 @@
+import type { z } from "zod";
+import type {
+  socialLinkSchema,
+  footerLinkSchema,
+  galleryImageSchema,
+  downloadFileSchema,
+  formFieldSchema,
+  spamProtectionSchema,
+  highlightItemSchema,
+  faqItemSchema,
+  attributeItemSchema,
+  linkItemSchema,
+  testimonialItemSchema,
+  pricingTierSchema,
+  customDetailSchema,
+} from "@/schemas/common";
+
+export type SocialLink = z.infer<typeof socialLinkSchema>;
+export type FooterLink = z.infer<typeof footerLinkSchema>;
+export type GalleryImage = z.infer<typeof galleryImageSchema>;
+export type DownloadFile = z.infer<typeof downloadFileSchema>;
+export type FormField = z.infer<typeof formFieldSchema>;
+export type SpamProtection = z.infer<typeof spamProtectionSchema>;
+export type HighlightItem = z.infer<typeof highlightItemSchema>;
+export type FaqItem = z.infer<typeof faqItemSchema>;
+export type AttributeItem = z.infer<typeof attributeItemSchema>;
+export type LinkItem = z.infer<typeof linkItemSchema>;
+export type TestimonialItem = z.infer<typeof testimonialItemSchema>;
+export type PricingTier = z.infer<typeof pricingTierSchema>;
+export type CustomDetail = z.infer<typeof customDetailSchema>;
