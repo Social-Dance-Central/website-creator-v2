@@ -6,7 +6,7 @@
   "path": "server/shared/github-request.ts",
   "purpose": "Bound GitHub API requests, response bodies, redirects, and transient-failure retries.",
   "confidence": "verified",
-  "reviewed_hash": "1616e8efde85",
+  "reviewed_hash": "abcfad756ab1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-request.ts" language="ts" blast_radius="medium" current_hash="1616e8efde85" review_status="verified">
+<file_context path="server/shared/github-request.ts" language="ts" blast_radius="medium" current_hash="abcfad756ab1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -39,16 +40,8 @@
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::fetchInstallationOwner (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
-- <- server/worker/services/github-push.ts::checkRepoExists (calls, medium)
-- <- server/worker/services/github-push.ts::createBlobs (calls, medium)
-- <- server/worker/services/github-push.ts::createCommit (calls, medium)
-- <- server/worker/services/github-push.ts::createTree (calls, medium)
-- <- server/worker/services/github-push.ts::getBranchParentSha (calls, medium)
-- <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
-- <- server/worker/services/github-push.ts::updateBranchRef (calls, medium)
 - <- server/shared/github-auth.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
-- <- server/worker/services/github-push.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

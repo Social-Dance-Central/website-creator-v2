@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/job-errors.ts
 - server/test/supabase-mock.ts
 - server/worker/jobs/generate-export.ts
 <!-- AUTO:END covers -->

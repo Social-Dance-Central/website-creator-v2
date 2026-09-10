@@ -4,52 +4,16 @@
 ```json
 {
   "path": "server/worker/services/github-push.ts",
-  "purpose": "Push GitHub file deltas through bounded retry requests and reject incomplete remote tree reads.",
+  "purpose": "Publish an exported site to its GitHub repo with one git smart-HTTP packfile push (git CLI), authing via GIT_ASKPASS.",
   "confidence": "verified",
-  "reviewed_hash": "fd7bdd40c13b",
+  "reviewed_hash": "76164f8c1ae6",
   "symbols": {
-    "checkRepoExists": {
-      "purpose": "GET /repos/{owner}/{repo} and return true if HTTP 200",
-      "confidence": "verified"
-    },
-    "computeGitBlobSha": {
-      "purpose": "Compute Git blob SHA-1 locally (sha1('blob {len}\\0{bytes}')) for delta skip comparison",
-      "confidence": "verified"
-    },
-    "createBlobs": {
-      "purpose": "Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list",
-      "confidence": "verified"
-    },
-    "createCommit": {
-      "purpose": "POST a Git commit object referencing tree SHA and parent SHA",
-      "confidence": "verified"
-    },
-    "createTree": {
-      "purpose": "POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE",
-      "confidence": "verified"
-    },
-    "delay": {
-      "purpose": "Promise-based sleep helper",
-      "confidence": "verified"
-    },
     "ExportFile": {
-      "purpose": "Interface: path, content (string), encoding (utf-8|base64)",
-      "confidence": "verified"
-    },
-    "getBranchParentSha": {
-      "purpose": "GET branch data and return current HEAD commit SHA",
-      "confidence": "verified"
-    },
-    "getExistingTree": {
-      "purpose": "Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison",
-      "confidence": "verified"
-    },
-    "githubHeaders": {
-      "purpose": "Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent)",
+      "purpose": "Re-export of the shared export-file contract (path, content, encoding); canonical definition in ./export-file.ts",
       "confidence": "verified"
     },
     "GitHubPushInput": {
-      "purpose": "Interface: files, repoName, token, owner, branch?, commitMessage?, pageTitle?",
+      "purpose": "Interface: files, repoName, token, owner, branch?, commitMessage?, pageTitle?, remoteUrl? (test-only remote override)",
       "confidence": "verified"
     },
     "GitHubPushResult": {
@@ -57,11 +21,11 @@
       "confidence": "verified"
     },
     "pushToGitHub": {
-      "purpose": "Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref",
+      "purpose": "Orchestrator: shallow-clone the branch, wipe the worktree (except .git), write files, git add -A, commit, git push — one packfile, token via GIT_ASKPASS",
       "confidence": "verified"
     },
-    "updateBranchRef": {
-      "purpose": "PATCH branch ref to point to new commit SHA (no retry — uses plain fetch)",
+    "redactToken": {
+      "purpose": "Replace every occurrence of the secret token in a string with '***' before logging",
       "confidence": "verified"
     }
   },
@@ -71,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="fd7bdd40c13b" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="76164f8c1ae6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,26 +44,18 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] githubHeaders — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
-- [fn] delay — Promise-based sleep helper [verified]
-- [fn] computeGitBlobSha — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
-- [fn] getExistingTree (exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
-- [fn] createBlobs (exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
-- [fn] createTree (exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
-- [fn] createCommit (exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
-- [fn] updateBranchRef (exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
-- [fn] checkRepoExists — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
-- [fn] getBranchParentSha — GET branch data and return current HEAD commit SHA [verified]
-- [fn] pushToGitHub (exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
+- [fn] redactToken — Replace every occurrence of the secret token in a string with '***' before logging [verified]
+- [fn] pushToGitHub (exported) — Orchestrator: shallow-clone the branch, wipe the worktree (except .git), write files, git add -A, commit, git push — one packfile, token via GIT_ASKPASS [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
-- -> server/shared/github-request.ts (imports, medium)
+- -> server/worker/services/local-fs-sink.ts::writeExportFilesToLocalDir (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/worker/services/export-file.ts (imports, medium)
+- -> server/worker/services/local-fs-sink.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -110,7 +66,6 @@
 - <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 - <- server/worker/services/export-artifact.ts (imports, medium)
-- <- server/worker/services/local-fs-sink.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -122,17 +77,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Every GitHub request uses the bounded shared retry transport. Missing or unreadable existing commits, failed/malformed/truncated trees abort publication rather than implying an empty repository. Preserve complete-tree delta calculation and no-op publication.
+Publishing is a single git smart-HTTP packfile push via the `git` CLI, not per-file REST calls. The installation token is supplied ONLY through GIT_ASKPASS (env `GIT_ASKPASS_TOKEN`) — never on the argv, in the remote URL, or persisted to `.git/config` — and is redacted from any error logged. git computes the delta, so one push covers adds/updates/deletes regardless of file count. The worktree is a full mirror of the generated file set (wipe-except-.git then write), so `git add -A` expresses deletions. An unchanged tree is a no-op (skip the commit). All work happens in a `mkdtemp` scratch dir removed in `finally`. The target repo/branch must already exist (repos are never auto-created).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Provider failures must not be interpreted as an empty repository. Concurrent branch writes still rely on GitHub fast-forward validation.
-- Line 437 (updateBranchRef): uses plain `fetch` with no retry or timeout; a transient 5xx from GitHub leaves the commit created but the branch ref not updated — the repo is in a half-pushed state with no automatic recovery path.
-- Lines 269–306 (createBlobs batching): BLOB_CONCURRENCY=10 batches with BATCH_DELAY_MS=1500ms between batches; for large exports (~130 files) this adds ~20s of artificial delay — tuning down delay or up concurrency may improve throughput but risks rate-limiting.
-- Concurrent branch changes can reject the non-forced reference update; the helper does not overwrite diverged history or automatically rebase the generated commit.
-- Lines 578–597 (chunked tree stacking): each chunk's createTree uses TREE_FETCH_TIMEOUT_MS=60s but the outer createTree retry loop adds TREE_RETRY_BASE_DELAY_MS delays on top; for max chunks this could take several minutes and exceed pg-boss job timeout.
+- Requires a `git` binary in the worker runtime image (installed in the Dockerfile runtime stage). The base is node:24-bookworm-SLIM, which ships none — dropping the apt install silently breaks every repo publish.
+- Token handling: the token must stay out of argv/URL/config. Keep feeding it via GIT_ASKPASS + `GIT_ASKPASS_TOKEN`; do NOT switch to embedding it in the remote URL or `-c http.extraHeader` (those leak into `ps`/config). `redactToken` scrubs it from logged errors — keep that on the catch path.
+- Non-fast-forward push: if the remote branch advanced between the shallow clone and the push, `git push` is rejected. This surfaces as a failure and is retried by the job (a fresh clone re-bases on the new tip) — do NOT add `--force`, which would clobber concurrent writes.
+- Empty/absent branch: `git clone --branch <b>` fails if the branch/repo doesn't exist; this is a (retryable) failure, not an empty-repo signal. Repos are never auto-created.
+- The whole worktree is wiped (except .git) before writing; `writeExportFilesToLocalDir` (shared with the local sink) applies the path-traversal guard, so keep using it rather than writing files ad hoc.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

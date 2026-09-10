@@ -6,7 +6,7 @@
   "path": "server/shared/job-errors.ts",
   "purpose": "Define the shared job-failure contract: NonRetryableJobError for permanent failures that pg-boss handlers complete without retry.",
   "confidence": "verified",
-  "reviewed_hash": "3ec2aadec1e9",
+  "reviewed_hash": "00e9bc9999f9",
   "symbols": {
     "isNonRetryableJobError": {
       "purpose": "Name-based guard (survives duplicate module instances) used by worker handlers to decide complete-vs-rethrow.",
@@ -14,6 +14,10 @@
     },
     "NonRetryableJobError": {
       "purpose": "Error subclass marking a job failure that pg-boss must NOT retry (authz denied, page/job gone, repo not configured).",
+      "confidence": "verified"
+    },
+    "userFacingJobError": {
+      "purpose": "Generic, user-safe publish-failure text (permanent vs transient) persisted to export_jobs.error_message; raw GitHub/internal detail stays in logs+Sentry only.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/job-errors.ts" language="ts" blast_radius="medium" current_hash="3ec2aadec1e9" review_status="verified">
+<file_context path="server/shared/job-errors.ts" language="ts" blast_radius="medium" current_hash="00e9bc9999f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +39,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 <!-- AUTO:BEGIN owns -->
 - [class] NonRetryableJobError (exported) — Error subclass marking a job failure that pg-boss must NOT retry (authz denied, page/job gone, repo not configured). [verified]
 - [fn] isNonRetryableJobError (exported) — Name-based guard (survives duplicate module instances) used by worker handlers to decide complete-vs-rethrow. [verified]
+- [fn] userFacingJobError (exported) — Generic, user-safe publish-failure text (permanent vs transient) persisted to export_jobs.error_message; raw GitHub/internal detail stays in logs+Sentry only. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,6 +83,8 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/__tests__/index.test.ts
+- server/worker/jobs/__tests__/generate-export.test.ts
+- server/worker/jobs/__tests__/push-to-github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

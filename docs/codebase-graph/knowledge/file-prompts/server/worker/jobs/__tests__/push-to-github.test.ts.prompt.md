@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/job-errors.ts
 - server/worker/jobs/push-to-github.ts
 - server/worker/services/github-push.ts
 <!-- AUTO:END covers -->

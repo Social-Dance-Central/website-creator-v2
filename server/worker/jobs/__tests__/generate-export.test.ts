@@ -87,6 +87,7 @@ vi.mock("node:fs", () => ({
 }));
 
 import { handleGenerateExport, contentTypeForPath } from "../generate-export.js";
+import { userFacingJobError } from "../../../shared/job-errors.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -177,7 +178,9 @@ describe("handleGenerateExport: job row not found", () => {
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("failed");
-    expect(lastCall?.[2]).toMatchObject({ error: expect.stringContaining("not found") as unknown });
+    // Raw "not found" is logged (and rethrown, asserted above); the persisted
+    // message is the generic user-safe one.
+    expect(lastCall?.[2]).toMatchObject({ error: userFacingJobError(true) });
   });
 });
 
@@ -199,7 +202,7 @@ describe("handleGenerateExport: authorization", () => {
       expect(S3SendMock).not.toHaveBeenCalled();
       expect(enqueuePushMock).not.toHaveBeenCalled();
       expect(updateJobStatusMock).toHaveBeenLastCalledWith(
-        "job-tampered-target", "failed", { error: "Repository is not configured for this page" },
+        "job-tampered-target", "failed", { error: userFacingJobError(true) },
       );
     },
   );
@@ -240,7 +243,7 @@ describe("handleGenerateExport: authorization", () => {
       "job-mutated",
       "failed",
       expect.objectContaining({
-        error: expect.stringContaining("authorization denied") as unknown,
+        error: userFacingJobError(true),
       }),
     );
   });
@@ -261,7 +264,7 @@ describe("handleGenerateExport: authorization", () => {
       "job-authz-error",
       "queued",
       expect.objectContaining({
-        error: expect.stringContaining("authorization unavailable") as unknown,
+        error: userFacingJobError(false),
       }),
     );
   });
@@ -280,7 +283,7 @@ describe("handleGenerateExport: RPC failure", () => {
     const calls = updateJobStatusMock.mock.calls;
     const last = calls[calls.length - 1];
     expect(last?.[1]).toBe("queued");
-    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("RPC boom") as unknown });
+    expect(last?.[2]).toMatchObject({ error: userFacingJobError(false) });
   });
 
   it("marks job as failed when get_full_page_service returns null data", async () => {
@@ -294,7 +297,7 @@ describe("handleGenerateExport: RPC failure", () => {
     const calls = updateJobStatusMock.mock.calls;
     const last = calls[calls.length - 1];
     expect(last?.[1]).toBe("failed");
-    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("Page not found") as unknown });
+    expect(last?.[2]).toMatchObject({ error: userFacingJobError(true) });
   });
 });
 
@@ -307,7 +310,7 @@ describe("handleGenerateExport: failure status", () => {
     await expect(handleGenerateExport("job-retry")).rejects.toThrow("RPC boom");
 
     expect(updateJobStatusMock).toHaveBeenLastCalledWith(
-      "job-retry", "queued", expect.objectContaining({ error: expect.stringContaining("RPC boom") as unknown }),
+      "job-retry", "queued", expect.objectContaining({ error: userFacingJobError(false) }),
     );
   });
 
@@ -345,7 +348,7 @@ describe("handleGenerateExport: webapp generation failure", () => {
     const calls = updateJobStatusMock.mock.calls;
     const last = calls[calls.length - 1];
     expect(last?.[1]).toBe("failed");
-    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("template error") as unknown });
+    expect(last?.[2]).toMatchObject({ error: userFacingJobError(true) });
   });
 });
 

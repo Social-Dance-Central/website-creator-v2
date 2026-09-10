@@ -46,6 +46,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
+- <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -65,9 +66,6 @@
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
-- <- server/worker/services/github-push.ts::createBlobs (calls, medium)
-- <- server/worker/services/github-push.ts::createTree (calls, medium)
-- <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
@@ -79,12 +77,14 @@
 - <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - <- server/shared/github-auth.ts (imports, medium)
+- <- server/shared/github-request.ts (imports, medium)
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/error-handler.ts (imports, medium)
 - <- server/web/middleware/request-context.ts (imports, medium)
 - <- server/web/middleware/request-logger.ts (imports, medium)
-- …and 18 more — query the graph parts for the full list
+- <- server/web/routes/diagnostics.ts (imports, medium)
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
