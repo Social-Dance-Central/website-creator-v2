@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/client.ts",
   "purpose": "Provide a lazily-initialized, module-level singleton Supabase client used by every data-access layer in the app.",
   "confidence": "verified",
-  "reviewed_hash": "016b8d749466",
+  "reviewed_hash": "2da2bf878ae9",
   "symbols": {
     "getSupabaseClient": {
       "purpose": "Return (and lazily create) the singleton SupabaseClient, throwing if VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY are missing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/client.ts" language="ts" blast_radius="high" current_hash="016b8d749466" review_status="verified">
+<file_context path="src/lib/supabase/client.ts" language="ts" blast_radius="high" current_hash="2da2bf878ae9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -107,6 +107,7 @@ import {
   MAIN_PAGE_ID,
   type GroupedContent,
 } from "@/lib/page-nodes";
+import { useStore } from "zustand";
 import { useUIStore } from "@/store";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
@@ -126,7 +127,7 @@ import {
   cardBackgroundSummary,
 } from "@/lib/editor/panel-summaries";
 import type { Page, Section, SectionType } from "@/types";
-import type { EditorStoreApi } from "@/store";
+import type { EditorStore, EditorStoreApi } from "@/store";
 
 // Layout options for the visual picker in the detail view. `bars` drives the
 // mini glyph (N bars of the given width) so the option reads at a glance.
@@ -311,19 +312,24 @@ function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: De
       upSection({ [field]: value });
       return;
     }
-    const newPage = updateSectionField(page, section.id, field, value);
-    storeApi.getState().updatePage({ translations: newPage.translations });
+    // `page` is a render snapshot; `translations` is written back whole, so it
+    // must be derived from the LIVE page or concurrent edits are reverted (C8).
+    storeApi.getState().updatePage((live) => ({
+      translations: updateSectionField(live, section.id, field, value).translations,
+    }));
   };
   const handleContentChange = (updates: Record<string, unknown>) => {
     if (isDefaultLanguage) {
       storeApi.getState().updateSectionContent(section.id, updates);
       return;
     }
-    let newPage = page;
-    for (const [field, value] of Object.entries(updates)) {
-      newPage = updateSectionTranslation(newPage, section.id, field, value);
-    }
-    storeApi.getState().updatePage({ translations: newPage.translations });
+    storeApi.getState().updatePage((live) => {
+      let newPage = live;
+      for (const [field, value] of Object.entries(updates)) {
+        newPage = updateSectionTranslation(newPage, section.id, field, value);
+      }
+      return { translations: newPage.translations };
+    });
   };
 
   const isEmpty = section.type === "empty";
@@ -1059,24 +1065,23 @@ function sectionPageSlug(section: Section, allSections: Section[]): string | nul
 
 // ── Main SectionsPanel ──────────────────────────────────────────────────────
 
+// Module-level so the selectors are stable identities, and so the "no sections"
+// case returns the SAME array every time — a fresh `[]` in a selector is a new
+// snapshot on every check and makes useSyncExternalStore loop forever.
+const EMPTY_SECTIONS: Section[] = [];
+/** Select the page currently being edited. */
+const selectPage = (s: EditorStore) => s.page;
+/** Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. */
+const selectSections = (s: EditorStore) => s.page?.sections ?? EMPTY_SECTIONS;
+
 export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
-  const [page, setPage] = useState<Page | null>(() => storeApi.getState().page);
-  const [allSections, setAllSections] = useState<Section[]>(
-    () => storeApi.getState().page?.sections ?? [],
-  );
+  const page = useStore(storeApi, selectPage);
+  const allSections = useStore(storeApi, selectSections);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const unsub = storeApi.subscribe((state) => {
-      setPage(state.page);
-      setAllSections(state.page?.sections ?? []);
-    });
-    return unsub;
-  }, [storeApi]);
 
   // Two-way sync with the live preview via the UI store's activeSectionId.
   const activeSectionId = useUIStore((s) => s.activeSectionId);

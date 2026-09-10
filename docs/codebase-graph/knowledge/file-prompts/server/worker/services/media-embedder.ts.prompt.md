@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/media-embedder.ts",
-  "purpose": "Extract external media URLs from page/blog data, download them to disk under exportDir/media/, and rewrite the page data to use local paths for the static export.",
+  "purpose": "Collect and embed remote site media through a bounded public-address downloader.",
   "confidence": "verified",
-  "reviewed_hash": "a6f6d6fd8657",
+  "reviewed_hash": "6a40a37c3b2e",
   "symbols": {
     "addUrlToMap": {
       "purpose": "Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath",
@@ -61,7 +61,7 @@
       "confidence": "verified"
     },
     "streamToDisk": {
-      "purpose": "Stream media through a 10MB byte limiter under a 30s deadline; cancel failures, remove temporary files and atomically rename successes.",
+      "purpose": "Stream a URL to destPath via a .tmp file; enforces MAX_DOWNLOAD_BYTES=10MB size limit (content-length check + post-download size check)",
       "confidence": "verified"
     },
     "urlToFilename": {
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="a6f6d6fd8657" review_status="verified">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="6a40a37c3b2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,7 +96,7 @@
 - [fn] extractPatternUrls — Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex [verified]
 - [fn] extractMediaUrls (exported) — Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[] [verified]
 - [fn] rewriteMediaUrls (exported) — Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths [verified]
-- [fn] streamToDisk — Stream media through a 10MB byte limiter under a 30s deadline; cancel failures, remove temporary files and atomically rename successes. [verified]
+- [fn] streamToDisk — Stream a URL to destPath via a .tmp file; enforces MAX_DOWNLOAD_BYTES=10MB size limit (content-length check + post-download size check) [verified]
 - [fn] downloadMediaFiles (exported) — Download all MediaMappings in batches of 5 (concurrent); returns DiskFile[] and string[] errors [verified]
 - [fn] embedMedia (exported) — Full pipeline: extractMediaUrls → downloadMediaFiles → rewriteMediaUrls for page and blog data [verified]
 <!-- AUTO:END owns -->
@@ -105,7 +105,9 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/safe-download.ts::safeFetch (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/safe-download.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -126,20 +128,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Media is only embedded when R2 is NOT available (webapp-generator skips embedMedia when isR2Available()); in production R2 mode, original URLs remain in the page data pointing to the R2/CDN origin.
-- Downloaded files land at exportDir/media/{filename} (full size) and exportDir/media/t/{filename} (gallery thumbnails); DiskFile.path is `public/media/{filename}` and `public/media/t/{filename}` respectively.
-- URL deduplication: the Map<string, MediaMapping> keyed by original URL prevents double-downloads.
-- Gallery thumbnail treatment applies only to Supabase storage URLs (getSupabaseThumbUrl returns null for non-Supabase URLs; such images fall back to full-size only with a console.warn).
-- Download errors per URL are caught via Promise.allSettled and collected into errors[] without stopping other downloads (improvement-plan B6 pattern).
-- MAX_DOWNLOAD_BYTES = 10MB is enforced by the declared Content-Length check, a streaming Transform before the disk writer, and the final stat. Exactly 10MB is accepted; headerless or dishonest responses cannot exceed the writer limit.
-- HEAD and GET each have a 30s AbortSignal deadline. GET shares its signal with pipeline so stalled bodies are canceled; early HTTP/size rejection also cancels response bodies, and every failure removes the .tmp file.
-- streamToDisk uses a .tmp intermediate path + rename for atomicity; .tmp is unlinked on failure.
-- Video host domains (YouTube, Vimeo, TikTok, Dailymotion) and video-extension URLs (.mp4, .webm, etc.) are excluded from download.
+Use safeFetch for both GET and HEAD with explicit deadlines; GET shares caller cancellation with the disk pipeline. Keep main's streamed disk byte limits and temporary-file cleanup. Failed/private-address downloads remain errors.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not restore arbitrary fetch access to internal/private addresses. Failed downloads retain explicit errors.
 - Lines 367–369 (EXTERNAL_IMAGE_URL_PATTERN.lastIndex reset): the regex is defined with the `g` flag and reused across calls; lastIndex is manually reset to 0 after the test() call at line 368 to prevent stale state — if this reset is removed or the call order changes, alternate calls will return wrong results (stateful regex bug).
 - Lines 389–397 (Promise.allSettled error collection): per-URL download errors are swallowed into errors[] and not propagated; a page with broken media URLs will still reach `generated` status with silently missing local assets (improvement-plan B6).
 - Lines 340–342 (BATCH_SIZE=5): all 5 concurrent downloads each do a HEAD request before the GET (line 366); under high latency this doubles the number of outbound connections per batch and adds latency.
@@ -153,6 +148,7 @@
 - server/worker/services/__tests__/media-embedder.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`
 Run: `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`
 - Limit tests stream real bytes to temporary directories, verify exact-cap success and early cancellation of oversized streams, then abort HEAD/GET/body paths and verify cleanup and per-file isolation.
 <!-- SEMANTIC:END testing-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/MediaUpload.tsx",
   "purpose": "Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.",
   "confidence": "inferred",
-  "reviewed_hash": "1b964c90252f",
+  "reviewed_hash": "a53f3c78c149",
   "symbols": {
     "filenameOf": {
       "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="1b964c90252f" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="a53f3c78c149" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

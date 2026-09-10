@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/schemas/common.ts",
-  "purpose": "Export shared Zod sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
+  "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "04b171440d7e",
+  "reviewed_hash": "2425b6a0e0b5",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -49,11 +49,11 @@
       "confidence": "verified"
     },
     "linkItemSchema": {
-      "purpose": "Zod object for a CTA link list item: label, target, type, optional showInHero.",
+      "purpose": "Passthrough Zod object for a CTA link list item: label, target, type, optional style/animate/showInHero.",
       "confidence": "verified"
     },
     "pricingTierSchema": {
-      "purpose": "Zod object for a pricing tier: name, price (coerced number), optional currency/period/highlighted/features/ctaLabel/ctaTarget.",
+      "purpose": "Passthrough Zod object for a pricing tier: name, price (coerced number), features, optional currency/period/highlighted/ctaLabel/ctaType/ctaTarget/ctaStyle/ctaAnimate.",
       "confidence": "verified"
     },
     "socialLinkSchema": {
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="04b171440d7e" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="2425b6a0e0b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -97,7 +97,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/schemas/index.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/schemas/section-content.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
@@ -112,22 +111,31 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-All sub-schemas here are the source of truth for the corresponding types inferred in src/types/index.ts via re-export from src/schemas/index.ts. pricingTierSchema uses z.coerce.number() on price — preserve this or numeric strings from the DB will fail validation. galleryContentSchema in section-content.ts has a preprocess migration that converts legacy string items to galleryImageSchema objects; the shape of galleryImageSchema must stay compatible.
+All sub-schemas here are the source of truth for the corresponding types inferred in src/types/index.ts (the src/schemas/index.ts barrel was deleted as dead code — import the concrete module).
+
+EVERY item object schema in this file is `.passthrough()` and must stay that way. These objects live inside section `content` jsonb and are read DEFENSIVELY downstream (renderers coerce via `str()`, editors patch key-by-key), so an unknown key is harmless — but STRIPPING one is real data loss: `fetchPage` (src/lib/supabase/queries.ts) feeds the PARSED page into the editor store, so anything zod drops is gone from the next save, while the export worker (which never parses) keeps it. That asymmetry is exactly how per-button `animate` / `ctaAnimate` silently reset on reload before they were declared here.
+
+`linkItemSchema.animate` and `pricingTierSchema.ctaAnimate` are the tri-state per-button animation override ("on" / "off" / absent = follow the page's `button_animation_default`); they are written and read by src/schemas/button.ts (`linkItemFromButtonConfig` / `buttonConfigFromLinkItem`, `pricingTierFromButtonConfig` / `buttonConfigFromPricingTier`). Declaring them explicitly (rather than leaning on passthrough) keeps them discoverable and typed. The Button section's equivalent is `buttonContentSchema.buttonAnimate` in section-content.ts.
+
+pricingTierSchema uses z.coerce.number() on price — preserve this or numeric strings from the DB will fail validation. galleryContentSchema in section-content.ts has a preprocess migration that converts legacy string items to galleryImageSchema objects; the shape of galleryImageSchema must stay compatible.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 81–90 (pricingTierSchema): price uses z.coerce.number() — removing coerce breaks string prices stored in Supabase. Lines 99–100 (alignmentSchema / blockAlignmentSchema): referenced by virtually every section content schema; adding or removing values is a breaking change to all section editors and renderers.
+Every `}).passthrough();` terminator: turning any of them back into a plain `z.object()` silently deletes stored keys on the next editor save — there is no error, no log, just missing data. src/lib/supabase/__tests__/adapters.roundtrip.test.ts asserts each item schema keeps an unknown future key.
+
+pricingTierSchema: price uses z.coerce.number() — removing coerce breaks string prices stored in Supabase. alignmentSchema / blockAlignmentSchema: referenced by virtually every section content schema; adding or removing values is a breaking change to all section editors and renderers.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/schemas/__tests__/common.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test file. Validate via `npx tsc --noEmit` (catches type drift) and `npx vitest run` (section/form tests indirectly exercise these schemas).
+src/schemas/__tests__/common.test.ts covers shape/validation. The passthrough + `animate`/`ctaAnimate` survival guarantees are covered by src/lib/supabase/__tests__/adapters.roundtrip.test.ts ("item schemas survive the strict page parse"). Validate type drift with `npx tsc -b`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -136,7 +144,7 @@ No direct test file. Validate via `npx tsc --noEmit` (catches type drift) and `n
 Follow `docs/codebase-graph/knowledge/HANDOFF.md` § Refactor protocol (applies to every file).
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
-Field renames in sub-schemas are DB migrations — update the Supabase column and all consumers (page.ts, section-content.ts, types barrel). New sub-schemas belong here if shared by two or more section types; section-specific schemas go in section-content.ts. Run `npm run graph:build -- --stamp src/schemas/common.ts` after changes.
+Field renames in sub-schemas are DB migrations — update the Supabase column and all consumers (page.ts, section-content.ts, types barrel). New sub-schemas belong here if shared by two or more section types; section-specific schemas go in section-content.ts. New object schemas MUST be `.passthrough()`. When a writer in src/schemas/button.ts starts emitting a new flat key, declare it here in the same change or it will be stripped on read. Re-stamp with `npx tsx scripts/graphify.ts --stamp src/schemas/common.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/jobs/__tests__/push-to-github.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

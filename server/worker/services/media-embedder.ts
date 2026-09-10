@@ -11,6 +11,7 @@ import { Readable, Transform } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
+import { safeFetch } from "../../shared/safe-download.js";
 import { getLogger } from "../../shared/logger.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -292,7 +293,7 @@ async function streamToDisk(url: string, destPath: string): Promise<number> {
   const tmpPath = `${destPath}.tmp`;
   const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { signal });
+    const response = await safeFetch(url, { maxBytes: MAX_DOWNLOAD_BYTES, timeoutMs: DOWNLOAD_TIMEOUT_MS, signal });
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(`HTTP ${response.status.toString()}`);
@@ -385,10 +386,7 @@ export async function downloadMediaFiles(
           }
         }
 
-        const headResponse = await fetch(mapping.originalUrl, {
-          method: "HEAD",
-          signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-        }).catch(() => null);
+        const headResponse = await safeFetch(mapping.originalUrl, { method: "HEAD", maxBytes: MAX_DOWNLOAD_BYTES, timeoutMs: DOWNLOAD_TIMEOUT_MS }).catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
         const hasImageExtension = EXTERNAL_IMAGE_URL_PATTERN.test(mapping.originalUrl);
         EXTERNAL_IMAGE_URL_PATTERN.lastIndex = 0;

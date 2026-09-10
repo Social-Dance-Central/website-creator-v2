@@ -7,6 +7,8 @@
  * output — no DOM, no React, safe to ship into exported sites.
  */
 import { toPlainText } from "@/lib/public/rich-text";
+import { toFaqItems } from "@/lib/public/section-items";
+import { readArr, sectionFields } from "@/lib/public/section-fields";
 import type { Page, Section } from "@/types";
 
 /** Strip HTML tags and decode common entities for JSON-LD text content. */
@@ -29,14 +31,16 @@ function buildFaqSchema(sections: Section[]): Record<string, unknown> | null {
   const infoSection = sections.find((s) => s.show && s.type === "info");
   if (!infoSection) return null;
 
-  const rawItems = (infoSection.content as Record<string, unknown> | undefined)?.items;
-  if (!Array.isArray(rawItems) || rawItems.length === 0) return null;
+  // `sectionFields` + `readArr` check the key against `infoContentSchema` at compile time
+  // and the value at runtime (an exported site renders its stored JSON raw, so the
+  // declared type is not a guarantee). `toFaqItems` then drops entries whose title or
+  // content is not a string — exactly what the per-item guards here used to do.
+  const rawItems = readArr(sectionFields(infoSection, "info"), "items");
+  if (!rawItems || rawItems.length === 0) return null;
 
-  const mainEntity = (rawItems as Array<Record<string, unknown>>).flatMap((item) => {
-    const titleVal = item["title"];
-    const contentVal = item["content"];
-    const question = stripHtmlTags(typeof titleVal === "string" ? titleVal : "");
-    const answer = stripHtmlTags(typeof contentVal === "string" ? contentVal : "");
+  const mainEntity = toFaqItems(rawItems).flatMap((item) => {
+    const question = stripHtmlTags(item.title);
+    const answer = stripHtmlTags(item.content);
     if (!question || !answer) return [];
     return [{
       "@type": "Question",

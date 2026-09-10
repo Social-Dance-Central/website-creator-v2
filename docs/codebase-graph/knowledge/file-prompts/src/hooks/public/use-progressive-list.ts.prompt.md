@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-progressive-list.ts",
   "purpose": "Windows a long list, revealing more items via an IntersectionObserver sentinel as the user scrolls, so galleries with 1000+ images never mount every node at once.",
   "confidence": "verified",
-  "reviewed_hash": "88db74fabea6",
+  "reviewed_hash": "49a35b8701f0",
   "symbols": {
     "useProgressiveList": {
       "purpose": "Returns { visibleCount, sentinelRef }; visibleCount starts at a deterministic min(initialBatch,total) (SSG-safe, no window/IO read during render) and grows by batchStep each time sentinelRef intersects. Falls back to rendering all when IntersectionObserver is absent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-progressive-list.ts" language="ts" blast_radius="medium" current_hash="88db74fabea6" review_status="verified">
+<file_context path="src/hooks/public/use-progressive-list.ts" language="ts" blast_radius="medium" current_hash="49a35b8701f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

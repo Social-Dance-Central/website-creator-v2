@@ -6,7 +6,7 @@
   "path": "src/components/ui/input.tsx",
   "purpose": "Wrap @base-ui/react/input as a styled full-width text field with focus-ring, disabled, and aria-invalid states.",
   "confidence": "verified",
-  "reviewed_hash": "2be4b5940658",
+  "reviewed_hash": "c2ddb78dd82a",
   "symbols": {
     "Input": {
       "purpose": "Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/input.tsx" language="tsx" blast_radius="high" current_hash="2be4b5940658" review_status="verified">
+<file_context path="src/components/ui/input.tsx" language="tsx" blast_radius="high" current_hash="c2ddb78dd82a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

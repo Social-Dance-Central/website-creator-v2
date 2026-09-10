@@ -1,4 +1,6 @@
 // @vitest-environment node
+vi.mock("../services/job-status.js", () => ({ updateJobStatus: vi.fn() }));
+vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().mockResolvedValue(true) }));
 /**
  * Additional coverage for server/worker/index.ts — targets the branches the
  * primary index.test.ts does not reach:
@@ -23,6 +25,7 @@ const {
   pgBossStartMock,
   pgBossStopMock,
   pgBossCreateQueueMock,
+  pgBossUpdateQueueMock,
   pgBossWorkMock,
   pgBossDbCloseMock,
   pgBossCtorMock,
@@ -30,6 +33,7 @@ const {
   pgBossStartMock: vi.fn().mockResolvedValue(undefined),
   pgBossStopMock: vi.fn().mockResolvedValue(undefined),
   pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+  pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
   pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
   // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
   pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
@@ -137,6 +141,7 @@ vi.mock("pg-boss", () => ({
       if (this.started && this.db.opened) await this.db.close();
     };
     createQueue = pgBossCreateQueueMock;
+    updateQueue = pgBossUpdateQueueMock;
     work = pgBossWorkMock;
     getDb = () => this.db;
   },
@@ -453,7 +458,7 @@ describe("worker/index coverage: startup connect retry (session pooler exhausted
     // Second attempt used a brand-new instance (never start() the same one twice).
     expect(pgBossCtorMock).toHaveBeenCalledTimes(2);
     expect(pgBossStartMock).toHaveBeenCalledTimes(2);
-    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 4);
+    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 5);
     expect(exitStub).not.toHaveBeenCalled();
   });
 
@@ -502,7 +507,7 @@ describe("worker/index coverage: transcode-video queue registration", () => {
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
 
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video");
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video", expect.objectContaining({ name: "transcode-video" }));
     const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
     expect(queueNames).toContain("transcode-video");
   });

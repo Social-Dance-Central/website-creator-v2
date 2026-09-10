@@ -4,6 +4,15 @@ import {
   pricingEffectiveColumns,
   pricingCardMaxWidthClass,
 } from "../pricing-layout";
+import type { ContentOf } from "@/lib/public/section-fields";
+
+// `pricingCardMaxWidthClass` now takes the pricing section's declared content type, but
+// an exported site hands it raw stored JSON. These fixtures are deliberately invalid
+// (tiers as numbers, a null bag) to prove the function still reads defensively, so they
+// are cast at the boundary exactly like the stored data they stand in for.
+function stored(content: unknown): ContentOf<"pricing"> | undefined {
+  return content as ContentOf<"pricing"> | undefined;
+}
 
 describe("pricingConfiguredColumns", () => {
   it("returns the configured value for 2 and 4", () => {
@@ -37,21 +46,21 @@ describe("pricingEffectiveColumns", () => {
 
 describe("pricingCardMaxWidthClass", () => {
   it("widens the card only when 4 columns are effectively rendered", () => {
-    expect(pricingCardMaxWidthClass({ tiers: [1, 2, 3, 4], pricingColumns: 4 })).toBe("max-w-[90rem]");
+    expect(pricingCardMaxWidthClass(stored({ tiers: [1, 2, 3, 4], pricingColumns: 4 }))).toBe("max-w-[90rem]");
   });
 
   it("returns undefined when fewer than 4 columns render", () => {
     // 4 selected but only 3 tiers -> effective 3
-    expect(pricingCardMaxWidthClass({ tiers: [1, 2, 3], pricingColumns: 4 })).toBeUndefined();
+    expect(pricingCardMaxWidthClass(stored({ tiers: [1, 2, 3], pricingColumns: 4 }))).toBeUndefined();
     // default (3) columns
-    expect(pricingCardMaxWidthClass({ tiers: [1, 2, 3, 4] })).toBeUndefined();
+    expect(pricingCardMaxWidthClass(stored({ tiers: [1, 2, 3, 4] }))).toBeUndefined();
     // 2 columns
-    expect(pricingCardMaxWidthClass({ tiers: [1, 2, 3, 4], pricingColumns: 2 })).toBeUndefined();
+    expect(pricingCardMaxWidthClass(stored({ tiers: [1, 2, 3, 4], pricingColumns: 2 }))).toBeUndefined();
   });
 
   it("handles missing/invalid content defensively", () => {
     expect(pricingCardMaxWidthClass(undefined)).toBeUndefined();
-    expect(pricingCardMaxWidthClass(null)).toBeUndefined();
-    expect(pricingCardMaxWidthClass({})).toBeUndefined();
+    expect(pricingCardMaxWidthClass(stored(null))).toBeUndefined();
+    expect(pricingCardMaxWidthClass(stored({}))).toBeUndefined();
   });
 });

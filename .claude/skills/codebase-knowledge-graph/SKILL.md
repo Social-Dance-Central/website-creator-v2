@@ -45,12 +45,11 @@ named the file.
 ## Freshness model
 
 - **Normalised hashing.** `reviewed_hash` / `current_hash` are the first 12 hex chars of sha256
-  over the file's *normalised* source (comments, JSDoc, blank lines and indentation stripped;
-  string/template contents kept). Reformatting or documenting a file never marks it stale; a
-  token-level change does. Committed artifacts carry no line numbers or line counts either (no
-  `loc`, no symbol `line`, no `(line N)` in prompts), so such an edit changes no artifact byte and
-  `graph:check` stays green without a rebuild. `review_status` = `verified` when the two hashes
-  match, `stale` when they differ, `unreviewed` when `reviewed_hash` is `"unreviewed"`.
+  over an AST serialization: node kinds and nesting plus literal/token text. Ordinary comments,
+  JSDoc and formatting are ignored; newline-sensitive syntax and full JSX text remain significant.
+  Harmless line shifts do not churn artifacts because committed nodes/prompts carry no line
+  numbers or line counts. `review_status` is `verified` for matching hashes, `stale` for mismatches,
+  and `unreviewed` when `reviewed_hash` is `"unreviewed"`.
 - **Untracked test prompts.** `*.test.ts(x)` and anything under `__tests__/` use the light template
   and are untracked: no `reviewed_hash` in META, no `current_hash`/`review_status` on the
   `<file_context>` line, never counted as stale/unreviewed, `--stamp` on one warns and is a no-op.
@@ -59,7 +58,7 @@ named the file.
   `<invariants_and_conventions>` and `<danger_zones>` are all empty (hard error): write at least
   one sentence of real knowledge first. Stamping never invents content.
 - **`--restamp-all`** is one-shot migration machinery for a change to the hash function: it carries a
-  still-valid `verified` state (committed `reviewed_hash` equal to the previous hash) onto the new
+  still-valid raw-byte review (committed `reviewed_hash` equal to the current raw-byte hash) onto the new
   hash and leaves stale/unreviewed files alone. It cannot be combined with `--check`; after the
   migration lands it matches nothing and is a safe no-op (KG8 in `docs/improvement-plan.md`).
 

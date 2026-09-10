@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/TypographyEditor.tsx",
   "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "8a8ebae7d48e",
+  "reviewed_hash": "e220f5e93c1a",
   "symbols": {
     "TypographyEditor": {
       "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" blast_radius="medium" current_hash="8a8ebae7d48e" review_status="verified">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" blast_radius="medium" current_hash="e220f5e93c1a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

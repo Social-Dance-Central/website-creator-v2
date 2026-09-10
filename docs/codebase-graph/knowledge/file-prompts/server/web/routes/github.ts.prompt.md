@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/github.ts",
-  "purpose": "Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.",
+  "purpose": "Check installation repository existence with authentication, bounded retries, and a per-user probe quota.",
   "confidence": "verified",
-  "reviewed_hash": "1866fc7de707",
+  "reviewed_hash": "7fa01e96abb5",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="1866fc7de707" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="7fa01e96abb5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,14 +35,18 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
+- -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validate (calls, high)
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- -> server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/github-auth.ts (imports, medium)
+- -> server/shared/github-request.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
+- -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -68,17 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- POST /api/v1/check-repo chain: requireAuth → validate(checkRepoSchema) → handler. Auth is always enforced before any GitHub API call.
-- repoName is .trim().min(1) — consistent with the export path so a space-padded name that passes this check also passes the export path normalisation.
-- If GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID are absent, returns HTTP 200 `{exists:false, error:"GitHub not configured"}` rather than 500 — graceful degrade matching v1 behaviour.
-- The endpoint checks repos under the App installation's owner only; it cannot enumerate repos across arbitrary GitHub accounts.
+Repository names have an explicit character allowlist and 100-character cap. Authentication precedes the 30/minute probe limiter. Only confirmed GitHub 404 means missing; provider/configuration errors return safe 503 responses.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 46-52: repoName is interpolated directly into the GitHub API URL path (`/repos/${owner}/${repoName}`). Although Zod enforces min(1) and trim(), there is no character-allowlist validation — a repoName containing `/` or `?` could alter the request path or add query parameters. Unlikely in practice (GitHub would 404) but worth noting.
-- Line 57: Error details from the GitHub API (including token-related messages) are forwarded to the client in the catch block `error.message`. Ensure these do not leak sensitive information.
+Do not conflate provider outages with nonexistent repositories or forward raw token-related errors to the browser.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

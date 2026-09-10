@@ -6,7 +6,7 @@
   "path": "src/components/shared/RichTextContent.tsx",
   "purpose": "Provide the canonical permissive renderer for Tiptap rich-text fields, emitting the .rich-text class and shared theme-aware styling so content renders identically across preview, publish, and export.",
   "confidence": "inferred",
-  "reviewed_hash": "1e8a5df8fd24",
+  "reviewed_hash": "00b615280dc6",
   "symbols": {
     "RichTextContent": {
       "purpose": "Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" blast_radius="medium" current_hash="1e8a5df8fd24" review_status="verified">
+<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" blast_radius="medium" current_hash="00b615280dc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

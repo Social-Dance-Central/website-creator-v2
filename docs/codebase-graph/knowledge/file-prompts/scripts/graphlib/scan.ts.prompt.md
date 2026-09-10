@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "bc04b2b73512",
+  "reviewed_hash": "7b75c871e525",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -14,6 +14,10 @@
     },
     "collectMountPrefixes": {
       "purpose": "Collect Express app.use mount-prefix strings per router module path.",
+      "confidence": "verified"
+    },
+    "collectQueueConstants": {
+      "purpose": "Read canonical QUEUES values from the shared queue policy for endpoint and enqueue resolution.",
       "confidence": "verified"
     },
     "createPrograms": {
@@ -57,11 +61,11 @@
       "confidence": "verified"
     },
     "normalizedSourceHash": {
-      "purpose": "Parse standalone source text and return the 12-hex-char sha256 of its normalised token stream (used for files outside every program, and by tests).",
+      "purpose": "Parse standalone source and hash its normalized AST serialization, matching the program-backed scanner.",
       "confidence": "verified"
     },
     "normalizedSourceText": {
-      "purpose": "Emit a file's token stream with comments and JSDoc dropped and inter-token whitespace collapsed; leaf tokens keep their own text so string/JSX whitespace still counts.",
+      "purpose": "Serialize AST node boundaries and literal text without ordinary comments or formatting; preserve automatic-semicolon-insertion and JSX whitespace semantics.",
       "confidence": "verified"
     },
     "ownerIdOf": {
@@ -70,6 +74,10 @@
     },
     "parseTsconfig": {
       "purpose": "Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API.",
+      "confidence": "verified"
+    },
+    "queueNameOf": {
+      "purpose": "Resolve a literal or QUEUES property argument to its canonical queue name.",
       "confidence": "verified"
     },
     "resolveDynamicImportBinding": {
@@ -95,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" blast_radius="medium" current_hash="bc04b2b73512" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" blast_radius="medium" current_hash="7b75c871e525" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,8 +120,8 @@
 - [fn] jsdocPurpose — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
 - [fn] languageOf — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
 - [fn] sha12 — Return the first 12 hex characters of a SHA-256 digest. [verified]
-- [fn] normalizedSourceText (exported) — Emit a file's token stream with comments and JSDoc dropped and inter-token whitespace collapsed; leaf tokens keep their own text so string/JSX whitespace still counts. [verified]
-- [fn] normalizedSourceHash (exported) — Parse standalone source text and return the 12-hex-char sha256 of its normalised token stream (used for files outside every program, and by tests). [verified]
+- [fn] normalizedSourceText (exported) — Serialize AST node boundaries and literal text without ordinary comments or formatting; preserve automatic-semicolon-insertion and JSX whitespace semantics. [verified]
+- [fn] normalizedSourceHash (exported) — Parse standalone source and hash its normalized AST serialization, matching the program-backed scanner. [verified]
 - [fn] isFunctionLike — Return true when an expression initializer is an arrow or function expression. [verified]
 - [fn] extractSymbolNodes (exported) — Extract top-level function and class symbol nodes from a source file. [verified]
 - [fn] detectGlobals (exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
@@ -122,6 +130,8 @@
 - [fn] resolveTargetId — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
 - [fn] resolveDynamicImportBinding — Resolve a dynamic-import binding element to its target module node id. [verified]
 - [fn] extractFileEdges (exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
+- [fn] collectQueueConstants — Read canonical QUEUES values from the shared queue policy for endpoint and enqueue resolution. [verified]
+- [fn] queueNameOf — Resolve a literal or QUEUES property argument to its canonical queue name. [verified]
 - [fn] collectMountPrefixes — Collect Express app.use mount-prefix strings per router module path. [verified]
 - [fn] extractEndpoints (exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
 - [fn] scanKnowledge (exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
@@ -159,11 +169,11 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Checker discipline: only `getSymbolAtLocation` and `getAliasedSymbol` are called — never `getTypeAtLocation` or `getResolvedSignature`. This is mandatory for performance and determinism; violations make the scan slow and non-deterministic.
 - `bundleFor` owns file-to-program assignment: `server/` → server bundle, `scripts/` → scripts bundle, everything else → app bundle. Files missing from their assigned program emit a warning and skip semantic extraction (not a hard error).
-- Freshness hashes: `ScanResult.hashes` is sha256[0:12] over `normalizedSourceText` (comments, JSDoc, blank lines and indentation stripped; leaf-token text such as string/template/regex/JSX-text kept verbatim), so reformatting or commenting a file never changes its hash. `ScanResult.legacyHashes` is the old raw-bytes digest and exists only so `--restamp-all` can migrate a still-valid `verified` state; nothing else may read it.
+- Freshness hashes: `ScanResult.hashes` is sha256[0:12] over `normalizedSourceText` (AST kinds and nesting retained; ordinary comments and formatting stripped; literal and full JSX text retained), so harmless formatting or comment edits do not change the hash; newline-sensitive syntax and JSX whitespace do. `ScanResult.legacyHashes` is the old raw-bytes digest and exists only so `--restamp-all` can migrate a still-valid `verified` state; nothing else may read it.
 - All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
 - Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
 - `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
-- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 is a string literal naming an already-registered queue (`jobNodeByQueue.get`), so no false edges.
+- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 resolves to an already-registered queue (`jobNodeByQueue.get`), so no false edges. arg0 resolves from a string literal OR from `QUEUES.<key>` — queue names are spelled through the `QUEUES` const in `server/shared/queue-policy.ts`, and without that resolution every `job:` node and enqueue edge would vanish from the graph.
 - JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
 - Symbol/endpoint nodes carry `line` (1-based declaration line) for in-memory ordering only; knowledge-compile never serializes or renders it, so a comment-only edit changes no committed artifact.
 <!-- SEMANTIC:END invariants -->

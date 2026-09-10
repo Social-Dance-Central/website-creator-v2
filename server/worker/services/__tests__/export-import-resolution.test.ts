@@ -18,13 +18,22 @@
  * next time someone adds an uncollected dependency, CI fails loudly instead of the
  * Railway build failing after merge.
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { transform } from "esbuild";
 import { generateWebapp } from "../webapp-generator.js";
 import type { InMemoryFile } from "../../../shared/types.js";
+
+// webapp-generator reads the VALIDATED worker env (config/env.ts throws at import
+// time when DATABASE_URL & friends are absent). Stub it so this suite needs no
+// database; R2 unset means media is embedded on disk, which is what we want here.
+vi.mock("../../config/env.js", () => ({
+  env: { R2_ENDPOINT: "", R2_ACCESS_KEY: "", R2_SECRET_KEY: "" } as Record<string, string | undefined>,
+}));
+
 
 /** A collected source file after type-stripping, ready to scan for runtime imports. */
 interface StrippedFile {
@@ -128,6 +137,81 @@ describe("export import resolution guard", () => {
 
   afterAll(() => {
     if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("declares every collected runtime package in the maintained export allowlist", () => {
+    const manifest = JSON.parse(files.find(file => file.path === "package.json")?.content ?? "{}");
+    const allowed = new Set(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }));
+    const missing: string[] = [];
+    for (const file of stripped) {
+      const imports = file.code.matchAll(/(?:from\s*|import\s*\(?)["']([^"']+)["']/g);
+      for (const match of imports) {
+        const specifier = match[1];
+        if (!specifier || isBuiltin(specifier) || /^[./]/.test(specifier) || specifier.startsWith("@/") || specifier.startsWith("node:")) continue;
+        const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+        if (!name || !allowed.has(name)) missing.push(`${file.path}: ${specifier}`);
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(files.some(file => file.path === "package-lock.json")).toBe(true);
+    expect(allowed.has("pino")).toBe(false);
+    expect(allowed.has("sharp")).toBe(false);
+  });
+
+  /**
+   * Dependencies that legitimately survive into the exported package.json
+   * without appearing as a bare import specifier in any generated
+   * .ts/.tsx/.js/.mjs file. Each entry must be justified — an unjustified one is
+   * exactly the dead weight this ratchet exists to catch.
+   */
+  const RUNTIME_ONLY_DEPENDENCIES: Record<string, string> = {
+    // CSS-only: src/index.css does `@import "tw-animate-css";`, which Tailwind
+    // resolves at build time. Nothing imports it from JS.
+    "tw-animate-css": "imported by src/index.css via @import, never from JS",
+  };
+
+  // The inverse of the guard above: that one proves every import is declared,
+  // this one proves every declared runtime dependency is actually imported.
+  // server/worker/export-package/package.json is hand-maintained, so a package
+  // that stops being used stays in the exported site's install (and its lockfile)
+  // forever — extra install time, extra CVE surface, and it hides whether a real
+  // editor-only dep is still being kept out.
+  it("ships no runtime dependency that the generated sources never import", () => {
+    const manifest = JSON.parse(files.find(file => file.path === "package.json")?.content ?? "{}") as {
+      dependencies?: Record<string, string>;
+    };
+    const dependencies = Object.keys(manifest.dependencies ?? {});
+    // Sanity: the fixture really did produce a populated export.
+    expect(dependencies.length).toBeGreaterThan(5);
+
+    const imported = new Set<string>();
+    const specifierRe = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
+    for (const file of files) {
+      if (file.encoding === "base64") continue;
+      if (!/\.(?:ts|tsx|js|mjs)$/.test(file.path)) continue;
+      let match: RegExpExecArray | null;
+      while ((match = specifierRe.exec(file.content)) !== null) {
+        const specifier = match[1] ?? "";
+        if (/^[./]/.test(specifier) || specifier.startsWith("@/") || specifier.startsWith("node:")) continue;
+        imported.add(specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0] ?? "");
+      }
+    }
+
+    const unimported = dependencies.filter(
+      (dep) => !imported.has(dep) && !(dep in RUNTIME_ONLY_DEPENDENCIES),
+    );
+    expect(
+      unimported,
+      `Unused export dependencies: ${unimported.join(", ")}. Remove them from ` +
+        "server/worker/export-package/package.json (and re-resolve its lockfile), or " +
+        "add them to RUNTIME_ONLY_DEPENDENCIES here with the reason they cannot appear " +
+        "as a JS import.",
+    ).toEqual([]);
+
+    // Every allowance must still be a real dependency (no stale exemptions).
+    for (const allowed of Object.keys(RUNTIME_ONLY_DEPENDENCIES)) {
+      expect(dependencies, `stale RUNTIME_ONLY entry: ${allowed}`).toContain(allowed);
+    }
   });
 
   it("produces a non-trivial set of exported files", () => {

@@ -6,7 +6,7 @@
   "path": "scripts/graphify.ts",
   "purpose": "Orchestrate the deterministic scan and the sharded knowledge-graph emission (parts, prompts, staleness gate) under docs/codebase-graph/knowledge/.",
   "confidence": "verified",
-  "reviewed_hash": "16ac73074c3f",
+  "reviewed_hash": "383b6eddb481",
   "symbols": {
     "main": {
       "purpose": "Parse build/check/stamp/restamp-all flags, scan sources, run knowledge emission, and fail on validation errors, ratchet violations or stale artifacts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="16ac73074c3f" review_status="verified">
+<file_context path="scripts/graphify.ts" language="ts" blast_radius="low" current_hash="383b6eddb481" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

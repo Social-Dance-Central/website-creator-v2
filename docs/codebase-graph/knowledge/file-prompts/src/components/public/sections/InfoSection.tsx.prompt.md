@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/InfoSection.tsx",
   "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
   "confidence": "verified",
-  "reviewed_hash": "ada2c314634b",
+  "reviewed_hash": "ec273908ba12",
   "symbols": {
     "InfoSection": {
       "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
-      "confidence": "verified"
-    },
-    "toInfoItem": {
-      "purpose": "runtime type-guard that coerces unknown array elements to InfoItem",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" blast_radius="medium" current_hash="ada2c314634b" review_status="verified">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" blast_radius="medium" current_hash="ec273908ba12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +28,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toInfoItem — runtime type-guard that coerces unknown array elements to InfoItem [verified]
 - [fn] InfoSection (exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -48,6 +43,7 @@
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -66,7 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `toInfoItem` silently drops any element missing a string `title` or `content` — never throws.
+- Items arrive already normalised: `toFaqItems` (SectionRenderer boundary) silently drops any element missing a string `title` or `content` — never throws.
 - The Accordion is keyed on `defaultValue[0]` so changing the `openByDefault` flag in the editor forces a remount and re-applies the default open state.
 - Accordion is uncontrolled (`defaultValue`) — after mount the user can freely open/close items; the live-preview remount pattern is intentional.
 - Item content is rendered via `SafeHtml mode="permissive"` — rich HTML including links and headings is allowed.

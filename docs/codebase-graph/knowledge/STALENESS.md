@@ -4,14 +4,14 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-> Hashes are taken over the **normalised** source — comments, formatting and blank lines are stripped first —
-> so reformatting or documenting a file never marks it stale; only a token-level change does. Prompts and graph
-> parts carry no line numbers or line counts, so such an edit changes no committed artifact either. **Test files
+> Hashes cover **normalised AST structure and literal text**, ignoring ordinary comments and formatting.
+> Behavior-changing newlines and JSX whitespace still change the hash. Prompts and graph
+> parts carry no line numbers or line counts, avoiding churn from harmless line shifts. **Test files
 > are untracked**: their prompt states what the test covers rather than a reviewed claim about behaviour, so they
 > carry no `reviewed_hash`, never go stale, and are excluded from the counts below. `--stamp` on a test path is
 > a no-op. Their purposes are still gated by the empty-purpose ratchet.
 
-**383** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 383 tracked files (+ 311 untracked test files = 694 total)
+**394** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 394 tracked files (+ 320 untracked test files = 714 total)
 **Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
 
 ## Stale

@@ -6,7 +6,7 @@
   "path": "src/components/ui/separator.tsx",
   "purpose": "Wrap @base-ui/react/separator into a styled Separator component with horizontal/vertical orientation support.",
   "confidence": "verified",
-  "reviewed_hash": "253ebca0ead5",
+  "reviewed_hash": "ca7cff7669b4",
   "symbols": {
     "Separator": {
       "purpose": "thin divider line (data-slot=separator); orientation=horizontal|vertical via data-horizontal/data-vertical attributes",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/separator.tsx" language="tsx" blast_radius="medium" current_hash="253ebca0ead5" review_status="verified">
+<file_context path="src/components/ui/separator.tsx" language="tsx" blast_radius="medium" current_hash="ca7cff7669b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

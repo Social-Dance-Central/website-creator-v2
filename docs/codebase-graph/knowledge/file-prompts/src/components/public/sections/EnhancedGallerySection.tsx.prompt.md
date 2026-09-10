@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "a53046a72b6f",
+  "reviewed_hash": "3ffe480ae2b8",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="a53046a72b6f" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" blast_radius="medium" current_hash="3ffe480ae2b8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

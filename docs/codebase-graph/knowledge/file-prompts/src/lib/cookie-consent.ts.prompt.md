@@ -6,7 +6,7 @@
   "path": "src/lib/cookie-consent.ts",
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
-  "reviewed_hash": "bd3d7c5c2f44",
+  "reviewed_hash": "8ecab96b0464",
   "symbols": {
     "getBannerSeen": {
       "purpose": "Read and schema-validate the banner-seen storage record without checking its age.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/cookie-consent.ts" language="ts" blast_radius="medium" current_hash="bd3d7c5c2f44" review_status="verified">
+<file_context path="src/lib/cookie-consent.ts" language="ts" blast_radius="medium" current_hash="8ecab96b0464" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

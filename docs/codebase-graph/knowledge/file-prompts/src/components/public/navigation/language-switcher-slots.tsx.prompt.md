@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/language-switcher-slots.tsx",
   "purpose": "Single source of truth for whether/where the public language picker renders (navbar/hero/footer/floating) and with what style and colors; gates on enable_language_picker + >1 language + non-hidden position, so the three public renderers stay in sync.",
   "confidence": "heuristic",
-  "reviewed_hash": "9b9111e30068",
+  "reviewed_hash": "87397a28ddfe",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/language-switcher-slots.tsx" language="tsx" blast_radius="medium" current_hash="9b9111e30068" review_status="verified">
+<file_context path="src/components/public/navigation/language-switcher-slots.tsx" language="tsx" blast_radius="medium" current_hash="87397a28ddfe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

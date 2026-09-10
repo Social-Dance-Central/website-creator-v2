@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "bcd8b0f51726",
+  "reviewed_hash": "772e1d0dfa1b",
   "symbols": {
     "SectionPage": {
       "purpose": "default export section sub-page renderer",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" blast_radius="medium" current_hash="bcd8b0f51726" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" blast_radius="medium" current_hash="772e1d0dfa1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,7 +90,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

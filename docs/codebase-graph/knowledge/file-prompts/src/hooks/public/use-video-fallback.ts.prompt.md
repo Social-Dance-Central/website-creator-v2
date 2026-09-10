@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-video-fallback.ts",
   "purpose": "Track per-URL video load failure with a URL-keyed latch so swapping the src automatically resets the failed state.",
   "confidence": "verified",
-  "reviewed_hash": "49ff6f23fdc9",
+  "reviewed_hash": "34edaec04bd0",
   "symbols": {
     "useVideoFallback": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" blast_radius="medium" current_hash="49ff6f23fdc9" review_status="verified">
+<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" blast_radius="medium" current_hash="34edaec04bd0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

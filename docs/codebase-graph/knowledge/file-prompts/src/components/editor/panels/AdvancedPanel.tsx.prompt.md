@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
+  "purpose": "Manage advanced settings with cached repository probes and explicit unavailable feedback.",
   "confidence": "verified",
-  "reviewed_hash": "73290272bec1",
+  "reviewed_hash": "aa27910af90e",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="73290272bec1" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="aa27910af90e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
+- -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
 - -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
@@ -89,8 +90,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/editor/format.ts (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -111,8 +111,11 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
 - Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
 - hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
+- `handleApplyThemeColors` recolors the LIVE sections via the recipe form of `updatePage` (`updatePage((live) => ...)`), never `page.sections` from this render. It writes the WHOLE sections array back, so a snapshot-derived value would revert every edit made between that render and the click (C8).
+- Blog-post import reports per-post outcomes: `saveBlogPost` resolves `false` on failure and NEVER rejects, so the outcome has to be counted off the results array. Success toasts only when `ok > 0`; failures get their own error toast. A bare `.catch` here is dead code and "Imported 0 blog posts." would toast as a success (C9).
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
 - GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
@@ -121,11 +124,12 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Repository checks are advisory; enforce authorization and valid names again at publish time.
 - lines 257-261: themeTextColor derivation — hslToHex is called for non-hex values but rgb/rgba/named colors are not handled; result would be an invalid hex string passed into inline styles.
 - lines 45-72: applyThemeColorToHtml — uses DOMParser in a browser context; will throw or behave unexpectedly in SSR/test environments without a DOM polyfill.
 - lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.
 - lines 191-223: handleTransferOwnership — on "ok" result, updatePage({ owner_id }) updates local state but the current user may now lack access; no redirect or role re-fetch occurs after transfer.
-- lines 263-265: handleApplyThemeColors — calls storeApi.getState().updatePage (bypasses the prop-based updatePage) to write sections; mixing the two update paths could cause race conditions if the parent also holds derived state from sections.
+- handleApplyThemeColors calls storeApi.getState().updatePage (bypassing the prop-based updatePage) so it can read the live page. Any future handler that writes a whole sub-object back must do the same — mixing a rendered snapshot into a whole-array write is the C8 bug class.
 - PostHog section depends on the cookie banner: the PostHog Switch is disabled when
   `cookie_consent_enabled === false`, and the Cookie Consent toggle coerces `posthog_enabled`
   off in the same `updatePage` call when the banner is turned off. Keep both sides of this
@@ -140,6 +144,9 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
+Run: `npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`
+Key scenarios: v1 import file selection triggers convertV1FullPage and shows confirmation dialog; confirming import calls updatePage with result.updates; ownership transfer shows dialog then calls transferPageOwnership; cookie toggle calls updatePage({ cookie_consent_enabled }); color maintenance apply calls storeApi.getState().updatePage with recolored sections.
 Run npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx. Coverage includes import/transfer, tracking consent dependencies, maintenance controls and accessible settings interactions.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

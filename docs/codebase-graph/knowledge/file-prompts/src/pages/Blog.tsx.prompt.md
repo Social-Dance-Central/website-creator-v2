@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "a8253524cce7",
+  "reviewed_hash": "0283ce7d9ef7",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="a8253524cce7" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="0283ce7d9ef7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

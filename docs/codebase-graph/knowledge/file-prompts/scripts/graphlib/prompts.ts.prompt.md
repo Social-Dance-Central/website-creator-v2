@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/prompts.ts",
   "purpose": "Parse, normalize, render, and validate the .prompt.md grammar that governs the knowledge-layer prompt files.",
   "confidence": "verified",
-  "reviewed_hash": "5ecebdc6fd03",
+  "reviewed_hash": "4373b1155e5b",
   "symbols": {
     "asRecord": {
       "purpose": "Cast unknown to a non-array object record, or null.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/prompts.ts" language="ts" blast_radius="medium" current_hash="5ecebdc6fd03" review_status="verified">
+<file_context path="scripts/graphlib/prompts.ts" language="ts" blast_radius="medium" current_hash="4373b1155e5b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

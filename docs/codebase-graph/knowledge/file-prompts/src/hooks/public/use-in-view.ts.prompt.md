@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-in-view.ts",
   "purpose": "One-shot IntersectionObserver hook: returns {ref, inView} where inView flips true once the ref'd node nears the viewport (rootMargin), then disconnects — used to defer expensive below-the-fold side-effects like third-party script injection.",
   "confidence": "docstring",
-  "reviewed_hash": "c7baeb0e50fc",
+  "reviewed_hash": "2479c894aa82",
   "symbols": {
     "useInView": {
       "purpose": "Returns {ref, inView}; inView starts false (SSG-deterministic), flips true on first intersection within rootMargin then disconnects. Falls back to inView=true when IntersectionObserver is undefined (SSG/jsdom/old browsers). Honors a `disabled` opt.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-in-view.ts" language="ts" blast_radius="medium" current_hash="c7baeb0e50fc" review_status="verified">
+<file_context path="src/hooks/public/use-in-view.ts" language="ts" blast_radius="medium" current_hash="2479c894aa82" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -7,7 +7,7 @@
  * copied-from sites — see `scanExternalMediaUrls`) → POST them to
  * `/api/v1/migrate-media-to-r2` (server downloads + re-uploads to R2) → apply
  * the returned `originalUrl → r2Url` mapping by string-replacing across the page
- * JSON, set the page (clean), then persist via `savePage()`.
+ * JSON, replace the page in the store (dirty), then persist via `savePage()`.
  *
  * Requires R2 to be configured server-side; the endpoint returns
  * `{ configured: false }` otherwise, which surfaces a toast here.
@@ -115,7 +115,10 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
         }
         const next = JSON.parse(serialized) as Page;
 
-        storeApi.getState().setPage(next);
+        // replacePage, not setPage: this is an edit, not a load. setPage resets
+        // saveStatus to "clean", which would leave a failed save below looking
+        // saved while the rewritten URLs exist only in memory.
+        storeApi.getState().replacePage(next);
         await savePage();
       }
 
@@ -189,7 +192,9 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
         return;
       }
 
-      storeApi.getState().setPage(JSON.parse(fixed) as Page);
+      // See the migration path above: replacePage keeps the document dirty until
+      // the save actually lands.
+      storeApi.getState().replacePage(JSON.parse(fixed) as Page);
       await savePage();
       toast.success(`Re-pointed ${String(count)} media link(s) to ${base}`);
       rescan();

@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "6a07f01cda15",
+  "reviewed_hash": "b085dc3bd823",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="6a07f01cda15" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="b085dc3bd823" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,7 +75,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -6,7 +6,7 @@
   "path": "src/components/public/PreviewDocumentContext.tsx",
   "purpose": "Expose the Document the current page renders into so scroll/getElementById calls resolve correctly inside the editor's iframe createPortal.",
   "confidence": "inferred",
-  "reviewed_hash": "b5c250aadc8e",
+  "reviewed_hash": "21f1c3a5e16e",
   "symbols": {
     "usePreviewDocument": {
       "purpose": "Return the iframe's Document when inside PreviewIframe's portal, or the global document otherwise; use this for all getElementById and scroll-target lookups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PreviewDocumentContext.tsx" language="tsx" blast_radius="high" current_hash="b5c250aadc8e" review_status="verified">
+<file_context path="src/components/public/PreviewDocumentContext.tsx" language="tsx" blast_radius="high" current_hash="21f1c3a5e16e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

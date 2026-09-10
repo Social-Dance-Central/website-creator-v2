@@ -4,8 +4,8 @@
 ```json
 {
   "path": "server/worker/services/__tests__/local-fs-sink.test.ts",
-  "purpose": "Verify the local filesystem export sink: EXPORT_LOCAL_DIR gating, text/base64/disk-media writes, ExportFile[] encodings, and the path-traversal guard.",
-  "confidence": "inferred",
+  "purpose": "Verify local export sink paths, binary and text output, and streamed media without losing bytes.",
+  "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []

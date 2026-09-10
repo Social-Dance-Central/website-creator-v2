@@ -23,7 +23,7 @@ function makeStore() {
 describe("useEditorPublish", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null };
+    exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
     mockExport.mockImplementation(() => exportState);
     mockSave.mockResolvedValue(true);
   });

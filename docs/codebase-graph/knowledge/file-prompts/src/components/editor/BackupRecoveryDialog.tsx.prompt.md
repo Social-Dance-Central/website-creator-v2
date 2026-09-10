@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupRecoveryDialog.tsx",
   "purpose": "Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.",
   "confidence": "verified",
-  "reviewed_hash": "c49cac6243a4",
+  "reviewed_hash": "f27a5a0c1338",
   "symbols": {
     "BackupRecoveryDialog": {
       "purpose": "AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" blast_radius="medium" current_hash="c49cac6243a4" review_status="verified">
+<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" blast_radius="medium" current_hash="f27a5a0c1338" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

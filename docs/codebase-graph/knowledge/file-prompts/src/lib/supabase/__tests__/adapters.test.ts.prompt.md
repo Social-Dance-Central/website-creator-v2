@@ -18,13 +18,14 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/supabase/adapters.ts
+- src/schemas/page.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Includes explicit round-trip suites (dbSectionToApp → appSectionToDb and appPageToDbWrites → rpcResponseToAppPage) to guard against field-placement regressions; extended parity field tests cover SEO, color, and hero fields added after the initial schema.
+Run `npx vitest run src/lib/supabase/__tests__/adapters.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

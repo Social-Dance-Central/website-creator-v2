@@ -6,7 +6,7 @@
   "path": "src/lib/public/languages.ts",
   "purpose": "Declare the Language interface and SUPPORTED_LANGUAGES registry (ISO 639-1 codes, names, flags) for multi-language page support.",
   "confidence": "verified",
-  "reviewed_hash": "4fa7b24c839d",
+  "reviewed_hash": "e4b213ce1e39",
   "symbols": {
     "getLanguageByCode": {
       "purpose": "Look up a Language by its ISO 639-1 code; returns undefined if not found.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/languages.ts" language="ts" blast_radius="high" current_hash="4fa7b24c839d" review_status="verified">
+<file_context path="src/lib/public/languages.ts" language="ts" blast_radius="high" current_hash="e4b213ce1e39" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

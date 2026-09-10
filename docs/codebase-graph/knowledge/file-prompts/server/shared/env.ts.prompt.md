@@ -6,7 +6,7 @@
   "path": "server/shared/env.ts",
   "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker.",
   "confidence": "verified",
-  "reviewed_hash": "3fb88c110327",
+  "reviewed_hash": "f38bfda7f358",
   "symbols": {
     "baseEnvSchema": {
       "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="3fb88c110327" review_status="verified">
+<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="f38bfda7f358" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

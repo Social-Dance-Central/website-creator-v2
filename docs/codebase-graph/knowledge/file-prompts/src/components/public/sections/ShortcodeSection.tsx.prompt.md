@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/ShortcodeSection.tsx",
-  "purpose": "Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injection, structurally identical to ScriptSection.",
+  "purpose": "Render sanitized shortcode markup and explicitly execute authorized trusted scripts.",
   "confidence": "verified",
-  "reviewed_hash": "52a70f35c8d2",
+  "reviewed_hash": "3d72c52e52ea",
   "symbols": {
     "ShortcodeSection": {
       "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" blast_radius="medium" current_hash="52a70f35c8d2" review_status="verified">
+<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" blast_radius="medium" current_hash="3d72c52e52ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,22 +54,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- SECURITY: `shortcodeContent` executes live `<script>` tags in the page DOM. Field must only be writable by authenticated site owners.
-- Implementation is structurally identical to ScriptSection (same script-clone pattern, same cleanup, same alignment/width logic).
-- Scripts are re-cloned via `document.createElement("script")` — required for browser script execution.
-- The useEffect cleanup removes all injected script elements and clears innerHTML on unmount/content change.
-- Non-script HTML is rendered via `SafeHtml mode="embed"` — shadow DOM isolates styles; scripts still run in main page context.
-- Container CSS class prefix is `shortcode-container` (vs `script-container` in ScriptSection) — both are semantic markers only.
-- `alignment="none"` or falsy skips the flex-alignment wrapper (`isOriginal` path).
+Use inert DOMParser extraction, explicit script cloning, SafeHtml embed sanitization and cleanup. Keep behavior aligned with ScriptSection.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 22-47: useEffect script injection — structurally identical to ScriptSection; same clone-pattern requirement applies.
-- Lines 72-79: `nonScriptContent` regex — strips all `<script>` tags; same risk as ScriptSection if regex is modified.
-- SECURITY: no sanitization of `shortcodeContent` — access control must be enforced at the API/editor layer.
-- Container class `shortcode-container` (vs `script-container`) is the only structural difference from ScriptSection; do not conflate the two in CSS targeting.
+Only trusted authorized editors may save executable snippets; shadow DOM styles do not isolate JavaScript.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

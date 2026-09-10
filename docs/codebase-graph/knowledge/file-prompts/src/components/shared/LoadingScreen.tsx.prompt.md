@@ -6,7 +6,7 @@
   "path": "src/components/shared/LoadingScreen.tsx",
   "purpose": "Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.",
   "confidence": "inferred",
-  "reviewed_hash": "da0a07d2589c",
+  "reviewed_hash": "b4845a810728",
   "symbols": {
     "LoadingScreen": {
       "purpose": "Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" blast_radius="high" current_hash="da0a07d2589c" review_status="verified">
+<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" blast_radius="high" current_hash="b4845a810728" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

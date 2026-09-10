@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PreviewNavContext.tsx
 - src/components/public/sections/AttributesSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

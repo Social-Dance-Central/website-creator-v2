@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
   "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
   "confidence": "verified",
-  "reviewed_hash": "1b99f90f6a51",
+  "reviewed_hash": "085b23c40d02",
   "symbols": {
     "DetailsEditor": {
       "purpose": "Default-exported editor component for the details section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="1b99f90f6a51" review_status="verified">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="085b23c40d02" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

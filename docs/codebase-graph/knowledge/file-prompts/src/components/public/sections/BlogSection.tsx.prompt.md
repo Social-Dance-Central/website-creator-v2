@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/BlogSection.tsx",
   "purpose": "Renders a blog post listing section supporting grid, list, and featured layouts with card sub-components and effective-color theming.",
   "confidence": "verified",
-  "reviewed_hash": "0205c8e372ba",
+  "reviewed_hash": "ec532815796c",
   "symbols": {
     "BlogCard": {
       "purpose": "verified",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="0205c8e372ba" review_status="verified">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="ec532815796c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

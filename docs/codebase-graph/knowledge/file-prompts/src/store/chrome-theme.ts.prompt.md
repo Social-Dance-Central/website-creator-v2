@@ -6,7 +6,7 @@
   "path": "src/store/chrome-theme.ts",
   "purpose": "Zustand store for the editor chrome theme (light | dark, default light, persisted to localStorage 'sdc-chrome-theme'). Never reads prefers-color-scheme; drives the `.dark` class on the [data-editor] shell. Independent of any customer/site theme.",
   "confidence": "heuristic",
-  "reviewed_hash": "24c72a403abe",
+  "reviewed_hash": "f8a47439d5f3",
   "symbols": {
     "makeSafeStorage": {
       "purpose": "Provide localStorage when available or a compatible in-memory fallback for persisted chrome theme state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/chrome-theme.ts" language="ts" blast_radius="high" current_hash="24c72a403abe" review_status="verified">
+<file_context path="src/store/chrome-theme.ts" language="ts" blast_radius="high" current_hash="f8a47439d5f3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

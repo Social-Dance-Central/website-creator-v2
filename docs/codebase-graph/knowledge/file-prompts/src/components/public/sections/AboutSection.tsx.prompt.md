@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/AboutSection.tsx",
   "purpose": "Renders an about section's rich-text content through RichTextContent with a plain-string fallback.",
   "confidence": "verified",
-  "reviewed_hash": "628d85d75884",
+  "reviewed_hash": "256827a9f1b1",
   "symbols": {
     "AboutSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" blast_radius="medium" current_hash="628d85d75884" review_status="verified">
+<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" blast_radius="medium" current_hash="256827a9f1b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

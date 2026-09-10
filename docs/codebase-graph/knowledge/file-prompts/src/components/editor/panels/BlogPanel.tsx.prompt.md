@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPanel.tsx",
-  "purpose": "Manage a blog post list and inline detail editor with persistence, publishing state, metadata and SEO fields.",
+  "purpose": "Edit blog posts with cached loading, visible failures, and mutation invalidation.",
   "confidence": "verified",
-  "reviewed_hash": "ee260d8a5fa5",
+  "reviewed_hash": "aa1efa3a28bd",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="ee260d8a5fa5" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="aa1efa3a28bd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,9 +81,10 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
+- -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
-- -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
@@ -98,9 +99,8 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
-- -> src/lib/supabase/queries.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- -> src/lib/editor/server-state.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -120,12 +120,14 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Fetch posts through auth/page-scoped server state. Surface load failures with retry. Successful save, publish and delete invalidate cached data while updating the local list.
 Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on publish and to `null` on unpublish (line 52–53). On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not replace failed reads with empty lists or hide malformed saved posts.
 - Blog posts persist independently of the editor Page store. Update the local post list only after saveBlogPost or deleteBlogPost reports success; failures keep existing data and surface a toast.
 - BlogPostDetail holds form state initialized from its selected post. Keep selection/remount behavior consistent when changing master/detail navigation.
 <!-- SEMANTIC:END danger-zones -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/CenteredLayout.tsx",
   "purpose": "Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "a37211f06937",
+  "reviewed_hash": "f32fc88b3e57",
   "symbols": {
     "CenteredLayout": {
       "purpose": "Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" blast_radius="medium" current_hash="a37211f06937" review_status="verified">
+<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" blast_radius="medium" current_hash="f32fc88b3e57" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

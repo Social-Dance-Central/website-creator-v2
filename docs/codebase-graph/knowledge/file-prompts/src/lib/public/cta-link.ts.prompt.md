@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "259472dbe4a9",
+  "reviewed_hash": "f639aa1f510c",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="259472dbe4a9" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="f639aa1f510c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

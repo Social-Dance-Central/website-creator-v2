@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "11cecff4b00a",
+  "reviewed_hash": "6a4aeb0c79ab",
   "symbols": {
     "PanelList": {
       "purpose": "Coordinate one-open panel groups, persisted filtering, toolbar actions and keyboard focus between group headers.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="11cecff4b00a" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" blast_radius="high" current_hash="6a4aeb0c79ab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

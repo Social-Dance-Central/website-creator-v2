@@ -6,7 +6,7 @@
   "path": "server/web/services/health-checks.ts",
   "purpose": "Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.",
   "confidence": "verified",
-  "reviewed_hash": "9a266a1a203d",
+  "reviewed_hash": "cb58043b3b99",
   "symbols": {
     "checkSupabase": {
       "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="9a266a1a203d" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="cb58043b3b99" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

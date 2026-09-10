@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroCTAButtons.tsx",
   "purpose": "Render an ordered list of hero CTA buttons (up to 4) as real anchor elements via CtaAnchorProps, supporting animation and style injection.",
   "confidence": "verified",
-  "reviewed_hash": "1f319c9d5144",
+  "reviewed_hash": "3bd45aa99700",
   "symbols": {
     "HeroCTAButtons": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCTAButtons.tsx" language="tsx" blast_radius="medium" current_hash="1f319c9d5144" review_status="verified">
+<file_context path="src/components/public/hero/HeroCTAButtons.tsx" language="tsx" blast_radius="medium" current_hash="3bd45aa99700" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

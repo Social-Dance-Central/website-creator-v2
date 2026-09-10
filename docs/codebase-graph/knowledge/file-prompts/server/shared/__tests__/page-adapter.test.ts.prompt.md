@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/shared/__tests__/page-adapter.test.ts",
-  "purpose": "Direct unit tests for server/shared/page-adapter.ts (rpcResponseToAppPage/dbSectionToApp): the section-drop guard (N sections in → N out, 1:1), bg_type/bg_value resolution, idempotent card-grid background migration, hero/settings jsonb unpack, and per-locale section overrides.",
+  "purpose": "Direct unit tests for server/shared/page-adapter.ts (rpcResponseToAppPage/dbSectionToApp/migrateCardGridBackground): the section-drop guard (N sections in → N out, 1:1), bg_type/bg_value resolution, the pure idempotent card-grid background migration, hero/settings jsonb unpack, and per-locale section overrides.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -23,6 +23,16 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Two layers cover the card-grid background migration and BOTH must stay green:
+
+1. `describe("migrateCardGridBackground")` tests the extracted pure function directly — per-layout gating (only card-half/card-third/card-quarter migrate), the already-migrated no-op, the no-line-background no-op (including the literal `"default"` sentinel), idempotence over its own output, and purity (input never mutated, a fresh object always returned even on the passthrough path).
+2. `describe("dbSectionToApp — card-grid background migration")` tests the same behaviour end-to-end from a raw DB row, and pins the ENTIRE migrated object for a fully-loaded legacy row (gradient + overlay + unrelated `design` keys).
+
+That whole-object assertion is deliberate: the migration is read-time and never persisted, so a behaviour change here silently restyles every legacy card-grid page still in the database. Treat a diff as a production regression, not a fixture to update.
+
+`@vitest-environment node` is set at the top of the file — this module is worker-side and must not need jsdom.
+
+Run: `npx vitest run server/shared/__tests__/page-adapter.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

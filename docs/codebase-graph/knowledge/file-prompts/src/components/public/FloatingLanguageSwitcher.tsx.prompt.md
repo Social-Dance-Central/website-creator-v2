@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingLanguageSwitcher.tsx",
   "purpose": "Render a fixed bottom-left language switcher dropdown (flag + label) that lets visitors switch the page language when language_switcher_position is 'floating'.",
   "confidence": "verified",
-  "reviewed_hash": "c92da3965635",
+  "reviewed_hash": "2ed9cd0d2d8f",
   "symbols": {
     "FloatingLanguageSwitcher": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="c92da3965635" review_status="verified">
+<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="2ed9cd0d2d8f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

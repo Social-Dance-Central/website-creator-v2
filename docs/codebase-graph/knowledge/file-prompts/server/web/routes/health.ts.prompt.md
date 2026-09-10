@@ -6,7 +6,7 @@
   "path": "server/web/routes/health.ts",
   "purpose": "Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.",
   "confidence": "verified",
-  "reviewed_hash": "c5b0131b7855",
+  "reviewed_hash": "9d89285bd0d8",
   "symbols": {
     "GET /api/v1/health": {
       "purpose": "Return only status, service, and timestamp for unauthenticated liveness probes.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" blast_radius="high" current_hash="c5b0131b7855" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" blast_radius="high" current_hash="9d89285bd0d8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

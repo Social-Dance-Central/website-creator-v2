@@ -58,6 +58,9 @@ export interface UseExportResult {
   result: ExportJobResult | null;
   error: string | null;
   isExporting: boolean;
+  jobId: string | null;
+  isMonitoringPaused: boolean;
+  checkAgain: () => void;
 }
 
 export function useExport(): UseExportResult {
@@ -65,18 +68,21 @@ export function useExport(): UseExportResult {
   const [status, setStatus] = useState<ExportStatus>("idle");
   const [result, setResult] = useState<ExportJobResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isMonitoringPaused, setMonitoringPaused] = useState(false);
+  const [monitoringStartedAt, setMonitoringStartedAt] = useState(0);
   // Whether the current export targets a GitHub repo. Without one, the backend
   // stops at `generated` and never advances to `pushing`/`done`.
   const hasTargetRepo = useRef(false);
 
   // Poll for job status while in-progress
-  const { data: jobData, error: jobError } = useQuery({
+  const { data: jobData, error: jobError, refetch } = useQuery({
     queryKey: ["export-job", jobId],
-    queryFn: async (): Promise<ExportJobResponse> => {
+    queryFn: async ({ signal }): Promise<ExportJobResponse> => {
       if (!jobId) throw new Error("No job ID");
       const authHeader = await getAuthHeader();
       const res = await fetch(`/api/v1/exports/${jobId}`, {
         headers: { Authorization: authHeader },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({})) as { error?: string };
@@ -84,8 +90,11 @@ export function useExport(): UseExportResult {
       }
       return res.json() as Promise<ExportJobResponse>;
     },
-    enabled: jobId != null && isInProgress(status),
-    refetchInterval: 2000,
+    enabled: jobId != null && isInProgress(status) && !isMonitoringPaused,
+    retry: 2,
+    retryDelay: attempt => Math.min(1000 * 2 ** attempt, 8000),
+    refetchInterval: () => Math.min(2000 + Math.floor((Date.now() - monitoringStartedAt) / 30_000) * 2000, 15_000),
+    refetchIntervalInBackground: false,
   });
 
   useEffect(() => {
@@ -112,11 +121,29 @@ export function useExport(): UseExportResult {
     if (!jobError) return;
     const msg = jobError instanceof Error ? jobError.message : String(jobError);
     setError(msg);
-    setStatus("failed");
+    setMonitoringPaused(true);
   }, [jobError]);
+
+  useEffect(() => {
+    if (!jobId || !isInProgress(status) || isMonitoringPaused) return;
+    const timer = setTimeout(() => {
+      setMonitoringPaused(true);
+      setError("Monitoring paused. Your publish may still be running; check again for its latest status.");
+    }, Math.max(0, 10 * 60_000 - (Date.now() - monitoringStartedAt)));
+    return () => { clearTimeout(timer); };
+  }, [jobId, status, isMonitoringPaused, monitoringStartedAt]);
+
+  const checkAgain = useCallback(() => {
+    setMonitoringStartedAt(Date.now());
+    setError(null);
+    setMonitoringPaused(false);
+    void refetch();
+  }, [refetch]);
 
   const startExport = useCallback(async (pageId: string, targetRepo?: string) => {
     hasTargetRepo.current = Boolean(targetRepo);
+    setMonitoringPaused(false);
+    setMonitoringStartedAt(Date.now());
     setStatus("queued");
     setError(null);
     setResult(null);
@@ -126,6 +153,7 @@ export function useExport(): UseExportResult {
       const authHeader = await getAuthHeader();
       const res = await fetch("/api/v1/exports", {
         method: "POST",
+        signal: AbortSignal.timeout(15_000),
         headers: {
           "Content-Type": "application/json",
           Authorization: authHeader,
@@ -153,5 +181,8 @@ export function useExport(): UseExportResult {
     result,
     error,
     isExporting: isInProgress(status),
+    jobId,
+    isMonitoringPaused,
+    checkAgain,
   };
 }

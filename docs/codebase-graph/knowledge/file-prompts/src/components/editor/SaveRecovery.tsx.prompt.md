@@ -3,17 +3,17 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/colors.ts",
-  "purpose": "Define SDC brand fallback color tokens (HSL strings) and default asset paths re-exported through constants/index.ts.",
+  "path": "src/components/editor/SaveRecovery.tsx",
+  "purpose": "Expose draft download, reload recovery, and unsaved in-app navigation protection.",
   "confidence": "verified",
-  "reviewed_hash": "302411de5245",
+  "reviewed_hash": "704ddabcbb26",
   "symbols": {
-    "DEFAULT_ASSETS": {
-      "purpose": "Record of 3 brand asset paths (logo, favicon, banner) as `as const`.",
+    "downloadDraft": {
+      "purpose": "Download the current draft and recovery data as JSON.",
       "confidence": "verified"
     },
-    "DEFAULT_COLORS": {
-      "purpose": "Record of 14 HSL color tokens (primary, secondary, accent, background, gradientEnd, text, cardBackground, secondaryText, buttonText, border, heroOverlay, link, footerBg, glow) as `as const`.",
+    "NavigationGuard": {
+      "purpose": "Block unsaved in-app navigation pending user confirmation.",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/colors.ts" language="ts" blast_radius="medium" current_hash="302411de5245" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="704ddabcbb26" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,20 +32,25 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] downloadDraft — Download the current draft and recovery data as JSON. [verified]
+- [fn] NavigationGuard — Block unsaved in-app navigation pending user confirmation. [verified]
+- [fn] SaveRecovery (exported) — Keep save/load failures visible and make the untouched draft downloadable. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/button.tsx (imports, medium)
+- -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -57,13 +62,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-DEFAULT_COLORS is a strict subset of SDC_DEFAULTS.colors in src/lib/public/branding-defaults.ts — branding-defaults is the authoritative brand fallback consumed by use-effective-colors. DEFAULT_COLORS is missing tokens added later (heading, cardText, surface, nav, navText) and exists primarily as a re-export convenience; prefer SDC_DEFAULTS for any color logic. DEFAULT_ASSETS paths mirror SDC_DEFAULTS asset fields exactly.
+Show persistent save/load failures, download the draft including raw recovery data, and offer explicit reload. Use the data-router blocker only when available; guard dirty/error/saving states.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-DEFAULT_COLORS is out of sync with SDC_DEFAULTS.colors (missing 5 tokens). Consumers that import from here instead of branding-defaults may silently miss nav/heading/surface/cardText tokens. Do not add new color logic here — extend SDC_DEFAULTS instead.
+Reload discards the local draft only after the user chooses it. A router guard must not silently resolve a save conflict.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,7 +77,6 @@ DEFAULT_COLORS is out of sync with SDC_DEFAULTS.colors (missing 5 tokens). Consu
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Indirectly exercised via use-effective-colors tests (src/hooks/public/__tests__/use-effective-colors.test.ts) through SDC_DEFAULTS.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

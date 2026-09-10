@@ -6,7 +6,7 @@
   "path": "src/lib/section-transfer.ts",
   "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
   "confidence": "verified",
-  "reviewed_hash": "4b9767f3c90b",
+  "reviewed_hash": "d3b72c23ce40",
   "symbols": {
     "exportSectionsToJson": {
       "purpose": "fn",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="4b9767f3c90b" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="d3b72c23ce40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

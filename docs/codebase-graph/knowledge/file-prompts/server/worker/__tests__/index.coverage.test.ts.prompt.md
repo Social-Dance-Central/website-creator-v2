@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/__tests__/index.coverage.test.ts",
-  "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exits (non-transient start, handler registration) with pool release, transcode queue registration, SIGINT shutdown, and the startup connect retry against a transient session-pooler error (fresh instance per attempt, 503 'connecting' meanwhile, bounded budget then exit 1).",
+  "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exit, transcode queue registration, SIGINT shutdown.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/__tests__/index.coverage.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

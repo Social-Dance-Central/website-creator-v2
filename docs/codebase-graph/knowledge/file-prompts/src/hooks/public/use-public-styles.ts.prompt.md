@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-styles.ts",
   "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
   "confidence": "verified",
-  "reviewed_hash": "72a9487fe945",
+  "reviewed_hash": "99dcf85cbd1d",
   "symbols": {
     "usePublicStyles": {
       "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" blast_radius="high" current_hash="72a9487fe945" review_status="verified">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" blast_radius="high" current_hash="99dcf85cbd1d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

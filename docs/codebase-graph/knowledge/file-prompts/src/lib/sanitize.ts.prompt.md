@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/sanitize.ts",
-  "purpose": "Provide three DOMPurify-backed HTML sanitization modes (strict, permissive, embed) that form the XSS boundary for all SafeHtml and rich-text rendering.",
+  "purpose": "Sanitize strict rich text and trusted-embed markup with explicit iframe URL scheme restrictions.",
   "confidence": "verified",
-  "reviewed_hash": "86f46c2245cf",
+  "reviewed_hash": "bef01e9891fc",
   "symbols": {
     "ensureIframeHook": {
       "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe with an empty/relative src (iframes from any real host are allowed).",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="86f46c2245cf" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" blast_radius="high" current_hash="bef01e9891fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,42 +77,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-## sanitizeStrict (line 51) — used by SafeHtml and simple-markdown for rich-text fields
-- Allowed tags: p, br, strong, em, u, a, ul, ol, li, h1–h6, blockquote, img, span.
-- Allowed attributes: href, target, rel, src, alt, width, height.
-- javascript:/data:/vbscript: URI blocking: enforced via `ALLOWED_URI_REGEXP`:
-  `/^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i`
-  This pattern allows only `https:`, `http:`, `mailto:` schemes and non-alphabetic or unrecognized scheme starts. Any `href` or `src` value beginning with `javascript:`, `data:`, or `vbscript:` does NOT match and is stripped by DOMPurify. This is the sole URI filter for strict mode — simple-markdown's link safety depends entirely on this regexp.
-- No iframes, no style, no form elements.
-
-## sanitizePermissive (line 59) — used by SafeHtml for HTML Block embeds without `<style>`
-- Base profile: DOMPurify `USE_PROFILES: { html: true }` (permits full HTML tag set minus dangerous ones).
-- Additionally allows: iframe (any host), with attributes: allow, allowfullscreen, frameborder, loading, referrerpolicy, title.
-- Forbidden tags: form, input, textarea, select, button, object, embed.
-- javascript:/data:/vbscript: URI blocking: handled by DOMPurify's built-in URI sanitization in the html profile (DOMPurify strips dangerous URIs from href/src/action by default in html profile mode). No explicit `ALLOWED_URI_REGEXP` here — relies on DOMPurify defaults.
-- iframe host policy: the global `uponSanitizeElement` hook registered once by `ensureIframeHook()` allows iframes from ANY host and removes only those with an empty/relative `src` (via `parentNode.removeChild`). There is no host allow-list — CSP was removed too (see server/web/index.ts), so owner-pasted embeds from any provider (Billetweb, maps, TicketTailor, …) render.
-- `<script>` and event handlers: stripped by DOMPurify in html profile mode.
-
-## sanitizeEmbed (line 80) — used by SafeHtml for HTML Block + Script/Shortcode self-contained embeds
-- Same as sanitizePermissive but additionally allows `<style>` tags (ADD_TAGS: ["iframe", "style"]).
-- `FORCE_BODY: true` prevents a leading `<style>` from being hoisted into `<head>` and dropped.
-- `<script>` and inline event handlers are still stripped by DOMPurify.
-- iframe policy (any host, empty/relative src dropped) applies via the same shared `ensureIframeHook`.
-- Do NOT use for ordinary rich-text — `<style>` leaks global CSS.
-
-## Shared iframe hook
-- Registered once via module-level `iframeHookRegistered` flag; subsequent calls to `ensureIframeHook()` are no-ops.
-- Protocol-relative and relative `src` values are resolved against `https://invalid.local` dummy base; relative/empty src resolves to that base and is rejected.
+Keep DOMPurify strict/permissive/embed modes. Iframes may use arbitrary HTTP(S) hosts, but relative, credentialed and non-HTTP(S) sources reject. Scripts and inline handlers are removed from non-script markup.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- isAllowedIframeSrc: iframes from ANY host are allowed — only empty/relative-src iframes are rejected. There is no host allow-list and (deliberately) no CSP backstop either (see server/web/index.ts). Content is owner-authored only; owners can already run arbitrary JS via Script/Shortcode sections, so this is an accepted tradeoff. Do NOT reuse these sanitizers for untrusted/multi-tenant user input.
-- ensureIframeHook: registered as a global DOMPurify hook — applies to ALL DOMPurify.sanitize calls in the process, not just the ones in this file. Module-level singleton flag prevents double-registration but means the hook cannot be unregistered at runtime.
-- Lines 51–57 (sanitizeStrict / ALLOWED_URI_REGEXP): this regexp is the only URI safety gate for strict mode and all simple-markdown links. Any relaxation of this regexp is a security change. Verify against OWASP URI bypass patterns before modifying.
-- Lines 59–69 (sanitizePermissive): relies on DOMPurify html-profile defaults for URI sanitization (no explicit ALLOWED_URI_REGEXP) — verify DOMPurify version strips data:/javascript: in href when upgrading the dompurify package.
-- Lines 80–91 (sanitizeEmbed): `<style>` is intentionally allowed; misuse in rich-text fields leaks global CSS — call site discipline is required.
+Trusted Script/Shortcode execution remains an intentional editing-permission-controlled exception, not isolation. Styles are only allowed in embed mode.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

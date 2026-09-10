@@ -10,7 +10,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AVAILABLE_ICONS } from "@/components/editor/section-editors/iconUtils";
+import { AVAILABLE_ICONS } from "./iconUtils";
 
 export interface IconPickerProps {
   /** Currently-selected icon name (drives the active button). */

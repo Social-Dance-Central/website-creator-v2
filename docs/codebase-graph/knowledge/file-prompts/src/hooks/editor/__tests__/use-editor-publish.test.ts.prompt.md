@@ -27,7 +27,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Use a real editor store and real usePageCrud for the edit-during-save regression; mock only persistence/export transport and toasts. Other cases cover download-only exports with blank, whitespace-only or unset repository names; trimming nonempty repository names; busy state; overlap; thrown failures; success download action; and failed job status.
+Run `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts`; preserve merged queue policy, repository authorization and publish monitoring contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

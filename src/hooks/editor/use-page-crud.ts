@@ -1,5 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
+import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state";
+import { toast } from "sonner";
+import { savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
@@ -10,17 +12,19 @@ export interface UsePageCrudResult {
   isLoading: boolean;
   isSaving: boolean;
   error: string | null;
+  recoveryData: unknown;
   loadPage: () => Promise<void>;
   loadPageById: (pageId: string) => Promise<void>;
   savePage: () => Promise<boolean>;
 }
 
 // More than one hook instance can save through the same editor store.
-const savingStores = new WeakSet<EditorStoreApi>();
+const activeSaves = new WeakMap<EditorStoreApi, Promise<boolean>>();
 
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [recoveryData, setRecoveryData] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const loadRequestRef = useRef(0);
 
@@ -35,6 +39,8 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   // pushes the prior state onto pastStates; clear() then empties past + future.
   const loadPageIntoStore = useCallback(
     (page: Page) => {
+      const state = store.getState();
+      if (state.page?.id === page.id && state.saveStatus !== "clean") return;
       store.getState().setPage(page);
       store.temporal.getState().clear();
       // Switching/loading a page must start on the main/home page. The previous
@@ -49,6 +55,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
+    setRecoveryData(null);
 
     try {
       const supabase = getSupabaseClient();
@@ -64,8 +71,9 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .limit(10);
       if (requestId !== loadRequestRef.current) return;
 
-      if (!rowsError && rows[0]) {
-        const page = await fetchPage(String(rows[0].id));
+      if (rowsError) throw rowsError;
+      if (rows[0]) {
+        const page = await fetchEditorPage(String(rows[0].id));
         if (requestId !== loadRequestRef.current) return;
         if (page) {
           loadPageIntoStore(page);
@@ -96,7 +104,8 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .limit(100);
       if (requestId !== loadRequestRef.current) return;
 
-      if (anyError || anyRows.length === 0) {
+      if (anyError) throw anyError;
+      if (anyRows.length === 0) {
         setError("There are no pages yet. Create your first page to get started.");
         return;
       }
@@ -107,7 +116,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
-      const page = await fetchPage(String(randomRow.id));
+      const page = await fetchEditorPage(String(randomRow.id));
       if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
@@ -116,6 +125,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       }
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
+      if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
       const message = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
       logger.error("Failed to load page", { error: message });
       setError("Failed to load page. Please try refreshing.");
@@ -128,8 +138,9 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     const requestId = ++loadRequestRef.current;
     setIsLoading(true);
     setError(null);
+    setRecoveryData(null);
     try {
-      const page = await fetchPage(pageId);
+      const page = await fetchEditorPage(pageId);
       if (requestId !== loadRequestRef.current) return;
       if (page) {
         loadPageIntoStore(page);
@@ -138,6 +149,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       }
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
+      if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
       const message = err instanceof Error ? err.message : "Unknown error";
       logger.error("Failed to load page by id", { pageId, error: message });
       setError("Failed to load page. Please try refreshing.");
@@ -146,32 +158,33 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     }
   }, [loadPageIntoStore]);
 
-  const savePage = useCallback(async (): Promise<boolean> => {
-    const { page, markSaving, markSaved, markError } = store.getState();
-    if (!page || savingStores.has(store)) return false;
-    savingStores.add(store);
-
-    setIsSaving(true);
-    markSaving();
-
-    try {
-      const success = await savePageQuery(page);
-      // Never acknowledge edits or navigation that replaced the submitted snapshot.
-      if (store.getState().page !== page) return false;
-      if (success) {
-        markSaved();
-        return true;
-      }
-      markError();
-      return false;
-    } catch {
-      if (store.getState().page === page) markError();
-      return false;
-    } finally {
-      savingStores.delete(store);
-      setIsSaving(false);
-    }
+  const savePage = useCallback((): Promise<boolean> => {
+    const active = activeSaves.get(store);
+    if (active) return active;
+    const { page, persistedPage, saveConflict, markSaving, markSaved, markError } = store.getState();
+    if (!page || saveConflict) return Promise.resolve(false);
+    const operation = (async () => {
+      setIsSaving(true); markSaving();
+      try {
+        const version = await savePageQuery(page, persistedPage ?? page);
+        markSaved(page, version);
+        void invalidateEditorData();
+        return store.getState().page === page;
+      } catch (err) {
+      if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
+        const message = err instanceof Error ? err.message : "Couldn't save. Please try again.";
+        if (store.getState().page?.id === page.id) {
+          markError();
+          store.setState({ saveError: message, saveConflict: err instanceof Error && err.name === "SaveConflictError" });
+          toast.error("Couldn't save", { description: message });
+        }
+        return false;
+      } finally { setIsSaving(false); }
+    })();
+    activeSaves.set(store, operation);
+    void operation.finally(() => activeSaves.delete(store));
+    return operation;
   }, [store]);
 
-  return { isLoading, isSaving, error, loadPage, loadPageById, savePage };
+  return { isLoading, isSaving, error, recoveryData, loadPage, loadPageById, savePage };
 }

@@ -6,7 +6,7 @@
   "path": "src/lib/public/url-utils.ts",
   "purpose": "Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.",
   "confidence": "verified",
-  "reviewed_hash": "a94f39e6a891",
+  "reviewed_hash": "165ea5ff588b",
   "symbols": {
     "internalPathSlug": {
       "purpose": "Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/url-utils.ts" language="ts" blast_radius="high" current_hash="a94f39e6a891" review_status="verified">
+<file_context path="src/lib/public/url-utils.ts" language="ts" blast_radius="high" current_hash="165ea5ff588b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-cta-handlers.ts",
   "purpose": "Produces memoized click handlers for main, bottom, and floating CTAs, routing whatsapp/url/scroll-to-section actions with preview-mode guards.",
   "confidence": "verified",
-  "reviewed_hash": "ff2ffff915f8",
+  "reviewed_hash": "c36f1b27e830",
   "symbols": {
     "useCTAHandlers": {
       "purpose": "returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" blast_radius="medium" current_hash="ff2ffff915f8" review_status="verified">
+<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" blast_radius="medium" current_hash="c36f1b27e830" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

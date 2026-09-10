@@ -6,7 +6,7 @@
   "path": "src/components/ui/scroll-area.tsx",
   "purpose": "Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRef) and ScrollBar components used throughout the editor sidebar and section editors.",
   "confidence": "verified",
-  "reviewed_hash": "cab5fe894465",
+  "reviewed_hash": "7c46474c2965",
   "symbols": {
     "ScrollArea": {
       "purpose": "root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/scroll-area.tsx" language="tsx" blast_radius="medium" current_hash="cab5fe894465" review_status="verified">
+<file_context path="src/components/ui/scroll-area.tsx" language="tsx" blast_radius="medium" current_hash="7c46474c2965" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

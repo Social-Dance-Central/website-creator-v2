@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/MobileMenu.tsx",
   "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
   "confidence": "verified",
-  "reviewed_hash": "b0de18d22483",
+  "reviewed_hash": "c66b1f415f60",
   "symbols": {
     "MobileMenu": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="b0de18d22483" review_status="verified">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="c66b1f415f60" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

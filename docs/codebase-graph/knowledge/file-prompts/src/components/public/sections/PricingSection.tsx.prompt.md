@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PricingSection.tsx",
   "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
   "confidence": "verified",
-  "reviewed_hash": "4c26226f6794",
+  "reviewed_hash": "9918c7ff086d",
   "symbols": {
     "getPeriodLabel": {
       "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
@@ -14,10 +14,6 @@
     },
     "PricingSection": {
       "purpose": "default export; grid layout via pricingEffectiveColumns, mostPopular badge via t()",
-      "confidence": "verified"
-    },
-    "toTier": {
-      "purpose": "runtime coercion of unknown array element to PricingTier shape",
       "confidence": "verified"
     }
   },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" blast_radius="medium" current_hash="4c26226f6794" review_status="verified">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" blast_radius="medium" current_hash="9918c7ff086d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +33,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getPeriodLabel — translates period string (month/year/event) via ui-strings t() + lang code [verified]
-- [fn] toTier — runtime coercion of unknown array element to PricingTier shape [verified]
 - [fn] PricingSection (exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -64,6 +59,7 @@
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/pricing-layout.ts (imports, medium)
+- -> src/lib/public/section-items.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -87,6 +83,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Tiers arrive already normalised as `PublicPricingTier[]` from the SectionRenderer boundary (`toPricingTiers`): no tier is ever dropped, and `features` is always a `string[]`, so the renderer no longer re-checks each feature.
 - "Most Popular" badge text comes from `t("mostPopular", lang)` via `usePublicLanguageCode` — never hardcoded; auto-translates.
 - Period labels (`/month`, `/year`, `/event`) come from `t("perMonth"/"perYear"/"perEvent", lang)` — also auto-translated.
 - Effective column count is computed by `pricingEffectiveColumns(tierCount, columns)` — it caps columns at tier count so no empty columns appear.

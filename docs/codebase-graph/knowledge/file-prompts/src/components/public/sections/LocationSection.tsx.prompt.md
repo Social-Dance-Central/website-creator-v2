@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/LocationSection.tsx",
   "purpose": "Render venue name and address fields with primary-color icons; no external deps.",
   "confidence": "verified",
-  "reviewed_hash": "bc73f868ac3e",
+  "reviewed_hash": "ecad9ace5934",
   "symbols": {
     "LocationSection": {
       "purpose": "default export; displays venueName (Navigation icon) and address/city/country (MapPin icon)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LocationSection.tsx" language="tsx" blast_radius="medium" current_hash="bc73f868ac3e" review_status="verified">
+<file_context path="src/components/public/sections/LocationSection.tsx" language="tsx" blast_radius="medium" current_hash="ecad9ace5934" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

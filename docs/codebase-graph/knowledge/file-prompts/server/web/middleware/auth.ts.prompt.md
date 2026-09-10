@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/auth.ts",
-  "purpose": "Provide Express middleware that enforces Supabase Bearer-token authentication and admin-role authorization for API routes.",
+  "purpose": "Authenticate requests with reused Supabase clients and bounded successful-token caching.",
   "confidence": "verified",
-  "reviewed_hash": "31b162c0b86a",
+  "reviewed_hash": "cec7fb9aebe7",
   "symbols": {
     "createServiceRoleClient": {
       "purpose": "Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="31b162c0b86a" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="cec7fb9aebe7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] clearAuthenticationCache (exported) — Clear short-lived verification state after an explicit local invalidation. [docstring]
 - [fn] createTokenValidationClient — Create a per-request anon-key Supabase client used to validate the Bearer token via getUser. [verified]
 - [fn] createServiceRoleClient — Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing. [verified]
 - [fn] requireAuth (exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
@@ -66,6 +67,7 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
@@ -82,25 +84,21 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `requireAuth` must run before `requireAdmin` in any middleware chain; `requireAdmin` does not re-validate the token, only checks `req.user.id`.
-- `requireAuth` attaches `req.user = { id: user.id, email: user.email }` — downstream handlers may assume both fields are present when `requireAuth` has passed.
-- `requireAdmin` uses a service-role Supabase client (bypasses RLS) to query `user_roles` with `.eq("role", "admin").maybeSingle()` — the role string must be exactly `"admin"`.
-- A missing `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` causes `createTokenValidationClient` to throw, resulting in a 401 "Token validation failed" response.
-- A missing `SUPABASE_SERVICE_ROLE_KEY` causes `createServiceRoleClient` to throw, resulting in a 500 "Server not configured for admin checks" response (verified by test at line 135).
+Remote verification precedes caching. Cache at most 1000 successful tokens for 30 seconds or JWT expiry, whichever is earlier. Distinguish invalid credentials (401) from provider outages (503). Bound Supabase requests to 10 seconds.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 5-17: Supabase clients are created on every `requireAuth` / `requireAdmin` invocation (no singleton caching) — high-traffic routes will pay the construction cost on each request.
-- Lines 30-31 (`requireAuth`): `supabase.auth.getUser(token)` validates the JWT remotely; any network failure hits the catch block and returns 401 "Token validation failed" — callers cannot distinguish a bad token from a Supabase outage.
-- Lines 68-86 (`requireAdmin`): the service-role client has full DB access; a bug in the query (e.g. dropping the `.eq("role", "admin")` filter) would grant admin to all authenticated users.
+Authorization is rechecked separately per page and at worker execution. Brief authentication caching is not a permission cache.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/auth.test.ts
+- server/web/routes/__tests__/health.test.ts
+- server/web/routes/__tests__/media-authorization.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run server/web/middleware/__tests__/auth.test.ts`

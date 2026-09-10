@@ -6,7 +6,7 @@
   "path": "src/pages/AuthCallback.tsx",
   "purpose": "Handle magic-link auth callback: redirect to /edit on SIGNED_IN or to /sign-in on error, showing a spinner meanwhile.",
   "confidence": "verified",
-  "reviewed_hash": "b24f71974fe6",
+  "reviewed_hash": "4370a90834b2",
   "symbols": {
     "AuthCallback": {
       "purpose": "React page component that processes the Supabase auth callback and routes based on outcome.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/AuthCallback.tsx" language="tsx" blast_radius="medium" current_hash="b24f71974fe6" review_status="verified">
+<file_context path="src/pages/AuthCallback.tsx" language="tsx" blast_radius="medium" current_hash="4370a90834b2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,7 @@ Mounted at the /auth/callback route by App.tsx. It bridges the Supabase magic-li
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

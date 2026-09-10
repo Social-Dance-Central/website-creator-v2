@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/SplitLayout.tsx",
   "purpose": "Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.",
   "confidence": "verified",
-  "reviewed_hash": "0c3132d1c7d4",
+  "reviewed_hash": "6a37a1a2f238",
   "symbols": {
     "SplitLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" blast_radius="medium" current_hash="0c3132d1c7d4" review_status="verified">
+<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" blast_radius="medium" current_hash="6a37a1a2f238" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

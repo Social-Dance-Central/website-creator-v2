@@ -6,7 +6,7 @@
   "path": "src/components/shared/RichButtonLabel.tsx",
   "purpose": "Render a CTA button label as a sanitized inline <span> supporting **bold** and *italic* markdown, without block-level rich-text styling or link parsing.",
   "confidence": "inferred",
-  "reviewed_hash": "56cbe08f9a0f",
+  "reviewed_hash": "49ae9ea63a8c",
   "symbols": {
     "RichButtonLabel": {
       "purpose": "Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" blast_radius="high" current_hash="56cbe08f9a0f" review_status="verified">
+<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" blast_radius="high" current_hash="49ae9ea63a8c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

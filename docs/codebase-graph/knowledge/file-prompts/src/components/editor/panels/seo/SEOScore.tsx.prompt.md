@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOScore.tsx",
   "purpose": "Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).",
   "confidence": "verified",
-  "reviewed_hash": "6ab42b91f94a",
+  "reviewed_hash": "13ae6dd8d268",
   "symbols": {
     "SEOScore": {
       "purpose": "Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" blast_radius="medium" current_hash="6ab42b91f94a" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" blast_radius="medium" current_hash="13ae6dd8d268" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

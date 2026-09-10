@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-before-unload.ts",
-  "purpose": "Guard browser unload for every editor save state except a confirmed clean snapshot.",
+  "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "5bb6d1aec362",
+  "reviewed_hash": "000dbe692dbe",
   "symbols": {
     "useBeforeUnload": {
-      "purpose": "Subscribe to save state and prevent browser unload until the editor is clean.",
+      "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="5bb6d1aec362" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="000dbe692dbe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBeforeUnload (exported) — Subscribe to save state and prevent browser unload until the editor is clean. [verified]
+- [fn] useBeforeUnload (exported) — Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,12 +54,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Guard dirty, saving and error states; cleanup listeners on unmount.
 - Dirty, saving, and error states all retain the beforeunload handler. Only clean removes it. The handler uses preventDefault; subscription cleanup removes the listener on unmount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not treat an in-flight or failed save as safely persisted.
 - Browser beforeunload protects document exit, not SPA navigation. EditorToolbar must also pass saveStatus !== clean to PageSelector. addEventListener deduplicates the stable handler reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -69,6 +71,7 @@
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test coverage. Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; add tests using jsdom and a mock EditorStoreApi that emits saveStatus changes.
 Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover initial clean/dirty states, subscription transitions, cleanup, event cancellation, and saving/error protection until markSaved.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

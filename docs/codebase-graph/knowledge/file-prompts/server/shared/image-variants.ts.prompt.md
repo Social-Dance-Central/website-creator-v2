@@ -6,7 +6,7 @@
   "path": "server/shared/image-variants.ts",
   "purpose": "Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "d2e4b616b63d",
+  "reviewed_hash": "6bd202ec4ed1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" blast_radius="high" current_hash="d2e4b616b63d" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" blast_radius="high" current_hash="6bd202ec4ed1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-compile.ts",
   "purpose": "Compile deterministic semantic graph artifacts and validation results from source scans and agent-maintained prompt inputs.",
   "confidence": "verified",
-  "reviewed_hash": "f1b2493da328",
+  "reviewed_hash": "7a67833ab3cc",
   "symbols": {
     "compileKnowledge": {
       "purpose": "Compile nodes, edges, validation outcomes and artifact/deletion plans from immutable scan and semantic-file inputs without filesystem reads or writes.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" blast_radius="medium" current_hash="f1b2493da328" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-compile.ts" language="ts" blast_radius="medium" current_hash="7a67833ab3cc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -126,7 +126,7 @@ Phase 1 decides each file's review state before anything is rendered: `--stamp` 
 - No committed artifact carries line-derived data: file nodes have no `loc`, symbol/endpoint nodes have no `line` (kept in memory only to order `<owns>`/`<endpoints>`), prompts have no `loc=` attribute and no `(line N)` in AUTO bullets — so a comment-only edit (same normalised hash) rewrites nothing and `graph:check` stays green without a rebuild.
 - Shard lines are written by `flatJson` with `"key": value` spacing on every key (`{"id": …`, `{"source": …, "target": …`); the grep recipes in AGENTS.md and HANDOFF.md cookbook #1/#3 rely on exactly that spacing.
 - Existing ratchet bytes are preserved and allowances are never raised automatically. The caller decides whether violations fail the CLI.
-- Source hashes establish freshness only; META confidence and semantic descriptions establish the limits of reviewed behavior. Direct test imports do not measure transitive coverage.
+- The report describes AST-sensitive hashing, including newline and JSX whitespace changes. Source hashes establish freshness only; META confidence and semantic descriptions establish the limits of reviewed behavior. Direct test imports do not measure transitive coverage.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

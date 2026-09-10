@@ -6,7 +6,7 @@
   "path": "src/lib/media/external-media-urls.ts",
   "purpose": "Scan a serialised Page for external asset URLs eligible for R2 migration, excluding embed hosts and already-migrated R2 assets.",
   "confidence": "verified",
-  "reviewed_hash": "83ea7f8f45d0",
+  "reviewed_hash": "bdc1cdb435a3",
   "symbols": {
     "isSupabaseStorageUrl": {
       "purpose": "internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media/external-media-urls.ts" language="ts" blast_radius="medium" current_hash="83ea7f8f45d0" review_status="verified">
+<file_context path="src/lib/media/external-media-urls.ts" language="ts" blast_radius="medium" current_hash="bdc1cdb435a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

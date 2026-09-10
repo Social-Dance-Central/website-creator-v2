@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-emit.ts",
   "purpose": "Read agent-maintained knowledge inputs, then apply or check the artifact plan returned by the pure compiler.",
   "confidence": "verified",
-  "reviewed_hash": "fa2c411bfaa3",
+  "reviewed_hash": "69f90214e6d5",
   "symbols": {
     "buildKnowledge": {
       "purpose": "Compile knowledge from a source scan and semantic inputs, then synchronize or compare the resulting artifacts.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" blast_radius="medium" current_hash="fa2c411bfaa3" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" blast_radius="medium" current_hash="69f90214e6d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

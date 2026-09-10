@@ -6,7 +6,7 @@
   "path": "src/components/ui/popover.tsx",
   "purpose": "Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, and PopoverDescription components for the editor.",
   "confidence": "verified",
-  "reviewed_hash": "420592801fe4",
+  "reviewed_hash": "732a9272dab8",
   "symbols": {
     "Popover": {
       "purpose": "root state container (data-slot=popover)",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/popover.tsx" language="tsx" blast_radius="high" current_hash="420592801fe4" review_status="verified">
+<file_context path="src/components/ui/popover.tsx" language="tsx" blast_radius="high" current_hash="732a9272dab8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

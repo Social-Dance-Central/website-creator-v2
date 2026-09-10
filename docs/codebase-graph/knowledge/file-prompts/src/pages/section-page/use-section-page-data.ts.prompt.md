@@ -6,7 +6,7 @@
   "path": "src/pages/section-page/use-section-page-data.ts",
   "purpose": "Resolve hosted sub-page data with effect cancellation while allowing supplied preview pages to skip IO.",
   "confidence": "verified",
-  "reviewed_hash": "a6542fa0954d",
+  "reviewed_hash": "fb7cbcdec741",
   "symbols": {
     "useSectionPageData": {
       "purpose": "Resolve a section slug to its parent page and expose loading/not-found state while ignoring obsolete or unmounted requests.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/section-page/use-section-page-data.ts" language="ts" blast_radius="medium" current_hash="a6542fa0954d" review_status="verified">
+<file_context path="src/pages/section-page/use-section-page-data.ts" language="ts" blast_radius="medium" current_hash="fb7cbcdec741" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

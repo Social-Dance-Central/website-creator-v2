@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogIndexContent.tsx",
   "purpose": "Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.",
   "confidence": "verified",
-  "reviewed_hash": "5d49eecbda57",
+  "reviewed_hash": "d7b5e7f834b9",
   "symbols": {
     "BlogIndexContent": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" blast_radius="medium" current_hash="5d49eecbda57" review_status="verified">
+<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" blast_radius="medium" current_hash="d7b5e7f834b9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

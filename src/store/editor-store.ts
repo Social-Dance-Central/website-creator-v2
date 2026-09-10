@@ -1,3 +1,20 @@
+/**
+ * @file editor-store.ts
+ * @description Factory for the editor's per-mount document store: a vanilla
+ * Zustand store wrapped in Immer (draft mutations) and Zundo (undo/redo over
+ * `page` only). It owns the edited Page, its blog posts, the persisted save
+ * baseline (`persistedPage`) and the save-status lifecycle; every editor panel
+ * writes through the actions declared here.
+ *
+ * Consumers: `src/pages/Edit.tsx` (creates one store per route mount), the
+ * `src/hooks/editor/*` hooks, and every panel under `src/components/editor/`.
+ *
+ * Invariant: any handler that derives new state from the current page MUST use
+ * the function form of `updatePage` — a value captured during render is a stale
+ * snapshot and writing a whole sub-object back from it reverts concurrent edits.
+ */
+
+import { original } from "immer";
 import { createStore } from "zustand/vanilla";
 import { immer } from "zustand/middleware/immer";
 import { temporal } from "zundo";
@@ -19,12 +36,31 @@ type SaveStatus = "clean" | "dirty" | "saving" | "error";
 export interface EditorState {
   page: Page | null;
   blogPosts: BlogPost[];
+  persistedPage: Page | null;
+  saveError: string | null;
+  saveConflict: boolean;
   saveStatus: SaveStatus;
   lastSavedAt: Date | null;
 }
 
+/**
+ * A page update: either a literal patch, or — when the new values are derived
+ * from the current page — a recipe that receives the LIVE page. Always use the
+ * recipe form for read-modify-write, never a `page` captured during render.
+ */
+export type PageUpdate = Partial<Page> | ((page: Page) => Partial<Page>);
+
+/** The `updatePage` action, as passed down to panels that don't take a store. */
+export type UpdatePage = (updates: PageUpdate) => void;
+
 export interface EditorActions {
   setPage: (page: Page) => void;
+  /**
+   * Swap in a wholesale-rewritten page (e.g. a media-URL migration) and mark it
+   * dirty. Unlike {@link EditorActions.setPage} this is an edit, not a load, so
+   * it must not reset `saveStatus` to "clean".
+   */
+  replacePage: (page: Page) => void;
   setBlogPosts: (posts: BlogPost[]) => void;
 
   // Section CRUD
@@ -55,12 +91,18 @@ export interface EditorActions {
   duplicatePageNode: (nodeId: string) => string | null;
 
   // Page updates
-  updatePage: (updates: Partial<Page>) => void;
+  /**
+   * Merge a patch into the page. Pass a function to read-modify-write against
+   * the live page: `updatePage((live) => ({ sections: recolor(live.sections) }))`.
+   * Passing a value derived from a rendered `page` prop silently reverts every
+   * edit another handler made since that render.
+   */
+  updatePage: UpdatePage;
 
   // Save lifecycle
   markDirty: () => void;
   markSaving: () => void;
-  markSaved: () => void;
+  markSaved: (snapshot?: Page, version?: number) => void;
   markError: () => void;
 }
 
@@ -85,9 +127,12 @@ function createNewSection(
 export function createEditorStore(initialState?: Partial<EditorState>) {
   const store = createStore<EditorStore>()(
     temporal(
-      immer((set) => ({
+      immer((set, get) => ({
         page: null,
         blogPosts: [],
+        persistedPage: initialState?.page ?? null,
+        saveError: null,
+        saveConflict: false,
         saveStatus: "clean" as SaveStatus,
         lastSavedAt: null,
         ...initialState,
@@ -97,11 +142,21 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             // Migrate legacy pages (anchors that predate the Pages tab) into the
             // metadata-node model on load, so the editor never shows a "legacy" page.
             // Idempotent: unchanged when there's nothing to migrate.
+            state.persistedPage = page;
+            state.saveError = null;
+            state.saveConflict = false;
             const original = page.sections ?? [];
             const migrated = ensurePageNodes(original);
             state.page = migrated === original ? page : { ...page, sections: migrated };
             // If we normalised anything, mark dirty so a Save persists the migration.
             state.saveStatus = migrated === original ? "clean" : "dirty";
+          });
+        },
+
+        replacePage: (page) => {
+          set((state) => {
+            state.page = page;
+            state.saveStatus = "dirty";
           });
         },
 
@@ -361,9 +416,16 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
         },
 
         updatePage: (updates) => {
+          // Resolve the recipe against the LIVE page (via `get()`, outside the
+          // Immer draft) so a read-modify-write can never be computed from a
+          // render-time snapshot — and so the value handed to `Object.assign`
+          // is plain state, never a draft that Immer would have to re-finalize.
+          const live = get().page;
+          if (!live) return;
+          const patch = typeof updates === "function" ? updates(live) : updates;
           set((state) => {
             if (!state.page) return;
-            Object.assign(state.page, updates);
+            Object.assign(state.page, patch);
             state.saveStatus = "dirty";
           });
         },
@@ -378,9 +440,13 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.saveStatus = "saving";
           });
         },
-        markSaved: () => {
+        markSaved: (snapshot, version) => {
           set((state) => {
-            state.saveStatus = "clean";
+            if (snapshot && state.page?.id !== snapshot.id) return;
+            // Snapshot identity remains stable through Immer when content did not change.
+            state.saveStatus = !snapshot || (state.page && original(state.page)) === snapshot ? "clean" : "dirty";
+            if (snapshot) state.persistedPage = { ...snapshot, version };
+            state.saveError = null;
             state.lastSavedAt = new Date();
           });
         },
@@ -395,22 +461,22 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
         partialize: (state) => ({
           page: state.page,
         }),
+        // Runs on EVERY store write (i.e. every keystroke), so it must be O(keys),
+        // not O(page). A shallow per-key `===` is exact here *because* Immer gives
+        // the page structural sharing: a real edit rewrites the object identity of
+        // the changed key (and only that key), while untouched keys keep theirs.
+        // The `a === b` fast path can essentially never hit for the same reason —
+        // which is why the previous JSON.stringify-per-key comparison ran a full
+        // double serialization of the whole page on every keystroke.
         equality: (a, b) => {
           if (a === b) return true;
-          if (a.page === b.page) return true;
-          if (a.page == null || b.page == null) return a.page === b.page;
           const pageA = a.page;
           const pageB = b.page;
-          const keysA = Object.keys(pageA) as (keyof typeof pageA)[];
-          const keysB = Object.keys(pageB) as (keyof typeof pageB)[];
-          if (keysA.length !== keysB.length) return false;
-          return keysA.every((k) => {
-            const va = pageA[k];
-            const vb = pageB[k];
-            if (va === vb) return true;
-            if (typeof va !== typeof vb) return false;
-            return JSON.stringify(va) === JSON.stringify(vb);
-          });
+          if (pageA === pageB) return true;
+          if (pageA == null || pageB == null) return false;
+          const keysA = Object.keys(pageA) as (keyof Page)[];
+          if (keysA.length !== Object.keys(pageB).length) return false;
+          return keysA.every((k) => pageA[k] === pageB[k]);
         },
       },
     ),

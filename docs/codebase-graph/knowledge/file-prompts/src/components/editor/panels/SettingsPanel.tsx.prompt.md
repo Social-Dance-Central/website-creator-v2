@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SettingsPanel.tsx",
   "purpose": "Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).",
   "confidence": "verified",
-  "reviewed_hash": "41572b11e081",
+  "reviewed_hash": "cb66c776fb7f",
   "symbols": {
     "SettingsPanel": {
       "purpose": "Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" blast_radius="medium" current_hash="41572b11e081" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" blast_radius="medium" current_hash="cb66c776fb7f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

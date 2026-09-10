@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 IO tests (downloadMediaFiles, embedMedia) create real temp directories via mkdtempSync and stub fetch globally with vi.stubGlobal; each suite tears down via afterEach rmSync + vi.unstubAllGlobals.
 - Streaming-limit cases cover absent/false length, exact 10MB, early body cancellation, per-file failure isolation and HEAD/GET/body deadlines with temporary-file cleanup.
 <!-- SEMANTIC:END testing-notes -->

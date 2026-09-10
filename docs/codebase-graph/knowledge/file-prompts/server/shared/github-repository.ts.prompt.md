@@ -6,7 +6,7 @@
   "path": "server/shared/github-repository.ts",
   "purpose": "Validate repository-only export destinations and read the protected repository column from raw full-page RPC responses.",
   "confidence": "verified",
-  "reviewed_hash": "a27810cc91f8",
+  "reviewed_hash": "bf638a33bb94",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-repository.ts" language="ts" blast_radius="medium" current_hash="a27810cc91f8" review_status="verified">
+<file_context path="server/shared/github-repository.ts" language="ts" blast_radius="medium" current_hash="bf638a33bb94" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

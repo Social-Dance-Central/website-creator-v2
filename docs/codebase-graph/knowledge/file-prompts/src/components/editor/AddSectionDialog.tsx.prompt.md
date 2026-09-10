@@ -6,7 +6,7 @@
   "path": "src/components/editor/AddSectionDialog.tsx",
   "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
   "confidence": "verified",
-  "reviewed_hash": "3f0fd82e45b4",
+  "reviewed_hash": "51a41b26ae05",
   "symbols": {
     "AddSectionDialog": {
       "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="3f0fd82e45b4" review_status="verified">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="51a41b26ae05" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

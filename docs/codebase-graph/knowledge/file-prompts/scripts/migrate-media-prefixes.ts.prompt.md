@@ -4,20 +4,20 @@
 ```json
 {
   "path": "scripts/migrate-media-prefixes.ts",
-  "purpose": "Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until references are rechecked.",
+  "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
   "confidence": "verified",
-  "reviewed_hash": "219bf694d0e7",
+  "reviewed_hash": "fddecd2a5837",
   "symbols": {
     "main": {
       "purpose": "Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue.",
       "confidence": "inferred"
     },
     "makeClient": {
-      "purpose": "Create an untyped Supabase client and anchor DbClient inference for service-role migration queries.",
-      "confidence": "inferred"
+      "purpose": "Construct an operator storage client from explicit configuration.",
+      "confidence": "verified"
     },
     "parseArgs": {
-      "purpose": "Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence.",
+      "purpose": "Parse safe migration modes and default to preserving source objects.",
       "confidence": "verified"
     },
     "rewriteJsonValue": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/migrate-media-prefixes.ts" language="ts" blast_radius="low" current_hash="219bf694d0e7" review_status="verified">
+<file_context path="scripts/migrate-media-prefixes.ts" language="ts" blast_radius="low" current_hash="fddecd2a5837" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,7 +55,7 @@
 - [fn] buildMovePlan (exported) — Classify keys and build the foreign → own move plan, resolving in-batch basename collisions (two distinct foreign keys mapping to the same `newKey`) by hash-disambiguating all but the first. [docstring]
 - [fn] withCounter (exported) — Append a numeric suffix before the extension (`a.jpg` → `a.2.jpg`) — the last-resort disambiguator when even the hashed key is already taken. [docstring]
 - [fn] isKeySharedByOtherPage (exported) — True when `oldKey` appears in the content of any page OTHER than the target — i.e. [docstring]
-- [fn] makeClient — Create an untyped Supabase client and anchor DbClient inference for service-role migration queries. [inferred]
+- [fn] makeClient — Construct an operator storage client from explicit configuration. [verified]
 - [fn] resolveFreeDestKey (exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
 - [fn] variantDeletionKeys (exported) — From the objects listed under an old original's key prefix, select ONLY the old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` / `.nl.webp`). [docstring]
 - [fn] deletableOldKeys (exported) — The old keys that phase D would delete: exactly the EXCLUSIVE (non-shared) originals that were actually migrated. [docstring]
@@ -66,7 +66,7 @@
 - [fn] orderedMappingEntries (exported) — Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a string prefix of another (e.g. [docstring]
 - [fn] rewriteJsonValue (exported) — Replace media URLs longest-first in serialized JSON and return parsed content plus whether anything changed. [verified]
 - [fn] rewriteStringValue (exported) — Replace media URLs longest-first in nullable text and report whether the result changed. [verified]
-- [fn] parseArgs (exported) — Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence. [verified]
+- [fn] parseArgs (exported) — Parse safe migration modes and default to preserving source objects. [verified]
 - [fn] main — Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue. [inferred]
 - [fn] runDelete — Deferred delete mode (`--delete-keys-b64`). [docstring]
 - [fn] runMigrate — Migrate mode (`--page`). [docstring]
@@ -81,6 +81,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - -> server/shared/r2-media.ts::getMediaObject (calls, medium)
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
@@ -92,6 +93,7 @@
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -111,12 +113,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Reuse one-connection queue pools with scheduling/supervision disabled, release in finally even after failed startup, and use explicit retry/dead-letter settings. Operator media jobs identify trustedMaintenance; migration defaults preserve source assets until a separately authorized deletion after republishing.
 - The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+HTTP callers must never supply the operator trust flag. Preserve legacy URLs and inspect migration plans before applying deletions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

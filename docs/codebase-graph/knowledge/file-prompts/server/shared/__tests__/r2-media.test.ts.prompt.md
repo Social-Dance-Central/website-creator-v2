@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/shared/__tests__/r2-media.test.ts",
-  "purpose": "Test R2 configuration, unique upload signing, migrations, deletion, listing, and readiness cancellation.",
+  "purpose": "Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -23,6 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/r2-media.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

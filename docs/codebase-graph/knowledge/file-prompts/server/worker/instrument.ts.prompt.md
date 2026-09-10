@@ -6,7 +6,7 @@
   "path": "server/worker/instrument.ts",
   "purpose": "Initialize worker Sentry through a Node ESM preload before the application module graph loads.",
   "confidence": "verified",
-  "reviewed_hash": "22dfcf413dea",
+  "reviewed_hash": "cf31012a3d1f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/instrument.ts" language="ts" blast_radius="medium" current_hash="22dfcf413dea" review_status="verified">
+<file_context path="server/worker/instrument.ts" language="ts" blast_radius="medium" current_hash="cf31012a3d1f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/lib/public/simple-markdown.ts",
   "purpose": "Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML for section descriptions and CTA labels.",
   "confidence": "verified",
-  "reviewed_hash": "1c26d2584a30",
+  "reviewed_hash": "e083f788ea7b",
   "symbols": {
     "parseInlineLabel": {
       "purpose": "Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>.",
@@ -34,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/simple-markdown.ts" language="ts" blast_radius="high" current_hash="1c26d2584a30" review_status="verified">
+<file_context path="src/lib/public/simple-markdown.ts" language="ts" blast_radius="high" current_hash="e083f788ea7b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

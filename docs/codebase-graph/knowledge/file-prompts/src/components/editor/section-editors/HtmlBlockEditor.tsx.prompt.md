@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HtmlBlockEditor.tsx",
   "purpose": "Render the editor panel for html-block sections, writing title, htmlContent, and htmlBlockAlignment content fields.",
   "confidence": "verified",
-  "reviewed_hash": "aec2519d336c",
+  "reviewed_hash": "d7fd8aece4e8",
   "symbols": {
     "HtmlBlockEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HtmlBlockEditor.tsx" language="tsx" blast_radius="medium" current_hash="aec2519d336c" review_status="verified">
+<file_context path="src/components/editor/section-editors/HtmlBlockEditor.tsx" language="tsx" blast_radius="medium" current_hash="d7fd8aece4e8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

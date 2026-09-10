@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/index.ts",
-  "purpose": "Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.",
+  "purpose": "Re-export the editor store factory and its types (including PageUpdate/UpdatePage) plus the ui, auth and chrome-theme store singletons as the single `@/store` barrel.",
   "confidence": "verified",
-  "reviewed_hash": "cec03db341be",
+  "reviewed_hash": "27214640bdf1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="cec03db341be" review_status="verified">
+<file_context path="src/store/index.ts" language="ts" blast_radius="high" current_hash="27214640bdf1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,10 +52,12 @@
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
+- <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
@@ -75,7 +77,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - This file contains only re-exports; adding any runtime value here would create real import-time side effects for all 22+ consumers.
-- All three stores (editor, ui, auth) must be exported here for consumers that import from `@/store`.
+- All four stores (editor, ui, auth, chrome-theme) must be exported here for consumers that import from `@/store`.
+- `UpdatePage` is exported so panels that receive `updatePage` as a prop type it from here rather than re-declaring `(u: Partial<Page>) => void`, which would drop the read-modify-write recipe form.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

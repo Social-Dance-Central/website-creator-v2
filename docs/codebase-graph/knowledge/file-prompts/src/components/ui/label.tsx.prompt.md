@@ -6,7 +6,7 @@
   "path": "src/components/ui/label.tsx",
   "purpose": "Render a styled <label> that inherits disabled state from a parent group and from a sibling peer input.",
   "confidence": "verified",
-  "reviewed_hash": "eed33858740f",
+  "reviewed_hash": "253180fbc8ce",
   "symbols": {
     "Label": {
       "purpose": "Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/label.tsx" language="tsx" blast_radius="high" current_hash="eed33858740f" review_status="verified">
+<file_context path="src/components/ui/label.tsx" language="tsx" blast_radius="high" current_hash="253180fbc8ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

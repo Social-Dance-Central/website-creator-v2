@@ -6,7 +6,7 @@
   "path": "src/pages/NotFound.tsx",
   "purpose": "Render a branded 404 screen and navigate home; also used programmatically by PagePreview and SectionPage for not-found states.",
   "confidence": "verified",
-  "reviewed_hash": "7c1917b464b8",
+  "reviewed_hash": "fbccfa94620f",
   "symbols": {
     "NotFound": {
       "purpose": "default export 404 component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/NotFound.tsx" language="tsx" blast_radius="medium" current_hash="7c1917b464b8" review_status="verified">
+<file_context path="src/pages/NotFound.tsx" language="tsx" blast_radius="medium" current_hash="fbccfa94620f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/App.tsx (imports, medium)

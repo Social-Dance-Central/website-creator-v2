@@ -56,12 +56,35 @@ export const exportLimiter = rateLimit({
 
 export const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  // Each media file = one presign request. A gallery batch can be ~100 files,
-  // and users build several galleries per session, so allow generous per-user
-  // headroom (still per-user via keyGenerator, so it stays abuse-resistant).
-  max: 1000,
+  // A selection can contain 1,000 images (one presign each), plus variant
+  // batches and retries. Leave room for several selections per account while
+  // retaining the global per-IP burst limiter; bulk clients honor Retry-After.
+  max: 5000,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
   message: { error: "Upload rate limit exceeded" },
+});
+
+/**
+ * Admin-only bulk media deletion. Deletion is irreversible (no R2 versioning),
+ * so bound how many batches a single admin session can fire per hour on top of
+ * the per-request key cap in the route schema.
+ */
+export const deleteMediaLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  message: { error: "Media deletion rate limit exceeded" },
+});
+
+export const repoProbeLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  message: { error: "Repository check rate limit exceeded" },
 });

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/color-presets.ts",
   "purpose": "Define the editor color presets, fields written by a preset, picker swatches and initial gradient endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "2ba40759cbd1",
+  "reviewed_hash": "03ba7c210e9f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/color-presets.ts" language="ts" blast_radius="high" current_hash="2ba40759cbd1" review_status="verified">
+<file_context path="src/lib/editor/color-presets.ts" language="ts" blast_radius="high" current_hash="03ba7c210e9f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

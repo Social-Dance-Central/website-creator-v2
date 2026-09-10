@@ -6,7 +6,7 @@
   "path": "src/components/ui/textarea.tsx",
   "purpose": "Provide a styled native textarea with field-sizing-content auto-resize and project Tailwind tokens.",
   "confidence": "verified",
-  "reviewed_hash": "e40f81a68e4c",
+  "reviewed_hash": "7af7d3a73b58",
   "symbols": {
     "Textarea": {
       "purpose": "Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/textarea.tsx" language="tsx" blast_radius="high" current_hash="e40f81a68e4c" review_status="verified">
+<file_context path="src/components/ui/textarea.tsx" language="tsx" blast_radius="high" current_hash="7af7d3a73b58" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

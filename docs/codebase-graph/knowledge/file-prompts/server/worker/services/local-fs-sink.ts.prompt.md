@@ -6,7 +6,7 @@
   "path": "server/worker/services/local-fs-sink.ts",
   "purpose": "Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.",
   "confidence": "verified",
-  "reviewed_hash": "3c663d2e6163",
+  "reviewed_hash": "a6e06d8409fb",
   "symbols": {
     "writeOne": {
       "purpose": "Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="medium" current_hash="3c663d2e6163" review_status="verified">
+<file_context path="server/worker/services/local-fs-sink.ts" language="ts" blast_radius="medium" current_hash="a6e06d8409fb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,8 +50,11 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/worker/services/export-artifact.ts::createExportArtifact (calls, medium)
+- <- server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
+- <- server/worker/services/export-artifact.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

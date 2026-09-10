@@ -23,7 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`.
+Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

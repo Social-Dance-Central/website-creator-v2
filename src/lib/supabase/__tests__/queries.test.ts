@@ -124,6 +124,17 @@ vi.mock("../client", () => ({
   }),
 }));
 
+// `import type` is erased, so the hoisted vi.mock factory below can reference it.
+import type * as AdaptersModule from "../adapters";
+
+// Real adapters, but spy-able: the A-21 save floor guards against a serializer
+// that loses sections, which can only be provoked by controlling its output.
+vi.mock("../adapters", async (importOriginal) => {
+  const actual = await importOriginal<typeof AdaptersModule>();
+  return { ...actual, appPageToDbWrites: vi.fn(actual.appPageToDbWrites) };
+});
+
+import { appPageToDbWrites } from "../adapters";
 import {
   listMyPages,
   createPage,
@@ -170,12 +181,10 @@ describe("listMyPages", () => {
     expect(pages[0]).toMatchObject({ id: "p1", title: "My Page", slug: "my-slug", userRole: "owner" });
   });
 
-  it("returns [] when the pages query errors", async () => {
+  it("rejects when the pages query errors", async () => {
     orderPages.mockResolvedValueOnce({ data: null, error: { message: "access denied" } });
 
-    const pages = await listMyPages();
-
-    expect(pages).toEqual([]);
+    await expect(listMyPages()).rejects.toThrow("Could not load pages");
   });
 
   it("assigns collaborator role from page_collaborators when user is not the owner", async () => {
@@ -478,6 +487,28 @@ describe("fetchPage", () => {
     expect(degraded.type).toBe("highlights");
     expect(degraded.content.highlights).toEqual([{ text: 123 }]);
   });
+
+  it("flags a load whose sections were dropped, so a save cannot silently delete them", async () => {
+    // A section whose `content` is not an object survives neither the strict nor
+    // the lenient schema, so it is dropped from the loaded page — and a save
+    // would then delete it server-side. The page must come back carrying the
+    // loadWarning that raises the recovery banner and makes savePage refuse.
+    rpc.mockResolvedValueOnce({
+      data: rpcPageWithSections([
+        { type: "about", content: { text: "Fine section" } },
+        { type: "about", content: "not-an-object" },
+      ]),
+      error: null,
+    });
+
+    const page = await fetchPage("p1");
+
+    expect(page?.sections).toHaveLength(1);
+    expect(page?.loadWarning).toEqual(expect.any(String));
+    await expect(savePage(page as NonNullable<typeof page>)).rejects.toThrow(
+      page?.loadWarning,
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -486,6 +517,7 @@ describe("fetchPage", () => {
 
 describe("savePage", () => {
   const minimalPage = {
+    version: 0,
     id: "p1",
     owner_id: "u1",
     slug: "my-slug",
@@ -496,24 +528,37 @@ describe("savePage", () => {
     default_language: "en",
   };
 
-  it("calls save_full_page RPC and returns true on success", async () => {
-    rpc.mockResolvedValueOnce({ error: null });
+  it("calls versioned save RPC and returns the new revision", async () => {
+    rpc.mockResolvedValueOnce({ data: 1, error: null });
 
     const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
 
     expect(rpc).toHaveBeenCalledWith(
-      "save_full_page",
+      "save_full_page_v2",
       expect.objectContaining({ p_page_id: "p1" }),
     );
-    expect(ok).toBe(true);
+    expect(ok).toBe(1);
   });
 
-  it("returns false when the RPC errors", async () => {
+  it("throws when the RPC errors", async () => {
     rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
 
-    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
+    await expect(savePage(minimalPage as Parameters<typeof savePage>[0])).rejects.toThrow("save failed");
+  });
 
-    expect(ok).toBe(false);
+  // A-21: the save deletes every baseline section absent from p_sections, so an
+  // empty p_sections wipes the page. Never send one while the in-memory page
+  // still has sections.
+  it("refuses to save when the page has sections but they serialize to none", async () => {
+    const page = {
+      ...minimalPage,
+      sections: [{ id: "s1", type: "text", label: "One", show: true, sort_order: 0, content: {} }],
+    } as unknown as Parameters<typeof savePage>[0];
+    const writes = appPageToDbWrites(page);
+    vi.mocked(appPageToDbWrites).mockReturnValueOnce({ ...writes, sections: [] });
+
+    await expect(savePage(page)).rejects.toThrow(/Refusing to save/);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
@@ -549,22 +594,17 @@ describe("fetchBlogPosts", () => {
     expect(posts[0]).toMatchObject({ id: "bp1", title: "Hello World" });
   });
 
-  it("returns [] when the query errors", async () => {
+  it("rejects when the query errors", async () => {
     orderBlog.mockResolvedValueOnce({ data: null, error: { message: "rls denied" } });
 
-    const posts = await fetchBlogPosts("p1");
-
-    expect(posts).toEqual([]);
+    await expect(fetchBlogPosts("p1")).rejects.toThrow("Could not load blog posts");
   });
 
-  it("silently drops rows that fail schema validation", async () => {
+  it("rejects incomplete blog data instead of silently dropping posts", async () => {
     const badRow = { ...validPost, id: 999 }; // id must be string
     orderBlog.mockResolvedValueOnce({ data: [badRow, validPost], error: null });
 
-    const posts = await fetchBlogPosts("p1");
-
-    expect(posts).toHaveLength(1);
-    expect(posts[0]?.id).toBe("bp1");
+    await expect(fetchBlogPosts("p1")).rejects.toThrow("Some blog posts could not be loaded safely");
   });
 });
 

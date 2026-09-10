@@ -6,7 +6,7 @@
   "path": "src/components/editor/LivePreview.tsx",
   "purpose": "Render the editor's live preview panel with viewport switching, language selector, sub-page navigation, and section scroll-to controls wrapping PreviewIframe.",
   "confidence": "verified",
-  "reviewed_hash": "8dc972814925",
+  "reviewed_hash": "65dca5c1f007",
   "symbols": {
     "LivePreview": {
       "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="8dc972814925" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="65dca5c1f007" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

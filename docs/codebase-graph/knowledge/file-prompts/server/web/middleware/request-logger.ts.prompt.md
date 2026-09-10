@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-logger.ts",
   "purpose": "Emit correlated access logs with the full path captured before routing, excluding query strings and liveness probes.",
   "confidence": "verified",
-  "reviewed_hash": "518d667a8ae6",
+  "reviewed_hash": "20e6b4d685ef",
   "symbols": {
     "requestLogger": {
       "purpose": "Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-logger.ts" language="ts" blast_radius="medium" current_hash="518d667a8ae6" review_status="verified">
+<file_context path="server/web/middleware/request-logger.ts" language="ts" blast_radius="medium" current_hash="20e6b4d685ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

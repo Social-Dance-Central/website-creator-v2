@@ -6,7 +6,7 @@
   "path": "src/components/ui/toggle.tsx",
   "purpose": "Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVariants CVA config consumed by ToggleGroupItem and RichTextEditor.",
   "confidence": "verified",
-  "reviewed_hash": "bfeed0bb527c",
+  "reviewed_hash": "ae3a16ce6739",
   "symbols": {
     "Toggle": {
       "purpose": "stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle.tsx" language="tsx" blast_radius="medium" current_hash="bfeed0bb527c" review_status="verified">
+<file_context path="src/components/ui/toggle.tsx" language="tsx" blast_radius="medium" current_hash="ae3a16ce6739" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

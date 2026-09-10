@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/InfoSection.tsx
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

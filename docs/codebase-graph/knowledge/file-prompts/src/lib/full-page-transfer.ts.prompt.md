@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).",
   "confidence": "verified",
-  "reviewed_hash": "72e707e8feac",
+  "reviewed_hash": "fd1d09e5fca0",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="72e707e8feac" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="fd1d09e5fca0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

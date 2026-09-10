@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/VideoUpload.tsx",
   "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
   "confidence": "verified",
-  "reviewed_hash": "736087282502",
+  "reviewed_hash": "93e184d6525f",
   "symbols": {
     "VideoUpload": {
       "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" blast_radius="medium" current_hash="736087282502" review_status="verified">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" blast_radius="medium" current_hash="93e184d6525f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

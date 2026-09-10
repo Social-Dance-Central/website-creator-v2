@@ -6,7 +6,7 @@
   "path": "src/test/setup.ts",
   "purpose": "Bootstraps the Vitest test environment by importing jest-dom matchers and shimming missing jsdom globals.",
   "confidence": "verified",
-  "reviewed_hash": "0d0935a324ff",
+  "reviewed_hash": "18cc83a15bcd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/setup.ts" language="ts" blast_radius="low" current_hash="0d0935a324ff" review_status="verified">
+<file_context path="src/test/setup.ts" language="ts" blast_radius="low" current_hash="18cc83a15bcd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

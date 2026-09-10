@@ -6,7 +6,7 @@
   "path": "src/lib/public/responsive-image-css.ts",
   "purpose": "Build scoped <style> CSS that swaps a background-image to an optional mobile variant below 768px, with no JS (export-safe).",
   "confidence": "heuristic",
-  "reviewed_hash": "e36f3c2ec683",
+  "reviewed_hash": "f49289c66d69",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/responsive-image-css.ts" language="ts" blast_radius="high" current_hash="e36f3c2ec683" review_status="verified">
+<file_context path="src/lib/public/responsive-image-css.ts" language="ts" blast_radius="high" current_hash="f49289c66d69" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/LinksSection.tsx
+- src/lib/public/section-items.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

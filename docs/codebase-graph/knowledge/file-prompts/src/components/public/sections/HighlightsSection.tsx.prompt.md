@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/HighlightsSection.tsx",
   "purpose": "Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.",
   "confidence": "verified",
-  "reviewed_hash": "0f56dc11a1a1",
+  "reviewed_hash": "ba7a3734af21",
   "symbols": {
     "HighlightsSection": {
       "purpose": "Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent.",
-      "confidence": "verified"
-    },
-    "toHighlightItem": {
-      "purpose": "Coerces unknown to HighlightItem (requires text string) or null.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" blast_radius="medium" current_hash="0f56dc11a1a1" review_status="verified">
+<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" blast_radius="medium" current_hash="ba7a3734af21" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +28,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toHighlightItem — Coerces unknown to HighlightItem (requires text string) or null. [verified]
 - [fn] HighlightsSection (exported) — Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -43,6 +38,7 @@
 - -> src/lib/public/icon-utils.ts::getIconComponent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/public/icon-utils.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -61,7 +57,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `highlights` ({text: string, icon?: string}[]), `displayMode` ("lines"|other, default wrap), `alignment` ("left"|"center"|"right"), `cardColumns` (number|undefined). Each item renders rich-text via `SafeHtml mode="permissive"` with `.rich-text` class. Icons resolved via `getIconComponent`. In "lines" mode items stack full-width and `cardColumns` is ignored. In wrap mode `cardColumns >= 4` switches to full-width at lg. Paired editor: `HighlightsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
+Consumes content fields: `highlights` (`HighlightItem[]`, already normalised by `toHighlightItems` at the SectionRenderer boundary — an item needs a string `text`), `displayMode` ("lines"|other, default wrap), `alignment` ("left"|"center"|"right"), `cardColumns` (number|undefined). Each item renders rich-text via `SafeHtml mode="permissive"` with `.rich-text` class. Icons resolved via `getIconComponent`. In "lines" mode items stack full-width and `cardColumns` is ignored. In wrap mode `cardColumns >= 4` switches to full-width at lg. Paired editor: `HighlightsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

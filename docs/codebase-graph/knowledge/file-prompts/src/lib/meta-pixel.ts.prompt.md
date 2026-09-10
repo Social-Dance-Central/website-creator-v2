@@ -6,7 +6,7 @@
   "path": "src/lib/meta-pixel.ts",
   "purpose": "Consent-gated runtime for the Meta (Facebook) Pixel on the exported/published site: reads the pixel id advertised in the exported <head> (window.__metaPixelId), loads the base code + fires PageView only once marketing consent is granted, and tracks standard events (Lead/Contact). No-op in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "47d5f972071d",
+  "reviewed_hash": "64bdb517438d",
   "symbols": {
     "metaWindow": {
       "purpose": "Return the browser window with the local Meta Pixel shape, or undefined during server rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/meta-pixel.ts" language="ts" blast_radius="medium" current_hash="47d5f972071d" review_status="verified">
+<file_context path="src/lib/meta-pixel.ts" language="ts" blast_radius="medium" current_hash="64bdb517438d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

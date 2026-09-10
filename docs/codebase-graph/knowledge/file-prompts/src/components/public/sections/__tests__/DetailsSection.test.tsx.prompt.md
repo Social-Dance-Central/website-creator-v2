@@ -18,6 +18,8 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/DetailsSection.tsx
+- src/lib/public/coerce.ts
+- src/lib/public/section-items.ts
 <!-- AUTO:END covers -->
 </covers>
 

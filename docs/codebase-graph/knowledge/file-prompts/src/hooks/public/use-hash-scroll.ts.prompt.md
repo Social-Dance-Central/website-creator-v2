@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-hash-scroll.ts",
   "purpose": "Scrolls to the URL-hash section on initial load, compensating for late layout shifts, and stops once the user scrolls manually.",
   "confidence": "verified",
-  "reviewed_hash": "d6fc1e2bc6d4",
+  "reviewed_hash": "b47686642c85",
   "symbols": {
     "useHashScroll": {
       "purpose": "useLayoutEffect hook: reads window.location.hash, scrolls to matching element with 64px header offset, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" blast_radius="medium" current_hash="d6fc1e2bc6d4" review_status="verified">
+<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" blast_radius="medium" current_hash="b47686642c85" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

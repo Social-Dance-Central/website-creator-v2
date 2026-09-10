@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "3ac05da77ffa",
+  "reviewed_hash": "1bcffb98ab7f",
   "symbols": {
     "updateMetaTag": {
       "purpose": "upsert helper for meta[name] and meta[property] tags",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" blast_radius="medium" current_hash="3ac05da77ffa" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" blast_radius="medium" current_hash="1bcffb98ab7f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

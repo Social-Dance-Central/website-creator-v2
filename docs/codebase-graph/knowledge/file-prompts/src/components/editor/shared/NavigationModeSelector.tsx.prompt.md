@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "037248bbc53d",
+  "reviewed_hash": "225b7c91080f",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" blast_radius="low" current_hash="037248bbc53d" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" blast_radius="low" current_hash="225b7c91080f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

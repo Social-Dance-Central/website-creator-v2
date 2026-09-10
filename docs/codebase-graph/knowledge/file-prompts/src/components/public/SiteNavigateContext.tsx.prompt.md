@@ -6,7 +6,7 @@
   "path": "src/components/public/SiteNavigateContext.tsx",
   "purpose": "Provide react-router's client-side navigate to the public render tree so CTA / nav / section links navigate without a full-page reload.",
   "confidence": "verified",
-  "reviewed_hash": "765490d9e610",
+  "reviewed_hash": "41c319a0931b",
   "symbols": {
     "useSiteNavigate": {
       "purpose": "Read react-router's client-side navigate from context; returns null when no provider (preview / editor / tests) so links keep native full navigation.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" blast_radius="medium" current_hash="765490d9e610" review_status="verified">
+<file_context path="src/components/public/SiteNavigateContext.tsx" language="tsx" blast_radius="medium" current_hash="41c319a0931b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

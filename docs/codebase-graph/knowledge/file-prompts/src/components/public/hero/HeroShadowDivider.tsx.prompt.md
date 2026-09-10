@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroShadowDivider.tsx",
   "purpose": "Renders an absolutely-positioned gradient overlay at the bottom of the hero that fades into the page background color.",
   "confidence": "verified",
-  "reviewed_hash": "95816d86e146",
+  "reviewed_hash": "e03fd6d7415d",
   "symbols": {
     "HeroShadowDivider": {
       "purpose": "Gradient fade strip at hero bottom; height controlled by intensity (subtle=h-16, normal=h-32, strong=h-48); returns null when disabled.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroShadowDivider.tsx" language="tsx" blast_radius="medium" current_hash="95816d86e146" review_status="verified">
+<file_context path="src/components/public/hero/HeroShadowDivider.tsx" language="tsx" blast_radius="medium" current_hash="e03fd6d7415d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

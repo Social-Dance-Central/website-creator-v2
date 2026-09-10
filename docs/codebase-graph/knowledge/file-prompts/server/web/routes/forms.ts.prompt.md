@@ -4,20 +4,20 @@
 ```json
 {
   "path": "server/web/routes/forms.ts",
-  "purpose": "Accept public form submissions, resolve trusted published-form configuration, and send escaped notifications through Resend.",
+  "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "26ec0959e4ba",
+  "reviewed_hash": "356495b37e72",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
       "confidence": "verified"
     },
     "buildFieldRows": {
-      "purpose": "Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields.",
+      "purpose": "Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values",
       "confidence": "verified"
     },
     "POST /api/v1/submit-form": {
-      "purpose": "Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.",
+      "purpose": "Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="26ec0959e4ba" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="356495b37e72" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows — Render escaped values under stored form field labels, falling back to submitted keys only for legacy forms without stored fields. [verified]
+- [fn] buildFieldRows — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
 - [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -72,18 +72,19 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form — Validate page/section UUIDs, resolve visible published base form settings, ignore submitted metadata, and send a Resend notification.
+- POST /api/v1/submit-form — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Public endpoint chain: formLimiter -> validate(submitFormSchema) -> loadPublishedFormConfig -> optional Resend send. Requires pageId and sectionId UUIDs plus formData; client metadata is stripped. Stored base settings determine recipient/subject/title/field labels. Missing/unpublished/hidden/non-form section returns 404; lookup/invalid config returns 500; no email is sent in either case. A stored empty recipient returns the explicit no-email success response. Missing RESEND_API_KEY still returns the existing warning response. All labels/values rendered into HTML are escaped.
+Resolve saved published visible forms through loadPublishedFormConfig. Ignore client delivery metadata. Bound values, validate configured required/unknown fields and escape HTML. Legacy forms without field definitions retain bounded key fallback; configured delivery without a mail provider returns 503.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Only intentional forms without notification configuration succeed without email. Never log submitted private values or accept client-selected recipients.
 Public visitors do not authenticate, so the database lookup is the delivery authorization boundary; do not reinstate client notificationEmail or emailSubject. Rate limiting bounds volume but does not replace that lookup. Hosted translated forms use base delivery metadata. Form values remain bounded only by the global request-body limit, not individual field limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -93,6 +94,7 @@ Public visitors do not authenticate, so the database lookup is the delivery auth
 - server/web/routes/__tests__/forms.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run server/web/routes/__tests__/forms.test.ts`
 Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Tests exercise the real configuration helper with external Supabase/Resend mocked, verify attacker metadata is ignored, and assert all lookup predicates and fail-closed paths.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

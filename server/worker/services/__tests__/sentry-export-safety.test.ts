@@ -18,12 +18,20 @@
  * See: src/sentry.client.ts, server/shared/sentry.ts,
  *      server/worker/templates/scaffold.ts (EDITOR_ONLY_DEPENDENCIES).
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateWebapp } from "../webapp-generator.js";
 import type { InMemoryFile } from "../../../shared/types.js";
+
+// webapp-generator reads the VALIDATED worker env (config/env.ts throws at import
+// time when DATABASE_URL & friends are absent). Stub it so this suite needs no
+// database; R2 unset means media is embedded on disk, which is what we want here.
+vi.mock("../../config/env.js", () => ({
+  env: { R2_ENDPOINT: "", R2_ACCESS_KEY: "", R2_SECRET_KEY: "" } as Record<string, string | undefined>,
+}));
+
 
 describe("sentry export-safety guard", () => {
   let files: InMemoryFile[];

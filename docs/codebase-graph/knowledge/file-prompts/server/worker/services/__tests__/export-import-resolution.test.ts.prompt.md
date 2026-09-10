@@ -24,7 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Slow: beforeAll runs the real generateWebapp() against the live filesystem and then esbuild-strips every collected TS/TSX file; intended as a CI regression guard, not a fast unit test.
+Run `npx vitest run server/worker/services/__tests__/export-import-resolution.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

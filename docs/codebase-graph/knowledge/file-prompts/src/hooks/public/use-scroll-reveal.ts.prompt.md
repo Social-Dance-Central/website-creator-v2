@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-scroll-reveal.ts",
   "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "8705ad8fda97",
+  "reviewed_hash": "0f274d2a322a",
   "symbols": {
     "useScrollReveal": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" blast_radius="medium" current_hash="8705ad8fda97" review_status="verified">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" blast_radius="medium" current_hash="0f274d2a322a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

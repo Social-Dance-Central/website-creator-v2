@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/LinkTargetField.tsx",
   "purpose": "Edit URL, WhatsApp or page/section destinations while preserving each caller’s stored scroll-type token.",
   "confidence": "inferred",
-  "reviewed_hash": "21cc0d74ed40",
+  "reviewed_hash": "e42f63b54c68",
   "symbols": {
     "LinkTargetField": {
       "purpose": "Render controlled link-type and destination fields, grouping visible pages, hidden pages and sections.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="21cc0d74ed40" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="e42f63b54c68" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -26,7 +26,13 @@
     "size": "size-limit",
     "graph:build": "tsx scripts/graphify.ts",
     "graph:check": "tsx scripts/graphify.ts --check",
-    "test:db:security": "bash scripts/test-db-security.sh"
+    "audit:security": "node scripts/audit-security.mjs",
+    "db:preflight": "node scripts/migration-preflight.mjs",
+    "backup:db": "node scripts/database-recovery.mjs backup",
+    "backup:media": "node scripts/media-recovery.mjs backup --prune",
+    "inventory:republish": "node scripts/republish-inventory.mjs",
+    "test:db:security": "bash scripts/test-db-security.sh",
+    "db:types": "supabase gen types typescript --local > src/types/database.generated.ts"
   },
   "simple-git-hooks": {
     "pre-push": "bash ./scripts/pre-push.sh"
@@ -89,7 +95,8 @@
     "tw-animate-css": "1.4.0",
     "zod": "3.25.76",
     "zundo": "2.3.0",
-    "zustand": "5.0.12"
+    "zustand": "5.0.12",
+    "jsdom": "26.1.0"
   },
   "engines": {
     "node": ">=24"
@@ -111,13 +118,12 @@
     "@types/react-dom": "19.2.3",
     "@types/supertest": "6.0.3",
     "@vitejs/plugin-react-swc": "4.3.0",
-    "@vitest/coverage-v8": "4.1.8",
+    "@vitest/coverage-v8": "4.1.11",
     "eslint": "9.39.4",
     "eslint-plugin-react-hooks": "5.2.0",
     "eslint-plugin-react-refresh": "0.4.26",
     "eslint-plugin-security": "3.0.1",
     "globals": "17.5.0",
-    "jsdom": "26.1.0",
     "shadcn": "4.3.0",
     "simple-git-hooks": "2.14.0",
     "size-limit": "11.2.0",
@@ -127,7 +133,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.58.2",
     "vite": "8.1.3",
-    "vitest": "4.1.8",
+    "vitest": "4.1.11",
     "vitest-axe": "1.0.0-pre.5"
   }
 }

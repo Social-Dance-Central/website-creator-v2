@@ -6,7 +6,7 @@
   "path": "src/components/public/FallbackVideo.tsx",
   "purpose": "Render an autoplaying muted background video element that detects and reports codec/load failures so callers can degrade to a gradient or image.",
   "confidence": "verified",
-  "reviewed_hash": "932d62967428",
+  "reviewed_hash": "42359066769c",
   "symbols": {
     "FallbackVideo": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="932d62967428" review_status="verified">
+<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="42359066769c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

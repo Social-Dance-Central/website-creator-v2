@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/hero-scroll-icons.ts",
   "purpose": "Define hero scroll-indicator icon values, Lucide component mappings and editor-facing option labels.",
   "confidence": "inferred",
-  "reviewed_hash": "71f8f463aa16",
+  "reviewed_hash": "862ed1cae25c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/hero-scroll-icons.ts" language="ts" blast_radius="medium" current_hash="71f8f463aa16" review_status="verified">
+<file_context path="src/components/public/hero/hero-scroll-icons.ts" language="ts" blast_radius="medium" current_hash="862ed1cae25c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogPostContent.tsx",
   "purpose": "Render a full blog post article with featured image, metadata, tags, and SafeHtml-rendered markdown body.",
   "confidence": "verified",
-  "reviewed_hash": "47c7027cab53",
+  "reviewed_hash": "3576e285acbf",
   "symbols": {
     "BlogPostContent": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="47c7027cab53" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="3576e285acbf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

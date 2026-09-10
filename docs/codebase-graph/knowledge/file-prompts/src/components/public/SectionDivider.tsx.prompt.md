@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionDivider.tsx",
   "purpose": "Render a decorative section-edge divider (wave, slant, curve, triangle, glow, or shadow) that visually connects adjacent sections.",
   "confidence": "verified",
-  "reviewed_hash": "806a33835fbe",
+  "reviewed_hash": "a6de3a942e0f",
   "symbols": {
     "SectionDivider": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionDivider.tsx" language="tsx" blast_radius="medium" current_hash="806a33835fbe" review_status="verified">
+<file_context path="src/components/public/SectionDivider.tsx" language="tsx" blast_radius="medium" current_hash="a6de3a942e0f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

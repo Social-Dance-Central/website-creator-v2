@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/FormSection.tsx
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -4,8 +4,8 @@
 ```json
 {
   "path": "server/worker/services/__tests__/sentry-export-safety.test.ts",
-  "purpose": "Guard that no exported file imports @sentry/*, the Sentry init modules are never collected, and @sentry stays out of the exported package.json.",
-  "confidence": "inferred",
+  "purpose": "Verify exported customer files and dependencies exclude editor Sentry initialization and private configuration.",
+  "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []

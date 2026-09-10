@@ -6,7 +6,7 @@
   "path": "src/components/ui/sheet.tsx",
   "purpose": "Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/left side variants, backdrop, and auto close button used in the editor layout.",
   "confidence": "verified",
-  "reviewed_hash": "e74ab46413dd",
+  "reviewed_hash": "b27f6185bb76",
   "symbols": {
     "Sheet": {
       "purpose": "root dialog state (data-slot=sheet)",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/sheet.tsx" language="tsx" blast_radius="medium" current_hash="e74ab46413dd" review_status="verified">
+<file_context path="src/components/ui/sheet.tsx" language="tsx" blast_radius="medium" current_hash="b27f6185bb76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

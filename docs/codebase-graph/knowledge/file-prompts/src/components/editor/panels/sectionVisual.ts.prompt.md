@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionVisual.ts",
   "purpose": "Maps a section type to its category and the category's tinted tile colours (background + foreground) for the category icon tiles used by the redesigned Sections/Pages panels. Colours mirror the design mock.",
   "confidence": "heuristic",
-  "reviewed_hash": "7ba22cbf409f",
+  "reviewed_hash": "cf2919b17866",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" blast_radius="medium" current_hash="7ba22cbf409f" review_status="verified">
+<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" blast_radius="medium" current_hash="cf2919b17866" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

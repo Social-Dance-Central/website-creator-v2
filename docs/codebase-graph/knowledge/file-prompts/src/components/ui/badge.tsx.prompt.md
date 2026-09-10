@@ -6,7 +6,7 @@
   "path": "src/components/ui/badge.tsx",
   "purpose": "Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).",
   "confidence": "verified",
-  "reviewed_hash": "5f8707c58fe5",
+  "reviewed_hash": "f71d987e6b08",
   "symbols": {
     "Badge": {
       "purpose": "Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/badge.tsx" language="tsx" blast_radius="high" current_hash="5f8707c58fe5" review_status="verified">
+<file_context path="src/components/ui/badge.tsx" language="tsx" blast_radius="high" current_hash="f71d987e6b08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

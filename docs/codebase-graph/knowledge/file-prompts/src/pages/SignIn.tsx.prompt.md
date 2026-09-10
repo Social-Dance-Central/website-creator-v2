@@ -6,7 +6,7 @@
   "path": "src/pages/SignIn.tsx",
   "purpose": "Provide the magic-link email sign-in form; redirects to /edit if already authenticated.",
   "confidence": "verified",
-  "reviewed_hash": "e8714e2a9f97",
+  "reviewed_hash": "0fc89e8fe3e2",
   "symbols": {
     "BrandWordmark": {
       "purpose": "internal SDC stacked wordmark",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="e8714e2a9f97" review_status="verified">
+<file_context path="src/pages/SignIn.tsx" language="tsx" blast_radius="medium" current_hash="0fc89e8fe3e2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,7 +57,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

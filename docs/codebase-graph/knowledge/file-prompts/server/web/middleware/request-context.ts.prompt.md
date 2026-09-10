@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-context.ts",
   "purpose": "Express middleware that binds a requestId-scoped child logger (via runWithLogger) so all downstream logs for the request are correlated; must run after requestId, before anything that logs.",
   "confidence": "heuristic",
-  "reviewed_hash": "d54495653e18",
+  "reviewed_hash": "20003dabc7af",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-context.ts" language="ts" blast_radius="medium" current_hash="d54495653e18" review_status="verified">
+<file_context path="server/web/middleware/request-context.ts" language="ts" blast_radius="medium" current_hash="20003dabc7af" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

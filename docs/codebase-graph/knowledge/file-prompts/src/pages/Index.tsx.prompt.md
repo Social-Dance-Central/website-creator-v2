@@ -6,7 +6,7 @@
   "path": "src/pages/Index.tsx",
   "purpose": "Render the SDC marketing landing page with animated starfield background and a login CTA that navigates to /sign-in.",
   "confidence": "verified",
-  "reviewed_hash": "f8f877edd062",
+  "reviewed_hash": "d9ea60f0bf47",
   "symbols": {
     "Index": {
       "purpose": "default export marketing splash component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Index.tsx" language="tsx" blast_radius="medium" current_hash="f8f877edd062" review_status="verified">
+<file_context path="src/pages/Index.tsx" language="tsx" blast_radius="medium" current_hash="d9ea60f0bf47" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

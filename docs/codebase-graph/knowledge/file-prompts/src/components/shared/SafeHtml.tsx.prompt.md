@@ -6,7 +6,7 @@
   "path": "src/components/shared/SafeHtml.tsx",
   "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.",
   "confidence": "verified",
-  "reviewed_hash": "c7aac40a6c8b",
+  "reviewed_hash": "85095c9db129",
   "symbols": {
     "EmbedShadow": {
       "purpose": "Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination.",
@@ -34,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="c7aac40a6c8b" review_status="verified">
+<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" blast_radius="high" current_hash="85095c9db129" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

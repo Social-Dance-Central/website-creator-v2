@@ -6,7 +6,7 @@
   "path": "server/web/lib/html-utils.ts",
   "purpose": "Provide HTML-escaping and form-field formatting utilities for building XSS-safe notification emails from submitted form data.",
   "confidence": "verified",
-  "reviewed_hash": "db5d871f9685",
+  "reviewed_hash": "5ce67263abfb",
   "symbols": {
     "escapeHtml": {
       "purpose": "Escape the five HTML-special characters (&, <, >, \", ') to their entity equivalents.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/lib/html-utils.ts" language="ts" blast_radius="medium" current_hash="db5d871f9685" review_status="verified">
+<file_context path="server/web/lib/html-utils.ts" language="ts" blast_radius="medium" current_hash="5ce67263abfb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

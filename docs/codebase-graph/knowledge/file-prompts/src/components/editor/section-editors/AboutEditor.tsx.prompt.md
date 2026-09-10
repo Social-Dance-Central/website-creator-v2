@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AboutEditor.tsx",
   "purpose": "Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "a5016f31f03b",
+  "reviewed_hash": "8ceaf4300048",
   "symbols": {
     "AboutEditor": {
       "purpose": "Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" blast_radius="medium" current_hash="a5016f31f03b" review_status="verified">
+<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" blast_radius="medium" current_hash="8ceaf4300048" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

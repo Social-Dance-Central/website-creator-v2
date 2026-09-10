@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSegmented.tsx",
   "purpose": "The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tabindex + arrow keys, rides FieldRow action slot for Upload vs URL.",
   "confidence": "heuristic",
-  "reviewed_hash": "7aa9ce847f3b",
+  "reviewed_hash": "6056e5283540",
   "symbols": {
     "ChromeSegmented": {
       "purpose": "Render a controlled radio-style segmented picker with roving focus and arrow-key selection.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSegmented.tsx" language="tsx" blast_radius="high" current_hash="7aa9ce847f3b" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSegmented.tsx" language="tsx" blast_radius="high" current_hash="6056e5283540" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

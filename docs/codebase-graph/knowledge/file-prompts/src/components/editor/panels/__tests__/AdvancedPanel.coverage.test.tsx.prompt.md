@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx",
-  "purpose": "Cover AdvancedPanel gaps: ownership transfer statuses, import error paths, recolor of nested section content, and repo status states.",
+  "purpose": "Cover AdvancedPanel gaps: ownership transfer statuses, import error paths, recolor of nested section content resolved through the updatePage recipe, and repo status states.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

@@ -6,7 +6,7 @@
   "path": "src/components/ui/tooltip.tsx",
   "purpose": "Wrap @base-ui/react/tooltip into TooltipProvider, Tooltip, TooltipTrigger, and TooltipContent with positioned arrow used in the editor.",
   "confidence": "verified",
-  "reviewed_hash": "146e2ba9f82d",
+  "reviewed_hash": "6153e5f4c3ab",
   "symbols": {
     "Tooltip": {
       "purpose": "root state (data-slot=tooltip)",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tooltip.tsx" language="tsx" blast_radius="medium" current_hash="146e2ba9f82d" review_status="verified">
+<file_context path="src/components/ui/tooltip.tsx" language="tsx" blast_radius="medium" current_hash="6153e5f4c3ab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-auto-backup.test.ts",
-  "purpose": "Test useAutoBackup debounce behaviour: no backup on initial page load or page-switch, backup fires after real section or palette edits within the 2 s debounce window.",
+  "purpose": "Test useAutoBackup debounce behaviour: no backup on initial page load or page-switch, backup fires after real section or palette edits within the 2 s debounce window, and the subscription never serializes the page.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

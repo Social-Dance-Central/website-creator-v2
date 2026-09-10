@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/index.ts",
-  "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
+  "purpose": "Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.",
   "confidence": "verified",
-  "reviewed_hash": "8027799d9890",
+  "reviewed_hash": "cf818fd97bc5",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" blast_radius="low" current_hash="8027799d9890" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" blast_radius="low" current_hash="cf818fd97bc5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,6 +73,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Health precedes the single API quota. Mount APIs and development/static SPA routes before Sentry and the JSON error handler. Trusted-embed CSP tradeoff remains explicit. Graceful shutdown closes HTTP and queue resources.
 - Middleware order is load-bearing: helmet → requestId → Cloudflare origin guard → cors → health router → one globalLimiter at /api/v1 → express.json (10 MB) → remaining API routers → Sentry error handler → JSON error handler → static assets / SPA fallback. Origin verification precedes CORS preflight handling and body parsing; health bypasses the API quota; the global limiter counts each request once.
 - Startup commands preload `./instrument.js` with `node --import` before the ESM application graph loads. The static import supports direct callers but cannot install ESM instrumentation early enough by itself. Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown drains HTTP (bounded to 5 s), THEN awaits `stopWebBoss()` and `Sentry.flush(2000)` together before exiting so pooled Postgres sockets are released and buffered events delivered.
 - CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
@@ -84,6 +85,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Preserve origin verification before CORS/body parsing. Error handlers before static routes cannot catch sendFile or static middleware errors.
 - helmet CSP is intentionally OFF (`contentSecurityPolicy: false`). This removes XSS defense-in-depth for the app server; it is acceptable only because content is owner-authored (owners can already execute arbitrary JS via Script/Shortcode sections). Never point this server at untrusted/multi-tenant content without restoring a CSP.
 - Register new application routers after the single `/api/v1` limiter; routers before it must be deliberately exempt, as health is.
 - Graceful shutdown block: the 10 s hard-kill timeout (`setTimeout → process.exit(1)`) and the 5 s drain race timer are not cleared on successful close — in practice this is fine (the process exits) but the timer references are leaked. Do not move `stopWebBoss()` back to a fire-and-forget `void` before the drain: an in-flight enqueue would then hit a stopped instance.

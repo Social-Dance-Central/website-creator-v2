@@ -6,7 +6,7 @@
   "path": "src/lib/public/subpage-head.ts",
   "purpose": "Compute a sub-page's SEO <head> title/description AND canonical URL with precedence: the page-node's own content overrides (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO / derived site canonical. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "70235aa3e562",
+  "reviewed_hash": "b96db13e1dbb",
   "symbols": {
     "isAdvancedSeoEnabled": {
       "purpose": "Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/subpage-head.ts" language="ts" blast_radius="medium" current_hash="70235aa3e562" review_status="verified">
+<file_context path="src/lib/public/subpage-head.ts" language="ts" blast_radius="medium" current_hash="b96db13e1dbb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -94,6 +94,7 @@
   into `SiteBaseUrlProvider` or `canonicalHostFromUrl` (apex↔www redirect) — those must
   stay the site-wide origin. The static export shell + sitemap do NOT honor the override
   (they keep the derived canonical); the SPA/hydration head governs JS-rendering crawlers.
+- `content` is deliberately typed `Record<string, unknown>` rather than one section's content schema: ANY section type can be a page node (`navigation_mode: "page"`), so there is no single schema to narrow to. Every read is runtime-checked.
 - Pure/no side effects; safe to call every render.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

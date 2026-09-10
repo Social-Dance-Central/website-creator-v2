@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/history.ts",
-  "purpose": "Session-local read model over the zundo temporal store (§2.6, turn 17b): unsavedCount (since a save marker), historyCount, changesSince, rollbackTo (one redoable temporal.undo(n)). Not a second undo model or source of truth.",
+  "purpose": "Session-local read model over the zundo temporal store: trackSaveMarker/unsavedCount (wired to EditorLayout's status strip) plus a parked, unwired rollback half (trackHistory/historyEntries/changesSince/rollbackTo/historyCount).",
   "confidence": "verified",
-  "reviewed_hash": "431f3c35b461",
+  "reviewed_hash": "33aa76015d15",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/history.ts" language="ts" blast_radius="medium" current_hash="431f3c35b461" review_status="verified">
+<file_context path="src/lib/editor/history.ts" language="ts" blast_radius="medium" current_hash="33aa76015d15" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -26,7 +26,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] summarizeChange — Top-level page diff → a short sentence. [docstring]
-- [fn] trackHistory (exported) — Start capturing per-edit timestamps + summaries for a store (call once in EditorLayout; idempotent). [docstring]
+- [fn] trackHistory (exported) — Start capturing per-edit timestamps + summaries for a store; idempotent, returns an unsubscribe. [docstring]
 - [fn] historyEntries (exported) — The display list, newest first. [docstring]
 - [fn] trackSaveMarker (exported) — Start tracking the save marker for a store. [docstring]
 - [fn] unsavedCount (exported) — How many unsaved changes there are right now. [docstring]
@@ -59,6 +59,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- WIRED vs PARKED. Only `trackSaveMarker` and `unsavedCount` have a production caller (EditorLayout's status strip). Everything else — `trackHistory`, `historyEntries`, `changesSince`, `rollbackTo`, and `historyCount` (EditorLayout reads `pastStates.length` off the temporal store directly) — is complete and unit-tested but has NO caller outside the tests: the History popover it was written for was never shipped. The docstrings say so; keep them honest rather than describing it as live behaviour.
 - Read model only — NOT a second undo model and NOT a second source of truth. Every count is derived from `storeApi.temporal` (the one zundo store); `rollbackTo` is a plain `temporal.undo(n)`, which zundo keeps redoable for exactly one step (so the result toast's "Undo" works).
 - `editLog` (per-index `{at, summary}`) and `savedMarker` are `WeakMap`s keyed by the `temporal` store object, so a discarded store is garbage-collectable. `editLog` is kept length-synced to `pastStates`: growth appends, undo/rollback truncates.
 - Timestamps are captured live in `trackHistory` because zundo snapshots don't record them; indices with no captured meta pre-date tracking (initial load before the temporal store was cleared) and are skipped as non-edits.
@@ -70,7 +71,8 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- `trackHistory`/`trackSaveMarker` must each be called once (they are idempotent per store, e.g. in EditorLayout); double-subscribing leaks and double-counts.
+- `historyEntries` reads EMPTY unless `trackHistory` is running, and nothing runs it today. Whoever ships the History popover must call it once from the component that owns the store.
+- `trackHistory`/`trackSaveMarker` must each be called once (they are idempotent per store); double-subscribing leaks and double-counts.
 - Coupling to zundo internals: `pastStates`, `temporal.undo/subscribe`, and the `saveStatus` clean-transition are the contract. A zundo upgrade or a change to how the store clears history on page load can silently desync the edit log length and break rollback counts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

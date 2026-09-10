@@ -6,7 +6,7 @@
   "path": "src/components/public/PreviewNavContext.tsx",
   "purpose": "Provide a context function that switches the editor preview pane to an internal sub-page slug without triggering real browser navigation.",
   "confidence": "verified",
-  "reviewed_hash": "4fba6806b1b4",
+  "reviewed_hash": "9c94929ead94",
   "symbols": {
     "usePreviewNav": {
       "purpose": "Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" blast_radius="high" current_hash="4fba6806b1b4" review_status="verified">
+<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" blast_radius="high" current_hash="9c94929ead94" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

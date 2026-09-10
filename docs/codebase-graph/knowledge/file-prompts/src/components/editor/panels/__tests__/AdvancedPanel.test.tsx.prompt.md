@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx",
-  "purpose": "Verify AdvancedPanel accordion sections render and handle v1 import, ownership transfer, GitHub repo check, cookie consent, and color maintenance flows.",
+  "purpose": "Verify AdvancedPanel accordion sections render and handle v1 import (including per-post blog-import success/failure reporting), ownership transfer, GitHub repo check, cookie consent, and the live-sections colour-maintenance flow.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

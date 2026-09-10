@@ -6,7 +6,7 @@
   "path": "src/components/ui/resizable.tsx",
   "purpose": "Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, ResizablePanel, and ResizableHandle components used by the editor layout.",
   "confidence": "verified",
-  "reviewed_hash": "7f85f96d1195",
+  "reviewed_hash": "3c614fcaaf32",
   "symbols": {
     "ResizableHandle": {
       "purpose": "drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/resizable.tsx" language="tsx" blast_radius="medium" current_hash="7f85f96d1195" review_status="verified">
+<file_context path="src/components/ui/resizable.tsx" language="tsx" blast_radius="medium" current_hash="3c614fcaaf32" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

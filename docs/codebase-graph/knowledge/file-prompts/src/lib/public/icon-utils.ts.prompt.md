@@ -6,7 +6,7 @@
   "path": "src/lib/public/icon-utils.ts",
   "purpose": "Map string icon names to lucide-react LucideIcon components via a curated ICON_MAP, with Sparkles as the fallback.",
   "confidence": "verified",
-  "reviewed_hash": "9162eb85e1e7",
+  "reviewed_hash": "feae9ccd6828",
   "symbols": {
     "getIconComponent": {
       "purpose": "returns a LucideIcon component for the given name string; unknown or absent name returns Sparkles",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/icon-utils.ts" language="ts" blast_radius="high" current_hash="9162eb85e1e7" review_status="verified">
+<file_context path="src/lib/public/icon-utils.ts" language="ts" blast_radius="high" current_hash="feae9ccd6828" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +45,7 @@
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/components/public/sections/HighlightsSection.tsx::HighlightsSection (calls, medium)
-- <- src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- <- src/components/editor/shared/iconUtils.ts (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/components/public/sections/HighlightsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

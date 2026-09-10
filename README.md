@@ -4,12 +4,31 @@ The new editor for Social Dance Central — a full-stack website builder for dan
 
 ## Stack
 
-- React 19 + TypeScript + Vite + Express
+**Editor (browser)**
+
+- React 19 + TypeScript + Vite
 - Zustand + zundo (state management with undo/redo)
-- Supabase (auth and database)
-- Tailwind 4 + shadcn/ui
-- Zod (schema validation)
-- Vitest (testing)
+- Tailwind 4 + shadcn/ui — the underlying primitives are [`@base-ui/react`](https://base-ui.com),
+  not Radix; the editor's own chrome is a separate token layer (`src/chrome.css`)
+- Tiptap (rich-text editing)
+- `@tanstack/react-query` — used in exactly one place (`src/hooks/editor/use-export.ts`)
+
+**Web server (`server/web/`)**
+
+- Express, helmet, `express-rate-limit`, Zod-validated environment and request bodies
+- Supabase (auth, Postgres, row-level security)
+
+**Publish/export worker (`server/worker/`)**
+
+- pg-boss (Postgres-backed job queue) — export generation, GitHub push, video transcode, image
+  variants
+- Cloudflare R2 via `@aws-sdk/client-s3` (export artifacts and media)
+- sharp (image variants) and ffmpeg (video transcode)
+
+**Cross-cutting**
+
+- Zod (schema validation), pino (structured JSON logs), Sentry (errors), Resend (transactional
+  email), Vitest (testing)
 
 ## Getting started
 
@@ -34,6 +53,8 @@ before submitting changes.
   committed graph (files, symbols, endpoints, edges, per-file prompts);
   [`INSIGHTS.md`](docs/codebase-graph/knowledge/INSIGHTS.md) is the
   architecture overview + known risks.
+- [`supabase/README.md`](supabase/README.md) — which migration currently owns each database
+  function, RLS policy, and enum, plus the versioned save and explicit-deletion contract.
 - [Publish / Export pipeline](docs/publish-export-pipeline.md) — how Publish generates a site and pushes it to GitHub, the two-service Railway topology, required env vars, and the operational gotchas (read before touching the export worker, GitHub integration, or deploy config).
 - [`docs/history/`](docs/history/) — point-in-time audits (historical); do not treat open items in
   them as current.

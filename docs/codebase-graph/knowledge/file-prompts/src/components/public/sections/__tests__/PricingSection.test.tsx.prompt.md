@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PublicLanguageContext.tsx
 - src/components/public/sections/PricingSection.tsx
+- src/lib/public/section-items.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

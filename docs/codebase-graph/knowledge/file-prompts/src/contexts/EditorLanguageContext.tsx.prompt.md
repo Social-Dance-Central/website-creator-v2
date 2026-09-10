@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "907059aec4a6",
+  "reviewed_hash": "1b9ff4203287",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="907059aec4a6" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="1b9ff4203287" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,7 +91,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All mutation functions (`updateTranslation`, `updateSectionTranslation`, `copyFromDefault`) are pure — they return a new Page and never mutate; callers are responsible for persisting the result.
+- All mutation functions (`updateTranslation`, `updateSectionTranslation`, `copyFromDefault`) are pure — they take a Page and return a new Page, they never mutate and never touch the store. Callers are responsible for persisting the result, and must feed them the LIVE page (the recipe form of `updatePage`), not a render snapshot: they rebuild the whole `translations` object.
 - On the default language (`isDefaultLanguage === true`), all reads go directly to top-level page fields and all writes update those fields — translations[defaultLanguage] is never written.
 - `getTranslatedValue` / `getTranslatedSectionContent` always fall back to the default-language value when the translation key is missing — UI never shows undefined for a known field.
 - `TRANSLATABLE_PAGE_FIELDS` is the authoritative list of page-level fields with per-language translations; it must mirror `translationSchema` in the schemas module.

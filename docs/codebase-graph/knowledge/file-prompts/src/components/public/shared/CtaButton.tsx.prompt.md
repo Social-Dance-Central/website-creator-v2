@@ -6,7 +6,7 @@
   "path": "src/components/public/shared/CtaButton.tsx",
   "purpose": "Shared public CTA renderer used by the hero and the standalone Button section: resolves its own anchor via useCtaAnchorProps, maps a ButtonConfig style to a base Button variant + inline getButtonStyle result, and renders the label via RichButtonLabel. Renders no icon. Cannot be used inside a .map() (calls a hook).",
   "confidence": "heuristic",
-  "reviewed_hash": "d60ea6ca353d",
+  "reviewed_hash": "4690a4aca2c3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" blast_radius="medium" current_hash="d60ea6ca353d" review_status="verified">
+<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" blast_radius="medium" current_hash="4690a4aca2c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

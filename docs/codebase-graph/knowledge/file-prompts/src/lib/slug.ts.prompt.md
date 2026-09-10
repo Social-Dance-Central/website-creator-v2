@@ -6,7 +6,7 @@
   "path": "src/lib/slug.ts",
   "purpose": "Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.",
   "confidence": "verified",
-  "reviewed_hash": "254a11b2177f",
+  "reviewed_hash": "10c3655fb313",
   "symbols": {
     "generateSlug": {
       "purpose": "fn",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="254a11b2177f" review_status="verified">
+<file_context path="src/lib/slug.ts" language="ts" blast_radius="medium" current_hash="10c3655fb313" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

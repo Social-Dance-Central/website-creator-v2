@@ -6,7 +6,7 @@
   "path": "src/lib/report-error.ts",
   "purpose": "Single reporting seam for caught runtime errors: routes them through the structured client logger today and is the one place to later wire a client error tracker (e.g. Sentry.captureException).",
   "confidence": "verified",
-  "reviewed_hash": "08db6cca1f03",
+  "reviewed_hash": "ef1d31dacf0f",
   "symbols": {
     "reportError": {
       "purpose": "Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="08db6cca1f03" review_status="verified">
+<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="ef1d31dacf0f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

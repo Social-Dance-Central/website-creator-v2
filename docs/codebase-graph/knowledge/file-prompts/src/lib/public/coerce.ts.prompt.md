@@ -6,7 +6,7 @@
   "path": "src/lib/public/coerce.ts",
   "purpose": "Shared never-throw runtime type-coercers (str/num/bool/arr/toStr/toStringArray) for reading loosely-typed section `content` and page fields in the public renderers.",
   "confidence": "heuristic",
-  "reviewed_hash": "5a2a10707106",
+  "reviewed_hash": "c38f597992bc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/coerce.ts" language="ts" blast_radius="high" current_hash="5a2a10707106" review_status="verified">
+<file_context path="src/lib/public/coerce.ts" language="ts" blast_radius="high" current_hash="c38f597992bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,8 +45,6 @@
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx::LocationEditor (calls, medium)
-- <- src/components/public/sections/DetailsSection.tsx::DetailsSection (calls, medium)
-- <- src/components/public/sections/HeroBlockSection.tsx::HeroBlockSection (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
@@ -57,8 +55,6 @@
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx (imports, medium)
-- <- src/components/public/sections/DetailsSection.tsx (imports, medium)
-- <- src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 - <- src/schemas/button.ts (imports, medium)
@@ -88,7 +84,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/__tests__/DetailsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

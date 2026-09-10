@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HtmlBlockSection.tsx",
   "purpose": "Render arbitrary user HTML through SafeHtml in embed (shadow-DOM isolated) mode with optional title and alignment/full-width layout variants.",
   "confidence": "verified",
-  "reviewed_hash": "94299ea38b34",
+  "reviewed_hash": "e2ced95e44ec",
   "symbols": {
     "HtmlBlockSection": {
       "purpose": "Public section renderer; consumes htmlContent, title, alignment, isFullWidth; passes SafeHtml mode='embed' so <style> tags run inside a shadow root, isolating user CSS from the page.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HtmlBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="94299ea38b34" review_status="verified">
+<file_context path="src/components/public/sections/HtmlBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="e2ced95e44ec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -4,24 +4,24 @@
 ```json
 {
   "path": "server/worker/index.ts",
-  "purpose": "Bootstrap worker readiness and four pg-boss queues with bounded connection retries, pool cleanup, graceful shutdown and environment-driven stub mode.",
+  "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "a96968fd4f31",
+  "reviewed_hash": "a4ef4492d1a9",
   "symbols": {
     "job:generate-export": {
-      "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
+      "purpose": "Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.",
       "confidence": "verified"
     },
     "job:generate-image-variants": {
-      "purpose": "Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.",
-      "confidence": "inferred"
+      "purpose": "Process authorized image variants with explicit queue retry handling.",
+      "confidence": "verified"
     },
     "job:push-to-github": {
-      "purpose": "pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.",
+      "purpose": "Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.",
       "confidence": "verified"
     },
     "job:transcode-video": {
-      "purpose": "pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).",
+      "purpose": "pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.",
       "confidence": "verified"
     },
     "startHealthServer": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a96968fd4f31" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="a4ef4492d1a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,24 +50,33 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::runWithLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
+- -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - -> server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - -> server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
+- -> server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
 - -> server/shared/env.ts (imports, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 - -> server/worker/instrument.ts (imports, medium)
 - -> server/worker/jobs/generate-export.ts (imports, medium)
 - -> server/worker/jobs/generate-image-variants.ts (imports, medium)
 - -> server/worker/jobs/push-to-github.ts (imports, medium)
 - -> server/worker/jobs/transcode-video.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
+- -> server/worker/services/job-status.ts (imports, medium)
+- -> server/worker/services/media-job-access.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -87,33 +96,26 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
-- job:push-to-github — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
-- job:transcode-video — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants — Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.
+- job:generate-export — Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.
+- job:push-to-github — Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.
+- job:transcode-video — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
+- job:generate-image-variants — Process authorized image variants with explicit queue retry handling.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Startup commands preload the worker instrument module with node --import before loading the ESM graph; a static import alone is insufficient for auto-instrumentation.
-- `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it can bind the port and answer during startup and in stub mode. It reports 200 ONLY when the module-level `workerReady` flag is true (set after all `boss.work()` registrations); otherwise 503 with `notReadyStatus` (`starting` | `connecting`+`attempt` | `startup-failed` | `stub`+`missing` | `shutting-down`). `workerReady` must NOT be flipped true anywhere except the end of `startWorker()` after handlers register — reporting ready before the queue can drain is the silent-stall bug this guards against.
-- Job handler modules must remain lazy `await import(...)` inside `startWorker()`; static imports would cause `config/env.js` to throw before stub-mode can engage (see comment at the top of the file).
-- All four queues in `WORKER_QUEUES` must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues. `connectBoss()` does this as part of the connect attempt.
-- CONNECTION BUDGET (overlap-aware): DATABASE_URL is the Supabase SESSION-mode pooler (pool_size ~15) and pg-boss is the only raw-PG consumer. Railway keeps old replicas polling until new ones pass the healthcheck (which needs pg-boss connected), so BOTH generations hold pools during a deploy: `2 × (WORKER_DB_POOL_MAX × worker numReplicas + WEB_DB_POOL_MAX × web numReplicas) + headroom ≤ pool_size`, currently 2 × (2×2 + 2×1) = 12 ≤ 15. Do not raise WORKER_DB_POOL_MAX, WEB_DB_POOL_MAX or either numReplicas without re-running the sum (the old 4×2 + 3 = 11 budget ignored overlap and exhausted the pooler on every worker deploy).
-- Connect resilience: `startWorker()` obtains its instance via `connectWithRetry({ attempt: connectBoss })` (server/shared/pg-boss-lifecycle.ts). Every attempt MUST construct a FRESH PgBoss via `createBoss()` — an instance whose `start()` failed is permanently "starting" and its `stop()` is a no-op — and `connectBoss()`/the handler-registration try/catch MUST call `releasePgBoss()` before rethrowing so no pool outlives a failed attempt or the final `process.exit(1)`. Only transient errors (pooler cap, connect timeouts, socket resets) are retried, for at most 8 attempts; elapsed time plus the next backoff delay must stay within 75 s (the final attempt and bounded release can extend total startup beyond that; Railway healthcheckTimeout is 120 s); everything else exits on the first attempt as before. Retries log a warn and set `notReadyStatus = { status: "connecting", attempt: <next attempt>, retryInMs }`; a failure after connect (handler registration) sets `{ status: "startup-failed" }` so the 503 body never claims to be connecting while the process dies. Sentry receives only the final failure (tag `source: worker-startup`).
-- pg-boss options: `max: WORKER_DB_POOL_MAX`, `connectionTimeoutMillis`/`idleTimeoutMillis` 10 s (connect timeout applies to QUEUED checkouts too), `query_timeout`/`statement_timeout` 60 s (connect timeout only bounds acquiring a client — without a query bound one black-holed socket permanently halves the 2-client pool; 60 s sits above the maintenance sweep's self-capped 30 s locks), `keepAlive: true`, `application_name: "pgboss-worker"` (for pg_stat_activity), `schedule: false` (no cron use; the default would add an internal `__pgboss__send-it` poller + cron/clock-skew intervals). `supervise` stays default-true: the worker is the ONLY instance that runs expire/archive/drop maintenance (web + scripts set `supervise: false`). Keep the options in a plain `const` — pg-boss forwards them to node-postgres but its types omit the timeout fields.
-- The generate-export handler passes an enqueue callback (`boss.send("push-to-github", …)`) into handleGenerateExport so the job reuses THIS boss's pool instead of opening its own. Keep threading the shared boss rather than letting jobs construct their own PgBoss.
-- `generate-export` and `push-to-github` handlers swallow errors (no rethrow); `transcode-video` and `generate-image-variants` rethrow so pg-boss applies the retry policy (retryLimit=3). Do not change this asymmetry without understanding retry implications.
-- Do not collapse the N `work("generate-image-variants")` registrations into one with `batchSize`: pg-boss runs a batch through one callback and completes/fails all its IDs together, which would serialize encoding and fail the whole batch on one error. Extra pollers cost nothing pool-wise (checkouts just queue for milliseconds).
-- Graceful shutdown calls `boss.stop({ graceful: true, timeout: 10_000 })` then `process.exit(0)` on SIGTERM/SIGINT — the timeout must not exceed the platform's shutdown grace window.
-- Stub mode keeps the process alive with `setInterval(() => {}, 60_000)` (dev keep-alive) but leaves `workerReady` false and sets `notReadyStatus = { status: "stub", missing }`, so the healthcheck returns 503 and a production stub-mode deploy is surfaced instead of stalling the queue silently. Do not restore the old always-200 behavior.
-- `VARIANT_WORKER_CONCURRENCY` adds one poller per unit against the same 2-client pool (budget unaffected — checkouts queue for ms), but at ≥ 8 many pollers can wait on two clients during the 120 s maintenance sweep and trip the 10 s checkout timeout. Raise WORKER_DB_POOL_MAX (and re-run the budget sum) before going that high.
+Retain bounded connection pools, fresh-instance startup retries and release on startup failure from main. Create failed-jobs before other queues, register all five handlers before readiness, propagate retryable errors and recheck media authorization. Export and push handlers acknowledge NonRetryableJobError after the job records terminal failure. Artifact references and legacy inline export files remain accepted.
+- Queue names come from `QUEUES` (server/shared/queue-policy.ts), never from literals.
+- Every boot applies `queueRowPolicy()` to each job queue with BOTH `createQueue` and `updateQueue`: `create_queue` is ON CONFLICT DO NOTHING and returns early for an existing queue, so only `updateQueue` migrates a pre-existing deployment's row.
+- The pg-boss constructor deliberately carries NO retryLimit/retryDelay/expireInSeconds: those only default jobs this instance sends, so they never governed the web service's enqueues.
+- Shutdown races `boss.stop()` against a hard deadline; a wedged in-flight query must not hold the process open until SIGKILL.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Old inline export payloads remain readable; old media jobs without authorization context are skipped. Dead-letter handling must persist failure before acknowledging.
 - `createBoss()` / `connectBoss()` (inside the env-valid branch): never reuse a PgBoss instance across attempts and never skip `releasePgBoss()` on the failure path — a leaked pool during a crash-loop is exactly what amplified the EMAXCONNSESSION incident.
 - Lazy imports of job handlers inside `startWorker()` use `.js` extensions (ESM). Adding a new job handler must follow the same pattern (and add its queue to `WORKER_QUEUES`) or the module will fail to resolve / the queue will silently no-op.
 - The `jobs` array passed to each `work()` callback is processed in a sequential `for` loop with individual try/catch. A slow job blocks the next job in the same batch; consider this when increasing batch sizes.
@@ -128,9 +130,9 @@
 - server/worker/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run server/worker/__tests__/index.test.ts server/worker/__tests__/index.coverage.test.ts server/shared/__tests__/pg-boss-lifecycle.test.ts`
+Run `npx vitest run server/worker/__tests__/index.test.ts server/worker/__tests__/index.coverage.test.ts server/shared/__tests__/pg-boss-lifecycle.test.ts`.
 
-index.test.ts covers stub mode (missing env → no pg-boss), full mode (valid env → pg-boss started, queues created, handlers registered, 200 only after startWorker completes) and error swallowing for generate-export / push-to-github. index.coverage.test.ts covers the 404 path, port-bind error, transcode-video handler, SIGTERM/SIGINT shutdown, the non-transient start failure (one attempt → pool closed → exit 1), handler-registration failure (pool released → exit 1), and the startup connect retry: constructor options (max 2, timeouts, schedule false), a transient createQueue failure retried with a fresh instance while health reports 503 `connecting`, and retry-budget exhaustion (8 attempts, every pool closed, exit 1). The retry tests keep the REAL lifecycle helpers but gate the backoff sleep through a hoisted resolver list instead of fake timers. Both files mock pg-boss as a class with `getDb()` returning `{ opened: true, close }` because `releasePgBoss` closes the pool through it.
+Cover stub mode, queue creation and policy updates, singleton push handoffs, retryable error propagation, permanent failure acknowledgement, dead-letter status persistence, readiness, startup connection retries and pool release, and graceful shutdown. Restore process signal listeners after each test so worker shutdown handlers do not leak into the test runner.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

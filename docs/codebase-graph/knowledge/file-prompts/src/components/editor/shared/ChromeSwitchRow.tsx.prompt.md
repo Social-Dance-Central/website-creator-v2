@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSwitchRow.tsx",
   "purpose": "Render an accessible whole-row switch with a setting label and optional helper, without boxed On/Off duplication.",
   "confidence": "verified",
-  "reviewed_hash": "02943250859a",
+  "reviewed_hash": "a224dede3c59",
   "symbols": {
     "ChromeSwitchRow": {
       "purpose": "Render a whole-row labeled switch with optional accessible help and no duplicate On/Off text.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" blast_radius="high" current_hash="02943250859a" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" blast_radius="high" current_hash="a224dede3c59" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

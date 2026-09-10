@@ -6,7 +6,7 @@
   "path": "src/lib/public/title-heading.ts",
   "purpose": "Map a section's TitleHeadingLevel (h1/h2/h3) to responsive Tailwind text-size classes for default and card layout variants.",
   "confidence": "verified",
-  "reviewed_hash": "c4de39a0db82",
+  "reviewed_hash": "43bd3dfb510c",
   "symbols": {
     "getTitleSizeClasses": {
       "purpose": "Return responsive Tailwind text-size classes for a given heading level and layout variant.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/title-heading.ts" language="ts" blast_radius="medium" current_hash="c4de39a0db82" review_status="verified">
+<file_context path="src/lib/public/title-heading.ts" language="ts" blast_radius="medium" current_hash="43bd3dfb510c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

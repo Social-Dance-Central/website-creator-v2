@@ -12,7 +12,7 @@
  * The sibling `adapters.roundtrip.test.ts` proves every REGISTERED field survives
  * save → load. This test proves the registry is COMPLETE: every `pageSchema` key is
  * either registered or a known DB column / derived key handled explicitly by the
- * adapters.
+ * adapters, or explicitly transient recovery state.
  */
 import { describe, it, expect } from "vitest";
 import { pageSchema } from "@/schemas/page";
@@ -20,8 +20,8 @@ import { HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS } from "@shared/page-adapter
 
 /**
  * Page fields that deliberately live OUTSIDE the two jsonb registries because
- * `appPageToDbWrites` / `rpcResponseToAppPage` handle each one by name. Keep this
- * list small: anything added here must be traceable to explicit adapter code.
+ * adapters handle them by name, or queries.ts owns their revision/recovery lifecycle.
+ * Keep this list small and trace every exception to its actual handling.
  */
 const EXPLICITLY_HANDLED = new Set<string>([
   // Read-only identity, straight off the pages_v2 row (never written by the editor).
@@ -29,6 +29,13 @@ const EXPLICITLY_HANDLED = new Set<string>([
   "owner_id",
   "created_at",
   "updated_at",
+  // Read from pages_v2 by rpcResponseToAppPage; savePage sends the baseline
+  // revision as p_expected_version to save_full_page_v2, never as settings JSON.
+  "version",
+  // Client-only malformed-load recovery state (queries.ts). savePage refuses
+  // pages carrying loadWarning; the original payload is offered for recovery.
+  "loadWarning",
+  "recoveryData",
   // Dedicated pages_v2 columns written by appPageToDbWrites().page.
   "slug",
   "status",
@@ -59,8 +66,8 @@ describe("page field registry parity", () => {
       `pageSchema field(s) [${unaccounted.join(", ")}] are missing from HERO_CONTENT_FIELDS / ` +
         `SETTINGS_JSONB_FIELDS (server/shared/page-adapter.ts). Unregistered fields are NEVER ` +
         `persisted: the editor accepts them, the save drops them, and the reload blanks them. ` +
-        `Add each to the correct registry — or, if it maps to a dedicated DB column handled by ` +
-        `name in the adapters, to EXPLICITLY_HANDLED in this test with a comment saying where.`,
+        `Add each to the correct registry — or, for a dedicated column or transient recovery ` +
+        `field, to EXPLICITLY_HANDLED in this test with a comment saying where it is handled.`,
     ).toEqual([]);
   });
 

@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "03c791ec6630",
+  "reviewed_hash": "90cc70a2038b",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="medium" current_hash="03c791ec6630" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="medium" current_hash="90cc70a2038b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

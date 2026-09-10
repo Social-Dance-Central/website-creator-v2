@@ -3,31 +3,18 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/navigation.ts",
-  "purpose": "Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.",
+  "path": "server/shared/r2-client.ts",
+  "purpose": "Reuse S3 clients with bounded connection and request timeouts for media and exports.",
   "confidence": "verified",
-  "reviewed_hash": "e93b2206fc51",
-  "symbols": {
-    "NAV_MODE": {
-      "purpose": "Enum-style `as const` object with keys MENU, SUBMENU, PAGE, HIDDEN mapping to string values.",
-      "confidence": "verified"
-    },
-    "NAV_MODES": {
-      "purpose": "Array<{ value: NavModeValue; label: string; description: string }> — all 4 modes with display metadata for pickers.",
-      "confidence": "verified"
-    },
-    "NavModeValue": {
-      "purpose": "Union type derived from NAV_MODE values via `typeof NAV_MODE[keyof typeof NAV_MODE]`.",
-      "confidence": "verified"
-    }
-  },
+  "reviewed_hash": "70627e7e050a",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/navigation.ts" language="ts" blast_radius="medium" current_hash="e93b2206fc51" review_status="verified">
+<file_context path="server/shared/r2-client.ts" language="ts" blast_radius="medium" current_hash="70627e7e050a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +23,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] getR2Client (exported) — Reuse bounded S3 transports for media, export files, manifests and archives. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,7 +36,15 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
+- <- server/shared/r2-media.ts::getClient (calls, medium)
+- <- server/worker/jobs/generate-export.ts::uploadDiskFileToR2 (calls, medium)
+- <- server/worker/jobs/generate-export.ts::uploadFileToR2 (calls, medium)
+- <- server/worker/services/export-artifact.ts::client (calls, medium)
+- <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
+- <- server/shared/r2-media.ts (imports, medium)
+- <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- server/worker/services/export-artifact.ts (imports, medium)
+- <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -61,13 +56,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-NAV_MODES array must stay in sync with NAV_MODE object — every key must have a descriptor entry. NavModeValue is derived from NAV_MODE values so adding a mode requires updating both. The 'hidden' mode means the section renders but is excluded from nav links; 'page' means it renders as a standalone routed page rather than an anchor scroll target.
+Memoize by endpoint and credentials. Use path-style S3, three SDK attempts, five-second connect timeout and 30-second request timeout.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No high-risk lines. Renaming a NAV_MODE string value breaks persisted page data — add a migration if any value string changes.
+Configuration credentials remain in process memory; never log cache keys. Preserve compatibility with R2 and local S3 testing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -76,7 +71,6 @@ No high-risk lines. Renaming a NAV_MODE string value breaks persisted page data 
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No direct test coverage. Validated indirectly through any nav-mode picker or section editor integration test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

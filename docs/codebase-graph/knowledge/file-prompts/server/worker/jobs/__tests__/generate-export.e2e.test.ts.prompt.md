@@ -5,7 +5,7 @@
 {
   "path": "server/worker/jobs/__tests__/generate-export.e2e.test.ts",
   "purpose": "Real end-to-end export test for handleGenerateExport: mocks only Supabase, runs the real page-adapter → generateWebapp → local-fs sink chain to disk (no R2/GitHub creds) and asserts the generated pageData.ts preserves every section.",
-  "confidence": "heuristic",
+  "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -20,11 +20,13 @@
 - server/shared/page-adapter.ts
 - server/test/supabase-mock.ts
 - server/worker/jobs/generate-export.ts
+- server/worker/jobs/push-to-github.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.e2e.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

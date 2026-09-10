@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/page-adapter.ts",
-  "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
+  "purpose": "Adapt database page snapshots including optimistic-concurrency revisions.",
   "confidence": "verified",
-  "reviewed_hash": "a397e64ccf08",
+  "reviewed_hash": "3f76422b6b4d",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -14,6 +14,10 @@
     },
     "dbSectionToApp": {
       "purpose": "Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields.",
+      "confidence": "verified"
+    },
+    "migrateCardGridBackground": {
+      "purpose": "Pure, idempotent, read-time migration moving a legacy card-grid section's line background onto the card slot; NOT persisted, so removing it restyles legacy card-grids.",
       "confidence": "verified"
     },
     "RpcBlogPost": {
@@ -43,6 +47,10 @@
     "RpcTranslationRow": {
       "purpose": "Raw per-locale translation row for hero content and SEO overrides.",
       "confidence": "verified"
+    },
+    "SectionBackgroundSlots": {
+      "purpose": "The line-background + card-background field group that migrateCardGridBackground takes and returns.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -51,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="a397e64ccf08" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="3f76422b6b4d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +69,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] migrateCardGridBackground (exported) — Pure, idempotent, read-time migration moving a legacy card-grid section's line background onto the card slot; NOT persisted, so removing it restyles legacy card-grids. [verified]
 - [fn] dbSectionToApp (exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
 - [fn] rpcResponseToAppPage (exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
@@ -91,9 +100,12 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Preserve every gallery entry and pass the database version into the application page. Legacy optional fields remain readable without implying feature support.
 - Single implementation rule: there must be exactly one `dbSectionToApp` and one `rpcResponseToAppPage` in the repo. The editor's `src/lib/supabase/adapters.ts` re-exports them with typed wrappers; it must not reimplement the mapping logic.
 - `dbSectionToApp` resolves `bg_type`/`bg_value` into typed `background_color`/`background_image`/`background_video` fields. `bg_type === "default"` maps `background_type` to `undefined` (omitted from output). Both `"solid"` and `"gradient"` set `background_color` from `bg_value`.
-- Card-background migration (idempotent, read-time): for card-grid layouts (`CARD_GRID_LAYOUTS`) that still have a real `background_*` and no `card_background_type`, the section (line) background is MOVED into the `card_background_*` slot and the line background is reset to default. This preserves the historical look (in-line backgrounds used to paint the card) with zero manual editing, and only fires until the page is next saved. Card background lives entirely in the `design` jsonb (`card_background_type/color`, `card_gradient_start/end`, `card_background_image/video`, `card_overlay_opacity`); the line background stays in `bg_type`/`bg_value` + `gradient_start/end`/`overlay_opacity`. Single-`card` and `full-width` layouts are never migrated.
+- Card-background migration lives in the named, exported, separately unit-tested pure function `migrateCardGridBackground(layout, slots)` (it used to be an unlabelled `if` block inline in `dbSectionToApp`). For card-grid layouts (`CARD_GRID_LAYOUTS`) that still have a real `background_*` and no `card_background_type`, the section (line) background is MOVED into the `card_background_*` slot and the line background is reset to default. This preserves the historical look (in-line backgrounds used to paint the card) with zero manual editing. Card background lives entirely in the `design` jsonb (`card_background_type/color`, `card_gradient_start/end`, `card_background_image/video`, `card_overlay_opacity`); the line background stays in `bg_type`/`bg_value` + `gradient_start/end`/`overlay_opacity`. Single-`card` and `full-width` layouts are never migrated.
+- `migrateCardGridBackground` is PURE (never mutates its argument, always returns a fresh object), IDEMPOTENT (the `card_background_type == null` guard plus the cleared line background make a second pass a no-op), and READ-TIME ONLY — its result is NEVER written back to `sections.design`. It therefore re-runs on EVERY read, in BOTH the editor and the export worker, and legacy rows keep their legacy shape in the DB until a user edits and saves that section. Consequence: it is not dead code and REMOVING IT RESTYLES every legacy card-grid section still in the database (their background jumps from the card box to the band behind the cards). Retiring it needs a real data migration first.
+- DEAD ON READ columns: `RpcPageRow.custom_css / custom_head_html / nav_mode / nav_links / theme_id / published_at` and `RpcSettingsRow.favicon_url / google_analytics_id / custom_domain` come back from `get_full_page` and are persisted by `save_full_page`, but are never mapped onto `Page` and are not declared in `pageSchema`. Some are actively written (`appPageToDbWrites` writes `favicon_url`, and writes explicit `undefined` for nav_mode / nav_links / custom_css / custom_head_html), so a value can be stored and be invisible forever. Wiring one up means all four of: declare it in `pageSchema`, unpack it here, pack it in `appPageToDbWrites`, and add it to the round-trip guard. `page_settings.password_hash` is deliberately NOT declared — both RPCs strip it with `to_jsonb(ps.*) - 'password_hash'` and it must stay off the client payload.
 - `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
 - Flat `Page` fields are packed/unpacked via the shared registries `HERO_CONTENT_FIELDS` and `SETTINGS_JSONB_FIELDS` (both defined in this file; the latter spreads the `COLOR_DB_KEYS` color registry). BOTH `rpcResponseToAppPage` (read, here) and `appPageToDbWrites` (write, `src/lib/supabase/adapters.ts`) drive their loops from these arrays, so the two halves cannot drift — add a field to the registry (or a color to `color-tokens.ts`) and it round-trips automatically. Enforced by two guard tests: `src/lib/supabase/__tests__/adapters.roundtrip.test.ts` proves every REGISTERED field survives save → load, and `src/lib/supabase/__tests__/page-field-registry.test.ts` proves the registries are COMPLETE — every `pageSchema.shape` key must be registered or listed in that test's small `EXPLICITLY_HANDLED` allowlist of dedicated DB columns / derived keys (id, owner_id, created_at, updated_at, slug, status, hero_layout, social_links, default_language, seo_title/description/image, sections, translations).
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
@@ -103,7 +115,10 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 103–162 (`dbSectionToApp`): adding a field here without adding it to `DbSection` (or vice versa) creates a silent type gap — TypeScript will not catch runtime-only field names accessed via `design["key"]`.
+Adapters must not discard unknown content during recovery or fabricate a saved revision.
+- `dbSectionToApp`: adding a field here without adding it to `DbSection` (or vice versa) creates a silent type gap — TypeScript will not catch runtime-only field names accessed via `design["key"]`.
+- `migrateCardGridBackground`: behaviour must stay byte-identical. `server/shared/__tests__/page-adapter.test.ts` pins the ENTIRE migrated object for a fully-loaded legacy card-grid row, plus purity/idempotence/no-op cases — treat a diff there as a production restyle, not a test to update.
+- The DEAD ON READ block above `RpcPageRow`: do not read one of those columns "because the column is right there". Half-wiring it (read without write, or write without schema) reintroduces exactly the read/write asymmetry the round-trip guard exists to prevent.
 - `rpcResponseToAppPage`: hero + settings fields are unpacked by iterating the shared `HERO_CONTENT_FIELDS` / `SETTINGS_JSONB_FIELDS` registries and reading `heroContent[k]` / `settingsJsonb[k]`. There is no Zod validation here — the worker trusts the DB shape. A DB migration that renames a jsonb key without updating the registry silently yields `undefined` for that field (keys are plain strings, so tsc can't catch it).
 - The registries are the single source of truth for the jsonb field lists and are consumed by BOTH this file and the write side. Removing a field from a registry stops it being read AND written (round-trips as `undefined`) with no type error — the round-trip guard test is the safety net. The SEO columns (`meta_title`/`meta_description`/`og_image_url`), `default_locale`, identity and `social_links` are NOT in the registries; they have dedicated columns and stay as explicit mappings.
 <!-- SEMANTIC:END danger-zones -->
@@ -119,6 +134,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `src/lib/supabase/__tests__/adapters.test.ts` drives this adapter via the editor wrappers, including a `translations write→read round-trip` suite that runs `appPageToDbWrites` → synthesizes the `RpcFullPage` read shape → `rpcResponseToAppPage` and asserts page-level + section-level translations survive. When adding new field mappings, extend that round-trip fixture (feed a synthetic `RpcFullPage` and assert the output keys/values).
+`server/shared/__tests__/page-adapter.test.ts` covers `migrateCardGridBackground` directly (purity, idempotence, per-layout gating, the exact migrated object) and again through `dbSectionToApp`. `src/lib/supabase/__tests__/adapters.test.ts` drives this adapter via the editor wrappers, including a `translations write→read round-trip` suite that runs `appPageToDbWrites` → synthesizes the `RpcFullPage` read shape → `rpcResponseToAppPage` and asserts page-level + section-level translations survive. When adding new field mappings, extend that round-trip fixture (feed a synthetic `RpcFullPage` and assert the output keys/values).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

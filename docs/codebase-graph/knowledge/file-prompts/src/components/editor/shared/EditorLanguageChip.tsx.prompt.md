@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/EditorLanguageChip.tsx",
   "purpose": "Show the editor’s active language, switch among enabled languages and copy default content into a translation.",
   "confidence": "inferred",
-  "reviewed_hash": "ada7638caf1c",
+  "reviewed_hash": "ab077490b9f7",
   "symbols": {
     "EditorLanguageChip": {
       "purpose": "Render the multilingual editing menu and write copied default translations through the editor store.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" blast_radius="medium" current_hash="ada7638caf1c" review_status="verified">
+<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" blast_radius="medium" current_hash="ab077490b9f7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,6 +79,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Shared kit: the editing-language control as a compact two-state chip for a `<PanelList>` toolbar row (search · language · collapse-all) on the four translatable tabs. Reuse this before hand-rolling a language indicator/banner. See docs/editor-chrome-design-system.md.
 - Two states: default language = quiet secondary chip (flag + UPPERCASE code); a live translation = accent-tinted chip widened to the native name (impossible to miss). The caret menu switches language and (while translating) seeds from the default.
+- "Copy from default" seeds `translations` from the LIVE page via `updatePage((live) => …)`, never from the `page` prop: it writes the whole `translations` object back, so a snapshot-derived value would revert every edit made since this render (C8).
 - Renders NOTHING when the page has a single language. Chrome-only tokens on the trigger; the menu uses the shared dropdown primitive.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

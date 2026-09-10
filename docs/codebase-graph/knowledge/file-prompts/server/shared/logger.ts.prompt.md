@@ -6,7 +6,7 @@
   "path": "server/shared/logger.ts",
   "purpose": "Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.",
   "confidence": "verified",
-  "reviewed_hash": "672076dacb78",
+  "reviewed_hash": "f91b01ff24ae",
   "symbols": {
     "baseOptions": {
       "purpose": "Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/logger.ts" language="ts" blast_radius="high" current_hash="672076dacb78" review_status="verified">
+<file_context path="server/shared/logger.ts" language="ts" blast_radius="high" current_hash="f91b01ff24ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,8 +44,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
-- <- server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -79,11 +79,11 @@
 - <- server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - <- server/worker/services/github-push.ts::createBlobs (calls, medium)
 - <- server/worker/services/github-push.ts::createTree (calls, medium)
-- <- server/worker/services/github-push.ts::fetchWithRetry (calls, medium)
 - <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
+- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
 - …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

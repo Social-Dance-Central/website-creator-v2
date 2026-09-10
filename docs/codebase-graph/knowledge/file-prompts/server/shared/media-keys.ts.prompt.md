@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/schemas/index.ts",
-  "purpose": "Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.",
+  "path": "server/shared/media-keys.ts",
+  "purpose": "Validate canonical media keys within an authorized page prefix.",
   "confidence": "verified",
-  "reviewed_hash": "17bf02aa060b",
+  "reviewed_hash": "e3f3075fda97",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,35 +14,32 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/index.ts" language="ts" blast_radius="low" current_hash="17bf02aa060b" review_status="verified">
+<file_context path="server/shared/media-keys.ts" language="ts" blast_radius="medium" current_hash="e3f3075fda97" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel file — no logic, no symbols of its own. Adding a new schema module requires adding one `export * from` line here and a corresponding file under `src/schemas/`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] isPageMediaKey (exported) — Require a canonical key under the complete authorized page prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/schemas/blog.ts (imports, medium)
-- -> src/schemas/common.ts (imports, medium)
-- -> src/schemas/page.ts (imports, medium)
-- -> src/schemas/section-content.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
-- -> src/schemas/translation.ts (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- server/web/routes/media.ts (calls, medium)
+- <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
+- <- server/web/middleware/authorize.ts (imports, medium)
+- <- server/worker/services/media-job-access.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -54,14 +51,13 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All six sub-modules are re-exported with `export *`; any name collision between modules would be a compile error caught immediately.
-- The graph records `blast_radius="low"` because nothing imports this barrel directly (consumers import sub-modules directly); if that changes this file becomes high blast-radius.
+Require the full pages/<pageId>/ prefix and nonempty path segments; reject traversal, encoded paths, separators, queries, fragments, and control bytes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Removing or renaming any `export *` line silently drops all exported names from that sub-module for any consumer that imports from `src/schemas/index.ts` (currently none per graph, but this may change).
+Use this check before storage mutation, not only when forming a presigned URL.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,7 +66,6 @@ Pure barrel file — no logic, no symbols of its own. Adding a new schema module
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No test file imports this barrel directly. Schema correctness is tested via the individual sub-module tests. This file itself requires no dedicated tests.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

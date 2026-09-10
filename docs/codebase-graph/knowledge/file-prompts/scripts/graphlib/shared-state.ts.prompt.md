@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/shared-state.ts",
   "purpose": "Derive shared_globals node annotations and shares_data_with edges by combining the curated SHARED_STATE_REGISTRY with syntactically detected zustand/context globals.",
   "confidence": "verified",
-  "reviewed_hash": "2051e5dce150",
+  "reviewed_hash": "2e6707e51891",
   "symbols": {
     "deriveSharedState": {
       "purpose": "Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/shared-state.ts" language="ts" blast_radius="medium" current_hash="2051e5dce150" review_status="verified">
+<file_context path="scripts/graphlib/shared-state.ts" language="ts" blast_radius="medium" current_hash="2e6707e51891" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

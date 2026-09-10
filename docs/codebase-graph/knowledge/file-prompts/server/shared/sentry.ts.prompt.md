@@ -6,7 +6,7 @@
   "path": "server/shared/sentry.ts",
   "purpose": "Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.",
   "confidence": "verified",
-  "reviewed_hash": "a02e35804ab3",
+  "reviewed_hash": "b2d405dcf614",
   "symbols": {
     "stripEditorOriginSecret": {
       "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="a02e35804ab3" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="b2d405dcf614" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

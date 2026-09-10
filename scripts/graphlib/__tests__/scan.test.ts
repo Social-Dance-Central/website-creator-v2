@@ -86,6 +86,24 @@ const FIXTURE_SOURCES: Record<string, string> = {
     "declare const boss: { send: (...args: unknown[]) => Promise<void> };",
     'export const kick = () => boss.send("do-it", {});',
   ].join("\n"),
+  // Queue names are spelled through server/shared/queue-policy.ts, not as literals.
+  "queues.ts": [
+    "export const QUEUES = {",
+    '  doIt: "do-it",',
+    '  other: "other-queue",',
+    "} as const;",
+  ].join("\n"),
+  "worker-const.ts": [
+    "declare const boss: { work: (...args: unknown[]) => Promise<void> };",
+    'import { QUEUES } from "./queues";',
+    "export function handleConst() { return undefined; }",
+    "export const registerConst = async () => { await boss.work(QUEUES.doIt, handleConst); };",
+  ].join("\n"),
+  "sender-const.ts": [
+    "declare const boss: { send: (...args: unknown[]) => Promise<void> };",
+    'import { QUEUES } from "./queues";',
+    "export const kickConst = () => boss.send(QUEUES.doIt, {});",
+  ].join("\n"),
 };
 
 let fx: Fixture;
@@ -284,6 +302,46 @@ describe("extractEndpoints", () => {
       criticality: "high",
     });
   });
+
+  // Queue names live in server/shared/queue-policy.ts as `QUEUES.<key>` rather than
+  // inline literals. Without resolving that property access back to its string,
+  // every `job:` endpoint node and every enqueue edge silently disappears from
+  // the graph — the scanner only ever saw string literals before.
+  it("resolves QUEUES.<key> constants back to the queue name", () => {
+    const structural: StructuralResult = {
+      nodes: [],
+      absFiles: [],
+      fileSet: fx.fileSet,
+    };
+    const serverSfs = new Map<string, ts.SourceFile>([
+      // The scanner looks this exact path up to build the key→name table.
+      ["server/shared/queue-policy.ts", fx.sf("queues.ts")],
+      [fxPath("worker-const.ts"), fx.sf("worker-const.ts")],
+      [fxPath("sender-const.ts"), fx.sf("sender-const.ts")],
+    ]);
+    const result = extractEndpoints(structural, serverSfs, (currentRel) => ({
+      checker: fx.checker,
+      currentRel,
+      fileSet: fx.fileSet,
+      names: fx.names,
+    }));
+
+    // Node id carries the RESOLVED name ("do-it"), not "QUEUES.doIt".
+    const jobId = `${fxPath("worker-const.ts")}::job:do-it`;
+    expect(result.nodes.map((n) => n.id)).toContain(jobId);
+    expect(result.edges).toContainEqual({
+      source: jobId,
+      target: `${fxPath("worker-const.ts")}::handleConst`,
+      relationship: "calls",
+      criticality: "high",
+    });
+    expect(result.edges).toContainEqual({
+      source: `${fxPath("sender-const.ts")}::kickConst`,
+      target: jobId,
+      relationship: "calls",
+      criticality: "high",
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -337,6 +395,16 @@ describe("scanKnowledge on the real repo", () => {
     const ids = scan.endpointNodes.map((n) => n.id);
     expect(ids).toContain("server/web/routes/health.ts::GET /api/v1/health");
     expect(ids.filter((id) => id.includes("::job:")).length).toBeGreaterThanOrEqual(3);
+    // The worker registers these via QUEUES.* (server/shared/queue-policy.ts), so this
+    // also guards the constant resolution end-to-end on the real repo.
+    for (const queue of [
+      "generate-export",
+      "push-to-github",
+      "transcode-video",
+      "generate-image-variants",
+    ]) {
+      expect(ids, queue).toContain(`server/worker/index.ts::job:${queue}`);
+    }
     // Route senders reach the transcode queue.
     expect(scan.edges).toContainEqual({
       source: "server/web/routes/media.ts",
@@ -377,6 +445,18 @@ describe("normalizedSourceHash", () => {
     "",
   ].join("\n");
   const hash = (text: string, file = "src/thing.tsx"): string => normalizedSourceHash(text, file);
+
+  it.each([
+    ["return newline", "function f() { return value }", "function f() { return\nvalue }"],
+    ["return multiline comment", "function f() { return /* note */ value }", "function f() { return /*\n*/ value }"],
+    ["postfix versus prefix", "let a = 1, b = 2; a++\nb", "let a = 1, b = 2; a\n++b"],
+    ["leading JSX space", "const x = <div>hello</div>", "const x = <div> hello</div>"],
+    ["whitespace-only JSX", "const x = <div><b /> <i /></div>", "const x = <div><b /><i /></div>"],
+    ["template whitespace", "const x = `hello ${name}`", "const x = ` hello ${name}`"],
+    ["regex whitespace", "const x = /hello world/", "const x = /hello  world/"],
+  ])("detects behavior changes from %s", (_name, before, after) => {
+    expect(hash(before)).not.toBe(hash(after));
+  });
 
   it("ignores comments, JSDoc, blank lines and re-indentation", () => {
     const expected = hash(base);

@@ -6,7 +6,7 @@
   "path": "server/shared/pg-boss-lifecycle.ts",
   "purpose": "Provide pure pg-boss lifecycle helpers shared by the worker and web service: classify transient DB/pooler errors, compute jittered backoff, release a PgBoss instance's pool in any state, and run a bounded connect-with-retry loop.",
   "confidence": "verified",
-  "reviewed_hash": "84594bf06522",
+  "reviewed_hash": "59c179d6d461",
   "symbols": {
     "backoffDelayMs": {
       "purpose": "Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" blast_radius="high" current_hash="84594bf06522" review_status="verified">
+<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" blast_radius="high" current_hash="59c179d6d461" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

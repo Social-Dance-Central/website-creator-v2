@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
   "confidence": "verified",
-  "reviewed_hash": "71232dfa97eb",
+  "reviewed_hash": "ffcdb7e0f18d",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="71232dfa97eb" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="ffcdb7e0f18d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

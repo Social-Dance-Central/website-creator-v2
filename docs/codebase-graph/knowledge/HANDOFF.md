@@ -25,12 +25,10 @@ confirm against real code before asserting details the graph doesn't contain.
   - Recall is deliberately < 100%: dynamic dispatch the checker can't resolve emits no edge.
 - Purpose `confidence`: `docstring`/`heuristic` are machine drafts; `verified` means an agent
   read the code and its tests; `inferred` means reasoned-from-context.
-- Freshness: a full-template prompt's `reviewed_hash` (and the `current_hash` attribute) is the
-  first 12 hex chars of sha256 over the file's **normalised** source — comments, JSDoc, blank
-  lines and indentation stripped, string/template contents kept — so reformatting or documenting
-  a file never marks it stale; only a token-level change does. Nothing committed derives from line
-  numbers or line counts, so such an edit changes no artifact either and `graph:check` stays green
-  without a rebuild.
+- Freshness: full-template `reviewed_hash` / `current_hash` is the first 12 hex chars of sha256
+  over normalized AST kinds/nesting and literal text. Ordinary comments, JSDoc and formatting
+  are ignored; automatic-semicolon-insertion changes and JSX whitespace remain significant.
+  Committed artifacts carry no line numbers or counts, so harmless line shifts cause no churn.
 - Test files (`*.test.ts(x)`, anything under `__tests__/`) are **untracked**: their light-template
   prompt has no `reviewed_hash`, no `current_hash`/`review_status`, is never stale or
   unreviewed, and `--stamp` on one is a no-op. Their one-line META `purpose` is still gated by the
@@ -107,9 +105,8 @@ what is specific to that file on top of this.
   pairing: the typed registries `src/components/public/sections/section-loaders.ts` and
   `src/components/editor/section-editors/SectionEditorRegistry.tsx`.
 - Improvement backlog with stable task IDs: `docs/improvement-plan.md`.
-- Coverage caveats: `oldeditor/` is excluded by policy (legacy). Test files carry file nodes and
-  `imports` edges only — their coverage relationship is surfaced in each subject file's
-  `<testing>` section instead.
+- Coverage caveats: test files carry file nodes and `imports` edges only — their coverage
+  relationship is surfaced in each subject file's `<testing>` section instead.
 
 ## Common change recipes
 

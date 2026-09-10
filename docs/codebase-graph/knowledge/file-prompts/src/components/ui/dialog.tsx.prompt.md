@@ -6,7 +6,7 @@
   "path": "src/components/ui/dialog.tsx",
   "purpose": "Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.",
   "confidence": "verified",
-  "reviewed_hash": "c5e92e376027",
+  "reviewed_hash": "557980e0f7d9",
   "symbols": {
     "Dialog": {
       "purpose": "root wrapper over DialogPrimitive.Root",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="medium" current_hash="c5e92e376027" review_status="verified">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" blast_radius="medium" current_hash="557980e0f7d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

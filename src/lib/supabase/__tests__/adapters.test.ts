@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { dbSectionToApp, appSectionToDb, rpcResponseToAppPage, appPageToDbWrites } from "../adapters";
 import type { DbSection, RpcFullPage } from "../adapters";
+import { pageSchema } from "@/schemas/page";
 import type { Section } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -1201,4 +1202,20 @@ describe("translations write→read round-trip", () => {
       description: "Descripción",
     });
   });
+});
+
+
+it("round-trips all 1,000 gallery images through save JSON and reload schemas without losing order or captions", () => {
+  const images = Array.from({ length: 1000 }, (_, i) => ({
+    url: `https://cdn.test/${String(i)}.jpg`, altText: `Alt ${String(i)}`, caption: `Caption ${String(i)}`,
+  }));
+  const rpc = makeRpcFullPage([{ section: makeDbSection({ type: "enhanced_gallery", layout: "full-width", content: { enhancedGalleryImages: images } }), translations: [] }]);
+  const loaded = pageSchema.parse(rpcResponseToAppPage(rpc));
+  const writes = appPageToDbWrites(loaded);
+  // The actual wire/storage boundary is JSON, not an in-memory object alias.
+  const stored = JSON.parse(JSON.stringify(writes.sections[0])) as Parameters<typeof makeDbSection>[0];
+  const reloaded = pageSchema.parse(rpcResponseToAppPage(makeRpcFullPage([{ section: makeDbSection(stored), translations: [] }])));
+  const gallery = reloaded.sections?.[0];
+  if (gallery?.type !== "enhanced_gallery") throw new Error("Gallery was not preserved");
+  expect(gallery.content.enhancedGalleryImages).toEqual(images);
 });

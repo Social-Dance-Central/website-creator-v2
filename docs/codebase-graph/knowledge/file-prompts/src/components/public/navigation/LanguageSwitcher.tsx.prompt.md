@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/LanguageSwitcher.tsx",
   "purpose": "Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.",
   "confidence": "verified",
-  "reviewed_hash": "2ed63f326a2e",
+  "reviewed_hash": "6398adfef726",
   "symbols": {
     "LanguageSwitcher": {
       "purpose": "Render language switcher with four display modes; returns null when enabledLanguages.length <= 1.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="2ed63f326a2e" review_status="verified">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" blast_radius="medium" current_hash="6398adfef726" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

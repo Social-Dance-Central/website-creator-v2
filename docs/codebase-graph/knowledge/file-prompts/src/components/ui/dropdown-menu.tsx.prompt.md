@@ -6,7 +6,7 @@
   "path": "src/components/ui/dropdown-menu.tsx",
   "purpose": "Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkbox items, radio items, sub-menus, separators, shortcuts, and default/destructive variants.",
   "confidence": "verified",
-  "reviewed_hash": "115df68fa430",
+  "reviewed_hash": "cae766eb251b",
   "symbols": {
     "DropdownMenu": {
       "purpose": "root Menu.Root wrapper",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" blast_radius="medium" current_hash="115df68fa430" review_status="verified">
+<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" blast_radius="medium" current_hash="cae766eb251b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "9bcbdf9f92f0",
+  "reviewed_hash": "57b0ab9e8eb0",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" blast_radius="medium" current_hash="9bcbdf9f92f0" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" blast_radius="medium" current_hash="57b0ab9e8eb0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/main.tsx",
   "purpose": "Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
   "confidence": "verified",
-  "reviewed_hash": "a9ef583de59f",
+  "reviewed_hash": "cf37371d5b55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="a9ef583de59f" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="cf37371d5b55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

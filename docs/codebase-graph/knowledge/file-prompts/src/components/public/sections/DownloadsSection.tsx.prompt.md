@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DownloadsSection.tsx",
   "purpose": "Render a list of downloadable file links with icon, name, description, and size from content.files array.",
   "confidence": "verified",
-  "reviewed_hash": "1000a8a81ac9",
+  "reviewed_hash": "a9d5938a9eeb",
   "symbols": {
     "DownloadsSection": {
       "purpose": "Public section renderer consuming content.files; renders each valid item as an anchor with download attribute.",
@@ -19,10 +19,6 @@
     "getFileIcon": {
       "purpose": "Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File).",
       "confidence": "verified"
-    },
-    "toDownloadFile": {
-      "purpose": "Coerces an unknown item to DownloadFileItem or null; requires url string.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" blast_radius="medium" current_hash="1000a8a81ac9" review_status="verified">
+<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" blast_radius="medium" current_hash="a9d5938a9eeb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +36,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDownloadFile — Coerces an unknown item to DownloadFileItem or null; requires url string. [verified]
 - [fn] getFileIcon — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
 - [fn] formatFileSize — Formats byte count to human-readable B/KB/MB string. [verified]
 - [fn] DownloadsSection (exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
@@ -49,7 +44,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/section-items.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -68,7 +63,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (requires `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; paired editor: `DownloadsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
+Consumes content field: `files` (`PublicDownloadFile[]`, already coerced by `toDownloadFiles` at the SectionRenderer boundary — an entry needs `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; paired editor: `DownloadsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx",
-  "purpose": "Test media migration and authenticated link repair, including saved URL rewrites, missing sessions, diagnostics failures, and toast feedback.",
+  "purpose": "Test media migration and authenticated link repair, including replacePage URL rewrites, missing sessions, diagnostics failures, and toast feedback.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

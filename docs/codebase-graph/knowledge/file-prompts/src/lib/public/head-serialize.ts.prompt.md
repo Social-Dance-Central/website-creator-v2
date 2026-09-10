@@ -6,7 +6,7 @@
   "path": "src/lib/public/head-serialize.ts",
   "purpose": "Serialize a HeadModel (route-head.ts) into the <head> HTML spliced into each exported route's <!--ROUTE_HEAD:START-->…END--> region by the prerender. Emits the EXACT selectors/attributes the client hooks query (updateMetaTag names, link[rel=canonical], data-schema-org, #blog-post-jsonld) so post-hydration effects update in place instead of duplicating. All values HTML-escaped.",
   "confidence": "verified",
-  "reviewed_hash": "d901052399e4",
+  "reviewed_hash": "42a755253c30",
   "symbols": {
     "metaName": {
       "purpose": "Serialize a name-based meta tag with HTML-escaped name and content.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/head-serialize.ts" language="ts" blast_radius="low" current_hash="d901052399e4" review_status="verified">
+<file_context path="src/lib/public/head-serialize.ts" language="ts" blast_radius="low" current_hash="42a755253c30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

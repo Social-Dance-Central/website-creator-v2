@@ -6,13 +6,9 @@
   "path": "src/components/public/sections/AttributesSection.tsx",
   "purpose": "Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.",
   "confidence": "verified",
-  "reviewed_hash": "312777c62e5e",
+  "reviewed_hash": "dadf4e90f785",
   "symbols": {
     "AttributesSection": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
-    "toAttributeItem": {
       "purpose": "verified",
       "confidence": "verified"
     }
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" blast_radius="medium" current_hash="312777c62e5e" review_status="verified">
+<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" blast_radius="medium" current_hash="dadf4e90f785" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +29,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toAttributeItem — verified [verified]
 - [fn] AttributesSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -47,6 +42,7 @@
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/lib/public/icon-utils.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -65,12 +61,12 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Consumes content fields: `attributes` (unknown[], normalised by toAttributeItem), `glowColor` (optional hex string), `alignment` ("left"|"center"|"right", default "left") — all passed from SectionRenderer.
-- Paired editor: `AttributesEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
+- Consumes content fields: `attributes` (`AttributeItem[]`, already normalised by `toAttributeItems` at the SectionRenderer boundary), `glowColor` (optional hex string), `alignment` ("left"|"center"|"right", default "left") — all passed from SectionRenderer.
+- Paired editor: `AttributesEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.
 - No rich-text rendering — labels are plain strings; RichTextContent/SafeHtml are not used.
 - Internal link detection uses `internalPathSlug(attribute.url)` — if non-null, onClick calls previewNavigate and prevents default; otherwise the link opens externally.
 - usePreviewNav() returns null outside the editor preview — gated on `previewNavigate !== null`.
-- `toAttributeItem` must remain a pure function (no hooks, no side effects) — it is called inside `.map()`.
+- This component no longer parses its input: a bare-string legacy attribute and any malformed entry are handled by `toAttributeItems` in `src/lib/public/section-items.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

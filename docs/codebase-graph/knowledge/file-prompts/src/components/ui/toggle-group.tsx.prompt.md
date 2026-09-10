@@ -6,7 +6,7 @@
   "path": "src/components/ui/toggle-group.tsx",
   "purpose": "Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with shared variant/size/spacing/orientation context propagated from parent to items.",
   "confidence": "verified",
-  "reviewed_hash": "fc3f622d3442",
+  "reviewed_hash": "2faffd00c6f8",
   "symbols": {
     "ToggleGroup": {
       "purpose": "group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle-group.tsx" language="tsx" blast_radius="low" current_hash="fc3f622d3442" review_status="verified">
+<file_context path="src/components/ui/toggle-group.tsx" language="tsx" blast_radius="low" current_hash="2faffd00c6f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

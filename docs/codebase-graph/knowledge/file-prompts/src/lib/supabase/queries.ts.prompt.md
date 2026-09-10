@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/queries.ts",
-  "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
+  "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "7e9ea1de2ab7",
+  "reviewed_hash": "f1e133c5bebe",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -36,6 +36,10 @@
       "purpose": "Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC.",
       "confidence": "verified"
     },
+    "IncompletePageError": {
+      "purpose": "Preserve original RPC data when a page cannot be loaded safely.",
+      "confidence": "verified"
+    },
     "listCollaborators": {
       "purpose": "List page_collaborators rows for a page, oldest invite first.",
       "confidence": "verified"
@@ -56,6 +60,10 @@
       "purpose": "Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs).",
       "confidence": "verified"
     },
+    "SaveConflictError": {
+      "purpose": "Identify optimistic-concurrency conflicts requiring explicit recovery.",
+      "confidence": "verified"
+    },
     "savePage": {
       "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success.",
       "confidence": "verified"
@@ -71,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7e9ea1de2ab7" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="f1e133c5bebe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,7 +92,9 @@
 - [fn] resolvePageRole — Resolve the current user's role on a page. [docstring]
 - [fn] listMyPages (exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
 - [fn] createPage (exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
+- [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
 - [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
 - [fn] savePage (exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
 - [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
 - [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
@@ -100,11 +110,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
@@ -122,6 +134,9 @@
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
+- <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
@@ -131,6 +146,7 @@
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/pages/section-page/use-section-page-data.ts (imports, medium)
@@ -145,18 +161,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` and re-validates against `lenientPageSchema` (whose `sections` accept the strict-or-`unknownSectionSchema` union) before giving up. This means a single section with invalid `content` degrades to a pass-through shape instead of nulling the whole page — do NOT re-validate the recovered page against strict `pageSchema` or the recovery is defeated.
-- `savePage` calls the `save_full_page` RPC (p_page_id, p_page, p_settings, p_sections) which does a clean-replace of all sections — no incremental patch.
-- `addCollaborator` uses the `add_collaborator` RPC (p_page_id, p_email, p_role); `getPageOwnerEmail` uses `get_page_owner_email` (p_page_id); `transferPageOwnership` uses `transfer_page_ownership` (p_page_id, p_email) — all are SECURITY DEFINER RPCs.
-- All functions call `getSupabaseClient()` on entry; they never cache the client reference themselves.
-- Error-returning functions (fetchPage, fetchBlogPosts, listMyPages, listCollaborators) return null/[] on error rather than throwing; RPC-mutation functions (addCollaborator, transferPageOwnership) throw a user-friendly Error so callers can surface a toast.
+save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error. Incomplete loads retain raw RPC data and block saves. Page/blog request failures are distinct from empty results; malformed blog records reject.
+- A section that fails BOTH parse passes is dropped from the loaded page. Because the save deletes every baseline section absent from the payload, a dropped section would be DELETED by the next save — so the drop is logged at error level WITH the section ids, and the load returns a `loadWarning`, which raises the SaveRecovery banner and makes `savePage` refuse outright. Never downgrade that back to a silent `logger.warn`, and never let a `loadWarning` page reach the RPC.
+- `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
+- `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 189–228 — two-pass lenient parse in `fetchPage`: the recovery pass validates against `lenientPageSchema`, so a section that only satisfies `unknownSectionSchema` (bad `content`) is carried through degraded; only a section that fails BOTH strict and unknown parsing is silently dropped. A bad schema migration could still silently discard such sections without surfacing an error to the user.
-- Line 230 — `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included.
+Missing payload entries must not imply deletion. Never silently discard malformed saved content or automatically overwrite a conflicting revision.
+- The empty-sections case is guarded by the A-21 floor; a *partially* short sections array is NOT (nothing can distinguish it from a real user deletion).
+- Read functions (fetchPage, listCollaborators) still return null on a not-found/unauthorized read; every write path (savePage, addCollaborator, transferPageOwnership) throws a user-friendly Error so callers can surface a toast.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

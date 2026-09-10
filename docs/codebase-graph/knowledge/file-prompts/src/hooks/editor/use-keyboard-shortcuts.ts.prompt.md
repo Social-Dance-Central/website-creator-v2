@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
   "purpose": "Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.",
   "confidence": "verified",
-  "reviewed_hash": "25072bd52e91",
+  "reviewed_hash": "726d06989fb7",
   "symbols": {
     "useKeyboardShortcuts": {
       "purpose": "registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="25072bd52e91" review_status="verified">
+<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="726d06989fb7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

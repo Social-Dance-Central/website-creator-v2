@@ -6,7 +6,7 @@
   "path": "src/components/ui/alert.tsx",
   "purpose": "Provide a cva-based Alert primitive (default/destructive variants) with composable AlertTitle, AlertDescription, and AlertAction sub-components; no base-ui dependency.",
   "confidence": "verified",
-  "reviewed_hash": "92d3a90c3691",
+  "reviewed_hash": "2530521e042f",
   "symbols": {
     "Alert": {
       "purpose": "root alert div; accepts variant prop; sets role=alert and data-slot=alert",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert.tsx" language="tsx" blast_radius="medium" current_hash="92d3a90c3691" review_status="verified">
+<file_context path="src/components/ui/alert.tsx" language="tsx" blast_radius="medium" current_hash="2530521e042f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

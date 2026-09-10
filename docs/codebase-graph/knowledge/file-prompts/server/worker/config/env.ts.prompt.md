@@ -6,7 +6,7 @@
   "path": "server/worker/config/env.ts",
   "purpose": "Load and validate worker process environment variables at startup using workerEnvSchema, throwing a descriptive error if any required vars are missing.",
   "confidence": "verified",
-  "reviewed_hash": "a1852073c2f9",
+  "reviewed_hash": "30db35b356cd",
   "symbols": {
     "env": {
       "purpose": "Module-level singleton WorkerEnv object; consumed by all worker jobs and services",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/env.ts" language="ts" blast_radius="medium" current_hash="a1852073c2f9" review_status="verified">
+<file_context path="server/worker/config/env.ts" language="ts" blast_radius="high" current_hash="30db35b356cd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,7 +47,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
+- <- server/worker/services/export-artifact.ts (imports, medium)
 - <- server/worker/services/job-status.ts (imports, medium)
+- <- server/worker/services/media-job-access.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -2,9 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import { getLogger } from "../../shared/logger.js";
 
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
-  void next; // required signature for Express error handler
+  if (res.headersSent) { next(err); return; }
   const message = err instanceof Error ? err.message : "Internal server error";
-  const statusCode = (err as { statusCode?: number }).statusCode ?? 500;
+  const candidate = err && typeof err === "object" ? (err as { statusCode?: unknown }).statusCode : undefined;
+  const statusCode = typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 400 && candidate <= 599 ? candidate : 500;
 
   // Structured, correlated error log: `requestId` is attached automatically by
   // the request-scoped child logger (see request-context.ts), and pino's `err`

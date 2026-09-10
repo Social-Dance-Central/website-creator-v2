@@ -6,7 +6,7 @@
   "path": "src/lib/public/branding-defaults.ts",
   "purpose": "Define the SDC brand-kit fallback colors and asset paths used when a page owner has not set their own branding.",
   "confidence": "verified",
-  "reviewed_hash": "2ca0cd2025bb",
+  "reviewed_hash": "c75d98feb330",
   "symbols": {
     "hslToCSS": {
       "purpose": "converts a bare HSL string (e.g. '222 90% 53%') to a CSS hsl() string",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/branding-defaults.ts" language="ts" blast_radius="high" current_hash="2ca0cd2025bb" review_status="verified">
+<file_context path="src/lib/public/branding-defaults.ts" language="ts" blast_radius="high" current_hash="c75d98feb330" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "b061a54b65d8",
+  "reviewed_hash": "747b2463633c",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="b061a54b65d8" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="747b2463633c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -26,6 +26,7 @@ interface RateLimitModule {
   formLimiter: RateLimitMiddleware;
   exportLimiter: RateLimitMiddleware;
   uploadLimiter: RateLimitMiddleware;
+  deleteMediaLimiter: RateLimitMiddleware;
 }
 
 async function freshModule(): Promise<RateLimitModule> {
@@ -78,6 +79,20 @@ describe("rate-limit middleware", () => {
       // express-rate-limit standardHeaders:true sets RateLimit-* headers
       expect(res.headers).toHaveProperty("ratelimit-limit");
       expect(res.headers).toHaveProperty("ratelimit-remaining");
+    });
+  });
+
+  describe("deleteMediaLimiter", () => {
+    it("allows 30 deletions per user then 429s the 31st", async () => {
+      const { deleteMediaLimiter } = await freshModule();
+      const app = makeApp(deleteMediaLimiter, { id: "admin-1" });
+      for (let i = 0; i < 30; i++) {
+        const res = await request(app).get("/test");
+        expect(res.status).toBe(200);
+      }
+      const blocked = await request(app).get("/test");
+      expect(blocked.status).toBe(429);
+      expect(blocked.body).toEqual({ error: "Media deletion rate limit exceeded" });
     });
   });
 
@@ -211,3 +226,20 @@ describe("rate-limit middleware", () => {
     });
   });
 });
+
+
+it("allows a 1,000-image selection plus variant requests and retry headroom per user", async () => {
+  const { uploadLimiter } = await freshModule();
+  const app = makeApp(uploadLimiter, { id: "bulk-uploader" });
+  const server = app.listen(0);
+  try {
+    for (let batch = 0; batch < 11; batch++) {
+      const responses = await Promise.all(Array.from({ length: 100 }, () => request(server).get("/test")));
+      expect(responses.every((res) => res.status === 200)).toBe(true);
+    }
+    const response = await request(server).get("/test");
+    expect(Number(response.headers["ratelimit-remaining"])).toBeGreaterThan(1000);
+  } finally {
+    await new Promise<void>((resolve) => { server.close(() => { resolve(); }); });
+  }
+}, 15_000);

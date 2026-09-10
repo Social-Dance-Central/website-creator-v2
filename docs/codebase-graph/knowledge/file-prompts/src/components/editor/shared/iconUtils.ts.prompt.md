@@ -3,17 +3,13 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/section-editors/iconUtils.ts",
-  "purpose": "Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used by icon-picker UIs across section editors.",
+  "path": "src/components/editor/shared/iconUtils.ts",
+  "purpose": "Declare the editor's curated icon registry (AVAILABLE_ICONS) and re-export getIconComponent so the shared IconPicker and the published site resolve a stored icon name identically.",
   "confidence": "verified",
-  "reviewed_hash": "24139fc37de7",
+  "reviewed_hash": "b60420fb8067",
   "symbols": {
     "AVAILABLE_ICONS": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
-    "getIconComponent": {
-      "purpose": "verified",
+      "purpose": "The ordered, named lucide icon list the shared <IconPicker> offers.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/iconUtils.ts" language="ts" blast_radius="medium" current_hash="24139fc37de7" review_status="verified">
+<file_context path="src/components/editor/shared/iconUtils.ts" language="ts" blast_radius="medium" current_hash="b60420fb8067" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,13 +55,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-`AVAILABLE_ICONS` is the single source of truth for every icon name string stored in section content (e.g. highlights, attributes). Icon names are kebab-case strings (e.g. "map-pin", "cup-soda"). `getIconComponent` falls back to `Sparkles` for any unknown or undefined name — callers must not assume a non-null result implies a known icon. Adding a new icon requires both a new import from lucide-react and a new entry in `AVAILABLE_ICONS`; removing an entry silently degrades existing saved content to the Sparkles fallback at render time. This file has no section renderer counterpart; it is a shared utility consumed by AttributesEditor and HighlightsEditor only.
+- Lives under `shared/`, not `section-editors/`: `shared/IconPicker.tsx` consumes it, and a shared primitive must never import from a leaf feature folder.
+- `getIconComponent` is only re-exported from `@/lib/public/icon-utils` — the editor and the exported site must resolve a stored icon name through the SAME resolver, or a picked icon renders differently once published.
+- The `name` strings are persisted in section content. Renaming or removing an entry silently blanks that icon on already-saved pages; add, don't rename.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 26–121 (AVAILABLE_ICONS array): removing or renaming any entry silently degrades saved content to Sparkles fallback with no error; coordinate with any data-migration when removing entries. Line 124 (getIconComponent fallback): the Sparkles default means a bad icon name is invisible at edit time.
+- AVAILABLE_ICONS is a subset of the resolver's map: an icon name saved by an older build (or hand-edited JSON) can still render even though the picker no longer offers it. Removing a name from the resolver is the breaking change, not removing it from this list.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -74,7 +72,6 @@ Lines 26–121 (AVAILABLE_ICONS array): removing or renaming any entry silently 
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file. Covered indirectly by AttributesEditor and HighlightsEditor tests. Verify getIconComponent("unknown") returns Sparkles and getIconComponent(undefined) returns Sparkles.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/public/pricing-layout.ts
+- src/lib/public/section-fields.ts
 <!-- AUTO:END covers -->
 </covers>
 

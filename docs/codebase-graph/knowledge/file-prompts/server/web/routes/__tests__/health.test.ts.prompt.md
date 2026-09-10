@@ -19,13 +19,14 @@
 <!-- AUTO:BEGIN covers -->
 - server/shared/r2-media.ts
 - server/test/supabase-mock.ts
+- server/web/middleware/auth.ts
 - server/web/routes/health.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run server/web/routes/__tests__/health.test.ts`. Verify anonymous 401, authenticated non-admin 403, admin diagnostic fields, and the exact minimal public response.
+Run `npx vitest run server/web/routes/__tests__/health.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

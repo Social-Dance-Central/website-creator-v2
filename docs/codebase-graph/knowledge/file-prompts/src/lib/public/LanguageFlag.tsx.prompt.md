@@ -6,7 +6,7 @@
   "path": "src/lib/public/LanguageFlag.tsx",
   "purpose": "Render a language flag as either an inline <img> (when flagImage is set) or an emoji <span>, falling back to a globe emoji for undefined language.",
   "confidence": "verified",
-  "reviewed_hash": "e4a12135bff2",
+  "reviewed_hash": "01d9e3262382",
   "symbols": {
     "LanguageFlag": {
       "purpose": "Display a language flag image or emoji given a Language object; renders globe emoji when language is undefined.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/LanguageFlag.tsx" language="tsx" blast_radius="high" current_hash="e4a12135bff2" review_status="verified">
+<file_context path="src/lib/public/LanguageFlag.tsx" language="tsx" blast_radius="high" current_hash="01d9e3262382" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

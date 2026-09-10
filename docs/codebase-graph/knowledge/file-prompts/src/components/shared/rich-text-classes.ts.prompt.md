@@ -6,7 +6,7 @@
   "path": "src/components/shared/rich-text-classes.ts",
   "purpose": "Export the shared Tailwind-class string that styles Tiptap HTML output using theme CSS vars, restoring list markers and nested-list hierarchy that Tailwind Preflight strips.",
   "confidence": "inferred",
-  "reviewed_hash": "27e322b57504",
+  "reviewed_hash": "e78ba9697625",
   "symbols": {
     "richTextContentClass": {
       "purpose": "Tailwind arbitrary-property class string consumed by RichTextContent and hero layouts to apply theme-var-driven typography to Tiptap-generated HTML.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/rich-text-classes.ts" language="ts" blast_radius="high" current_hash="27e322b57504" review_status="verified">
+<file_context path="src/components/shared/rich-text-classes.ts" language="ts" blast_radius="high" current_hash="e78ba9697625" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

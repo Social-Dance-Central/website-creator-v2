@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/transcode-video.ts",
-  "purpose": "Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.",
+  "purpose": "Re-encode uploaded videos with bounded probe and ffmpeg execution.",
   "confidence": "verified",
-  "reviewed_hash": "56a55b45ec87",
+  "reviewed_hash": "bf0f61d1f9d4",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="56a55b45ec87" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="bf0f61d1f9d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,22 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Input: an R2 media-bucket key (not a full URL); the same key is overwritten in place so all pre-existing public URLs remain valid.
-- Fast path (alreadyWebSafe = codec h264 + pix_fmt yuv420p): stream-copy remux with `-c copy -movflags +faststart` only; no quality loss.
-- Slow path (all other codecs, e.g. HEVC from iPhone): full re-encode to libx264 high-profile / yuv420p / AAC 128k / CRF 23 / preset veryfast / scale to even width ≤1920 / +faststart.
-- tempdir is always cleaned up in the `finally` block regardless of success or failure.
-- Throws on ffmpeg failure so pg-boss can record and retry (no swallowed errors).
-- CDN cache purge is attempted after successful overwrite; purge failure would leave stale CDN entries (purgeMediaCdnCache does not throw on purge error per r2-media.ts convention).
+Preserve original URLs and use H.264 plus faststart. Bound ffprobe to 30 seconds and ffmpeg to ten minutes with SIGKILL on timeout. Worker authorization must run before this handler.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 83 (writeFileSync): synchronous write of the downloaded video body to disk on the Node.js event loop — blocks the thread for large files (improvement-plan B4).
-- Line 125 (readFileSync): synchronous read of the transcoded output before PUT to R2 — same blocking concern for large outputs (improvement-plan B4).
-- Line 123 (execFileAsync maxBuffer 16MB): ffmpeg stderr is capped at 16MB; verbose ffmpeg output on long encodes could exceed this and cause the promise to reject with a buffer overflow error rather than a real transcode error.
-- Lines 76–132 (workDir in finally): rmSync is called with force:true, which silently ignores missing-file errors — safe, but means a failed mkdtempSync would still attempt rmSync on a garbage path.
-- No size guard before download: very large source files (multi-GB iPhone 4K) are fully buffered by getMediaObject before writing to disk; OOM risk on constrained worker instances.
+Only authorized page media or explicit operator jobs may overwrite stored files.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

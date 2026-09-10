@@ -6,7 +6,7 @@
   "path": "src/components/ui/card.tsx",
   "purpose": "Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).",
   "confidence": "verified",
-  "reviewed_hash": "6c3906c7b03d",
+  "reviewed_hash": "540c3313298a",
   "symbols": {
     "Card": {
       "purpose": "Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/card.tsx" language="tsx" blast_radius="high" current_hash="6c3906c7b03d" review_status="verified">
+<file_context path="src/components/ui/card.tsx" language="tsx" blast_radius="high" current_hash="540c3313298a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

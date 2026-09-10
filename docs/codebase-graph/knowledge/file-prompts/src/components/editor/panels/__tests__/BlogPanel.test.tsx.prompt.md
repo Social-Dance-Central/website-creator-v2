@@ -18,12 +18,14 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/BlogPanel.tsx
+- src/lib/query-client.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run src/components/editor/panels/__tests__/BlogPanel.test.tsx`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

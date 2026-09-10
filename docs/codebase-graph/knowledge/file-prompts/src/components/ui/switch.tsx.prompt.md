@@ -6,7 +6,7 @@
   "path": "src/components/ui/switch.tsx",
   "purpose": "Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/default size prop.",
   "confidence": "verified",
-  "reviewed_hash": "19259c29614d",
+  "reviewed_hash": "4a30429e880c",
   "symbols": {
     "Switch": {
       "purpose": "Styled toggle switch with sm/default sizes, focus ring, aria-invalid, and disabled states.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/switch.tsx" language="tsx" blast_radius="high" current_hash="19259c29614d" review_status="verified">
+<file_context path="src/components/ui/switch.tsx" language="tsx" blast_radius="high" current_hash="4a30429e880c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

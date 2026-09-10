@@ -6,7 +6,7 @@
   "path": "server/web/middleware/validate.ts",
   "purpose": "Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.",
   "confidence": "inferred",
-  "reviewed_hash": "ec2e016ae959",
+  "reviewed_hash": "d497dee53821",
   "symbols": {
     "validate": {
       "purpose": "Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next().",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="ec2e016ae959" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" blast_radius="high" current_hash="d497dee53821" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)

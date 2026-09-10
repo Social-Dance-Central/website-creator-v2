@@ -6,7 +6,7 @@
   "path": "src/lib/public/normalize-site-base-url.ts",
   "purpose": "Normalize a stored/entered site base URL (canonical URL) into an absolute, well-formed origin(+path) with no trailing slash: repairs a collapsed protocol (https:/host -> https://host), prepends https:// for a bare host, rejects relative paths, and returns '' when there is no usable host. Shared by the export generator, the per-route head builder, and the editor SEO panel.",
   "confidence": "verified",
-  "reviewed_hash": "7ac5215d5626",
+  "reviewed_hash": "19f0a4c8cc0e",
   "symbols": {
     "normalizeSiteBaseUrl": {
       "purpose": "Pure fn: trim -> repair collapsed protocol -> prepend https:// for a bare host (reject leading-slash relative paths) -> strip trailing slashes -> URL-validate the host, returning '' when none.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/normalize-site-base-url.ts" language="ts" blast_radius="medium" current_hash="7ac5215d5626" review_status="verified">
+<file_context path="src/lib/public/normalize-site-base-url.ts" language="ts" blast_radius="medium" current_hash="19f0a4c8cc0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

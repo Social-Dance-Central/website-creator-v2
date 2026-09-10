@@ -6,7 +6,7 @@
   "path": "src/test/fixtures/all-sections-page.ts",
   "purpose": "Build schema-driven single-section and all-section page fixtures for renderer exhaustiveness and prerender parity tests.",
   "confidence": "verified",
-  "reviewed_hash": "50a2e411767b",
+  "reviewed_hash": "08fa9c557c9e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" blast_radius="low" current_hash="50a2e411767b" review_status="verified">
+<file_context path="src/test/fixtures/all-sections-page.ts" language="ts" blast_radius="low" current_hash="08fa9c557c9e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx
+- src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 - src/schemas/__tests__/page.test.ts
 <!-- AUTO:END test-files -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/ScrollManager.tsx",
   "purpose": "Reset scrolling on React Router pathname transitions without overriding hash-target navigation or the initial page load.",
   "confidence": "verified",
-  "reviewed_hash": "5cded8f7947f",
+  "reviewed_hash": "f0d9a89d9934",
   "symbols": {
     "ScrollManager": {
       "purpose": "Track the previous pathname and scroll to the top on a changed path only when the destination has no hash.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/ScrollManager.tsx" language="tsx" blast_radius="medium" current_hash="5cded8f7947f" review_status="verified">
+<file_context path="src/components/public/ScrollManager.tsx" language="tsx" blast_radius="medium" current_hash="f0d9a89d9934" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

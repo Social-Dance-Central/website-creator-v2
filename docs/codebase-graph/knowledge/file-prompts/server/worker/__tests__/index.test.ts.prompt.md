@@ -17,12 +17,16 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/job-errors.ts
+- server/shared/queue-policy.ts
 - server/worker/index.ts
+- server/worker/services/job-status.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/__tests__/index.test.ts`. Preserve queue-row policy and singleton handoff assertions alongside retryable propagation, permanent failure acknowledgement, and dead-letter persistence checks.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -5,10 +5,13 @@ const { envMock } = vi.hoisted(() => ({
   envMock: { SUPABASE_SERVICE_ROLE_KEY: "svc" } as Record<string, string | undefined>,
 }));
 
+const { canEditMock } = vi.hoisted(() => ({ canEditMock: vi.fn() }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: () => ({ abortSignal: canEditMock }) }) }));
 vi.mock("../../config/env.js", () => ({ env: envMock }));
 
 vi.mock("../../middleware/auth.js", () => ({
   requireAuth: (req: any, _res: any, next: any) => {
+    req.headers.authorization = "Bearer test";
     req.user = { id: "user-1" };
     next();
   },
@@ -16,6 +19,7 @@ vi.mock("../../middleware/auth.js", () => ({
 }));
 vi.mock("../../middleware/rate-limit.js", () => ({
   uploadLimiter: (_q: any, _s: any, n: any) => n(),
+  deleteMediaLimiter: vi.fn((_q: any, _s: any, n: any) => n()),
   formLimiter: (_q: any, _s: any, n: any) => n(),
   exportLimiter: (_q: any, _s: any, n: any) => n(),
   globalLimiter: (_q: any, _s: any, n: any) => n(),
@@ -32,6 +36,7 @@ vi.mock("../../../shared/r2-media.js", () => ({
 import express from "express";
 import request from "supertest";
 import { mediaRoutes } from "../media.js";
+import { deleteMediaLimiter } from "../../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
@@ -51,6 +56,9 @@ const VALID_UUID = "123e4567-e89b-12d3-a456-426614174000";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  canEditMock.mockResolvedValue({ data: true, error: null });
+  envMock.VITE_SUPABASE_URL = "https://example.test";
+  envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "test";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
 });
 
@@ -58,7 +66,7 @@ describe("POST /upload-url", () => {
   it("400s on an invalid contentType", async () => {
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "text/plain" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "text/plain" });
 
     expect(res.status).toBe(400);
   });
@@ -67,7 +75,7 @@ describe("POST /upload-url", () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(false);
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: false });
@@ -82,7 +90,7 @@ describe("POST /upload-url", () => {
     });
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: true, uploadUrl: "u", publicUrl: "p", key: "k" });
@@ -93,7 +101,7 @@ describe("POST /upload-url", () => {
     vi.mocked(generateMediaUploadUrl).mockRejectedValue(new Error("boom"));
     const res = await request(makeApp())
       .post("/api/v1/upload-url")
-      .send({ path: "pages/abc", filename: "a.jpg", contentType: "image/jpeg" });
+      .send({ pageId: VALID_UUID, filename: "a.jpg", contentType: "image/jpeg" });
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to create upload URL" });
@@ -106,21 +114,46 @@ describe("POST /delete-media", () => {
     vi.mocked(deleteMediaObjects).mockResolvedValue(3 as never);
     const res = await request(makeApp())
       .post("/api/v1/delete-media")
-      .send({ keys: ["a", "b", "c"] });
+      .send({ pageId: VALID_UUID, keys: ["a", "b", "c"].map(k => `pages/${VALID_UUID}/${k}`) });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ deleted: 3 });
+    expect(deleteMediaLimiter).toHaveBeenCalledTimes(1);
   });
 
   it("200s with configured:false when not configured", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(false);
     const res = await request(makeApp())
       .post("/api/v1/delete-media")
-      .send({ keys: ["a"] });
+      .send({ pageId: VALID_UUID, keys: [`pages/${VALID_UUID}/a`] });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ configured: false });
   });
+
+  it("400s when more than 200 keys are submitted in one request", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    const keys = Array.from({ length: 201 }, (_, i) => `pages/p/media/${String(i)}.jpg`);
+    const res = await request(makeApp())
+      .post("/api/v1/delete-media")
+      .send({ keys });
+
+    expect(res.status).toBe(400);
+    expect(deleteMediaObjects).not.toHaveBeenCalled();
+  });
+
+  it.each([[[]], [["/etc/passwd"]], [["../x.jpg"]], [["a b.jpg"]], [[""]]])(
+    "400s on malformed keys %j",
+    async (keys) => {
+      vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+      const res = await request(makeApp())
+        .post("/api/v1/delete-media")
+        .send({ keys });
+
+      expect(res.status).toBe(400);
+      expect(deleteMediaObjects).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("POST /cleanup-page-media", () => {
@@ -231,7 +264,7 @@ describe("POST /delete-media: error paths", () => {
     vi.mocked(deleteMediaObjects).mockRejectedValue(new Error("S3 error"));
     const res = await request(makeApp())
       .post("/api/v1/delete-media")
-      .send({ keys: ["k1"] });
+      .send({ pageId: VALID_UUID, keys: [`pages/${VALID_UUID}/k1`] });
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to delete media" });

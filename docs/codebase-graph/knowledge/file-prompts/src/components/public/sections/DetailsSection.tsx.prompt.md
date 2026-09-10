@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/DetailsSection.tsx",
   "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "c70ca4860500",
+  "reviewed_hash": "4627ff85c476",
   "symbols": {
     "DetailsSection": {
       "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
-      "confidence": "verified"
-    },
-    "toDetailItems": {
-      "purpose": "Filters an unknown[] to DetailItem[] via object type guard.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" blast_radius="medium" current_hash="c70ca4860500" review_status="verified">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" blast_radius="medium" current_hash="4627ff85c476" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,15 +28,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDetailItems — Filters an unknown[] to DetailItem[] via object type guard. [verified]
 - [fn] DetailsSection (exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/coerce.ts::toStringArray (calls, medium)
-- -> src/lib/public/coerce.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -59,7 +53,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). Each field is optional and defaults to empty/undefined — missing fields simply render no card. Paired editor: `DetailsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.tsx).
+Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). All five arrive already normalised (`toStringArray` / `toCustomDetails`) from the SectionRenderer boundary; this component no longer parses. Each field is optional and defaults to empty/undefined — missing fields simply render no card. Paired editor: `DetailsEditor` (per `SECTION_EDITORS` in src/components/editor/section-editors/SectionEditorRegistry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

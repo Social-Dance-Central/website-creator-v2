@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageSwitcherAppearance.tsx",
   "purpose": "Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.",
   "confidence": "verified",
-  "reviewed_hash": "5a2d9d373620",
+  "reviewed_hash": "2fbe107560a0",
   "symbols": {
     "LanguageSwitcherAppearance": {
       "purpose": "Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" blast_radius="medium" current_hash="5a2d9d373620" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" blast_radius="medium" current_hash="2fbe107560a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

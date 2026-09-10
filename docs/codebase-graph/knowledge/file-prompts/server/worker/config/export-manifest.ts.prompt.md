@@ -6,15 +6,20 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "c141acc7182d",
-  "symbols": {},
+  "reviewed_hash": "6b9a7bccee7e",
+  "symbols": {
+    "manifestPathProblems": {
+      "purpose": "Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="c141acc7182d" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" blast_radius="medium" current_hash="6b9a7bccee7e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] manifestPathProblems (exported) — Return a '<field>: <path>' line for every manifest entry that no longer resolves under the project root (empty array = clean) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -37,6 +42,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/file-collector.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -49,16 +55,16 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
-
-EVERY declared filesystem path must exist. `file-collector.ts` throws (naming the manifest key and the path) instead of skipping a dangling entry, and `file-collector.test.ts` ("every EXPORT_MANIFEST path exists on disk") asserts the whole manifest resolves against the repo. Delete an entry whose file is gone rather than leaving it dangling.
-
-`componentSwaps`, `uiSwaps`, `excludedUiComponents` and `hookSwaps` are currently EMPTY: their former entries (BlogSectionExport.tsx, sonner-static.tsx, calendar-export.tsx, src/hooks/export-swaps/*) pointed at files deleted long ago and had been silently no-oping. The keys (and their `Record<string, string>` / `HookSwap[]` casts) stay so a future swap type-checks.
+- HARD INVARIANT: every path in this module names a real file in this repository. `manifestPathProblems()` (asserted by the file-collector test) fails CI on the first stale entry, and the collector throws on a missing configured source path. The lists used to fail open — components deleted long ago were still listed as swap sources, so the "swap" silently did nothing for months.
+- `uiSwaps`, `excludedUiComponents` and `hookSwaps` are EMPTY today (the static variants and the whole src/hooks/export-swaps/ directory were deleted). The mechanisms are kept, typed and tested so the next real swap has a home.
+- `blockedFiles` are paths that must never reach an export even if some collector produces them; unlike every other list they are NOT required to exist.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Entries are filesystem paths interpreted relative to the project root (`sharedRegistryFiles` are bare names resolved under `server/shared/`; `uiSwaps` keys are bare names under `src/components/ui/`). A browser-unsafe shared module can break generated-site builds; a missing path now hard-fails the export job instead of degrading it. Run both collector and export-import-resolution tests after changes.
+Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module or missing replacement can break generated-site builds; run both collector and export-import-resolution tests after changes.
+- Never re-add an entry "just in case": a swap whose target does not exist now throws at collection time rather than silently falling back to the editor-only original.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-style-settings.ts",
   "purpose": "Derive a typed StyleSettings object from a partial Page, applying sensible defaults for animation, card, typography, and button style fields.",
   "confidence": "verified",
-  "reviewed_hash": "a189ccc94c45",
+  "reviewed_hash": "5a9438f32711",
   "symbols": {
     "useStyleSettings": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-style-settings.ts" language="ts" blast_radius="medium" current_hash="a189ccc94c45" review_status="verified">
+<file_context path="src/hooks/public/use-style-settings.ts" language="ts" blast_radius="medium" current_hash="5a9438f32711" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

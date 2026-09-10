@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "45c0a3643bd2",
+  "reviewed_hash": "2e294b618dc3",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="45c0a3643bd2" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="2e294b618dc3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
+- -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -85,9 +86,11 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `seo_title` and `seo_description` are translation-aware: reads use `getTranslatedValue(page, field)`, writes branch on `isDefaultLanguage` — default language writes the base page field, other languages write to `page.translations` only.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8). The non-default branch here builds `translations` from `updateTranslation(live, …)`.
 - All other SEO fields (`focus_keyword`, `seo_keywords`, `canonical_url`, `robots_index`, `robots_follow`, `og_title`, `og_description`, `twitter_card_type`, `logo_alt`, `favicon`, `seo_image`, `og_image_alt`) are NOT translation-aware and write directly to the page regardless of active language.
 - `isValidCanonicalUrl` returns false for empty/blank strings (guard: `!url || !url.trim()`), so the amber warning shows whenever the field is unset.
 - The Canonical URL input normalizes ON BLUR via `normalizeSiteBaseUrl` (`@/lib/public/normalize-site-base-url`): repairs `https:/host`, prepends `https://` for a bare host, strips trailing slashes. Unusable input (normalizer returns "") is left untouched so the user can fix it. This is the source-side complement to the generator-side normalize in scaffold.ts.
+- The `updatePage` prop is typed `UpdatePage` (from @/store) so it can carry the recipe form; do not narrow it to `(u: Partial<Page>) => void`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

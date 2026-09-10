@@ -1,3 +1,5 @@
+import { queryClient } from "@/lib/query-client";
+import { editorQueryKey } from "@/lib/editor/server-state";
 /**
  * @file AdvancedPanel.tsx
  * @description Advanced tab panel (admin-only): full-page v1 import, GitHub,
@@ -125,7 +127,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
   // Debounced GitHub repo-existence check (green ✓ / red ✗), mirroring v1.
   const repoName = page.github_repo_name ?? "";
-  const [repoStatus, setRepoStatus] = useState<"idle" | "checking" | "exists" | "missing">("idle");
+  const [repoStatus, setRepoStatus] = useState<"idle" | "checking" | "exists" | "missing" | "unavailable">("idle");
 
   useEffect(() => {
     const name = repoName.trim();
@@ -140,23 +142,22 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         try {
           const { data } = await getSupabaseClient().auth.getSession();
           const token = data.session?.access_token;
-          const res = await fetch("/api/v1/check-repo", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          const body = await queryClient.fetchQuery({
+            queryKey: editorQueryKey("repo", name), staleTime: 60_000,
+            queryFn: async ({ signal }) => {
+              const res = await fetch("/api/v1/check-repo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+                body: JSON.stringify({ repoName: name }),
+                signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+              });
+              if (!res.ok) throw new Error("Repository check unavailable");
+              return res.json() as Promise<{ exists: boolean }>;
             },
-            body: JSON.stringify({ repoName: name }),
           });
-          if (cancelled) return;
-          if (!res.ok) {
-            setRepoStatus("idle");
-            return;
-          }
-          const body = (await res.json()) as { exists?: boolean };
-          setRepoStatus(body.exists ? "exists" : "missing");
+          if (!cancelled) setRepoStatus(body.exists ? "exists" : "missing");
         } catch {
-          if (!cancelled) setRepoStatus("idle");
+          if (!cancelled) setRepoStatus("unavailable");
         }
       })();
     }, 500);
@@ -271,14 +272,24 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     if (result.blogPosts.length > 0) {
       const posts = result.blogPosts.map((p) => ({ ...p, page_id: page.id }));
       storeApi.getState().setBlogPosts(posts);
-      void Promise.all(posts.map((p) => saveBlogPost(p)))
-        .then((results) => {
+      // saveBlogPost resolves `false` on failure (it never rejects), so the
+      // outcome has to be read off the results — a bare `.catch` would never
+      // run and "Imported 0 blog posts." would toast as a success.
+      void Promise.all(posts.map((p) => saveBlogPost(p))).then(
+        (results) => {
           const ok = results.filter(Boolean).length;
-          toast.success(`Imported ${pluralize(ok, "blog post")}.`);
-        })
-        .catch(() => {
-          toast.error("Some blog posts failed to import.");
-        });
+          const failed = results.length - ok;
+          if (ok > 0) toast.success(`Imported ${pluralize(ok, "blog post")}.`);
+          if (failed > 0) {
+            toast.error(`${pluralize(failed, "blog post")} failed to import.`, {
+              description: "See the browser console for the reason.",
+            });
+          }
+        },
+        (err: unknown) => {
+          toast.error(err instanceof Error ? err.message : "Some blog posts failed to import.");
+        },
+      );
     }
     setPending(null);
   };
@@ -292,8 +303,12 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     : hslToHex(effectiveColors.text);
 
   const handleApplyThemeColors = (): void => {
-    const sections = applyThemeColorToSections(page.sections ?? [], themeTextColor);
-    storeApi.getState().updatePage({ sections });
+    // Recolor the LIVE sections, not the ones captured by this render: writing a
+    // whole sections array back from a render snapshot silently reverts every
+    // edit made since (C8).
+    storeApi.getState().updatePage((live) => ({
+      sections: applyThemeColorToSections(live.sections ?? [], themeTextColor),
+    }));
     toast.success("Theme color applied to all uncolored text");
   };
 
@@ -422,7 +437,9 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label="Repository name"
             htmlFor="github-repo"
             help={
-              repoStatus === "missing"
+              repoStatus === "unavailable"
+                ? "Repository check is unavailable. Try again shortly; this does not mean the repository is missing."
+                : repoStatus === "missing"
                 ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
                 : "The GitHub repository where your site will be published"
             }

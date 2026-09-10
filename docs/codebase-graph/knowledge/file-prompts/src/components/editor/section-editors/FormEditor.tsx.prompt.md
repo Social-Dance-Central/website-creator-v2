@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/FormEditor.tsx",
   "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
   "confidence": "verified",
-  "reviewed_hash": "e21e48641e97",
+  "reviewed_hash": "a15e516489f9",
   "symbols": {
     "FormEditor": {
       "purpose": "Default-exported editor component for the form section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" blast_radius="medium" current_hash="e21e48641e97" review_status="verified">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" blast_radius="medium" current_hash="a15e516489f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

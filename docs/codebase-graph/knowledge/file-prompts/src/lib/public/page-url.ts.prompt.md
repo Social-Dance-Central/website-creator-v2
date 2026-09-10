@@ -6,7 +6,7 @@
   "path": "src/lib/public/page-url.ts",
   "purpose": "Share the routable-section predicate between editor link targets and public CTA resolution.",
   "confidence": "inferred",
-  "reviewed_hash": "9b092c52fdfc",
+  "reviewed_hash": "b3d2172fbb6e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/page-url.ts" language="ts" blast_radius="medium" current_hash="9b092c52fdfc" review_status="verified">
+<file_context path="src/lib/public/page-url.ts" language="ts" blast_radius="medium" current_hash="b3d2172fbb6e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

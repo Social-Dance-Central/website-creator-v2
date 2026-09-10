@@ -6,7 +6,7 @@
   "path": "src/components/public/CardSpanHandle.tsx",
   "purpose": "Render an editor-preview-only drag/click handle on a card's right edge that snaps the card between 1 and 2 grid-column slots.",
   "confidence": "verified",
-  "reviewed_hash": "b23ac7148c40",
+  "reviewed_hash": "db66aa83d39b",
   "symbols": {
     "CardSpanHandle": {
       "purpose": "Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" blast_radius="medium" current_hash="b23ac7148c40" review_status="verified">
+<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" blast_radius="medium" current_hash="db66aa83d39b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

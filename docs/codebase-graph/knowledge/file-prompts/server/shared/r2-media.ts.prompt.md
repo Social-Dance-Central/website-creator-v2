@@ -4,16 +4,16 @@
 ```json
 {
   "path": "server/shared/r2-media.ts",
-  "purpose": "Provide the Cloudflare R2 media layer: presigned upload URLs, server-side migrate/get/put/delete, CDN purge, and configuration probes.",
+  "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "d400bd351c08",
+  "reviewed_hash": "083e2e67fed1",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
       "confidence": "verified"
     },
     "generateMediaUploadUrl": {
-      "purpose": "Mint a UUID-prefixed new object key and a 600-second presigned PUT; return matching uploadUrl, publicUrl, and key.",
+      "purpose": "Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key.",
       "confidence": "verified"
     },
     "getClient": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="d400bd351c08" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="083e2e67fed1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,7 +82,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - [fn] checkR2Connection (exported) — Liveness probe for R2: issues a HEAD against the media bucket to confirm the store is reachable and the credentials are accepted. [docstring]
 - [fn] getClient — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
 - [fn] sanitizeFilename — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
-- [fn] generateMediaUploadUrl (exported) — Mint a UUID-prefixed new object key and a 600-second presigned PUT; return matching uploadUrl, publicUrl, and key. [verified]
+- [fn] generateMediaUploadUrl (exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
 - [fn] isAllowedMigrateContentType — True for a MIME type we're willing to store. [docstring]
 - [fn] ssrfBlockReason — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
 - [fn] migrateUrlsToR2 (exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
@@ -100,7 +100,13 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/r2-client.ts::getR2Client (calls, medium)
+- -> server/shared/safe-download.ts::safeFetch (calls, medium)
+- -> server/shared/sanitize-svg.ts::sanitizeSvg (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/r2-client.ts (imports, medium)
+- -> server/shared/safe-download.ts (imports, medium)
+- -> server/shared/sanitize-svg.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -141,6 +147,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Presigned upload paths remain server-derived. Raw SVG presigning rejects; server-side SVG writes and migrations sanitize first. Remote migrations use safeFetch with a 25 MB limit, at most 200 items and a 60-second whole-batch deadline. S3 transports are reused. Legacy URLs remain readable.
 - `isR2MediaConfigured()` checks only `R2_ENDPOINT`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`; bucket name and public URL both have defaults and are never required for the configured check.
 - `r2MediaStatus()` must never expose credential values — only boolean presence flags (`vars.endpoint`, `vars.accessKey`, `vars.secretKey`).
 - `sanitizeFilename` replaces any character outside `[a-zA-Z0-9._-]` with `_`; callers must not bypass this for keys written to R2.
@@ -154,6 +161,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Mutation callers must authorize full page prefixes. Source migration defaults copy assets without deleting originals; old published URLs must remain valid.
 - Lines 25-37 (module-level const init): env vars are captured once at module load. Tests must use `vi.hoisted()` to set env before import; runtime env changes after load are not picked up by `isR2MediaConfigured()` or `getClient()`.
 - Lines 85-95 (`getClient` lazy singleton): the `client ??=` pattern means the first call wins — if env changes between calls (e.g. in tests without module isolation), the stale client is reused.
 - Lines 162-187 (`ssrfBlockReason`): only hostname-pattern checks, no DNS resolution — a DNS rebinding attack could bypass this. This is documented as a "cheap backstop" for the admin-only migrate endpoint.

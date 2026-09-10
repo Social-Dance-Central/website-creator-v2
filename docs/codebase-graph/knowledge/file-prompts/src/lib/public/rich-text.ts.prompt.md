@@ -6,7 +6,7 @@
   "path": "src/lib/public/rich-text.ts",
   "purpose": "Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.",
   "confidence": "verified",
-  "reviewed_hash": "7ee9dd680b95",
+  "reviewed_hash": "0d31ac6200d6",
   "symbols": {
     "richTextHtml": {
       "purpose": "Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="7ee9dd680b95" review_status="verified">
+<file_context path="src/lib/public/rich-text.ts" language="ts" blast_radius="high" current_hash="0d31ac6200d6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

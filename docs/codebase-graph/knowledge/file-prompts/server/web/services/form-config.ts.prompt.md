@@ -6,7 +6,7 @@
   "path": "server/web/services/form-config.ts",
   "purpose": "Load and validate base notification settings for a visible form section on its published page.",
   "confidence": "verified",
-  "reviewed_hash": "b819dc83d667",
+  "reviewed_hash": "862bb11766e3",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="b819dc83d667" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" blast_radius="medium" current_hash="862bb11766e3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +54,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Use the service-role client with ALL filters: section id, owning page id, type=form, visible=true, joined pages_v2.status=published. Return null for no matching form; reject database errors and invalid stored metadata. Hosted recipient, subject, title, and field labels come from base sections.content; translated content affects display only in this hosted path.
+Require the visible form to join its published page. Validate bounded subject/title/field definitions, retaining required flags; lookup has a 10-second deadline. Missing forms return null and malformed configuration/provider failures throw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "server/web/config/cors-origins.ts",
   "purpose": "Builds the production CORS allow-list: just the canonical APP_ORIGIN when set, deliberately excluding localhost and Railway's shared *.up.railway.app domain.",
   "confidence": "heuristic",
-  "reviewed_hash": "ea95bf70959a",
+  "reviewed_hash": "28d905ddbdca",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/cors-origins.ts" language="ts" blast_radius="medium" current_hash="ea95bf70959a" review_status="verified">
+<file_context path="server/web/config/cors-origins.ts" language="ts" blast_radius="medium" current_hash="28d905ddbdca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

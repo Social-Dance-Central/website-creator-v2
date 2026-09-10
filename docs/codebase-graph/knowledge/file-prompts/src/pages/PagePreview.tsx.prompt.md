@@ -6,7 +6,7 @@
   "path": "src/pages/PagePreview.tsx",
   "purpose": "Resolve a URL slug to a page via Supabase, hydrate it through get_full_page RPC, and render via PublicLanding.",
   "confidence": "verified",
-  "reviewed_hash": "17ab0bc228e6",
+  "reviewed_hash": "6988b3a5fbf7",
   "symbols": {
     "PagePreview": {
       "purpose": "default export slug-based page preview component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="17ab0bc228e6" review_status="verified">
+<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6988b3a5fbf7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-export.ts",
-  "purpose": "Manage export job lifecycle: POST to create a job then poll GET status until terminal, exposing status, result, and error to callers.",
+  "purpose": "Start exports and monitor bounded status polling with resumable checks.",
   "confidence": "verified",
-  "reviewed_hash": "8dc2aeb97f95",
+  "reviewed_hash": "e5789da1f89e",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="8dc2aeb97f95" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="e5789da1f89e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,13 +69,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Endpoint contract: job creation is POST /api/v1/exports (body: { pageId, targetRepo? }), returns { jobId }. Status polling is GET /api/v1/exports/:jobId, returns ExportJobResponse. Poll interval is hardcoded at 2000 ms (matching EXPORT_POLL_INTERVAL_MS in limits.ts — must stay in sync). Terminal states: 'done' and 'failed' stop polling (React Query enabled flag becomes false). Special case: when hasTargetRepo is false, 'generated' is treated as 'done' because the backend never advances to 'pushing'. Auth: every request carries a Supabase Bearer token fetched fresh per request — if the session expires mid-export, the next poll throws "Not authenticated" and transitions to 'failed'.
+Poll with backoff and request deadlines for at most ten minutes per monitoring session. Retain the job ID on timeout/provider errors and expose Check again. Only a failed server state or creation failure marks the export failed.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 101–105 (generated-as-done shortcut): hasTargetRepo.current is set at startExport call time; if the ref is stale from a previous export call, 'generated' may be misclassified. startExport always resets hasTargetRepo.current before setting jobId so ordering is safe as long as startExport is not called concurrently. Lines 87–89 (polling enabled guard): polling is gated on both jobId != null AND isInProgress(status); if status reaches 'done'/'failed' before jobData effect fires, polling stops correctly — but a rapid double-call to startExport could reset status to 'queued' while a previous poll is still in flight.
+Checking again must poll the existing job, never create a duplicate publish. Generated is terminal only when no repository push follows.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

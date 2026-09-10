@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "a885c6159784",
+  "reviewed_hash": "9a4276a95ca9",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="a885c6159784" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="9a4276a95ca9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -104,7 +104,7 @@
 - -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -126,19 +126,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The "Advanced" tab is only mounted when isAdmin is true (from auth-store); non-admin users never see it in the tab list or TabsContent.
+- The tab registry lives in `src/constants/editor-tabs.ts` (`EDITOR_TABS` + `EDITOR_ADMIN_TAB`), not here: the ui-store derives its `activeTab` union from the same registry, so a tab added inline in this file would be unselectable. Add tabs there.
+- The "Advanced"/Admin tab is only mounted when isAdmin is true (from auth-store); non-admin users never see it in the tab list or TabsContent. It is still a legal `activeTab` value.
 - focusSectionId handling uses double-rAF (two nested requestAnimationFrame calls) to ensure the DOM has settled after the tab switch before attempting scrollIntoView.
 - PlaceholderPanel is rendered inside every tab when page is null — panels must never be rendered without a page.
 - The active tab state lives in ui-store (activeTab / setActiveTab), not local component state, so it survives sidebar remounts.
 - The "analytics" tab value renders SEOPanel — the label/value mismatch ("Analytics" label, "analytics" value, SEOPanel content) is intentional UX naming; do not rename the value without updating ui-store consumers.
+- The `updatePage` passed down is typed `UpdatePage` (from @/store), so panels can hand it either a literal patch or a read-modify-write recipe. Do not narrow it back to `(u: Partial<Page>) => void` — that silently forces panels into the stale-snapshot pattern.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 85-97 (focusSectionId useEffect, v8 ignore): The double-rAF scroll is excluded from coverage. If SectionsPanel changes how it renders section cards (removing data-section-id attribute), the scroll silently no-ops without any error.
-- Lines 68-69 (useUIStore / useAuthStore): Both are imported from "@/store" — ensure the re-export barrel stays in sync if store files are renamed.
-- Lines 73-75 (updatePage inline fn): updatePage is defined inline each render; it is stable in practice (storeApi.getState() is stable) but is not memoized — passing it to child panels could cause unnecessary re-renders if panels use React.memo.
+- The focusSectionId useEffect (v8-ignored): the double-rAF scroll is excluded from coverage. If SectionsPanel changes how it renders section cards (removing the data-section-id attribute), the scroll silently no-ops without any error.
+- useUIStore / useAuthStore are imported from "@/store" — ensure the re-export barrel stays in sync if store files are renamed.
+- `updatePage` is defined inline each render; it is stable in practice (storeApi.getState() is stable) but is not memoized — passing it to child panels could cause unnecessary re-renders if panels use React.memo.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/format.ts",
   "purpose": "Format editor-chrome count labels with configurable zero and irregular plural forms.",
   "confidence": "inferred",
-  "reviewed_hash": "ecd960236b98",
+  "reviewed_hash": "2bdb6d59480b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="ecd960236b98" review_status="verified">
+<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="2bdb6d59480b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,14 +45,14 @@
 - <- src/components/editor/panels/PagesPanel.tsx::pageRowPresentation (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
+- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
+- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

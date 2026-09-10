@@ -6,7 +6,7 @@
   "path": "src/components/ui/accordion.tsx",
   "purpose": "Wrap @base-ui/react/accordion primitives with project design tokens, exposing Accordion, AccordionItem, AccordionTrigger, and AccordionContent as styled, composable components.",
   "confidence": "inferred",
-  "reviewed_hash": "c3272d195cf8",
+  "reviewed_hash": "a58d7af61612",
   "symbols": {
     "Accordion": {
       "purpose": "Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/accordion.tsx" language="tsx" blast_radius="medium" current_hash="c3272d195cf8" review_status="verified">
+<file_context path="src/components/ui/accordion.tsx" language="tsx" blast_radius="medium" current_hash="a58d7af61612" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

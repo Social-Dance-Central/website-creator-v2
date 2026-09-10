@@ -6,7 +6,7 @@
   "path": "server/shared/types.ts",
   "purpose": "Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "13a662e31be1",
+  "reviewed_hash": "b4011ce0bbac",
   "symbols": {
     "isDiskFile": {
       "purpose": "Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="13a662e31be1" review_status="verified">
+<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="b4011ce0bbac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- server/worker/services/export-artifact.ts (imports, medium)
 - <- server/worker/services/file-collector.ts (imports, medium)
 - <- server/worker/services/local-fs-sink.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)

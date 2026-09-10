@@ -1,3 +1,5 @@
+import { fetchWithRetry } from "../../shared/github-request.js";
+import { repoProbeLimiter } from "../middleware/rate-limit.js";
 import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
@@ -14,7 +16,7 @@ const router = Router();
 const checkRepoSchema = z.object({
   // trim() so the existence check normalizes the name identically to the export
   // path — otherwise a stray space could make the check pass but the push 404.
-  repoName: z.string().trim().min(1),
+  repoName: z.string().trim().min(1).max(100).regex(/^[a-zA-Z0-9_.-]+$/),
 });
 
 /**
@@ -23,16 +25,14 @@ const checkRepoSchema = z.object({
  * using the GitHub App installation token. Powers the repo-name verification
  * indicator in the editor's Advanced panel.
  *
- * Degrades gracefully: if GitHub App creds aren't configured on the web server,
- * returns { exists: false, error: "GitHub not configured" } (HTTP 200) rather
- * than failing, mirroring the v1 behaviour.
+ * Only a confirmed GitHub 404 means missing; configuration/provider failures return 503.
  */
-router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, res) => {
+router.post("/check-repo", requireAuth, repoProbeLimiter, validate(checkRepoSchema), async (req, res) => {
   const { repoName } = req.body as z.infer<typeof checkRepoSchema>;
 
   const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
   if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
-    res.json({ exists: false, error: "GitHub not configured" });
+    res.status(503).json({ error: "GitHub not configured" });
     return;
   }
 
@@ -44,7 +44,7 @@ router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, r
     );
     const owner = await getInstallationOwner(token);
 
-    const response = await fetch(`https://api.github.com/repos/${owner}/${repoName}`, {
+    const response = await fetchWithRetry(`https://api.github.com/repos/${owner}/${repoName}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github.v3+json",
@@ -52,12 +52,13 @@ router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, r
       },
     });
 
+    if (!response.ok && response.status !== 404) throw new Error("GitHub repository check unavailable");
     const exists = response.ok;
     getLogger().info({ owner, repoName, exists }, "check-repo result");
     res.json({ exists, owner });
   } catch (error) {
     getLogger().error({ err: error }, "check-repo failed");
-    res.json({ exists: false, error: error instanceof Error ? error.message : String(error) });
+    res.status(503).json({ error: "Repository check unavailable. Please try again." });
   }
 });
 

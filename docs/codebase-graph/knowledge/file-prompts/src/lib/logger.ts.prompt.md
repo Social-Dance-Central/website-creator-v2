@@ -6,7 +6,7 @@
   "path": "src/lib/logger.ts",
   "purpose": "Client-side (browser) structured logger: emits one parseable JSON line per call ({ level, time, msg, ...context }) via console.*, gating debug to DEV. Separate from the server's pino logger (server/shared/logger.ts).",
   "confidence": "verified",
-  "reviewed_hash": "7550416ee7d1",
+  "reviewed_hash": "602a0216d39e",
   "symbols": {
     "emit": {
       "purpose": "Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/logger.ts" language="ts" blast_radius="high" current_hash="7550416ee7d1" review_status="verified">
+<file_context path="src/lib/logger.ts" language="ts" blast_radius="high" current_hash="602a0216d39e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

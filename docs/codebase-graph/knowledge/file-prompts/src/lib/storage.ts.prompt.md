@@ -6,7 +6,7 @@
   "path": "src/lib/storage.ts",
   "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
   "confidence": "verified",
-  "reviewed_hash": "ec8d22098011",
+  "reviewed_hash": "daa713784b3c",
   "symbols": {
     "getStorageItem": {
       "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/storage.ts" language="ts" blast_radius="medium" current_hash="ec8d22098011" review_status="verified">
+<file_context path="src/lib/storage.ts" language="ts" blast_radius="medium" current_hash="daa713784b3c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

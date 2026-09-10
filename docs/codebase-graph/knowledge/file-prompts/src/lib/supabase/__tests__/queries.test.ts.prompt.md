@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/queries.test.ts",
-  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
+  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client, including the A-21 empty-sections save floor and the dropped-section loadWarning that blocks a save.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -17,13 +17,15 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/supabase/adapters.ts
 - src/lib/supabase/queries.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Uses table-dispatched query builders and auth mocks; no Supabase Storage mock remains because media uploads use R2. Run npx vitest run src/lib/supabase/__tests__/queries.test.ts.
+Run `npx vitest run src/lib/supabase/__tests__/queries.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
+The `../adapters` module is partially mocked (real implementation, spy-able `appPageToDbWrites`) so the A-21 floor can be provoked with a serializer that loses every section.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

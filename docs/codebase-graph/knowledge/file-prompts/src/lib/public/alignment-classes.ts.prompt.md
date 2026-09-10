@@ -6,7 +6,7 @@
   "path": "src/lib/public/alignment-classes.ts",
   "purpose": "Map optional section text alignment to public Tailwind classes, defaulting to left.",
   "confidence": "inferred",
-  "reviewed_hash": "cecabd8494fc",
+  "reviewed_hash": "1c221a34a6de",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/alignment-classes.ts" language="ts" blast_radius="medium" current_hash="cecabd8494fc" review_status="verified">
+<file_context path="src/lib/public/alignment-classes.ts" language="ts" blast_radius="medium" current_hash="1c221a34a6de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

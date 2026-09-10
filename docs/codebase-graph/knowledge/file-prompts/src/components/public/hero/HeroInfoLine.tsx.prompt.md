@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroInfoLine.tsx",
   "purpose": "Render the hero location and date range info line with icons, animation, and sr-only visibility toggling.",
   "confidence": "verified",
-  "reviewed_hash": "78f1ea7898a0",
+  "reviewed_hash": "5dd2da179e32",
   "symbols": {
     "formatDate": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="78f1ea7898a0" review_status="verified">
+<file_context path="src/components/public/hero/HeroInfoLine.tsx" language="tsx" blast_radius="medium" current_hash="5dd2da179e32" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

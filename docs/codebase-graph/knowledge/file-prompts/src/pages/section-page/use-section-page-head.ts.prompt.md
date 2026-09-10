@@ -6,7 +6,7 @@
   "path": "src/pages/section-page/use-section-page-head.ts",
   "purpose": "Apply hosted sub-page metadata using shared SEO precedence and translated page content.",
   "confidence": "verified",
-  "reviewed_hash": "1ef780b8f971",
+  "reviewed_hash": "07df6e2ed54e",
   "symbols": {
     "useSectionPageHead": {
       "purpose": "Configure document head and structured data from translated section/page metadata, canonical settings, languages and theme.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/section-page/use-section-page-head.ts" language="ts" blast_radius="medium" current_hash="1ef780b8f971" review_status="verified">
+<file_context path="src/pages/section-page/use-section-page-head.ts" language="ts" blast_radius="medium" current_hash="07df6e2ed54e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

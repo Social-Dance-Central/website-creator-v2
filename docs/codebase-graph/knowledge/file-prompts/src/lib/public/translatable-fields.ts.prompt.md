@@ -6,7 +6,7 @@
   "path": "src/lib/public/translatable-fields.ts",
   "purpose": "Define dependency-free page translation keys shared by schemas, editor seeding and exported language merging.",
   "confidence": "verified",
-  "reviewed_hash": "baa591da29c8",
+  "reviewed_hash": "7d3dd3c97480",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/translatable-fields.ts" language="ts" blast_radius="medium" current_hash="baa591da29c8" review_status="verified">
+<file_context path="src/lib/public/translatable-fields.ts" language="ts" blast_radius="medium" current_hash="7d3dd3c97480" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

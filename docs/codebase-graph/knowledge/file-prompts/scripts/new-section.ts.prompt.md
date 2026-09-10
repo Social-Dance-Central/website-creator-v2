@@ -6,7 +6,7 @@
   "path": "scripts/new-section.ts",
   "purpose": "Run the section-scaffold CLI, applying a fully validated registration plan and printing focused customization and verification steps.",
   "confidence": "verified",
-  "reviewed_hash": "6ac87565269a",
+  "reviewed_hash": "e18df6e1865c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/new-section.ts" language="ts" blast_radius="low" current_hash="6ac87565269a" review_status="verified">
+<file_context path="scripts/new-section.ts" language="ts" blast_radius="low" current_hash="e18df6e1865c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

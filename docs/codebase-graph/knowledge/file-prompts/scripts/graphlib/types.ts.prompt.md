@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/types.ts",
   "purpose": "Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).",
   "confidence": "verified",
-  "reviewed_hash": "db01daff4c58",
+  "reviewed_hash": "68655c197a09",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/types.ts" language="ts" blast_radius="high" current_hash="db01daff4c58" review_status="verified">
+<file_context path="scripts/graphlib/types.ts" language="ts" blast_radius="high" current_hash="68655c197a09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

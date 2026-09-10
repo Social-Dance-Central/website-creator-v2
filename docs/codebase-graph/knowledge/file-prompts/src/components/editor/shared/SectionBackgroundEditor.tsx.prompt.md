@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "ee356a02f5dc",
+  "reviewed_hash": "cea6ef7d6fb2",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="ee356a02f5dc" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="cea6ef7d6fb2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

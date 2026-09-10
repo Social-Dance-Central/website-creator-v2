@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelSection.tsx",
-  "purpose": "Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.",
+  "purpose": "Editor-sidebar empty-state block: despite the filename this module exports only the chrome-only EmptyState, rendered by EditorSidebar for every tab with no page loaded.",
   "confidence": "verified",
-  "reviewed_hash": "a481c2fd073b",
+  "reviewed_hash": "ed79a854560d",
   "symbols": {
     "EmptyState": {
       "purpose": "Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" blast_radius="medium" current_hash="a481c2fd073b" review_status="verified">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" blast_radius="medium" current_hash="ed79a854560d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

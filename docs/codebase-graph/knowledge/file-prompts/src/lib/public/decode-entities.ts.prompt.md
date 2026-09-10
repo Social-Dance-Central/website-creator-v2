@@ -6,7 +6,7 @@
   "path": "src/lib/public/decode-entities.ts",
   "purpose": "Decode a fixed set of HTML entities in plain-text fields imported from the v1 editor, which stored those fields HTML-escaped.",
   "confidence": "verified",
-  "reviewed_hash": "a17afebcd910",
+  "reviewed_hash": "2f55d2ae07d4",
   "symbols": {
     "decodeEntities": {
       "purpose": "replaces &lt; &gt; &quot; &#39; &#x27; &nbsp; &amp; in that order (amp last to prevent double-decode cascades); short-circuits when no '&' present",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="medium" current_hash="a17afebcd910" review_status="verified">
+<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="medium" current_hash="2f55d2ae07d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/sentry.client.ts",
   "purpose": "Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN and no-opping without it; never exported.",
   "confidence": "heuristic",
-  "reviewed_hash": "55aef8261be8",
+  "reviewed_hash": "cd29fc00415f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="55aef8261be8" review_status="verified">
+<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="cd29fc00415f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

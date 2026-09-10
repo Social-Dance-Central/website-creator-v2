@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/ScriptSection.tsx",
-  "purpose": "Execute arbitrary owner-authored HTML/script embeds via live DOM injection with alignment and width controls.",
+  "purpose": "Render sanitized embed markup and explicitly execute authorized trusted scripts.",
   "confidence": "verified",
-  "reviewed_hash": "e4295ffa80b0",
+  "reviewed_hash": "0c3796f6c586",
   "symbols": {
     "ScriptSection": {
       "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="e4295ffa80b0" review_status="verified">
+<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" blast_radius="medium" current_hash="0c3796f6c586" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,21 +54,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- SECURITY: `scriptContent` executes live `<script>` tags in the page DOM. Field must only be writable by authenticated site owners; no public-user input path is acceptable.
-- Scripts are re-cloned via `document.createElement("script")` because innerHTML-injected scripts do not execute — this is the required browser workaround.
-- The useEffect cleanup removes all injected script elements and clears innerHTML on unmount/content change.
-- Non-script HTML (after stripping `<script>` tags) is rendered via `SafeHtml mode="embed"` — shadow DOM isolates its styles from the page.
-- Shadow DOM boundary isolates styles only; scripts still execute in the main page context.
-- `alignment="none"` or falsy disables the flex-alignment wrapper entirely (`isOriginal` path).
-- `isFullWidth` forces `w-full` on the container class; `isHalfWidth` adds `overflow-hidden w-full` to prevent overflow in card-grid slots.
+Extract scripts through an inert DOMParser document before cloning them for execution. Non-script markup passes through SafeHtml embed sanitization. Preserve cleanup and width/alignment behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 22-47: useEffect script injection — the clone-to-new-script pattern is required; reverting to innerHTML will silently skip script execution.
-- Lines 72-79: `nonScriptContent` regex — the `[\s\S]*?` pattern strips ALL script tags; multi-script embeds are handled correctly but regex changes risk leaving script tags in SafeHtml.
-- SECURITY: no sanitization of `scriptContent` — access control must be enforced at the API/editor layer, not here.
+Scripts execute in the page origin and require enforced owner/editor/admin write permissions. This is an accepted trusted-content tradeoff.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

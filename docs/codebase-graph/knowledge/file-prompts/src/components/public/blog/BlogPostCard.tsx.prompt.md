@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogPostCard.tsx",
   "purpose": "Render blog post preview cards (grid and list variants) with context-aware navigation: Link in published, div+callback or anchor in preview.",
   "confidence": "verified",
-  "reviewed_hash": "06c44e288c70",
+  "reviewed_hash": "66db7900a973",
   "symbols": {
     "BlogPostCard": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="06c44e288c70" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="66db7900a973" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

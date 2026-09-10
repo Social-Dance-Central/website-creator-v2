@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/KineticDecor.tsx",
   "purpose": "Provide the full-bleed decorative Kinetic Flow brand-geometry background used by authentication screens.",
   "confidence": "verified",
-  "reviewed_hash": "9f95c4c9d7b4",
+  "reviewed_hash": "13095a80c060",
   "symbols": {
     "CirclePlusMark": {
       "purpose": "Internal SVG: circle with plus, emotion-pink.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" blast_radius="medium" current_hash="9f95c4c9d7b4" review_status="verified">
+<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" blast_radius="medium" current_hash="13095a80c060" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

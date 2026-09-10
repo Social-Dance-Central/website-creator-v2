@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "8caf83a87078",
+  "reviewed_hash": "a7f4c5f70fd5",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="8caf83a87078" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="a7f4c5f70fd5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -66,6 +67,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `business_name` and `business_description` are translatable: when `isDefaultLanguage` is true they are written directly to top-level Page fields; when editing a non-default language they are written into `page.translations[langCode]` via `updateTranslation`. The default language's entry is never written to `translations[defaultLanguage]`.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8). The non-default branch here builds `translations` from `updateTranslation(live, …)`.
+- The `updatePage` prop is typed `UpdatePage` (from @/store) so it can carry the recipe form; do not narrow it to `(u: Partial<Page>) => void`.
 - `business_address`, `business_email`, `business_phone`, and `business_website` are NOT translatable and always write to top-level Page fields regardless of the active editor language.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

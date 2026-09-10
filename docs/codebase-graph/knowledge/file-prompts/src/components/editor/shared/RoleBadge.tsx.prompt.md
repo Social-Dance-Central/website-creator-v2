@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RoleBadge.tsx",
   "purpose": "The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case badge on the brand authority ramp (owner orchid → admin violet → editor blue → viewer slate). Non-interactive; says WHO you are, deliberately unlike a bordered UPPERCASE state badge.",
   "confidence": "heuristic",
-  "reviewed_hash": "0e5a5d25ec06",
+  "reviewed_hash": "a791a401fc24",
   "symbols": {
     "RoleBadge": {
       "purpose": "Render a noninteractive role label and decorative dot with an accessible name for the current user when requested.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RoleBadge.tsx" language="tsx" blast_radius="medium" current_hash="0e5a5d25ec06" review_status="verified">
+<file_context path="src/components/editor/shared/RoleBadge.tsx" language="tsx" blast_radius="medium" current_hash="a791a401fc24" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

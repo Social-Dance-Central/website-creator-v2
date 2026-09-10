@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/validate.ts",
   "purpose": "Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.",
   "confidence": "verified",
-  "reviewed_hash": "d80ddc799a2f",
+  "reviewed_hash": "ab263081f687",
   "symbols": {
     "findCycles": {
       "purpose": "Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/validate.ts" language="ts" blast_radius="medium" current_hash="d80ddc799a2f" review_status="verified">
+<file_context path="scripts/graphlib/validate.ts" language="ts" blast_radius="medium" current_hash="ab263081f687" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

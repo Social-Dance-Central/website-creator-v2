@@ -6,7 +6,7 @@
   "path": "src/components/public/PageTransition.tsx",
   "purpose": "Fade the published site's routed content in on client-side (SPA) page changes, skipping the initial load and honoring reduced motion.",
   "confidence": "verified",
-  "reviewed_hash": "3593d4fec5ab",
+  "reviewed_hash": "6a5af8d3523f",
   "symbols": {
     "PageTransition": {
       "purpose": "Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageTransition.tsx" language="tsx" blast_radius="low" current_hash="3593d4fec5ab" review_status="verified">
+<file_context path="src/components/public/PageTransition.tsx" language="tsx" blast_radius="low" current_hash="6a5af8d3523f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

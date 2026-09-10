@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/InlineTitleInput.tsx",
   "purpose": "Provide a borderless chrome title input for editable list rows while forwarding standard input props.",
   "confidence": "inferred",
-  "reviewed_hash": "87a649bcc3c6",
+  "reviewed_hash": "b2d8fdec1e7d",
   "symbols": {
     "InlineTitleInput": {
       "purpose": "Render the shared inline title input and merge caller classes with the fixed chrome styling.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/InlineTitleInput.tsx" language="tsx" blast_radius="high" current_hash="87a649bcc3c6" review_status="verified">
+<file_context path="src/components/editor/shared/InlineTitleInput.tsx" language="tsx" blast_radius="high" current_hash="b2d8fdec1e7d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

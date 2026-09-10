@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSearchField.tsx",
   "purpose": "Render the shared controlled search field for editor master lists with a leading search icon and accessible label.",
   "confidence": "inferred",
-  "reviewed_hash": "4dddd2dbde8e",
+  "reviewed_hash": "506efeb82d08",
   "symbols": {
     "ChromeSearchField": {
       "purpose": "Render a controlled, chrome-styled list filter and emit the user’s query text.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSearchField.tsx" language="tsx" blast_radius="medium" current_hash="4dddd2dbde8e" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSearchField.tsx" language="tsx" blast_radius="medium" current_hash="506efeb82d08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

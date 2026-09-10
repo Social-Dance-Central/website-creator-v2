@@ -161,14 +161,14 @@ describe("POST /submit-form", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it("200s with a warning when RESEND_API_KEY is unset", async () => {
+  it("503s when RESEND_API_KEY is unset", async () => {
     delete process.env.RESEND_API_KEY;
     const res = await request(makeApp())
       .post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: { name: "x" }, notificationEmail: "to@b.com" });
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, warning: "Email not sent (no API key)" });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ success: false, error: "Form delivery is temporarily unavailable" });
     expect(sendMock).not.toHaveBeenCalled();
   });
 
@@ -204,5 +204,18 @@ describe("POST /submit-form", () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  });
+});
+
+
+describe("form submission bounds", () => {
+  it.each([{}, { unknown: "value" }, { name: "" }, { name: "x".repeat(10001) }])("rejects invalid values %j", async (formData) => {
+    process.env.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: {
+      notificationEmail: "owner@example.com", fields: [{ id: "name", label: "Name", type: "text", required: true }],
+    } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form").send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData });
+    expect(response.status).toBe(400);
+    expect(sendMock).not.toHaveBeenCalled();
   });
 });

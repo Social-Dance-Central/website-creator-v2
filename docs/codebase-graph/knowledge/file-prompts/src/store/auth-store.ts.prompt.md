@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/auth-store.ts",
-  "purpose": "Provide a Zustand global store for Supabase auth state (user, admin flag, loading/initialized flags) shared across editor components.",
+  "purpose": "Maintain authentication state and clear server caches when the user changes.",
   "confidence": "verified",
-  "reviewed_hash": "1a0b107d4235",
+  "reviewed_hash": "66a8e9b4e2cb",
   "symbols": {
     "AuthActions": {
       "purpose": "Interface: setUser, setAdmin, setLoading, setInitialized, reset — all store mutators.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" blast_radius="high" current_hash="1a0b107d4235" review_status="verified">
+<file_context path="src/store/auth-store.ts" language="ts" blast_radius="high" current_hash="66a8e9b4e2cb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/query-client.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -58,6 +58,7 @@
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
+- <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -74,13 +75,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-setInitialized always sets both isInitialized=true and isLoading=false atomically — never split these into separate calls. reset() restores exactly initialState (isLoading=true, all others falsy/null); consumers must not assume the store starts initialized. isLoading starts as true so UI correctly blocks until Supabase auth resolves.
+Preserve initialization semantics. Clear the shared query client on reset or a changed user ID to prevent cross-session reuse.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 40–42 (setInitialized): must always flip both flags together; separating them can cause a flash-of-unauthenticated-content window. Lines 21–26 (initialState): isLoading=true is intentional — changing it to false breaks the initialization guard in Edit.tsx.
+Permission changes still require server authorization; client admin flags are presentation state.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

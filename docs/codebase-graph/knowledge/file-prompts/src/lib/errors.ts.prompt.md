@@ -6,7 +6,7 @@
   "path": "src/lib/errors.ts",
   "purpose": "Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.",
   "confidence": "verified",
-  "reviewed_hash": "b9c84f048013",
+  "reviewed_hash": "bf946b1b6a40",
   "symbols": {
     "AppError": {
       "purpose": "class",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/errors.ts" language="ts" blast_radius="medium" current_hash="b9c84f048013" review_status="verified">
+<file_context path="src/lib/errors.ts" language="ts" blast_radius="medium" current_hash="bf946b1b6a40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

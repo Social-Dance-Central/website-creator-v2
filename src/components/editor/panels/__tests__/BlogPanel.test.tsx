@@ -14,6 +14,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { queryClient } from "@/lib/query-client";
 import { BlogPanel } from "../BlogPanel";
 import type { BlogPost } from "@/types";
 
@@ -85,6 +86,7 @@ async function openRowMenu(user: ReturnType<typeof userEvent.setup>) {
 describe("BlogPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    queryClient.clear();
     mockFetchBlogPosts.mockResolvedValue([]);
     // PanelList persists its open group to localStorage under `editor:panel:*`; clear
     // it so a group left open by one test can't affect the next.

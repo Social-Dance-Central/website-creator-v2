@@ -6,7 +6,7 @@
   "path": "src/components/ui/alert-dialog.tsx",
   "purpose": "Wrap @base-ui/react/alert-dialog primitives with project styling, a size variant (default/sm), and a media slot into a composable alert-dialog component set.",
   "confidence": "verified",
-  "reviewed_hash": "8ba6f236b550",
+  "reviewed_hash": "25fa0ac17041",
   "symbols": {
     "AlertDialog": {
       "purpose": "Root provider; forwards props to AlertDialogPrimitive.Root with data-slot='alert-dialog'.",
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert-dialog.tsx" language="tsx" blast_radius="high" current_hash="8ba6f236b550" review_status="verified">
+<file_context path="src/components/ui/alert-dialog.tsx" language="tsx" blast_radius="high" current_hash="25fa0ac17041" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

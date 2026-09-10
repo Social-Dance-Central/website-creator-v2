@@ -6,7 +6,7 @@
   "path": "src/schemas/translation.ts",
   "purpose": "Define the Zod schema for a per-language translation overlay that overrides page-level text fields.",
   "confidence": "verified",
-  "reviewed_hash": "8179932e2d28",
+  "reviewed_hash": "e0cbd7cfccc5",
   "symbols": {
     "translationSchema": {
       "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="8179932e2d28" review_status="verified">
+<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="e0cbd7cfccc5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +41,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/schemas/index.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

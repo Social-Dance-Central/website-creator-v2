@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/KeywordAnalysis.tsx",
   "purpose": "Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.",
   "confidence": "verified",
-  "reviewed_hash": "31399c0657a3",
+  "reviewed_hash": "15f0d9cb7deb",
   "symbols": {
     "KeywordAnalysis": {
       "purpose": "Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" blast_radius="medium" current_hash="31399c0657a3" review_status="verified">
+<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" blast_radius="medium" current_hash="15f0d9cb7deb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

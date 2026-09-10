@@ -6,7 +6,7 @@
   "path": "src/components/public/SiteBaseUrlContext.tsx",
   "purpose": "Provide the site's own canonical base URL (origin) to the render tree so CTA/nav link resolution can detect same-site absolute URLs.",
   "confidence": "verified",
-  "reviewed_hash": "d6f86d41ca33",
+  "reviewed_hash": "f0333f2675dd",
   "symbols": {
     "useSiteBaseUrl": {
       "purpose": "Read the site's canonical base URL (origin) from context; returns null when unset.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SiteBaseUrlContext.tsx" language="tsx" blast_radius="medium" current_hash="d6f86d41ca33" review_status="verified">
+<file_context path="src/components/public/SiteBaseUrlContext.tsx" language="tsx" blast_radius="medium" current_hash="f0333f2675dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

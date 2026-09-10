@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/structural.ts",
   "purpose": "Collect .ts/.tsx sources and extract per-file exports, imports and reverse imports with the TypeScript compiler API for the knowledge layer.",
   "confidence": "verified",
-  "reviewed_hash": "e9201f47f156",
+  "reviewed_hash": "9e3222860508",
   "symbols": {
     "collectFiles": {
       "purpose": "Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/structural.ts" language="ts" blast_radius="high" current_hash="e9201f47f156" review_status="verified">
+<file_context path="scripts/graphlib/structural.ts" language="ts" blast_radius="high" current_hash="9e3222860508" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

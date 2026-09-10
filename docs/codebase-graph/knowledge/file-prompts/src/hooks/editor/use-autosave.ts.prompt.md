@@ -3,10 +3,10 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/constants/index.ts",
-  "purpose": "Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.",
+  "path": "src/hooks/editor/use-autosave.ts",
+  "purpose": "Serialize idle and maximum-wait autosaves without overwriting conflicts or incomplete loads.",
   "confidence": "verified",
-  "reviewed_hash": "3ca3b5b9122c",
+  "reviewed_hash": "a94457d885f7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,35 +14,30 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/index.ts" language="ts" blast_radius="low" current_hash="3ca3b5b9122c" review_status="verified">
+<file_context path="src/hooks/editor/use-autosave.ts" language="ts" blast_radius="medium" current_hash="a94457d885f7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is empty, meaning no file imports via this barrel in the current graph snapshot; consumers likely import sub-modules directly. No tests expected.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] useAutosave (exported) — Save after 30 idle seconds, or 60 seconds of continuous changes. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/constants/colors.ts (imports, medium)
-- -> src/constants/defaults.ts (imports, medium)
-- -> src/constants/hero-layouts.ts (imports, medium)
-- -> src/constants/limits.ts (imports, medium)
-- -> src/constants/navigation.ts (imports, medium)
-- -> src/constants/section-types.ts (imports, medium)
+- -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -54,18 +49,19 @@ Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is e
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pure barrel re-export only — no logic or values defined here. Adding a new constants sub-module requires a corresponding `export * from` line in this file for consumers that import from `@/constants`.
+Save after 30 seconds idle or 60 seconds continuous editing. Skip missing revisions, incomplete loads and conflicts; cancel timers on cleanup. Edits during a save remain dirty.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not automatically retry conflicts against a newer server revision or start saving while backup recovery is unresolved.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/editor/__tests__/use-autosave.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

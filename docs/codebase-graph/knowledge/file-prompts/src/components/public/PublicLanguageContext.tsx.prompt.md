@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanguageContext.tsx",
   "purpose": "Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.",
   "confidence": "verified",
-  "reviewed_hash": "40b2489fa812",
+  "reviewed_hash": "700921dec1a4",
   "symbols": {
     "usePublicLanguageCode": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="40b2489fa812" review_status="verified">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="700921dec1a4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

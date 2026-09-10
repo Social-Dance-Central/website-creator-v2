@@ -18,12 +18,14 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
+- server/web/middleware/auth.ts
 - server/web/routes/media.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/media-authorization.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

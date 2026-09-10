@@ -1,30 +1,9 @@
 import { Download, FileText, FileArchive, FileSpreadsheet, File } from "lucide-react";
-
-interface DownloadFileItem {
-  url: string;
-  fileName?: string;
-  name?: string;
-  description?: string;
-  fileType?: string;
-  fileSize?: number;
-}
+import type { PublicDownloadFile } from "@/lib/public/section-items";
 
 interface DownloadsSectionProps {
-  files?: unknown[];
-}
-
-function toDownloadFile(item: unknown): DownloadFileItem | null {
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.url !== "string") return null;
-  return {
-    url: obj.url,
-    fileName: typeof obj.fileName === "string" ? obj.fileName : undefined,
-    name: typeof obj.name === "string" ? obj.name : undefined,
-    description: typeof obj.description === "string" ? obj.description : undefined,
-    fileType: typeof obj.fileType === "string" ? obj.fileType : undefined,
-    fileSize: typeof obj.fileSize === "number" ? obj.fileSize : undefined,
-  };
+  /** Normalized by `toDownloadFiles` at the SectionRenderer boundary. */
+  files?: PublicDownloadFile[];
 }
 
 function getFileIcon(fileType?: string) {
@@ -47,9 +26,7 @@ function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function DownloadsSection({ files = [] }: DownloadsSectionProps) {
-  const items = files.map(toDownloadFile).filter((x): x is DownloadFileItem => x !== null);
-
+export default function DownloadsSection({ files: items = [] }: DownloadsSectionProps) {
   if (!items.length) {
     return (
       <p className="text-muted-foreground text-center py-8">No files available for download.</p>

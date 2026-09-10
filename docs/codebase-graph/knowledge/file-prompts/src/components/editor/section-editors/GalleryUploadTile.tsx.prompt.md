@@ -4,13 +4,13 @@
 ```json
 {
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
-  "purpose": "Upload gallery images sequentially with progress, partial-success retention, variant requests and caller-owned content writes.",
-  "confidence": "inferred",
-  "reviewed_hash": "b48cfccbe320",
+  "purpose": "Upload large gallery selections with four workers, immediate ordered commits, failed-file retries, and batched image processing.",
+  "confidence": "verified",
+  "reviewed_hash": "401b84775e1b",
   "symbols": {
     "GalleryUploadTile": {
-      "purpose": "Render a gallery file picker that appends successful sequential uploads and reports progress or failures.",
-      "confidence": "inferred"
+      "purpose": "Upload selections with bounded parallelism, stable order and failed-file retry.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="b48cfccbe320" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="401b84775e1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,20 +28,22 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] GalleryUploadTile (exported) — Render a gallery file picker that appends successful sequential uploads and reports progress or failures. [inferred]
+- [fn] GalleryUploadTile (exported) — Upload selections with bounded parallelism, stable order and failed-file retry. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/progress.tsx::Progress (calls, medium)
-- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/progress.tsx (imports, medium)
-- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -64,6 +66,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+
+The gallery accepts 1,000 files in one selection. Upload four originals concurrently, commit each success through apply, retain original selection order across retries, and release successful File references. Fresh UUID-prefixed storage names prevent same-name overwrites and remain stable on retry. Read current gallery props before each commit to preserve concurrent edits. Unmount aborts in-flight work; key the tile by page and section. Processing failures can be retried without reuploading originals.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -74,9 +78,10 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run the GalleryUploadTile and EnhancedGalleryEditor tests; cover 1,000 selections, ordering, failure retries, processing retries, and abort on unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

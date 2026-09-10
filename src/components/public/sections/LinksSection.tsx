@@ -5,17 +5,11 @@ import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
-
-interface LinkItem {
-  label: string;
-  type: string;
-  target: string;
-  style?: string;
-  animate?: string;
-}
+import type { PublicLinkItem } from "@/lib/public/section-items";
 
 interface LinksSectionProps {
-  links?: unknown[];
+  /** Normalized by `toLinkItems` at the SectionRenderer boundary. */
+  links?: PublicLinkItem[];
   /** Page style settings — needed to build the shared button style helpers. */
   styleSettings: StyleSettings;
   /** Resolved color tokens — supplies accent/primary/gradient/buttonText. */
@@ -26,21 +20,8 @@ interface LinksSectionProps {
   sections?: Section[];
 }
 
-function toLinkItem(item: unknown): LinkItem | null {
-  if (typeof item !== "object" || item === null) return null;
-  const obj = item as Record<string, unknown>;
-  if (typeof obj.label !== "string" || typeof obj.target !== "string") return null;
-  return {
-    label: obj.label,
-    type: typeof obj.type === "string" ? obj.type : "url",
-    target: obj.target,
-    style: typeof obj.style === "string" ? obj.style : undefined,
-    animate: typeof obj.animate === "string" ? obj.animate : undefined,
-  };
-}
-
 export default function LinksSection({
-  links = [],
+  links: items = [],
   styleSettings,
   effectiveColors,
   page,
@@ -57,7 +38,6 @@ export default function LinksSection({
     buttonGradientStart: page?.button_gradient_start,
     buttonGradientEnd: page?.button_gradient_end,
   });
-  const items = links.map(toLinkItem).filter((x): x is LinkItem => x !== null);
 
   if (!items.length) {
     return <p className="text-muted-foreground text-sm md:text-base">No links added yet</p>;

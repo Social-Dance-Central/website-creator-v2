@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/artifact-io.ts",
   "purpose": "Synchronize planned generated artifacts or report byte drift without mutation.",
   "confidence": "verified",
-  "reviewed_hash": "ed740e00e8f3",
+  "reviewed_hash": "4bd298052884",
   "symbols": {
     "syncArtifacts": {
       "purpose": "Compare sorted output paths with current bytes; optionally write changed artifacts and delete planned orphans, returning the differing paths.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/artifact-io.ts" language="ts" blast_radius="medium" current_hash="ed740e00e8f3" review_status="verified">
+<file_context path="scripts/graphlib/artifact-io.ts" language="ts" blast_radius="medium" current_hash="4bd298052884" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

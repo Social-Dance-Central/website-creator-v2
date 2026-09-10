@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/ui-store.test.ts",
-  "purpose": "Test ui-store actions (setActiveTab, toggleFullScreenPreview, setSidebarWidth, setActiveSectionId, setPreviewSlug) and verify slice independence.",
+  "purpose": "Test ui-store actions (setActiveTab across the whole EDITOR_TABS registry plus the admin tab and its unknown-value guard, toggleFullScreenPreview, setActiveSectionId, setPreviewSlug) and verify slice independence.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/constants/editor-tabs.ts
 - src/store/ui-store.ts
 <!-- AUTO:END covers -->
 </covers>

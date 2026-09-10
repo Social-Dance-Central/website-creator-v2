@@ -6,7 +6,7 @@
   "path": "src/lib/google-tags.ts",
   "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) and fires GA4 events + a single Ads conversion only after marketing consent.",
   "confidence": "heuristic",
-  "reviewed_hash": "53d83df125a1",
+  "reviewed_hash": "d3fe55502fe5",
   "symbols": {
     "googleWindow": {
       "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="medium" current_hash="53d83df125a1" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="medium" current_hash="d3fe55502fe5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

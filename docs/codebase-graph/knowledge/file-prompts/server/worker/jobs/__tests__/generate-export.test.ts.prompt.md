@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "Verify queued page/repository authorization, JSONB fallback rejection, generation failures, uploads, and approved GitHub handoff.",
+  "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,7 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-- Verifies a queued row mutated to an unauthorized page fails before `get_full_page_service` or webapp generation, and authorization RPC errors fail closed.
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`. Preserve authorization checks, queued status for retryable failures, immediate failed status for permanent failures, and original-error propagation when status writes fail. Keep content-type parity and durable-storage failure assertions alongside the shared isR2Configured mock.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "29488a1a6d93",
+  "reviewed_hash": "9a3e6147e95a",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="29488a1a6d93" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="9a3e6147e95a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

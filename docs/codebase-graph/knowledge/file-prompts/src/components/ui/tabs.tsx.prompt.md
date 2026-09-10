@@ -6,7 +6,7 @@
   "path": "src/components/ui/tabs.tsx",
   "purpose": "Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line variants and horizontal/vertical orientation.",
   "confidence": "verified",
-  "reviewed_hash": "24c5e550d4d6",
+  "reviewed_hash": "aef07bb1b038",
   "symbols": {
     "Tabs": {
       "purpose": "Root tab container; forwards orientation to data-attr for CSS-driven flex layout.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tabs.tsx" language="tsx" blast_radius="medium" current_hash="24c5e550d4d6" review_status="verified">
+<file_context path="src/components/ui/tabs.tsx" language="tsx" blast_radius="medium" current_hash="aef07bb1b038" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeUpload.tsx",
   "purpose": "Render a low-level image upload/drop target and URL switch while callers own uploading and persistence.",
   "confidence": "verified",
-  "reviewed_hash": "f989a85ae22c",
+  "reviewed_hash": "c0b87f459756",
   "symbols": {
     "ChromeUpload": {
       "purpose": "Render an image picker with drag/drop, URL mode and upload status while delegating file handling to its caller.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="f989a85ae22c" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="c0b87f459756" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,8 +66,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Prefer ImageUpload/VideoUpload wrappers over MediaUpload for normal media fields. ChromeUpload is the lower-level callback-based image primitive.
+- Prefer ImageUpload/VideoUpload wrappers over MediaUpload for normal media fields. ChromeUpload is the lower-level callback-based image primitive; two call sites remain, both hero media in ContentPanel (main + mobile hero image).
 - The accessible drop-box button opens an sr-only native file input. Upload/URL selection is controlled locally; callers receive the chosen file or edited URL.
+- Heights come from the chrome tokens `--chrome-control-h-lg` (44px drop box) and `--chrome-control-h` (34px URL text control); the file docstring quotes both, so keep it in step with the tokens rather than hard-coding pixel prose.
 - Render help once and preserve chrome-only styling.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

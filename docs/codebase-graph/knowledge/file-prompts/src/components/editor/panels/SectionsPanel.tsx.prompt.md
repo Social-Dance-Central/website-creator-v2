@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.",
   "confidence": "verified",
-  "reviewed_hash": "c54af7bf4cef",
+  "reviewed_hash": "6d9ac27255ca",
   "symbols": {
     "buildGroups": {
       "purpose": "Build section-list groups for Main and eligible page nodes, including empty targetable pages.",
@@ -44,6 +44,14 @@
       "purpose": "Render the compact icon or label choice buttons used in section-style popovers.",
       "confidence": "verified"
     },
+    "selectPage": {
+      "purpose": "Select the page currently being edited.",
+      "confidence": "verified"
+    },
+    "selectSections": {
+      "purpose": "Select the page's sections, falling back to the shared EMPTY_SECTIONS identity.",
+      "confidence": "verified"
+    },
     "SortableSectionRow": {
       "purpose": "Render a sortable section row with identity, placement, visibility and edit actions.",
       "confidence": "verified"
@@ -55,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="c54af7bf4cef" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="6d9ac27255ca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,6 +82,8 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - [fn] NavigationAssign — Assign a content section to Main, a routable sub-page or a hidden page through store actions. [verified]
 - [fn] buildGroups — Build section-list groups for Main and eligible page nodes, including empty targetable pages. [verified]
 - [fn] sectionPageSlug — Resolve the slug of a content section’s assigned parent page, or null for Main. [verified]
+- [fn] selectPage — Select the page currently being edited. [verified]
+- [fn] selectSections — Select the page's sections, falling back to the shared EMPTY_SECTIONS identity. [verified]
 - [fn] SectionsPanel (exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -144,6 +154,8 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 <!-- SEMANTIC:BEGIN invariants -->
 - Content and page-node structure are distinct: sections are grouped under Main or eligible page nodes. Submenus have no content group.
 - Default-language content edits call updateSectionContent; non-default edits write translations only. Section label/description and background fields are root fields with their own update paths.
+- Any handler that derives a WHOLE sub-object from the page and writes it back (`translations`, the `sections` array) MUST use the recipe form `updatePage((live) => …)`. The `page` prop is a render snapshot; deriving from it reverts every edit made between that render and the handler firing (C8). Both `DetailView` translation writers (`handleFieldChange`, `handleContentChange`) do this.
+- Store state is read via `useStore(storeApi, selector)` with module-level selectors, not a hand-rolled `useState` + `subscribe` mirror. `selectSections` falls back to a module-level `EMPTY_SECTIONS` const — a fresh `[]` in a selector is a new snapshot on every check and makes useSyncExternalStore loop forever.
 - Import validates the section-transfer format and appends imported sections; it does not replace the page.
 - Drag, move-to-top/bottom and keyboard moveByOne actions reorder the full store section sequence, preserving global order outside the filtered view.
 - DetailView owns content, appearance, type/layout and navigation controls; SortableSectionRow owns the list row and its actions.
@@ -155,7 +167,7 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 - Preserve the default-language guard so translated edits cannot overwrite the default content.
 - Import validation belongs to parseSectionsFromJson; invalid input should leave the existing document intact.
 - Reorder against the current full store snapshot, not only the visible filtered sections.
-- Shared card-grid line backgrounds are written to the row’s first card; divider fields remain on the current section.
+- Shared card-grid line backgrounds are written to the row's first card; divider fields remain on the current section.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

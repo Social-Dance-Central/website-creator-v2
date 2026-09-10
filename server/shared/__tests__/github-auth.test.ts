@@ -3,11 +3,18 @@ import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 
 // Mock fetch globally before any module imports
 const mockFetch = vi.fn();
-vi.stubGlobal("fetch", mockFetch);
+vi.stubGlobal("fetch", async (...args: unknown[]) => {
+  const response = await mockFetch(...args) as Omit<Partial<Response>, "headers"> & { headers?: Headers | { get: (name: string) => string | null } };
+  if (response instanceof Response) return response;
+  const body = response.json ? await response.json().catch(() => ({})) : {};
+  const status = response.status ?? (response.ok === false ? 400 : 200);
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, statusText: response.statusText, headers: response.headers instanceof Headers ? response.headers : { ...(response.headers?.get("retry-after") ? { "retry-after": response.headers.get("retry-after")! } : {}) } });
+});
 
 import * as jose from "jose";
 
 import {
+  clearGitHubTokenCache,
   generateGitHubAppJWT,
   getInstallationAccessToken,
   getInstallationOwner,
@@ -26,6 +33,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearGitHubTokenCache();
 });
 
 // ── generateGitHubAppJWT: valid PKCS#8 key ────────────────────────────────────

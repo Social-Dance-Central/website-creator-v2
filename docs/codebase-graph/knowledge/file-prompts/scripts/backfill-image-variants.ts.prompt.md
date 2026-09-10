@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/backfill-image-variants.ts",
-  "purpose": "List existing R2 raster originals and enqueue missing-variant backfill jobs through pg-boss.",
-  "confidence": "inferred",
-  "reviewed_hash": "00913858cf93",
+  "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
+  "confidence": "verified",
+  "reviewed_hash": "83ab0bdad7b8",
   "symbols": {
     "main": {
       "purpose": "Require R2/database configuration, deduplicate raster originals under selected prefixes, and enqueue one variant job per key.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/backfill-image-variants.ts" language="ts" blast_radius="low" current_hash="00913858cf93" review_status="verified">
+<file_context path="scripts/backfill-image-variants.ts" language="ts" blast_radius="low" current_hash="83ab0bdad7b8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,10 +37,12 @@
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/shared/r2-media.ts::listKeysByPrefix (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/pg-boss-lifecycle.ts (imports, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -60,6 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Reuse one-connection queue pools with scheduling/supervision disabled, release in finally even after failed startup, and use explicit retry/dead-letter settings. Operator media jobs identify trustedMaintenance; migration defaults preserve source assets until a separately authorized deletion after republishing.
 - The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 
 Manual CLI defaults to pages/ and uploads/; an argument replaces those prefixes. Excludes generated variants and non-raster keys, deduplicates keys, and sends retryLimit=3/retryDelay=60 jobs.
@@ -68,6 +71,7 @@ Manual CLI defaults to pages/ and uploads/; an argument replaces those prefixes.
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+HTTP callers must never supply the operator trust flag. Preserve legacy URLs and inspect migration plans before applying deletions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

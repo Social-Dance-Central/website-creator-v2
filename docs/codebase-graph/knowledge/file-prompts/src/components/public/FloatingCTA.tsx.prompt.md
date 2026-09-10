@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingCTA.tsx",
   "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
   "confidence": "verified",
-  "reviewed_hash": "c160145cb0c2",
+  "reviewed_hash": "e96db4ba5b8a",
   "symbols": {
     "FloatingCTA": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="c160145cb0c2" review_status="verified">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="e96db4ba5b8a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

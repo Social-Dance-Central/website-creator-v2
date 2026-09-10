@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/panel-list-context.ts",
   "purpose": "The React context through which <PanelList> injects single-open state into its <PanelGroup> children; isolated in its own module so both components import it without tripping react-refresh.",
   "confidence": "heuristic",
-  "reviewed_hash": "41440a73e9ca",
+  "reviewed_hash": "397b8114e17b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/panel-list-context.ts" language="ts" blast_radius="medium" current_hash="41440a73e9ca" review_status="verified">
+<file_context path="src/components/editor/shared/panel-list-context.ts" language="ts" blast_radius="medium" current_hash="397b8114e17b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

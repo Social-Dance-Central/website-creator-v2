@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
+  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates and conflict/error state across concurrent editing.",
   "confidence": "verified",
-  "reviewed_hash": "262ba9586d38",
+  "reviewed_hash": "8ba474b5f44a",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="262ba9586d38" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="8ba474b5f44a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,7 +88,9 @@
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
+- <- src/components/editor/SaveRecovery.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
+- <- src/hooks/editor/use-autosave.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
@@ -129,18 +131,24 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and resets recovery state.
 - createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
-- setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline.
+- setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
 - Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
-- Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY and uses per-key equality to avoid spurious snapshots.
+- `updatePage` accepts either a literal `Partial<Page>` patch or a recipe `(livePage) => Partial<Page>`. Any handler that DERIVES its patch from the current page (recoloring the whole `sections` array, rewriting the whole `translations` object) must use the recipe form: the recipe is resolved against `get().page` at call time, whereas a value computed from a rendered `page` prop is a stale snapshot and writing a whole sub-object back from it silently reverts every edit made since that render.
+- Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY.
+- The zundo `equality` runs on EVERY store write (i.e. every keystroke), so it must be O(top-level keys), not O(page). A shallow per-key `===` is exact *because* Immer gives the page structural sharing: a real edit rewrites the object identity of the changed key and only that key.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not copy stale revision values out of undo history or mark edits made during a request saved.
 - Keep history wrappers inside the store factory so keyboard, toolbar, and rollback callers all receive the same save-state reconciliation. No-op undo/redo must preserve saveStatus and history depth.
-- Page equality serializes changed nested values, which can be expensive for large pages. Duplicate actions JSON-clone their serializable section data.
+- Never make the zundo `equality` deep (it used to `JSON.stringify` every top-level key on both sides, i.e. a full double serialization of the page per keystroke). It is only correct as a shallow compare while every write goes through Immer — a hand-rolled mutation that edits a key in place would make an edit invisible to undo.
+- `updatePage`'s recipe runs OUTSIDE the Immer draft (on `get().page`), so it must stay pure and must not be handed a draft: the returned patch is `Object.assign`ed into the draft.
+- Duplicate actions JSON-clone their serializable section data.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -153,6 +161,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
+- src/hooks/editor/__tests__/use-autosave.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
@@ -162,6 +171,8 @@
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/store/__tests__/editor-store.test.ts`
+- Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
 Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-auto-backup.test.ts src/components/editor/panels/__tests__/SectionsPanel.test.tsx`. Includes save→undo/redo dirty-state protection and no extra history entries.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/forms.test.ts",
-  "purpose": "Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.",
+  "purpose": "Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/forms.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

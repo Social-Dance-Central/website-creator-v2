@@ -6,7 +6,7 @@
   "path": "src/components/ui/progress.tsx",
   "purpose": "Minimal determinate progress-bar UI primitive (a muted track + primary-colored indicator) driven by a 0–100 `value`.",
   "confidence": "heuristic",
-  "reviewed_hash": "ff5515149cf4",
+  "reviewed_hash": "b98be54a5520",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/progress.tsx" language="tsx" blast_radius="medium" current_hash="ff5515149cf4" review_status="verified">
+<file_context path="src/components/ui/progress.tsx" language="tsx" blast_radius="medium" current_hash="b98be54a5520" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

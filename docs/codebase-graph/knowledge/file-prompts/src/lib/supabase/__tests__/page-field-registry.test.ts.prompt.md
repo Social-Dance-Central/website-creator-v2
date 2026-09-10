@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/page-field-registry.test.ts",
-  "purpose": "Assert every pageSchema key is covered by HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS or an explicit DB-column allowlist so a new page field cannot silently fail to persist.",
+  "purpose": "Assert every pageSchema key is covered by HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS or explicit column/recovery-field handling so a new page field cannot silently fail to persist.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -25,7 +25,7 @@
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Probe: add a fake key to pageSchema and this test must fail naming it; the reverse check catches registry keys no longer in the schema.
-- The column allowlist is intentionally small; extend it only for real pages_v2 columns or cross-boundary renames handled in adapters.ts.
+- Keep explicit exceptions narrow: dedicated columns/renames belong to the adapters; version and transient malformed-load recovery belong to the save/load protocol in queries.ts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

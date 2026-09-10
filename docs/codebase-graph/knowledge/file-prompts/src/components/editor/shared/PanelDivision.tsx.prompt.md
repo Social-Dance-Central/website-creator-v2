@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelDivision.tsx",
   "purpose": "Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.",
   "confidence": "verified",
-  "reviewed_hash": "c4a862435240",
+  "reviewed_hash": "7e7b06a1e73b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" blast_radius="medium" current_hash="c4a862435240" review_status="verified">
+<file_context path="src/components/editor/shared/PanelDivision.tsx" language="tsx" blast_radius="medium" current_hash="7e7b06a1e73b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

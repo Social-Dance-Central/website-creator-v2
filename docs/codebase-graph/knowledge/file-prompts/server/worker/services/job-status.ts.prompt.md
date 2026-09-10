@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/job-status.ts",
-  "purpose": "Update the export_jobs Supabase table row with a new status and optional error_message or metadata payload; swallows DB errors so job handlers never fail due to status-write failures.",
+  "purpose": "Persist export job state, timestamps, result metadata, and errors with visible failures.",
   "confidence": "verified",
-  "reviewed_hash": "782dfc093ef6",
+  "reviewed_hash": "5e26f17e92c6",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="782dfc093ef6" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="5e26f17e92c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,8 +65,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/index.ts (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -84,23 +86,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Column mapping: extra.error → error_message column; extra.result → metadata column (NOT columns named "error"/"result" — the schema uses different names per greenfield_schema.sql).
-- Status machine (export_jobs.status): queued → generating → generated → (pushing →) done | failed. The full allowed transitions are enforced by convention, not by DB constraints.
-- DB errors are caught and logged but never thrown; callers always continue regardless of whether the status write succeeded.
-- A new Supabase service-role client is created on every call (no connection pooling at this layer).
+Generating/pushing set start time; done/failed set completion time. Clear stale errors when advancing successfully. Database failures reject instead of falsely acknowledging status changes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 33–36 (error swallow): DB errors are caught and logged but never rethrown; a silent Supabase outage or misconfiguration will leave job rows stuck in intermediate states (generating/pushing) with no error recorded and no signal to operators (improvement-plan B6: error swallowing asymmetry).
-- Line 21 (getSupabaseServiceClient per call): a new Supabase client is instantiated on every updateJobStatus call; under high concurrency this creates many short-lived HTTP connections rather than reusing a pooled client.
-- No optimistic concurrency: two concurrent writes (e.g. generate-export and a retried pg-boss attempt) could overwrite each other's status without conflict detection.
+Retryable failures use queued; dead-letter exhaustion owns terminal failed status.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/__tests__/index.test.ts
 - server/worker/services/__tests__/job-status.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

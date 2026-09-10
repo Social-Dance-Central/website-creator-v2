@@ -23,7 +23,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Uses a local ephemeral TCP port with no real database or credentials. Allows 10 seconds for the configured 5-second connection deadline; always closes sockets and server.
+Run `npx vitest run server/web/services/__tests__/job-queue.test.ts`; preserve merged queue policy, repository authorization and publish monitoring contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

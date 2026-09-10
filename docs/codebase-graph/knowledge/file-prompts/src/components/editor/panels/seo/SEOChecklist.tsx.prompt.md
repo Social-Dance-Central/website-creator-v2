@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOChecklist.tsx",
   "purpose": "Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.",
   "confidence": "verified",
-  "reviewed_hash": "76f53ee3f55e",
+  "reviewed_hash": "3b941c386b9a",
   "symbols": {
     "SEOChecklist": {
       "purpose": "Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" blast_radius="medium" current_hash="76f53ee3f55e" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" blast_radius="medium" current_hash="3b941c386b9a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

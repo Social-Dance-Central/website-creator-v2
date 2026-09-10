@@ -53,8 +53,12 @@ export function EditorLanguageChip({ page, storeApi }: EditorLanguageChipProps) 
   const defaultLang = getLanguageByCode(defaultLanguage);
 
   const handleCopyFromDefault = () => {
-    const updated = copyFromDefault(page);
-    storeApi.getState().updatePage({ translations: updated.translations });
+    // Seed from the LIVE page: `page` is a render snapshot and `translations` is
+    // written back whole, so deriving it from the snapshot would revert every
+    // edit made since this render (C8).
+    storeApi.getState().updatePage((live) => ({
+      translations: copyFromDefault(live).translations,
+    }));
   };
 
   return (

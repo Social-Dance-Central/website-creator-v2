@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ToggleChip.tsx",
   "purpose": "Accessible binary on/off chip for the editor sidebar (hero display toggles etc.) — signals state via a check icon + fill/outline + aria-pressed, never colour alone (WCAG 1.4.1). Chrome-only tokens.",
   "confidence": "heuristic",
-  "reviewed_hash": "82f9fe2a1183",
+  "reviewed_hash": "eed16309bf9d",
   "symbols": {
     "ToggleChip": {
       "purpose": "Render a binary setting button with a check icon, visible selected styling and aria-pressed state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ToggleChip.tsx" language="tsx" blast_radius="medium" current_hash="82f9fe2a1183" review_status="verified">
+<file_context path="src/components/editor/shared/ToggleChip.tsx" language="tsx" blast_radius="medium" current_hash="eed16309bf9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

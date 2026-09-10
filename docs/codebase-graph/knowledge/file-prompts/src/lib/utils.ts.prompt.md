@@ -6,7 +6,7 @@
   "path": "src/lib/utils.ts",
   "purpose": "Export the cn() class-name merge helper (clsx + tailwind-merge) used across all UI components.",
   "confidence": "verified",
-  "reviewed_hash": "cfdd551b1879",
+  "reviewed_hash": "bbb079afeee6",
   "symbols": {
     "cn": {
       "purpose": "Merge class name inputs with clsx then deduplicate Tailwind classes with tailwind-merge.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/utils.ts" language="ts" blast_radius="high" current_hash="cfdd551b1879" review_status="verified">
+<file_context path="src/lib/utils.ts" language="ts" blast_radius="high" current_hash="bbb079afeee6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

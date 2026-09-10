@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.test.ts",
-  "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, and layout-clamping on section type changes.",
+  "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, layout-clamping on section type changes, replacePage dirty-marking, updatePage's live read-modify-write recipe, and the serialization-free history equality.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

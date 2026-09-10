@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ButtonSection.tsx",
   "purpose": "Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.",
   "confidence": "verified",
-  "reviewed_hash": "32c6a44da42a",
+  "reviewed_hash": "3422f4921c9f",
   "symbols": {
     "ButtonSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" blast_radius="medium" current_hash="32c6a44da42a" review_status="verified">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" blast_radius="medium" current_hash="3422f4921c9f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

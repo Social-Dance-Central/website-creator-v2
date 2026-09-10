@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroScrollIndicator.tsx",
   "purpose": "Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.",
   "confidence": "verified",
-  "reviewed_hash": "7304687a8c4d",
+  "reviewed_hash": "de131325be48",
   "symbols": {
     "HeroScrollIndicator": {
       "purpose": "Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" blast_radius="medium" current_hash="7304687a8c4d" review_status="verified">
+<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" blast_radius="medium" current_hash="de131325be48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

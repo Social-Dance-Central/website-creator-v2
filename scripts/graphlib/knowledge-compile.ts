@@ -672,13 +672,13 @@ function renderStaleness(s: StalenessInputs): string {
   lines.push("> `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.");
   lines.push("");
   lines.push(
-    "> Hashes are taken over the **normalised** source — comments, formatting and blank lines are stripped first —",
+    "> Hashes cover **normalised AST structure and literal text**, ignoring ordinary comments and formatting.",
   );
   lines.push(
-    "> so reformatting or documenting a file never marks it stale; only a token-level change does. Prompts and graph",
+    "> Behavior-changing newlines and JSX whitespace still change the hash. Prompts and graph",
   );
   lines.push(
-    "> parts carry no line numbers or line counts, so such an edit changes no committed artifact either. **Test files",
+    "> parts carry no line numbers or line counts, avoiding churn from harmless line shifts. **Test files",
   );
   lines.push(
     "> are untracked**: their prompt states what the test covers rather than a reviewed claim about behaviour, so they",

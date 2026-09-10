@@ -6,7 +6,7 @@
   "path": "server/web/instrument.ts",
   "purpose": "Initialize web Sentry through a Node ESM preload before the application module graph loads.",
   "confidence": "verified",
-  "reviewed_hash": "066d346d4e16",
+  "reviewed_hash": "a64a47c1204e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/instrument.ts" language="ts" blast_radius="medium" current_hash="066d346d4e16" review_status="verified">
+<file_context path="server/web/instrument.ts" language="ts" blast_radius="medium" current_hash="a64a47c1204e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
