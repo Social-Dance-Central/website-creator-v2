@@ -1,6 +1,14 @@
+/**
+ * The hosted `/:slug` route's WRAPPER contract: slug resolution, the fetch
+ * lifecycle (loading / not-found), the hard 404, and delegation to the single
+ * sub-page renderer (SectionPagePreview — the same component the exported site
+ * mounts). Shell/rendering behaviour is asserted in the SectionPagePreview
+ * tests; it must never be re-implemented here.
+ */
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
+import type { ReactElement } from "react";
 import type { Page, Section } from "@/types";
 
 beforeAll(() => {
@@ -36,6 +44,31 @@ vi.mock("@/lib/supabase/client", () => ({
 vi.mock("@/lib/supabase/queries", () => ({
   fetchPage: mockFetchPage,
 }));
+
+// Spy on the sub-page renderer while keeping its real implementation, so the
+// delegation contract can be asserted without stubbing out the rendered page.
+const { previewSpy } = vi.hoisted(() => ({ previewSpy: vi.fn() }));
+/** The subset of the renderer's props this route is contractually required to pass. */
+interface DelegatedPreviewProps {
+  page: Page;
+  slug: string;
+  isPreview?: boolean;
+  previewLanguage?: string;
+  onPreviewNavigate?: (slug: string | null) => void;
+  onSectionClick?: (sectionId: string) => void;
+  onBlogNavigate?: (slug: string) => void;
+}
+vi.mock("@/components/public/SectionPagePreview", async (importOriginal) => {
+  const actual = await importOriginal<{
+    SectionPagePreview: (props: DelegatedPreviewProps) => ReactElement | null;
+  }>();
+  return {
+    SectionPagePreview: (props: DelegatedPreviewProps) => {
+      previewSpy(props);
+      return actual.SectionPagePreview(props);
+    },
+  };
+});
 
 // Heavy child component mocks to keep tests fast and avoid deep deps
 vi.mock("@/components/public/sections/SectionRenderer", () => ({
@@ -183,6 +216,49 @@ describe("SectionPage — with page prop (preview mode)", () => {
     );
     // The section label "Blog" appears as a heading AND as a nav link
     expect(getAllByText("Blog").length).toBeGreaterThan(0);
+  });
+
+  it("delegates to SectionPagePreview with the resolved slug and callbacks", () => {
+    const onPreviewNavigate = vi.fn();
+    const onSectionClick = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/blog"]}>
+        <Routes>
+          <Route
+            path="/:slug"
+            element={
+              <SectionPage
+                page={MINIMAL_PAGE}
+                isPreview
+                previewSlug="blog"
+                previewLanguage="es"
+                onPreviewNavigate={onPreviewNavigate}
+                onSectionClick={onSectionClick}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const call = previewSpy.mock.calls.at(-1)?.[0] as Record<string, unknown> | undefined;
+    expect(call?.slug).toBe("blog");
+    expect(call?.page).toBe(MINIMAL_PAGE);
+    expect(call?.isPreview).toBe(true);
+    expect(call?.previewLanguage).toBe("es");
+    expect(call?.onPreviewNavigate).toBe(onPreviewNavigate);
+    expect(call?.onSectionClick).toBe(onSectionClick);
+  });
+
+  it("renders the real 404 (not a soft placeholder) when the slug has no sub-page", () => {
+    const { getByText } = render(
+      <MemoryRouter initialEntries={["/unknown-slug"]}>
+        <Routes>
+          <Route path="/:slug" element={<SectionPage page={MINIMAL_PAGE} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(getByText("404")).toBeTruthy();
+    expect(previewSpy).not.toHaveBeenCalled();
   });
 
   it("renders the NavigationHeader with visible sections", () => {

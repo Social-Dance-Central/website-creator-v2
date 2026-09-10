@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="high" current_hash="700921dec1a4" review_status="verified">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" blast_radius="medium" current_hash="700921dec1a4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,12 +45,10 @@
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -61,7 +59,6 @@
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
-- shares_data_with <- src/pages/SectionPage.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

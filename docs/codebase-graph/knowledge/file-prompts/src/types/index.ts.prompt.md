@@ -154,6 +154,7 @@
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
+- src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
