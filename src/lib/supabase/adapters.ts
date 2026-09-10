@@ -212,7 +212,12 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
       meta_title: appPage.seo_title,
       meta_description: appPage.seo_description,
       og_image_url: appPage.seo_image,
-      favicon_url: appPage.favicon,
+      // favicon_url intentionally NOT written here: `favicon` is already packed into
+      // hero_content via HERO_CONTENT_FIELDS above, and hero_content is the sole
+      // source the app/export pipeline reads from (page-adapter.ts's DEAD ON READ
+      // block; server/worker/templates/scaffold.ts resolves the exported <link
+      // rel="icon"> from hero_content.favicon, never from this column). Writing a
+      // second, never-read copy here was a dead write.
       settings: settingsJsonb,
     },
     sections: (appPage.sections ?? []).map((s) => appSectionToDb(s)),

@@ -82,7 +82,6 @@ interface SectionRendererProps {
   /** The resolved page — required for the "hero" section (synthetic hero page). */
   page?: Page;
   pageId?: string;
-  pageTitle?: string;
   isPreview?: boolean;
   /** Cards per row when this section is inside a card-grid row (2/3/4); undefined when full-width. */
   cardColumns?: number;
@@ -111,7 +110,6 @@ export function SectionRenderer({
   styleSettings,
   page,
   pageId,
-  pageTitle,
   isPreview = false,
   cardColumns,
   onBlogNavigate,
@@ -358,11 +356,8 @@ export function SectionRenderer({
             fields={toFormFields(readArr(c, "fields"))}
             submitLabel={readStr(c, "submitLabel")}
             successMessage={readStr(c, "successMessage")}
-            notificationEmail={readStr(c, "notificationEmail")}
-            emailSubject={readStr(c, "emailSubject")}
             pageId={pageId}
             sectionId={section.id}
-            pageTitle={pageTitle}
             spamProtection={toSpamProtection(readRaw(c, "spamProtection"))}
           />
         );
