@@ -73,7 +73,7 @@ function resolvePageRole(
  * List every page the current user can edit (owned + accepted-collaborator),
  * ordered most-recently-updated first. Relies on RLS — no explicit owner filter.
  * Each page carries the user's {@link PageRole}; pass the caller's global-admin
- * flag so non-owned pages tag as "admin" when applicable. Returns [] on error.
+ * flag so non-owned pages tag as "admin" when applicable. Failures reject.
  */
 export async function listMyPages(isAdmin = false): Promise<PageSummary[]> {
   const supabase = getSupabaseClient();
@@ -84,7 +84,7 @@ export async function listMyPages(isAdmin = false): Promise<PageSummary[]> {
 
   if (error) {
     logger.error("Failed to list pages", { error: error.message });
-    return [];
+    throw new Error("Could not load pages. Please try again.");
   }
 
   const {
@@ -169,6 +169,12 @@ export async function createPage(opts?: { title?: string; slug?: string }): Prom
   return newId;
 }
 
+export class IncompletePageError extends Error {
+  constructor(readonly recoveryData: unknown) {
+    super("Saved content could not be loaded safely. Download the original data before contacting support.");
+  }
+}
+
 export async function fetchPage(pageId: string): Promise<Page | null> {
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("get_full_page", { p_page_id: pageId });
@@ -184,7 +190,9 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     return null;
   }
 
-  const appPage = rpcResponseToAppPage(rpcData);
+  let appPage: ReturnType<typeof rpcResponseToAppPage>;
+  try { appPage = rpcResponseToAppPage(rpcData); }
+  catch { throw new IncompletePageError(rpcData); }
 
   // Try strict parse first
   const result = pageSchema.safeParse(appPage);
@@ -220,34 +228,43 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     // Cast: the lenient schema's `sections` union includes the unknown-section
     // shape, which the app `Section` type doesn't enumerate. Section content is
     // read defensively downstream, so a degraded section is safe to surface.
-    return lenientResult.data as unknown as Page;
+    return { ...lenientResult.data,
+      loadWarning: "Some saved content could not be loaded safely. Download the original data and reload before saving.",
+      recoveryData: rpcData,
+    } as unknown as Page;
   }
 
   logger.error("Page data failed validation even after lenient section parse", {
     pageId,
     errors: lenientResult.error.flatten().fieldErrors,
   });
-  return null;
+  throw new IncompletePageError(rpcData);
 }
 
-export async function savePage(page: Page): Promise<boolean> {
+export class SaveConflictError extends Error { override name = "SaveConflictError"; }
+
+export async function savePage(page: Page, baseline: Page = page): Promise<number> {
+  if (page.loadWarning || baseline.loadWarning) throw new Error(page.loadWarning ?? baseline.loadWarning);
+  if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
   const supabase = getSupabaseClient();
   const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
-
-  const { error } = await supabase.rpc("save_full_page", {
-    p_page_id: page.id,
-    p_page: pagePayload,
-    p_settings: settings,
-    p_sections: sections,
-    p_translations: translations,
-  });
-
+  const previous = appPageToDbWrites(baseline);
+  const { data, error } = await supabase.rpc("save_full_page_v2", {
+    p_page_id: page.id, p_page: pagePayload, p_settings: settings,
+    p_sections: sections, p_translations: translations, p_expected_version: baseline.version,
+    p_deletions: {
+      sections: previous.sections.filter(s => !sections.some(next => next.id === s.id)).map(s => s.id),
+      pageTranslations: previous.translations.page.filter(t => !translations.page.some(next => next.locale === t.locale)).map(t => t.locale),
+      sectionTranslations: previous.translations.sections.filter(t => !translations.sections.some(next => next.section_id === t.section_id && next.locale === t.locale))
+        .map(t => ({ section_id: t.section_id, locale: t.locale })),
+    },
+  }) as { data: unknown; error: { code?: string; message: string } | null };
   if (error) {
-    logger.error("Failed to save page", { pageId: page.id, error: error.message });
-    return false;
+    if (error.code === "40001") throw new SaveConflictError("This page changed in another session. Download your draft and reload to continue.");
+    throw new Error(error.message || "Couldn't save. Please try again.");
   }
-
-  return true;
+  if (typeof data !== "number") throw new Error("Save response was incomplete. Reload to check the saved page.");
+  return data;
 }
 
 export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {
@@ -260,12 +277,13 @@ export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {
 
   if (response.error) {
     logger.error("Failed to fetch blog posts", { pageId, error: response.error.message });
-    return [];
+    throw new Error("Could not load blog posts. Please try again.");
   }
 
-  return (response.data as unknown[]).flatMap((row) => {
+  return (response.data as unknown[]).map((row) => {
     const result = blogPostSchema.safeParse(row);
-    return result.success ? [result.data] : [];
+    if (!result.success) throw new Error("Some blog posts could not be loaded safely. Please contact support.");
+    return result.data;
   });
 }
 

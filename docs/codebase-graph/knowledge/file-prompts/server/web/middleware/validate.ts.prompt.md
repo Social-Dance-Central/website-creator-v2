@@ -52,6 +52,7 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)

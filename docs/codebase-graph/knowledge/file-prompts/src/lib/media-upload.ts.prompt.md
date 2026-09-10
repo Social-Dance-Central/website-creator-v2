@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/media-upload.ts",
-  "purpose": "Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.",
+  "purpose": "Upload page-scoped media with SVG sanitization and 200-item processing batches.",
   "confidence": "verified",
-  "reviewed_hash": "2ef273c720cf",
+  "reviewed_hash": "9f135fa3353a",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
@@ -18,6 +18,10 @@
     },
     "isAllowedImageType": {
       "purpose": "Return true if a MIME type is in the allowed-image set.",
+      "confidence": "verified"
+    },
+    "pageIdFromMediaUrl": {
+      "purpose": "Extract page identity from canonical public media URLs.",
       "confidence": "verified"
     },
     "sanitizeFilename": {
@@ -47,11 +51,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" loc="301" blast_radius="high" current_hash="2ef273c720cf" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" loc="377" blast_radius="high" current_hash="9f135fa3353a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.
+Upload page-scoped media with SVG sanitization and 200-item processing batches.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -62,14 +66,16 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 - [class] UploadError (line 12, exported) — Error thrown by the upload pipeline. [docstring]
 - [fn] uploadErrorMessage (line 28, exported) — The message to show a user for a failed upload: the friendly `userMessage` from an {@link UploadError}, or a generic fallback for anything unexpected (never the raw technical message — that stays in the logs). [docstring]
 - [fn] sanitizeFilename (line 68) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
-- [fn] uploadToR2 (line 94) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
-- [fn] enqueueTranscode (line 177) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
-- [fn] enqueueImageVariants (line 205, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
-- [fn] uploadImage (line 227, exported) — Validate MIME type and size, then upload an image to R2. [verified]
-- [fn] uploadVideo (line 248, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
-- [fn] uploadFile (line 273, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
-- [fn] isAllowedFileType (line 294, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (line 298, exported) — Return true if a MIME type is in the allowed-image set. [verified]
+- [fn] fetchUploadApi (line 95) — Honor the server's cooldown without retrying an already successful R2 PUT. [docstring]
+- [fn] uploadToR2 (line 130) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
+- [fn] pageIdFromMediaUrl (line 224) — Extract page identity from canonical public media URLs. [verified]
+- [fn] enqueueTranscode (line 235) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
+- [fn] enqueueImageVariants (line 263, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
+- [fn] uploadImage (line 302, exported) — Validate MIME type and size, then upload an image to R2. [verified]
+- [fn] uploadVideo (line 324, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
+- [fn] uploadFile (line 349, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
+- [fn] isAllowedFileType (line 370, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
+- [fn] isAllowedImageType (line 374, exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -107,25 +113,20 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- R2 is the ONLY upload path. There is no Supabase Storage fallback: `uploadToR2` throws a user-facing Error on every failure (not signed in, 429 rate limit, `configured:false`, or a failed PUT) and the three public fns propagate it. Callers must surface it (toast) rather than swallow it.
-- MIME type and size are validated before any network call; unsupported types or oversized files throw immediately.
-- sanitizeFilename is applied to every filename before it reaches storage, preventing path-traversal or special-char issues.
-- enqueueTranscode is fire-and-forget (errors swallowed); the upload URL is valid and returned immediately regardless.
-- Video uploads automatically enqueue an H.264+faststart transcode for Android/iOS compatibility.
-- A 429 from `/api/v1/upload-url` (the per-user `uploadLimiter`) is mapped to a friendly "too many uploads" message — batch gallery uploads fire one presign request per file, so the limiter ceiling must stay well above realistic batch sizes.
+Require page identity; never use an unowned shared fallback. Upload SVG through the server sanitizing endpoint. Preserve four-worker caller support, stable filenames, cancellable Retry-After waits and per-batch processing failure returns.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- `uploadToR2` throws on failure; do NOT reintroduce a `.catch(() => null)` + Supabase fallback. That fallback previously masked a per-user 429 as an admin-only failure (non-admins were rejected by the Supabase `media` bucket RLS while admins passed), producing a confusing "only admins can upload" bug with no visible error.
-- Error messages from `uploadToR2` are shown directly to users (toasts) — keep them human-readable, not raw HTTP dumps.
+Successful uploads must not be repeated during failed-file retry. A 200-item API cap is not a selection/gallery limit.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
+- src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/editor/shared/__tests__/ImageUpload.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx

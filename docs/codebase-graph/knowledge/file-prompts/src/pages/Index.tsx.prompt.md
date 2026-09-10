@@ -45,7 +45,7 @@ Render the SDC marketing landing page with animated starfield background and a l
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -4,22 +4,17 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.",
+  "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
   "confidence": "verified",
-  "reviewed_hash": "cd5c4c2c2dd9",
+  "reviewed_hash": "540211f19f36",
   "symbols": {
     "usePageCrud": {
-      "purpose": "Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store.",
+      "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
       "confidence": "verified"
     }
   },
   "edges_extra": [],
   "edge_overrides": [
-    {
-      "target": "src/lib/supabase/queries.ts::fetchPage",
-      "relationship": "calls",
-      "criticality": "high"
-    },
     {
       "target": "src/lib/supabase/queries.ts::savePage",
       "relationship": "calls",
@@ -30,11 +25,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="178" blast_radius="medium" current_hash="cd5c4c2c2dd9" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="191" blast_radius="medium" current_hash="540211f19f36" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.
+Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -42,18 +37,20 @@ Load editor pages with latest-request ordering and save only the submitted immut
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 21, exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store. [verified]
+- [fn] usePageCrud (line 24, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/supabase/queries.ts::fetchPage (calls, high)
 - -> src/lib/supabase/queries.ts::savePage (calls, high)
+- -> src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
+- -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
+- -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -85,16 +82,13 @@ Load editor pages with latest-request ordering and save only the submitted immut
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- loadPage queries recently updated owned pages first. Non-admins without owned pages receive an empty state; admins can fall back to a random existing page among at most 100 rows. Neither branch creates pages.
-- Each load increments a request generation. Only the latest generation may load a page, report errors, or clear isLoading; unmount invalidates pending loads. loadPage and loadPageById share this ordering.
-- Loading calls setPage, clears temporal history after the page mutation, and resets previewSlug to Main.
-- A WeakSet keyed by EditorStoreApi coordinates save RPCs across all hook instances. A concurrent save returns false without another RPC. The lock is released in finally.
-- savePage returns true and marks clean only when the successfully submitted immutable Page remains current. Completion or failure from another snapshot never changes current save state. A newer edit remains dirty, and callers must check the boolean before publishing.
+Share one active save promise per store, persist against expected revision and acknowledge only the submitted snapshot; return false if edits/navigation superseded it. Both default and explicit loads share a generation guard invalidated on unmount. Cached reads never replace dirty same-page drafts; malformed data stays recoverable.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Expected revisions come from the persisted baseline, never undo history. A save conflict pauses autosave until explicit recovery.
 - Save outcomes intentionally remain boolean: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. useEditorPublish shows its existing save-failure toast and aborts export; manual-save callers observe the store status.
 - Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
 - The admin random fallback samples only the first 100 available rows.
@@ -107,6 +101,8 @@ Load editor pages with latest-request ordering and save only the submitted immut
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`
+Supabase client and queries are fully mocked via vi.mock. Covers: savePage success/failure/throw/no-page; loadPage owned found, fetchPage null; loadPageById found/null/throw/isLoading lifecycle; loadPage non-admin empty state, admin random fallback, admin no pages anywhere.
 Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Covers baseline CRUD/auth/admin paths, two hook instances sharing the save lock, edits during save, stale success/failure/rejection after navigation, both load resolution orders, stale errors, default lookup supersession, and unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

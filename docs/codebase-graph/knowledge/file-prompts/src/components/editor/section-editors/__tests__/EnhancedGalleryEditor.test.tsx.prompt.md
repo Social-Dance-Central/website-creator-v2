@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx",
   "purpose": "Test EnhancedGalleryEditor settings selects, image add/remove/reorder/upload, alt-text/caption editing, caption/border/glow switches, and column visibility by layout.",
   "confidence": "verified",
-  "reviewed_hash": "5382237f50dc",
+  "reviewed_hash": "5aeaac22b71d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx" language="tsx" loc="431" blast_radius="low" current_hash="5382237f50dc" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx" language="tsx" loc="448" blast_radius="low" current_hash="5aeaac22b71d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Test EnhancedGalleryEditor settings selects, image add/remove/reorder/upload, al
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

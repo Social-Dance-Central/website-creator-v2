@@ -20,7 +20,7 @@ $$;
 -- Ordinary invoker helper; all database authorization remains in the real RPC.
 CREATE FUNCTION test_support.save(page_id uuid, section_id uuid, label text)
 RETURNS void LANGUAGE sql AS $$
-  SELECT public.save_full_page(
+  SELECT public.save_full_page_v2(
     page_id,
     jsonb_build_object('slug', 'updated-page'),
     jsonb_build_object('meta_title', label, 'settings', jsonb_build_object('marker', label)),
@@ -28,7 +28,9 @@ RETURNS void LANGUAGE sql AS $$
     jsonb_build_object(
       'page', jsonb_build_array(jsonb_build_object('locale', 'es', 'meta_title', label)),
       'sections', jsonb_build_array(jsonb_build_object('section_id', section_id, 'locale', 'es', 'label', label))
-    )
+    ),
+    (SELECT version FROM pages_v2 WHERE id = page_id),
+    '{}'::jsonb
   );
 $$;
 GRANT USAGE ON SCHEMA test_support TO anon, authenticated, service_role;

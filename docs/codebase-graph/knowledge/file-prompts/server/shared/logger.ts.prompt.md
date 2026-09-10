@@ -47,8 +47,8 @@ Provide structured server logs with request/job correlation, blank-level default
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
-- <- server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -82,11 +82,11 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - <- server/worker/services/github-push.ts::createBlobs (calls, medium)
 - <- server/worker/services/github-push.ts::createTree (calls, medium)
-- <- server/worker/services/github-push.ts::fetchWithRetry (calls, medium)
 - <- server/worker/services/github-push.ts::getExistingTree (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
+- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
 - …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

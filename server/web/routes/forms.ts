@@ -14,7 +14,10 @@ const router = Router();
 const submitFormSchema = z.object({
   pageId: z.string().uuid(),
   sectionId: z.string().uuid(),
-  formData: z.record(z.string(), z.unknown()),
+  formData: z.record(z.string().max(100), z.union([
+    z.string().max(10000), z.boolean(), z.number().finite(),
+    z.array(z.string().max(1000)).max(100), z.null(),
+  ])).refine((data) => Object.keys(data).length <= 100),
 });
 
 type SubmitFormBody = z.infer<typeof submitFormSchema>;
@@ -123,6 +126,10 @@ router.post(
       return;
     }
     const { notificationEmail, emailSubject, formTitle, fields } = config;
+    if (fields && (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
+        fields.some((field) => field.required && (formData[field.id] == null || formData[field.id] === "" || formData[field.id] === false)))) {
+      res.status(400).json({ error: "Invalid form values" }); return;
+    }
 
     // v1 parity: with no recipient configured, log and succeed (no email sent).
     if (!notificationEmail) {
@@ -144,7 +151,7 @@ router.post(
       getLogger().warn(
         "RESEND_API_KEY not configured - form submission logged only, email not sent",
       );
-      res.json({ success: true, warning: "Email not sent (no API key)" });
+      res.status(503).json({ success: false, error: "Form delivery is temporarily unavailable" });
       return;
     }
 

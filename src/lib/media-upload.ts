@@ -84,6 +84,42 @@ interface UploadUrlResponse {
   key?: string;
 }
 
+/** Bulk uploads use stable unique names and can wait for a rate-limit window. */
+export interface ImageUploadOptions {
+  filename?: string;
+  signal?: AbortSignal;
+  retryRateLimit?: boolean;
+}
+
+/** Honor the server's cooldown without retrying an already successful R2 PUT. */
+async function fetchUploadApi(
+  url: string,
+  init: RequestInit,
+  retryRateLimit = false,
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, init);
+    if (response.status !== 429 || !retryRateLimit || attempt === 3) return response;
+    const header = response.headers.get("Retry-After");
+    const seconds = header === null ? NaN : Number(header);
+    const delay = Number.isFinite(seconds)
+      ? seconds * 1000
+      : header ? Date.parse(header) - Date.now() : NaN;
+    const waitMs = Number.isFinite(delay) ? Math.max(1000, delay) : 60_000;
+    await new Promise<void>((resolve, reject) => {
+      const signal = init.signal;
+      if (signal?.aborted) { reject(new DOMException("Upload cancelled", "AbortError")); return; }
+      const timer = setTimeout(() => { signal?.removeEventListener("abort", abort); resolve(); }, waitMs);
+      function abort() {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+        reject(new DOMException("Upload cancelled", "AbortError"));
+      }
+      signal?.addEventListener("abort", abort, { once: true });
+    });
+  }
+}
+
 /**
  * Upload a file directly from the browser → Cloudflare R2 via a server-issued
  * presigned URL. This is the sole upload path — there is no Supabase Storage
@@ -91,7 +127,7 @@ interface UploadUrlResponse {
  * rate limited, R2 not configured, or the PUT itself failing) so callers can
  * surface it instead of silently doing nothing.
  */
-async function uploadToR2(file: File, path: string): Promise<UploadResult> {
+async function uploadToR2(file: File, path: string, options: ImageUploadOptions = {}): Promise<UploadResult> {
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -102,20 +138,36 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
     );
   }
 
-  const safeName = sanitizeFilename(file.name);
+  // Accept existing caller path shapes, but never create unowned/shared objects.
+  const pageId = path.match(/^(?:pages\/)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i)?.[1];
+  if (!pageId) throw new UploadError("Missing upload page identity", "Open a saved page before uploading files.");
+  const safeName = sanitizeFilename(options.filename ?? file.name);
 
-  const res = await fetch("/api/v1/upload-url", {
+  if (file.type === "image/svg+xml") {
+    if (file.size > 2 * 1024 * 1024) throw new UploadError("SVG exceeds 2 MB", "Please choose an SVG smaller than 2 MB.");
+    const response = await fetchUploadApi("/api/v1/upload-svg", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ pageId, filename: safeName, svg: await file.text() }), signal: options.signal,
+    }, options.retryRateLimit);
+    if (!response.ok) throw new UploadError("SVG processing failed", "We couldn't safely upload this SVG. Please try another image.");
+    const result = await response.json() as { publicUrl?: string };
+    if (!result.publicUrl) throw new UploadError("Missing SVG URL", "SVG upload failed. Please retry.");
+    return { url: result.publicUrl, filename: safeName };
+  }
+
+  const res = await fetchUploadApi("/api/v1/upload-url", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      path,
+      pageId,
       filename: safeName,
       contentType: file.type,
     }),
-  });
+    signal: options.signal,
+  }, options.retryRateLimit);
 
   if (res.status === 429) {
     throw new UploadError(
@@ -147,6 +199,7 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
       method: "PUT",
       headers: { "Content-Type": file.type },
       body: file,
+      signal: options.signal,
     });
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
@@ -168,6 +221,11 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
   };
 }
 
+function pageIdFromMediaUrl(url: string): string | undefined {
+  try { return new URL(url).pathname.match(/\/pages\/([0-9a-f-]{36})\//i)?.[1]; }
+  catch { return undefined; }
+}
+
 /**
  * Ask the server to re-encode a just-uploaded video to a web-safe form
  * (H.264 + faststart) so it plays on Android/iOS. Fire-and-forget: any failure
@@ -186,7 +244,7 @@ async function enqueueTranscode(url: string): Promise<void> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, pageId: pageIdFromMediaUrl(url) }),
     });
   } catch (error) {
     logger.warn("Transcode enqueue failed (non-fatal)", {
@@ -202,31 +260,49 @@ async function enqueueTranscode(url: string): Promise<void> {
  * failure is swallowed — at worst the renderer falls back to Cloudflare. Only
  * meaningful for R2-hosted raster uploads; the server drops other URLs.
  */
-export async function enqueueImageVariants(urls: string[]): Promise<void> {
-  if (urls.length === 0) return;
+export async function enqueueImageVariants(urls: string[], signal?: AbortSignal): Promise<string[]> {
+  if (urls.length === 0) return [];
+  const pending = [...new Set(urls)];
+  const failed: string[] = [];
   try {
     const supabase = getSupabaseClient();
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
-    if (!token) return;
-    await fetch("/api/v1/generate-image-variants", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ urls }),
-    });
+    if (!token) return pending;
+    for (let offset = 0; offset < pending.length; offset += 200) {
+      const batch = pending.slice(offset, offset + 200);
+      try {
+        const res = await fetchUploadApi("/api/v1/generate-image-variants", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ urls: batch, pageId: pageIdFromMediaUrl(batch[0] ?? "") }),
+          signal,
+        }, true);
+        if (!res.ok) throw new Error(`Image processing request failed (HTTP ${String(res.status)})`);
+        const body = await res.json() as { reason?: string };
+        if (body.reason) throw new Error(body.reason);
+      } catch (error) {
+        failed.push(...batch);
+        logger.warn("Image variant enqueue failed (non-fatal)", { error: String(error) });
+        if (signal?.aborted) return [...failed, ...pending.slice(offset + 200)];
+      }
+    }
   } catch (error) {
     logger.warn("Image variant enqueue failed (non-fatal)", {
       error: error instanceof Error ? error.message : String(error),
     });
+    return pending;
   }
+  return failed;
 }
 
 export async function uploadImage(
   file: File,
   path: string,
+  options?: ImageUploadOptions,
 ): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new UploadError(
@@ -242,7 +318,7 @@ export async function uploadImage(
     );
   }
 
-  return uploadToR2(file, path);
+  return uploadToR2(file, path, options);
 }
 
 export async function uploadVideo(

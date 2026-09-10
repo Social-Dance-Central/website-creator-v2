@@ -445,7 +445,7 @@ describe("parseArgs", () => {
       mode: "migrate",
       pageId: TARGET,
       apply: false,
-      skipDelete: false,
+      skipDelete: true,
     });
   });
 

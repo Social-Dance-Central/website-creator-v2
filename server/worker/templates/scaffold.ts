@@ -10,167 +10,37 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 
-// ── Dependency lists (inlined from oldeditor/server/config/sharedDependencies.ts) ────
-
-const EDITOR_ONLY_DEPENDENCIES = new Set([
-  "@supabase/supabase-js",
-  "@supabase/ssr",
-  "@lovable.dev/cloud-auth-js",
-  "@dnd-kit/core",
-  "@dnd-kit/sortable",
-  "@dnd-kit/utilities",
-  "@tanstack/react-query",
-  "@tiptap/extension-color",
-  "@tiptap/extension-image",
-  "@tiptap/extension-link",
-  "@tiptap/extension-text-align",
-  "@tiptap/extension-text-style",
-  "@tiptap/extension-underline",
-  "@tiptap/react",
-  "@tiptap/starter-kit",
-  "jose",
-  "express",
-  "resend",
-  "@aws-sdk/client-s3",
-  "@aws-sdk/s3-request-presigner",
-  "tsx",
-  "next-themes",
-  "jszip",
-  "@testing-library/dom",
-  "@testing-library/jest-dom",
-  "@testing-library/react",
-  "@testing-library/user-event",
-  "vitest",
-  "jsdom",
-  "@types/dompurify",
-  "@types/express",
-  // New-editor extras not in oldeditor list
-  "pg-boss",
-  "helmet",
-  "cors",
-  "express-rate-limit",
-  "@sentry/node",
-  "@sentry/react",
-  "immer",
-  "zundo",
-  "zustand",
-  // Worker-only: resizes uploaded images into WebP variants. Never used by the
-  // exported static site (a heavy native/libvips dep), so keep it out of exports.
-  "sharp",
-  // Worker-only: consumed solely by server/worker/jobs/transcode-video.ts to
-  // re-encode uploaded videos. Each ships a large platform-specific native binary
-  // (~80 MB combined) via postinstall. The exported static site never invokes
-  // ffmpeg, so keep them out of exports (same rationale as sharp above).
-  "ffmpeg-static",
-  "ffprobe-static",
-]);
-
-const EXPORT_DEV_DEPENDENCIES = [
-  "@tailwindcss/vite",
-  "@types/node",
-  "@types/react",
-  "@types/react-dom",
-  "@vitejs/plugin-react-swc",
-  "shadcn",
-  "tailwindcss",
-  "typescript",
-  "vite",
-];
-
-function shouldIncludeInExport(name: string): boolean {
-  return !EDITOR_ONLY_DEPENDENCIES.has(name);
-}
-
-// ── Package.json generator ────────────────────────────────────────────────────
-
-function getMainPackageJson(): {
-  dependencies: Record<string, string>;
-  devDependencies: Record<string, string>;
-} {
-  try {
-    const packagePath = join(process.cwd(), "package.json");
-    const content = readFileSync(packagePath, "utf8");
-    return JSON.parse(content) as {
-      dependencies: Record<string, string>;
-      devDependencies: Record<string, string>;
-    };
-  } catch {
-    getLogger().warn("could not read main package.json, using fallback versions");
-    return { dependencies: {}, devDependencies: {} };
-  }
-}
-
-function getExportDependencies(): Record<string, string> {
-  const mainPkg = getMainPackageJson();
-  const deps: Record<string, string> = {};
-
-  for (const [name, version] of Object.entries(mainPkg.dependencies)) {
-    if (shouldIncludeInExport(name)) {
-      deps[name] = version;
-    }
-  }
-
-  // Add express for the static server. Pinned EXACT (not a caret) because exported
-  // repos install lockfile-less on Railway — a range floats to the newest published
-  // version at each build. Express 4.x line (the exported server.js targets v4, not
-  // the editor's v5). Bump this deliberately.
-  deps["express"] = "4.22.2";
-
-  return deps;
-}
-
-function getExportDevDependencies(): Record<string, string> {
-  const mainPkg = getMainPackageJson();
-  const deps: Record<string, string> = {};
-
-  for (const name of EXPORT_DEV_DEPENDENCIES) {
-    const ver = mainPkg.devDependencies[name];
-    if (ver) {
-      deps[name] = ver;
-    }
-  }
-
-  // Exact-pinned for the same lockfile-less reason as express/jsdom below.
-  deps["@types/express"] = "4.17.25";
-
-  // jsdom powers the build-time prerender pass (prerender.mjs). Pinned EXACT because
-  // exported repos install lockfile-less on Railway (a caret would float to the
-  // newest published version at build time). It is a build-only dep — `npm prune
-  // --omit=dev` drops it after the build, so it never ships in the served site.
-  deps["jsdom"] = "26.1.0";
-
-  return deps;
-}
-
+// Explicit, reviewed export manifest and lockfile. Never inherit new editor dependencies.
+const exportPackageDir = join(process.cwd(), "server/worker/export-package");
 export function generatePackageJson(): string {
-  return JSON.stringify(
-    {
-      name: "exported-website",
-      private: true,
-      version: "0.0.0",
-      type: "module",
-      engines: {
-        node: ">=24",
-      },
-      scripts: {
-        dev: "vite",
-        // Three-stage static build: client bundle → SSR bundle of the entry-server
-        // → prerender each route into dist/<route>/index.html (fills #root with real
-        // HTML so crawlers/first-paint see content; the client then hydrates).
-        build:
-          "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node prerender.mjs",
-        preview: "vite preview",
-        start: "node server.js",
-      },
-      dependencies: getExportDependencies(),
-      devDependencies: getExportDevDependencies(),
-    },
-    null,
-    2,
-  );
+  return readFileSync(join(exportPackageDir, "package.json"), "utf8");
 }
-
 export const PACKAGE_JSON = generatePackageJson();
+export const PACKAGE_LOCK_JSON = readFileSync(join(exportPackageDir, "package-lock.json"), "utf8");
+export const EXPORT_DOCKERFILE = `FROM node:24.21.0-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+FROM node:24.21.0-bookworm-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app/package.json ./
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/server.js ./server.js
+USER node
+EXPOSE 8080
+CMD ["node", "server.js"]
+`;
+export const EXPORT_RAILWAY_TOML = `[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+[deploy]
+startCommand = "node server.js"
+healthcheckPath = "/"
+`;
 
 export const RAILPACK_JSON = JSON.stringify(
   {
@@ -365,6 +235,7 @@ export function generateServerJs(
   canonicalHost = "",
   excludePaths: string[] = [],
   allowedRecipients: string[] = [],
+  formConfigs: Record<string, Record<string, unknown>> = {},
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -447,6 +318,7 @@ app.use(express.json({ limit: "10mb" }));
 // an address in this set, so a crafted request cannot turn the customer's verified sending
 // domain into an open relay to an arbitrary recipient. Empty = no form recipient configured.
 const ALLOWED_RECIPIENTS = new Set(${JSON.stringify(normalizedRecipients)});
+const FORM_CONFIGS = ${JSON.stringify(formConfigs)};
 
 // Escape user-controlled text before interpolating it into the notification email HTML, so a
 // submitted field label/value (or the form/page title) cannot inject markup into the mail.
@@ -484,6 +356,7 @@ function formRateLimited(ip) {
 
   const entry = formHits.get(key);
   if (!entry || entry.resetAt <= now) {
+    if (formHits.size >= 10000 && !formHits.has(key)) return true;
     formHits.set(key, { count: 1, resetAt: now + FORM_WINDOW_MS });
     return false;
   }
@@ -500,11 +373,22 @@ app.post("/api/v1/submit-form", async (req, res) => {
       return res.status(429).json({ error: "Too many form submissions" });
     }
 
-    const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body || {};
+    const { sectionId, formData } = req.body || {};
+    const config = typeof sectionId === "string" && Object.hasOwn(FORM_CONFIGS, sectionId) ? FORM_CONFIGS[sectionId] : null;
+    if (!config) return res.status(404).json({ error: "Form not found" });
+    const { notificationEmail, emailSubject, formTitle, fields = [], pageTitle } = config;
 
     // Reject malformed payloads before doing any work.
     if (typeof formData !== "object" || formData === null || Array.isArray(formData)) {
       return res.status(400).json({ error: "Invalid form data" });
+    }
+    if (Object.keys(formData).length > 100 || Object.entries(formData).some(([key, value]) =>
+      !fields.some(f => f.id === key) || !(value == null || typeof value === "boolean" ||
+        (typeof value === "number" && Number.isFinite(value)) ||
+        (typeof value === "string" && value.length <= 10000) ||
+        (Array.isArray(value) && value.length <= 100 && value.every(v => typeof v === "string" && v.length <= 1000)))) ||
+      fields.some(f => f.required && (formData[f.id] == null || formData[f.id] === "" || formData[f.id] === false))) {
+      return res.status(400).json({ error: "Invalid form values" });
     }
     if (fields != null && !Array.isArray(fields)) {
       return res.status(400).json({ error: "Invalid fields" });
@@ -514,7 +398,7 @@ app.post("/api/v1/submit-form", async (req, res) => {
     // recipient is configured, so we log and succeed without sending (same as before).
     const recipient = typeof notificationEmail === "string" ? notificationEmail.trim().toLowerCase() : "";
     if (!recipient || ALLOWED_RECIPIENTS.size === 0) {
-      console.log("Form data (no email configured):", formData);
+      console.log("Form received without configured email");
       return res.json({ success: true });
     }
     if (!ALLOWED_RECIPIENTS.has(recipient)) {
@@ -527,7 +411,7 @@ app.post("/api/v1/submit-form", async (req, res) => {
 
     if (!RESEND_API_KEY) {
       console.warn("RESEND_API_KEY not configured - form data logged only");
-      return res.json({ success: true, warning: "Email not sent - API key not configured" });
+      return res.status(503).json({ success: false, error: "Form delivery is temporarily unavailable" });
     }
 
     const rows = (fields && fields.length)
@@ -546,6 +430,7 @@ app.post("/api/v1/submit-form", async (req, res) => {
     const safeFormTitle = escapeHtml(formTitle || "Form Submission");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + RESEND_API_KEY,

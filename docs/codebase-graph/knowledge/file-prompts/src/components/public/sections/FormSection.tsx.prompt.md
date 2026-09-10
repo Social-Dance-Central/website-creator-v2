@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/FormSection.tsx",
-  "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
+  "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "71881eb36df3",
+  "reviewed_hash": "68c7a80d7936",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="482" blast_radius="medium" current_hash="71881eb36df3" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="462" blast_radius="medium" current_hash="68c7a80d7936" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.
+Submit public form values by saved page and section identity.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -93,12 +93,14 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Send only pageId, sectionId and formData. Notification recipient, subject and definitions are resolved server-side. Preserve public validation and success/failure UI.
 Submits pageId, sectionId, formData and compatibility metadata to POST /api/v1/submit-form, shared by hosted and exported servers. Hosted requests require valid UUIDs and a visible form on a published page; base stored settings determine recipient/subject/title/labels, ignoring submitted metadata. Exported handlers validate recipients against generated allowlists, including translated recipients, so retain compatibility payload fields. File inputs embed data URLs in JSON. usePreviewDocument targets hidden inputs inside preview documents.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not reintroduce client-selected email recipients or metadata as authority.
 Client honeypot/time checks are convenience defenses, not server authorization. Hosted translated display content does not select a different delivery recipient. FileReader loads complete files into JSON, so large inputs can exceed body limits.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/push-to-github.ts",
-  "purpose": "Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.",
+  "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
   "confidence": "verified",
-  "reviewed_hash": "dd1938dfca57",
+  "reviewed_hash": "cf5a95aa6212",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,11 +26,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="90" blast_radius="high" current_hash="dd1938dfca57" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="92" blast_radius="high" current_hash="cf5a95aa6212" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.
+Publish a durable export artifact or legacy inline files and propagate retryable failures.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -38,7 +38,7 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 10, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
+- [fn] handlePushToGitHub (line 11, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,6 +47,7 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
@@ -54,6 +55,7 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 - -> server/shared/github-auth.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
+- -> server/worker/services/export-artifact.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
 - -> server/worker/services/job-status.ts (imports, medium)
 - -> server/worker/services/local-fs-sink.ts (imports, medium)
@@ -77,22 +79,19 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Requires GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID in env; throws (→ failed) if any are absent.
-- Status transitions: (generated) → pushing → done | failed. The `done` state is the terminal success state for the full export+push pipeline.
-- On error: updateJobStatus→failed is called then the error is rethrown so pg-boss can record/retry the job.
-- The function returns the commitUrl string on success (consumed by the worker dispatcher for logging).
+Load artifact manifests inside the retryable handler; legacy ExportFile arrays remain supported during rollout. Update pushing/done metadata. Failure returns to queued and rethrows; exhausted jobs are finalized by failed-jobs.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 62–66: error is rethrown after updateJobStatus→failed; if updateJobStatus itself throws, the rethrow is suppressed and pg-boss sees the updateJobStatus error instead of the original push error.
-- No retry orchestration at this layer — pg-boss retry policy (configured in index.ts) governs retries; the handler itself does not limit re-entrancy.
+Do not swallow provider failures or mark a retryable attempt as permanently failed.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/push-to-github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

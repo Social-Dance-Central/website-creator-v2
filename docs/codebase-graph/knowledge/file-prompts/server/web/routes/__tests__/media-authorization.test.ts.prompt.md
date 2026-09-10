@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/media-authorization.test.ts",
   "purpose": "Verify media deletion with real authentication/admin middleware and mocked external Supabase/R2 boundaries.",
   "confidence": "verified",
-  "reviewed_hash": "bc953554bfac",
+  "reviewed_hash": "1eaab88a55db",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" loc="82" blast_radius="low" current_hash="bc953554bfac" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/media-authorization.test.ts" language="ts" loc="86" blast_radius="low" current_hash="1eaab88a55db" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,12 +25,14 @@ Verify media deletion with real authentication/admin middleware and mocked exter
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
+- server/web/middleware/auth.ts
 - server/web/routes/media.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/media-authorization.test.ts`. Reset cached authentication between fixtures; preserve authorization and retry propagation checks with the combined API contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -58,6 +58,7 @@ beforeEach(() => {
   envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
   savedDatabaseUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "postgres://localhost/test";
 });
 
 afterEach(() => {
@@ -125,7 +126,7 @@ describe("POST /exports", () => {
     expect(res.body).toEqual({ error: "Failed to create export job" });
   });
 
-  it("202s with a jobId when insert succeeds and DATABASE_URL is unset", async () => {
+  it("503s without inserting a stranded job when the queue is unavailable", async () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
       makeSupabaseClient({
@@ -137,9 +138,9 @@ describe("POST /exports", () => {
       .post("/api/v1/exports")
       .send({ pageId: VALID_UUID });
 
-    expect(res.status).toBe(202);
-    expect(typeof res.body.jobId).toBe("string");
-    expect(res.body.jobId.length).toBeGreaterThan(0);
+    expect(res.status).toBe(503);
+    expect(res.body.jobId).toBeUndefined();
+    expect(createClientMock).not.toHaveBeenCalled();
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
@@ -194,7 +195,7 @@ describe("GET /exports/:id", () => {
   it("404s when the export job is not found", async () => {
     createClientMock.mockReturnValue(
       makeSupabaseClient({
-        tableResults: { export_jobs: { data: null, error: { message: "missing" } } },
+        tableResults: { export_jobs: { data: null, error: { code: "PGRST116", message: "missing" } } },
       }),
     );
     const res = await request(makeApp()).get("/api/v1/exports/abc");
@@ -217,6 +218,7 @@ describe("GET /exports/:id", () => {
 });
 
 describe("POST /exports: with targetRepo field", () => {
+  beforeEach(() => { process.env.DATABASE_URL = "postgres://localhost/test"; });
   it.each(["owner/repo", "../repo", ".", "..", "repo?x=1", "repo#fragment", " "])(
     "rejects invalid repository destination %j before any database or queue work", async (targetRepo) => {
       const client = makeSupabaseClient();
@@ -257,7 +259,7 @@ describe("POST /exports: with targetRepo field", () => {
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
-  it("202s and includes jobId when targetRepo is provided and DATABASE_URL is unset", async () => {
+  it("503s when a target repository is provided but the queue is unavailable", async () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
       makeSupabaseClient({
@@ -273,8 +275,8 @@ describe("POST /exports: with targetRepo field", () => {
       .post("/api/v1/exports")
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
 
-    expect(res.status).toBe(202);
-    expect(typeof res.body.jobId).toBe("string");
+    expect(res.status).toBe(503);
+    expect(res.body.jobId).toBeUndefined();
     expect(sendSpy).not.toHaveBeenCalled();
   });
 

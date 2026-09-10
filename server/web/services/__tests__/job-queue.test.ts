@@ -97,7 +97,7 @@ describe("shared pg-boss instance lifecycle (mocked pg-boss)", () => {
 
     await mod.enqueue("generate-export", { jobId: "j2" });
     expect(ctor).toHaveBeenCalledTimes(2);
-    expect(send).toHaveBeenCalledWith("generate-export", { jobId: "j2" });
+    expect(send).toHaveBeenCalledWith("generate-export", { jobId: "j2" }, expect.objectContaining({ retryLimit: 3, deadLetter: "failed-jobs" }));
     await mod.stopWebBoss();
   });
 

@@ -116,9 +116,11 @@ current definition first:
 rg -l 'save_full_page' supabase/migrations | sort | tail -1
 ```
 
-**`save_full_page` is full-replace.** It deletes every section that is absent from `p_sections`, and
-`p_settings` overwrites the settings row wholesale. Any caller that does not round-trip the existing
-document destroys the parts it did not send. The same applies to `import_full_page`.
+**The editor uses `save_full_page_v2` with an expected revision and explicit deletion tombstones.**
+Missing sections/translations are preserved, stale revisions fail, and cross-page section IDs
+abort the transaction. The legacy `save_full_page` returns a reload-required error and
+`import_full_page` has been removed. Settings still overwrite their row wholesale, so save the
+complete loaded settings snapshot. See `docs/recovery-and-release.md` for rollout compatibility.
 
 ### Adding a column that the editor must read and write
 

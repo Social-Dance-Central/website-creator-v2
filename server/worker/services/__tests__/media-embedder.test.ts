@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../../../shared/safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit & { timeoutMs?: number }) => fetch(url, { ...options, signal: options?.signal ?? AbortSignal.timeout(options?.timeoutMs ?? 20_000) }) }));
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { mkdtempSync, rmSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";

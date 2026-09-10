@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
+  "purpose": "Maintain editor drafts, persisted save baselines and conflict/error state across concurrent editing.",
   "confidence": "verified",
-  "reviewed_hash": "03b7abd04cd5",
+  "reviewed_hash": "6122b246f02e",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="435" blast_radius="high" current_hash="03b7abd04cd5" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="449" blast_radius="high" current_hash="6122b246f02e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.
+Maintain editor drafts, persisted save baselines and conflict/error state across concurrent editing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,8 +35,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection (line 69) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createEditorStore (line 85, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
+- [fn] createNewSection (line 73) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
+- [fn] createEditorStore (line 89, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,7 +91,9 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
+- <- src/components/editor/SaveRecovery.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
+- <- src/hooks/editor/use-autosave.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
@@ -132,6 +134,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and resets recovery state.
 - createEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
 - setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline.
@@ -142,6 +145,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Do not copy stale revision values out of undo history or mark edits made during a request saved.
 - Keep history wrappers inside the store factory so keyboard, toolbar, and rollback callers all receive the same save-state reconciliation. No-op undo/redo must preserve saveStatus and history depth.
 - Page equality serializes changed nested values, which can be expensive for large pages. Duplicate actions JSON-clone their serializable section data.
 <!-- SEMANTIC:END danger-zones -->
@@ -156,6 +160,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
+- src/hooks/editor/__tests__/use-autosave.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
@@ -165,6 +170,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/store/__tests__/editor-store.test.ts`
+- Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
 Run: `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts src/hooks/editor/__tests__/use-auto-backup.test.ts src/components/editor/panels/__tests__/SectionsPanel.test.tsx`. Includes save→undo/redo dirty-state protection and no extra history entries.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

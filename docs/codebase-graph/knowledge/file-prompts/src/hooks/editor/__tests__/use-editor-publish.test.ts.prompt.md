@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/__tests__/use-editor-publish.test.ts",
   "purpose": "Verify publishing saves the current snapshot first, aborts superseded edits, blocks overlap and preserves user-facing outcome notifications.",
   "confidence": "verified",
-  "reviewed_hash": "ca4c6941f720",
+  "reviewed_hash": "dad3c04711b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-editor-publish.test.ts" language="ts" loc="137" blast_radius="low" current_hash="ca4c6941f720" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-editor-publish.test.ts" language="ts" loc="137" blast_radius="low" current_hash="dad3c04711b6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -34,7 +34,7 @@ Verify publishing saves the current snapshot first, aborts superseded edits, blo
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Use a real editor store and real usePageCrud for the edit-during-save regression; mock only persistence/export transport and toasts. Other cases cover download-only exports with blank, whitespace-only or unset repository names; trimming nonempty repository names; busy state; overlap; thrown failures; success download action; and failed job status.
+Run `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts`; preserve merged queue policy, repository authorization and publish monitoring contracts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

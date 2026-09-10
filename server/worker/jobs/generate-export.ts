@@ -1,23 +1,24 @@
 import { createClient } from "@supabase/supabase-js";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { getR2Client } from "../../shared/r2-client.js";
 import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
+import { createExportArtifact } from "../services/export-artifact.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
-import type { ExportFile } from "../services/github-push.js";
 
 /** Payload handed to the push-to-github queue when a target repo is set. */
 export interface PushToGitHubPayload {
   jobId: string;
   targetRepo: string;
-  files: ExportFile[];
+  artifactKey: string;
 }
 
 /**
@@ -66,16 +67,9 @@ async function uploadFileToR2(
   jobId: string,
   file: InMemoryFile,
 ): Promise<string> {
-  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
 
-  const client = new S3Client({
-    region: "auto",
-    endpoint: env.R2_ENDPOINT,
-    credentials: {
-      accessKeyId: env.R2_ACCESS_KEY ?? "",
-      secretAccessKey: env.R2_SECRET_KEY ?? "",
-    },
-  });
+  const client = getR2Client(env.R2_ENDPOINT, env.R2_ACCESS_KEY, env.R2_SECRET_KEY);
 
   const key = `exports/${jobId}/${file.path}`;
   const body =
@@ -120,17 +114,10 @@ async function uploadDiskFileToR2(
   jobId: string,
   file: DiskFile,
 ): Promise<string> {
-  const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
   const { readFileSync } = await import("node:fs");
 
-  const client = new S3Client({
-    region: "auto",
-    endpoint: env.R2_ENDPOINT,
-    credentials: {
-      accessKeyId: env.R2_ACCESS_KEY ?? "",
-      secretAccessKey: env.R2_SECRET_KEY ?? "",
-    },
-  });
+  const client = getR2Client(env.R2_ENDPOINT, env.R2_ACCESS_KEY, env.R2_SECRET_KEY);
 
   const key = `exports/${jobId}/${file.path}`;
   const body = readFileSync(file.diskPath);
@@ -157,29 +144,6 @@ async function uploadDiskFileToR2(
   return key;
 }
 
-// ── Export-file conversion (for GitHub push) ───────────────────────────────────
-
-/**
- * Convert generated webapp output into the `ExportFile[]` shape the GitHub
- * push expects. Text files are passed through (`utf8` → `utf-8`); media files
- * are read from disk and base64-encoded.
- */
-function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFile[] {
-  const text: ExportFile[] = files.map((f) => ({
-    path: f.path,
-    content: f.content,
-    encoding: f.encoding === "base64" ? "base64" : "utf-8",
-  }));
-
-  const media: ExportFile[] = mediaFiles.map((f) => ({
-    path: f.path,
-    content: readFileSync(f.diskPath).toString("base64"),
-    encoding: "base64",
-  }));
-
-  return [...text, ...media];
-}
-
 // ── Main handler ──────────────────────────────────────────────────────────────
 
 export async function handleGenerateExport(
@@ -187,6 +151,8 @@ export async function handleGenerateExport(
   enqueuePushToGitHub?: EnqueuePushToGitHub,
 ): Promise<void> {
   getLogger().info("starting generate-export job");
+
+  const exportDir = join(tmpdir(), `export-${jobId}`);
 
   // 1. Update status → generating
   await updateJobStatus(jobId, "generating");
@@ -264,21 +230,13 @@ export async function handleGenerateExport(
     const sectionCount = (pageData.sections as unknown[] | undefined)?.length ?? 0;
     getLogger().info({ sectionCount }, "assembled page");
 
-    // 4. Fetch blog data (optional — empty if no blog table or no posts)
-    let blogData: Array<Record<string, unknown>> = [];
-    try {
-      const { data: blogRows } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .eq("page_id", pageId)
-        .eq("published", true);
-      if (blogRows) blogData = blogRows as Array<Record<string, unknown>>;
-    } catch {
-      getLogger().warn({ pageId }, "could not fetch blog posts");
-    }
+    // A failed blog read must not publish a site with missing customer content.
+    const { data: blogRows, error: blogError } = await supabase.from("blog_posts")
+      .select("*").eq("page_id", pageId).eq("published", true);
+    if (blogError) throw new Error("Could not load published blog posts");
+    const blogData = blogRows as Array<Record<string, unknown>>;
 
     // 5. Create a temp export directory for media files
-    const exportDir = join(tmpdir(), `export-${jobId}`);
     mkdirSync(exportDir, { recursive: true });
 
     // 6. Generate all webapp files
@@ -305,7 +263,7 @@ export async function handleGenerateExport(
     );
 
     // 7. Sink the generated files.
-    //    Precedence: local filesystem mock (EXPORT_LOCAL_DIR) → R2 → in-memory no-op.
+    //    Precedence: local filesystem mock (EXPORT_LOCAL_DIR) → R2. Missing durable storage is an error.
     const uploadedKeys: string[] = [];
     const localSinkDir = getLocalSinkDir();
     let localSiteDir: string | undefined;
@@ -332,6 +290,7 @@ export async function handleGenerateExport(
               uploadedKeys.push(key);
             } catch (err) {
               getLogger().error({ err, path: file.path }, "failed to upload file");
+              throw err;
             }
           }),
         );
@@ -342,25 +301,17 @@ export async function handleGenerateExport(
           { fileCount: result.mediaFiles.length },
           "uploading media files to R2",
         );
-        await Promise.all(
-          result.mediaFiles.map(async (file) => {
-            try {
-              const key = await uploadDiskFileToR2(jobId, file);
-              uploadedKeys.push(key);
-            } catch (err) {
-              getLogger().error({ err, path: file.path }, "failed to upload media file");
-            }
-          }),
-        );
+        for (let offset = 0; offset < result.mediaFiles.length; offset += BATCH_SIZE) {
+          await Promise.all(result.mediaFiles.slice(offset, offset + BATCH_SIZE).map(async file => {
+            const key = await uploadDiskFileToR2(jobId, file);
+            uploadedKeys.push(key);
+          }));
+        }
       }
 
       getLogger().info({ fileCount: uploadedKeys.length }, "uploaded files to R2");
     } else {
-      getLogger().info(
-        { fileCount: result.files.length },
-        "R2 not configured — files generated in memory",
-      );
-      uploadedKeys.push(...result.files.map((f) => f.path));
+      throw new Error("Export storage is not configured");
     }
 
     // 7b. Bundle the generated files into a downloadable site.zip on R2.
@@ -396,12 +347,12 @@ export async function handleGenerateExport(
     // 9. If a target repo is set, hand off to the push-to-github job.
     //    Otherwise `generated` is the terminal success state.
     if (targetRepo) {
-      const files = toExportFiles(result.files, result.mediaFiles);
+      const artifactKey = await createExportArtifact(jobId, result.files, result.mediaFiles);
       if (enqueuePushToGitHub) {
         // Reuse the worker's shared pg-boss pool (no per-job connection).
-        await enqueuePushToGitHub({ jobId, targetRepo, files });
+        await enqueuePushToGitHub({ jobId, targetRepo, artifactKey });
         getLogger().info(
-          { targetRepo, fileCount: files.length },
+          { targetRepo, artifactKey },
           "enqueued push-to-github",
         );
       } else {
@@ -411,6 +362,7 @@ export async function handleGenerateExport(
           { targetRepo },
           "job has target repo but no enqueue function was provided — push-to-github not enqueued",
         );
+        throw new Error("Publish queue handoff is unavailable");
       }
     } else {
       getLogger().info("job has no target repo — done at generated");
@@ -418,6 +370,9 @@ export async function handleGenerateExport(
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     getLogger().error({ err: error }, "job failed");
-    await updateJobStatus(jobId, "failed", { error: errMsg });
+    await updateJobStatus(jobId, "queued", { error: errMsg });
+    throw error;
+  } finally {
+    rmSync(exportDir, { recursive: true, force: true });
   }
 }

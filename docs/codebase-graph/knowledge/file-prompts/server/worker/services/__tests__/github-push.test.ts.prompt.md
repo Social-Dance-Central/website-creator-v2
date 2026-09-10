@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/github-push.test.ts",
   "purpose": "Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked trees, rate-limiting, and guard clauses correctly.",
   "confidence": "verified",
-  "reviewed_hash": "a6ef433e5df1",
+  "reviewed_hash": "41715d3eb7a3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" loc="1285" blast_radius="low" current_hash="a6ef433e5df1" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" loc="1283" blast_radius="low" current_hash="41715d3eb7a3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked t
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/services/__tests__/github-push.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 Several suites use vi.useFakeTimers + vi.runAllTimersAsync to skip BATCH_DELAY_MS between blob batches and retry delays inside createTree/fetchWithRetry; the chunked-tree and too-many-entries tests are marked timeout 30_000ms due to the large fixture arrays.
 - Fail-closed existing-tree cases cover HTTP failures, malformed data, truncation, deadlines and absence of write calls; complete empty trees remain supported.
 <!-- SEMANTIC:END testing-notes -->

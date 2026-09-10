@@ -6,7 +6,7 @@
   "path": "server/web/middleware/__tests__/auth.test.ts",
   "purpose": "Exercise requireAuth Bearer-token validation and requireAdmin role-check middleware including missing-env, Supabase error, and throw paths.",
   "confidence": "verified",
-  "reviewed_hash": "7e20303c172d",
+  "reviewed_hash": "58d33097eee0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/auth.test.ts" language="ts" loc="208" blast_radius="low" current_hash="7e20303c172d" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/auth.test.ts" language="ts" loc="209" blast_radius="low" current_hash="58d33097eee0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Exercise requireAuth Bearer-token validation and requireAdmin role-check middlew
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/middleware/__tests__/auth.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

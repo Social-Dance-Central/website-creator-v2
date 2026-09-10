@@ -67,11 +67,8 @@ export default function FormSection({
   fields = [],
   submitLabel = "Submit",
   successMessage = "Thank you! Your submission has been received.",
-  notificationEmail,
-  emailSubject,
   pageId,
   sectionId,
-  pageTitle,
   spamProtection: spamProtectionRaw,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
@@ -134,24 +131,7 @@ export default function FormSection({
     setErrors({});
 
     try {
-      // The hosted API resolves delivery metadata from the base stored form;
-      // translated props affect display there. Keep this metadata for exported
-      // sites, whose generated handler validates recipients against its own
-      // build-time allowlist (including translated form recipients).
-      const payload = {
-        formData,
-        notificationEmail,
-        emailSubject,
-        pageId,
-        sectionId,
-        pageTitle,
-        formTitle,
-        fields: normalizedFields.map((f) => ({
-          id: f.id,
-          label: f.label,
-          type: f.type,
-        })),
-      };
+      const payload = { formData, pageId, sectionId };
 
       const res = await fetch("/api/v1/submit-form", {
         method: "POST",
