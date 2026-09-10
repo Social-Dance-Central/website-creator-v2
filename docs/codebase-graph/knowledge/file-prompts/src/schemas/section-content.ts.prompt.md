@@ -139,7 +139,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/schemas/section.ts (imports, medium)
-- <- src/types/index.ts (imports, medium)
+- <- src/types/section-content.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

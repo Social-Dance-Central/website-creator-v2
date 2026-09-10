@@ -6,10 +6,12 @@ import { runReadinessChecks } from "../services/health-checks.js";
 import { getLogger } from "../../shared/logger.js";
 
 /**
- * The health-shaped endpoints that are NOT constant-cost, split out of
- * routes/health.ts so they can be mounted after the global rate limiter while
- * pure liveness stays in front of it. Readiness does a live round-trip to every
- * backing dependency; diagnostics reads process state and config.
+ * Owns: `GET /api/v1/readiness` and `GET /api/v1/health/diagnostics` (base
+ * path `/api/v1`, mounted in server/web/app.ts behind the global rate
+ * limiter). The health-shaped endpoints that are NOT constant-cost, split out
+ * of routes/health.ts so they can be mounted after the global rate limiter
+ * while pure liveness stays in front of it. Readiness does a live round-trip
+ * to every backing dependency; diagnostics reads process state and config.
  */
 const router = Router();
 

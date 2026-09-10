@@ -1,3 +1,10 @@
+/**
+ * Owns: `/api/v1/upload-url`, `/upload-svg`, `/delete-media`,
+ * `/transcode-video`, `/generate-image-variants`, `/cleanup-page-media`, and
+ * `/migrate-media-to-r2` (base path `/api/v1`, mounted in server/web/app.ts).
+ * Authorizes page-scoped R2 media uploads (incl. sanitized SVG), deletion,
+ * background processing (transcode/variants), and maintenance jobs.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";

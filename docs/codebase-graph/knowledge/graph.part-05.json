@@ -496,7 +496,12 @@
   {"id": "src/test/fixtures/all-sections-page.ts::buildSection", "type": "function", "purpose": "Build a minimally-valid inline section of a given type (mirrors createNewSection).", "shared_globals": [], "language": "ts", "parent": "src/test/fixtures/all-sections-page.ts", "exported": true, "confidence": "docstring"},
   {"id": "src/test/fixtures/all-sections-page.ts::buildSingleSectionPage", "type": "function", "purpose": "A single-section page (used to isolate one type per test case).", "shared_globals": [], "language": "ts", "parent": "src/test/fixtures/all-sections-page.ts", "exported": true, "confidence": "docstring"},
   {"id": "src/test/setup.ts", "type": "file", "purpose": "Bootstraps the Vitest test environment by importing jest-dom matchers and shimming missing jsdom globals.", "shared_globals": [], "language": "ts", "confidence": "verified"},
-  {"id": "src/types/index.ts", "type": "file", "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.", "shared_globals": [], "language": "ts", "confidence": "verified"}
+  {"id": "src/types/common.ts", "type": "file", "purpose": "Shared small-item types reused across multiple section content shapes (SocialLink, FooterLink, GalleryImage, DownloadFile, FormField, SpamProtection, HighlightItem, FaqItem, AttributeItem, LinkItem, TestimonialItem, PricingTier, CustomDetail) as z.infer<> derivations of src/schemas/common.ts; re-exported from the @/types barrel (src/types/index.ts).", "shared_globals": [], "language": "ts", "confidence": "heuristic"},
+  {"id": "src/types/index.ts", "type": "file", "purpose": "The @/types barrel: re-exports every application TypeScript type from the domain modules in src/types/ (section.ts, page.ts, common.ts, style.ts, section-content.ts) via `export type *`, so the ~250 existing `@/types` importers keep a single stable import path. Contains zero type definitions of its own and zero runtime values.", "shared_globals": [], "language": "ts", "confidence": "verified"},
+  {"id": "src/types/page.ts", "type": "file", "purpose": "Page-document types (Page, BlogPost, Translation) as z.infer<> derivations of src/schemas/page.ts, blog.ts, translation.ts; re-exported from the @/types barrel (src/types/index.ts).", "shared_globals": [], "language": "ts", "confidence": "heuristic"},
+  {"id": "src/types/section-content.ts", "type": "file", "purpose": "Per-section-type content payload types (AboutContent, HighlightsContent, InfoContent, ... ShortcodeContent — one per SECTION_TYPE) as z.infer<> derivations of src/schemas/section-content.ts; re-exported from the @/types barrel (src/types/index.ts).", "shared_globals": [], "language": "ts", "confidence": "heuristic"},
+  {"id": "src/types/section.ts", "type": "file", "purpose": "Section-shape types (Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode) as z.infer<> derivations of src/schemas/section.ts; re-exported from the @/types barrel (src/types/index.ts).", "shared_globals": [], "language": "ts", "confidence": "heuristic"},
+  {"id": "src/types/style.ts", "type": "file", "purpose": "The two hand-authored (non z.infer<>) page-presentation types: EffectiveColors (resolved color values, keyed off server/shared/color-tokens.ts's COLOR_TOKENS) and StyleSettings (animation/card/button style fields used by public style helpers); re-exported from the @/types barrel (src/types/index.ts).", "shared_globals": [], "language": "ts", "confidence": "heuristic"}
 ],
 "edges": [
   {"source": "src/App.tsx", "target": "src/components/public/ScrollManager.tsx", "relationship": "imports", "criticality": "medium"},
@@ -1004,12 +1009,17 @@
   {"source": "src/test/fixtures/all-sections-page.ts", "target": "src/constants/defaults.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/test/fixtures/all-sections-page.ts", "target": "src/schemas/section.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/test/fixtures/all-sections-page.ts", "target": "src/types/index.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "server/shared/color-tokens.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/blog.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/common.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/page.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/section-content.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/section.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/types/index.ts", "target": "src/schemas/translation.ts", "relationship": "imports", "criticality": "medium"}
+  {"source": "src/types/common.ts", "target": "src/schemas/common.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/index.ts", "target": "src/types/common.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/index.ts", "target": "src/types/page.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/index.ts", "target": "src/types/section-content.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/index.ts", "target": "src/types/section.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/index.ts", "target": "src/types/style.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/page.ts", "target": "src/schemas/blog.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/page.ts", "target": "src/schemas/page.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/page.ts", "target": "src/schemas/translation.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/section-content.ts", "target": "src/schemas/section-content.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/section.ts", "target": "src/schemas/section.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/types/style.ts", "target": "server/shared/color-tokens.ts", "relationship": "imports", "criticality": "medium"}
 ]
 }

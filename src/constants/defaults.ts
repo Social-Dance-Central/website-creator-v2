@@ -1,3 +1,11 @@
+/**
+ * @file defaults.ts
+ * @description Default values for page/section styling and layout fields
+ * (fonts, animation, card/button style, section layout, page status/language),
+ * plus `DEFAULT_SECTION_LABELS` — the section-type → display-label map used
+ * wherever a section needs a human-readable name before the user renames it.
+ */
+
 import { SECTION_TYPE } from "./section-types";
 import type { SectionTypeValue } from "./section-types";
 
