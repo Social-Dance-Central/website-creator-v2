@@ -284,6 +284,13 @@ export const metadataContentSchema = z.object({
   seo_description: z.string().optional(),
   seo_image: z.string().optional(),
   nav_label: z.string().optional(),
+  /** External-link page node (`navigation_mode: "external"`): the absolute URL the
+   *  navbar item points at. Rendered as a plain `<a href>` in the nav — never a
+   *  route — so it needs no page_slug. Empty → the item is skipped in the navbar. */
+  external_url: z.string().optional(),
+  /** External-link page node: open the destination in a new tab. Defaults to true
+   *  (matches Footer Links); set false to navigate in the same tab. */
+  external_new_tab: z.boolean().optional(),
   /** When true, the page hides the site navigation header (campaign landings). */
   hide_nav: z.boolean().optional(),
   /** When true, the page hides the footer (campaign landings). */

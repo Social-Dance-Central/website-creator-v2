@@ -295,7 +295,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/*.mjs", "server/worker/templates/prerender.mjs"],
+    files: ["scripts/*.mjs", "server/worker/templates/prerender.mjs", "server/worker/templates/express-server.mjs"],
     rules: { "no-console": "off" },
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node, parserOptions: { projectService: false } },

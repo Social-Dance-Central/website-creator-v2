@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "225b7c91080f",
+  "reviewed_hash": "4f8eb69f1b6c",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" blast_radius="low" current_hash="225b7c91080f" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" blast_radius="low" current_hash="4f8eb69f1b6c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,7 +52,10 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
-- -> src/lib/slug.ts::isReservedSlug (calls, medium)
+- -> src/lib/page-nodes.ts::routeSlugsOf (calls, medium)
+- -> src/lib/slug.ts::getPageSlugError (calls, medium)
+- -> src/lib/slug.ts::getPageSlugHint (calls, medium)
+- -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)

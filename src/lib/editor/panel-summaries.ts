@@ -54,7 +54,6 @@ export const COLOUR_FIELD_COUNT = COLOUR_FIELDS.length; // 21
 export function colourSummary(page: Page): string {
   const overridden = COLOUR_FIELDS.filter((f) => {
     // Safe: keys come from the frozen COLOUR_FIELDS literal, not user input.
-    // eslint-disable-next-line security/detect-object-injection
     const v = page[f];
     return v != null && v !== "";
   }).length;
@@ -109,11 +108,17 @@ const PAGE_KIND_LABEL: Record<PageNodeKind, string> = {
   page: "Sub-page",
   submenu: "Submenu",
   hidden: "Hidden page",
+  external: "External link",
 };
 
-/** A page node's URL (e.g. "/workshops") when it owns one, else its kind label. */
+/** A page node's URL (e.g. "/workshops") when it owns one, an external link's
+ *  destination, else its kind label. */
 export function pageSettingsSummary(node: Section): string {
   const kind = pageNodeKind(node);
+  if (kind === "external") {
+    const url = (node.content as { external_url?: string }).external_url ?? "";
+    return url || PAGE_KIND_LABEL.external;
+  }
   const hasUrl = kind === "page" || kind === "hidden";
   if (hasUrl && node.page_slug) return `/${node.page_slug}`;
   return PAGE_KIND_LABEL[kind];

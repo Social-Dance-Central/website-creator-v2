@@ -193,6 +193,14 @@ npm run db:types           # regenerate Supabase types from the local stack (nee
 generated `Database` type in use, and the Supabase clients are untyped. Generate it to check a
 schema claim; wiring it into the client types is a separate change.
 
+## Managing page routes
+
+Page slugs, parent-child relationships, and nesting depth are validated identically by the editor
+and the database trigger `validate_page_navigation()`. If validation rules change, both sides must
+update together or a page save will fail at the database even if the editor accepted it. See
+[`docs/page-routing-rules.md`](docs/page-routing-rules.md) for the complete rule set, rationale,
+and change protocol.
+
 ## Add a page setting honored on exported sites
 
 An editor toggle only reaches a published customer site if all six links exist. Skipping any one of

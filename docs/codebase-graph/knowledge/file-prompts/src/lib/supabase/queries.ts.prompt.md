@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "f1e133c5bebe",
+  "reviewed_hash": "bfb19ac131ba",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="f1e133c5bebe" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="bfb19ac131ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,12 +112,14 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
 - -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)

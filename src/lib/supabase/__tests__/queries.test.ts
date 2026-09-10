@@ -759,3 +759,46 @@ describe("transferPageOwnership", () => {
     );
   });
 });
+
+// ---------------------------------------------------------------------------
+// savePage — page-route guard (same rules as the DB trigger, but names the page)
+// ---------------------------------------------------------------------------
+
+describe("savePage page-route guard", () => {
+  const basePage = {
+    version: 0,
+    id: "p1",
+    owner_id: "u1",
+    slug: "my-slug",
+    status: "published",
+    hero_layout: "centered" as const,
+    social_links: [],
+    default_language: "en",
+  };
+
+  it("saves draft pages that have no URL yet (Bachata Sphere shape)", async () => {
+    rpc.mockResolvedValueOnce({ data: 2, error: null });
+    const page = {
+      ...basePage,
+      sections: [
+        { id: "c", type: "countdown", label: "Countdown", show: true, sort_order: 0, content: {}, navigation_mode: "hidden", hidden_location: "page" },
+        { id: "n", type: "metadata", label: "Contest", show: true, sort_order: 1, content: {}, navigation_mode: "hidden", hidden_location: "page", page_slug: "" },
+      ],
+    } as unknown as Parameters<typeof savePage>[0];
+
+    await expect(savePage(page)).resolves.toBe(2);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses an invalid URL before calling the RPC and names the page", async () => {
+    const page = {
+      ...basePage,
+      sections: [
+        { id: "n", type: "metadata", label: "Próximos eventos", show: true, sort_order: 0, content: {}, navigation_mode: "page", page_slug: "Próximos_Eventos" },
+      ],
+    } as unknown as Parameters<typeof savePage>[0];
+
+    await expect(savePage(page)).rejects.toThrow(/Can't save: Page "Próximos eventos" has an invalid URL "\/Próximos_Eventos"/);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

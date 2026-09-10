@@ -44,6 +44,18 @@ describe("getProjection", () => {
     const proj = getProjection(chain, "x", "a", -1000);
     expect(proj).toEqual({ depth: 0, parentId: null });
   });
+
+  it("never nests under a leaf row (external link) even with a large rightward offset", () => {
+    // Two top-level rows: `ext` is a leaf (external link), `x` is dropped after it.
+    const flat: FlatItem[] = [
+      { id: "ext", depth: 0, parentId: null },
+      { id: "x", depth: 0, parentId: null },
+    ];
+    const leafIds = new Set(["ext"]);
+    const proj = getProjection(flat, "x", "ext", 1000, leafIds);
+    // Without the guard this would be { depth: 1, parentId: "ext" }.
+    expect(proj).toEqual({ depth: 0, parentId: null });
+  });
 });
 
 describe("orderTree", () => {
@@ -119,6 +131,17 @@ describe("computeDropOrder (drop resolution + adoption)", () => {
   it("rejects dropping a row onto its own descendant", () => {
     expect(computeDropOrder(base, "A", "C", 0)).toBeNull();
   });
+
+  it("does not reparent a dropped row under a leaf (external link)", () => {
+    // ext(0) is a leaf; drop N after it with a rightward offset that would otherwise
+    // nest N under ext.
+    const flat: FlatItem[] = [
+      { id: "ext", depth: 0, parentId: null },
+      { id: "N", depth: 0, parentId: null },
+    ];
+    const out = computeDropOrder(flat, "N", "ext", 100, new Set(["ext"]));
+    expect(out?.find((f) => f.id === "N")?.parentId).toBeNull();
+  });
 });
 
 describe("indent / outdent targets (arrow controls)", () => {
@@ -153,6 +176,16 @@ describe("indent / outdent targets (arrow controls)", () => {
     const tree = orderTree(nodes); // e and e2 are both depth-4 children of d
     const e2Index = tree.findIndex((t) => t.node.id === "e2");
     expect(getIndentTargetId(tree, e2Index)).toBeNull(); // already at MAX_DEPTH
+  });
+
+  it("refuses to indent under a leaf previous sibling (external link)", () => {
+    // ext(0), p(0): p's previous sibling `ext` is a leaf → p cannot indent under it.
+    const nodes = [mk("ext"), mk("p")];
+    const tree = orderTree(nodes);
+    const leafIds = new Set(["ext"]);
+    const pIndex = tree.findIndex((t) => t.node.id === "p");
+    expect(getIndentTargetId(tree, pIndex)).toBe("ext"); // without the guard
+    expect(getIndentTargetId(tree, pIndex, leafIds)).toBeNull(); // with the guard
   });
 
   it("outdents to the grandparent, or top level, and refuses at depth 0", () => {

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.",
   "confidence": "verified",
-  "reviewed_hash": "6d9ac27255ca",
+  "reviewed_hash": "4ca1ad7b2f8e",
   "symbols": {
     "buildGroups": {
       "purpose": "Build section-list groups for Main and eligible page nodes, including empty targetable pages.",
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="6d9ac27255ca" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" blast_radius="medium" current_hash="4ca1ad7b2f8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

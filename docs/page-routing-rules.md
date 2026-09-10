@@ -1,0 +1,59 @@
+# Page routing rules
+
+These rules govern how page URLs (slugs), parent-child relationships, and nesting depth are validated in the editor and the database. Both sides enforce them identically, so a page either saves in both or fails in both. The single source of truth lives in `src/lib/slug.ts` and `src/lib/page-nodes.ts`; a parity test (`src/lib/__tests__/page-route-sql-parity.test.ts`) ensures the database trigger `validate_page_navigation` (defined in the newest migration under `supabase/migrations/`) cannot drift from the code.
+
+## Rule table
+
+| Rule | What it means | Editor enforcement | Database enforcement |
+|------|---------------|-------------------|----------------------|
+| **Route-owning definition** | A section that owns a page URL: `navigation_mode: "page"` or `navigation_mode: "hidden"` + `hidden_location: "page"` | `sectionRequiresValidSlug()` detects these | `validate_page_navigation()` loop checks only these |
+| **Slug is optional** | A route-owning section may have an empty slug; it renders nowhere and is not exported | `PagesPanel` and `NavigationModeSelector` show a neutral "needs a URL" hint, not an error | Empty slug passes validation; uniqueness check skips empties |
+| **Slug format** | When present: `^[a-z0-9]+(-[a-z0-9]+)*$` (lowercase, digits, single hyphens between groups, no leading/trailing hyphens) | `getPageSlugError()` checks format; `normalizePageSlug()` on blur converts input to valid form | Regex check with message naming the page and invalid slug |
+| **Reserved slugs** | Never use: `api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p` (reserved for app/export routes); `blog` is allowed | `getPageSlugError()` rejects against `RESERVED_SLUGS` | `validate_page_navigation()` rejects against the same list |
+| **Uniqueness** | Two route-owning sections on the same page cannot share a non-empty slug; empties never collide | `routeSlugsOf(sections)` collects all non-empty slugs; `getPageSlugError()` rejects duplicates | `NULLIF(trim(page_slug), '')` groups slugs; first duplicate fails with both slug and page name |
+| **Parent same-page** | A `parent_section_id` / `hidden_parent_id` must point to another section on this page, never to itself | Parent picker in `PagesPanel` offers only same-page sections | Trigger checks `parent_section_id` and `hidden_parent_id` exist and are not self |
+| **No cycles** | Parent chain cannot form a loop | `getDescendantIds()` excludes candidates whose descendants would create a cycle | Walk the parent chain; visit set catches cycles |
+| **Depth limit** | Maximum nesting: 5 levels (root = 1, a child = 2, … grandchild of grandchild = 5) | `getParentCandidates()` excludes candidates that would exceed `MAX_PAGE_DEPTH` after the move | Depth walk raises if `depth > MAX_PAGE_DEPTH - 1` |
+| **Error names the page** | When validation fails, the message includes the offending page name (label or "Untitled page") | `validatePageRoutes()` returns `{ id, label, message }[]`; all messages include the page name | Trigger `RAISE` message includes the page label |
+
+## Rationale
+
+**D1: Slug is optional.** A page without a path is a legitimate draft state: a page being built, or a published page whose owner hasn't assigned a URL yet. The editor already models this: every new page starts with an empty slug, and renders nowhere until one is set. Rejecting an empty slug at the database would block the save of the entire site for one incomplete page, which is disproportionate. Public consequences are nil: such a page renders nowhere, is absent from the sitemap, and is not exported. The only rough edge is a navigation-visible `page` node with no slug; the nav now skips these nodes (see "What a page with no URL does" below).
+
+**D2: Format is `^[a-z0-9]+(-[a-z0-9]+)*$`.** This format is safe in `<a href>` attributes, filesystem paths (`/<slug>/index.html` at export), and sitemaps. The format prevents case-folding ambiguity (all input is normalized to lowercase). The editor enforces the same rules on blur via `normalizePageSlug()` and refuses to save while any slug is invalid, naming the page. There is no silent normalization of a non-empty legacy slug, because that would change a public URL without the owner's knowledge.
+
+**D3: Reserved list is api, assets, media, edit, sign-in, auth, p.** Each is reserved because the app/export routes own it: `api` and `edit`/`sign-in`/`auth` for the editor itself, `assets` for Vite dist, `media` for upload namespace, `p` for the page preview route. `blog` is allowed because the blog landing is an editable page and `/blog/:slug` posts coexist by design. Comparison is exact on both sides (the regex already enforces lowercase, so case-folding is redundant).
+
+**D4: Uniqueness ignores empty slugs and spans all route-owning sections.** Not just metadata page nodes: legacy content anchors count too. Two different pages cannot share a non-empty slug, but two empty slugs never collide (each draft page is its own universe). Both slug inputs get the same check, so duplicate-detection works whether the section is new or edited.
+
+**D5: Depth cap is 5 enforced in the editor.** The database caps nesting so navigation menus and the parent-chain walk stay bounded. The editor must not offer a move that the database will reject. `getParentCandidates()` computes the depth after the move (`candidate's ancestors + candidate + section + its subtree`) and excludes candidates that would exceed 5 levels.
+
+**D6: Database errors name the page.** The original trigger message carried no slug or page, so diagnosing the Bachata Sphere failure meant scanning an exported JSON by hand. All validation messages now include the offending page name, so the editor toast and the database error both tell the owner exactly which page is broken.
+
+**D7: One source of truth plus parity test.** `src/lib/slug.ts` exports `PAGE_SLUG_PATTERN`, `RESERVED_SLUGS`, and `MAX_PAGE_DEPTH`, with the same exact values the trigger uses. A unit test greps the newest migration file for these constants and asserts they match verbatim, so the two implementations cannot drift. This doc and the rationale live here, linked from AGENTS.md and GLOSSARY.md.
+
+## What a page with no URL does
+
+A page node (or route-owning section) with an empty `page_slug`:
+
+- Renders nowhere on the published site.
+- Is omitted from the sitemap.
+- Is not exported (export only emits truthy slugs).
+- Is absent from the navigation menu (nav skips nodes without a slug; scroll-to-section links are not created).
+- Appears in the Pages tab with a neutral "No URL yet" hint (not an error).
+- Saves successfully and can be edited like any other page.
+
+This is the intended state for draft pages or pages the owner is not ready to publish.
+
+## Changing the rules
+
+Before modifying slug validation, follow this checklist:
+
+1. **Read the rationale above.** Any change has ripple effects: error messages, export paths, sitemap generation, nav rendering, backward compatibility with live sites.
+2. **Edit `src/lib/slug.ts`.** Update `PAGE_SLUG_PATTERN`, `RESERVED_SLUGS`, or `MAX_PAGE_DEPTH`, and the functions that use them (`isValidPageSlug()`, `getPageSlugError()`, etc.).
+3. **Edit `src/lib/page-nodes.ts`.** Update `sectionRequiresValidSlug()`, `routeSlugsOf()`, `validatePageRoutes()`, or `getParentCandidates()` to mirror the change.
+4. **Create a migration.** `supabase/migrations/YYYYMMDDHHMMSS_<desc>.sql`: `CREATE OR REPLACE FUNCTION validate_page_navigation()` to match the new rules exactly. Update the migration index in `supabase/README.md`.
+5. **Run tests.** `npm run test:db:security` applies every migration to a test database and verifies the trigger compiles. The parity test (`src/lib/__tests__/page-route-sql-parity.test.ts`) asserts the constants appear verbatim in the newest migration.
+6. **Update this doc.** Revise the rule table and rationale sections above.
+7. **Stamp affected files.** `npx tsx scripts/graphify.ts --stamp src/lib/slug.ts src/lib/page-nodes.ts src/components/editor/panels/PagesPanel.tsx` (or whichever editors changed).
+8. **Commit.** `git add -A`, run the full test suite locally, and open a PR.
