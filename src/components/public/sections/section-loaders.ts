@@ -68,12 +68,13 @@ let sectionChunksWarmed = false;
 export function warmSectionChunks(): void {
   if (sectionChunksWarmed || typeof window === "undefined") return;
   sectionChunksWarmed = true;
-  const ric = (window as unknown as {
-    requestIdleCallback?: (cb: () => void) => number;
-  }).requestIdleCallback;
-  const schedule = ric
-    ? ric.bind(window)
-    : (cb: () => void) => window.setTimeout(cb, 200);
+  // `requestIdleCallback` is declared in lib.dom but is genuinely absent at runtime in
+  // some environments (jsdom, older Safari) — an `in` check is the honest test, and it
+  // keeps the type intact instead of casting `window` to a hand-written shape.
+  const schedule: (cb: () => void) => unknown =
+    "requestIdleCallback" in window
+      ? (cb) => window.requestIdleCallback(cb)
+      : (cb) => window.setTimeout(cb, 200);
   schedule(() => {
     for (const load of Object.values(SECTION_LOADERS)) {
       void load().catch(() => { /* prefetch is best-effort */ });
