@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/form-config.ts",
-  "purpose": "Load and validate base notification settings for a visible form section on its published page.",
+  "purpose": "Resolve a visible published form section's notification settings through the shared service-role Supabase client.",
   "confidence": "verified",
-  "reviewed_hash": "240b946d2263",
+  "reviewed_hash": "dcfa39bd8c26",
   "symbols": {
     "loadPublishedFormConfig": {
       "purpose": "Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/form-config.ts" language="ts" loc="42" blast_radius="medium" current_hash="240b946d2263" review_status="verified">
+<file_context path="server/web/services/form-config.ts" language="ts" loc="37" blast_radius="medium" current_hash="dcfa39bd8c26" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Load and validate base notification settings for a visible form section on its published page.
+Resolve a visible published form section's notification settings through the shared service-role Supabase client.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,13 +31,14 @@ Load and validate base notification settings for a visible form section on its p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadPublishedFormConfig (line 22, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
+- [fn] loadPublishedFormConfig (line 21, exported) — Resolve page/section identity and validate trusted base notification metadata; return null if unavailable and throw on lookup/configuration errors. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/config/env.ts (imports, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

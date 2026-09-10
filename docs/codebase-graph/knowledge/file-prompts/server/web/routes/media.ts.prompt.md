@@ -6,42 +6,42 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "7e8ce3e9ec32",
+  "reviewed_hash": "b42dddc72ecd",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
       "confidence": "verified"
     },
     "POST /api/v1/cleanup-page-media": {
-      "purpose": "Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)",
+      "purpose": "Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)",
       "confidence": "verified"
     },
     "POST /api/v1/delete-media": {
-      "purpose": "Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)",
+      "purpose": "Delete R2 objects by key: requireAuth → requireAdmin → authorizeOwnership → validated(deleteMediaSchema); every key must pass isPageMediaKey for the authorized page",
       "confidence": "verified"
     },
     "POST /api/v1/generate-image-variants": {
-      "purpose": "Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped",
+      "purpose": "Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped",
       "confidence": "verified"
     },
     "POST /api/v1/migrate-media-to-r2": {
-      "purpose": "Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal",
+      "purpose": "Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal",
       "confidence": "verified"
     },
     "POST /api/v1/transcode-video": {
-      "purpose": "Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops",
+      "purpose": "Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)",
       "confidence": "verified"
     },
     "POST /api/v1/upload-svg": {
-      "purpose": "Authorize page-scoped SVG content and store only sanitized vectors.",
+      "purpose": "Sanitize and store an SVG under the page's upload path: requireAuth → uploadLimiter → authorizeOwnership → validated(svgUploadSchema)",
       "confidence": "verified"
     },
     "POST /api/v1/upload-url": {
-      "purpose": "Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent",
+      "purpose": "Generate a presigned R2 upload URL under the server-derived page prefix: requireAuth → uploadLimiter → authorizeOwnership → validated(uploadUrlSchema); no-ops with {configured:false} if R2 absent",
       "confidence": "verified"
     },
     "shortHash": {
-      "purpose": "Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions",
+      "purpose": "Derive a short non-cryptographic 32-bit hex token used to prefix migrated filenames; NOT collision-free and not a security boundary",
       "confidence": "verified"
     }
   },
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="366" blast_radius="high" current_hash="7e8ce3e9ec32" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" loc="385" blast_radius="high" current_hash="b42dddc72ecd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -64,8 +64,9 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] shortHash (line 28) — Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions [verified]
-- [fn] deriveMigrationFilename (line 41) — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
+- [fn] shortHash (line 34) — Derive a short non-cryptographic 32-bit hex token used to prefix migrated filenames; NOT collision-free and not a security boundary [verified]
+- [fn] deriveMigrationFilename (line 47) — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
+- [fn] keyFromUrl (line 69) — Strip any `?query`/`#hash` so a cache-busted URL resolves the stored key. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,12 +76,14 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/authorize.ts::authorizeOwnership (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/worker/index.ts::job:generate-image-variants (calls, high)
 - -> server/worker/index.ts::job:transcode-video (calls, high)
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::isPageMediaKey (calls, medium)
+- -> server/shared/media-keys.ts::mediaKeyPrefixForPage (calls, medium)
+- -> server/shared/media-keys.ts::mediaUploadPathForPage (calls, medium)
 - -> server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - -> server/shared/r2-media.ts::generateMediaUploadUrl (calls, medium)
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
@@ -94,6 +97,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/media-keys.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/shared/sanitize-svg.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
@@ -108,7 +112,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/MediaMigrationSection.tsx (calls, high) — POSTs to /api/v1/migrate-media-to-r2 handled by this server route
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -120,20 +124,24 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/upload-url (line 85) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
-- POST /api/v1/upload-svg (line 121) — Authorize page-scoped SVG content and store only sanitized vectors.
-- POST /api/v1/delete-media (line 133) — Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)
-- POST /api/v1/transcode-video (line 167) — Enqueue transcode-video job via the shared job-queue: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
-- POST /api/v1/generate-image-variants (line 221) — Enqueue one generate-image-variants job per raster R2 key via the shared job-queue: requireAuth → uploadLimiter → validate(generateVariantsSchema); fire-and-forget, non-R2/non-raster URLs dropped
-- POST /api/v1/cleanup-page-media (line 285) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 (line 319) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/upload-url (line 104) — Generate a presigned R2 upload URL under the server-derived page prefix: requireAuth → uploadLimiter → authorizeOwnership → validated(uploadUrlSchema); no-ops with {configured:false} if R2 absent
+- POST /api/v1/upload-svg (line 139) — Sanitize and store an SVG under the page's upload path: requireAuth → uploadLimiter → authorizeOwnership → validated(svgUploadSchema)
+- POST /api/v1/delete-media (line 151) — Delete R2 objects by key: requireAuth → requireAdmin → authorizeOwnership → validated(deleteMediaSchema); every key must pass isPageMediaKey for the authorized page
+- POST /api/v1/transcode-video (line 184) — Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)
+- POST /api/v1/generate-image-variants (line 243) — Enqueue one generate-image-variants job per raster key owned by the page: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
+- POST /api/v1/cleanup-page-media (line 306) — Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 (line 339) — Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Upload requests carry pageId, and the server derives pages/<id>/media. Delete and image processing batches are capped at 200 and reject mixed-page keys entirely. Media jobs carry pageId/userId for revocation checks. SVG input uses the sanitizing route, never raw presigning.
-upload-url: requireAuth -> uploadLimiter -> validated media MIME/path -> server-minted UUID-prefixed R2 key. delete-media and cleanup-page-media require both authentication and admin authorization. migrate-media-to-r2 remains admin-only and caps URLs at 200. Transcode/variant requests use the shared queue singleton; foreign non-R2 URLs remain no-ops.
+- Callers name a page, never a key prefix. Every R2 path is derived server-side from `server/shared/media-keys.ts` (`mediaUploadPathForPage` / `mediaKeyPrefixForPage`); a caller-chosen path would let any authenticated user mint a presigned PUT anywhere in the shared bucket.
+- `authorizeOwnership` must be listed BEFORE `validated(...)` on every route here — `validated` occupies the handler position, so anything after it never runs.
+- `/transcode-video` overwrites the object IN PLACE. The resolved key must both pass `isPageMediaKey` (404 otherwise) and match `VIDEO_KEY_PATTERN` (400 otherwise), or the job would destroy an image/PDF/export the caller happens to own.
+- `keyFromUrl` strips `?query`/`#hash` so a cache-busted URL resolves the same stored key the renderer targets; use it rather than calling `mediaKeyFromPublicUrl` directly.
+- `shortHash` is not a security boundary: two distinct source URLs can collide and overwrite one another *within the same page prefix*. Never use it for cross-tenant separation.
+- Success response shapes are fixed contracts for `src/lib/media-upload.ts`: `{configured, uploadUrl, publicUrl, key}`, `{publicUrl}`, `{deleted}`, `{enqueued}`, `{enqueued: n}`, `{success, deleted}`, `{configured, urlMapping, errors, migrated}`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

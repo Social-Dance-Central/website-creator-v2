@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/validate.ts",
-  "purpose": "Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.",
+  "purpose": "Pair a Zod schema with its Express handler so req.body is typed at the call site, and route handler rejections to the error handler.",
   "confidence": "inferred",
-  "reviewed_hash": "37461cc16a45",
+  "reviewed_hash": "61b0693fe209",
   "symbols": {
-    "validate": {
-      "purpose": "Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next().",
+    "validated": {
+      "purpose": "Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next().",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" loc="19" blast_radius="high" current_hash="37461cc16a45" review_status="verified">
+<file_context path="server/web/middleware/validate.ts" language="ts" loc="64" blast_radius="high" current_hash="61b0693fe209" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.
+Pair a Zod schema with its Express handler so req.body is typed at the call site, and route handler rejections to the error handler.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validate (line 4, exported) — Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next(). [verified]
+- [fn] validated (line 39, exported) — Return a RequestHandler that safeParses req.body, answers 400 with flattened fieldErrors on failure, and otherwise calls the handler with a typed request, forwarding sync throws and rejected promises to next(). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,24 +73,25 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `validate` must only call `next()` after replacing `req.body` with `result.data` (the Zod-coerced value), never with the raw unvalidated body.
-- On validation failure, respond with HTTP 400 and `{ error, details }` shape; do not call `next()`.
-- The middleware must return `void` from the outer factory — callers depend on the Express `RequestHandler` signature.
+- `validated` runs the handler in the handler position, so ANY middleware listed after it on a route never executes. Route gates (`requireAuth`, limiters, `requireAdmin`, `authorizeOwnership`) must be listed before it.
+- On failure it must respond 400 `{ error: "Validation failed", details }` and never call the handler or `next()`.
+- On success `req.body` is replaced with `result.data` (the Zod-coerced value) before the handler sees it — never the raw body.
+- The wrapper is also the async-safety net: a rejected handler promise must reach `next(err)` rather than escaping as an unhandled rejection.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Line 15: `req.body = result.data` is an unsafe assignment (eslint suppressed). If the schema uses `.passthrough()` or `.strip()` the caller's downstream type safety depends on what Zod actually emits — verify schema strictness before adding new routes.
+- `typedReq.body = result.data` is an unsafe assignment (eslint suppressed). If a schema uses `.passthrough()`/`.strip()` the handler's type safety depends on what Zod actually emits — verify schema strictness before adding new routes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/web/middleware/__tests__/validate.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-NO TESTS COVER THIS FILE. Manual verification: add a route using `validate(schema)` in a test Express app, POST invalid body → expect 400 + fieldErrors shape; POST valid body → expect next() called with coerced data on req.body.
+Covered by `server/web/middleware/__tests__/validate.test.ts` (coerced body, 400 field errors, sync throw and rejected promise both reaching the error handler), plus every route suite that exercises a `validated(...)` route.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

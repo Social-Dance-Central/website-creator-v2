@@ -25,6 +25,7 @@ import { randomUUID } from "node:crypto";
 import { getR2Client } from "./r2-client.js";
 import { safeFetch } from "./safe-download.js";
 import { getLogger } from "./logger.js";
+import { mediaUploadPathForPage } from "./media-keys.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
@@ -270,7 +271,7 @@ export async function migrateUrlsToR2(
           `File too large after download (${(buffer.length / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
         );
       }
-      const key = `pages/${pageId}/media/${sanitizeFilename(filename)}`;
+      const key = `${mediaUploadPathForPage(pageId)}/${sanitizeFilename(filename)}`;
 
       await s3.send(
         new PutObjectCommand({

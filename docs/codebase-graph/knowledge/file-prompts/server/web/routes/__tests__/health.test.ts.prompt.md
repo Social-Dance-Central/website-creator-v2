@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/health.test.ts",
-  "purpose": "Test minimal public liveness and admin-only process and R2 diagnostics using real auth middleware with mocked Supabase responses.",
+  "purpose": "Test minimal public liveness plus the admin-only process and R2 diagnostics router, using real auth middleware with mocked Supabase responses.",
   "confidence": "verified",
-  "reviewed_hash": "1cf48c740280",
+  "reviewed_hash": "8120623f1949",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/health.test.ts" language="ts" loc="114" blast_radius="low" current_hash="1cf48c740280" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/health.test.ts" language="ts" loc="118" blast_radius="low" current_hash="8120623f1949" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test minimal public liveness and admin-only process and R2 diagnostics using real auth middleware with mocked Supabase responses.
+Test minimal public liveness plus the admin-only process and R2 diagnostics router, using real auth middleware with mocked Supabase responses.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -27,6 +27,7 @@ Test minimal public liveness and admin-only process and R2 diagnostics using rea
 - server/shared/r2-media.ts
 - server/test/supabase-mock.ts
 - server/web/middleware/auth.ts
+- server/web/routes/diagnostics.ts
 - server/web/routes/health.ts
 <!-- AUTO:END covers -->
 </covers>

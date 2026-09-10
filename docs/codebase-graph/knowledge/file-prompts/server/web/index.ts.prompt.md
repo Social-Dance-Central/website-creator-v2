@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/index.ts",
-  "purpose": "Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.",
+  "purpose": "Bootstrap the process: build the API app, append the Vite/static/SPA handlers, register Sentry and the error handler last, listen, and shut down gracefully.",
   "confidence": "verified",
-  "reviewed_hash": "9360ed7c5eda",
+  "reviewed_hash": "7fe5151ead51",
   "symbols": {
     "start": {
-      "purpose": "fn",
+      "purpose": "Compose createApp() with the dev Vite middleware or the production static/SPA fallback, install the trailing error handlers, listen, and wire SIGTERM/SIGINT draining.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="122" blast_radius="low" current_hash="9360ed7c5eda" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="81" blast_radius="low" current_hash="7fe5151ead51" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Bootstrap API and SPA routes with origin enforcement, health access, and trailing error middleware.
+Bootstrap the process: build the API app, append the Vite/static/SPA handlers, register Sentry and the error handler last, listen, and shut down gracefully.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The bootstrap integration test exercises actual router and middleware ordering with the production listener intercepted. CSP is intentionally disabled (`contentSecurityPolicy: false`) so owners can paste arbitrary third-party embeds (Billetweb, TicketTailor, maps, …) into Script/Shortcode/HTML-Block sections. Other helmet protections (HSTS, frameguard) remain on. Exported/published sites never had a CSP.
@@ -32,7 +32,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 68) — fn [verified]
+- [fn] start (line 18) — Compose createApp() with the dev Vite middleware or the production static/SPA fallback, install the trailing error handlers, listen, and wire SIGTERM/SIGINT draining. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,23 +40,13 @@ The bootstrap integration test exercises actual router and middleware ordering w
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
-- -> server/web/config/cors-origins.ts::buildAllowedOrigins (calls, medium)
+- -> server/web/app.ts::createApp (calls, medium)
 - -> server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
-- -> server/web/config/cors-origins.ts (imports, medium)
+- -> server/web/app.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/instrument.ts (imports, medium)
-- -> server/web/middleware/cloudflare-origin.ts (imports, medium)
 - -> server/web/middleware/error-handler.ts (imports, medium)
-- -> server/web/middleware/rate-limit.ts (imports, medium)
-- -> server/web/middleware/request-context.ts (imports, medium)
-- -> server/web/middleware/request-id.ts (imports, medium)
-- -> server/web/middleware/request-logger.ts (imports, medium)
-- -> server/web/routes/exports.ts (imports, medium)
-- -> server/web/routes/forms.ts (imports, medium)
-- -> server/web/routes/github.ts (imports, medium)
-- -> server/web/routes/health.ts (imports, medium)
-- -> server/web/routes/media.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -76,13 +66,10 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Health precedes the single API quota. Mount APIs and development/static SPA routes before Sentry and the JSON error handler. Trusted-embed CSP tradeoff remains explicit. Graceful shutdown closes HTTP and queue resources.
-- Middleware order is load-bearing: helmet → requestId → Cloudflare origin guard → cors → health router → one globalLimiter at /api/v1 → express.json (10 MB) → remaining API routers → Sentry error handler → JSON error handler → static assets / SPA fallback. Origin verification precedes CORS preflight handling and body parsing; health bypasses the API quota; the global limiter counts each request once.
-- Startup commands preload `./instrument.js` with `node --import` before the ESM application graph loads. The static import supports direct callers but cannot install ESM instrumentation early enough by itself. Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown drains HTTP (bounded to 5 s), THEN awaits `stopWebBoss()` and `Sentry.flush(2000)` together before exiting so pooled Postgres sockets are released and buffered events delivered.
-- CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
-- Rate limiter (`globalLimiter`) is mounted once at `/api/v1` before the application routers; health and static file serving are excluded. Do not attach the same limiter separately to each router: fallthrough requests would be counted repeatedly.
-- When `CLOUDFLARE_ORIGIN_SECRET` is configured, `enforceCloudflareOrigin` protects both API and static editor routes; `/api/v1/health` remains available to Railway directly.
-- Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly (waiting at most 5 s for in-flight requests, which may still enqueue on the shared pg-boss pool), then AWAIT `stopWebBoss()` so the session-pooler slots are freed before the redeploy's new replicas need them, with a 10 s hard-kill timeout to prevent zombie processes on Railway. Keep the order drain → stop boss → exit; both phases are bounded (5 s drain, 4 s stop+flush) so the sequence always completes before the 10 s hard kill.
+- Route/middleware assembly lives in `server/web/app.ts` (`createApp()`); this file owns only what a listening process needs. Keep them separate — the factory is what lets tests drive the real chain with supertest.
+- `Sentry.setupExpressErrorHandler(app)` and `errorHandler` MUST be registered after the static/SPA handlers. Express only walks middleware registered after the one that failed, so a handler installed earlier can never see a failed `sendFile` or Vite asset.
+- Sentry is registered before `errorHandler`: it captures and falls through, and `errorHandler` owns the response body.
+- Shutdown order is deliberate: drain HTTP first (bounded), then release the pg-boss pool and flush Sentry (bounded), then exit — a redeploy must not stack two replicas against the Supabase session pooler.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -97,7 +84,7 @@ Preserve origin verification before CORS/body parsing. Error handlers before sta
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- server/web/__tests__/index.test.ts
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run server/web/__tests__/index.test.ts`. It covers actual bootstrap ordering, quota counting, health during quota exhaustion, rejection before body parsing, and verified CORS preflights without opening the production listener.

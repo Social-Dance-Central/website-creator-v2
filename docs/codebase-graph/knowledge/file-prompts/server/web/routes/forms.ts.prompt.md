@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "e82bf2037acf",
+  "reviewed_hash": "a7f56910bbd4",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "POST /api/v1/submit-form": {
-      "purpose": "Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent",
+      "purpose": "Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="193" blast_radius="medium" current_hash="e82bf2037acf" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="191" blast_radius="medium" current_hash="a7f56910bbd4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +39,15 @@ Validate form submissions against saved section configuration and send escaped n
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 33) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
-- [fn] buildEmailHtml (line 64) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows (line 32) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
+- [fn] buildEmailHtml (line 63) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
-- -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
@@ -63,7 +63,7 @@ Validate form submissions against saved section configuration and send escaped n
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -75,7 +75,7 @@ Validate form submissions against saved section configuration and send escaped n
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 110) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form (line 109) — Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send
 <!-- AUTO:END endpoints -->
 </endpoints>
 

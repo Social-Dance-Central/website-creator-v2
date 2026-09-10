@@ -4,12 +4,20 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.",
+  "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "f1f6229660b6",
+  "reviewed_hash": "be0e16ff07a9",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
+      "confidence": "verified"
+    },
+    "limiterStore": {
+      "purpose": "Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts.",
+      "confidence": "verified"
+    },
+    "resetRateLimiters": {
+      "purpose": "Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests.",
       "confidence": "verified"
     }
   },
@@ -19,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="77" blast_radius="high" current_hash="f1f6229660b6" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="123" blast_radius="high" current_hash="be0e16ff07a9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads.
+Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (5000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
@@ -35,6 +43,8 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] clientIpKey (line 11) — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
+- [fn] limiterStore (line 36) — Construct a MemoryStore and register it so resetRateLimiters() can clear every limiter's hit counts. [verified]
+- [fn] resetRateLimiters (line 46, exported) — Test-only: clear every limiter's in-memory hit counts so module-scoped stores cannot leak a quota between tests. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +58,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/routes/diagnostics.ts::GET /api/v1/readiness (calls, high)
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
@@ -56,7 +67,8 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
@@ -72,12 +84,10 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
-- `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
-- `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
-- `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
-- `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
-- Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
+- Every limiter must be constructed with `store: limiterStore()`, or `resetRateLimiters()` silently misses it and the flake it fixes comes back.
+- `resetRateLimiters()` is test-only. Production limiters expire by window; never call it from a request path.
+- `readinessLimiter` exists because `/readiness` performs live dependency round-trips; it is mounted per-route in `server/web/routes/diagnostics.ts` on top of the global quota, not instead of it.
+- `uploadLimiter.max` is sized for a 1,000-image selection plus variant batches and retries; lowering it breaks bulk gallery uploads.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -89,7 +99,9 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/__tests__/index.test.ts
 - server/web/middleware/__tests__/rate-limit.test.ts
+- server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, authenticated keys, Cloudflare visitor separation, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.

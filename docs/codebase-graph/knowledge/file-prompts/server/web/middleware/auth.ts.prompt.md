@@ -4,16 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/auth.ts",
-  "purpose": "Authenticate requests with reused Supabase clients and bounded successful-token caching.",
+  "purpose": "Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.",
   "confidence": "verified",
-  "reviewed_hash": "2a678eb7be4e",
+  "reviewed_hash": "368fc04b7f6d",
   "symbols": {
-    "createServiceRoleClient": {
-      "purpose": "Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing.",
-      "confidence": "verified"
-    },
-    "createTokenValidationClient": {
-      "purpose": "Create a per-request anon-key Supabase client used to validate the Bearer token via getUser.",
+    "clearAuthenticationCache": {
+      "purpose": "Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients.",
       "confidence": "verified"
     },
     "requireAdmin": {
@@ -31,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" loc="116" blast_radius="high" current_hash="2a678eb7be4e" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" loc="96" blast_radius="high" current_hash="368fc04b7f6d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Authenticate requests with reused Supabase clients and bounded successful-token caching.
+Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Two Supabase clients are created on every request (not cached): one anon-key client for token validation via `getUser`, one service-role client for the `user_roles` RLS-bypass lookup. `requireAdmin` must always be composed after `requireAuth` — it reads `req.user.id` which is only set by `requireAuth`.
@@ -44,27 +40,28 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clearAuthenticationCache (line 11, exported) — Clear short-lived verification state after an explicit local invalidation. [docstring]
-- [fn] createTokenValidationClient (line 19) — Create a per-request anon-key Supabase client used to validate the Bearer token via getUser. [verified]
-- [fn] createServiceRoleClient (line 24) — Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing. [verified]
-- [fn] requireAuth (line 30, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
-- [fn] requireAdmin (line 78, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
+- [fn] clearAuthenticationCache (line 8, exported) — Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients. [verified]
+- [fn] requireAuth (line 10, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
+- [fn] requireAdmin (line 58, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/web/config/env.ts (imports, medium)
+- -> server/web/services/supabase.ts::getAnonClient (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
+- -> server/web/services/supabase.ts::resetSupabaseClients (calls, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/routes/diagnostics.ts::GET /api/v1/health/diagnostics (calls, high)
 - <- server/web/routes/exports.ts::GET /api/v1/exports/:id (calls, high)
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
-- <- server/web/routes/health.ts::GET /api/v1/health/diagnostics (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
@@ -72,9 +69,9 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-svg (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
-- <- server/web/routes/health.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -87,7 +84,10 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Remote verification precedes caching. Cache at most 1000 successful tokens for 30 seconds or JWT expiry, whichever is earlier. Distinguish invalid credentials (401) from provider outages (503). Bound Supabase requests to 10 seconds.
+- Supabase clients come from `server/web/services/supabase.ts` (`getAnonClient` for token verification, `getServiceRoleClient` for the admin lookup). Do not build a local `createClient` factory here again.
+- Only successful remote verification is cached, never past the token's own `exp`, and never for opaque tokens whose claims cannot be read.
+- A provider outage (no `error.status`, or >= 500) must stay distinguishable from a bad token: 503 vs 401.
+- `clearAuthenticationCache()` must keep resetting the memoized Supabase clients too — several suites depend on that to swap their `createClient` mock between cases.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

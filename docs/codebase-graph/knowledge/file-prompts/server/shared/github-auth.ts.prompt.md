@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/github-auth.ts",
-  "purpose": "Exchange GitHub App credentials and cache installation tokens with expiry and concurrent-request deduplication.",
+  "purpose": "Mint GitHub App JWTs and cache installation access tokens, converting PKCS#1 keys to PKCS#8 and keeping credential-shaped detail out of info logs.",
   "confidence": "verified",
-  "reviewed_hash": "e182091c8ddb",
+  "reviewed_hash": "b93b26347b34",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -63,11 +63,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" loc="254" blast_radius="medium" current_hash="e182091c8ddb" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" loc="256" blast_radius="medium" current_hash="b93b26347b34" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exchange GitHub App credentials and cache installation tokens with expiry and concurrent-request deduplication.
+Mint GitHub App JWTs and cache installation access tokens, converting PKCS#1 keys to PKCS#8 and keeping credential-shaped detail out of info logs.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope.
@@ -84,10 +84,10 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 - [fn] concatBytes (line 83) — Concatenate multiple Uint8Array buffers into one. [verified]
 - [fn] pkcs1DerToPkcs8Der (line 94) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
 - [fn] generateGitHubAppJWT (line 110, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
-- [fn] exchangeInstallationAccessToken (line 174) — Exchange a signed App JWT through the bounded GitHub transport. [verified]
-- [fn] getInstallationOwner (line 206, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
-- [fn] clearGitHubTokenCache (line 229, exported) — Clear installation credential caches for explicit invalidation. [verified]
-- [fn] getInstallationAccessToken (line 235, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
+- [fn] exchangeInstallationAccessToken (line 176) — Exchange a signed App JWT through the bounded GitHub transport. [verified]
+- [fn] getInstallationOwner (line 208, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] clearGitHubTokenCache (line 231, exported) — Clear installation credential caches for explicit invalidation. [verified]
+- [fn] getInstallationAccessToken (line 237, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -118,7 +118,9 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-JWT key normalization and PKCS#1 conversion remain supported. Token exchanges share one pending promise per hashed credential set; successful tokens expire one minute before provider expiry, capped at 55 minutes and 50 cache entries. All GitHub HTTP calls use the bounded retry transport.
+- Nothing that echoes key material — the PEM header line, JWT lifecycle chatter — may be logged above `debug`. Those lines identify the credential's format and are noise on every export.
+- Error messages thrown from this module can embed the PEM header; callers must not forward them to clients (see `/check-repo`, which returns a fixed string).
+- Installation tokens are cached per (appId, installationId, key) with a safety margin before `expires_at`, and concurrent exchanges share one in-flight promise.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

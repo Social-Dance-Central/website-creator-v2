@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { authorizeOwnership, isPageMediaKey } from "../middleware/authorize.js";
-import { validate } from "../middleware/validate.js";
+import { validated } from "../middleware/validate.js";
 import { uploadLimiter } from "../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
@@ -14,6 +14,7 @@ import {
   mediaPublicUrlForKey,
   putMediaObject,
 } from "../../shared/r2-media.js";
+import { mediaKeyPrefixForPage, mediaUploadPathForPage } from "../../shared/media-keys.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 import { getLogger } from "../../shared/logger.js";
@@ -21,9 +22,14 @@ import { getLogger } from "../../shared/logger.js";
 const router = Router();
 
 /**
- * Derive a short, stable hex token (8 chars) from a string. Used to prefix
- * migrated filenames so two source URLs that share a basename (e.g. two
- * `image.jpg`s under different folders) never collide in R2.
+ * Derive a short hex token (8 chars) from a string. Used to prefix migrated
+ * filenames so two source URLs that share a basename (e.g. two `image.jpg`s
+ * under different folders) are unlikely to collide in R2.
+ *
+ * A 32-bit non-cryptographic hash: stable for a given input, but NOT
+ * collision-free and not a security boundary. Two distinct URLs can produce the
+ * same token; the practical consequence is one migrated file overwriting
+ * another within the same page prefix.
  */
 function shortHash(input: string): string {
   let hash = 0;
@@ -49,6 +55,19 @@ function deriveMigrationFilename(url: string): string {
     // Non-parseable URL: keep the generic basename.
   }
   return `${shortHash(url)}-${basename}`;
+}
+
+/**
+ * Object keys the transcode job is allowed to touch. The job re-encodes IN
+ * PLACE, so pointing it at anything else (an image, a PDF, an exported bundle)
+ * would destroy that object. Extension-based on purpose: the key is all the job
+ * has before it downloads.
+ */
+const VIDEO_KEY_PATTERN = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
+
+/** Strip any `?query`/`#hash` so a cache-busted URL resolves the stored key. */
+function keyFromUrl(url: string): string | null {
+  return mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null;
 }
 
 // Restrict uploads to a safe set of media MIME types.
@@ -86,10 +105,9 @@ router.post(
   "/upload-url",
   requireAuth,
   uploadLimiter,
-  validate(uploadUrlSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
+  validated(uploadUrlSchema, async (req, res) => {
+    const { pageId, filename, contentType } = req.body;
 
     if (!isR2MediaConfigured()) {
       // Signal the client that media storage is unavailable; it surfaces an error
@@ -99,7 +117,7 @@ router.post(
     }
 
     try {
-      const out = await generateMediaUploadUrl(`pages/${pageId}/media`, filename, contentType);
+      const out = await generateMediaUploadUrl(mediaUploadPathForPage(pageId), filename, contentType);
       res.json({
         configured: true,
         uploadUrl: out.uploadUrl,
@@ -110,7 +128,7 @@ router.post(
       getLogger().error({ err: error }, "failed to create upload URL");
       res.status(500).json({ error: "Failed to create upload URL" });
     }
-  },
+  }),
 );
 
 const svgUploadSchema = z.object({
@@ -118,26 +136,25 @@ const svgUploadSchema = z.object({
   filename: z.string().min(1).max(255),
   svg: z.string().min(1).max(2 * 1024 * 1024),
 });
-router.post("/upload-svg", requireAuth, uploadLimiter, validate(svgUploadSchema), authorizeOwnership, async (req, res) => {
+router.post("/upload-svg", requireAuth, uploadLimiter, authorizeOwnership, validated(svgUploadSchema, async (req, res) => {
   if (!isR2MediaConfigured()) { res.status(503).json({ error: "Media storage unavailable" }); return; }
-  const { pageId, svg } = req.body as z.infer<typeof svgUploadSchema>;
+  const { pageId, svg } = req.body;
   const { sanitizeSvg } = await import("../../shared/sanitize-svg.js");
   let body: Buffer;
   try { body = sanitizeSvg(Buffer.from(svg)); }
   catch { res.status(400).json({ error: "This SVG could not be safely processed (maximum 2 MB)." }); return; }
-  const key = `pages/${pageId}/media/${crypto.randomUUID()}.svg`;
+  const key = `${mediaUploadPathForPage(pageId)}/${crypto.randomUUID()}.svg`;
   await putMediaObject(key, body, "image/svg+xml");
   res.json({ publicUrl: mediaPublicUrlForKey(key) });
-});
+}));
 
 router.post(
   "/delete-media",
   requireAuth,
   requireAdmin,
-  validate(deleteMediaSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId, keys } = req.body as z.infer<typeof deleteMediaSchema>;
+  validated(deleteMediaSchema, async (req, res) => {
+    const { pageId, keys } = req.body;
 
     if (keys.some((key) => !isPageMediaKey(key, pageId))) {
       res.status(404).json({ error: "Media not found" }); return;
@@ -155,7 +172,7 @@ router.post(
       getLogger().error({ err: error }, "failed to delete media");
       res.status(500).json({ error: "Failed to delete media" });
     }
-  },
+  }),
 );
 
 /**
@@ -168,19 +185,24 @@ router.post(
   "/transcode-video",
   requireAuth,
   uploadLimiter,
-  validate(transcodeVideoSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId, url } = req.body as z.infer<typeof transcodeVideoSchema>;
+  validated(transcodeVideoSchema, async (req, res) => {
+    const { pageId, url } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: false, reason: "r2-not-configured" });
       return;
     }
 
-    const key = mediaKeyFromPublicUrl(url);
+    const key = keyFromUrl(url);
     if (!key || !isPageMediaKey(key, pageId)) {
       res.status(404).json({ error: "Media not found" }); return;
+    }
+
+    // The job overwrites the object in place, so it must never be aimed at a
+    // non-video the caller does happen to own (an image, a PDF, a JSON export).
+    if (!VIDEO_KEY_PATTERN.test(key)) {
+      res.status(400).json({ error: "Not a video object" }); return;
     }
 
     try {
@@ -200,7 +222,7 @@ router.post(
       getLogger().error({ err: error }, "failed to enqueue transcode-video job");
       res.status(500).json({ error: "Failed to enqueue transcode" });
     }
-  },
+  }),
 );
 
 const generateVariantsSchema = z.object({
@@ -222,10 +244,9 @@ router.post(
   "/generate-image-variants",
   requireAuth,
   uploadLimiter,
-  validate(generateVariantsSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId, urls } = req.body as z.infer<typeof generateVariantsSchema>;
+  validated(generateVariantsSchema, async (req, res) => {
+    const { pageId, urls } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: 0 });
@@ -233,7 +254,7 @@ router.post(
     }
 
     if (urls.some((url) => {
-      const key = mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0];
+      const key = keyFromUrl(url);
       return !key || !isPageMediaKey(key, pageId);
     })) {
       res.status(404).json({ error: "Media not found" }); return;
@@ -245,7 +266,7 @@ router.post(
     const keys = Array.from(
       new Set(
         urls
-          .map((url) => mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null)
+          .map((url) => keyFromUrl(url))
           .filter((key): key is string => key !== null && isRasterKey(key)),
       ),
     );
@@ -275,7 +296,7 @@ router.post(
       getLogger().error({ err: error }, "failed to enqueue generate-image-variants jobs");
       res.status(500).json({ error: "Failed to enqueue image variants" });
     }
-  },
+  }),
 );
 
 const cleanupPageMediaSchema = z.object({
@@ -289,10 +310,9 @@ router.post(
   // pageId, so it must not be callable by arbitrary authenticated users
   // (mirrors the admin gate on migrate-media-to-r2).
   requireAdmin,
-  validate(cleanupPageMediaSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId } = req.body as z.infer<typeof cleanupPageMediaSchema>;
+  validated(cleanupPageMediaSchema, async (req, res) => {
+    const { pageId } = req.body;
 
     if (!isR2MediaConfigured()) {
       res.json({ success: true, message: "R2 not configured" });
@@ -301,14 +321,14 @@ router.post(
 
     try {
       const deleted = await deleteMediaObjects(
-        await listKeysByPrefix(`pages/${pageId}/`),
+        await listKeysByPrefix(mediaKeyPrefixForPage(pageId)),
       );
       res.json({ success: true, deleted });
     } catch (error) {
       getLogger().error({ err: error }, "failed to clean up page media");
       res.status(500).json({ error: "Failed to clean up page media" });
     }
-  },
+  }),
 );
 
 const migrateMediaSchema = z.object({
@@ -321,10 +341,9 @@ router.post(
   requireAuth,
   requireAdmin,
   uploadLimiter,
-  validate(migrateMediaSchema),
   authorizeOwnership,
-  async (req, res) => {
-    const { pageId, urls } = req.body as z.infer<typeof migrateMediaSchema>;
+  validated(migrateMediaSchema, async (req, res) => {
+    const { pageId, urls } = req.body;
 
     if (!isR2MediaConfigured()) {
       // Signal the client that the R2 env vars are not set.
@@ -359,7 +378,7 @@ router.post(
       getLogger().error({ err: error }, "failed to migrate media to R2");
       res.status(500).json({ error: "Migration failed" });
     }
-  },
+  }),
 );
 
 export { router as mediaRoutes };

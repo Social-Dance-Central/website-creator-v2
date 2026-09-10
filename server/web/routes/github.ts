@@ -4,7 +4,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
-import { validate } from "../middleware/validate.js";
+import { validated } from "../middleware/validate.js";
 import {
   getInstallationAccessToken,
   getInstallationOwner,
@@ -27,8 +27,8 @@ const checkRepoSchema = z.object({
  *
  * Only a confirmed GitHub 404 means missing; configuration/provider failures return 503.
  */
-router.post("/check-repo", requireAuth, repoProbeLimiter, validate(checkRepoSchema), async (req, res) => {
-  const { repoName } = req.body as z.infer<typeof checkRepoSchema>;
+router.post("/check-repo", requireAuth, repoProbeLimiter, validated(checkRepoSchema, async (req, res) => {
+  const { repoName } = req.body;
 
   const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
   if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
@@ -60,6 +60,6 @@ router.post("/check-repo", requireAuth, repoProbeLimiter, validate(checkRepoSche
     getLogger().error({ err: error }, "check-repo failed");
     res.status(503).json({ error: "Repository check unavailable. Please try again." });
   }
-});
+}));
 
 export { router as githubRoutes };

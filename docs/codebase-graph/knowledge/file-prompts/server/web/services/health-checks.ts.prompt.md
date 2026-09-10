@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/health-checks.ts",
-  "purpose": "Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.",
+  "purpose": "Probe Postgres, Supabase and R2 concurrently under a shared deadline and report per-dependency readiness without leaking exception detail.",
   "confidence": "verified",
-  "reviewed_hash": "70444353078e",
+  "reviewed_hash": "7400e57848ba",
   "symbols": {
     "checkSupabase": {
       "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
@@ -35,11 +35,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" loc="142" blast_radius="medium" current_hash="70444353078e" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" loc="137" blast_radius="medium" current_hash="7400e57848ba" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.
+Probe Postgres, Supabase and R2 concurrently under a shared deadline and report per-dependency readiness without leaking exception detail.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -49,9 +49,9 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 <!-- AUTO:BEGIN owns -->
 - [fn] withTimeout (line 41) — Reject at the response deadline and abort the HTTP transport; clear the timer when work settles. [verified]
 - [fn] checkSupabase (line 61) — Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers. [verified]
-- [fn] runProbe (line 83) — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
-- [fn] runReadinessChecks (line 102, exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
-- [fn] elapsedMs (line 139) — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
+- [fn] runProbe (line 78) — Share one unfinished operation per dependency, retaining timed-out results until the underlying work settles. [verified]
+- [fn] runReadinessChecks (line 97, exported) — Run configured probes in parallel and report ready only when all dependencies are up. [verified]
+- [fn] elapsedMs (line 134) — Convert elapsed monotonic nanoseconds into whole milliseconds. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,17 +59,19 @@ Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, an
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/health.ts (calls, medium)
-- <- server/web/routes/health.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

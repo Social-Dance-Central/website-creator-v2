@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
+  "purpose": "Exercise export-job creation (shared page-authorization middleware, uuid validation, repository matching, Supabase insert errors, pg-boss conditional enqueue) and uuid-guarded job-status retrieval via supertest.",
   "confidence": "verified",
-  "reviewed_hash": "86b451e87f90",
+  "reviewed_hash": "aa41f7de1782",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="303" blast_radius="low" current_hash="86b451e87f90" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="346" blast_radius="low" current_hash="aa41f7de1782" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.
+Exercise export-job creation (shared page-authorization middleware, uuid validation, repository matching, Supabase insert errors, pg-boss conditional enqueue) and uuid-guarded job-status retrieval via supertest.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -26,6 +26,7 @@ Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss c
 <!-- AUTO:BEGIN covers -->
 - server/test/supabase-mock.ts
 - server/web/routes/exports.ts
+- server/web/services/supabase.ts
 <!-- AUTO:END covers -->
 </covers>
 
