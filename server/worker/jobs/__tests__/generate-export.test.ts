@@ -87,7 +87,7 @@ vi.mock("node:fs", () => ({
 }));
 
 import { handleGenerateExport, contentTypeForPath } from "../generate-export.js";
-import { userFacingJobError } from "../../../shared/job-errors.js";
+import { userFacingJobError, isNonRetryableJobError } from "../../../shared/job-errors.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -181,6 +181,34 @@ describe("handleGenerateExport: job row not found", () => {
     // Raw "not found" is logged (and rethrown, asserted above); the persisted
     // message is the generic user-safe one.
     expect(lastCall?.[2]).toMatchObject({ error: userFacingJobError(true) });
+  });
+
+  // W-R1: `jobErr` is `{message}|null`; if both `jobRow` and `jobErr` come back
+  // null (e.g. `.single()` resolving with no row and no PostgREST error), the
+  // old `jobErr.message` access threw a bare TypeError instead of
+  // NonRetryableJobError. isNonRetryableJobError(err) was then false, so the
+  // job burned all 3 pg-boss retries and dead-lettered instead of failing fast
+  // as "failed" on the first attempt.
+  it("throws NonRetryableJobError (not a TypeError) when both the row and the error are null", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ jobRow: null, jobErr: null }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    let caught: unknown;
+    try {
+      await handleGenerateExport("job-null-both");
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(Error);
+    expect(isNonRetryableJobError(caught)).toBe(true);
+    expect((caught as Error).message).toContain("no row returned");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
   });
 });
 

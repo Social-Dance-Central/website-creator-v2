@@ -4,11 +4,26 @@
 // workers can read it. Exercise changes with generated-project.test.ts.
 import { JSDOM } from "jsdom";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const distDir = join(__dirname, "dist");
+
+/**
+ * Join `route` under `distDir`, refusing to escape it. Routes derive from
+ * untrusted content (child_pages/blog slugs); a slug like `../x` must not be
+ * able to write outside the build's dist directory (mirrors local-fs-sink's
+ * safeJoin in server/worker/services/local-fs-sink.ts).
+ */
+function safeRouteDir(route) {
+  const abs = join(distDir, route);
+  const rel = relative(distDir, abs);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Refusing to write outside dist dir for route: ${route}`);
+  }
+  return abs;
+}
 
 // Install the DOM globals BEFORE importing the SSR bundle (see file header).
 const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>", {
@@ -54,7 +69,14 @@ for (const route of routes) {
     failedRoutes.push(route);
     html = template;
   }
-  const outDir = route === "/" ? distDir : join(distDir, route);
+  let outDir;
+  try {
+    outDir = route === "/" ? distDir : safeRouteDir(route);
+  } catch (err) {
+    console.error("[prerender] Refusing to write route " + route + " — path escapes dist dir:", err);
+    if (!failedRoutes.includes(route)) failedRoutes.push(route);
+    continue;
+  }
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "index.html"), html);
 }

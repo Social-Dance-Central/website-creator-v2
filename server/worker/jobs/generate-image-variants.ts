@@ -123,17 +123,20 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   // A corrupt/unreadable image (sharp can't parse it) or a non-positive width is
   // a PERMANENT failure — log and return so pg-boss does NOT retry it 3× to no
   // avail. R2 errors above (get/put) still throw, so transient R2 hiccups retry.
-  let origWidth: number;
+  // sharp types `width` as a required number, but it can be `undefined` at
+  // runtime for some inputs; declare it as optional here (against the library
+  // type) so the `typeof` guard below is honored rather than relying on the
+  // `<= 0` check, since `undefined <= 0` is `false` and would slip through to
+  // `Math.min(width, undefined)` → NaN → a throwing resize().
+  let origWidth: number | undefined;
   try {
     const metadata = await sharp(body).metadata();
-    // sharp types `width` as a required number; the `<= 0` guard below still
-    // covers a degenerate 0/negative from an unexpected decode.
     origWidth = metadata.width;
   } catch (error) {
     getLogger().warn({ key, err: error }, "skipping: cannot read image metadata");
     return;
   }
-  if (origWidth <= 0) {
+  if (typeof origWidth !== "number" || origWidth <= 0) {
     getLogger().warn({ key, origWidth }, "skipping: invalid image width");
     return;
   }
