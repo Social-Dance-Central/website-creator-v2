@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state";
 import { toast } from "sonner";
-import { savePage as savePageQuery } from "@/lib/supabase/queries";
+import { savePage as savePageQuery, SaveConflictError } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
@@ -171,6 +171,19 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         void invalidateEditorData();
         return store.getState().page === page;
       } catch (err) {
+        // A save conflict now means a HIGHER-priority session (owner > editor >
+        // admin) saved first — the server only rejects a lower-priority writer.
+        // Reload the latest (adopting those changes) and warn, instead of blocking:
+        // the higher-priority edits win by policy. (Same/higher priority, e.g. the
+        // owner's own tabs, never conflict — the RPC lets them overwrite.)
+        if (err instanceof SaveConflictError && store.getState().page?.id === page.id) {
+          toast.warning("Reloaded — this page was updated in another session", {
+            id: `save-conflict-${page.id}`,
+            description: "A higher-priority session (the owner or an editor) saved changes; the latest version was loaded.",
+          });
+          void loadPageById(page.id);
+          return false;
+        }
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
         const message = err instanceof Error ? err.message : "Couldn't save. Please try again.";
         if (store.getState().page?.id === page.id) {
@@ -184,7 +197,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     activeSaves.set(store, operation);
     void operation.finally(() => activeSaves.delete(store));
     return operation;
-  }, [store]);
+  }, [store, loadPageById]);
 
   return { isLoading, isSaving, error, recoveryData, loadPage, loadPageById, savePage };
 }
