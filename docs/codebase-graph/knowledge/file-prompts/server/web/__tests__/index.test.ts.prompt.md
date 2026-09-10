@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/__tests__/index.test.ts",
-  "purpose": "Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.",
+  "purpose": "Verify the createApp() middleware ordering: single-count API quotas, liveness in front of the limiter and readiness behind it, origin rejection, and CORS preflights.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -17,7 +17,8 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/web/index.ts
+- server/web/app.ts
+- server/web/middleware/rate-limit.ts
 <!-- AUTO:END covers -->
 </covers>
 

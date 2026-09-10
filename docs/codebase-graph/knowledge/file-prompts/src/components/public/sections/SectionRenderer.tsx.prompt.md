@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "ab6e544186f7",
+  "reviewed_hash": "cfaf9de2a0bc",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,12 +27,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="ab6e544186f7" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="cfaf9de2a0bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns only content/environment adaptation and fallback behavior.
 Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields` + `readStr`/`readNum`/`readBool`/`readArr` from `src/lib/public/section-fields.ts`) and normalizes every list ONCE through `src/lib/public/section-items.ts`, instead of reading a `Record<string, unknown>` through blind coercers and letting each section component re-parse its own items.
+The enhanced-gallery overlay label is the first bug those readers surfaced and this file now fixes: `enhancedGalleryOverlayText` is a `z.string()` that used to be read with `bool(...)`, so an authored caption never reached `EnhancedGallerySection`. It is read with `readStr` now, and the section's `overlayText` prop is typed `string`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -49,7 +50,6 @@ Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields`
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/coerce.ts::arr (calls, medium)
-- -> src/lib/public/coerce.ts::bool (calls, medium)
 - -> src/lib/public/coerce.ts::str (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
@@ -82,9 +82,7 @@ Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields`
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/section-render-content.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -96,6 +94,8 @@ Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields`
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Reading a field with the WRONG type silently drops it: every reader/coercer returns `undefined` when the stored value has another type. That is exactly how the gallery overlay label was lost (`enhancedGalleryOverlayText` is a `z.string()` read with `bool(...)`). The schema-checked readers now make this a compile error, so prefer `readStr`/`readNum`/`readBool`/`readArr` over the raw coercers everywhere a key is declared.
+
 - SectionRenderer is THE dispatch hub: every value in `SECTION_TYPE` must have a corresponding `case` in the `renderContent` switch; missing cases silently fall to `UnknownSectionFallback`.
 - Adding a new section type requires: section component file, editor component, Zod schema, SECTION_TYPE constant entry, AND a new case here — the full chain.
 - All section components are loaded via `React.lazy` — never imported eagerly here (code-splitting invariant).
@@ -105,9 +105,9 @@ Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields`
 - `SECTION_TYPE.EMPTY` renders null (spacer card).
 - Content is read through `sectionFields(section, type)` + `readStr`/`readNum`/`readBool`/`readArr`, which check the KEY and its DECLARED schema type at compile time and the VALUE at runtime. `case`s must switch on the local `const type = section.type` (not `section.type` directly) — that is what narrows the literal and selects the content schema.
 - The narrowing is compile-time only and stays sound because every reader re-checks the value; a section whose content would fail `sectionSchema` renders exactly as before. Do NOT swap this for a render-time `sectionSchema.safeParse` (see the invariants of `src/lib/public/section-fields.ts` — it would break exported sites).
-- `readRaw` / `readLegacy` are the two escape hatches and each call must justify itself: `readLegacy(c, "images")` keeps the pre-rename enhanced-gallery key alive, and `bool(readRaw(c, "enhancedGalleryOverlayText"))` preserves a KNOWN schema/renderer disagreement (the schema declares a string) whose visual fix is owned elsewhere.
+- `readRaw` / `readLegacy` are the two escape hatches and each call must justify itself. Only three remain: `readLegacy(c, "images")` and `readLegacy(c, "buttonAnimate")` keep undeclared-but-stored keys alive, and `readRaw(c, "spamProtection")` hands a declared object straight to its normalizer. There is no longer a deliberate schema/renderer type disagreement in this file — do not reintroduce one.
 - List props are normalized ONCE here via `src/lib/public/section-items.ts`; section components must not re-parse them.
-- The remaining `str/bool/arr` coercer calls are pure type-narrowing utilities used only on values that come through an escape hatch; they never throw.
+- The remaining `str`/`arr`/`toStringArray` coercer calls are pure type-narrowing utilities used only on values that come through an escape hatch; they never throw.
 - Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.
 - ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
 - Typed lazy imports and warming are declared in `section-loaders.ts`; imported components keep their concrete prop types, so JSX here is checked against the real module contract.
@@ -117,10 +117,10 @@ Since audit T4 it adapts content through SCHEMA-CHECKED readers (`sectionFields`
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 139-451: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
+- Lines 139-446: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
 - New types require both an exhaustive loader entry in `section-loaders.ts` and a content-adaptation case here; the validation-first section generator updates both.
-- Lines 422-433: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
-- Lines 126-131: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
+- Lines 418-438: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
+- Lines 127-131: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

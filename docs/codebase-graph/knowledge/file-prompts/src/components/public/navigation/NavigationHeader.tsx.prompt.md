@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "718cb68ffd1c",
+  "reviewed_hash": "29dfe96a4681",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="718cb68ffd1c" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="29dfe96a4681" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,11 +71,9 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -109,6 +107,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx

@@ -40,19 +40,26 @@ vi.mock("@supabase/supabase-js", () => ({
 import express from "express";
 import request from "supertest";
 import { healthRoutes } from "../health.js";
+import { diagnosticsRoutes } from "../diagnostics.js";
+import { resetRateLimiters } from "../../middleware/rate-limit.js";
 import { runReadinessChecks } from "../../services/health-checks.js";
 import { getLogger } from "../../../shared/logger.js";
 
 function makeApp() {
   const app = express();
   app.use(express.json());
+  // Production wiring: liveness ahead of the global quota, readiness behind it.
   app.use("/api/v1", healthRoutes);
+  app.use("/api/v1", diagnosticsRoutes);
   return app;
 }
 
 beforeEach(() => {
   vi.spyOn(getLogger(), "warn").mockImplementation(() => {});
   vi.clearAllMocks();
+  // Limiter stores are module-scoped singletons; without this the readiness
+  // quota leaks from one case into the next.
+  resetRateLimiters();
   queueMock.isQueueConfigured.mockReturnValue(true);
   queueMock.checkQueueConnection.mockResolvedValue(undefined);
   r2Mock.isR2MediaConfigured.mockReturnValue(true);
@@ -206,5 +213,30 @@ describe("GET /health (liveness)", () => {
     expect(res.body).not.toHaveProperty("r2Media");
     expect(queueMock.checkQueueConnection).not.toHaveBeenCalled();
     expect(r2Mock.checkR2Connection).not.toHaveBeenCalled();
+  });
+});
+
+describe("readiness rate limiting", () => {
+  it("429s past its own small quota while liveness stays unrestricted", async () => {
+    const app = makeApp();
+
+    for (let i = 0; i < 10; i++) {
+      const res = await request(app).get("/api/v1/readiness");
+      // Only the quota matters here; a probe can legitimately report 503 when
+      // the event loop is congested by the rest of the suite.
+      expect(res.status).not.toBe(429);
+    }
+
+    // Each readiness hit costs a live round-trip to Postgres, Supabase and R2,
+    // so an unauthenticated caller must not be able to keep asking.
+    const limited = await request(app).get("/api/v1/readiness");
+    expect(limited.status).toBe(429);
+
+    // Liveness is the platform healthcheck: it is never rate limited.
+    for (let i = 0; i < 15; i++) {
+      const health = await request(app).get("/api/v1/health");
+      expect(health.status).toBe(200);
+      expect(health.headers).not.toHaveProperty("ratelimit-limit");
+    }
   });
 });

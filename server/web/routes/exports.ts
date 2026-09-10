@@ -1,13 +1,16 @@
 import { Router } from "express";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
-import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
-import { validate } from "../middleware/validate.js";
+import { authorizeOwnership } from "../middleware/authorize.js";
+import { validated } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { getServiceRoleClient } from "../services/supabase.js";
 import { getLogger } from "../../shared/logger.js";
 import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
+// Type-only: the worker owns the export_jobs lifecycle, so the initial status
+// must come from its union rather than a bare string that can drift out of it.
+import type { JobStatus } from "../../worker/services/job-status.js";
 
 const router = Router();
 
@@ -18,22 +21,23 @@ const createExportSchema = z.object({
   targetRepo: githubRepositoryNameSchema.optional(),
 });
 
-function getSupabaseServiceClient() {
-  const url = env.VITE_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase service client not configured");
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: {
-    fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000) }),
-  } });
-}
+/** Every export job starts here; the worker advances it from `generating` on. */
+const INITIAL_JOB_STATUS: JobStatus = "queued";
+
+/** Job ids are the primary key of `export_jobs`; reject anything not a uuid. */
+const exportIdSchema = z.string().uuid();
 
 router.post(
   "/exports",
   requireAuth,
   exportLimiter,
-  validate(createExportSchema),
-  async (req, res) => {
-    const { pageId, targetRepo } = req.body as z.infer<typeof createExportSchema>;
+  // IDOR guard: the worker reads this page with the RLS-bypassing service role,
+  // so the caller's right to edit it is established here first, by the same
+  // `user_can_edit_page` predicate the media routes use. An inline copy of this
+  // check used to live in the handler below.
+  authorizeOwnership,
+  validated(createExportSchema, async (req, res) => {
+    const { pageId, targetRepo } = req.body;
     const userId = req.user?.id;
 
     if (!userId) {
@@ -45,28 +49,7 @@ router.post(
     const jobId = crypto.randomUUID();
 
     try {
-      const supabase = getSupabaseServiceClient();
-
-      // IDOR guard: verify the caller may edit this page before the worker reads
-      // it with the RLS-bypassing service role. Mirrors the editor's save/publish
-      // authorization (owner + accepted owner/editor collaborator + admin) via the
-      // shared user_can_edit_page SECURITY DEFINER function, which authorizes its
-      // p_user_id argument (so it stays correct under the service-role client).
-      const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
-        p_page_id: pageId,
-        p_user_id: userId,
-      })) as { data: boolean | null; error: { message: string } | null };
-
-      if (authzError) {
-        getLogger().error({ err: authzError }, "page authorization check failed");
-        res.status(500).json({ error: "Failed to create export job" });
-        return;
-      }
-
-      if (!canEdit) {
-        res.status(403).json({ error: "Access denied" });
-        return;
-      }
+      const supabase = getServiceRoleClient();
 
       if (targetRepo) {
         const { data: page, error: pageError } = await supabase
@@ -92,7 +75,7 @@ router.post(
         user_id: userId,
         page_id: pageId,
         target_repo: targetRepo ?? null,
-        status: "queued",
+        status: INITIAL_JOB_STATUS,
       });
 
       if (insertError) {
@@ -115,11 +98,11 @@ router.post(
       getLogger().error({ err: error }, "error creating export job");
       res.status(500).json({ error: "Failed to create export job" });
     }
-  },
+  }),
 );
 
 router.get("/exports/:id", requireAuth, async (req, res) => {
-  const jobId = req.params.id;
+  const parsedJobId = exportIdSchema.safeParse(req.params.id);
   const userId = req.user?.id;
 
   if (!userId) {
@@ -127,8 +110,16 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
     return;
   }
 
+  // A non-uuid id can never match a row: reject it here rather than sending a
+  // malformed value to PostgREST (which answers 400 with its own error text).
+  if (!parsedJobId.success) {
+    res.status(404).json({ error: "Export job not found" });
+    return;
+  }
+  const jobId = parsedJobId.data;
+
   try {
-    const supabase = getSupabaseServiceClient();
+    const supabase = getServiceRoleClient();
 
     // DB columns are `metadata`/`error_message`; the API contract exposes them
     // as `result`/`error` (what the frontend hook expects).

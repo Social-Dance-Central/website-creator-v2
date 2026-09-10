@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/health-checks.ts",
-  "purpose": "Probe Postgres, Supabase, and R2 readiness with deadlines, HTTP cancellation, and shared unfinished work.",
+  "purpose": "Probe Postgres, Supabase and R2 concurrently under a shared deadline and report per-dependency readiness without leaking exception detail.",
   "confidence": "verified",
-  "reviewed_hash": "cb58043b3b99",
+  "reviewed_hash": "d63f128ddf75",
   "symbols": {
     "checkSupabase": {
       "purpose": "Query export_jobs through a stateless service-role client with an abort signal and no auth refresh timers.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="cb58043b3b99" review_status="verified">
+<file_context path="server/web/services/health-checks.ts" language="ts" blast_radius="medium" current_hash="d63f128ddf75" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,17 +56,19 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/services/job-queue.ts (imports, medium)
+- -> server/web/services/supabase.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/routes/health.ts (calls, medium)
-- <- server/web/routes/health.ts (imports, medium)
+- <- server/web/routes/diagnostics.ts (calls, medium)
+- <- server/web/routes/diagnostics.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

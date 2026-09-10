@@ -101,11 +101,12 @@ describe("parent candidates", () => {
     expect(set.has("other")).toBe(false);
   });
 
-  it("hidden-parent candidates must own a slug", () => {
+  it("hidden-parent candidates are route-owning page nodes, slug or not (draft pages hold content)", () => {
     const withSlug = mk({ id: "p", navigation_mode: "page", page_slug: "events" });
-    const noSlug = mk({ id: "q", navigation_mode: "page" });
-    const ids = getHiddenParentCandidates(self, [withSlug, noSlug]).map((s) => s.id);
-    expect(ids).toEqual(["p"]);
+    const draft = mk({ id: "q", type: "metadata", navigation_mode: "hidden", hidden_location: "page", page_slug: "" });
+    const onMain = mk({ id: "r", navigation_mode: "hidden", hidden_location: "main" });
+    const ids = getHiddenParentCandidates(self, [withSlug, draft, onMain]).map((s) => s.id);
+    expect(ids).toEqual(["p", "q"]);
   });
 });
 
@@ -306,5 +307,150 @@ describe("ensurePageNodes (legacy migration)", () => {
     const anchor = mk({ id: "terms", navigation_mode: "page", page_slug: "terms" });
     const once = ensurePageNodes([anchor]);
     expect(ensurePageNodes(once)).toBe(once);
+  });
+});
+
+// ── Route rules (mirror of the DB trigger `validate_page_navigation`) ─────────
+import {
+  getAncestorCount,
+  getSubtreeHeight,
+  routeSlugsOf,
+  sectionRequiresValidSlug,
+  validatePageRoutes,
+} from "@/lib/page-nodes";
+
+describe("sectionRequiresValidSlug (DB route-owning predicate)", () => {
+  it("is mode-based and ignores whether a slug is set", () => {
+    expect(sectionRequiresValidSlug({ navigation_mode: "page" })).toBe(true);
+    expect(sectionRequiresValidSlug({ navigation_mode: "hidden", hidden_location: "page" })).toBe(true);
+    expect(sectionRequiresValidSlug({ navigation_mode: "hidden", hidden_location: "main" })).toBe(false);
+    expect(sectionRequiresValidSlug({ navigation_mode: "hidden", hidden_location: "parent" })).toBe(false);
+    expect(sectionRequiresValidSlug({ navigation_mode: "menu" })).toBe(false);
+    expect(sectionRequiresValidSlug({ navigation_mode: "submenu" })).toBe(false);
+  });
+});
+
+describe("routeSlugsOf", () => {
+  it("collects non-empty slugs of every route-owning section, excluding one id", () => {
+    const all = [
+      mk({ id: "a", type: "metadata", navigation_mode: "page", page_slug: "festival" }),
+      mk({ id: "b", type: "countdown", navigation_mode: "hidden", hidden_location: "page", page_slug: "legacy" }),
+      mk({ id: "c", type: "metadata", navigation_mode: "hidden", hidden_location: "page", page_slug: "" }),
+      mk({ id: "d", navigation_mode: "menu", page_slug: "stale" }),
+    ];
+    expect(routeSlugsOf(all)).toEqual(["festival", "legacy"]);
+    expect(routeSlugsOf(all, "a")).toEqual(["legacy"]);
+  });
+});
+
+describe("validatePageRoutes", () => {
+  const festival = mk({ id: "festival", type: "metadata", label: "Festival", navigation_mode: "page", page_slug: "festival" });
+
+  it("accepts the Bachata Sphere shapes: hidden own-page sections with no URL", () => {
+    const sections = [
+      festival,
+      mk({ id: "countdown", type: "countdown", label: "Countdown", navigation_mode: "hidden", hidden_location: "page" }),
+      mk({ id: "contest", type: "metadata", label: "Contest", navigation_mode: "hidden", hidden_location: "page", page_slug: "" }),
+      mk({ id: "rules", label: "Rules", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "contest" }),
+    ];
+    expect(validatePageRoutes(sections)).toEqual([]);
+  });
+
+  it("accepts a nav-visible page without a slug (draft page)", () => {
+    expect(validatePageRoutes([mk({ id: "p", type: "metadata", label: "Draft", navigation_mode: "page", page_slug: "" })])).toEqual([]);
+  });
+
+  it.each(["Próximos_Eventos", "contacto--", "-x", "a--b", "Upper", "edit", "p"])(
+    "names the page for an invalid or reserved slug %j",
+    (slug) => {
+      const problems = validatePageRoutes([
+        mk({ id: "bad", type: "metadata", label: "Bad page", navigation_mode: "page", page_slug: slug }),
+      ]);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]?.id).toBe("bad");
+      expect(problems[0]?.message).toContain('Page "Bad page"');
+      expect(problems[0]?.message).toContain(`"/${slug}"`);
+    },
+  );
+
+  it("does not check slugs on sections that do not own a route", () => {
+    expect(validatePageRoutes([mk({ id: "m", navigation_mode: "menu", page_slug: "Not Checked" })])).toEqual([]);
+  });
+
+  it("rejects the second use of a slug (exact match) and lets empties coexist", () => {
+    const problems = validatePageRoutes([
+      festival,
+      mk({ id: "dup", type: "metadata", label: "Dup", navigation_mode: "hidden", hidden_location: "page", page_slug: "festival" }),
+      mk({ id: "e1", type: "metadata", label: "E1", navigation_mode: "hidden", hidden_location: "page", page_slug: "" }),
+      mk({ id: "e2", type: "metadata", label: "E2", navigation_mode: "hidden", hidden_location: "page" }),
+    ]);
+    expect(problems.map((p) => p.id)).toEqual(["dup"]);
+    expect(problems[0]?.message).toContain("already used by another page");
+  });
+
+  it("rejects parents that are self or not on this page", () => {
+    const problems = validatePageRoutes([
+      mk({ id: "a", type: "metadata", label: "A", navigation_mode: "page", parent_section_id: "a" }),
+      mk({ id: "b", label: "B", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "ghost" }),
+    ]);
+    expect(problems.map((p) => p.id).sort()).toEqual(["a", "b"]);
+    expect(problems[0]?.message).toMatch(/parent page that doesn't exist/);
+  });
+
+  it("allows five nesting levels and rejects a sixth (and cycles)", () => {
+    const chain = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        mk({
+          id: `l${String(i + 1)}`,
+          type: "metadata",
+          label: `Level ${String(i + 1)}`,
+          navigation_mode: "page",
+          page_slug: `level-${String(i + 1)}`,
+          parent_section_id: i === 0 ? undefined : `l${String(i)}`,
+        }),
+      );
+    expect(validatePageRoutes(chain(5))).toEqual([]);
+    const six = validatePageRoutes(chain(6));
+    expect(six.map((p) => p.id)).toEqual(["l6"]);
+    expect(six[0]?.message).toMatch(/deeper than 5 levels/);
+
+    const loop = validatePageRoutes([
+      mk({ id: "x", type: "metadata", label: "X", navigation_mode: "page", parent_section_id: "y" }),
+      mk({ id: "y", type: "metadata", label: "Y", navigation_mode: "page", parent_section_id: "x" }),
+    ]);
+    expect(loop.map((p) => p.id).sort()).toEqual(["x", "y"]);
+  });
+});
+
+describe("depth cap in getParentCandidates", () => {
+  const chain = [
+    mk({ id: "l1", navigation_mode: "page" }),
+    mk({ id: "l2", navigation_mode: "page", parent_section_id: "l1" }),
+    mk({ id: "l3", navigation_mode: "page", parent_section_id: "l2" }),
+    mk({ id: "l4", navigation_mode: "page", parent_section_id: "l3" }),
+    mk({ id: "l5", navigation_mode: "page", parent_section_id: "l4" }),
+  ];
+
+  it("measures ancestors and subtree height", () => {
+    expect(getAncestorCount("l1", chain)).toBe(0);
+    expect(getAncestorCount("l5", chain)).toBe(4);
+    expect(getSubtreeHeight("l1", chain)).toBe(4);
+    expect(getSubtreeHeight("l5", chain)).toBe(0);
+  });
+
+  it("never offers a parent that would push the moved subtree past five levels", () => {
+    const leaf = mk({ id: "leaf", navigation_mode: "page" });
+    const ids = getParentCandidates(leaf, [...chain, leaf]).map((s) => s.id);
+    // Under l4 the leaf sits at level 5 (ok); under l5 it would be level 6.
+    expect(ids).toContain("l4");
+    expect(ids).not.toContain("l5");
+
+    // A node carrying a two-level subtree can go at most under l2 (2+1+2 = 5).
+    const top = mk({ id: "top", navigation_mode: "page" });
+    const mid = mk({ id: "mid", navigation_mode: "page", parent_section_id: "top" });
+    const bottom = mk({ id: "bottom", navigation_mode: "page", parent_section_id: "mid" });
+    const withTree = getParentCandidates(top, [...chain, top, mid, bottom]).map((s) => s.id);
+    expect(withTree).toContain("l2");
+    expect(withTree).not.toContain("l3");
   });
 });

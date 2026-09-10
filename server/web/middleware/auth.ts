@@ -1,31 +1,11 @@
 import { createHash } from "node:crypto";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { env } from "../config/env.js";
 import type { Request, Response, NextFunction } from "express";
+import { getAnonClient, getServiceRoleClient, resetSupabaseClients } from "../services/supabase.js";
 
-let tokenClient: SupabaseClient | undefined;
-let serviceClient: SupabaseClient | undefined;
 const verifiedTokens = new Map<string, { user: NonNullable<Request["user"]>; expires: number }>();
 
 /** Clear short-lived verification state after an explicit local invalidation. */
-export function clearAuthenticationCache(): void { verifiedTokens.clear(); tokenClient = serviceClient = undefined; }
-
-const clientOptions = {
-  auth: { persistSession: false, autoRefreshToken: false },
-  global: { fetch: (input: Parameters<typeof fetch>[0], init?: RequestInit) => fetch(input, {
-    ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
-  }) },
-};
-function createTokenValidationClient() {
-  const url = env.VITE_SUPABASE_URL; const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Supabase not configured");
-  return tokenClient ??= createClient(url, key, clientOptions);
-}
-function createServiceRoleClient() {
-  const url = env.VITE_SUPABASE_URL; const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase service client not configured");
-  return serviceClient ??= createClient(url, key, clientOptions);
-}
+export function clearAuthenticationCache(): void { verifiedTokens.clear(); resetSupabaseClients(); }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
@@ -43,7 +23,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   verifiedTokens.delete(key);
 
   try {
-    const supabase = createTokenValidationClient();
+    const supabase = getAnonClient();
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {
@@ -84,7 +64,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
 
   let supabase;
   try {
-    supabase = createServiceRoleClient();
+    supabase = getServiceRoleClient();
   } catch {
     res.status(500).json({ error: "Server not configured for admin checks" });
     return;

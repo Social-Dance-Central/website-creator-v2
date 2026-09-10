@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/LinkTargetField.tsx",
   "purpose": "Edit URL, WhatsApp or page/section destinations while preserving each caller’s stored scroll-type token.",
   "confidence": "inferred",
-  "reviewed_hash": "e42f63b54c68",
+  "reviewed_hash": "6d655a72b779",
   "symbols": {
     "LinkTargetField": {
       "purpose": "Render controlled link-type and destination fields, grouping visible pages, hidden pages and sections.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="e42f63b54c68" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="6d655a72b779" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/page-nodes.ts::sectionRequiresValidSlug (calls, medium)
 - -> src/lib/public/page-url.ts::sectionOwnsPageUrl (calls, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)

@@ -61,13 +61,15 @@ fi
 for db_test_migration in "$db_test_repo"/supabase/migrations/*.sql; do
   case "${db_test_migration##*/}" in
     20260910020000_page_navigation_constraints.sql)
-      "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/blog-legacy-fixture.sql" ;;
+      "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/blog-legacy-fixture.sql"
+      "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/legacy-slug-fixture.sql" ;;
     20260911010000_allow_blog_landing_page.sql)
       "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/blog-navigation-before.sql" ;;
   esac
   "${db_test_psql[@]}" -f - < "$db_test_migration"
 done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/blog-navigation.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-route-rules.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/security.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
 

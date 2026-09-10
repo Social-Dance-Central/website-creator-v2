@@ -36,8 +36,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/index.ts (calls, medium)
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts::createApp (calls, medium)
+- <- server/web/app.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

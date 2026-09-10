@@ -76,9 +76,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

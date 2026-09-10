@@ -70,7 +70,6 @@
 - <- src/components/public/sections/InfoSection.tsx::InfoSection (calls, medium)
 - <- src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - <- src/lib/public/rich-text.ts::richTextHtml (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
@@ -83,7 +82,6 @@
 - <- src/components/public/sections/InfoSection.tsx (imports, medium)
 - <- src/components/shared/RichButtonLabel.tsx (imports, medium)
 - <- src/lib/public/rich-text.ts (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -98,11 +98,10 @@
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- <- src/lib/public/cta-props.ts::buttonProps (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- <- src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
@@ -111,7 +110,8 @@
 - <- src/components/editor/shared/ColorField.tsx (imports, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
-- …and 21 more — query the graph parts for the full list
+- <- src/components/public/CardGridRow.tsx (imports, medium)
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

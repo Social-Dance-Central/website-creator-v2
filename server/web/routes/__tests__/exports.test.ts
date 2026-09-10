@@ -41,6 +41,7 @@ vi.mock("../../services/job-queue.js", () => ({
 import express from "express";
 import request from "supertest";
 import { exportRoutes } from "../exports.js";
+import { resetSupabaseClients } from "../../services/supabase.js";
 
 function makeApp() {
   const app = express();
@@ -50,10 +51,29 @@ function makeApp() {
 }
 
 const VALID_UUID = "123e4567-e89b-12d3-a456-426614174000";
+const JOB_UUID = "9f8e7d6c-5b4a-4392-8180-0f1e2d3c4b5a";
+// The real `authorizeOwnership` middleware runs in these tests: it reads the
+// caller's bearer token to build a user-scoped client, so every POST needs one.
+const BEARER = "Bearer caller-token";
+
+/**
+ * `makeSupabaseClient().rpc` resolves directly, but `authorizeOwnership` calls
+ * `.rpc(...).abortSignal(...)`. Wrap it so both shapes work from one client.
+ */
+function makeClient(opts: Parameters<typeof makeSupabaseClient>[0] = {}) {
+  const client = makeSupabaseClient(opts);
+  client.rpc.mockReturnValue({
+    abortSignal: vi.fn().mockResolvedValue(opts.rpcResult ?? { data: null, error: null }),
+  });
+  return client;
+}
 let savedDatabaseUrl: string | undefined;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The service-role client is memoized for the process; drop it so each case's
+  // `createClientMock` return value is the one actually used.
+  resetSupabaseClients();
   envMock.VITE_SUPABASE_URL = "https://x.supabase.co";
   envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
@@ -71,55 +91,60 @@ afterEach(() => {
 
 describe("POST /exports", () => {
   it("400s when pageId is not a uuid", async () => {
-    createClientMock.mockReturnValue(makeSupabaseClient());
+    createClientMock.mockReturnValue(makeClient());
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: "not-a-uuid" });
 
     expect(res.status).toBe(400);
   });
 
-  it("403s when the caller cannot edit the page (IDOR guard)", async () => {
+  it("404s when the caller cannot edit the page (IDOR guard)", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: false, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID });
 
-    expect(res.status).toBe(403);
-    expect(res.body).toEqual({ error: "Access denied" });
+    // The shared `authorizeOwnership` middleware hides page existence.
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Page not found" });
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
-  it("500s when the page authorization RPC errors", async () => {
+  it("503s when the page authorization RPC errors", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: null, error: { message: "boom" } },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Failed to create export job" });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "Page authorization unavailable" });
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
   it("500s when the supabase insert returns an error", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: { message: "x" } } },
       }),
     );
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(500);
@@ -129,31 +154,34 @@ describe("POST /exports", () => {
   it("503s without inserting a stranded job when the queue is unavailable", async () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(503);
     expect(res.body.jobId).toBeUndefined();
-    expect(createClientMock).not.toHaveBeenCalled();
+    // Authorization runs first (one user-scoped client), but no job row is
+    // written and nothing is enqueued.
     expect(sendSpy).not.toHaveBeenCalled();
   });
 
   it("202s and enqueues a pg-boss job when DATABASE_URL is set", async () => {
     process.env.DATABASE_URL = "postgres://localhost/test";
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID });
 
     expect(res.status).toBe(202);
@@ -165,7 +193,7 @@ describe("POST /exports", () => {
 describe("GET /exports/:id", () => {
   it("200s and maps metadata->result, error_message->error", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         tableResults: {
           export_jobs: {
             data: {
@@ -180,7 +208,7 @@ describe("GET /exports/:id", () => {
         },
       }),
     );
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -194,14 +222,25 @@ describe("GET /exports/:id", () => {
 
   it("404s when the export job is not found", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         tableResults: { export_jobs: { data: null, error: { code: "PGRST116", message: "missing" } } },
       }),
     );
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Export job not found" });
+  });
+
+  it("404s for an id that is not a uuid, without querying PostgREST", async () => {
+    const client = makeClient();
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get("/api/v1/exports/not-a-uuid");
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Export job not found" });
+    expect(client.from).not.toHaveBeenCalled();
   });
 
   it("500s when supabase throws an unexpected exception", async () => {
@@ -210,7 +249,7 @@ describe("GET /exports/:id", () => {
       from: () => { throw new Error("supabase internal crash"); },
     });
 
-    const res = await request(makeApp()).get("/api/v1/exports/abc");
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to fetch export job" });
@@ -221,10 +260,11 @@ describe("POST /exports: with targetRepo field", () => {
   beforeEach(() => { process.env.DATABASE_URL = "postgres://localhost/test"; });
   it.each(["owner/repo", "../repo", ".", "..", "repo?x=1", "repo#fragment", " "])(
     "rejects invalid repository destination %j before any database or queue work", async (targetRepo) => {
-      const client = makeSupabaseClient();
+      // Page authorization passes; the repository name is what must be rejected.
+      const client = makeClient({ rpcResult: { data: true, error: null } });
       createClientMock.mockReturnValue(client);
       const response = await request(makeApp()).post("/api/v1/exports")
-        .send({ pageId: VALID_UUID, targetRepo });
+        .set("Authorization", BEARER).send({ pageId: VALID_UUID, targetRepo });
       expect(response.status).toBe(400);
       expect(client.from).not.toHaveBeenCalled();
       expect(sendSpy).not.toHaveBeenCalled();
@@ -233,13 +273,13 @@ describe("POST /exports: with targetRepo field", () => {
 
   it.each(["other-repo", null, undefined])(
     "rejects a target that does not match the protected column (%j)", async (githubRepoName) => {
-      const client = makeSupabaseClient({
+      const client = makeClient({
         rpcResult: { data: true, error: null },
         tableResults: { pages_v2: { data: { github_repo_name: githubRepoName }, error: null } },
       });
       createClientMock.mockReturnValue(client);
       const response = await request(makeApp()).post("/api/v1/exports")
-        .send({ pageId: VALID_UUID, targetRepo: "repo" });
+        .set("Authorization", BEARER).send({ pageId: VALID_UUID, targetRepo: "repo" });
       expect(response.status).toBe(403);
       expect(client.from).not.toHaveBeenCalledWith("export_jobs");
       expect(sendSpy).not.toHaveBeenCalled();
@@ -247,12 +287,13 @@ describe("POST /exports: with targetRepo field", () => {
   );
 
   it("fails closed when repository lookup fails", async () => {
-    const client = makeSupabaseClient({
+    const client = makeClient({
       rpcResult: { data: true, error: null },
       tableResults: { pages_v2: { data: null, error: { message: "lookup failed" } } },
     });
     createClientMock.mockReturnValue(client);
     const response = await request(makeApp()).post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
     expect(response.status).toBe(500);
     expect(client.from).not.toHaveBeenCalledWith("export_jobs");
@@ -262,7 +303,7 @@ describe("POST /exports: with targetRepo field", () => {
   it("503s when a target repository is provided but the queue is unavailable", async () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: true, error: null },
         tableResults: {
           export_jobs: { data: null, error: null },
@@ -273,6 +314,7 @@ describe("POST /exports: with targetRepo field", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
 
     expect(res.status).toBe(503);
@@ -283,7 +325,7 @@ describe("POST /exports: with targetRepo field", () => {
   it("202s and enqueues job with pg-boss when targetRepo is set and DATABASE_URL is present", async () => {
     process.env.DATABASE_URL = "postgres://localhost/test";
     createClientMock.mockReturnValue(
-      makeSupabaseClient({
+      makeClient({
         rpcResult: { data: true, error: null },
         tableResults: {
           export_jobs: { data: null, error: null },
@@ -294,6 +336,7 @@ describe("POST /exports: with targetRepo field", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/exports")
+      .set("Authorization", BEARER)
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
 
     expect(res.status).toBe(202);

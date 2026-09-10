@@ -117,8 +117,10 @@ export async function generateGitHubAppJWT(
   const lines = pemKey.split("\n");
   const header = (lines[0] ?? "").trim();
 
-  getLogger().info("importing private key for GitHub App JWT");
-  getLogger().info({ header }, "private key header");
+  // debug, not info: these identify the key format and are pure noise on every
+  // export in production logs — and `header` is a fragment of the credential.
+  getLogger().debug("importing private key for GitHub App JWT");
+  getLogger().debug({ header }, "private key header");
 
   if (header.includes("BEGIN OPENSSH PRIVATE KEY")) {
     throw new Error(
@@ -140,7 +142,7 @@ export async function generateGitHubAppJWT(
 
   let pkcs8Pem = pemKey;
   if (header.includes("BEGIN RSA PRIVATE KEY")) {
-    getLogger().info("detected PKCS#1 RSA private key; converting to PKCS#8");
+    getLogger().debug("detected PKCS#1 RSA private key; converting to PKCS#8");
     const pkcs1Der = pemToDer(pemKey);
     const pkcs8Der = pkcs1DerToPkcs8Der(pkcs1Der);
     pkcs8Pem = derToPem(pkcs8Der, "PRIVATE KEY");
@@ -157,7 +159,7 @@ export async function generateGitHubAppJWT(
       .setIssuer(appId)
       .sign(privateKeyObj);
 
-    getLogger().info("GitHub App JWT generated successfully");
+    getLogger().debug("GitHub App JWT generated successfully");
     return jwt;
   } catch (err) {
     getLogger().error({ err }, "failed to import private key");

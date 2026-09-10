@@ -62,7 +62,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/middleware/rate-limit.ts::clientIpKey (calls, medium)
-- <- server/web/index.ts (imports, medium)
+- <- server/web/app.ts (imports, medium)
 - <- server/web/middleware/rate-limit.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -6,7 +6,7 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
-import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -21,7 +21,6 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { HeroSection } from "./hero/HeroSection";
-import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
 
@@ -195,17 +194,11 @@ export function PublicLanding({
 
   if (!page) return null;
 
-  const bottomCtaLabel = page.bottom_cta_label ?? page.main_cta_label ?? "";
-  const floatingCtaLabel = page.floating_cta_label ?? page.main_cta_label ?? "";
-
-  // Bottom / floating CTAs inherit the main CTA when their own target is blank
-  // (type + target as a pair, so a blank target can't be paired with a mismatched type).
-  const bottomCta = resolveInheritedCta(
-    page.bottom_cta_type, page.bottom_cta_target, page.main_cta_type, page.main_cta_target,
-  );
-  const floatingCta = resolveInheritedCta(
-    page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
-  );
+  // CTA display props (label + inheritance + colors + animation + background) come
+  // from the shared builders so the home page and every sub-page render the SAME
+  // CTA for the same page — see src/lib/public/cta-props.ts.
+  const bottomCtaProps = buildBottomCtaProps(page, colors, styleSettings);
+  const floatingCtaProps = buildFloatingCtaProps(page, colors, styleSettings);
 
 
   return (
@@ -236,47 +229,14 @@ export function PublicLanding({
 
           {sectionElements}
 
-          {page.show_bottom_cta !== false && bottomCtaLabel && (
-            <BottomCTA
-              label={bottomCtaLabel}
-              ctaType={bottomCta.type}
-              ctaTarget={bottomCta.target}
-              sections={sections}
-              heading={page.bottom_cta_heading ?? "Ready to Join?"}
-              description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
-              bgType={page.bottom_cta_bg_type ?? "default"}
-              bgColor={page.bottom_cta_bg_color ?? "#1F2937"}
-              bgGradientStart={page.bottom_cta_bg_gradient_start ?? "var(--primary)"}
-              bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "var(--accent)"}
-              bgImage={page.bottom_cta_bg_image}
-              primaryColor={toCSS(colors.accent)}
-              buttonTextColor={colors.buttonText}
-              animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-              buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-              gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-              gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-              gradientDirection={styleSettings.gradientDirection}
-              onCTAClick={handleBottomCTA}
-            />
+          {page.show_bottom_cta !== false && bottomCtaProps.label && (
+            <BottomCTA {...bottomCtaProps} onCTAClick={handleBottomCTA} />
           )}
         </>
       }
       floatingCta={
-        page.show_floating_cta && floatingCtaLabel && (
-          <FloatingCTA
-            label={floatingCtaLabel}
-            ctaType={floatingCta.type}
-            ctaTarget={floatingCta.target}
-            sections={sections}
-            primaryColor={toCSS(colors.accent)}
-            buttonTextColor={colors.buttonText}
-            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-            buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-            gradientDirection={styleSettings.gradientDirection}
-            onCTAClick={handleFloatingCTA}
-          />
+        page.show_floating_cta && floatingCtaProps.label && (
+          <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
         )
       }
     />
