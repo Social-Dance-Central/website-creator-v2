@@ -79,9 +79,8 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
 - Structural layer (exports with line numbers, imports, `importedBy`, route table,
   section renderer ↔ editor matrix): `docs/codebase-graph/CODEMAP.md` + `graph.json`.
 - Improvement backlog with stable task IDs: `docs/improvement-plan.md`.
-- Coverage caveats: `oldeditor/` is excluded by policy (legacy). Test files carry file nodes and
-  `imports` edges only — their coverage relationship is surfaced in each subject file's
-  `<testing>` section instead.
+- Coverage caveats: test files carry file nodes and `imports` edges only — their coverage
+  relationship is surfaced in each subject file's `<testing>` section instead.
 
 ## Common change recipes
 

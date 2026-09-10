@@ -9,6 +9,24 @@ here is inferred from naming or convention; claims I could not verify statically
 
 ---
 
+> ## ⚠️ Superseded in part — read this before acting on any finding
+>
+> This is a **point-in-time snapshot of commit `97b9b574` (2026-09-09)**. It is not maintained and
+> is not a status ledger.
+>
+> Roughly **half of these findings have since been remediated** by PRs #372–#392, and at least one
+> was fixed *differently* from the fix prescribed here (B-4: exported sites set security headers by
+> hand in the generated `server.js`; `helmet` is deliberately kept out of exports).
+>
+> - **Current status of every finding:** [`improvement-plan.md`](improvement-plan.md) →
+>   "Production readiness".
+> - **What this document is still good for:** the attack scenarios, the evidence trails, and the
+>   worked example fixes. Those remain the best explanation of *why* each item matters.
+> - **Before acting on anything below,** verify it against the source at HEAD. Line numbers, file
+>   contents and severities are all as of `97b9b574`.
+
+---
+
 ## Read this first: the two production surfaces
 
 This repo ships **two** independently deployed products, and conflating them hides the worst risks.

@@ -100,10 +100,102 @@ The last two steps are manual: a token can save, load, and typecheck without pai
 Keep `server/shared/color-tokens.ts` dependency-free and browser-safe because editor, server, and
 static-export code all consume it.
 
+## Change the database
+
+Migrations are plain SQL under `supabase/migrations/`, named
+`YYYYMMDDHHMMSS_snake_case_description.sql`. They are applied in filename order, so the timestamp is
+the only thing that establishes ordering — always use a timestamp later than every existing file.
+[`supabase/README.md`](supabase/README.md) is the generated index of which migration currently owns
+each function, policy, and enum.
+
+**Functions are redefined by `CREATE OR REPLACE` across many migrations.** `save_full_page` has six
+definitions, `get_full_page` three. Never read the oldest one and assume it is live. Find the
+current definition first:
+
+```bash
+rg -l 'save_full_page' supabase/migrations | sort | tail -1
+```
+
+**`save_full_page` is full-replace.** It deletes every section that is absent from `p_sections`, and
+`p_settings` overwrites the settings row wholesale. Any caller that does not round-trip the existing
+document destroys the parts it did not send. The same applies to `import_full_page`.
+
+### Adding a column that the editor must read and write
+
+Column changes are not finished when the migration lands — a column can save, load, and typecheck
+while never reaching the UI. Follow the whole chain:
+
+1. Add the column in a new migration (or add the key to the `hero_content` / `page_settings.settings`
+   jsonb, which needs no migration at all).
+2. Register the flat `Page` field in `server/shared/page-adapter.ts` — `HERO_CONTENT_FIELDS` for
+   `pages_v2.hero_content`, `SETTINGS_JSONB_FIELDS` for `page_settings.settings`. These two arrays
+   are the single source of truth: the read side (`rpcResponseToAppPage`) and the write side
+   (`appPageToDbWrites`) both loop over them, so they cannot drift.
+3. Add the field to `src/schemas/page.ts` so it validates and gets a type.
+4. Confirm the write path in `src/lib/supabase/adapters.ts` picks it up (it should, via the
+   registry loop — check rather than assume for anything that is not a plain scalar).
+5. Extend `src/lib/supabase/__tests__/adapters.roundtrip.test.ts`, which is the guard that a field
+   survives write → read unchanged.
+
+### Adding an enum value
+
+Both halves are required, and neither one alone fails loudly at the right time:
+
+- the zod enum (`src/schemas/section.ts` for section types and layouts, `src/schemas/page.ts` for
+  hero layouts), **and**
+- an `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` migration.
+
+`save_full_page` casts incoming JSON straight to the SQL enum, so a value the editor can emit but
+Postgres does not know aborts the entire save with `22P02 invalid input value for enum`. That is
+exactly how the `empty` section type shipped broken.
+`src/schemas/__tests__/section-type-sql-parity.test.ts` now enforces zod ⊆ SQL by replaying the
+migration DDL as text — it needs no database.
+
+### Verifying
+
+```bash
+npm run test:db:security   # applies every migration to a disposable database and asserts authorization
+npm run db:types           # regenerate Supabase types from the local stack (needs `supabase start`)
+```
+
+`db:types` writes `src/types/database.generated.ts`. Nothing imports that file yet: the repo has no
+generated `Database` type in use, and the Supabase clients are untyped. Generate it to check a
+schema claim; wiring it into the client types is a separate change.
+
+## Add a page setting honored on exported sites
+
+An editor toggle only reaches a published customer site if all six links exist. Skipping any one of
+them produces a setting that saves and reloads in the editor and does nothing on the live site.
+
+1. **Schema** — add the field to `src/schemas/page.ts`.
+2. **Persistence** — add the key to `SETTINGS_JSONB_FIELDS` in `server/shared/page-adapter.ts` so it
+   packs into and unpacks from `page_settings.settings`.
+3. **Editor control** — add the control to `src/components/editor/panels/AdvancedPanel.tsx` using the
+   shared chrome kit in `src/components/editor/shared/` (see
+   `docs/editor-chrome-design-system.md`). Do not hand-roll an equivalent control.
+4. **Consumption** — read the setting in `src/lib/public/` or in the public component that renders
+   it. This is the step that is silently skippable, so verify it renders before moving on.
+5. **Export inclusion** — if step 4 added a *new* module under `src/lib/`, add it to
+   `EXPORT_MANIFEST.rootLibFiles` in `server/worker/config/export-manifest.ts`. The export
+   file-collector only walks fixed directories; an unlisted root lib module is simply absent from the
+   generated site and the build fails there, not here.
+6. **Round-trip test** — extend `src/lib/supabase/__tests__/adapters.roundtrip.test.ts`.
+
+Keep the consuming code in `src/lib/public/` free of editor and server dependencies: the same module
+is compiled into every exported customer site.
+
 ## General conventions
 
 - Preserve user changes in a dirty worktree and avoid unrelated edits.
 - Prefer narrow domain imports over adding more dependencies on broad barrel files.
 - Keep public/export code free of editor/server-only dependencies.
+- **`server/shared/` is compiled twice.** `tsconfig.server.json` builds it as NodeNext, so every
+  relative import inside `server/` needs an explicit `.js` suffix; `tsconfig.app.json` also
+  typechecks it through the `@shared/*` alias, so it must stay DOM-free and browser-safe (no
+  `window`, no `document`, no Node-only globals in anything the editor imports).
+- **Verify `server/` edits with `npm run build`, not just `npm test`.** Vitest resolves a missing
+  `.js` suffix happily and `tsconfig.server.json` adds `noUncheckedIndexedAccess`, so a change can
+  pass the whole test suite and still fail the Railway deploy build. `npm run typecheck` (`tsc -b`)
+  covers the app project; `npm run build` is what compiles the server project.
 - Add or update tests with behavioral changes.
 - Keep current architecture documentation separate from completed implementation history.
