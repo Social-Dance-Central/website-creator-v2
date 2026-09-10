@@ -5,6 +5,16 @@ on:
     branches: [main, prod]
   pull_request:
 
+# COST POLICY — DO NOT REVERT without explicit owner sign-off.
+# `lint`, `test`, and `coverage` run on push to main/prod ONLY (see each of those
+# jobs' `if: github.event_name == 'push'`). This is a deliberate money-saving
+# decision; the repo owner accepted the risk of PRs not running these (2026-09-10).
+# Gating is job-level (never `on:`/paths) so a skipped job still reports a check
+# run that GitHub treats as success — PR merges are never blocked. `checks` and
+# `database-security` stay on PRs as the lightweight gate.
+# See AGENTS.md "Continuous integration policy". docs A-7 is Accepted / won't-fix,
+# NOT an open finding: do not re-add PR-time lint/test/coverage.
+
 # A new push to the same ref cancels the in-flight run, cutting queue time.
 concurrency:
   group: ci-${{ github.ref }}
@@ -12,7 +22,9 @@ concurrency:
 
 jobs:
   # Enforce editor-chrome and TypeScript lint rules before changes merge.
+  # COST POLICY: main/prod push only (see banner comment above). Do not remove.
   lint:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +72,9 @@ jobs:
   # Tests are sharded across the matrix; each shard records a coverage blob.
   # The per-shard coverage threshold is disabled (a shard only exercises a
   # subset of files) — the 85% line floor is enforced once in `coverage` below.
+  # COST POLICY: main/prod push only (see banner comment above). Do not remove.
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -90,8 +104,10 @@ jobs:
           if-no-files-found: error
 
   # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
-  # thresholds.lines: 85) once, over the full suite, for pushes and pull requests.
+  # thresholds.lines: 85) once, over the full suite, on main/prod pushes.
+  # COST POLICY: main/prod push only (see banner comment above). Do not remove.
   coverage:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     steps:

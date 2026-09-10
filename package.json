@@ -30,7 +30,8 @@
     "backup:db": "node scripts/database-recovery.mjs backup",
     "backup:media": "node scripts/media-recovery.mjs backup --prune",
     "inventory:republish": "node scripts/republish-inventory.mjs",
-    "test:db:security": "bash scripts/test-db-security.sh"
+    "test:db:security": "bash scripts/test-db-security.sh",
+    "db:types": "supabase gen types typescript --local > src/types/database.generated.ts"
   },
   "size-limit": [
     {

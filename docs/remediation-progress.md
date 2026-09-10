@@ -15,7 +15,7 @@ Production rollout remains outstanding. In particular, backup tooling is verifie
 | Findings | Repository status | Result |
 | --- | --- | --- |
 | A-1–6, A-9–12, B-4 | Previously addressed; retained | Export authorization, client-IP limits, error reporting/boundaries, worker readiness, structured logs, CORS/health/form routing, Node alignment and generated security headers. |
-| A-7 | Accepted policy | Original budget decision retained in history; the main merge now brings lint, database security and sharded coverage CI. |
+| A-7 | Accepted policy | Retain main's cost policy: lint/tests/coverage on main/prod pushes only; lightweight checks and database security on PRs. |
 | A-8 | Implemented | Bounded polling with backoff; preserve job identity and offer Check again without starting another publish. |
 | A-13 | Implemented with temporary exceptions | Moderate security gate checks editor and export dependencies. Two exact advisory exceptions expire 2026-10-09; new or expired moderate/high/critical findings fail. |
 | A-14, B-2, B-3 | Implemented | Explicit export dependency allowlist, committed export manifest/lockfile, Node 24 Docker builds using npm ci, and worker source-collector inputs retained. |
@@ -78,4 +78,4 @@ Docker/Supabase were restarted for local testing. The editor is available at htt
 
 ## Main merge verification
 
-Merged main through `55c55c8d`, retaining its database-pool lifecycle, protected repository destinations, published-form lookup, editor recovery, schema fixes and expanded CI. The tenant-permission migration now uses unique version `20260910000002`; the versioned save also rejects concurrent foreign-section collisions atomically. All combined migrations and both SQL regression suites passed in a disposable database; the application build, typecheck and lint passed, and the graph has 707 verified files with no stale/unreviewed entries. The full application run passed 4,297 of 4,298 tests; its remaining authentication fixture was updated for the bounded RPC contract and all four tests in that file passed on rerun, while the 1,000-image export regression also passed.
+Merged main through `fc42c922`, retaining its database-pool lifecycle, protected repository destinations, published-form lookup, editor recovery, schema fixes and owner-approved CI cost policy. The tenant-permission migration now uses unique version `20260910000002`; the versioned save also rejects concurrent foreign-section collisions atomically. All combined migrations and both SQL regression suites passed in a disposable database; the application build, typecheck and lint passed, and the graph has 707 verified files with no stale/unreviewed entries. The full application run passed 4,297 of 4,298 tests; its remaining authentication fixture was updated for the bounded RPC contract and all four tests in that file passed on rerun, while the 1,000-image export regression also passed.

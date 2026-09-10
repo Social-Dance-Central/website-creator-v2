@@ -67,7 +67,7 @@ The inventory lists published or repository-linked pages, canonical URLs, forms 
 
 ## Deliberate policy exceptions
 
-- A-7 originally retained the agreed PR CI budget. The subsequent merge preserves main's expanded CI, including lint, database security and sharded coverage checks.
+- A-7 retains main's owner-approved cost policy: lint, tests and coverage run on main/prod pushes only; lightweight checks and database security remain on PRs. Run the full suite locally before handoff.
 - A-40 permits arbitrary HTTP(S) iframe hosts and trusted scripts from authorized owners/editors/admins. Non-script markup and uploaded SVGs are sanitized. Script execution shares the page origin; this is not a sandboxed multi-tenant embed policy.
 - The moderate security gate checks both manifests. Two exact advisories currently have documented exceptions through **2026-10-09** in `security-audit-exceptions.json`: the Sentry/OpenTelemetry major migration and Tiptap 2-to-3 migration. Expired exceptions or any new moderate/high/critical advisory fail the gate. The exceptions do not mean these dependencies are vulnerability-free.
 - `password_hash`, `custom_domain`, and `custom_head_html` are deprecated database fields preserved for recovery. They do not provide access protection, domain provisioning, or head injection. Use hosting configuration and the supported authorized script section where appropriate.
