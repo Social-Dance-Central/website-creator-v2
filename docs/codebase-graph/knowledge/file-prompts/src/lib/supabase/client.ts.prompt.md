@@ -62,6 +62,7 @@
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
+- <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
-- <- src/pages/PagePreview.tsx (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

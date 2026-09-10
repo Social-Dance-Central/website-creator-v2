@@ -480,6 +480,28 @@ export async function removeCollaborator(collaboratorId: string): Promise<boolea
   return !error;
 }
 
+/**
+ * Change a collaborator's role. There is no dedicated RPC — page owners can
+ * UPDATE their own pages' collaborator rows directly under RLS, so this is a
+ * direct-table update mirroring {@link removeCollaborator}. `role` should be
+ * `"editor"` or `"viewer"`. Returns true on success.
+ */
+export async function updateCollaboratorRole(
+  collaboratorId: string,
+  role: string,
+): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase
+    .from("page_collaborators")
+    .update({ role })
+    .eq("id", collaboratorId);
+
+  if (error) {
+    logger.error("Failed to update collaborator role", { collaboratorId, error: error.message });
+  }
+  return !error;
+}
+
 // ---------------------------------------------------------------------------
 // Page ownership (admin-only transfer)
 // ---------------------------------------------------------------------------

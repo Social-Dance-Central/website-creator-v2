@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Advanced tab panel (admin-only): wires hooks + PanelGroup factories from ./advanced/* for full-page v1 import, ownership transfer, GitHub check, cookie/tracking settings, media migration, and colour maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "af30d55368a1",
+  "reviewed_hash": "a738ac364cc1",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="af30d55368a1" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a738ac364cc1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - -> src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
 - -> src/components/editor/panels/advanced/color-maintenance.ts::useThemeColorMaintenance (calls, medium)
 - -> src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
@@ -42,12 +43,14 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx::ImportConfirmDialog (calls, medium)
 - -> src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
+- -> src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
 - -> src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
 - -> src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
 - -> src/components/editor/panels/advanced/use-ownership-transfer.ts::useOwnershipTransfer (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - -> src/components/editor/panels/advanced/github-group.tsx (imports, medium)
@@ -55,6 +58,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/advanced/ImportConfirmDialog.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/ownership-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
+- -> src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - -> src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - -> src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - -> src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
