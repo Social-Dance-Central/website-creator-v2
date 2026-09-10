@@ -59,9 +59,13 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
 
 ## Production readiness
 
-Findings from the 2026-09-09 production-readiness audit. Full evidence, attack scenarios and
-example fixes for every item are in [`production-readiness-audit.md`](production-readiness-audit.md);
-the IDs below match that document. Ordered by remediation sequence, not by ID.
+Findings from the 2026-09-09 production-readiness audit of commit `97b9b574`. Full evidence,
+attack scenarios and example fixes are in
+[`production-readiness-audit.md`](production-readiness-audit.md); the IDs below match that
+document. **That document is a point-in-time snapshot and is not maintained — this section is the
+current status.** Roughly half of its findings were remediated by PRs #372–#392; where the fix that
+shipped differs from the fix the audit prescribed, the entry says so. Ordered by remediation
+sequence, not by ID.
 
 ### Blockers — tenant isolation and abuse (must land before paying customers)
 
@@ -69,21 +73,27 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
   admin by hardcoded email string with no `email_confirmed_at` check. Confirm the hosted project's
   Auth "Confirm email" setting before anything else; if it is off, this is a global-admin backdoor
   and reorders the rest of this list.
-- [ ] **A-1 — Authorize `pageId` on `POST /api/v1/exports`:** the handler never checks page access,
-  and the worker then reads the page with the service-role client (RLS bypassed).
-- [ ] **A-15 — Bound media cleanup:** deletion now requires admin. Add batch limits and an explicit
-  ownership model before exposing object deletion to page editors.
+- [x] **A-1 — Authorize `pageId` on `POST /api/v1/exports`** (#374): the handler now calls the
+  `user_can_edit_page` SECURITY DEFINER function with the caller's JWT before enqueuing, so the
+  worker's service-role read can no longer be aimed at another tenant's page.
+- [ ] **A-15 — Bound media cleanup:** the admin gate landed, so deletion is no longer reachable by
+  ordinary editors. Still missing: a batch limit and an explicit per-page ownership model before
+  object deletion is exposed to page editors.
 - [ ] **A-16 — Derive the upload key prefix server-side:** unique server-generated object names
   prevent requests for an existing upload key, but the caller still chooses a shared-bucket prefix.
+  *In flight:* the server/web lane is moving media-key construction behind shared server-side
+  constants.
 - [ ] **A-17 — Scope `POST /transcode-video`:** arbitrary keys are re-encoded and overwritten in
   place; add an ownership check, an `isVideoKey` guard, and queue concurrency.
 - [ ] **A-32 — Wire up `authorizeOwnership`:** it is written and unit-tested with zero call sites.
   Extend it to collaborators and admins, then apply it uniformly rather than adding a fifth pattern.
+  *In flight:* the server/web lane is introducing a single `authorizePage()` helper for exactly this.
 - [x] **A-2 — Resolve editor client IPs across Cloudflare → Railway:** rate limiters use
   `CF-Connecting-IP` only behind a verified Cloudflare origin secret, fall back to Railway's
   edge-overwritten `X-Real-IP`, and never assume a fixed proxy-hop count.
-- [ ] **B-1 — Close the exported-site email relay:** bake the recipient at export time, escape every
-  field, add a limiter. Fix `server/web/routes/forms.ts` in the same change — both are live.
+- [x] **B-1 — Close the exported-site email relay** (#376): the recipient is baked at export time,
+  every field is escaped, and a limiter is in place. `server/web/routes/forms.ts` was fixed in the
+  same change.
 - [ ] **A-19 — Split the collaborator RLS policies:** `FOR ALL USING (user_can_access_page(...))`
   lets `viewer` collaborators write every page table. Read tier uses access, write tier uses
   `user_can_edit_page`.
@@ -95,62 +105,163 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
 
 ### Observability — required to detect the above
 
-- [ ] **A-3 — Initialize Sentry:** both SDKs are dependencies and `SENTRY_DSN` is in both env
-  schemas, but `Sentry.init` is called nowhere.
-- [ ] **A-6 — Structured logging:** emit JSON with `requestId`, `userId` and stacks; the request id
-  is returned to clients but never reaches a log line.
-- [ ] **A-5 — Split worker liveness from readiness:** stub mode reports healthy while processing
-  zero jobs. Alert on readiness and on `export_jobs` stuck in `queued`/`generating`.
+- [x] **A-3 — Initialize Sentry** (#372): `server/shared/sentry.ts` plus a per-service
+  `instrument.ts` that is preloaded via `node --import` before any application module, on both the
+  web server and the worker.
+- [x] **A-6 — Structured logging** (#380): `server/shared/logger.ts` emits pino JSON with a request
+  id propagated through `AsyncLocalStorage`, and per-job correlation in the worker.
+- [x] **A-5 — Split worker liveness from readiness** (#386, #377): the worker reports readiness
+  separately from liveness and the web server exposes `GET /readiness`. Alerting on
+  `export_jobs` stuck in `queued`/`generating` is still an ops-side task.
 - [ ] **A-28 — Backup and restore runbook:** none exists in-repo. Enable R2 object versioning, which
   is what makes A-15/A-16 recoverable.
 
 ### Data integrity and durability
 
 - [ ] **A-21 — Guard the full-replace save:** `save_full_page` deletes every section absent from
-  `p_sections`, and the load path silently drops sections that fail even the lenient parse.
+  `p_sections`, and the load path silently drops sections that fail even the lenient parse. The
+  full-replace contract is now documented in [`../supabase/README.md`](../supabase/README.md) and
+  `AGENTS.md` → "Change the database"; the runtime guard is still missing.
 - [ ] **A-26 — Optimistic concurrency:** no version column and no `updated_at` comparison, so
   concurrent saves destroy each other's additions. Collaborator editing is a shipped feature.
+  *Planned next.*
 - [ ] **A-27 — Save UX:** add autosave and broader in-app navigation protection. Unload and page
   switching now protect dirty, saving and error states; saves acknowledge only their own snapshot.
-- [ ] **A-4 — Root and canvas error boundaries:** the only boundary is panel-scoped.
-- [ ] **A-23 — Rethrow in the export handlers:** `generate-export` and `push-to-github` swallow
-  exceptions, so publish has zero retries. The two media handlers already do this correctly.
+  *In flight:* the editor lane is fixing the save read-modify-write window and the save toast.
+- [x] **A-4 — Root and canvas error boundaries** (#389):
+  `src/components/editor/EditorErrorBoundary.tsx` wraps the editor shell with a recoverable
+  boundary; the panel-scoped boundary remains beneath it.
+- [ ] **A-23 — Rethrow in the export handlers:** still open. `server/worker/index.ts` catches,
+  logs and reports `generate-export` and `push-to-github` failures but does **not** rethrow, so
+  pg-boss never retries them. Only `transcode-video` rethrows. (An earlier note claimed this was
+  fixed; it is not — verify against `server/worker/index.ts` before re-closing it.)
 - [ ] **A-24 — Explicit queue options at every `send()`:** instance defaults do not apply to three of
   four queues. Add dead-letter queues and write `started_at`/`completed_at` so a reaper is possible.
+  *In flight:* the worker lane is introducing a shared queue-name constant, which is the
+  prerequisite.
 - [ ] **A-25 — Stop inlining media in the job payload:** `push-to-github` carries every file
   base64-encoded through a Postgres `jsonb` row. Pass the R2 artifact key instead, and clean up the
   leaked export tmpdir.
 
 ### Export surface — each fix needs a re-publish sweep of every live site
 
-- [ ] **B-2 — Invert the export dependency denylist to an allowlist:** it currently ships 379 MB of
-  unused ffmpeg binaries plus a build-time GitHub download into every customer site.
-- [ ] **B-3 — Pin exact versions and ship a lockfile in exports:** they install lockfile-less, so
-  every customer rebuild floats.
-- [ ] **B-4 — Add `helmet` to the export scaffold:** customer sites send no security headers.
-- [ ] **A-11 — Reconcile the `/api/submit-form` path:** the client posts to `/api/submit-form` while
-  the editor mounts `/api/v1`; add it to the route-parity test.
+- [ ] **B-2 — Invert the export dependency denylist to an allowlist:** #378 removed the ffmpeg
+  binaries and the build-time GitHub download from exports, so the size problem is gone. The
+  structural finding stands: `EDITOR_ONLY_DEPENDENCIES` in `server/worker/templates/scaffold.ts` is
+  still a **denylist**, so every new editor dependency ships to customers until someone remembers to
+  deny it. *In flight:* the worker lane is adding a dependency ratchet test as an interim guard.
+- [ ] **B-3 — Ship a lockfile in exports:** half done. #384 pins exact versions in the export
+  scaffold (and repo-wide), so a rebuild no longer floats on direct dependencies. Transitive
+  dependencies still float because exports install without a lockfile.
+- [x] **B-4 — Security headers on exported sites** (#383) — **fixed differently from the audit's
+  prescription.** Do not "add `helmet`": helmet stays in `EDITOR_ONLY_DEPENDENCIES` on purpose, so
+  customer sites take no extra dependency. The generated `server.js` sets HSTS,
+  `X-Content-Type-Options`, and the rest by hand in a small middleware instead.
+- [x] **A-11 — Reconcile the `/api/submit-form` path** (#382): covered by the route-parity test.
 
 ### Build, CI and configuration
 
-- [ ] **A-14 — Pin build-critical deps exactly:** Railway builds with `npm install` and no lockfile,
-  so CI validates a tree that never deploys.
-- [ ] **A-12 — Align the Node version:** `railpack.json` pins 24 while `.nvmrc` and CI use 22 and
-  `engines` says `>=20`.
+- [x] **A-14 — Pin build-critical deps exactly** (#384): every `package.json` dependency and the
+  exported-site scaffold's dependency list are pinned, with `.npmrc save-exact` and a scaffold guard
+  test, so Railway's lockfile-less `npm install` resolves the tree CI audited.
+- [x] **A-12 — Align the Node version** (#381): `railpack.json`, `.nvmrc`, `engines`, and every CI
+  job are on Node 24.
 - [ ] **A-13 — Lower the `npm audit` gate to `moderate`** with a reviewed allowlist; 48 moderates are
   currently invisible, including a Tiptap `mergeAttributes` prototype-pollution advisory.
 - [ ] **A-29 / A-30 — Migration application and rollback:** migrations apply manually with no drift
-  check and there are no down-migrations.
+  check and there are no down-migrations. The migration inventory in
+  [`../supabase/README.md`](../supabase/README.md) makes the current state readable; it does not
+  make it reproducible.
 
 ### Remaining
 
 - [ ] **A-8 to A-48 (unlisted) — 18 Minor findings** tracked in the audit document: CORS scope,
   health-endpoint disclosure, un-indexed FK columns, dead columns, SVG upload XSS primitive,
-  unsandboxed iframes, `react-query` used once, and others.
+  unsandboxed iframes, `react-query` used once, and others. Two have since moved: the
+  health-endpoint disclosure was gated to admins (#387) and readiness errors were redacted (#388).
+
+## 2026-09 deep-audit backlog
+
+A second audit (2026-09-09/10) covered the data model, the export worker, the editor store and
+AI-readability of the codebase. **These IDs are that audit's own namespace.** Its `C…`, `S…`, `P…`
+and `D…` numbers are *not* the `C1–C5` cognitive-load IDs earlier in this file. Where the audit
+re-raised something that already has an ID here (`C3`, `C4`, `R1`, `R4`, `T4`, `T5`), the entry
+points back rather than duplicating the item.
+
+### Data model and schemas — landed
+
+- [x] **C1 — `empty` section type had no SQL enum value** (#392): added the `ALTER TYPE … ADD VALUE`
+  migration and the zod ⊆ SQL parity test (`src/schemas/__tests__/section-type-sql-parity.test.ts`).
+- [x] **C2 — Item-level schema passthrough** (#392): repeated item schemas no longer silently drop
+  unknown keys on round-trip.
+- [x] **Page-adapter migration extraction** (#392): the legacy-shape migration logic moved out of the
+  hot adapter path in `server/shared/page-adapter.ts`.
+- [x] **Dead constants deleted** (#392).
+
+### Web service — in flight (server/web lane)
+
+- [ ] **S1–S5 — Web-surface hardening:** a single `authorizePage()` helper, server-derived media
+  keys, a rate limiter on `/readiness`, error redaction on `/check-repo`, and correcting the
+  error-middleware registration order. These map onto A-32/A-16 above. The per-ID finding text lives
+  with the owning lane and is deliberately not re-derived here.
+
+### Export worker — in flight (worker lane)
+
+- [ ] **C4–C7 — Export integrity:** the generated-site correctness gaps found in the export pipeline.
+- [ ] **S6 — Export manifest coverage:** the manifest must be the only place an export exception is
+  declared, and must fail loudly when a required file is unclassified.
+- [ ] **S7 — Dependency ratchet:** a test that fails when a new editor dependency would reach the
+  export scaffold (interim guard for B-2).
+- [ ] **Prerender must exit non-zero** on failure instead of publishing a broken site.
+- [ ] **Shared `QUEUES` constant:** the worker has `WORKER_QUEUES` while `server/web/routes/*`
+  passes the same four queue names as bare string literals to `enqueue()`. One owner (prerequisite
+  for A-24).
+
+### Editor — in flight (editor lane)
+
+- [ ] **P1, P2 — Editor persistence defects** found by the audit's store review.
+- [ ] **Save read-modify-write window and save toast:** the save path re-reads and re-writes without
+  a guard, and the toast can report success for a superseded snapshot (relates to A-27).
+
+### Renderer and page shell — in flight
+
+- [ ] **T4** — see "Type and extension safety" above. *In flight:* renderer lane.
+- [ ] **R1 / R4 / C3** — see "Reuse and drift" and "Cognitive load" above. *In flight:* the visual
+  lane is collapsing the section-page shell; that PR is held for visual review before merge.
+
+### AI readability
+
+- [ ] **Env-var consolidation:** ten variables are read from `process.env` but declared in neither
+  zod env schema. They are now documented in `.env.example` (this change); moving them into
+  `server/shared/env.ts` / `server/web/config/env.ts` is still pending.
+- [ ] **Shared media-key constants:** one owner for R2 object-key prefixes (pairs with A-16).
+- [ ] **Dead-file deletions:** remove modules with no remaining importers.
+- [ ] **Typed `validated()` accessor:** route handlers still re-cast `req.body` after
+  `server/web/middleware/validate.ts` has already parsed it; a typed accessor removes the cast.
+- [ ] **Rename `isR2Available` → `shouldEmbedMedia`:** the flag in
+  `server/worker/jobs/generate-export.ts` / `services/webapp-generator.ts` names its cause, not its
+  effect.
+- [ ] **Knowledge-graph trim:** `docs/codebase-graph/knowledge/` has grown past the point where an
+  agent reads it end to end.
+- [x] **`AGENTS.md` runbooks** (this change): added "Change the database" and "Add a page setting
+  honored on exported sites", plus the `server/shared` dual-compilation rule.
+- [ ] **File-header docs** for `server/web/routes/*` and for `src/store/`, `src/constants/`,
+  `src/types/`, `src/contexts/`.
+- [ ] **Supabase client factory dedupe:** several call sites build their own client instead of
+  sharing one factory.
+- [ ] **`createApp()`:** extract Express app construction from `server/web/index.ts` so tests build
+  the app without booting a listener.
+- [ ] **Scaffold split** — see `C3` in "Cognitive load" above.
+- [ ] **Panel splits** — see `C4` in "Cognitive load" above.
+- [ ] **`T5` types split** — see "Type and extension safety" above.
+- [ ] **C8–C10, D1–D4:** recorded by the audit but not re-verified against source for this entry.
+  Expand them from the owning lane's notes before acting on them.
 
 ## Intentional constraints
 
-- Pull-request CI remains limited to conserve GitHub Actions budget; run the full validation suite
-  locally before handoff.
+- Pull-request CI is **not** budget-limited (an earlier note here claimed it was).
+  `.github/workflows/ci.yml` runs lint, typecheck, graph freshness, build, size-limit, `npm audit`,
+  the database-security suite, and four test shards plus a merged-coverage gate on every pull
+  request. Run the same commands locally before handoff so review starts from a green tree.
 - Small visual clone groups are not automatically extraction candidates. Prefer abstractions only
   when behavior is expected to evolve together.
