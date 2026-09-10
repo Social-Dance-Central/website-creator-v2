@@ -272,14 +272,24 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     if (result.blogPosts.length > 0) {
       const posts = result.blogPosts.map((p) => ({ ...p, page_id: page.id }));
       storeApi.getState().setBlogPosts(posts);
-      void Promise.all(posts.map((p) => saveBlogPost(p)))
-        .then((results) => {
+      // saveBlogPost resolves `false` on failure (it never rejects), so the
+      // outcome has to be read off the results — a bare `.catch` would never
+      // run and "Imported 0 blog posts." would toast as a success.
+      void Promise.all(posts.map((p) => saveBlogPost(p))).then(
+        (results) => {
           const ok = results.filter(Boolean).length;
-          toast.success(`Imported ${pluralize(ok, "blog post")}.`);
-        })
-        .catch(() => {
-          toast.error("Some blog posts failed to import.");
-        });
+          const failed = results.length - ok;
+          if (ok > 0) toast.success(`Imported ${pluralize(ok, "blog post")}.`);
+          if (failed > 0) {
+            toast.error(`${pluralize(failed, "blog post")} failed to import.`, {
+              description: "See the browser console for the reason.",
+            });
+          }
+        },
+        (err: unknown) => {
+          toast.error(err instanceof Error ? err.message : "Some blog posts failed to import.");
+        },
+      );
     }
     setPending(null);
   };
@@ -293,8 +303,12 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     : hslToHex(effectiveColors.text);
 
   const handleApplyThemeColors = (): void => {
-    const sections = applyThemeColorToSections(page.sections ?? [], themeTextColor);
-    storeApi.getState().updatePage({ sections });
+    // Recolor the LIVE sections, not the ones captured by this render: writing a
+    // whole sections array back from a render snapshot silently reverts every
+    // edit made since (C8).
+    storeApi.getState().updatePage((live) => ({
+      sections: applyThemeColorToSections(live.sections ?? [], themeTextColor),
+    }));
     toast.success("Theme color applied to all uncolored text");
   };
 

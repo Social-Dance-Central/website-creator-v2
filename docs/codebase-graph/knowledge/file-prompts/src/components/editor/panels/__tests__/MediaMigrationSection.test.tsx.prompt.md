@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx",
-  "purpose": "Test media migration and authenticated link repair, including saved URL rewrites, missing sessions, diagnostics failures, and toast feedback.",
+  "purpose": "Test media migration and authenticated link repair, including replacePage URL rewrites, missing sessions, diagnostics failures, and toast feedback.",
   "confidence": "verified",
-  "reviewed_hash": "7ee6699fd14e",
+  "reviewed_hash": "b1d7f975d1b5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="378" blast_radius="low" current_hash="7ee6699fd14e" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="381" blast_radius="low" current_hash="b1d7f975d1b5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test media migration and authenticated link repair, including saved URL rewrites, missing sessions, diagnostics failures, and toast feedback.
+Test media migration and authenticated link repair, including replacePage URL rewrites, missing sessions, diagnostics failures, and toast feedback.
 <!-- AUTO:END purpose -->
 </purpose>
 

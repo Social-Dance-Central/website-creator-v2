@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-page-crud.test.ts",
-  "purpose": "Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
+  "purpose": "Test usePageCrud: savePage success/failure/no-page paths including the A-27 failure toast and saveError, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
   "confidence": "verified",
-  "reviewed_hash": "b2daf54b37f8",
+  "reviewed_hash": "7ca3e4984d68",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="477" blast_radius="low" current_hash="b2daf54b37f8" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="503" blast_radius="low" current_hash="7ca3e4984d68" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.
+Test usePageCrud: savePage success/failure/no-page paths including the A-27 failure toast and saveError, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.
 <!-- AUTO:END purpose -->
 </purpose>
 

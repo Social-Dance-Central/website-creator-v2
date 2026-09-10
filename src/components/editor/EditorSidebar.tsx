@@ -11,6 +11,7 @@ import { pluralize } from "@/lib/editor/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUIStore } from "@/store";
+import { EDITOR_TABS, EDITOR_ADMIN_TAB } from "@/constants/editor-tabs";
 import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
@@ -42,7 +43,7 @@ import {
   PanelBottom,
 } from "lucide-react";
 import type { Page } from "@/types";
-import type { EditorStoreApi } from "@/store";
+import type { EditorStoreApi, UpdatePage } from "@/store";
 
 // ── Personalise-tab group summaries (computed inline; presentation-only) ───────
 
@@ -109,16 +110,6 @@ interface EditorSidebarProps {
   onFocusHandled?: () => void;
 }
 
-const TABS = [
-  { value: "content", label: "Personalise" },
-  { value: "pages", label: "Pages" },
-  { value: "sections", label: "Sections" },
-  { value: "blog", label: "Blog" },
-  { value: "design", label: "Branding" },
-  { value: "analytics", label: "Analytics" },
-  { value: "settings", label: "Settings" },
-] as const;
-
 function PlaceholderPanel({ name }: { name: string }) {
   return (
     <EmptyState
@@ -138,7 +129,10 @@ export function EditorSidebar({
   const { isAdmin } = useAuthStore();
   const viewportRef = useRef<HTMLDivElement>(null);
 
-  const updatePage = (updates: Partial<Page>) => {
+  // Forwards both patch forms; panels that derive values from the page must use
+  // the recipe form so they read-modify-write against the live page, not a
+  // render snapshot (see EditorActions.updatePage).
+  const updatePage: UpdatePage = (updates) => {
     storeApi.getState().updatePage(updates);
   };
 
@@ -179,7 +173,7 @@ export function EditorSidebar({
         <div className="shrink-0">
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
-              {TABS.map((tab) => (
+              {EDITOR_TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
@@ -196,10 +190,10 @@ export function EditorSidebar({
                     className="mx-1 my-2 w-px shrink-0 self-center bg-chrome-line"
                   />
                   <TabsTrigger
-                    value="advanced"
+                    value={EDITOR_ADMIN_TAB.value}
                     className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
-                    Admin
+                    {EDITOR_ADMIN_TAB.label}
                   </TabsTrigger>
                 </>
               )}
@@ -317,7 +311,7 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           {isAdmin && (
-            <TabsContent value="advanced" className="m-0 px-3 py-4">
+            <TabsContent value={EDITOR_ADMIN_TAB.value} className="m-0 px-3 py-4">
               <PanelErrorBoundary>
                 {page ? (
                   <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />

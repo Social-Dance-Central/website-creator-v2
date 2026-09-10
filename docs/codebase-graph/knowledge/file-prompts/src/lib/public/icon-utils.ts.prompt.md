@@ -48,7 +48,7 @@ Map string icon names to lucide-react LucideIcon components via a curated ICON_M
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/components/public/sections/HighlightsSection.tsx::HighlightsSection (calls, medium)
-- <- src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- <- src/components/editor/shared/iconUtils.ts (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/components/public/sections/HighlightsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
