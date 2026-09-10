@@ -6,7 +6,7 @@
   "path": "server/shared/__tests__/r2-media.test.ts",
   "purpose": "Test R2 configuration, presigning, migrations, deletion, listing, and readiness transport cancellation.",
   "confidence": "verified",
-  "reviewed_hash": "d6b612ee3f6f",
+  "reviewed_hash": "a94480b3e5d1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="356" blast_radius="low" current_hash="d6b612ee3f6f" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="357" blast_radius="low" current_hash="a94480b3e5d1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,7 @@ Test R2 configuration, presigning, migrations, deletion, listing, and readiness 
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/r2-media.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

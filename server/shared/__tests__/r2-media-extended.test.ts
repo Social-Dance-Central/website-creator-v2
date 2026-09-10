@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit) => fetch(url, options) }));
 /**
  * Extension tests covering branches added by the external-media migration (#209)
  * that are not covered by the baseline r2-media.test.ts:
@@ -383,5 +384,20 @@ describe("migrateUrlsToR2: S3 upload failure", () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(/AccessDenied/);
     expect(Object.keys(urlMapping)).toHaveLength(1);
+  });
+});
+
+describe("migration batch bounds", () => {
+  it("rejects more than 200 entries before downloading", async () => {
+    await expect(migrateUrlsToR2("page", Array.from({ length: 201 }, () => ({ originalUrl: "https://example.com/a.jpg", filename: "a.jpg" })))).rejects.toThrow("200 items");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+  it("reports remaining URLs without opening connections after the batch deadline", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValue(61_001);
+    try {
+      const result = await migrateUrlsToR2("page", [{ originalUrl: "https://example.com/a.jpg", filename: "a.jpg" }]);
+      expect(result.errors[0]).toContain("batch timed out");
+      expect(mockFetch).not.toHaveBeenCalled();
+    } finally { now.mockRestore(); }
   });
 });

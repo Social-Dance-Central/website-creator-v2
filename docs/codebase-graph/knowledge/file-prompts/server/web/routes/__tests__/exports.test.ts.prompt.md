@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/exports.test.ts",
   "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
   "confidence": "verified",
-  "reviewed_hash": "72efd0dfa406",
+  "reviewed_hash": "35bfb5d4debc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="255" blast_radius="low" current_hash="72efd0dfa406" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="256" blast_radius="low" current_hash="35bfb5d4debc" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss c
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/routes/__tests__/exports.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

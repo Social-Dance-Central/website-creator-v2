@@ -15,6 +15,9 @@ export const pageSchema = z.object({
   // Identity
   id: z.string(),
   owner_id: z.string(),
+  version: z.number().int().nonnegative().optional(),
+  loadWarning: z.string().optional(),
+  recoveryData: z.unknown().optional(),
   slug: z.string().optional(),
   title: z.string().optional(),
   tagline: z.string().optional(),

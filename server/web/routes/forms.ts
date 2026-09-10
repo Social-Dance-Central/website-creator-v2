@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Resend } from "resend";
+import { createClient } from "@supabase/supabase-js";
+import { env } from "../config/env.js";
 import { validate } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
@@ -14,20 +16,14 @@ const formFieldSchema = z.object({
   type: z.string(),
 });
 
-// Backward compatible with the live FormSection client payload
-// (src/components/public/sections/FormSection.tsx): it always sends pageId,
-// formData, notificationEmail, emailSubject, sectionId, pageTitle, formTitle.
-// `fields` is accepted too so the v1 email template can render labeled rows
-// when a caller supplies them; when absent we fall back to formData entries.
+// Notification metadata is loaded from the saved section, never from visitors.
 const submitFormSchema = z.object({
-  pageId: z.string(),
-  formData: z.record(z.string(), z.unknown()),
-  notificationEmail: z.string().email().optional(),
-  emailSubject: z.string().optional(),
-  formTitle: z.string().optional(),
-  pageTitle: z.string().optional(),
-  sectionId: z.string().optional(),
-  fields: z.array(formFieldSchema).optional(),
+  pageId: z.string().uuid(),
+  sectionId: z.string().uuid(),
+  formData: z.record(z.string().max(100), z.union([
+    z.string().max(10000), z.boolean(), z.number().finite(),
+    z.array(z.string().max(1000)).max(100), z.null(),
+  ])).refine((data) => Object.keys(data).length <= 100),
 });
 
 type SubmitFormBody = z.infer<typeof submitFormSchema>;
@@ -124,8 +120,31 @@ router.post(
   formLimiter,
   validate(submitFormSchema),
   async (req, res) => {
-    const { pageId, notificationEmail, emailSubject, formTitle, pageTitle, fields, formData } =
-      req.body as SubmitFormBody;
+    const { pageId, sectionId, formData } = req.body as SubmitFormBody;
+    if (!env.VITE_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+      res.status(503).json({ error: "Form service unavailable" }); return;
+    }
+    const client = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: section, error: lookupError } = await client.from("sections")
+      .select("content, label").eq("id", sectionId).eq("page_id", pageId)
+      .eq("type", "form").eq("visible", true).abortSignal(AbortSignal.timeout(10_000)).maybeSingle();
+    if (lookupError) { res.status(503).json({ error: "Form service unavailable" }); return; }
+    if (!section) { res.status(404).json({ error: "Form not found" }); return; }
+    const config = z.object({
+      notificationEmail: z.string().email().optional().or(z.literal("")),
+      emailSubject: z.string().max(200).optional(),
+      formTitle: z.string().max(200).optional(),
+      fields: z.array(formFieldSchema.extend({ required: z.boolean().optional() })).max(100),
+    }).safeParse(section.content);
+    if (!config.success) { res.status(503).json({ error: "Form configuration unavailable" }); return; }
+    const { notificationEmail, emailSubject, formTitle, fields } = config.data;
+    const pageTitle = undefined;
+    if (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
+        fields.some((field) => field.required && (formData[field.id] == null || formData[field.id] === "" || formData[field.id] === false))) {
+      res.status(400).json({ error: "Invalid form values" }); return;
+    }
 
     // v1 parity: with no recipient configured, log and succeed (no email sent).
     if (!notificationEmail) {
@@ -147,7 +166,7 @@ router.post(
       getLogger().warn(
         "RESEND_API_KEY not configured - form submission logged only, email not sent",
       );
-      res.json({ success: true, warning: "Email not sent (no API key)" });
+      res.status(503).json({ success: false, error: "Form delivery is temporarily unavailable" });
       return;
     }
 

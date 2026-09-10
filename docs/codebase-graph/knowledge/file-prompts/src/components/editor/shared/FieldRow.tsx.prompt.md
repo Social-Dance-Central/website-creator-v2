@@ -64,6 +64,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
@@ -79,8 +80,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
-- …and 47 more — query the graph parts for the full list
+- …and 49 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -67,11 +67,8 @@ export default function FormSection({
   fields = [],
   submitLabel = "Submit",
   successMessage = "Thank you! Your submission has been received.",
-  notificationEmail,
-  emailSubject,
   pageId,
   sectionId,
-  pageTitle,
   spamProtection: spamProtectionRaw,
 }: FormSectionProps) {
   const previewDoc = usePreviewDocument();
@@ -134,28 +131,7 @@ export default function FormSection({
     setErrors({});
 
     try {
-      // TODO (security): The server currently trusts the client-supplied
-      // notificationEmail without validating it against the page config in
-      // Supabase (see server/web/routes/forms.ts — the TODO there). Until
-      // the server resolves notificationEmail from pageId via a DB lookup
-      // and ignores the client value, a malicious client can redirect form
-      // submissions to an arbitrary email address. Fix: implement the
-      // Supabase lookup in the server handler, then remove notificationEmail
-      // and emailSubject from this payload entirely.
-      const payload = {
-        formData,
-        notificationEmail,
-        emailSubject,
-        pageId,
-        sectionId,
-        pageTitle,
-        formTitle,
-        fields: normalizedFields.map((f) => ({
-          id: f.id,
-          label: f.label,
-          type: f.type,
-        })),
-      };
+      const payload = { formData, pageId, sectionId };
 
       const res = await fetch("/api/v1/submit-form", {
         method: "POST",

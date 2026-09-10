@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit) => fetch(url, options) }));
 /**
  * Tests for server/shared/r2-media.ts
  *

@@ -74,7 +74,7 @@ beforeEach(() => {
 });
 
 describe("handlePushToGitHub: GitHub App not configured", () => {
-  it("marks job as failed when GITHUB_APP_ID is missing", async () => {
+  it("leaves job queued for retry when GITHUB_APP_ID is missing", async () => {
     envMock.GITHUB_APP_ID = undefined;
 
     await expect(
@@ -83,11 +83,11 @@ describe("handlePushToGitHub: GitHub App not configured", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
     expect(String(lastCall?.[2]?.error)).toMatch(/GitHub App not configured/);
   });
 
-  it("marks job as failed when GITHUB_APP_PRIVATE_KEY is missing", async () => {
+  it("leaves job queued for retry when GITHUB_APP_PRIVATE_KEY is missing", async () => {
     envMock.GITHUB_APP_PRIVATE_KEY = undefined;
 
     await expect(
@@ -96,10 +96,10 @@ describe("handlePushToGitHub: GitHub App not configured", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
   });
 
-  it("marks job as failed when GITHUB_APP_INSTALLATION_ID is missing", async () => {
+  it("leaves job queued for retry when GITHUB_APP_INSTALLATION_ID is missing", async () => {
     envMock.GITHUB_APP_INSTALLATION_ID = undefined;
 
     await expect(
@@ -108,7 +108,7 @@ describe("handlePushToGitHub: GitHub App not configured", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
   });
 });
 
@@ -157,7 +157,7 @@ describe("handlePushToGitHub: successful push", () => {
 });
 
 describe("handlePushToGitHub: push returns success=false", () => {
-  it("marks job as failed when pushToGitHub returns success=false", async () => {
+  it("leaves job queued for retry when pushToGitHub returns success=false", async () => {
     pushToGitHubMock.mockResolvedValue({ success: false, error: "branch not found" });
 
     await expect(
@@ -166,7 +166,7 @@ describe("handlePushToGitHub: push returns success=false", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
     expect(String(lastCall?.[2]?.error)).toMatch(/branch not found/);
   });
 
@@ -179,12 +179,12 @@ describe("handlePushToGitHub: push returns success=false", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
   });
 });
 
 describe("handlePushToGitHub: getInstallationAccessToken throws", () => {
-  it("marks job as failed when token acquisition fails", async () => {
+  it("leaves job queued for retry when token acquisition fails", async () => {
     getInstallationAccessTokenMock.mockRejectedValue(new Error("JWT signing failed"));
 
     await expect(
@@ -193,13 +193,13 @@ describe("handlePushToGitHub: getInstallationAccessToken throws", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
     expect(String(lastCall?.[2]?.error)).toMatch(/JWT signing failed/);
   });
 });
 
 describe("handlePushToGitHub: getInstallationOwner throws", () => {
-  it("marks job as failed when owner lookup fails", async () => {
+  it("leaves job queued for retry when owner lookup fails", async () => {
     getInstallationAccessTokenMock.mockResolvedValue("tok");
     getInstallationOwnerMock.mockRejectedValue(new Error("owner API failed"));
 
@@ -209,7 +209,7 @@ describe("handlePushToGitHub: getInstallationOwner throws", () => {
 
     const calls = updateJobStatusMock.mock.calls;
     const lastCall = calls[calls.length - 1];
-    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[1]).toBe("queued");
   });
 });
 

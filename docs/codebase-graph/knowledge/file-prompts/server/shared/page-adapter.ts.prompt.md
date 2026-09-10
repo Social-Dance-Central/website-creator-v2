@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/page-adapter.ts",
-  "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
+  "purpose": "Adapt database page snapshots including optimistic-concurrency revisions.",
   "confidence": "verified",
-  "reviewed_hash": "bc6405d43048",
+  "reviewed_hash": "f8c6e67bd5f1",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,11 +51,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="387" blast_radius="high" current_hash="bc6405d43048" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="389" blast_radius="high" current_hash="f8c6e67bd5f1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.
+Adapt database page snapshots including optimistic-concurrency revisions.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This file is intentionally loosely typed (returns `Record<string, unknown>`) so it can be compiled in both the `src/` (Vite, `@/` alias) and `server/` (tsc, no alias) build contexts without importing `Page`/`Section` from `@/types`. The editor re-applies the typed contract via thin wrappers in `src/lib/supabase/adapters.ts`; the worker uses the plain object directly. Any new DB field that the editor or worker needs must be added to BOTH the `DbSection`/`RpcPageRow`/`RpcSettingsRow` interfaces AND the corresponding mapping in `dbSectionToApp`/`rpcResponseToAppPage` — omitting either half causes silent field loss.
@@ -64,8 +64,8 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 171, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 308, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] dbSectionToApp (line 172, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (line 309, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,21 +94,13 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Single implementation rule: there must be exactly one `dbSectionToApp` and one `rpcResponseToAppPage` in the repo. The editor's `src/lib/supabase/adapters.ts` re-exports them with typed wrappers; it must not reimplement the mapping logic.
-- `dbSectionToApp` resolves `bg_type`/`bg_value` into typed `background_color`/`background_image`/`background_video` fields. `bg_type === "default"` maps `background_type` to `undefined` (omitted from output). Both `"solid"` and `"gradient"` set `background_color` from `bg_value`.
-- Card-background migration (idempotent, read-time): for card-grid layouts (`CARD_GRID_LAYOUTS`) that still have a real `background_*` and no `card_background_type`, the section (line) background is MOVED into the `card_background_*` slot and the line background is reset to default. This preserves the historical look (in-line backgrounds used to paint the card) with zero manual editing, and only fires until the page is next saved. Card background lives entirely in the `design` jsonb (`card_background_type/color`, `card_gradient_start/end`, `card_background_image/video`, `card_overlay_opacity`); the line background stays in `bg_type`/`bg_value` + `gradient_start/end`/`overlay_opacity`. Single-`card` and `full-width` layouts are never migrated.
-- `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
-- Flat `Page` fields are packed/unpacked via the shared registries `HERO_CONTENT_FIELDS` and `SETTINGS_JSONB_FIELDS` (both defined in this file; the latter spreads the `COLOR_DB_KEYS` color registry). BOTH `rpcResponseToAppPage` (read, here) and `appPageToDbWrites` (write, `src/lib/supabase/adapters.ts`) drive their loops from these arrays, so the two halves cannot drift — add a field to the registry (or a color to `color-tokens.ts`) and it round-trips automatically. Enforced by the round-trip guard test (`src/lib/supabase/__tests__/adapters.roundtrip.test.ts`).
-- The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
-- Translations round-trip: page-level per-locale fields are rebuilt by spreading `hero_content` wholesale (plus SEO from the `meta_title`/`meta_description` columns), and section-level overrides are folded from `sections[].translations` into `translations[locale].sections[sectionId]` ({content, label, description}). This is the mirror of `appPageToDbWrites` in `src/lib/supabase/adapters.ts` (which packs the same shape for `save_full_page`'s `p_translations`) — the two must stay symmetric or per-language content silently drops on save/reload.
+Preserve every gallery entry and pass the database version into the application page. Legacy optional fields remain readable without implying feature support.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 103–162 (`dbSectionToApp`): adding a field here without adding it to `DbSection` (or vice versa) creates a silent type gap — TypeScript will not catch runtime-only field names accessed via `design["key"]`.
-- `rpcResponseToAppPage`: hero + settings fields are unpacked by iterating the shared `HERO_CONTENT_FIELDS` / `SETTINGS_JSONB_FIELDS` registries and reading `heroContent[k]` / `settingsJsonb[k]`. There is no Zod validation here — the worker trusts the DB shape. A DB migration that renames a jsonb key without updating the registry silently yields `undefined` for that field (keys are plain strings, so tsc can't catch it).
-- The registries are the single source of truth for the jsonb field lists and are consumed by BOTH this file and the write side. Removing a field from a registry stops it being read AND written (round-trips as `undefined`) with no type error — the round-trip guard test is the safety net. The SEO columns (`meta_title`/`meta_description`/`og_image_url`), `default_locale`, identity and `social_links` are NOT in the registries; they have dedicated columns and stay as explicit mappings.
+Adapters must not discard unknown content during recovery or fabricate a saved revision.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

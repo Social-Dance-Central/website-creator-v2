@@ -11,6 +11,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
+import { safeFetch } from "../../shared/safe-download.js";
 import { getLogger } from "../../shared/logger.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -290,7 +291,7 @@ export function rewriteMediaUrls(
 async function streamToDisk(url: string, destPath: string): Promise<number> {
   const tmpPath = `${destPath}.tmp`;
   try {
-    const response = await fetch(url);
+    const response = await safeFetch(url, { maxBytes: MAX_DOWNLOAD_BYTES });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status.toString()}`);
     }
@@ -368,7 +369,7 @@ export async function downloadMediaFiles(
           }
         }
 
-        const headResponse = await fetch(mapping.originalUrl, { method: "HEAD" }).catch(() => null);
+        const headResponse = await safeFetch(mapping.originalUrl, { method: "HEAD", maxBytes: MAX_DOWNLOAD_BYTES }).catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
         const hasImageExtension = EXTERNAL_IMAGE_URL_PATTERN.test(mapping.originalUrl);
         EXTERNAL_IMAGE_URL_PATTERN.lastIndex = 0;

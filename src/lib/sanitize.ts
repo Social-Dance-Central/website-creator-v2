@@ -8,7 +8,9 @@ function isAllowedIframeSrc(src: string): boolean {
   let host: string;
   try {
     // Resolve protocol-relative / relative URLs against a dummy https base.
-    host = new URL(src, "https://invalid.local").hostname.toLowerCase();
+    const parsed = new URL(src, "https://invalid.local");
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return false;
+    host = parsed.hostname.toLowerCase();
   } catch {
     return false;
   }

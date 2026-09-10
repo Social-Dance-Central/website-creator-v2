@@ -1,3 +1,4 @@
+import { queuePolicy, DEAD_LETTER_QUEUE } from "../server/shared/queue-policy.js";
 /**
  * Enqueue a generate-export job for a page — the CLI equivalent of
  * `POST /api/v1/exports`, so the export/publish worker can pick it up locally.
@@ -60,10 +61,11 @@ async function main(): Promise<void> {
   }
 
   const PgBoss = (await import("pg-boss")).default;
-  const boss = new PgBoss({ connectionString: databaseUrl });
+  const boss = new PgBoss({ connectionString: databaseUrl, max: 1 });
   await boss.start();
+  await boss.createQueue(DEAD_LETTER_QUEUE);
   await boss.createQueue("generate-export");
-  await boss.send("generate-export", { jobId });
+  await boss.send("generate-export", { jobId }, queuePolicy("generate-export"));
   await boss.stop();
 
   console.log(`Enqueued generate-export job ${jobId} for page ${pageId}`);

@@ -5,8 +5,8 @@
 {
   "path": "server/worker/jobs/__tests__/generate-export.e2e.test.ts",
   "purpose": "Real end-to-end export test for handleGenerateExport: mocks only Supabase, runs the real page-adapter → generateWebapp → local-fs sink chain to disk (no R2/GitHub creds) and asserts the generated pageData.ts preserves every section.",
-  "confidence": "heuristic",
-  "reviewed_hash": "845a1ea24d5b",
+  "confidence": "verified",
+  "reviewed_hash": "686a583b7883",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.e2e.test.ts" language="ts" loc="259" blast_radius="low" current_hash="845a1ea24d5b" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.e2e.test.ts" language="ts" loc="307" blast_radius="low" current_hash="686a583b7883" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -27,11 +27,13 @@ Real end-to-end export test for handleGenerateExport: mocks only Supabase, runs 
 - server/shared/page-adapter.ts
 - server/test/supabase-mock.ts
 - server/worker/jobs/generate-export.ts
+- server/worker/jobs/push-to-github.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/jobs/__tests__/generate-export.e2e.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

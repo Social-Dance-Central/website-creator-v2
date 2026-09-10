@@ -66,7 +66,7 @@ describe("usePageCrud.savePage", () => {
   });
 
   it("returns true and marks saved when the query succeeds", async () => {
-    mockSavePageQuery.mockResolvedValue(true);
+    mockSavePageQuery.mockResolvedValue(1);
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 
@@ -83,7 +83,7 @@ describe("usePageCrud.savePage", () => {
   });
 
   it("returns false and marks error when the query fails", async () => {
-    mockSavePageQuery.mockResolvedValue(false);
+    mockSavePageQuery.mockRejectedValue(new Error("Save failed"));
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
 

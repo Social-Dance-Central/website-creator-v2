@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
+  "purpose": "Manage advanced settings with cached repository probes and explicit unavailable feedback.",
   "confidence": "verified",
-  "reviewed_hash": "28113efaffbb",
+  "reviewed_hash": "07f61444fe29",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="710" blast_radius="medium" current_hash="28113efaffbb" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="713" blast_radius="medium" current_hash="07f61444fe29" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.
+Manage advanced settings with cached repository probes and explicit unavailable feedback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -43,10 +43,10 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 49) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField (line 82) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections (line 101) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
-- [fn] AdvancedPanel (line 121, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
+- [fn] applyThemeColorToHtml (line 51) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField (line 84) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections (line 103) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (line 123, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,6 +75,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::consentDependentSummary (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
+- -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
 - -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
@@ -91,8 +92,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,25 +113,13 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
-- hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
-- v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
-- Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
-- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
+Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 257-261: themeTextColor derivation — hslToHex is called for non-hex values but rgb/rgba/named colors are not handled; result would be an invalid hex string passed into inline styles.
-- lines 45-72: applyThemeColorToHtml — uses DOMParser in a browser context; will throw or behave unexpectedly in SSR/test environments without a DOM polyfill.
-- lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.
-- lines 191-223: handleTransferOwnership — on "ok" result, updatePage({ owner_id }) updates local state but the current user may now lack access; no redirect or role re-fetch occurs after transfer.
-- lines 263-265: handleApplyThemeColors — calls storeApi.getState().updatePage (bypasses the prop-based updatePage) to write sections; mixing the two update paths could cause race conditions if the parent also holds derived state from sections.
-- PostHog section depends on the cookie banner: the PostHog Switch is disabled when
-  `cookie_consent_enabled === false`, and the Cookie Consent toggle coerces `posthog_enabled`
-  off in the same `updatePage` call when the banner is turned off. Keep both sides of this
-  invariant in sync with the export-side backstop in scaffold.ts (`generatePosthogSnippet`).
+Repository checks are advisory; enforce authorization and valid names again at publish time.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

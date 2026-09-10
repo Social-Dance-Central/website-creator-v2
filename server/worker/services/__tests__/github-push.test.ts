@@ -4,7 +4,13 @@ import { createHash } from "crypto";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
-vi.stubGlobal("fetch", mockFetch);
+vi.stubGlobal("fetch", async (...args: unknown[]) => {
+  const response = await mockFetch(...args) as Omit<Partial<Response>, "headers"> & { headers?: Headers | { get: (name: string) => string | null } };
+  if (response instanceof Response) return response;
+  const body = response.json ? await response.json().catch(() => ({})) : {};
+  const status = response.status ?? (response.ok === false ? 400 : 200);
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, statusText: response.statusText, headers: response.headers instanceof Headers ? response.headers : { ...(response.headers?.get("retry-after") ? { "retry-after": response.headers.get("retry-after")! } : {}) } });
+});
 
 import { pushToGitHub, type ExportFile } from "../github-push.js";
 
@@ -466,8 +472,8 @@ import { getExistingTree, createBlobs, createCommit, updateBranchRef, createTree
 describe("getExistingTree", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("returns empty entries when the commit fetch is not ok", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: false } as Response);
+  it("returns empty entries only when the commit is missing", async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 404 } as Response);
 
     const result = await getExistingTree("tok", "owner/repo", "sha-abc");
 
@@ -475,7 +481,7 @@ describe("getExistingTree", () => {
     expect(result.entries.size).toBe(0);
   });
 
-  it("returns treeSha with empty entries when tree fetch is not ok", async () => {
+  it("rejects when the existing tree cannot be read", async () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
@@ -483,10 +489,7 @@ describe("getExistingTree", () => {
       } as unknown as Response)
       .mockResolvedValueOnce({ ok: false } as Response);
 
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
-
-    expect(result.treeSha).toBe("t-sha");
-    expect(result.entries.size).toBe(0);
+    await expect(getExistingTree("tok", "owner/repo", "sha-abc")).rejects.toThrow("Could not read existing tree");
   });
 
   it("populates entries map from blob tree entries only", async () => {
@@ -512,13 +515,13 @@ describe("getExistingTree", () => {
     expect(result.entries.get("index.html")).toBe("sha-a");
   });
 
-  it("returns empty entries when an exception is thrown", async () => {
-    mockFetch.mockRejectedValueOnce(new Error("network error"));
-
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
-
-    expect(result.treeSha).toBeNull();
-    expect(result.entries.size).toBe(0);
+  it("rejects persistent network failures instead of treating the repository as empty", async () => {
+    vi.useFakeTimers();
+    mockFetch.mockRejectedValue(new Error("network error"));
+    const assertion = expect(getExistingTree("tok", "owner/repo", "sha-abc")).rejects.toThrow("request failed");
+    await vi.runAllTimersAsync();
+    await assertion;
+    vi.useRealTimers();
   });
 });
 
@@ -679,7 +682,7 @@ describe("fetchWithRetry via createTree: timeout triggers retry then throws", ()
 
     await vi.runAllTimersAsync();
 
-    await expect(resultPromise).rejects.toThrow(/timed out|Failed to create tree/);
+    await expect(resultPromise).rejects.toThrow(/request failed|Failed to create tree/);
   });
 });
 

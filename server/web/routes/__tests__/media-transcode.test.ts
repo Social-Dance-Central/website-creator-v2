@@ -14,10 +14,13 @@ const { envMock } = vi.hoisted(() => ({
   } as Record<string, string | undefined>,
 }));
 
+const { canEditMock } = vi.hoisted(() => ({ canEditMock: vi.fn() }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: () => ({ abortSignal: canEditMock }) }) }));
 vi.mock("../../config/env.js", () => ({ env: envMock }));
 
 vi.mock("../../middleware/auth.js", () => ({
   requireAuth: (req: any, _res: any, next: any) => {
+    req.headers.authorization = "Bearer test";
     req.user = { id: "user-1" };
     next();
   },
@@ -71,6 +74,9 @@ const VALID_UUID = "123e4567-e89b-12d3-a456-426614174000";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  canEditMock.mockResolvedValue({ data: true, error: null });
+  envMock.VITE_SUPABASE_URL = "https://example.test";
+  envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "test";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
   envMock.DATABASE_URL = "postgres://localhost/test";
 });
@@ -83,7 +89,7 @@ describe("POST /transcode-video: R2 not configured", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "https://cdn.example.com/pages/pg-1/vid.mp4" });
+      .send({ pageId: VALID_UUID, url: "https://cdn.example.com/pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ enqueued: false, reason: "r2-not-configured" });
@@ -91,23 +97,23 @@ describe("POST /transcode-video: R2 not configured", () => {
 });
 
 describe("POST /transcode-video: non-R2 URL (Supabase fallback)", () => {
-  it("200s with enqueued:false and reason not-an-r2-object when key is null", async () => {
+  it("404s without enqueueing when the URL is outside page storage", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
     vi.mocked(mediaKeyFromPublicUrl).mockReturnValue(null);
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "https://proj.supabase.co/storage/v1/object/public/media/v.mp4" });
+      .send({ pageId: VALID_UUID, url: "https://proj.supabase.co/storage/v1/object/public/media/v.mp4" });
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ enqueued: false, reason: "not-an-r2-object" });
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Media not found" });
   });
 });
 
 describe("POST /transcode-video: DATABASE_URL missing", () => {
   it("200s with enqueued:false and reason queue-unavailable", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
-    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/pg-1/vid.mp4");
+    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4");
     envMock.DATABASE_URL = undefined;
     // Override process.env so the route picks it up (the route reads process.env.DATABASE_URL)
     const saved = process.env.DATABASE_URL;
@@ -115,7 +121,7 @@ describe("POST /transcode-video: DATABASE_URL missing", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "https://cdn.example.com/pages/pg-1/vid.mp4" });
+      .send({ pageId: VALID_UUID, url: "https://cdn.example.com/pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4" });
 
     process.env.DATABASE_URL = saved;
 
@@ -127,19 +133,19 @@ describe("POST /transcode-video: DATABASE_URL missing", () => {
 describe("POST /transcode-video: successful enqueue", () => {
   it("200s with enqueued:true when the job enqueues successfully", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
-    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/pg-1/vid.mp4");
+    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4");
     process.env.DATABASE_URL = "postgres://localhost/test";
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "https://cdn.example.com/pages/pg-1/vid.mp4" });
+      .send({ pageId: VALID_UUID, url: "https://cdn.example.com/pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ enqueued: true });
 
     expect(enqueueMock).toHaveBeenCalledWith(
       "transcode-video",
-      { key: "pages/pg-1/vid.mp4" },
+      { key: "pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4", pageId: VALID_UUID, userId: "user-1" },
       expect.objectContaining({ retryLimit: 3, retryDelay: 60 }),
     );
   });
@@ -148,13 +154,13 @@ describe("POST /transcode-video: successful enqueue", () => {
 describe("POST /transcode-video: enqueue throws", () => {
   it("500s when the enqueue fails", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
-    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/pg-1/vid.mp4");
+    vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4");
     process.env.DATABASE_URL = "postgres://localhost/test";
     enqueueMock.mockRejectedValueOnce(new Error("DB connection refused"));
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "https://cdn.example.com/pages/pg-1/vid.mp4" });
+      .send({ pageId: VALID_UUID, url: "https://cdn.example.com/pages/123e4567-e89b-12d3-a456-426614174000/vid.mp4" });
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to enqueue transcode" });
@@ -177,7 +183,7 @@ describe("POST /transcode-video: validation", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")
-      .send({ url: "not-a-url" });
+      .send({ pageId: VALID_UUID, url: "not-a-url" });
 
     expect(res.status).toBe(400);
   });

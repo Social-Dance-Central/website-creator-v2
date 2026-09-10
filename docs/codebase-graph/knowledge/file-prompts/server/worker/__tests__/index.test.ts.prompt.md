@@ -6,7 +6,7 @@
   "path": "server/worker/__tests__/index.test.ts",
   "purpose": "Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).",
   "confidence": "verified",
-  "reviewed_hash": "624e9b0b6871",
+  "reviewed_hash": "3ed7342c7beb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="330" blast_radius="low" current_hash="624e9b0b6871" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="326" blast_radius="low" current_hash="3ed7342c7beb" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,11 +25,13 @@ Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/worker/index.ts
+- server/worker/services/job-status.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/__tests__/index.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

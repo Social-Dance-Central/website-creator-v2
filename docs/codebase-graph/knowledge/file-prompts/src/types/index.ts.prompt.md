@@ -146,6 +146,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
+- src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx

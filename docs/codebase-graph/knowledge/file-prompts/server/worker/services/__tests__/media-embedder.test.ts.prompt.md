@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/media-embedder.test.ts",
   "purpose": "Verify media-embedder extracts, downloads, and rewrites media URLs including gallery thumbnails and content-type rejection.",
   "confidence": "verified",
-  "reviewed_hash": "65bf54c3a433",
+  "reviewed_hash": "3d51c77bfdee",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" loc="489" blast_radius="low" current_hash="65bf54c3a433" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" loc="490" blast_radius="low" current_hash="3d51c77bfdee" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Verify media-embedder extracts, downloads, and rewrites media URLs including gal
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-IO tests (downloadMediaFiles, embedMedia) create real temp directories via mkdtempSync and stub fetch globally with vi.stubGlobal; each suite tears down via afterEach rmSync + vi.unstubAllGlobals.
+Run `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

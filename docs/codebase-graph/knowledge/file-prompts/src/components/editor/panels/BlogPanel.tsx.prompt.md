@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPanel.tsx",
-  "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
+  "purpose": "Edit blog posts with cached loading, visible failures, and mutation invalidation.",
   "confidence": "verified",
-  "reviewed_hash": "07743fe23eb2",
+  "reviewed_hash": "b0a97cfae41c",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="07743fe23eb2" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="576" blast_radius="medium" current_hash="b0a97cfae41c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.
+Edit blog posts with cached loading, visible failures, and mutation invalidation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 State machine for the panel view: `editingPost === null` shows the list, `"new"` creates a new post, and a `BlogPost` object edits an existing one. The component owns no EditorStore state — all mutations go directly to Supabase via `saveBlogPost` / `deleteBlogPost` / `fetchBlogPosts`.
@@ -32,12 +32,12 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 61) — (purpose not filled) [heuristic]
-- [fn] emptyForm (line 68) — (purpose not filled) [heuristic]
-- [fn] postToForm (line 87) — (purpose not filled) [heuristic]
-- [fn] postRowMeta (line 106) — (purpose not filled) [heuristic]
-- [fn] BlogPostDetail (line 125) — (purpose not filled) [heuristic]
-- [fn] BlogPanel (line 384, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
+- [fn] generateSlug (line 62) — (purpose not filled) [heuristic]
+- [fn] emptyForm (line 69) — (purpose not filled) [heuristic]
+- [fn] postToForm (line 88) — (purpose not filled) [heuristic]
+- [fn] postRowMeta (line 107) — (purpose not filled) [heuristic]
+- [fn] BlogPostDetail (line 126) — (purpose not filled) [heuristic]
+- [fn] BlogPanel (line 385, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,9 +64,10 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
+- -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
-- -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
@@ -81,9 +82,8 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
-- -> src/lib/supabase/queries.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- -> src/lib/editor/server-state.ts (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -103,13 +103,13 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on publish and to `null` on unpublish (line 52–53). On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
+Fetch posts through auth/page-scoped server state. Surface load failures with retry. Successful save, publish and delete invalidate cached data while updating the local list.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 49–63: `handleTogglePublish` performs an optimistic local update before confirming success — if `saveBlogPost` returns false, the UI is reverted via toast error but the state array is NOT rolled back (the updated object was already spliced in at line 57 inside the `if (ok)` branch, so the rollback is correct). Verify this branch stays inside the `if (ok)` guard on any refactor.
+Do not replace failed reads with empty lists or hide malformed saved posts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

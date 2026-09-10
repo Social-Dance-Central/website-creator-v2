@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route } from "react-router";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import Index from "./pages/Index";
 import SignIn from "./pages/SignIn";
@@ -13,15 +13,10 @@ import NotFound from "./pages/NotFound";
 import DevEditorPreview from "./pages/DevEditorPreview";
 import { ScrollManager } from "./components/public/ScrollManager";
 
-const queryClient = new QueryClient();
+import { queryClient } from "./lib/query-client";
 
-function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
-      <Toaster />
-      <ScrollManager />
-      <Routes>
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<><Toaster /><ScrollManager /><Outlet /></>}>
         <Route path="/" element={<Index />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
@@ -35,10 +30,11 @@ function App() {
         <Route path="/p/:slug" element={<PagePreview />} />
         <Route path="/:slug" element={<SectionPage />} />
         <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
-    </QueryClientProvider>
-  );
+  </Route>
+));
+
+function App() {
+  return <QueryClientProvider client={queryClient}><RouterProvider router={router} /></QueryClientProvider>;
 }
 
 export default App;

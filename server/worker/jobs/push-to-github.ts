@@ -3,6 +3,7 @@ import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
+import { loadExportArtifact } from "../services/export-artifact.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
@@ -10,13 +11,14 @@ import type { ExportFile } from "../services/github-push.js";
 export async function handlePushToGitHub(
   jobId: string,
   targetRepo: string,
-  files: ExportFile[]
+  artifact: ExportFile[] | string
 ): Promise<string> {
   getLogger().info({ targetRepo }, "starting push");
 
   await updateJobStatus(jobId, "pushing");
 
   try {
+    const files = typeof artifact === "string" ? await loadExportArtifact(jobId, artifact) : artifact;
     // Local sink: mock the GitHub push by writing the repo files to disk. Lets the
     // full publish pipeline run end-to-end locally without GitHub credentials.
     const localSinkDir = getLocalSinkDir();
@@ -83,7 +85,7 @@ export async function handlePushToGitHub(
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     getLogger().error({ err: error }, "push failed");
-    await updateJobStatus(jobId, "failed", { error: msg });
+    await updateJobStatus(jobId, "queued", { error: msg });
     throw error;
   }
 }

@@ -3,12 +3,14 @@
 import "./instrument.js";
 import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
+import { queuePolicy, DEAD_LETTER_QUEUE } from "../shared/queue-policy.js";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
 // can run, defeating it. Type-only import is erased and does not trigger that.
+import type { MediaJob } from "./services/media-job-access.js";
 import type { ExportFile } from "./services/github-push.js";
 
 setRootLogger("worker");
@@ -92,6 +94,7 @@ if (!envResult.success) {
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
     const { handleTranscodeVideo } = await import("./jobs/transcode-video.js");
+    const { authorizeMediaJob } = await import("./services/media-job-access.js");
     const { handleGenerateImageVariants } = await import("./jobs/generate-image-variants.js");
 
     const boss = new PgBoss({
@@ -121,10 +124,22 @@ if (!envResult.success) {
 
     // pg-boss v10 requires queues to exist before work()/send() — they are no
     // longer auto-created. createQueue is idempotent.
+    await boss.createQueue(DEAD_LETTER_QUEUE);
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
     await boss.createQueue("transcode-video");
     await boss.createQueue("generate-image-variants");
+
+    const { updateJobStatus } = await import("./services/job-status.js");
+    await boss.work(DEAD_LETTER_QUEUE, async (jobs) => {
+      for (const job of jobs) {
+        const data = job.data as { jobId?: string };
+        const error = new Error("Background job exhausted retries");
+        getLogger().error({ jobId: data.jobId, queueJobId: job.id }, error.message);
+        Sentry.captureException(error, { tags: { queue: DEAD_LETTER_QUEUE } });
+        if (data.jobId) await updateJobStatus(data.jobId, "failed", { error: "Publishing failed after automatic retries. Please retry publishing." });
+      }
+    });
 
     // Register job handlers
     await boss.work(
@@ -140,11 +155,12 @@ if (!envResult.success) {
               // (of up to 10 connections) mid-run. The "push-to-github" queue is
               // already created above.
               await handleGenerateExport(data.jobId, (payload) =>
-                boss.send("push-to-github", payload),
+                boss.send("push-to-github", payload, queuePolicy("push-to-github")),
               );
             } catch (err) {
               getLogger().error({ err }, "generate-export job failed");
               Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
+              throw err;
             }
           });
         }
@@ -155,14 +171,15 @@ if (!envResult.success) {
       "push-to-github",
       async (jobs) => {
         for (const job of jobs) {
-          const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
+          const data = job.data as { jobId: string; targetRepo: string; files?: ExportFile[]; artifactKey?: string };
           await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
             getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
             try {
-              await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
+              await handlePushToGitHub(data.jobId, data.targetRepo, data.artifactKey ?? data.files ?? []);
             } catch (err) {
               getLogger().error({ err }, "push-to-github job failed");
               Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
+              throw err;
             }
           });
         }
@@ -173,7 +190,8 @@ if (!envResult.success) {
       "transcode-video",
       async (jobs) => {
         for (const job of jobs) {
-          const data = job.data as { key: string };
+          const data = job.data as MediaJob;
+          if (!await authorizeMediaJob(data)) continue;
           await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
             getLogger().info({ key: data.key }, "processing transcode-video job");
             try {
@@ -205,7 +223,8 @@ if (!envResult.success) {
         "generate-image-variants",
         async (jobs) => {
           for (const job of jobs) {
-            const data = job.data as { key: string };
+            const data = job.data as MediaJob;
+          if (!await authorizeMediaJob(data)) continue;
             await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
               getLogger().info({ key: data.key }, "processing generate-image-variants job");
               try {

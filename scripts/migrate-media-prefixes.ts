@@ -1,3 +1,4 @@
+import { queuePolicy, DEAD_LETTER_QUEUE } from "../server/shared/queue-policy.js";
 /**
  * One-off migration: re-home a page's "foreign-prefix" media into that page's
  * OWN `pages/{pageId}/` folder.
@@ -32,7 +33,7 @@
  *
  * Usage:
  *   npm run migrate:media-prefixes -- --page <pageId>                    # dry run (default)
- *   npm run migrate:media-prefixes -- --page <pageId> --apply            # copy+rewrite+delete
+ *   npm run migrate:media-prefixes -- --page <pageId> --apply            # copy+rewrite (preserves originals)
  *   npm run migrate:media-prefixes -- --page <pageId> --apply --skip-delete   # phase 1 (no delete)
  *   npm run migrate:media-prefixes -- --delete-keys-b64 <BASE64>         # phase 3 dry run
  *   npm run migrate:media-prefixes -- --delete-keys-b64 <BASE64> --apply # phase 3 delete
@@ -433,7 +434,7 @@ export function parseArgs(argv: string[]): Cli | null {
   let pageId: string | null = null;
   let keysB64: string | null = null;
   let apply = false;
-  let skipDelete = false;
+  let skipDelete = true;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--apply") apply = true;
@@ -459,7 +460,7 @@ export function parseArgs(argv: string[]): Cli | null {
 const USAGE = [
   "Usage:",
   "  migrate:media-prefixes -- --page <pageId>                        # dry run (default)",
-  "  migrate:media-prefixes -- --page <pageId> --apply                # copy+rewrite+delete",
+  "  migrate:media-prefixes -- --page <pageId> --apply                # copy+rewrite (preserves originals)",
   "  migrate:media-prefixes -- --page <pageId> --apply --skip-delete  # phase 1: copy+rewrite, NO delete",
   "  migrate:media-prefixes -- --delete-keys-b64 <BASE64>             # phase 3 dry run (safety re-check only)",
   "  migrate:media-prefixes -- --delete-keys-b64 <BASE64> --apply     # phase 3: delete after re-publish",
@@ -784,14 +785,15 @@ async function runMigrate(
   // Phase C: enqueue variant regeneration for every destination key.
   console.log("Enqueuing generate-image-variants jobs…");
   const PgBoss = (await import("pg-boss")).default;
-  const boss = new PgBoss({ connectionString: databaseUrl });
+  const boss = new PgBoss({ connectionString: databaseUrl, max: 1 });
   await boss.start();
+  await boss.createQueue(DEAD_LETTER_QUEUE);
   await boss.createQueue("generate-image-variants");
   for (const m of resolved) {
     await boss.send(
       "generate-image-variants",
-      { key: m.newKey },
-      { retryLimit: 3, retryDelay: 60 },
+      { key: m.newKey, trustedMaintenance: true },
+      queuePolicy("generate-image-variants"),
     );
   }
   await boss.stop();

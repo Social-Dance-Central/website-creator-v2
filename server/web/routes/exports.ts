@@ -14,14 +14,16 @@ const createExportSchema = z.object({
   pageId: z.string().uuid(),
   // trim() guards against stray whitespace (e.g. a pasted " sdc-webtest"), which
   // would otherwise produce "owner/ repo" and 404 on push.
-  targetRepo: z.string().trim().optional(),
+  targetRepo: z.string().trim().max(100).regex(/^[a-zA-Z0-9_.-]*$/).optional(),
 });
 
 function getSupabaseServiceClient() {
   const url = env.VITE_SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Supabase service client not configured");
-  return createClient(url, key);
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: {
+    fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000) }),
+  } });
 }
 
 router.post(
@@ -38,6 +40,7 @@ router.post(
       return;
     }
 
+    if (!isQueueConfigured()) { res.status(503).json({ error: "Publishing is temporarily unavailable" }); return; }
     const jobId = crypto.randomUUID();
 
     try {
@@ -81,8 +84,10 @@ router.post(
 
       // Enqueue via the shared web pg-boss instance (single process-wide pool —
       // see server/web/services/job-queue.ts; no per-request connections).
-      if (isQueueConfigured()) {
-        await enqueue("generate-export", { jobId });
+      try { await enqueue("generate-export", { jobId }); }
+      catch (error) {
+        await supabase.from("export_jobs").update({ status: "failed", error_message: "Could not enqueue publish", completed_at: new Date().toISOString() }).eq("id", jobId);
+        throw error;
       }
 
       getLogger().info({ jobId, pageId, userId }, "export job created");
@@ -116,7 +121,8 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
       .single();
 
     if (error) {
-      res.status(404).json({ error: "Export job not found" });
+      const missing = error.code === "PGRST116";
+      res.status(missing ? 404 : 503).json({ error: missing ? "Export job not found" : "Could not check publish status. Please try again." });
       return;
     }
 

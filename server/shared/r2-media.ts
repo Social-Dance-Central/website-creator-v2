@@ -12,7 +12,7 @@
  */
 
 import {
-  S3Client,
+  type S3Client,
   PutObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -21,6 +21,8 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { getR2Client } from "./r2-client.js";
+import { safeFetch } from "./safe-download.js";
 import { getLogger } from "./logger.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
@@ -96,15 +98,7 @@ function getClient(): S3Client {
       "Cloudflare R2 media not configured. Set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY.",
     );
   }
-  client ??= new S3Client({
-    region: "auto",
-    endpoint: R2_ENDPOINT,
-    credentials: {
-      accessKeyId: R2_ACCESS_KEY ?? "",
-      secretAccessKey: R2_SECRET_KEY ?? "",
-    },
-    forcePathStyle: true,
-  });
+  client ??= getR2Client(R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY);
   return client;
 }
 
@@ -127,6 +121,7 @@ export async function generateMediaUploadUrl(
   filename: string,
   contentType: string,
 ): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {
+  if (contentType.toLowerCase().includes("svg")) throw new Error("SVG requires server sanitization");
   const s3 = getClient();
   const safeName = sanitizeFilename(filename);
   const key = `${path}/${safeName}`;
@@ -230,6 +225,8 @@ export async function migrateUrlsToR2(
   items: { originalUrl: string; filename: string }[],
 ): Promise<{ urlMapping: Record<string, string>; errors: string[] }> {
   const s3 = getClient();
+  if (items.length > 200) throw new Error("Migration batches are limited to 200 items");
+  const deadline = Date.now() + 60_000;
   const entries: [string, string][] = [];
   const errors: string[] = [];
 
@@ -240,7 +237,9 @@ export async function migrateUrlsToR2(
         throw new Error(blocked);
       }
 
-      const response = await fetch(originalUrl);
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error("Migration batch timed out; retry remaining URLs");
+      const response = await safeFetch(originalUrl, { maxBytes: MAX_MIGRATE_BYTES, timeoutMs: Math.min(20_000, remaining) });
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}`);
       }
@@ -259,7 +258,11 @@ export async function migrateUrlsToR2(
       }
 
       const arrayBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      let buffer = Buffer.from(arrayBuffer);
+      if (contentType.split(";")[0]?.trim().toLowerCase() === "image/svg+xml") {
+        const { sanitizeSvg } = await import("./sanitize-svg.js");
+        buffer = Buffer.from(sanitizeSvg(buffer));
+      }
       if (buffer.length > MAX_MIGRATE_BYTES) {
         throw new Error(
           `File too large after download (${(buffer.length / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
@@ -361,6 +364,10 @@ export async function putMediaObject(
   body: Buffer,
   contentType: string,
 ): Promise<void> {
+  if (contentType === "image/svg+xml") {
+    const { sanitizeSvg } = await import("./sanitize-svg.js");
+    body = sanitizeSvg(body);
+  }
   const s3 = getClient();
   await s3.send(
     new PutObjectCommand({

@@ -1,6 +1,6 @@
 [build]
-builder = "RAILPACK"
-buildCommand = "npm run build"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
 
 [deploy]
 # WEB service only. The export worker runs as a SEPARATE Railway service using

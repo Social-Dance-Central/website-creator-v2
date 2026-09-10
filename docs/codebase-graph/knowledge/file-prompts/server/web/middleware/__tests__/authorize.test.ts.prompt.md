@@ -6,7 +6,7 @@
   "path": "server/web/middleware/__tests__/authorize.test.ts",
   "purpose": "Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.",
   "confidence": "verified",
-  "reviewed_hash": "425369602fe7",
+  "reviewed_hash": "281e7c589b4b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="138" blast_radius="low" current_hash="425369602fe7" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="36" blast_radius="low" current_hash="281e7c589b4b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -24,13 +24,13 @@ Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthent
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- server/test/supabase-mock.ts
 - server/web/middleware/authorize.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/middleware/__tests__/authorize.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

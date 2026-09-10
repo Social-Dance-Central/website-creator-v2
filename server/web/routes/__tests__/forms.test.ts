@@ -1,125 +1,54 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-
-const { envMock } = vi.hoisted(() => ({
-  envMock: { SUPABASE_SERVICE_ROLE_KEY: "svc" } as Record<string, string | undefined>,
-}));
-const { sendMock, ResendMock } = vi.hoisted(() => {
-  const sendMock = vi.fn();
-  const ResendMock = vi.fn(function () {
-    return { emails: { send: sendMock } };
-  });
-  return { sendMock, ResendMock };
-});
-
-vi.mock("../../config/env.js", () => ({ env: envMock }));
-
-vi.mock("../../middleware/rate-limit.js", () => ({
-  uploadLimiter: (_q: any, _s: any, n: any) => n(),
-  formLimiter: (_q: any, _s: any, n: any) => n(),
-  exportLimiter: (_q: any, _s: any, n: any) => n(),
-  globalLimiter: (_q: any, _s: any, n: any) => n(),
-}));
-
-vi.mock("resend", () => ({ Resend: ResendMock }));
-
 import express from "express";
 import request from "supertest";
+const { send, lookup, eq } = vi.hoisted(() => ({ send: vi.fn(), lookup: vi.fn(), eq: vi.fn() }));
+vi.mock("../../config/env.js", () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "test", VITE_SUPABASE_URL: "https://example.test" } }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => {
+  const query = { select: () => query, eq: (...args: unknown[]) => { eq(...args); return query; }, abortSignal: () => query, maybeSingle: lookup };
+  return { from: () => query };
+} }));
+vi.mock("../../middleware/rate-limit.js", () => ({ formLimiter: (_req: unknown, _res: unknown, next: () => void) => { next(); } }));
+vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
 import { formRoutes } from "../forms.js";
-
-function makeApp() {
-  const app = express();
-  app.use(express.json());
-  app.use("/api/v1", formRoutes);
-  return app;
-}
-
-let savedApiKey: string | undefined;
-let savedFromEmail: string | undefined;
-
+const pageId = "123e4567-e89b-12d3-a456-426614174000";
+const sectionId = "223e4567-e89b-12d3-a456-426614174000";
+const saved = { notificationEmail: "owner@example.com", emailSubject: "Saved subject", formTitle: "Contact", fields: [{ id: "name", label: "Your name", type: "text", required: true }] };
+const app = express().use(express.json()).use("/api/v1", formRoutes);
 beforeEach(() => {
-  vi.clearAllMocks();
-  // clearAllMocks wipes the constructor's implementation; restore it so
-  // `new Resend(key)` keeps returning an object with our send spy.
-  ResendMock.mockImplementation(function () {
-    return { emails: { send: sendMock } };
-  });
-  envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
-  savedApiKey = process.env.RESEND_API_KEY;
-  savedFromEmail = process.env.RESEND_FROM_EMAIL;
+  vi.clearAllMocks(); vi.stubEnv("RESEND_API_KEY", "test");
+  send.mockResolvedValue({ error: null }); lookup.mockResolvedValue({ data: { content: saved }, error: null });
 });
-
-afterEach(() => {
-  if (savedApiKey === undefined) delete process.env.RESEND_API_KEY;
-  else process.env.RESEND_API_KEY = savedApiKey;
-  if (savedFromEmail === undefined) delete process.env.RESEND_FROM_EMAIL;
-  else process.env.RESEND_FROM_EMAIL = savedFromEmail;
-});
-
-describe("POST /submit-form", () => {
-  it("400s when the required formData is missing", async () => {
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1" });
-
-    expect(res.status).toBe(400);
+afterEach(() => vi.unstubAllEnvs());
+function submit(extra: object = {}) { return request(app).post("/api/v1/submit-form").send({ pageId, sectionId, formData: { name: "Visitor" }, ...extra }); }
+describe("saved form configuration", () => {
+  it("ignores injected notification metadata and scopes the lookup to the saved visible form", async () => {
+    const res = await submit({ notificationEmail: "victim@evil.test", emailSubject: "Injected", fields: [{ id: "name", label: "Injected" }] });
+    expect(res.status).toBe(200); expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: [saved.notificationEmail], subject: saved.emailSubject }));
+    expect(eq.mock.calls).toEqual([["id", sectionId], ["page_id", pageId], ["type", "form"], ["visible", true]]);
+    expect(send.mock.calls[0]?.[0].html).toContain("Your name"); expect(send.mock.calls[0]?.[0].html).not.toContain("Injected");
   });
-
-  it("200s without sending when no notificationEmail is provided", async () => {
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1", formData: { name: "x" } });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      success: true,
-      message: "Form received (no email configured)",
-    });
-    expect(sendMock).not.toHaveBeenCalled();
+  it("escapes submitted HTML", async () => {
+    await submit({ formData: { name: "<img src=x onerror=alert(1)>" } });
+    expect(send.mock.calls[0]?.[0].html).toContain("&lt;img"); expect(send.mock.calls[0]?.[0].html).not.toContain("<img");
   });
-
-  it("200s with a warning when RESEND_API_KEY is unset", async () => {
-    delete process.env.RESEND_API_KEY;
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1", formData: { name: "x" }, notificationEmail: "to@b.com" });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, warning: "Email not sent (no API key)" });
-    expect(sendMock).not.toHaveBeenCalled();
+  it.each([{ formData: {} }, { formData: { unknown: "x" } }, { formData: { name: "x".repeat(10001) } }, { sectionId: "wrong" }])("rejects invalid values/identity: %j", async (payload) => {
+    expect((await submit(payload)).status).toBe(400); expect(send).not.toHaveBeenCalled();
   });
-
-  it("500s when Resend returns an error", async () => {
-    process.env.RESEND_API_KEY = "re_key";
-    sendMock.mockResolvedValue({ error: { message: "x" } });
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1", formData: { name: "x" }, notificationEmail: "to@b.com" });
-
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  it("does not send for a missing or cross-page form", async () => {
+    lookup.mockResolvedValue({ data: null, error: null }); expect((await submit()).status).toBe(404); expect(send).not.toHaveBeenCalled();
   });
-
-  it("200s and sends when Resend resolves without an error", async () => {
-    process.env.RESEND_API_KEY = "re_key";
-    sendMock.mockResolvedValue({ error: null });
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1", formData: { name: "x" }, notificationEmail: "to@b.com" });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true });
-    expect(sendMock).toHaveBeenCalled();
+  it("reports lookup outages", async () => {
+    lookup.mockResolvedValue({ data: null, error: { message: "offline" } }); expect((await submit()).status).toBe(503);
   });
-
-  it("500s when Resend throws", async () => {
-    process.env.RESEND_API_KEY = "re_key";
-    sendMock.mockRejectedValue(new Error("network down"));
-    const res = await request(makeApp())
-      .post("/api/v1/submit-form")
-      .send({ pageId: "page-1", formData: { name: "x" }, notificationEmail: "to@b.com" });
-
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, error: "Failed to send notification email" });
+  it("does not claim delivery when the mail provider is unconfigured", async () => {
+    vi.stubEnv("RESEND_API_KEY", ""); expect((await submit()).status).toBe(503); expect(send).not.toHaveBeenCalled();
+  });
+  it("supports explicitly notification-free forms", async () => {
+    lookup.mockResolvedValue({ data: { content: { ...saved, notificationEmail: "" } }, error: null });
+    expect((await submit()).status).toBe(200); expect(send).not.toHaveBeenCalled();
+  });
+  it("returns a safe error on provider failure", async () => {
+    send.mockRejectedValue(new Error("secret")); const res = await submit(); expect(res.status).toBe(500); expect(JSON.stringify(res.body)).not.toContain("secret");
   });
 });

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
+import { authorizeOwnership, isPageMediaKey } from "../middleware/authorize.js";
 import { validate } from "../middleware/validate.js";
 import { uploadLimiter } from "../middleware/rate-limit.js";
 import {
@@ -10,6 +11,8 @@ import {
   listKeysByPrefix,
   migrateUrlsToR2,
   mediaKeyFromPublicUrl,
+  mediaPublicUrlForKey,
+  putMediaObject,
 } from "../../shared/r2-media.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
@@ -54,7 +57,6 @@ const ALLOWED_CONTENT_TYPES = [
   "image/png",
   "image/gif",
   "image/webp",
-  "image/svg+xml",
   "video/mp4",
   "video/webm",
   "application/pdf",
@@ -63,20 +65,18 @@ const ALLOWED_CONTENT_TYPES = [
 ] as const;
 
 const uploadUrlSchema = z.object({
-  path: z
-    .string()
-    .min(1)
-    .max(200)
-    .regex(/^[a-zA-Z0-9/_-]+$/, "Invalid path"),
+  pageId: z.string().uuid(),
   filename: z.string().min(1).max(255),
   contentType: z.enum(ALLOWED_CONTENT_TYPES),
 });
 
 const deleteMediaSchema = z.object({
-  keys: z.array(z.string()),
+  pageId: z.string().uuid(),
+  keys: z.array(z.string().min(1).max(1024)).min(1).max(200),
 });
 
 const transcodeVideoSchema = z.object({
+  pageId: z.string().uuid(),
   // Public CDN URL returned by the upload flow; the worker resolves it to an R2
   // key. Non-R2 (foreign/legacy) URLs are accepted but no-op.
   url: z.string().url(),
@@ -87,8 +87,9 @@ router.post(
   requireAuth,
   uploadLimiter,
   validate(uploadUrlSchema),
+  authorizeOwnership,
   async (req, res) => {
-    const { path, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
+    const { pageId, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
 
     if (!isR2MediaConfigured()) {
       // Signal the client that media storage is unavailable; it surfaces an error
@@ -98,7 +99,7 @@ router.post(
     }
 
     try {
-      const out = await generateMediaUploadUrl(path, filename, contentType);
+      const out = await generateMediaUploadUrl(`pages/${pageId}/media`, filename, contentType);
       res.json({
         configured: true,
         uploadUrl: out.uploadUrl,
@@ -112,12 +113,34 @@ router.post(
   },
 );
 
+const svgUploadSchema = z.object({
+  pageId: z.string().uuid(),
+  filename: z.string().min(1).max(255),
+  svg: z.string().min(1).max(2 * 1024 * 1024),
+});
+router.post("/upload-svg", requireAuth, uploadLimiter, validate(svgUploadSchema), authorizeOwnership, async (req, res) => {
+  if (!isR2MediaConfigured()) { res.status(503).json({ error: "Media storage unavailable" }); return; }
+  const { pageId, svg } = req.body as z.infer<typeof svgUploadSchema>;
+  const { sanitizeSvg } = await import("../../shared/sanitize-svg.js");
+  let body: Buffer;
+  try { body = sanitizeSvg(Buffer.from(svg)); }
+  catch { res.status(400).json({ error: "This SVG could not be safely processed (maximum 2 MB)." }); return; }
+  const key = `pages/${pageId}/media/${crypto.randomUUID()}.svg`;
+  await putMediaObject(key, body, "image/svg+xml");
+  res.json({ publicUrl: mediaPublicUrlForKey(key) });
+});
+
 router.post(
   "/delete-media",
   requireAuth,
   validate(deleteMediaSchema),
+  authorizeOwnership,
   async (req, res) => {
-    const { keys } = req.body as z.infer<typeof deleteMediaSchema>;
+    const { pageId, keys } = req.body as z.infer<typeof deleteMediaSchema>;
+
+    if (keys.some((key) => !isPageMediaKey(key, pageId))) {
+      res.status(404).json({ error: "Media not found" }); return;
+    }
 
     if (!isR2MediaConfigured()) {
       res.json({ configured: false });
@@ -145,8 +168,9 @@ router.post(
   requireAuth,
   uploadLimiter,
   validate(transcodeVideoSchema),
+  authorizeOwnership,
   async (req, res) => {
-    const { url } = req.body as z.infer<typeof transcodeVideoSchema>;
+    const { pageId, url } = req.body as z.infer<typeof transcodeVideoSchema>;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: false, reason: "r2-not-configured" });
@@ -154,10 +178,8 @@ router.post(
     }
 
     const key = mediaKeyFromPublicUrl(url);
-    if (!key) {
-      // Foreign or legacy externally-hosted URL — can't overwrite in R2.
-      res.json({ enqueued: false, reason: "not-an-r2-object" });
-      return;
+    if (!key || !isPageMediaKey(key, pageId)) {
+      res.status(404).json({ error: "Media not found" }); return;
     }
 
     try {
@@ -170,7 +192,7 @@ router.post(
       // defaults don't apply to jobs enqueued from this instance): a transient
       // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
       // leaving the unplayable original in place.
-      await enqueue("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
+      await enqueue("transcode-video", { key, pageId, userId: req.user?.id }, { retryLimit: 3, retryDelay: 60 });
 
       res.json({ enqueued: true });
     } catch (error) {
@@ -181,6 +203,7 @@ router.post(
 );
 
 const generateVariantsSchema = z.object({
+  pageId: z.string().uuid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
   // R2 key. Non-R2 / non-raster URLs are dropped. Batched so a big gallery drop
   // enqueues in a single pg-boss connection.
@@ -199,12 +222,20 @@ router.post(
   requireAuth,
   uploadLimiter,
   validate(generateVariantsSchema),
+  authorizeOwnership,
   async (req, res) => {
-    const { urls } = req.body as z.infer<typeof generateVariantsSchema>;
+    const { pageId, urls } = req.body as z.infer<typeof generateVariantsSchema>;
 
     if (!isR2MediaConfigured()) {
       res.json({ enqueued: 0 });
       return;
+    }
+
+    if (urls.some((url) => {
+      const key = mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0];
+      return !key || !isPageMediaKey(key, pageId);
+    })) {
+      res.status(404).json({ error: "Media not found" }); return;
     }
 
     // Resolve each URL → R2 key, keeping only raster objects that live in R2.
@@ -233,7 +264,7 @@ router.post(
       for (const key of keys) {
         await enqueue(
           "generate-image-variants",
-          { key },
+          { key, pageId, userId: req.user?.id },
           { retryLimit: 3, retryDelay: 60 },
         );
       }
@@ -258,6 +289,7 @@ router.post(
   // (mirrors the admin gate on migrate-media-to-r2).
   requireAdmin,
   validate(cleanupPageMediaSchema),
+  authorizeOwnership,
   async (req, res) => {
     const { pageId } = req.body as z.infer<typeof cleanupPageMediaSchema>;
 
@@ -289,6 +321,7 @@ router.post(
   requireAdmin,
   uploadLimiter,
   validate(migrateMediaSchema),
+  authorizeOwnership,
   async (req, res) => {
     const { pageId, urls } = req.body as z.infer<typeof migrateMediaSchema>;
 

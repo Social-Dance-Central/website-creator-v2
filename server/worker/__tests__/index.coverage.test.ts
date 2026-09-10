@@ -1,4 +1,6 @@
 // @vitest-environment node
+vi.mock("../services/job-status.js", () => ({ updateJobStatus: vi.fn() }));
+vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().mockResolvedValue(true) }));
 /**
  * Additional coverage for server/worker/index.ts — targets the branches the
  * primary index.test.ts does not reach:

@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
+import { useAutosave } from "@/hooks/editor/use-autosave";
+import { SaveRecovery } from "./SaveRecovery";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
 import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
@@ -115,8 +117,10 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     overrides?: Partial<Section>;
   } | null>(null);
 
+  useAutosave(storeApi, savePage, recoverableBackup === null);
+
   // Export / publish
-  const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
+  const { startExport, isExporting, status: exportStatus, result: exportResult, error: exportError, isMonitoringPaused, checkAgain } = useExport();
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime, triggerBackup } = useAutoBackup(storeApi);
@@ -387,6 +391,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
           isDarkChrome && "dark",
         )}
       >
+      {isMonitoringPaused && (
+        <div role="status" className="flex items-center gap-3 border-b bg-muted px-4 py-2 text-sm">
+          <span>{exportError ?? "Publish monitoring paused."}</span>
+          <Button variant="outline" size="sm" onClick={checkAgain}>Check again</Button>
+        </div>
+      )}
+      <SaveRecovery store={storeApi} />
       <EditorToolbar
         pageTitle={page?.title ?? ""}
         currentPageId={page?.id}

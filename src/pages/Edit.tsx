@@ -13,7 +13,8 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { checkIsAdmin, createPage, listMyPages } from "@/lib/supabase/queries";
+import { checkIsAdmin, createPage } from "@/lib/supabase/queries";
+import { fetchEditorPages } from "@/lib/editor/server-state";
 import type { PageSummary } from "@/lib/supabase/queries";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import { EditorErrorBoundary } from "@/components/editor/EditorErrorBoundary";
@@ -35,13 +36,14 @@ export default function Edit() {
   const {
     isLoading: isPageLoading,
     error: pageError,
+    recoveryData,
     loadPage,
     loadPageById,
   } = usePageCrud(storeApiRef.current);
 
   const refreshPages = useCallback(async () => {
-    const list = await listMyPages(useAuthStore.getState().isAdmin);
-    setPages(list);
+    try { setPages(await fetchEditorPages(true)); }
+    catch { toast.error("Could not load the page list. Please try again."); }
   }, []);
 
   useEffect(() => {
@@ -134,6 +136,11 @@ export default function Edit() {
         <div className="text-center space-y-2">
           <p className="text-destructive font-medium">{pageError}</p>
           <div className="flex items-center justify-center gap-4">
+            {recoveryData != null && <button className="text-sm underline" onClick={() => {
+              const url = URL.createObjectURL(new Blob([JSON.stringify(recoveryData, null, 2)], { type: "application/json" }));
+              const link = document.createElement("a"); link.href = url; link.download = `page-${pageId ?? "recovery"}.json`; link.click();
+              setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+            }}>Download original data</button>}
             <button
               className="text-sm text-muted-foreground underline"
               onClick={() => { if (pageId) { void loadPageById(pageId); } else { void loadPage(); } }}

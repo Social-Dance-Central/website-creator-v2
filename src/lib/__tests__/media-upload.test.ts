@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { isAllowedImageType, isAllowedFileType } from "@/lib/media-upload";
 
 // ---------------------------------------------------------------------------
@@ -123,6 +123,7 @@ beforeEach(() => {
 
 import {
   uploadImage,
+  enqueueImageVariants,
   uploadVideo,
   uploadFile,
   UploadError,
@@ -166,12 +167,12 @@ function mockR2Put(ok = true, status = 200) {
 describe("uploadImage", () => {
   it("throws for unsupported image types", async () => {
     const file = makeFile("doc.pdf", "application/pdf");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Unsupported image type/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Unsupported image type/);
   });
 
   it("throws when the file exceeds MAX_IMAGE_UPLOAD_SIZE", async () => {
     const file = makeFile("big.jpg", "image/jpeg", MAX_IMAGE_UPLOAD_SIZE + 1);
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/File too large/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/File too large/);
   });
 
   it("uploads to R2 when a presigned URL is available", async () => {
@@ -184,7 +185,7 @@ describe("uploadImage", () => {
     mockR2Put(true);
 
     const file = makeFile("photo.jpg", "image/jpeg");
-    const result = await uploadImage(file, "pages/p1");
+    const result = await uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000");
 
     expect(result.url).toBe("https://cdn.example.com/file.jpg");
     expect(result.filename).toBe("photo.jpg");
@@ -194,7 +195,7 @@ describe("uploadImage", () => {
     mockNoToken();
 
     const file = makeFile("photo.png", "image/png");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/signed in/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/signed in/);
   });
 
   it("throws when the upload-url endpoint returns a non-ok response", async () => {
@@ -202,7 +203,7 @@ describe("uploadImage", () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 500 });
 
     const file = makeFile("photo.gif", "image/gif");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Could not start upload/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Could not start upload/);
   });
 
   it("throws a friendly message when rate limited (429)", async () => {
@@ -210,7 +211,7 @@ describe("uploadImage", () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 429 });
 
     const file = makeFile("photo.jpg", "image/jpeg");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Too many uploads/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Too many uploads/);
   });
 
   it("throws when configured=false in the upload-url response", async () => {
@@ -218,7 +219,7 @@ describe("uploadImage", () => {
     mockUploadUrlResponse({ configured: false });
 
     const file = makeFile("photo.webp", "image/webp");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/not configured/);
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/not configured/);
   });
 
   it("throws when the R2 PUT request fails", async () => {
@@ -230,8 +231,8 @@ describe("uploadImage", () => {
     });
     mockR2Put(false, 403);
 
-    const file = makeFile("photo.svg", "image/svg+xml");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Upload failed \(HTTP 403\)/);
+    const file = makeFile("photo.png", "image/png");
+    await expect(uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Upload failed \(HTTP 403\)/);
   });
 
   it("sanitizes special characters in the filename", async () => {
@@ -246,7 +247,7 @@ describe("uploadImage", () => {
     // "my photo (1).jpg" → spaces and parentheses each become "_", consecutive
     // underscores are collapsed to one → "my_photo_1_.jpg"
     const file = makeFile("my photo (1).jpg", "image/jpeg");
-    const result = await uploadImage(file, "pages/p1");
+    const result = await uploadImage(file, "pages/123e4567-e89b-12d3-a456-426614174000");
 
     expect(result.filename).toBe("my_photo_1_.jpg");
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -262,18 +263,18 @@ describe("uploadImage", () => {
 describe("uploadVideo", () => {
   it("throws for unsupported video types", async () => {
     const file = makeFile("clip.avi", "video/avi");
-    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/Unsupported video type/);
+    await expect(uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Unsupported video type/);
   });
 
   it("throws when the file exceeds MAX_VIDEO_UPLOAD_SIZE", async () => {
     const file = makeFile("big.mp4", "video/mp4", MAX_VIDEO_UPLOAD_SIZE + 1);
-    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/File too large/);
+    await expect(uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/File too large/);
   });
 
   it("throws an UploadError carrying a friendly userMessage for an unsupported type", async () => {
     const file = makeFile("clip.avi", "video/avi");
-    await expect(uploadVideo(file, "pages/p1")).rejects.toBeInstanceOf(UploadError);
-    await uploadVideo(file, "pages/p1").catch((e: unknown) => {
+    await expect(uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toBeInstanceOf(UploadError);
+    await uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000").catch((e: unknown) => {
       expect(e).toBeInstanceOf(UploadError);
       expect((e as UploadError).userMessage).toMatch(/MP4 or WebM/);
     });
@@ -289,7 +290,7 @@ describe("uploadVideo", () => {
     mockR2Put(true);
 
     const file = makeFile("clip.mp4", "video/mp4");
-    const result = await uploadVideo(file, "pages/p1");
+    const result = await uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000");
 
     expect(result.url).toBe("https://cdn.example.com/vid.mp4");
   });
@@ -298,7 +299,7 @@ describe("uploadVideo", () => {
     mockNoToken();
 
     const file = makeFile("clip.webm", "video/webm");
-    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/signed in/);
+    await expect(uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/signed in/);
   });
 
   it("throws when the R2 PUT fails for video", async () => {
@@ -311,7 +312,7 @@ describe("uploadVideo", () => {
     mockR2Put(false, 500);
 
     const file = makeFile("clip.mp4", "video/mp4");
-    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/Upload failed \(HTTP 500\)/);
+    await expect(uploadVideo(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Upload failed \(HTTP 500\)/);
   });
 });
 
@@ -322,17 +323,17 @@ describe("uploadVideo", () => {
 describe("uploadFile", () => {
   it("throws for unsupported file types", async () => {
     const file = makeFile("script.js", "application/javascript");
-    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/Unsupported file type/);
+    await expect(uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/Unsupported file type/);
   });
 
   it("throws when the file exceeds MAX_FILE_UPLOAD_SIZE", async () => {
     const file = makeFile("big.pdf", "application/pdf", MAX_FILE_UPLOAD_SIZE + 1);
-    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/File too large/);
+    await expect(uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/File too large/);
   });
 
   it("throws an UploadError with a friendly userMessage for an unsupported type", async () => {
     const file = makeFile("script.js", "application/javascript");
-    await uploadFile(file, "pages/p1").catch((e: unknown) => {
+    await uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000").catch((e: unknown) => {
       expect(e).toBeInstanceOf(UploadError);
       expect((e as UploadError).userMessage).toMatch(/isn't supported/);
     });
@@ -348,7 +349,7 @@ describe("uploadFile", () => {
     mockR2Put(true);
 
     const file = makeFile("report.pdf", "application/pdf");
-    const result = await uploadFile(file, "pages/p1");
+    const result = await uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000");
 
     expect(result.url).toBe("https://cdn.example.com/doc.pdf");
   });
@@ -357,7 +358,7 @@ describe("uploadFile", () => {
     mockNoToken();
 
     const file = makeFile("data.csv", "text/csv");
-    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/signed in/);
+    await expect(uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/signed in/);
   });
 
   it("sends Authorization header with Bearer token to upload-url endpoint", async () => {
@@ -366,7 +367,7 @@ describe("uploadFile", () => {
     mockUploadUrlResponse({ configured: false });
 
     const file = makeFile("sheet.csv", "text/csv");
-    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/not configured/);
+    await expect(uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000")).rejects.toThrow(/not configured/);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/upload-url",
@@ -383,11 +384,11 @@ describe("uploadFile", () => {
     mockUploadUrlResponse({ configured: false });
 
     const file = makeFile("archive.zip", "application/zip");
-    await expect(uploadFile(file, "pages/p1/files")).rejects.toThrow(/not configured/);
+    await expect(uploadFile(file, "pages/123e4567-e89b-12d3-a456-426614174000/files")).rejects.toThrow(/not configured/);
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const body = JSON.parse(init.body as string) as { path: string; contentType: string };
-    expect(body.path).toBe("pages/p1/files");
+    const body = JSON.parse(init.body as string) as { pageId: string; contentType: string };
+    expect(body.pageId).toBe("123e4567-e89b-12d3-a456-426614174000");
     expect(body.contentType).toBe("application/zip");
   });
 });
@@ -412,3 +413,58 @@ describe("uploadErrorMessage", () => {
     expect(uploadErrorMessage("boom", "Could not upload.")).toBe("Could not upload.");
   });
 });
+
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe("bulk upload API limits", () => {
+  it("splits 1,000 processing URLs into five requests of 200", async () => {
+    mockToken();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ enqueued: 200 }) });
+    const urls = Array.from({ length: 1000 }, (_, i) => `https://cdn.test/${String(i)}.jpg`);
+    expect(await enqueueImageVariants(urls)).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const batches = fetchMock.mock.calls.map(([, init]) => (JSON.parse((init as RequestInit).body as string) as { urls: string[] }).urls);
+    expect(batches.map((batch) => batch.length)).toEqual([200, 200, 200, 200, 200]);
+    expect(batches.flat()).toEqual(urls);
+  });
+
+  it("continues other batches and returns only processing URLs needing retry", async () => {
+    mockToken();
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 503 });
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ enqueued: 1 }) });
+    const urls = Array.from({ length: 201 }, (_, i) => `https://cdn.test/${String(i)}.jpg`);
+    expect(await enqueueImageVariants(urls)).toEqual(urls.slice(0, 200));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("honors Retry-After for bulk presigns, with only one successful PUT", async () => {
+    vi.useFakeTimers();
+    mockToken();
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "2" } }));
+    mockUploadUrlResponse({ configured: true, uploadUrl: "https://r2.test/put", publicUrl: "https://cdn.test/a.jpg" });
+    mockR2Put();
+    const uploaded = uploadImage(photoForRetry(), "pages/123e4567-e89b-12d3-a456-426614174000", { retryRateLimit: true, filename: "unique-a.jpg" });
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await uploaded).toEqual({ url: "https://cdn.test/a.jpg", filename: "unique-a.jpg" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("cancels a rate-limit wait when the gallery closes", async () => {
+    vi.useFakeTimers();
+    mockToken();
+    fetchMock.mockResolvedValue(new Response(null, { status: 429, headers: { "Retry-After": "60" } }));
+    const controller = new AbortController();
+    const uploaded = uploadImage(photoForRetry(), "pages/123e4567-e89b-12d3-a456-426614174000", { retryRateLimit: true, signal: controller.signal });
+    const rejected = expect(uploaded).rejects.toThrow("Upload cancelled");
+    await vi.advanceTimersByTimeAsync(1);
+    controller.abort();
+    await rejected;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+function photoForRetry() { return new File(["img"], "a.jpg", { type: "image/jpeg" }); }

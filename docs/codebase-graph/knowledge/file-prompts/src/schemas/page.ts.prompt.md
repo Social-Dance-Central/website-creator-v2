@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/schemas/page.ts",
-  "purpose": "Define the authoritative Zod schema for a Page record, including all color token fields derived from the shared COLOR_TOKENS registry.",
+  "purpose": "Validate editor pages including persisted revision and incomplete-load recovery metadata.",
   "confidence": "verified",
-  "reviewed_hash": "9cde12e8bf06",
+  "reviewed_hash": "0fc0c7f904ed",
   "symbols": {
     "pageSchema": {
       "purpose": "Comprehensive Zod object schema for a page; groups: identity (id, owner_id, slug, title, tagline, location_text, start/end_date, status, attributes), branding (logo, favicon, banner, hero_image/video, hero_layout, hero_height, show_hero_*, hero_blur, hero_overlay_opacity, hero_shadow_*, hero_title/tagline/info_color), colors (all color_* fields from COLOR_TOKENS registry), typography (font_heading, font_body), animation/effects (animation_style/speed, cta/floating/bottom/section_animation_type, card_*, gradient_direction, button_style/gradient_start/end), main CTA (main_cta_label/target/type), secondary CTA (secondary_cta_label/target/type, show_hero_buttons), bottom CTA (show_bottom_cta, bottom_cta_*, bottom_cta_bg_*), floating CTA (show_floating_cta, floating_cta_*), footer/business (business_name/tagline/description/email/phone/address/website, show_footer_branding), SEO (seo_title/description/keywords/image, logo_alt, robots_index/follow, focus_keyword, canonical_url, og_*, twitter_card_type), privacy (cookie_consent_enabled), content (sections array, social_links, footer_links), metadata (page_views, created_at, updated_at), multi-language (translations record, default_language, enabled_languages, language_switcher_*), GitHub (github_repo_name).",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" loc="246" blast_radius="medium" current_hash="9cde12e8bf06" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" loc="249" blast_radius="medium" current_hash="0fc0c7f904ed" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the authoritative Zod schema for a Page record, including all color token fields derived from the shared COLOR_TOKENS registry.
+Validate editor pages including persisted revision and incomplete-load recovery metadata.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -62,18 +62,19 @@ Define the authoritative Zod schema for a Page record, including all color token
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers. `lenientPageSchema` is a load-time-recovery variant of pageSchema whose `sections` accept `sectionSchema.or(unknownSectionSchema)`; it is used ONLY by fetchPage's lenient pass so one section with invalid content degrades to a pass-through shape instead of nulling the whole page — keep it in sync with pageSchema (extend, don't fork).
+Keep revision optional for legacy input, but save operations require a persisted revision. loadWarning and recoveryData preserve incomplete-load evidence and block saving.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 10–12 (colorFields): generated from COLOR_TOKENS; any change to the token registry immediately changes the Page type shape — downstream consumers (useEffectiveColors, CSS-var renderers) must be updated in the same PR. Lines 35 (hero_layout enum): adding/removing values breaks existing saved pages that rely on those layout names. Lines 138–139 (cookie_consent_enabled): absence means enabled — changing the default logic requires a data migration for existing pages.
+Recovery metadata is editor state, never a substitute for valid saved content.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/supabase/__tests__/adapters.test.ts
 - src/schemas/__tests__/page.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

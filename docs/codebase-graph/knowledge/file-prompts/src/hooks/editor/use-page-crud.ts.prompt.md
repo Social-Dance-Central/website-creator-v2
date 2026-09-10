@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.",
+  "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
   "confidence": "verified",
-  "reviewed_hash": "233d07bf099f",
+  "reviewed_hash": "018981286920",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -15,11 +15,6 @@
   },
   "edges_extra": [],
   "edge_overrides": [
-    {
-      "target": "src/lib/supabase/queries.ts::fetchPage",
-      "relationship": "calls",
-      "criticality": "high"
-    },
     {
       "target": "src/lib/supabase/queries.ts::savePage",
       "relationship": "calls",
@@ -30,11 +25,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="164" blast_radius="medium" current_hash="233d07bf099f" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="185" blast_radius="medium" current_hash="018981286920" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.
+Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -42,18 +37,20 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 18, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
+- [fn] usePageCrud (line 23, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/supabase/queries.ts::fetchPage (calls, high)
 - -> src/lib/supabase/queries.ts::savePage (calls, high)
+- -> src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
+- -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
+- -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -85,13 +82,13 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-loadPage branching (lines 30-88): first queries owned pages (limit 10, most-recent first); if found, loads rows[0]. If no owned pages and not admin, shows friendly empty-state error — no auto-create. If admin, falls back to random page from any (limit 100). isLoadingRef guards against concurrent calls. savePage (lines 121-142): calls markSaving before query, markSaved/markError after; always sets isSaving=false in finally. loadPageById (lines 99-119) has no admin branching — caller is responsible for passing a valid ID.
+Share active save promises across hook instances for one store. Save a snapshot against its persisted baseline; mark only that snapshot saved. Reject stale load responses and avoid replacing dirty same-page drafts. Surface raw incomplete-load recovery and invalidate server caches after saving.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 55-60: useAuthStore.getState().isAdmin read inside async callback (not a hook call) — correct, but admin gate logic must be kept in sync with RLS policy changes. Lines 67-76: admin random-page query capped at 100 rows; a system with >100 pages gives non-uniform random distribution skewed to first 100 rows.
+Expected revisions come from the persisted baseline, never undo history. A save conflict pauses autosave until explicit recovery.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-before-unload.ts",
-  "purpose": "Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.",
+  "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "a8a079f3fec3",
+  "reviewed_hash": "576c71d453db",
   "symbols": {
     "useBeforeUnload": {
       "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="a8a079f3fec3" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="576c71d453db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.
+Warn before browser close whenever editor work is not clean.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -57,13 +57,13 @@ Attach and remove a beforeunload guard on the window whenever the editor store's
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-The beforeunload handler calls e.preventDefault() but does NOT set e.returnValue — modern browsers show a generic "Leave site?" dialog regardless of returnValue; this is intentional (browsers no longer honour custom messages). The listener is added/removed reactively on every store state change, not just on saveStatus transitions, so it correctly tracks the current dirty state even if saveStatus changes multiple times before unmount. Cleanup unconditionally removes the listener to avoid leaks if the component unmounts while dirty.
+Guard dirty, saving and error states; cleanup listeners on unmount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 10–16 (subscribe callback): addEventListener is called inside the subscribe callback on every state emission — if the store fires rapidly, duplicate listeners accumulate. This is safe only because addEventListener deduplicates identical listener+options combos on the same target; any change to the handler function reference would break deduplication and leak listeners.
+Do not treat an in-flight or failed save as safely persisted.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

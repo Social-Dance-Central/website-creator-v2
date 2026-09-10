@@ -1,3 +1,4 @@
+import { original } from "immer";
 import { createStore } from "zustand/vanilla";
 import { immer } from "zustand/middleware/immer";
 import { temporal } from "zundo";
@@ -19,6 +20,9 @@ type SaveStatus = "clean" | "dirty" | "saving" | "error";
 export interface EditorState {
   page: Page | null;
   blogPosts: BlogPost[];
+  persistedPage: Page | null;
+  saveError: string | null;
+  saveConflict: boolean;
   saveStatus: SaveStatus;
   lastSavedAt: Date | null;
 }
@@ -60,7 +64,7 @@ export interface EditorActions {
   // Save lifecycle
   markDirty: () => void;
   markSaving: () => void;
-  markSaved: () => void;
+  markSaved: (snapshot?: Page, version?: number) => void;
   markError: () => void;
 }
 
@@ -88,6 +92,9 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
       immer((set) => ({
         page: null,
         blogPosts: [],
+        persistedPage: initialState?.page ?? null,
+        saveError: null,
+        saveConflict: false,
         saveStatus: "clean" as SaveStatus,
         lastSavedAt: null,
         ...initialState,
@@ -97,6 +104,9 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             // Migrate legacy pages (anchors that predate the Pages tab) into the
             // metadata-node model on load, so the editor never shows a "legacy" page.
             // Idempotent: unchanged when there's nothing to migrate.
+            state.persistedPage = page;
+            state.saveError = null;
+            state.saveConflict = false;
             const original = page.sections ?? [];
             const migrated = ensurePageNodes(original);
             state.page = migrated === original ? page : { ...page, sections: migrated };
@@ -378,9 +388,13 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.saveStatus = "saving";
           });
         },
-        markSaved: () => {
+        markSaved: (snapshot, version) => {
           set((state) => {
-            state.saveStatus = "clean";
+            if (snapshot && state.page?.id !== snapshot.id) return;
+            // Snapshot identity remains stable through Immer when content did not change.
+            state.saveStatus = !snapshot || (state.page && original(state.page)) === snapshot ? "clean" : "dirty";
+            if (snapshot) state.persistedPage = { ...snapshot, version };
+            state.saveError = null;
             state.lastSavedAt = new Date();
           });
         },

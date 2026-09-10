@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/export-local.ts",
-  "purpose": "CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.",
-  "confidence": "heuristic",
-  "reviewed_hash": "0e87987e8013",
+  "purpose": "Run explicit operator maintenance with shared send-side queue policy.",
+  "confidence": "verified",
+  "reviewed_hash": "9129b21f8135",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="75" blast_radius="low" current_hash="0e87987e8013" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" loc="77" blast_radius="low" current_hash="9129b21f8135" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.
+Run explicit operator maintenance with shared send-side queue policy.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,13 +26,14 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 19) — (purpose not filled) [heuristic]
+- [fn] main (line 20) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
+- -> server/shared/queue-policy.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -51,11 +52,13 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Reuse bounded queue pools and explicit retry/dead-letter settings. Operator media jobs identify trustedMaintenance; migration defaults preserve source assets until a separately authorized deletion after republishing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+HTTP callers must never supply the operator trust flag. Preserve legacy URLs and inspect migration plans before applying deletions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

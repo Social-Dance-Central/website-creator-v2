@@ -1,4 +1,5 @@
 // @vitest-environment node
+vi.mock("../../../shared/safe-download.js", () => ({ safeFetch: (url: string, options?: RequestInit) => fetch(url, options) }));
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/job-status.test.ts",
   "purpose": "Verify updateJobStatus writes status, error_message, and metadata to the export_jobs table and swallows Supabase errors.",
   "confidence": "verified",
-  "reviewed_hash": "de99ed49aa55",
+  "reviewed_hash": "a902eea81c3c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="73" blast_radius="low" current_hash="de99ed49aa55" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="74" blast_radius="low" current_hash="a902eea81c3c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,6 +31,7 @@ Verify updateJobStatus writes status, error_message, and metadata to the export_
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/worker/services/__tests__/job-status.test.ts`. Preserve explicit failure, permission, retry and recovery assertions when relevant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -20,6 +20,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { transform } from "esbuild";
@@ -128,6 +129,25 @@ describe("export import resolution guard", () => {
 
   afterAll(() => {
     if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("declares every collected runtime package in the maintained export allowlist", () => {
+    const manifest = JSON.parse(files.find(file => file.path === "package.json")?.content ?? "{}");
+    const allowed = new Set(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }));
+    const missing: string[] = [];
+    for (const file of stripped) {
+      const imports = file.code.matchAll(/(?:from\s*|import\s*\(?)["']([^"']+)["']/g);
+      for (const match of imports) {
+        const specifier = match[1];
+        if (!specifier || isBuiltin(specifier) || /^[./]/.test(specifier) || specifier.startsWith("@/") || specifier.startsWith("node:")) continue;
+        const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+        if (!name || !allowed.has(name)) missing.push(`${file.path}: ${specifier}`);
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(files.some(file => file.path === "package-lock.json")).toBe(true);
+    expect(allowed.has("pino")).toBe(false);
+    expect(allowed.has("sharp")).toBe(false);
   });
 
   it("produces a non-trivial set of exported files", () => {

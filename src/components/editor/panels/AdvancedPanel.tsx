@@ -1,3 +1,5 @@
+import { queryClient } from "@/lib/query-client";
+import { editorQueryKey } from "@/lib/editor/server-state";
 /**
  * @file AdvancedPanel.tsx
  * @description Advanced tab panel (admin-only): full-page v1 import, GitHub,
@@ -126,7 +128,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
   // Debounced GitHub repo-existence check (green ✓ / red ✗), mirroring v1.
   const repoName = page.github_repo_name ?? "";
-  const [repoStatus, setRepoStatus] = useState<"idle" | "checking" | "exists" | "missing">("idle");
+  const [repoStatus, setRepoStatus] = useState<"idle" | "checking" | "exists" | "missing" | "unavailable">("idle");
 
   useEffect(() => {
     const name = repoName.trim();
@@ -141,23 +143,22 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         try {
           const { data } = await getSupabaseClient().auth.getSession();
           const token = data.session?.access_token;
-          const res = await fetch("/api/v1/check-repo", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          const body = await queryClient.fetchQuery({
+            queryKey: editorQueryKey("repo", name), staleTime: 60_000,
+            queryFn: async ({ signal }) => {
+              const res = await fetch("/api/v1/check-repo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+                body: JSON.stringify({ repoName: name }),
+                signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+              });
+              if (!res.ok) throw new Error("Repository check unavailable");
+              return res.json() as Promise<{ exists: boolean }>;
             },
-            body: JSON.stringify({ repoName: name }),
           });
-          if (cancelled) return;
-          if (!res.ok) {
-            setRepoStatus("idle");
-            return;
-          }
-          const body = (await res.json()) as { exists?: boolean };
-          setRepoStatus(body.exists ? "exists" : "missing");
+          if (!cancelled) setRepoStatus(body.exists ? "exists" : "missing");
         } catch {
-          if (!cancelled) setRepoStatus("idle");
+          if (!cancelled) setRepoStatus("unavailable");
         }
       })();
     }, 500);
@@ -423,7 +424,9 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label="Repository name"
             htmlFor="github-repo"
             help={
-              repoStatus === "missing"
+              repoStatus === "unavailable"
+                ? "Repository check is unavailable. Try again shortly; this does not mean the repository is missing."
+                : repoStatus === "missing"
                 ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
                 : "The GitHub repository where your site will be published"
             }

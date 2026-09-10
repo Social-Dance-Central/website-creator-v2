@@ -18,7 +18,7 @@ const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
 vi.mock("../../config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 
-import { requireAuth, requireAdmin } from "../auth.js";
+import { requireAuth, requireAdmin, clearAuthenticationCache } from "../auth.js";
 
 function mockRes() {
   const res = {} as Response & { status: Mock; json: Mock };
@@ -30,6 +30,7 @@ type Mock = ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearAuthenticationCache();
   envMock.VITE_SUPABASE_URL = "https://proj.supabase.co";
   envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon-key";
   envMock.SUPABASE_SERVICE_ROLE_KEY = "service-key";
@@ -60,7 +61,7 @@ describe("requireAuth", () => {
 
   it("401s when Supabase reports an invalid token", async () => {
     createClientMock.mockReturnValue(
-      makeSupabaseClient({ getUserResult: { data: { user: null }, error: { message: "bad jwt" } } }),
+      makeSupabaseClient({ getUserResult: { data: { user: null }, error: { message: "bad jwt", status: 401 } } }),
     );
     const req = { headers: { authorization: "Bearer bad" } } as Request;
     const res = mockRes();
@@ -97,8 +98,8 @@ describe("requireAuth", () => {
 
     await requireAuth(req, res, next);
 
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ error: "Token validation failed" });
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ error: "Authentication service unavailable" });
     expect(next).not.toHaveBeenCalled();
   });
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { GalleryImage } from "@/types";
 import { GalleryUploadTile } from "./GalleryUploadTile";
 import { Button } from "@/components/ui/button";
@@ -24,10 +24,14 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
   );
 };
 
-export default function EnhancedGalleryEditor({ content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
+export default function EnhancedGalleryEditor({ sectionId, content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
   const [urlInput, setUrlInput] = useState("");
 
-  const images = normalizeImages(content.enhancedGalleryImages);
+  const images = useMemo(() => normalizeImages(content.enhancedGalleryImages), [content.enhancedGalleryImages]);
+  const [imagePage, setImagePage] = useState(0);
+  const pageSize = 50;
+  const currentImagePage = Math.min(imagePage, Math.max(0, Math.ceil(images.length / pageSize) - 1));
+  const firstImage = currentImagePage * pageSize;
   const layout = typeof content.enhancedGalleryLayout === "string" ? content.enhancedGalleryLayout : "strip";
   const columns = typeof content.enhancedGalleryColumns === "number" ? content.enhancedGalleryColumns : 3;
   const gap = typeof content.enhancedGalleryGap === "string" ? content.enhancedGalleryGap : "normal";
@@ -197,11 +201,20 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
       </PanelDivision>
 
       <PanelDivision title="Images" defaultOpen>
-        {images.map((image, index) => (
+        {images.length > pageSize && (
+          <div className="flex items-center justify-between gap-2 text-sm text-chrome-ink-2" aria-label="Gallery image pages">
+            <Button type="button" variant="outline" size="sm" disabled={currentImagePage === 0} onClick={() => { setImagePage(currentImagePage - 1); }}>Previous</Button>
+            <span>{String(firstImage + 1)}–{String(Math.min(firstImage + pageSize, images.length))} of {String(images.length)}</span>
+            <Button type="button" variant="outline" size="sm" disabled={firstImage + pageSize >= images.length} onClick={() => { setImagePage(currentImagePage + 1); }}>Next</Button>
+          </div>
+        )}
+        {images.slice(firstImage, firstImage + pageSize).map((image, offset) => {
+          const index = firstImage + offset;
+          return (
           <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
             <div className="flex items-start gap-2">
               {image.url && (
-                <img src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
+                <img loading="lazy" decoding="async" src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
               )}
               <div className="flex flex-col gap-1 flex-shrink-0">
                 <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "up"); }} disabled={index === 0} className="h-6 w-6">
@@ -221,7 +234,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
               </Button>
             </div>
           </div>
-        ))}
+        ); })}
 
         <div className="flex gap-2">
           <Input
@@ -237,6 +250,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
         </div>
 
         <GalleryUploadTile
+          key={`${pageId ?? "uploads"}/${sectionId}`}
           pageId={pageId}
           existing={images}
           apply={(next) => { onContentChange({ enhancedGalleryImages: next }); }}

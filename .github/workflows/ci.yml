@@ -47,7 +47,7 @@ jobs:
       - name: Size limit
         run: npm run size
       - name: Audit
-        run: npm audit --audit-level=high
+        run: npm run audit:security
 
   # Tests are sharded across the matrix; each shard records a coverage blob.
   # The per-shard coverage threshold is disabled (a shard only exercises a

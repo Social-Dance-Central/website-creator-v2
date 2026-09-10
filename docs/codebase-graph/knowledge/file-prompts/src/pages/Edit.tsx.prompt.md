@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/Edit.tsx",
-  "purpose": "Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.",
+  "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "465cb6963f32",
+  "reviewed_hash": "1cfb4f65fabf",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="173" blast_radius="medium" current_hash="465cb6963f32" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" loc="180" blast_radius="medium" current_hash="1cfb4f65fabf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.
+Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Supports both `/edit` (loads most-recent page or auto-creates first) and `/edit/:pageId` (deep-link to a specific page).
@@ -33,7 +33,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 23, exported) — default export editor route component [verified]
+- [fn] Edit (line 24, exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,16 +43,17 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 - -> src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- -> src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::checkIsAdmin (calls, medium)
 - -> src/lib/supabase/queries.ts::createPage (calls, medium)
-- -> src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.ts::createEditorStore (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)
 - -> src/hooks/editor/use-page-crud.ts (imports, medium)
+- -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
@@ -62,7 +63,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/App.tsx::App (calls, medium)
+- <- src/App.tsx (calls, medium)
 - <- src/App.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -77,19 +78,13 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pass the surviving store to EditorErrorBoundary. Forward both render-function arguments (skipBackupRecovery and onBackupRecoveryResolved) to EditorLayout so recovery is skipped only after startup recovery is resolved, not merely after a retry. The loading branch unmounts the boundary during page loads, resetting recovery for the next page.
-- `createEditorStore()` is called once per mount via `useRef` guard — this is THE store-lifetime contract. The store must NOT be re-created on re-render; all editor state lives in this single instance for the duration of the page visit.
-- Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
-- The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.
-- `refreshPages` is called after auth succeeds AND after page creation, keeping the page list in sync without a full remount.
+Keep one editor store per mounted route. Auth gates data loading; list refresh errors surface visibly. Failed malformed loads offer original JSON download before retry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 29–32: EditorStore created in render body via ref-guard — correct pattern, but adding any store-creation side effects here would violate React render purity.
-- Lines 46–89: auth effect subscribes to `onAuthStateChange` with `navigate` as a dependency; if `navigate` identity changes (router upgrade), stale closure could produce double-redirect.
-- Lines 41–44: `refreshPages` closes over `useAuthStore.getState().isAdmin` at call time via `getState()` — this is correct (avoids stale closure on the store slice), but is an unusual pattern; preserve it when refactoring.
+Do not interpret backend outages as an empty page list or replace dirty drafts during background cache refreshes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

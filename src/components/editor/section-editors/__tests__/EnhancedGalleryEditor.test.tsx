@@ -14,7 +14,7 @@ const mockUploadImage = vi.fn();
 vi.mock("@/lib/media-upload", () => ({
   uploadImage: (...args: unknown[]) => mockUploadImage(...args),
   uploadVideo: vi.fn(),
-  enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
+  enqueueImageVariants: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock("@/components/editor/shared/ColorField", () => ({
@@ -427,4 +427,21 @@ describe("EnhancedGalleryEditor", () => {
       expect(screen.queryByPlaceholderText("Alt text")).not.toBeInTheDocument();
     });
   });
+});
+
+
+it("renders only 50 controls for a 1,000-image gallery and edits the correct image on later pages", async () => {
+  const images = Array.from({ length: 1000 }, (_, i) => ({ url: `https://cdn.test/${String(i)}.jpg`, altText: "", caption: "" }));
+  const { onContentChange } = setup({ enhancedGalleryImages: images });
+  expect(screen.getAllByPlaceholderText("Caption")).toHaveLength(50);
+  expect(screen.getByText("1–50 of 1000")).toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByText("51–100 of 1000")).toBeInTheDocument();
+  expect(screen.getAllByPlaceholderText("Image URL")[0]).toHaveValue(images[50]?.url);
+  await user.type(screen.getAllByPlaceholderText("Caption")[0]!, "X");
+  const next = onContentChange.mock.lastCall?.[0] as { enhancedGalleryImages: { caption: string }[] };
+  expect(next.enhancedGalleryImages).toHaveLength(1000);
+  expect(next.enhancedGalleryImages[50]?.caption).toBe("X");
+  expect(next.enhancedGalleryImages[0]?.caption).toBe("");
 });
