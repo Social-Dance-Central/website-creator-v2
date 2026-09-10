@@ -1,8 +1,9 @@
 import type { WebEnv } from "./env.js";
 
 /**
- * Builds the production CORS allow-list. Not used in dev — index.ts passes
- * `origin: true` to reflect any origin when NODE_ENV !== "production".
+ * Builds the production CORS allow-list. Not used in dev — app.ts's
+ * `createApp` passes `origin: true` to reflect any origin when
+ * NODE_ENV !== "production".
  *
  * The editor SPA is served by this same process and calls the API via relative
  * paths (`/api/v1/...`), so editor → API traffic is same-origin and never

@@ -174,12 +174,15 @@ function isAllowedMigrateContentType(contentType: string): boolean {
 }
 
 /**
- * Reject non-`https` URLs and hosts that resolve to the local machine or a
- * private network. The migrate endpoint is admin-only, but it fetches
- * user-controlled URLs, so this is a cheap SSRF backstop. Returns a reason
- * string when the URL should be blocked, or null when it's allowed.
+ * Reject non-`https` URLs and hosts whose literal hostname string names the
+ * local machine or a private network range. This is a cheap, fail-fast
+ * scheme/format pre-filter only — it does no DNS resolution, so it cannot
+ * catch a public hostname that resolves to a private IP. The authoritative
+ * SSRF guard is `safeFetch`/`resolvePublicUrl` in safe-download.ts, which
+ * pins DNS resolution. Returns a reason string when the URL should be
+ * blocked, or null when it's allowed.
  */
-function ssrfBlockReason(rawUrl: string): string | null {
+function httpsSchemeGate(rawUrl: string): string | null {
   let url: URL;
   try {
     url = new URL(rawUrl);
@@ -212,8 +215,9 @@ function ssrfBlockReason(rawUrl: string): string | null {
  * its new R2 public URL.
  *
  * Because sources are arbitrary third-party hosts, each download is guarded:
- * an SSRF check on the URL, a {@link MAX_MIGRATE_BYTES} size cap (checked
- * against the `content-length` header and the actual buffer), and a
+ * a scheme/format pre-filter on the URL ({@link httpsSchemeGate}, followed by
+ * `safeFetch`'s DNS-pinned SSRF guard), a {@link MAX_MIGRATE_BYTES} size cap
+ * (checked against the `content-length` header and the actual buffer), and a
  * content-type allowlist ({@link isAllowedMigrateContentType}). A URL failing
  * any check is recorded in `errors` and skipped.
  *
@@ -238,7 +242,7 @@ export async function migrateUrlsToR2(
 
   for (const { originalUrl, filename } of items) {
     try {
-      const blocked = ssrfBlockReason(originalUrl);
+      const blocked = httpsSchemeGate(originalUrl);
       if (blocked) {
         throw new Error(blocked);
       }

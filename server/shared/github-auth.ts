@@ -91,6 +91,11 @@ function concatBytes(...parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
+// Hand-builds the DER encoding of a PKCS#8 PrivateKeyInfo structure (RFC 5208
+// section 5: PrivateKeyInfo ::= SEQUENCE { version, privateKeyAlgorithm,
+// privateKey }) wrapping the given PKCS#1 RSAPrivateKey bytes. Do not
+// "simplify" this byte surgery without re-verifying against RFC 5208 — subtle
+// changes here corrupt the key silently.
 function pkcs1DerToPkcs8Der(pkcs1Der: Uint8Array): Uint8Array {
   const version = asn1(0x02, new Uint8Array([0x00]));
   const rsaOid = asn1(
