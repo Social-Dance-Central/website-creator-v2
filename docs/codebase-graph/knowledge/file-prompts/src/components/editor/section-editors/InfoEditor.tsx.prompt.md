@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/InfoEditor.tsx",
   "purpose": "Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.",
   "confidence": "verified",
-  "reviewed_hash": "2789bfe65097",
+  "reviewed_hash": "602ef56d8c0f",
   "symbols": {
     "InfoEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="2789bfe65097" review_status="verified">
+<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="602ef56d8c0f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
