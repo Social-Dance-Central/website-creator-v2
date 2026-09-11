@@ -74,6 +74,7 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
                 content={testimonial.quote}
                 onChange={(v) => { updateTestimonial(index, "quote", v); }}
                 minHeight="100px"
+                pageId={pageId}
               />
             </FieldRow>
 

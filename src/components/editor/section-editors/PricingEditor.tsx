@@ -14,6 +14,7 @@ import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 interface PricingEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
   sections?: { id: string; label: string }[];
@@ -29,7 +30,7 @@ const DEFAULT_TIER: PricingTier = {
   highlighted: false,
 };
 
-export default function PricingEditor({ content, onContentChange, sections }: PricingEditorProps) {
+export default function PricingEditor({ content, onContentChange, sections, pageId }: PricingEditorProps) {
   const tiers = Array.isArray(content.tiers) ? (content.tiers as PricingTier[]) : [];
   const pricingColumns = typeof content.pricingColumns === "number" ? content.pricingColumns : 3;
 
@@ -168,6 +169,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
                         onChange={(value) => { updateFeature(index, fi, value); }}
                         placeholder="Feature description"
                         minHeight="60px"
+                        pageId={pageId}
                       />
                     </div>
                   ))}
