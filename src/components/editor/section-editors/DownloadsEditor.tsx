@@ -23,6 +23,7 @@ const FILE_UPLOAD_ACCEPT = Array.from(ALLOWED_FILE_TYPES).join(",");
 
 interface DownloadsEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
 }
@@ -35,7 +36,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i] ?? "B"}`;
 }
 
-export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
+export default function DownloadsEditor({ pageId, content, onContentChange }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"upload" | "url">("upload");
@@ -52,7 +53,9 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
     setIsUploading(true);
     setUploadError(null);
     try {
-      const path = `pages/${sectionId}/downloads`;
+      // Scope the upload to the PAGE (never the section) so it passes
+      // user_can_edit_page; without a page id the shared guard rejects it.
+      const path = pageId ? `pages/${pageId}/downloads` : "downloads";
       const result = await uploadFile(file, path);
       save([...files, {
         name: file.name,
