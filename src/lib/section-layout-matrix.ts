@@ -7,6 +7,7 @@
  * exact section `type` strings (see `src/constants/section-types.ts`).
  */
 
+import { SECTION_TYPE } from "@/constants/section-types";
 import type { Section, SectionLayout, SectionType } from "@/types";
 
 /**
@@ -128,6 +129,26 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
 /** True for the borderless, contentless spacer card used for grid alignment. */
 export function isSpacerSection(type: string): boolean {
   return type === "empty";
+}
+
+/**
+ * Section types whose content is a live third-party embed (a cross-origin
+ * iframe and/or injected script): HTML blocks, scripts, shortcodes, ticketing
+ * widgets. Card chrome for these must avoid GPU-compositing effects
+ * (`backdrop-blur`, transform "lift") that visibly flicker on some GPUs when
+ * layered over a constantly-repainting iframe — see SectionWrapper's
+ * `hostsEmbed`.
+ */
+const EMBED_SECTION_TYPES: ReadonlySet<string> = new Set([
+  SECTION_TYPE.HTML_BLOCK,
+  SECTION_TYPE.SCRIPT,
+  SECTION_TYPE.SHORTCODE,
+  SECTION_TYPE.TICKET_TAILOR,
+]);
+
+/** True for sections that render a live third-party embed (iframe/script). */
+export function isEmbedSection(type: string): boolean {
+  return EMBED_SECTION_TYPES.has(type);
 }
 
 /**
