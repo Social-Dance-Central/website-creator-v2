@@ -15,7 +15,7 @@
  */
 
 import { toCSS } from "@/lib/colors";
-import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { ctaResolutionSections, resolveInheritedCta } from "@/lib/public/cta-link";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 
@@ -85,7 +85,7 @@ export function buildBottomCtaProps(
     label: page.bottom_cta_label || page.main_cta_label || "",
     ctaType: cta.type,
     ctaTarget: cta.target,
-    sections: page.sections ?? [],
+    sections: ctaResolutionSections(page),
     heading: page.bottom_cta_heading || "Ready to Join?",
     description:
       page.bottom_cta_description ||
@@ -113,7 +113,7 @@ export function buildFloatingCtaProps(
     label: page.floating_cta_label || page.main_cta_label || "",
     ctaType: cta.type,
     ctaTarget: cta.target,
-    sections: page.sections ?? [],
+    sections: ctaResolutionSections(page),
     ...buttonProps(page, colors, styleSettings, page.floating_cta_style, styleSettings.floatingCtaAnimationType),
   };
 }

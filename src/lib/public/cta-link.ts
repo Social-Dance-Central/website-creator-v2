@@ -16,7 +16,7 @@
  * native behavior runs.
  */
 import type React from "react";
-import type { Section } from "@/types";
+import type { Page, Section } from "@/types";
 import { normalizeUrl, internalPathSlug, sameSiteRelativeTarget } from "./url-utils";
 import { goToSection, sectionHref } from "./section-navigation";
 import { sectionOwnsPageUrl } from "./page-url";
@@ -47,6 +47,18 @@ export interface CtaAnchorProps {
 
 function isExternalHref(href: string): boolean {
   return href.startsWith("http://") || href.startsWith("https://") || href.startsWith("//");
+}
+
+/**
+ * Sections a CTA target resolves against — always the FULL page list (including
+ * structural page nodes), never a render-filtered list. Shared by every CTA
+ * render path (hero, bottom, floating) so a "go to page or section" target that
+ * points at a page node resolves to that page's `/slug` identically everywhere.
+ * Resolving against a filtered list (e.g. the hero's render list, which drops
+ * page nodes) silently downgrades page links to dead `/#section-<id>` anchors.
+ */
+export function ctaResolutionSections(page: Page): Section[] {
+  return page.sections ?? [];
 }
 
 /**
