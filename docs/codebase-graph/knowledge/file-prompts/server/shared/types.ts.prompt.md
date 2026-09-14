@@ -43,6 +43,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/services/export-artifact.ts (imports, medium)
+- <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/file-collector.ts (imports, medium)
 - <- server/worker/services/local-fs-sink.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)
@@ -75,6 +76,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/export-import-resolution.test.ts
+- server/worker/services/__tests__/favicon-asset.test.ts
 - server/worker/services/__tests__/media-embedder.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/zip-generator.test.ts

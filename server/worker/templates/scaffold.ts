@@ -569,10 +569,27 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
     <script>${markers}</script>`;
 }
 
-function normalizeFaviconPath(faviconPath: string): string {
+/**
+ * Resolve the raw favicon reference for a page, in priority order:
+ * explicit siteConfig.favicon → the page's own favicon → the page's logo.
+ * Empty string means "no favicon set" (callers fall through to the SDC default).
+ *
+ * Shared so the exported `<link rel="icon">` (generateIndexHtml) and the root
+ * `/favicon.ico` bytes (server/worker/services/favicon-asset.ts) always resolve to
+ * the SAME source and cannot drift apart.
+ */
+export function resolveRawFavicon(
+  pageData: Record<string, unknown>,
+  siteConfig: { favicon?: string } = {},
+): string {
+  return siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
+}
+
+export function normalizeFaviconPath(faviconPath: string): string {
   // The bundled SDC favicon (collectStaticAssets ships public/branding/sdc-favicon.png)
-  // is the last-resort default — NEVER "/favicon.ico", which the export doesn't emit
-  // (a 404 there is why Google shows a broken/default globe for unbranded sites).
+  // is the last-resort default. The root "/favicon.ico" is emitted per-site from the
+  // page's real favicon by buildFaviconIcoFile — the <link rel="icon"> still points at
+  // the resolved favicon source (URL / logo / this default), never at "/favicon.ico".
   if (!faviconPath) return "/branding/sdc-favicon.png";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
   if (faviconPath.startsWith("data:")) return faviconPath;
@@ -906,9 +923,8 @@ export function generateIndexHtml(
   // Favicon fallback chain so the exported <head> always points at a real, shipped
   // asset: an explicit favicon → the site's own logo → the bundled SDC favicon.
   // (Empty falls through normalizeFaviconPath's /branding/sdc-favicon.png default.)
-  const rawFavicon =
-    siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
-  const favicon = normalizeFaviconPath(rawFavicon);
+  // Shared with buildFaviconIcoFile so /favicon.ico matches this <link>.
+  const favicon = normalizeFaviconPath(resolveRawFavicon(pageData, siteConfig));
   const faviconType = faviconMimeType(favicon);
   const lang = toStr(pageData.default_language, "en");
   const bgColor = toStr(pageData.color_background, "25 33% 95%");
