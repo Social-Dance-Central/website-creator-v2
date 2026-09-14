@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "a03ffb76a4f6",
+  "reviewed_hash": "ac66dce35eea",
   "symbols": {
     "HeroSectionEditor": {
       "purpose": "Default-exported editor component for the hero-block section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="a03ffb76a4f6" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="ac66dce35eea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

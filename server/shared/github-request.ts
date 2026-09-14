@@ -13,6 +13,7 @@ export async function fetchWithRetry(
     const controller = new AbortController();
     const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
     const timer = setTimeout(() => { controller.abort(); }, timeoutMs);
+    const attemptStartedAt = Date.now();
     let response: Response;
     try {
       response = await fetch(url, { ...options, redirect: "error", signal });
@@ -46,6 +47,15 @@ export async function fetchWithRetry(
     } finally {
       clearTimeout(timer);
     }
+    // A slow-but-successful response never trips the backoff logs below (no 429 /
+    // Retry-After), so it would otherwise be invisible. GitHub can hold a request
+    // open for tens of seconds under a secondary/abuse limit right up to our
+    // `timeoutMs` abort — surface it so a slow publish can be traced to the call.
+    const elapsedMs = Date.now() - attemptStartedAt;
+    if (elapsedMs > 5000) {
+      getLogger().warn({ label, path: pathname, attempt, status: response.status, durationMs: elapsedMs }, "github slow response");
+    }
+
     const retryAfter = response.headers.get("retry-after");
     const retryable = response.status >= 500 || response.status === 429 || (response.status === 403 && retryAfter !== null);
     if (!retryable || attempt === 3) return response;

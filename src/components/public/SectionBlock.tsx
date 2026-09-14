@@ -15,7 +15,7 @@ import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
-import { isSpacerSection } from "@/lib/section-layout-matrix";
+import { isEmbedSection, isSpacerSection } from "@/lib/section-layout-matrix";
 import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
 import { SectionWrapper } from "./SectionWrapper";
 import { renderSectionContent } from "./section-render-content";
@@ -83,6 +83,7 @@ export function SectionBlock({
         glowColor={toCSS(colors.glow)}
         cardEffectStyle={page.card_effect_style}
         cardStyle={isEmpty ? "borderless" : section.card_style}
+        hostsEmbed={isEmbedSection(section.type)}
         cardMaxWidthClass={section.type === "pricing" ? pricingCardMaxWidthClass(section.content) : undefined}
         isPreview={isPreview}
         onEditSection={onSectionClick}

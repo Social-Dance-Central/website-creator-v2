@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-props.ts",
   "purpose": "Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.",
   "confidence": "verified",
-  "reviewed_hash": "ec9b932d98f7",
+  "reviewed_hash": "fcb2316fd4f3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="ec9b932d98f7" review_status="verified">
+<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="fcb2316fd4f3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +33,7 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/cta-link.ts::ctaResolutionSections (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
@@ -78,7 +79,7 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/cta-hero-parity.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
