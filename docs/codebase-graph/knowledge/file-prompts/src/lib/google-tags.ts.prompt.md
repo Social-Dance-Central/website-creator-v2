@@ -100,6 +100,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/google-tags.test.ts
+- src/lib/public/__tests__/cta-link.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/lib/__tests__/google-tags.test.ts` — covers: no load pre-consent, load + GA4/Ads

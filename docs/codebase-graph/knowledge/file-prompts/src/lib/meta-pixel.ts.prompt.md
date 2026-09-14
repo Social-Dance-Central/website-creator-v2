@@ -87,6 +87,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/meta-pixel.test.ts
+- src/lib/public/__tests__/cta-link.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
