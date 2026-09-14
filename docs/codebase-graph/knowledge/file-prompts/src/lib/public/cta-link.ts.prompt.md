@@ -100,6 +100,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
+- <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
@@ -111,6 +112,7 @@
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
+- <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
