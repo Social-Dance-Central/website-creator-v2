@@ -366,16 +366,14 @@ describe("collectStaticAssets", () => {
     expect(symbol?.content).toBe(bytes.toString("base64"));
   });
 
-  it("ships a root /favicon.ico (copy of the SDC favicon) so the crawler probe returns 200", () => {
-    const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x0b, 0x0c]);
-    writeBytes("public/branding/sdc-favicon.png", bytes);
+  it("does NOT emit the root /favicon.ico — it is built per-site by buildFaviconIcoFile", () => {
+    writeBytes("public/branding/sdc-favicon.png", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x0b, 0x0c]));
 
     const files = collectStaticAssets(root);
-    const ico = files.find((f) => f.path === "public/favicon.ico");
 
-    expect(ico).toBeDefined();
-    expect(ico?.encoding).toBe("base64");
-    expect(ico?.content).toBe(bytes.toString("base64"));
+    expect(files.find((f) => f.path === "public/favicon.ico")).toBeUndefined();
+    // The default favicon asset is still shipped (last-resort source + unbranded <link> target).
+    expect(files.find((f) => f.path === "public/branding/sdc-favicon.png")).toBeDefined();
   });
 
   it("throws when a declared static asset is missing", () => {

@@ -26,6 +26,7 @@ import {
   collectFontAssets,
 } from "./file-collector.js";
 import { embedMedia } from "./media-embedder.js";
+import { buildFaviconIcoFile } from "./favicon-asset.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -451,6 +452,22 @@ export async function generateWebapp(
 
     const indexHtml = generateIndexHtml(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "index.html", content: indexHtml, encoding: "utf8" });
+
+    // ── Step 4a: /favicon.ico ─────────────────────────────────────────────────
+    // Emit the root /favicon.ico from the SITE's real favicon (same source as the
+    // <link rel="icon"> above), not a hardwired SDC default. Under R2 the favicon is
+    // a remote URL and is downloaded here; the no-R2 path reuses the already-embedded
+    // media. Never fatal — falls back to the bundled default so the probe stays 200.
+    getLogger().info("step 4a: building favicon.ico");
+    const faviconResult = await buildFaviconIcoFile({
+      projectRoot,
+      pageData: pageDataWithChildren,
+      siteConfig: input.siteConfig,
+      exportDir,
+      mediaFiles,
+    });
+    files.push(faviconResult.file);
+    if (faviconResult.error) errors.push(faviconResult.error);
 
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
     getLogger().info("step 4b: generating sitemap.xml and robots.txt");

@@ -44,9 +44,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/r2-media.ts::migrateUrlsToR2 (calls, medium)
+- <- server/worker/services/favicon-asset.ts::resolveFaviconBytes (calls, medium)
 - <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
 - <- server/worker/services/media-embedder.ts::streamToDisk (calls, medium)
 - <- server/shared/r2-media.ts (imports, medium)
+- <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
