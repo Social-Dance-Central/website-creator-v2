@@ -2,6 +2,21 @@ import { lazy } from "react";
 import { SECTION_TYPE } from "@/constants/section-types";
 import type { SectionTypeValue } from "@/constants/section-types";
 
+// Embed sections render a live third-party iframe (HelloAsso, TicketTailor, custom
+// HTML/scripts). These are imported EAGERLY, not via React.lazy: a lazy section's
+// chunk isn't loaded when the prerendered page first hydrates, so React re-renders
+// its Suspense boundary once the chunk arrives and REPLACES the server DOM — which
+// re-creates the iframe and forces the widget to reload from scratch (a visible
+// flash, and for widgets that lose their session under blocked third-party cookies,
+// a reload loop). Bundling them into the main chunk means the component is available
+// at hydration, so the boundary hydrates the server iframe in place instead of
+// re-creating it. See section-render-content / SectionRenderer and the
+// ssg-hydration test. Keep this set in sync with `isEmbedSection`.
+import HtmlBlockSectionEager from "./HtmlBlockSection";
+import ScriptSectionEager from "./ScriptSection";
+import ShortcodeSectionEager from "./ShortcodeSection";
+import TicketTailorSectionEager from "./TicketTailorSection";
+
 type NonRenderedSectionType =
   | typeof SECTION_TYPE.EMPTY
   | typeof SECTION_TYPE.METADATA;
@@ -55,10 +70,12 @@ export const LocationSection = lazy(SECTION_LOADERS[SECTION_TYPE.LOCATION]);
 export const DetailsSection = lazy(SECTION_LOADERS[SECTION_TYPE.DETAILS]);
 export const PricingSection = lazy(SECTION_LOADERS[SECTION_TYPE.PRICING]);
 export const FormSection = lazy(SECTION_LOADERS[SECTION_TYPE.FORM]);
-export const TicketTailorSection = lazy(SECTION_LOADERS[SECTION_TYPE.TICKET_TAILOR]);
-export const HtmlBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HTML_BLOCK]);
-export const ScriptSection = lazy(SECTION_LOADERS[SECTION_TYPE.SCRIPT]);
-export const ShortcodeSection = lazy(SECTION_LOADERS[SECTION_TYPE.SHORTCODE]);
+// Embed sections: eager (see the import block above) so hydration never re-creates
+// their live iframe. Not wrapped in React.lazy.
+export const TicketTailorSection = TicketTailorSectionEager;
+export const HtmlBlockSection = HtmlBlockSectionEager;
+export const ScriptSection = ScriptSectionEager;
+export const ShortcodeSection = ShortcodeSectionEager;
 export const HeroBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HERO]);
 // section-scaffold:public-component
 

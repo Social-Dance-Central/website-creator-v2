@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "de086c7a8a8b",
+  "reviewed_hash": "54307b5289ee",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="de086c7a8a8b" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="54307b5289ee" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,6 +77,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 SECTION_LOADERS is exhaustive for every SectionTypeValue except EMPTY and METADATA, which intentionally render no component. Each `lazy()` call indexes its concrete loader directly so TypeScript preserves the component's real props. Chunk warming derives from the same map and is best-effort and browser-only; it tests `"requestIdleCallback" in window` (genuinely absent in jsdom/older Safari) and falls back to `setTimeout`.
+- Embed sections (html_block, script, shortcode, ticket_tailor) are exported EAGERLY (static default imports), NOT via `lazy()`: they render a live third-party iframe, and a lazy chunk that isn't loaded when the prerendered page hydrates makes React re-render its Suspense boundary and replace the server DOM — re-creating the iframe and reloading the widget. Bundling them into the main chunk keeps the component available at hydration so the iframe is hydrated in place. Keep this eager set in sync with `isEmbedSection` (section-layout-matrix). They stay in SECTION_LOADERS for exhaustiveness/warming (Vite then emits a harmless INEFFECTIVE_DYNAMIC_IMPORT note).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -88,7 +89,7 @@ Do not widen loaders to a generic ComponentType or cast imported modules; doing 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/sections/__tests__/section-loaders.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run SectionRenderer tests and `src/components/public/__tests__/ssg-prerender.test.tsx`, plus `npm run typecheck` for exhaustive loader and prop checks.
