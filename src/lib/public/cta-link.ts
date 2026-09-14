@@ -50,6 +50,25 @@ function isExternalHref(href: string): boolean {
 }
 
 /**
+ * Classify an "external"-kind CTA destination for the GA4 `cta_click` event so
+ * contact channels are reported distinctly instead of all rolling up as
+ * "external". Derived from the resolved `href` (not the raw action `type`) so a
+ * `wa.me` / `api.whatsapp.com` link typed as a plain "url" is still counted as
+ * WhatsApp. `tel:` → "phone", `mailto:` → "email", everything else → "external".
+ */
+function externalLinkType(
+  type: string | undefined,
+  href: string,
+): "whatsapp" | "phone" | "email" | "external" {
+  if (type === "whatsapp" || href.includes("wa.me/") || href.includes("api.whatsapp.com")) {
+    return "whatsapp";
+  }
+  if (href.startsWith("tel:")) return "phone";
+  if (href.startsWith("mailto:")) return "email";
+  return "external";
+}
+
+/**
  * Sections a CTA target resolves against — always the FULL page list (including
  * structural page nodes), never a render-filtered list. Shared by every CTA
  * render path (hero, bottom, floating) so a "go to page or section" target that
@@ -269,10 +288,11 @@ export function buildCtaAnchorProps(
     // the analytics/ads tags. The native `<a href>` stays as the no-JS / cmd-click /
     // crawler fallback; every tag call is a no-op unless that tag is loaded
     // (⇒ marketing consent granted).
-    // - Meta: "Contact" on every CTA click (unchanged).
-    // - Google: only clicks that lead OUT / to booking (WhatsApp, external links, an internal
-    //   booking page) count as a conversion — in-page scroll CTAs are navigation, not conversions,
-    //   so they're excluded to keep Google Ads bidding data clean.
+    // Only clicks that lead OUT / to a contact channel are reported — WhatsApp, phone
+    // (tel:), email (mailto:) and external links fire Meta "Contact" + GA4 `cta_click`
+    // + a Google Ads conversion. Same-site navigation (internal-page links, in-page
+    // scroll, and an "external" link intercepted as same-origin) is treated as pure
+    // navigation and fires nothing, to keep Meta/Google conversion data clean.
     const siteNavigate = ctx.siteNavigate ?? null;
     // Modified / non-left clicks (cmd/ctrl/shift/alt, middle-click) keep native
     // behavior so the user can still open a link in a new tab / window.
@@ -285,23 +305,20 @@ export function buildCtaAnchorProps(
         // absolute self-URL couldn't be relativized at render time, so downgrade
         // it to same-tab client-side navigation / in-page scroll here at click time.
         const intercepted = interceptSameOriginClick(e, link.href, sections, ctx.previewDoc, siteNavigate);
-        trackMetaPixelEvent("Contact");
-        // When intercepted it's internal navigation, not a booking conversion.
+        // When intercepted it's internal (same-origin) navigation, not a contact —
+        // fire nothing. Otherwise it's a real contact/outbound click: report it.
         if (!intercepted) {
-          trackGoogleEvent("cta_click", {
-            link_type: type === "whatsapp" ? "whatsapp" : "external",
-          });
+          trackMetaPixelEvent("Contact");
+          trackGoogleEvent("cta_click", { link_type: externalLinkType(type, link.href) });
           trackGoogleAdsConversion();
         }
         return;
       }
 
-      trackMetaPixelEvent("Contact");
-
       if (link.kind === "internal-page") {
-        // A click that leads to another page (e.g. a booking page) is a conversion.
-        trackGoogleEvent("cta_click", { link_type: "internal-page" });
-        trackGoogleAdsConversion();
+        // Navigation to another page of our OWN site is not a contact/conversion, so
+        // it fires nothing (no Meta "Contact", no `cta_click`, no Ads conversion) —
+        // same as an in-page scroll.
         if (siteNavigate && !e.defaultPrevented && !isModifiedClick(e)) {
           e.preventDefault();
           siteNavigate(link.href);

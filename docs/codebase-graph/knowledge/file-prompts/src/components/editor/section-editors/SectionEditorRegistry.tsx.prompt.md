@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "0ae5cc9b1b86",
+  "reviewed_hash": "df672a1b2f1b",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="0ae5cc9b1b86" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="df672a1b2f1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/components/editor/section-editors/AboutEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/BlogSectionEditor.tsx (imports, medium)
@@ -73,6 +74,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 - -> src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/VideoEditor.tsx (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/lib/lazy-with-reload.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -92,7 +94,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Every SectionTypeValue except EMPTY and METADATA must be a key in SECTION_EDITORS. Each lazy module's default component must accept EditorProps. Unknown strings still render UnknownEditor; structural types return null.
+Every SectionTypeValue except EMPTY and METADATA must be a key in SECTION_EDITORS. Each editor is loaded with `lazyWithReload(...)` (src/lib/lazy-with-reload.ts), so a stale editor-chunk import after a deploy reloads the page once instead of caching a permanent rejection; the lazy module's default component must accept EditorProps. Unknown strings still render UnknownEditor; structural types return null.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

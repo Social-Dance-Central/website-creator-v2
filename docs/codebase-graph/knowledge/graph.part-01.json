@@ -2327,6 +2327,8 @@
   {"source": "src/components/editor/section-editors/SectionEditorRegistry.tsx", "target": "src/components/editor/section-editors/TicketTailorEditor.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SectionEditorRegistry.tsx", "target": "src/components/editor/section-editors/VideoEditor.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/SectionEditorRegistry.tsx", "target": "src/constants/section-types.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/editor/section-editors/SectionEditorRegistry.tsx", "target": "src/lib/lazy-with-reload.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/editor/section-editors/SectionEditorRegistry.tsx", "target": "src/lib/lazy-with-reload.ts::lazyWithReload", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/ShortcodeEditor.tsx", "target": "src/components/editor/shared/ChromeSegmented.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/ShortcodeEditor.tsx", "target": "src/components/editor/shared/FieldRow.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/section-editors/ShortcodeEditor.tsx", "target": "src/components/ui/alert.tsx", "relationship": "imports", "criticality": "medium"},

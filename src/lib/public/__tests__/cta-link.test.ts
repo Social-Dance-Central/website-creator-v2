@@ -1,11 +1,21 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   resolveCtaLink,
   buildCtaAnchorProps,
   resolveInheritedCta,
   ctaResolutionSections,
 } from "@/lib/public/cta-link";
+import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
+import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 import type { Page, Section } from "@/types";
+
+vi.mock("@/lib/google-tags", () => ({
+  trackGoogleEvent: vi.fn(),
+  trackGoogleAdsConversion: vi.fn(),
+}));
+vi.mock("@/lib/meta-pixel", () => ({
+  trackMetaPixelEvent: vi.fn(),
+}));
 
 const inlineSection = { id: "abc", navigation_mode: "menu" } as unknown as Section;
 const pageSection = {
@@ -223,14 +233,14 @@ describe("resolveInheritedCta", () => {
 describe("buildCtaAnchorProps", () => {
   const doc = document;
 
-  it("on the published site (no preview): scroll links are native anchors that report a CTA click", () => {
+  it("on the published site (no preview): scroll links are native anchors (no preventDefault without siteNavigate)", () => {
     const props = buildCtaAnchorProps("scroll-to-section", "abc", {
       previewNavigate: null,
       previewDoc: doc,
     });
     expect(props?.href).toBe("/#section-abc");
-    // A Meta "Contact" tracking onClick is attached (a no-op without the pixel), but it must NOT
-    // preventDefault — native navigation still runs on the published site.
+    // An onClick is attached but, with no siteNavigate, it must NOT preventDefault —
+    // native navigation still runs on the published site.
     expect(typeof props?.onClick).toBe("function");
     const preventDefault = vi.fn();
     props?.onClick?.({ preventDefault } as unknown as React.MouseEvent);
@@ -345,6 +355,87 @@ describe("buildCtaAnchorProps", () => {
     const preventDefault = vi.fn();
     props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
     expect(preventDefault).toHaveBeenCalled();
+    expect(siteNavigate).toHaveBeenCalledWith("/somewhere-else");
+  });
+});
+
+describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
+  const doc = document;
+  const fire = (type: string | undefined, target: string, extra: Record<string, unknown> = {}) => {
+    const props = buildCtaAnchorProps(type, target, {
+      previewNavigate: null,
+      previewDoc: doc,
+      ...extra,
+    });
+    props?.onClick?.({
+      preventDefault: vi.fn(),
+      button: 0,
+      defaultPrevented: false,
+    } as unknown as React.MouseEvent);
+    return props;
+  };
+
+  beforeEach(() => {
+    vi.mocked(trackGoogleEvent).mockClear();
+    vi.mocked(trackGoogleAdsConversion).mockClear();
+    vi.mocked(trackMetaPixelEvent).mockClear();
+  });
+
+  it("reports a tel: link as link_type 'phone' and counts as a conversion + Meta Contact", () => {
+    fire("url", "tel:+34123456789");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "phone" });
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+  });
+
+  it("reports a mailto: link as link_type 'email' and counts as a conversion + Meta Contact", () => {
+    fire("url", "mailto:hola@example.com");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "email" });
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
+  });
+
+  it("reports a whatsapp-type link as link_type 'whatsapp' and counts as a conversion", () => {
+    fire("whatsapp", "+1 (234) 567-890");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "whatsapp" });
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a wa.me url typed as a plain url as link_type 'whatsapp' (derived from href)", () => {
+    fire("url", "https://wa.me/1234567890");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "whatsapp" });
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a genuinely external url as link_type 'external' and counts as a conversion", () => {
+    fire("url", "https://other-domain.example/x");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "external" });
+    expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
+  });
+
+  it("an internal-page click fires NOTHING (no cta_click, no Ads conversion, no Meta Contact)", () => {
+    const siteNavigate = vi.fn();
+    fire("url", "/about", { siteNavigate });
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+    expect(siteNavigate).toHaveBeenCalledWith("/about");
+  });
+
+  it("an in-page scroll click fires NOTHING (no cta_click, no Ads conversion, no Meta Contact)", () => {
+    fire("scroll-to-section", "abc", { sections: [inlineSection], siteNavigate: vi.fn() });
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
+  });
+
+  it("a same-origin absolute url intercepted as internal nav fires NOTHING", () => {
+    const siteNavigate = vi.fn();
+    const href = `${window.location.origin}/somewhere-else`;
+    fire("url", href, { siteNavigate });
+    expect(trackGoogleEvent).not.toHaveBeenCalled();
+    expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
+    expect(trackMetaPixelEvent).not.toHaveBeenCalled();
     expect(siteNavigate).toHaveBeenCalledWith("/somewhere-else");
   });
 });
