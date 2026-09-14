@@ -1008,6 +1008,8 @@
   {"source": "src/components/public/sections/section-loaders.ts", "target": "src/components/public/sections/TicketTailorSection.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/section-loaders.ts", "target": "src/components/public/sections/VideoSection.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/section-loaders.ts", "target": "src/constants/section-types.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/public/sections/section-loaders.ts", "target": "src/lib/lazy-with-reload.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "src/components/public/sections/section-loaders.ts", "target": "src/lib/lazy-with-reload.ts::lazyWithReload", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx", "target": "src/components/public/sections/section-loaders.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx", "target": "src/constants/section-types.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx", "target": "src/lib/public/coerce.ts", "relationship": "imports", "criticality": "medium"},

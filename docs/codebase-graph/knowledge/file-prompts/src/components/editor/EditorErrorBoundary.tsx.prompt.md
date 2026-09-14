@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorErrorBoundary.tsx",
   "purpose": "Catch editor render errors and provide retry or reload recovery that preserves the surviving session and backs up unsaved edits.",
   "confidence": "verified",
-  "reviewed_hash": "983d0d3c83f6",
+  "reviewed_hash": "1d091fc7c907",
   "symbols": {
     "EditorErrorBoundary": {
       "purpose": "React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="983d0d3c83f6" review_status="verified">
+<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="1d091fc7c907" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,7 +77,7 @@
 - Complements PanelErrorBoundary (which scopes sidebar panels). This one covers everything OUTSIDE the panels: mounted `variant="screen"` around `<EditorLayout>` in Edit.tsx, and `variant="region" label="preview"` around each LivePreview in EditorLayout.tsx.
 - The `variant="screen"` fallback re-establishes its OWN `data-editor` (+ `.dark`) scope because it can render outside EditorLayout's data-editor div; without it chrome tokens would not resolve.
 - Recovery contract: storeApi survives the shell. Function children receive skipBackupRecovery and onBackupRecoveryResolved. The mutable session survives retries and is shared with nested preview boundaries through BackupRecoveryContext; only a completed startup check or a restore/discard choice resolves recovery. Retry must still offer an unresolved candidate.
-- Reload reads the current store and backs up the page before navigation regardless of saveStatus: undo/redo restores only page and can leave a stale clean status. Preserve a newer previous-session backup when recovery is unresolved and the immutable page reference still matches the initial load (including migration-only dirty state). Actual page edits change that reference. Failed writes keep the tab open.
+- Reload reads the current store and makes a BEST-EFFORT backup of the page before navigation regardless of saveStatus: undo/redo restores only page and can leave a stale clean status. Preserve a newer previous-session backup when recovery is unresolved and the immutable page reference still matches the initial load (including migration-only dirty state). Actual page edits change that reference. A FAILED backup write (e.g. localStorage quota) must NOT block the reload — reload always proceeds, so a quota-exhausted tab is never trapped on the crash screen.
 - All caught errors are routed through reportError (the single telemetry seam) — never log directly here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
