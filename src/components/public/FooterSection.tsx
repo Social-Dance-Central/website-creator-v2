@@ -6,6 +6,7 @@
 import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
 import { toPlainText } from "@/lib/public/rich-text";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page, SocialLink, FooterLink } from "@/types";
 
 interface FooterSectionProps {
@@ -103,6 +104,13 @@ export function FooterSection({
     primary: effectiveColorPrimary,
   });
 
+  // Make the footer phone a WhatsApp click-to-chat link, reusing the CTA anchor
+  // so it inherits the exact Meta Pixel ("Contact") + Google (cta_click / Ads
+  // conversion) tracking that CTA buttons fire. Returns null when the number has
+  // no digits (falls back to plain text below); tracking is consent-gated and a
+  // no-op in the editor preview.
+  const whatsappAnchor = useCtaAnchorProps("whatsapp", page.business_phone);
+
   return (
     <footer
       className="border-t py-12"
@@ -130,7 +138,18 @@ export function FooterSection({
           <div className="space-y-2 text-sm" style={{ color: footerBodyColor}}>
             {page.business_address && <p>{page.business_address}</p>}
             {page.business_email && <p>{page.business_email}</p>}
-            {page.business_phone && <p>{page.business_phone}</p>}
+            {page.business_phone &&
+              (whatsappAnchor ? (
+                <a
+                  {...whatsappAnchor}
+                  className="hover:underline"
+                  style={{ color: footerLinkColor }}
+                >
+                  {page.business_phone}
+                </a>
+              ) : (
+                <p>{page.business_phone}</p>
+              ))}
             {page.business_website && (
               <a
                 href={page.business_website.startsWith("http") ? page.business_website : `https://${page.business_website}`}
