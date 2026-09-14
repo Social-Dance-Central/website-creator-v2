@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import { initSentryClient } from "./sentry.client.ts";
+import { installChunkReloadListener } from "./lib/lazy-with-reload.ts";
 import { getEditorCanonicalOrigin } from "./lib/editor/canonical-origin.ts";
 import "./index.css";
 // Editor chrome (Layer A) tokens — scoped to [data-editor], never exported. See src/chrome.css.
@@ -35,6 +36,10 @@ if (isRedirectingToCanonical) {
 if (!isRedirectingToCanonical) {
   // Editor-only error tracking. No-op without VITE_SENTRY_DSN; never exported.
   initSentryClient();
+
+  // Recover from stale chunk hashes after a deploy: reload once (guarded) when a
+  // modulepreload/dynamic import fails, instead of surfacing an unhandled error.
+  installChunkReloadListener();
 
   const root = document.getElementById("root");
   if (!root) throw new Error("Root element not found");

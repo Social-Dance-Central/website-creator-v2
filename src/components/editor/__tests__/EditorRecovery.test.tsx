@@ -114,7 +114,7 @@ describe("editor crash recovery", () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
-  it("keeps the tab and edits intact when storage fails, and allows another reload attempt", () => {
+  it("still reloads when the backup write fails — a full localStorage must not trap the user", () => {
     const store = renderEditor();
     editAndCrash(store);
     const reload = mockReload();
@@ -123,14 +123,14 @@ describe("editor crash recovery", () => {
     });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     fireEvent.click(screen.getByRole("button", { name: "Reload page" }));
-    expect(reload).not.toHaveBeenCalled();
-    expect(screen.getByText(/Couldn't back up your changes/)).toBeInTheDocument();
-    expect(store.getState().page?.title).toBe("Latest unsaved title");
-    expect(getLatestBackup("recovery-page")?.page.title).toBe("Earlier unsaved title");
-    storage.mockRestore();
-    fireEvent.click(screen.getByRole("button", { name: "Reload page" }));
+    // The backup is best-effort; the reload escape hatch must work regardless,
+    // otherwise a quota-exhausted tab is stuck on the crash screen with no way out.
     expect(reload).toHaveBeenCalledOnce();
-    expect(getLatestBackup("recovery-page")?.page.title).toBe("Latest unsaved title");
+    expect(screen.queryByText(/Couldn't back up your changes/)).not.toBeInTheDocument();
+    // The surviving store still holds the latest edit; the recovery dialog offers
+    // whatever backup exists on the next load.
+    expect(store.getState().page?.title).toBe("Latest unsaved title");
+    storage.mockRestore();
   });
 
   it.each([
