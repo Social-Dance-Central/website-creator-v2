@@ -15,7 +15,7 @@ import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
 import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
-import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
+import { getCardSpan, isEmbedSection, isSpacerSection } from "@/lib/section-layout-matrix";
 import { bottomPadClass, topPadClass } from "@/lib/public/section-spacing";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
@@ -195,6 +195,7 @@ export function CardGridRow({
               glowColor={toCSS(colors.glow)}
               cardEffectStyle={cardEffectStyle}
               cardStyle={isEmpty ? "borderless" : section.card_style}
+              hostsEmbed={isEmbedSection(section.type)}
               isPreview={isPreview}
               onEditSection={onSectionClick}
               entranceClass={getSectionAnimationClass()}

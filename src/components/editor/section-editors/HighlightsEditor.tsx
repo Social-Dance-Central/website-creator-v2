@@ -15,11 +15,12 @@ interface Highlight {
 
 interface HighlightsEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-export default function HighlightsEditor({ content, onContentChange }: HighlightsEditorProps) {
+export default function HighlightsEditor({ content, onContentChange, pageId }: HighlightsEditorProps) {
   const [editingIconIndex, setEditingIconIndex] = useState<number | null>(null);
 
   const highlights: Highlight[] = Array.isArray(content.highlights)
@@ -122,6 +123,7 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
                   onChange={(v) => { updateText(index, v); }}
                   placeholder="e.g., Live DJ Performance"
                   minHeight="80px"
+                  pageId={pageId}
                 />
               ),
             };
