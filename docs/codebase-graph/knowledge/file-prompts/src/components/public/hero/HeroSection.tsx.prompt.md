@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "c9e331e58bbb",
+  "reviewed_hash": "96c7cc664fd5",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="c9e331e58bbb" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" blast_radius="medium" current_hash="96c7cc664fd5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/cta-link.ts::ctaResolutionSections (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
@@ -107,7 +108,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - SEO h1 invariant: `titleAs` defaults to "h1" for the page hero. HeroBlockSection (the in-page hero section type) passes `titleAs="h2"` so the page never gets a second `<h1>`. The prop threads: HeroSection prop → HeroTextContent prop (for split/right layouts) → `SafeHtml as={titleAs}`, and separately → each layout component's own `titleAs` prop → its own `SafeHtml as={titleAs}` call. Both paths must receive the same tag.
 - `showBackground=false` suppresses `HeroBackground` and the gradient div; the parent section container's background color shows through. This is used by the in-page "hero" section type to avoid a nested background layer.
 - `showScrollIndicator=false` sets `scrollNode = null`; no chevron is rendered for in-page heroes.
-- `sections` and `sortedSections` are both accepted aliases for the same data (line 65: `sections ?? sortedSections ?? []`). The first section's id is used to build the scroll target `section-${firstSection.id}`.
+- `sections` and `sortedSections` are both accepted aliases for the RENDER-filtered list (`resolvedSections = sections ?? sortedSections ?? []`). This is used ONLY for the scroll indicator's first section — the scroll target `section-${firstSection.id}` must point at the first on-page section, so this list must exclude structural page nodes.
+- CTA target resolution does NOT use `resolvedSections`. The four CTA anchors resolve against the FULL section list `ctaSections = ctaResolutionSections(page)` (= `page.sections`), the same canonical source the bottom/floating CTAs use ([[cta-props]]). Resolving CTAs against the render-filtered list is the socialdanceclub.fr hero regression: a "go to page" target pointing at a page node is dropped from that list and downgrades to a dead `/#section-<id>` link.
 - `show_hero_buttons` page flag gates all CTAs at once: when false the `heroButtons` array is empty. The hero supports up to 4 CTAs (main, secondary, cta3, cta4), assembled into the `heroButtons` array and passed to HeroCTAButtons / HeroTextContent; each anchor is resolved by a `useCtaAnchorProps` hook that always runs (labels are gated by the flag, not the hooks).
 - `heroLayout` defaults to "centered" when `page.hero_layout` is absent. Unknown layout values fall through to `return null` (default switch case).
 - Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
@@ -118,7 +120,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 65: `sections ?? sortedSections ?? []` — both prop aliases resolve here; removing either alias would silently break the callers that use the other name.
-- The four `useCtaAnchorProps` calls (main/secondary/cta3/cta4) must be called unconditionally (React rules); do not move them inside the switch or gate them behind `show_hero_buttons`.
+- The four `useCtaAnchorProps` calls (main/secondary/cta3/cta4) must be called unconditionally (React rules); do not move them inside the switch or gate them behind `show_hero_buttons`. They must be passed `ctaSections` (the full `page.sections` via `ctaResolutionSections`), never `resolvedSections` — the latter is the render-filtered list and would break page-target CTAs.
 - The `heroButtons` array is the single source feeding both HeroCTAButtons (ctaNode/ctaNodeCentered) and HeroTextContent (textContentNodeLeft/Right) — a new hero CTA Page field must be added to this array (and to HeroBlockSection's synthetic-page spread) or it won't reach either renderer (the editor schema change alone won't be enough).
 - Lines 255–265: `minimalBackgroundNode` — uses `getGradientStyle` with background+primary colors, not HeroBackground; if the gradient API changes this node must be updated separately.
 - Lines 278–283: `scrollNode` construction — `section-${firstSection.id}` is the DOM id contract; must match the id rendered by section wrappers.
@@ -128,6 +130,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/cta-hero-parity.test.tsx
+- src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 <!-- AUTO:END test-files -->

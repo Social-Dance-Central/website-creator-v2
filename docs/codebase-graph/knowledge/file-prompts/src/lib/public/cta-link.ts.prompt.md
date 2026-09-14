@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "10a73fb1943d",
+  "reviewed_hash": "a3a7e55bd033",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -14,6 +14,10 @@
     },
     "CtaAnchorProps": {
       "purpose": "Spreadable props for an <a> element: href, optional target/rel, optional onClick.",
+      "confidence": "verified"
+    },
+    "ctaResolutionSections": {
+      "purpose": "Canonical source of the sections a CTA target resolves against — always the full page.sections (incl. page nodes), shared by the hero, bottom and floating CTAs so a page target resolves to its /slug identically.",
       "confidence": "verified"
     },
     "isExternalHref": {
@@ -43,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="10a73fb1943d" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="a3a7e55bd033" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +59,7 @@
 - [fn] sectionIdFromHash — Extract the section id from a `#section-<id>` fragment, else `null`. [docstring]
 - [fn] isExternalHref — Return true if href starts with http://, https://, or //. [verified]
 - [fn] externalLinkType — Classify an "external"-kind CTA destination for the GA4 `cta_click` event so contact channels are reported distinctly instead of all rolling up as "external". [docstring]
+- [fn] ctaResolutionSections (exported) — Canonical source of the sections a CTA target resolves against — always the full page.sections (incl. page nodes), shared by the hero, bottom and floating CTAs so a page target resolves to its /slug identically. [verified]
 - [fn] resolveCtaLink (exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
 - [fn] resolveInheritedCta (exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
 - [fn] interceptSameOriginClick — Published-site click-time fallback: when an "external" CTA actually resolves to the current origin at runtime (a site with no `canonical_url`, so it couldn't be relativized at render time), keep the click in the same … [docstring]
@@ -96,6 +101,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
+- <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
@@ -107,6 +113,7 @@
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
+- <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
@@ -133,6 +140,7 @@
 - All CTAs must render as real <a href> anchors so they work on the published site with zero JS.
 - Scroll targets use root-anchored hrefs (/#section-<id>) so they function correctly when triggered from a sub-page (navigates home then use-hash-scroll finishes the scroll on load).
 - Sections that own their own route override scroll resolution and produce an internal-page link instead — this is any section where `sectionOwnsPageUrl` (from src/lib/public/page-url.ts) is true: a "page"-mode section with a page_slug, OR a "hidden" page pinned to its own slug (hidden_location === "page"). Hidden pages are absent from nav but still link to `/<slug>`.
+- CTA target resolution must ALWAYS use the full `page.sections` list (via `ctaResolutionSections(page)`), never a render-filtered list that drops page nodes. Every CTA render path (hero, bottom, floating — see [[cta-props]]) routes through this one helper so a "go to page or section" target that points at a page node resolves to its `/slug` identically. Feeding a filtered list (e.g. the hero's render list) silently downgrades a page link to a dead `/#section-<id>` fragment — the socialdanceclub.fr hero regression.
 - In editor preview (previewNavigate non-null), scroll and internal-page clicks are intercepted via onClick; external/WhatsApp links keep native new-tab behaviour even inside the preview.
 - resolveInheritedCta inherits type AND target together — never mixes the type of one CTA with the target of another.
 - resolveCtaLink returns null for empty/unsafe targets (javascript:, data:, whitespace-only); callers must handle null by rendering an inert fallback.

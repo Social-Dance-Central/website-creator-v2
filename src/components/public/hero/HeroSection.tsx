@@ -2,7 +2,7 @@ import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
 import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
-import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 import { HeroBackground } from "./HeroBackground";
@@ -88,11 +88,15 @@ export function HeroSection({
   const showHeroButtons = page.show_hero_buttons ?? true;
   // CTAs render as real anchors so they navigate on the published site; the
   // editor preview intercepts the click (scroll iframe / switch pane).
+  // Resolve against the FULL section list (incl. page nodes) — the same source
+  // the bottom/floating CTAs use — NOT the render-filtered `resolvedSections`,
+  // which drops page nodes and would turn a "go to page" target into a dead link.
+  const ctaSections = ctaResolutionSections(page);
   // Hooks run unconditionally (rules of hooks); labels are gated below.
-  const mainCtaAnchor = useCtaAnchorProps(page.main_cta_type, page.main_cta_target, resolvedSections);
-  const secondaryAnchor = useCtaAnchorProps(page.secondary_cta_type, page.secondary_cta_target, resolvedSections);
-  const cta3Anchor = useCtaAnchorProps(page.cta3_type, page.cta3_target, resolvedSections);
-  const cta4Anchor = useCtaAnchorProps(page.cta4_type, page.cta4_target, resolvedSections);
+  const mainCtaAnchor = useCtaAnchorProps(page.main_cta_type, page.main_cta_target, ctaSections);
+  const secondaryAnchor = useCtaAnchorProps(page.secondary_cta_type, page.secondary_cta_target, ctaSections);
+  const cta3Anchor = useCtaAnchorProps(page.cta3_type, page.cta3_target, ctaSections);
+  const cta4Anchor = useCtaAnchorProps(page.cta4_type, page.cta4_target, ctaSections);
   const heroButtons = showHeroButtons
     ? [
         { label: page.main_cta_label, anchor: mainCtaAnchor, style: page.main_cta_style },

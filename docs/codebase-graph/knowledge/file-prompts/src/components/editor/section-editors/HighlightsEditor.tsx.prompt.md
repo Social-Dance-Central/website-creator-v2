@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HighlightsEditor.tsx",
   "purpose": "Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "cce9e9d391bd",
+  "reviewed_hash": "dd09ea8a8aae",
   "symbols": {
     "HighlightsEditor": {
       "purpose": "Default-exported editor component for the highlights section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" blast_radius="medium" current_hash="cce9e9d391bd" review_status="verified">
+<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" blast_radius="medium" current_hash="dd09ea8a8aae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

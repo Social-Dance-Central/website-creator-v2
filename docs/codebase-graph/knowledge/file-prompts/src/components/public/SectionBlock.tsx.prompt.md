@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
   "confidence": "verified",
-  "reviewed_hash": "39b7b67958ed",
+  "reviewed_hash": "57aedb565a17",
   "symbols": {
     "SectionBlock": {
       "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="39b7b67958ed" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="57aedb565a17" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
+- -> src/lib/section-layout-matrix.ts::isEmbedSection (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
 - -> src/components/public/section-render-content.tsx (imports, medium)
 - -> src/components/public/SectionWrapper.tsx (imports, medium)

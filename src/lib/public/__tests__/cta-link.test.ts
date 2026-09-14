@@ -1,8 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { resolveCtaLink, buildCtaAnchorProps, resolveInheritedCta } from "@/lib/public/cta-link";
+import {
+  resolveCtaLink,
+  buildCtaAnchorProps,
+  resolveInheritedCta,
+  ctaResolutionSections,
+} from "@/lib/public/cta-link";
 import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
-import type { Section } from "@/types";
+import type { Page, Section } from "@/types";
 
 vi.mock("@/lib/google-tags", () => ({
   trackGoogleEvent: vi.fn(),
@@ -38,6 +43,20 @@ describe("resolveCtaLink", () => {
       kind: "internal-page",
       href: "/about",
       slug: "about",
+      external: false,
+    });
+  });
+
+  it("does NOT produce a page link when the page-mode target is missing from the sections array", () => {
+    // The fragile contract behind the hero regression: resolution to `/slug` only
+    // happens when the target section is present. If a caller passes a filtered
+    // list that omits the page node, the page link silently downgrades to a dead
+    // `/#section-<id>` fragment. `ctaResolutionSections(page)` guards against this
+    // by always resolving CTAs against the full `page.sections`.
+    expect(resolveCtaLink("scroll-to-section", "p1", [])).toEqual({
+      kind: "scroll",
+      href: "/#section-p1",
+      sectionId: "p1",
       external: false,
     });
   });
@@ -418,5 +437,17 @@ describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
     expect(trackGoogleAdsConversion).not.toHaveBeenCalled();
     expect(trackMetaPixelEvent).not.toHaveBeenCalled();
     expect(siteNavigate).toHaveBeenCalledWith("/somewhere-else");
+  });
+});
+
+describe("ctaResolutionSections", () => {
+  const node = { id: "n", navigation_mode: "page", page_slug: "x" } as unknown as Section;
+
+  it("returns the full page.sections list (the canonical CTA resolution source)", () => {
+    expect(ctaResolutionSections({ sections: [node] } as unknown as Page)).toEqual([node]);
+  });
+
+  it("returns an empty array when the page has no sections", () => {
+    expect(ctaResolutionSections({} as unknown as Page)).toEqual([]);
   });
 });

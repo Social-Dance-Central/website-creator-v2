@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "6e00da76ddf9",
+  "reviewed_hash": "d5ce7319c956",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="6e00da76ddf9" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="d5ce7319c956" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,6 +75,7 @@ Lines 25–30 (handleLinkTypeChange): clears both linkType and linkTarget when s
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx
+- src/components/editor/section-editors/__tests__/upload-page-id.regression.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Test file: `src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx`. Run: `npx vitest run src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx`. Verify: image upload sets `image` field; link type selector clears both fields when set to "No link"; scroll type shows section dropdown instead of text input.

@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "00512f665ee6",
+  "reviewed_hash": "9fab1381ac98",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="00512f665ee6" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="9fab1381ac98" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,8 +40,10 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
+- -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -68,6 +70,7 @@
 - `show_footer_branding !== false` (i.e. `undefined` or `true`) shows the "Powered by Social Dance Central" bar. Only an explicit `false` hides it.
 - The `languageSwitcher` prop is an optional `React.ReactNode` slot rendered above the bottom bar; it is used by `SectionPage` to inject an inline language switcher when `language_switcher_position === "footer"`. Callers that do not need it simply omit the prop.
 - Internal footer links (`type === "internal"`) render as native `<a href="/${target}">` but intercept clicks in preview mode via `onPreviewNavigate`. External links always open in a new tab with `rel="noopener noreferrer"`.
+- `business_phone` renders as a WhatsApp click-to-chat link via `useCtaAnchorProps("whatsapp", page.business_phone)` (from `src/lib/public/cta-link.ts`): it links to `https://wa.me/<digits>` and inherits the CTA anchor's Meta Pixel / Google tags conversion tracking on the published site (consent-gated, no-op in preview). When the hook returns `null` (no digits), it falls back to plain `<p>` text. Do not re-implement the wa.me URL or the tracking here — reuse the CTA anchor so footer and CTA buttons can't drift.
 - Footer text colors (heading/body/link/icon/iconBg) come from `resolveFooterTextColors` in
   `src/lib/public/color-contrast.ts` (`page.color_footer_text` override → else auto-contrast vs the
   footer background → else theme token). This helper is SHARED with `CookieBanner`; keep the logic in
