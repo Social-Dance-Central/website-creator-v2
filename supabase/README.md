@@ -264,7 +264,7 @@ imports it yet.
 ## Related
 
 - `AGENTS.md` → "Change the database" — the runbook for making a schema change land end to end.
-- `docs/improvement-plan.md` → "Production readiness" — open database findings (A-19 collaborator
-  write policies, A-21 full-replace guard, A-22 `import_full_page`, A-29/A-30 migration application
-  and rollback, A-33 bootstrap admin).
+- `docs/improvement-plan.md` → "Deployment checks requiring operator evidence" — open database
+  findings still needing hosted-environment confirmation (A-29/A-30 migration application and
+  rollback, A-33 bootstrap-admin removal rollout).
 - `supabase/tests/` — the assertions run by `npm run test:db:security`.

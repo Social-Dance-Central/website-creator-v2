@@ -6,7 +6,7 @@
   "path": "src/lib/public/color-contrast.ts",
   "purpose": "Shared auto-contrast helpers for surfaces that sit on the footer background (the footer and the cookie consent banner): isDarkColor() judges a resolved CSS color's luminance, and resolveFooterTextColors() derives heading/body/link/icon colors from an explicit override, else auto-contrast vs the background, else theme tokens — one source of truth so footer and banner can't drift.",
   "confidence": "verified",
-  "reviewed_hash": "9063d3b199da",
+  "reviewed_hash": "2090476b88be",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="9063d3b199da" review_status="verified">
+<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="2090476b88be" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,7 +30,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
+- -> src/lib/colors.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -70,7 +71,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/public/__tests__/color-contrast.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

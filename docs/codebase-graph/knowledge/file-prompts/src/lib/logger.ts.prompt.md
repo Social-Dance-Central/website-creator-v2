@@ -46,6 +46,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
@@ -73,6 +74,7 @@
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
+- <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)

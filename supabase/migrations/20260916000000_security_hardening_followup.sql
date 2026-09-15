@@ -1,9 +1,11 @@
 -- Defensive hardening from the 2026-09-15 deep audit (round 3), addressing two
 -- low-severity findings without touching any DEFINER boolean-oracle EXECUTE
--- grants (has_role / user_can_edit_page / user_can_access_page stay
--- world-executable to `authenticated` — they are called from inside RLS policy
--- expressions on other tables, so revoking EXECUTE would break those policies;
--- narrowing that oracle is left to a future design change, not this migration):
+-- grants (has_role / user_can_edit_page / user_can_access_page were already
+-- REVOKEd from PUBLIC/anon/authenticated by
+-- 20260915130000_authz_definer_execute_hardening.sql — they are now reachable
+-- only via SECURITY DEFINER wrappers such as current_user_can_edit_page /
+-- current_user_can_access_page, or by service_role; narrowing that oracle
+-- further is left to a future design change, not this migration):
 --
 --   * L-5 / L-9 (persistence) — `page_settings.password_hash` is deprecated,
 --     unused (both `get_full_page` and `get_full_page_service` already strip it

@@ -106,14 +106,14 @@
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- <- src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - <- src/lib/public/cta-props.ts::buttonProps (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -95,7 +95,10 @@ items remain open until release records supply evidence:
 - **A-40 / A-41:** authorized authors can embed trusted scripts and arbitrary HTTP(S) iframe hosts.
   This is an explicit product policy, documented in the recovery runbook, not a pending sandbox
   migration. Viewer write restrictions and non-script/SVG sanitization must remain enforced.
-- **A-48:** deprecated database fields remain for recovery and do not imply supported password,
-  domain-provisioning or head-injection features. Any future removal needs a data migration.
+- **A-48:** `custom_domain` and `custom_head_html` remain deprecated database fields for recovery and
+  do not imply supported domain-provisioning or head-injection features; any future removal needs a
+  data migration. `password_hash` was the same kind of deprecated field but was already dropped
+  outright in `20260916000000_security_hardening_followup.sql` (unused, never written or read by app
+  code), so it no longer applies here.
 - Similar-looking UI is not sufficient reason to extract an abstraction; share behavior expected
   to evolve together. Larger refactors above are follow-ups to the current tooling branch.

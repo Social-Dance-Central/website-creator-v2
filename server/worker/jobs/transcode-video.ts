@@ -139,13 +139,20 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
       "probed video",
     );
 
+    // -nostats -loglevel error (right after the input, both branches): a verbose
+    // encode's progress/stats spam on stderr can exceed the 16MB maxBuffer below
+    // (ENOBUFS → job fails + retries); this trims stderr to just errors without
+    // touching the actual encode/filter args.
     const args = alreadyWebSafe
       ? // Cheap path: keep streams, only move moov to the front.
-        ["-i", inputPath, "-c", "copy", "-movflags", "+faststart", "-y", outputPath]
+        ["-i", inputPath, "-nostats", "-loglevel", "error", "-c", "copy", "-movflags", "+faststart", "-y", outputPath]
       : // Re-encode to broadly-decodable H.264 8-bit 4:2:0 + AAC, faststart.
         [
           "-i",
           inputPath,
+          "-nostats",
+          "-loglevel",
+          "error",
           "-c:v",
           "libx264",
           "-profile:v",

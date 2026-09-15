@@ -1,6 +1,6 @@
 # Page routing rules
 
-These rules govern how page URLs (slugs), parent-child relationships, and nesting depth are validated in the editor and the database. Both sides enforce them identically, so a page either saves in both or fails in both. The single source of truth lives in `src/lib/slug.ts` and `src/lib/page-nodes.ts`; a parity test (`src/lib/__tests__/page-route-sql-parity.test.ts`) ensures the database trigger `validate_page_navigation` (defined in the newest migration under `supabase/migrations/`) cannot drift from the code.
+These rules govern how page URLs (slugs), parent-child relationships, and nesting depth are validated in the editor and the database. Both sides enforce them identically, so a page either saves in both or fails in both. The single source of truth lives in `src/lib/slug.ts` and `src/lib/page-nodes.ts`; a parity test (`src/lib/__tests__/page-route-sql-parity.test.ts`) ensures the database trigger `validate_page_navigation` (defined in the newest migration that DEFINES it, not merely references it, e.g. a later `REVOKE`) cannot drift from the code.
 
 ## Rule table
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "9fab1381ac98",
+  "reviewed_hash": "c7930296bda8",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="9fab1381ac98" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="c7930296bda8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

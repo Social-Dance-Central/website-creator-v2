@@ -380,7 +380,7 @@ if (!envResult.success) {
           async (jobs) => {
             for (const job of jobs) {
               const data = job.data as MediaJob;
-            if (!await authorizeMediaJob(data)) continue;
+              if (!await authorizeMediaJob(data)) continue;
               await runWithLogger({ jobId: data.key, queue: QUEUES.generateImageVariants }, async () => {
                 getLogger().info({ key: data.key }, "processing generate-image-variants job");
                 try {
