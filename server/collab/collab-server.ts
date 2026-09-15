@@ -21,7 +21,9 @@
  * arguments, so the auth accept/reject matrix and the load/store behavior can be
  * unit-tested without a running websocket server or a real database.
  */
-import { Server } from "@hocuspocus/server";
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+import { Server, type Hocuspocus } from "@hocuspocus/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as Y from "yjs";
 import { z } from "zod";
@@ -31,7 +33,7 @@ import {
   loadOrHydrateYDoc,
   persistYDoc,
 } from "./document-persistence.js";
-import { projectYDocToNormalized } from "./projection.js";
+import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -45,6 +47,23 @@ export type LoadDocumentFn = (pageId: string) => Promise<Uint8Array>;
 export type PersistDocumentFn = (pageId: string, update: Uint8Array) => Promise<void>;
 /** Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for tests. */
 export type ProjectDocumentFn = (pageId: string, document: Y.Doc) => Promise<unknown>;
+/**
+ * Signature of the projection fn as consumed by the C4b publish flush: unlike
+ * {@link ProjectDocumentFn} it returns the discriminated {@link ProjectionResult}
+ * so the flush can turn an `aborted`/`error` outcome into a non-2xx response and
+ * make the publishing client ABORT rather than export stale rows.
+ */
+export type FlushProjectFn = (pageId: string, document: Y.Doc) => Promise<ProjectionResult>;
+/** Resolve the LIVE authoritative doc for a page (null if none can be produced). */
+export type GetDocumentFn = (pageId: string) => Promise<Y.Doc | null>;
+/** The authz gate signature (the value returned by {@link makeOnAuthenticate}). */
+export type AuthorizeFn = (payload: {
+  token: string;
+  documentName: string;
+}) => Promise<CollabContext>;
+
+/** HTTP path of the C4b force-flush+project endpoint (POST). */
+export const FLUSH_PATH = "/api/flush";
 
 /**
  * A room name (documentName) MUST be a strict page UUID. Anything else is
@@ -207,6 +226,168 @@ export function makeOnStoreDocument(deps: {
   };
 }
 
+/**
+ * Outcome of the C4b publish flush. `ok:true` ⇒ the normalized rows are now a
+ * byte-exact projection of the live Y.Doc at flush time (the client may export);
+ * `ok:false` carries the HTTP status the endpoint returns + a COARSE reason
+ * (never internal detail) so the client ABORTS publish rather than export stale
+ * or partial data.
+ */
+export type FlushResult =
+  | { ok: true; version: number }
+  | { ok: false; httpStatus: number; reason: string };
+
+/**
+ * Build the C4b flush handler — the pure core of the `POST /api/flush` endpoint,
+ * with its collaborators injected (mirrors the `makeOn*` factories) so the accept
+ * /reject/abort matrix is unit-testable without a running websocket server.
+ *
+ * The 3-step publish barrier's SERVER half (§4.6 / HARD REQUIREMENT):
+ *   1. AUTHN/AUTHZ — reuse the EXACT onAuthenticate gate (uuid → `getUser` →
+ *      `user_can_edit_page`). Fails closed with a GENERIC reason; the specific
+ *      cause is logged inside {@link makeOnAuthenticate}, never returned.
+ *   2. Force-flush — resolve the LIVE in-memory authoritative doc, persist its
+ *      binary, then project it → normalized rows SYNCHRONOUSLY (single
+ *      transactional `save_full_page_service`), waiting for the commit.
+ *   3. A non-`written` projection (A-21 abort, page-not-found, load/save failure)
+ *      or any unexpected throw ⇒ a NON-2xx result so the client never exports.
+ */
+export function makeFlushHandler(deps: {
+  authorize: AuthorizeFn;
+  getDoc: GetDocumentFn;
+  persist: PersistDocumentFn;
+  project: FlushProjectFn;
+}) {
+  const { authorize, getDoc, persist, project } = deps;
+  return async function flush(input: { pageId: string; token: string }): Promise<FlushResult> {
+    const log = getLogger();
+    const { pageId, token } = input;
+
+    // 1. AUTHN/AUTHZ — same gate as the socket. Any failure ⇒ generic 401.
+    try {
+      await authorize({ token, documentName: pageId });
+    } catch {
+      return { ok: false, httpStatus: 401, reason: "unauthorized" };
+    }
+
+    // 2. Force-flush + project the LIVE doc. Any unexpected throw ⇒ abort (500);
+    //    never export stale/partial data.
+    try {
+      const doc = await getDoc(pageId);
+      if (!doc) {
+        log.error({ pageId }, "collab flush: no live document could be resolved for the page");
+        return { ok: false, httpStatus: 500, reason: "no-document" };
+      }
+      // Persist the live binary FIRST (durable source of truth), then project.
+      await persist(pageId, Y.encodeStateAsUpdate(doc));
+      const result = await project(pageId, doc);
+      if (result.status === "written") {
+        log.info({ pageId, version: result.version }, "collab flush: projection committed");
+        return { ok: true, version: result.version };
+      }
+      // A-21 / not-found ⇒ 409; load/save failure ⇒ 502. Either way the client
+      // MUST abort publish — the export path would otherwise read stale rows.
+      log.error({ pageId, result }, "collab flush: projection did not commit — aborting publish");
+      return {
+        ok: false,
+        httpStatus: result.status === "aborted" ? 409 : 502,
+        reason: result.reason,
+      };
+    } catch (err) {
+      log.error({ pageId, err }, "collab flush: unexpected error — aborting publish");
+      return { ok: false, httpStatus: 500, reason: "flush-failed" };
+    }
+  };
+}
+
+/** Extract the bearer token from an `Authorization` header (`""` if absent/malformed). */
+export function extractBearerToken(header: string | undefined): string {
+  if (!header) return "";
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  return match?.[1]?.trim() ?? "";
+}
+
+/**
+ * Resolve the LIVE authoritative Y.Doc for `pageId` from the running Hocuspocus
+ * instance. If a client is connected the doc is already in memory
+ * (`instance.documents`) and reflects that client's synced edits — project THAT.
+ * If none is loaded (publishing without an active socket) open a short-lived
+ * direct connection to load-or-hydrate it, snapshot its state, and release so the
+ * doc can unload normally.
+ */
+async function resolveLiveDoc(
+  instance: Hocuspocus<CollabContext>,
+  pageId: string,
+): Promise<Y.Doc | null> {
+  const live = instance.documents.get(pageId);
+  if (live) return live;
+
+  const connection = await instance.openDirectConnection(pageId);
+  try {
+    const doc = connection.document;
+    if (!doc) return null;
+    // Detach a snapshot so the direct connection can be released immediately
+    // without the doc unloading out from under the caller.
+    const snapshot = new Y.Doc();
+    Y.applyUpdate(snapshot, Y.encodeStateAsUpdate(doc));
+    return snapshot;
+  } finally {
+    await connection.disconnect();
+  }
+}
+
+/**
+ * Build the Hocuspocus `onRequest` hook that serves `POST /api/flush` (the C4b
+ * publish barrier endpoint) on the SAME port as the websocket. Every other path
+ * (including the default liveness `/`) falls through to Hocuspocus's built-in
+ * handler by resolving without touching the response.
+ */
+export function makeOnRequest(deps: {
+  authorize: AuthorizeFn;
+  persist: PersistDocumentFn;
+  project: FlushProjectFn;
+}) {
+  const { authorize, persist, project } = deps;
+  return async function onRequest(payload: {
+    request: IncomingMessage;
+    response: ServerResponse;
+    instance: Hocuspocus<CollabContext>;
+  }): Promise<void> {
+    const { request, response, instance } = payload;
+    const url = new URL(request.url ?? "/", "http://collab.local");
+
+    // Only the flush endpoint is handled here; anything else falls through.
+    if (request.method !== "POST" || url.pathname !== FLUSH_PATH) {
+      return;
+    }
+
+    const pageId = url.searchParams.get("pageId") ?? "";
+    const token = extractBearerToken(request.headers.authorization);
+    const flush = makeFlushHandler({
+      authorize,
+      getDoc: (id) => resolveLiveDoc(instance, id),
+      persist,
+      project,
+    });
+    const result = await flush({ pageId, token });
+
+    const httpStatus = result.ok ? 200 : result.httpStatus;
+    const body = result.ok
+      ? JSON.stringify({ ok: true, version: result.version })
+      : JSON.stringify({ ok: false, reason: result.reason });
+    response.writeHead(httpStatus, { "Content-Type": "application/json" });
+    response.end(body);
+
+    // Signal "handled" to Hocuspocus per its onRequest contract: reject with NO
+    // value. The hooks reducer only logs `error?.message`, so an undefined
+    // rejection is silent, and the default requestHandler then skips writing its
+    // "Welcome" body. A thrown Error would be truthy → logged AND rethrown as an
+    // unhandled rejection, so an empty reject is the intended, cleanest signal.
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+    return Promise.reject();
+  };
+}
+
 export interface CreateCollabServerOptions {
   /** Websocket listen port. */
   port: number;
@@ -220,6 +401,8 @@ export interface CreateCollabServerOptions {
   persist?: PersistDocumentFn;
   /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
   project?: ProjectDocumentFn;
+  /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
+  flushProject?: FlushProjectFn;
 }
 
 /**
@@ -234,6 +417,13 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   const persist = options.persist ?? ((pageId: string, update: Uint8Array) => persistYDoc(pageId, update));
   const project =
     options.project ?? ((pageId: string, document: Y.Doc) => projectYDocToNormalized(pageId, document));
+  // The flush endpoint needs the RESULT-returning projection so it can turn an
+  // aborted/failed projection into a non-2xx; default to the C4a fn directly.
+  const flushProject: FlushProjectFn =
+    options.flushProject ?? ((pageId, document) => projectYDocToNormalized(pageId, document));
+  // ONE authz gate, shared by the socket (onAuthenticate) and the flush endpoint
+  // (onRequest) so the two can never drift.
+  const authorize = makeOnAuthenticate({ client });
 
   return new Server<CollabContext>({
     name: "collab",
@@ -242,8 +432,10 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     debounce: options.debounceMs,
     // No ASCII start screen — we log our own structured listen line.
     quiet: true,
-    onAuthenticate: makeOnAuthenticate({ client }),
+    onAuthenticate: authorize,
     onLoadDocument: makeOnLoadDocument({ load }),
     onStoreDocument: makeOnStoreDocument({ persist, project }),
+    // C4b: the publish force-flush+project endpoint, on the same port.
+    onRequest: makeOnRequest({ authorize, persist, project: flushProject }),
   });
 }

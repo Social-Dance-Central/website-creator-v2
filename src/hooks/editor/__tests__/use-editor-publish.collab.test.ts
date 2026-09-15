@@ -1,0 +1,138 @@
+/**
+ * @file use-editor-publish.collab.test.ts
+ * @description FLAG-ON C4b publish barrier. With `VITE_YJS_EDITOR` mocked on and
+ * a Y.Doc-backed store (whose `.collab` slice is present), `handlePublish` must:
+ *   1. BLOCK when the collab slice is not `synced` (never export a divergent copy);
+ *   2. POST the Supabase token + page id to the collab `/api/flush` endpoint and
+ *      export ONLY after that flush returns ok;
+ *   3. ABORT (no export) when the flush is non-ok / errors / has no token.
+ * The default flag-off save→export path is covered by use-editor-publish.test.ts.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { toast } from "sonner";
+
+// Flag ON for this suite only.
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
+
+// The Y.Doc store imports the provider transitively; mock it so no socket opens.
+vi.mock("@hocuspocus/provider", () => {
+  class HocuspocusProvider {
+    synced = false;
+    destroy = vi.fn();
+  }
+  return { HocuspocusProvider };
+});
+
+const { mockExport } = vi.hoisted(() => ({ mockExport: vi.fn() }));
+vi.mock("../use-export", () => ({ useExport: mockExport }));
+vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: vi.fn() }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+import { useEditorPublish } from "../use-editor-publish";
+import { createYjsEditorStore } from "@/store/editor-store.yjs";
+import { getCollabStore } from "@/store/editor-store.shared";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import type { UseExportResult } from "../use-export";
+import type { CollabStatus } from "@/store/editor-store.shared";
+import type { Page } from "@/types";
+
+let exportState: UseExportResult;
+
+function mockSession(accessToken: string | null) {
+  vi.mocked(getSupabaseClient).mockReturnValue({
+    auth: {
+      getSession: vi.fn().mockResolvedValue({
+        data: { session: accessToken ? { access_token: accessToken } : null },
+      }),
+    },
+  } as never);
+}
+
+function makeStore(status: CollabStatus) {
+  const store = createYjsEditorStore();
+  store.getState().setPage({ id: "p", owner_id: "owner", title: "Page", sections: [], github_repo_name: "site" } satisfies Page);
+  getCollabStore(store)!.setState({ status, synced: status === "synced" });
+  return store;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
+  mockExport.mockImplementation(() => exportState);
+  mockSession("token-abc");
+  global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
+});
+
+describe("useEditorPublish — C4b barrier (flag ON)", () => {
+  it("blocks publish when the collab slice is not synced (no flush, no export)", async () => {
+    const store = makeStore("connecting");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+    expect(result.current.isPublishing).toBe(false);
+  });
+
+  it("flushes then exports: POSTs the token to /api/flush, then startExport", async () => {
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:1234/api/flush?pageId=p",
+      { method: "POST", headers: { Authorization: "Bearer token-abc" } },
+    );
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "site");
+    expect(result.current.isPublishing).toBe(false);
+  });
+
+  it("aborts (no export) when the flush endpoint returns non-ok", async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "empty-sections" }) }) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+  });
+
+  it("aborts (no export) when the flush request throws", async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error("network down")) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+  });
+
+  it("aborts (no export) when there is no Supabase access token", async () => {
+    mockSession(null);
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+  });
+
+  it("does not call the flag-off savePage path when the collab slice is present", async () => {
+    const savePage = vi.fn().mockResolvedValue(true);
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, savePage));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(savePage).not.toHaveBeenCalled();
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "site");
+  });
+});
