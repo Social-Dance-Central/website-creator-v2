@@ -519,8 +519,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     status: "idle",
     synced: false,
     error: null,
+    presence: [],
 
-    connect: ({ pageId, token, url }) => {
+    connect: ({ pageId, token, url, user }) => {
       // Idempotent: an already-synced binding for this page (e.g. a StrictMode
       // double-mount or a redundant load) needs no reconnect.
       if (collabPageId === pageId && getCollab().status === "synced") {
@@ -532,7 +533,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabHandle = null;
       }
       collabPageId = pageId;
-      setCollab({ status: "connecting", synced: false, error: null });
+      setCollab({ status: "connecting", synced: false, error: null, presence: [] });
 
       return new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -549,6 +550,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             doc,
             token,
             url,
+            user,
+            onPresenceChange: (users) => { setCollab({ presence: users }); },
             onSynced: (isSynced) => {
               if (!isSynced) return;
               // The server has hydrated the doc; `observeDeep` already
@@ -584,7 +587,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabHandle = null;
       }
       collabPageId = null;
-      setCollab({ status: "idle", synced: false, error: null });
+      setCollab({ status: "idle", synced: false, error: null, presence: [] });
     },
   }));
 

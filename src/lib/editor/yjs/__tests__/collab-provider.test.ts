@@ -13,6 +13,7 @@ interface MockProviderInstance {
   configuration: Record<string, unknown>;
   synced: boolean;
   destroy: ReturnType<typeof vi.fn>;
+  setAwarenessField: ReturnType<typeof vi.fn>;
 }
 const { instances } = vi.hoisted(() => ({ instances: [] as MockProviderInstance[] }));
 
@@ -21,6 +22,7 @@ vi.mock("@hocuspocus/provider", () => {
     configuration: Record<string, unknown>;
     synced = false;
     destroy = vi.fn();
+    setAwarenessField = vi.fn();
     constructor(config: Record<string, unknown>) {
       this.configuration = config;
       instances.push(this);
@@ -35,6 +37,7 @@ import {
   resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
 } from "@/lib/editor/yjs/collab-provider";
+import { colorForUserId } from "@/lib/editor/yjs/presence";
 
 beforeEach(() => {
   instances.length = 0;
@@ -135,5 +138,73 @@ describe("createCollabProvider", () => {
     const handle = createCollabProvider({ pageId: "p", doc, token: "t" });
     handle.destroy();
     expect(instances[0]!.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  describe("presence (C4d)", () => {
+    it("writes the local awareness identity once when a user is provided", () => {
+      const doc = new Y.Doc();
+      createCollabProvider({
+        pageId: "p",
+        doc,
+        token: "t",
+        user: { id: "user-1", email: "jane@example.com" },
+      });
+
+      expect(instances[0]!.setAwarenessField).toHaveBeenCalledTimes(1);
+      expect(instances[0]!.setAwarenessField).toHaveBeenCalledWith("user", {
+        id: "user-1",
+        name: "jane",
+        color: colorForUserId("user-1"),
+      });
+    });
+
+    it("skips the awareness write when no user is provided", () => {
+      const doc = new Y.Doc();
+      createCollabProvider({ pageId: "p", doc, token: "t" });
+      expect(instances[0]!.setAwarenessField).not.toHaveBeenCalled();
+    });
+
+    it("prefers a metadata name over the email local-part", () => {
+      const doc = new Y.Doc();
+      createCollabProvider({
+        pageId: "p",
+        doc,
+        token: "t",
+        user: { id: "user-1", email: "jane@example.com", name: "Jane Doe" },
+      });
+      expect(instances[0]!.setAwarenessField).toHaveBeenCalledWith(
+        "user",
+        expect.objectContaining({ name: "Jane Doe" }),
+      );
+    });
+
+    it("forwards onPresenceChange with the local client excluded", () => {
+      const doc = new Y.Doc();
+      const onPresenceChange = vi.fn();
+      createCollabProvider({ pageId: "p", doc, token: "t", onPresenceChange });
+
+      const cfg = instances[0]!.configuration as {
+        onAwarenessChange: (d: { states: unknown[] }) => void;
+      };
+      cfg.onAwarenessChange({
+        states: [
+          { clientId: doc.clientID, user: { id: "self", name: "Me", color: "#000000" } },
+          { clientId: doc.clientID + 1, user: { id: "peer", name: "Peer", color: "#111111" } },
+        ],
+      });
+
+      expect(onPresenceChange).toHaveBeenCalledWith([
+        { clientId: doc.clientID + 1, id: "peer", name: "Peer", color: "#111111" },
+      ]);
+    });
+
+    it("is a no-op when onPresenceChange is not provided", () => {
+      const doc = new Y.Doc();
+      createCollabProvider({ pageId: "p", doc, token: "t" });
+      const cfg = instances[0]!.configuration as {
+        onAwarenessChange: (d: { states: unknown[] }) => void;
+      };
+      expect(() => { cfg.onAwarenessChange({ states: [] }); }).not.toThrow();
+    });
   });
 });
