@@ -12,6 +12,19 @@ interface ImportMetaEnv {
    * window.location.origin). See src/lib/editor/canonical-origin.ts.
    */
   readonly VITE_EDITOR_CANONICAL_ORIGIN?: string;
+  /**
+   * When exactly `"true"`, mounts the Y.Doc-backed collaborative editor store
+   * instead of the default Immer store. Default OFF. See
+   * src/lib/editor/yjs/flag.ts.
+   */
+  readonly VITE_YJS_EDITOR?: string;
+  /**
+   * Websocket URL of the C3b Hocuspocus collab service (e.g.
+   * wss://collab.example.com). Only consumed in the flag-ON provider path;
+   * unset falls back to `ws://localhost:1234` for local dev. See
+   * src/lib/editor/yjs/collab-provider.ts.
+   */
+  readonly VITE_COLLAB_URL?: string;
 }
 
 interface ImportMeta {
