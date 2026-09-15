@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Advanced tab panel (admin-only): wires hooks + PanelGroup factories from ./advanced/* for full-page v1 import, ownership transfer, GitHub check, cookie/tracking settings, media migration, and colour maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "a738ac364cc1",
+  "reviewed_hash": "a66e77e538c3",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a738ac364cc1" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a66e77e538c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,7 +93,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - Blog-post import reports per-post outcomes: `saveBlogPost` resolves `false` on failure and NEVER rejects, so the outcome has to be counted off the results array. Success toasts only when `ok > 0`; failures get their own error toast. A bare `.catch` here is dead code and "Imported 0 blog posts." would toast as a success (C9).
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
-- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
+- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. `useGithubRepoStatus` is called with `page.id` so its page-scoped `/check-repo` probe can be authorized server-side.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

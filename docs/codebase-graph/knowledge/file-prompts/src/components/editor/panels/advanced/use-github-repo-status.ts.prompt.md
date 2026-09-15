@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/use-github-repo-status.ts",
-  "purpose": "Debounced GitHub repo-existence check hook for AdvancedPanel's GitHub group.",
+  "purpose": "Debounced GitHub repo-existence check hook for AdvancedPanel's GitHub group; sends the current pageId so the page-scoped /check-repo endpoint can authorize the caller.",
   "confidence": "verified",
-  "reviewed_hash": "d5e4be0565d0",
+  "reviewed_hash": "43863187404f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-github-repo-status.ts" language="ts" blast_radius="medium" current_hash="d5e4be0565d0" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-github-repo-status.ts" language="ts" blast_radius="medium" current_hash="43863187404f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,6 +54,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+`/api/v1/check-repo` is page-scoped (authorizeOwnership), so `pageId` is a required argument and is sent in the POST body alongside `repoName`; both are effect dependencies. The response is `{ exists }` (the server no longer echoes `owner`). The probe is debounced 500ms and cancelled on unmount or arg change to avoid stale status.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
