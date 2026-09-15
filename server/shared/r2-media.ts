@@ -528,10 +528,11 @@ export async function listKeysByPrefix(prefix: string): Promise<string[]> {
 
 /**
  * Delete media objects by key. S3 `DeleteObjects` accepts up to 1000 keys per
- * request, so larger lists are chunked. Returns the number of keys the
- * bucket actually confirmed as deleted (`response.Deleted`), NOT the number
- * submitted — a per-key S3 failure (`response.Errors`, e.g. AccessDenied) is
- * logged with the failed keys rather than silently counted as deleted, so
+ * request, so larger lists are chunked. Returns the number of keys submitted
+ * minus any per-key failures (`response.Errors`, e.g. AccessDenied) — NOT
+ * `response.Deleted?.length`, which is AWS-verbose-mode semantics that R2
+ * doesn't reliably populate on success (a fully-successful cleanup could
+ * report 0 deleted). Errors are still logged with the failed keys, so
  * callers reporting this count to a user never overstate what was removed.
  */
 export async function deleteMediaObjects(keys: string[]): Promise<number> {
@@ -547,7 +548,7 @@ export async function deleteMediaObjects(keys: string[]): Promise<number> {
         Delete: { Objects: batch.map((Key) => ({ Key })) },
       }),
     );
-    deleted += response.Deleted?.length ?? 0;
+    deleted += batch.length - (response.Errors?.length ?? 0);
     if (response.Errors && response.Errors.length > 0) {
       getLogger().error(
         { errors: response.Errors.map((e) => ({ key: e.Key, code: e.Code, message: e.Message })) },

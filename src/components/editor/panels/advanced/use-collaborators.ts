@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 import {
   listCollaborators,
   addCollaborator,
@@ -25,22 +26,39 @@ export type CollaboratorRole = "viewer" | "editor";
 export function useCollaborators(pageId: string) {
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState<CollaboratorRole>("editor");
   const [adding, setAdding] = useState(false);
 
   // Imperative refresh after a mutation. The mount effect below owns the
-  // cancel-guarded initial load; this one just re-pulls the current list.
+  // cancel-guarded initial load; this one just re-pulls the current list. Both
+  // read paths need a `.catch` (C-LOW): an unhandled rejection here previously
+  // left the list silently stale/empty with no error surfaced.
   const reload = useCallback((): void => {
-    void listCollaborators(pageId).then(setCollaborators);
+    setLoadError(null);
+    void listCollaborators(pageId)
+      .then(setCollaborators)
+      .catch((err: unknown) => {
+        logger.error("Failed to reload collaborators", { pageId, error: err });
+        setLoadError("Could not load collaborators. Please try again.");
+        toast.error("Could not load collaborators. Please try again.");
+      });
   }, [pageId]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadError(null);
     void listCollaborators(pageId)
       .then((rows) => {
         if (!cancelled) setCollaborators(rows);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        logger.error("Failed to load collaborators", { pageId, error: err });
+        setLoadError("Could not load collaborators. Please try again.");
+        toast.error("Could not load collaborators. Please try again.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -120,6 +138,8 @@ export function useCollaborators(pageId: string) {
   return {
     collaborators,
     loading,
+    loadError,
+    reload,
     newEmail,
     setNewEmail,
     newRole,

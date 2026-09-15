@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/transcode-video.ts",
   "purpose": "Re-encode uploaded videos with bounded probe and ffmpeg execution.",
   "confidence": "verified",
-  "reviewed_hash": "07d7c3f0af6f",
+  "reviewed_hash": "bdaf4f17e6a5",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="07d7c3f0af6f" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="bdaf4f17e6a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

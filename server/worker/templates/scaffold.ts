@@ -776,8 +776,10 @@ export function generateLlmsTxt(
 
   const title = clean(pageData.seo_title ?? pageData.title) || "Website";
   const description = clean(pageData.seo_description ?? pageData.tagline);
-  const canonicalUrl = typeof pageData.canonical_url === "string" ? pageData.canonical_url : "";
-  const domain = canonicalUrl.replace(/\/+$/, "");
+  // Route through normalizeSiteBaseUrl (same normalizer as sitemap/robots/index) so
+  // llms.txt links are absolute + consistent with the other emitters, not just
+  // trailing-slash-stripped.
+  const domain = normalizeSiteBaseUrl(pageData.canonical_url as string | undefined);
   const home = domain || "/";
 
   const lines: string[] = [`# ${title}`, ""];

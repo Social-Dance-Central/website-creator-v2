@@ -6,7 +6,7 @@
   "path": "server/worker/services/favicon-asset.ts",
   "purpose": "Builds the exported root /favicon.ico from the site's REAL favicon (same source as the <link rel=icon>, via resolveRawFavicon), downloading absolute R2 URLs, reusing embedded /media files, or decoding data: URIs — falling back to the bundled SDC default so /favicon.ico always exists.",
   "confidence": "heuristic",
-  "reviewed_hash": "e894c4220b82",
+  "reviewed_hash": "e8eca777c417",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="e894c4220b82" review_status="verified">
+<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="e8eca777c417" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -82,15 +82,29 @@ function readContained(base: string, rel: string): Buffer {
   return readFileSync(abs);
 }
 
-/** Decode a `data:` URI's payload into bytes (base64 or percent-encoded). */
+/**
+ * Decode a `data:` URI's payload into bytes (base64 or percent-encoded). Unlike the
+ * http(s) branch (safeFetch's `maxBytes`), nothing upstream bounds a `data:` URI's
+ * size, so an oversized payload must be rejected here — otherwise it decodes whole
+ * into RAM regardless of MAX_FAVICON_BYTES. Base64 expands ~4/3 over its source
+ * bytes, so a char-length pre-check catches most oversized payloads before the
+ * allocation; the decoded-length check below is the exact backstop.
+ */
 function decodeDataUri(uri: string): Buffer {
   const comma = uri.indexOf(",");
   if (comma === -1) throw new Error("malformed data: URI");
   const meta = uri.slice(5, comma);
   const payload = uri.slice(comma + 1);
-  return meta.includes(";base64")
+  if (payload.length > MAX_FAVICON_BYTES * 2) {
+    throw new Error("data: favicon exceeds size limit");
+  }
+  const bytes = meta.includes(";base64")
     ? Buffer.from(payload, "base64")
     : Buffer.from(decodeURIComponent(payload), "utf8");
+  if (bytes.length > MAX_FAVICON_BYTES) {
+    throw new Error("data: favicon exceeds size limit");
+  }
+  return bytes;
 }
 
 /**
