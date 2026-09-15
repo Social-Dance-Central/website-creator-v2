@@ -293,8 +293,10 @@ describe("deleteMediaObjects", () => {
     expect(s3SendMock).not.toHaveBeenCalled();
   });
 
-  it("returns the count of keys submitted for deletion", async () => {
-    s3SendMock.mockResolvedValueOnce({});
+  it("returns the count of keys the bucket confirmed as deleted", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Deleted: [{ Key: "key1" }, { Key: "key2" }, { Key: "key3" }],
+    });
 
     const count = await deleteMediaObjects(["key1", "key2", "key3"]);
 
@@ -303,7 +305,10 @@ describe("deleteMediaObjects", () => {
   });
 
   it("chunks large key batches into groups of 1000", async () => {
-    s3SendMock.mockResolvedValue({});
+    s3SendMock.mockImplementation((command: unknown) => {
+      const objects = (command as { Delete: { Objects: { Key: string }[] } }).Delete.Objects;
+      return Promise.resolve({ Deleted: objects.map(({ Key }) => ({ Key })) });
+    });
 
     const keys = Array.from({ length: 1500 }, (_, i) => `key${String(i)}`);
     const count = await deleteMediaObjects(keys);
@@ -311,6 +316,17 @@ describe("deleteMediaObjects", () => {
     expect(count).toBe(1500);
     // Should be called twice: batch of 1000 + batch of 500
     expect(s3SendMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not count per-key S3 failures as deleted and logs them", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Deleted: [{ Key: "key1" }],
+      Errors: [{ Key: "key2", Code: "AccessDenied", Message: "Access Denied" }],
+    });
+
+    const count = await deleteMediaObjects(["key1", "key2"]);
+
+    expect(count).toBe(1);
   });
 });
 

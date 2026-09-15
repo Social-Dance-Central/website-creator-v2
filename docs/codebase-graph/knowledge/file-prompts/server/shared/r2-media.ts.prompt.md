@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "8e893002b1cc",
+  "reviewed_hash": "c9175c47ce30",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="8e893002b1cc" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="c9175c47ce30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogPostContent.tsx",
   "purpose": "Render a full blog post article with featured image, metadata, tags, and SafeHtml-rendered markdown body.",
   "confidence": "verified",
-  "reviewed_hash": "3576e285acbf",
+  "reviewed_hash": "ddcc005373f1",
   "symbols": {
     "BlogPostContent": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="3576e285acbf" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" blast_radius="medium" current_hash="ddcc005373f1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,9 +40,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

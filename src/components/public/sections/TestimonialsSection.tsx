@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import type { PublicTestimonial } from "@/lib/public/section-items";
 
 interface TestimonialColors {
@@ -50,7 +50,7 @@ export default function TestimonialsSection({
               style={
                 {
                   "--tw-ring-color": effectiveColors?.primary
-                    ? `${toCSS(effectiveColors.primary)}33`
+                    ? withAlpha(effectiveColors.primary, 20)
                     : undefined,
                 } as React.CSSProperties
               }
@@ -61,10 +61,10 @@ export default function TestimonialsSection({
               style={
                 {
                   backgroundColor: effectiveColors?.primary
-                    ? `${toCSS(effectiveColors.primary)}33`
+                    ? withAlpha(effectiveColors.primary, 20)
                     : undefined,
                   "--tw-ring-color": effectiveColors?.primary
-                    ? `${toCSS(effectiveColors.primary)}1a`
+                    ? withAlpha(effectiveColors.primary, 10)
                     : undefined,
                 } as React.CSSProperties
               }
@@ -122,7 +122,7 @@ export default function TestimonialsSection({
               style={
                 {
                   color: effectiveColors?.cardText
-                    ? `${toCSS(effectiveColors.cardText)}cc`
+                    ? withAlpha(effectiveColors.cardText, 80)
                     : undefined,
                   "--link-color": effectiveColors?.primary
                     ? toCSS(effectiveColors.primary)
