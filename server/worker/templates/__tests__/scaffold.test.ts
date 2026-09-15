@@ -43,6 +43,7 @@ import {
   canonicalHostFromUrl,
   generateLlmsTxt,
   toCssColor,
+  resolveRawFavicon,
 } from "../scaffold.js";
 
 describe("JSON-LD HTML boundary", () => {
@@ -741,7 +742,9 @@ describe("generateIndexHtml", () => {
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
   });
 
-  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+  it("points <link rel=icon> at the resolved favicon source, never at the root /favicon.ico", () => {
+    // /favicon.ico IS emitted (per-site, by buildFaviconIcoFile) but the <link> must
+    // reference the real favicon source directly, not the root probe path.
     const html = generateIndexHtml({});
     expect(html).not.toContain('href="/favicon.ico"');
   });
@@ -750,6 +753,13 @@ describe("generateIndexHtml", () => {
     const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
     expect(html).toContain('rel="icon"');
     expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("resolveRawFavicon honours siteConfig.favicon → page.favicon → page.logo → empty", () => {
+    expect(resolveRawFavicon({ favicon: "p.png", logo: "l.png" }, { favicon: "cfg.png" })).toBe("cfg.png");
+    expect(resolveRawFavicon({ favicon: "p.png", logo: "l.png" })).toBe("p.png");
+    expect(resolveRawFavicon({ logo: "l.png" })).toBe("l.png");
+    expect(resolveRawFavicon({})).toBe("");
   });
 
   it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {

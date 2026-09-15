@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "4f12ae3971bb",
+  "reviewed_hash": "cc8f51343661",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4f12ae3971bb" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="cc8f51343661" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -170,7 +170,8 @@
 - [fn] sanitizeGoogleAdsId — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
 - [fn] sanitizeConversionLabel — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
 - [fn] generateGoogleTagsSnippet — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] resolveRawFavicon (exported) — Resolve the raw favicon reference for a page, in priority order: explicit siteConfig.favicon → the page's own favicon → the page's logo. [docstring]
+- [fn] normalizeFaviconPath (exported) — Ensures favicon path starts with '/' or is absolute. [verified]
 - [fn] normalizeSiteBaseUrl — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
 - [fn] faviconMimeType — Infer the favicon MIME type from its URL extension. [verified]
 - [fn] generateSitemapXml (exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. [verified]
@@ -196,7 +197,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/services/favicon-asset.ts::resolveFaviconBytes (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

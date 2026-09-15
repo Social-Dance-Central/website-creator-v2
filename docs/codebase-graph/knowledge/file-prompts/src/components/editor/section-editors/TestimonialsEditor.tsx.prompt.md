@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TestimonialsEditor.tsx",
   "purpose": "Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.",
   "confidence": "verified",
-  "reviewed_hash": "cb7dcc2fc208",
+  "reviewed_hash": "dc6e6fff44fe",
   "symbols": {
     "TestimonialsEditor": {
       "purpose": "Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="cb7dcc2fc208" review_status="verified">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="dc6e6fff44fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -78,6 +78,7 @@ Line 45: `key={index}` on the Card — React list keys by array index can cause 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx
+- src/components/editor/section-editors/__tests__/upload-page-id.regression.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx`

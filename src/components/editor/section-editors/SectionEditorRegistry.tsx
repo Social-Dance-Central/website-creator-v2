@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import type { ComponentType, LazyExoticComponent } from "react";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SECTION_TYPE } from "@/constants/section-types";
 import type { SectionTypeValue } from "@/constants/section-types";
 
@@ -20,28 +21,28 @@ type RegisteredEditor = LazyExoticComponent<ComponentType<EditorProps>>;
 
 /** Exhaustive editor registry; concrete lazy imports are checked against EditorProps. */
 const SECTION_EDITORS = {
-  [SECTION_TYPE.ABOUT]: lazy(() => import("./AboutEditor")),
-  [SECTION_TYPE.LOCATION]: lazy(() => import("./LocationEditor")),
-  [SECTION_TYPE.HIGHLIGHTS]: lazy(() => import("./HighlightsEditor")),
-  [SECTION_TYPE.INFO]: lazy(() => import("./InfoEditor")),
-  [SECTION_TYPE.ATTRIBUTES]: lazy(() => import("./AttributesEditor")),
-  [SECTION_TYPE.TESTIMONIALS]: lazy(() => import("./TestimonialsEditor")),
-  [SECTION_TYPE.IMAGE]: lazy(() => import("./ImageSectionEditor")),
-  [SECTION_TYPE.VIDEO]: lazy(() => import("./VideoEditor")),
-  [SECTION_TYPE.LINKS]: lazy(() => import("./LinksEditor")),
-  [SECTION_TYPE.BUTTON]: lazy(() => import("./ButtonEditor")),
-  [SECTION_TYPE.DOWNLOADS]: lazy(() => import("./DownloadsEditor")),
-  [SECTION_TYPE.ENHANCED_GALLERY]: lazy(() => import("./EnhancedGalleryEditor")),
-  [SECTION_TYPE.COUNTDOWN]: lazy(() => import("./CountdownEditor")),
-  [SECTION_TYPE.DETAILS]: lazy(() => import("./DetailsEditor")),
-  [SECTION_TYPE.PRICING]: lazy(() => import("./PricingEditor")),
-  [SECTION_TYPE.FORM]: lazy(() => import("./FormEditor")),
-  [SECTION_TYPE.BLOG]: lazy(() => import("./BlogSectionEditor")),
-  [SECTION_TYPE.HTML_BLOCK]: lazy(() => import("./HtmlBlockEditor")),
-  [SECTION_TYPE.SCRIPT]: lazy(() => import("./ScriptEditor")),
-  [SECTION_TYPE.SHORTCODE]: lazy(() => import("./ShortcodeEditor")),
-  [SECTION_TYPE.TICKET_TAILOR]: lazy(() => import("./TicketTailorEditor")),
-  [SECTION_TYPE.HERO]: lazy(() => import("./HeroSectionEditor")),
+  [SECTION_TYPE.ABOUT]: lazyWithReload(() => import("./AboutEditor")),
+  [SECTION_TYPE.LOCATION]: lazyWithReload(() => import("./LocationEditor")),
+  [SECTION_TYPE.HIGHLIGHTS]: lazyWithReload(() => import("./HighlightsEditor")),
+  [SECTION_TYPE.INFO]: lazyWithReload(() => import("./InfoEditor")),
+  [SECTION_TYPE.ATTRIBUTES]: lazyWithReload(() => import("./AttributesEditor")),
+  [SECTION_TYPE.TESTIMONIALS]: lazyWithReload(() => import("./TestimonialsEditor")),
+  [SECTION_TYPE.IMAGE]: lazyWithReload(() => import("./ImageSectionEditor")),
+  [SECTION_TYPE.VIDEO]: lazyWithReload(() => import("./VideoEditor")),
+  [SECTION_TYPE.LINKS]: lazyWithReload(() => import("./LinksEditor")),
+  [SECTION_TYPE.BUTTON]: lazyWithReload(() => import("./ButtonEditor")),
+  [SECTION_TYPE.DOWNLOADS]: lazyWithReload(() => import("./DownloadsEditor")),
+  [SECTION_TYPE.ENHANCED_GALLERY]: lazyWithReload(() => import("./EnhancedGalleryEditor")),
+  [SECTION_TYPE.COUNTDOWN]: lazyWithReload(() => import("./CountdownEditor")),
+  [SECTION_TYPE.DETAILS]: lazyWithReload(() => import("./DetailsEditor")),
+  [SECTION_TYPE.PRICING]: lazyWithReload(() => import("./PricingEditor")),
+  [SECTION_TYPE.FORM]: lazyWithReload(() => import("./FormEditor")),
+  [SECTION_TYPE.BLOG]: lazyWithReload(() => import("./BlogSectionEditor")),
+  [SECTION_TYPE.HTML_BLOCK]: lazyWithReload(() => import("./HtmlBlockEditor")),
+  [SECTION_TYPE.SCRIPT]: lazyWithReload(() => import("./ScriptEditor")),
+  [SECTION_TYPE.SHORTCODE]: lazyWithReload(() => import("./ShortcodeEditor")),
+  [SECTION_TYPE.TICKET_TAILOR]: lazyWithReload(() => import("./TicketTailorEditor")),
+  [SECTION_TYPE.HERO]: lazyWithReload(() => import("./HeroSectionEditor")),
   // section-scaffold:editor-registry
 } satisfies Record<EditableSectionType, RegisteredEditor>;
 

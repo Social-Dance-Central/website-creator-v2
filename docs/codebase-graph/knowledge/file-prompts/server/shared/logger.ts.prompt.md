@@ -66,6 +66,7 @@
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/web/middleware/error-handler.ts (imports, medium)
 - <- server/web/middleware/request-context.ts (imports, medium)
 - <- server/web/middleware/request-logger.ts (imports, medium)
-- <- server/web/routes/diagnostics.ts (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

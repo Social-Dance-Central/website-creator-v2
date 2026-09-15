@@ -6,12 +6,13 @@ import { toStr } from "@/lib/public/coerce";
 
 interface ImageSectionEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
   sections?: LinkTargetOption[];
 }
 
-export default function ImageSectionEditor({ sectionId, content, onContentChange, sections }: ImageSectionEditorProps) {
+export default function ImageSectionEditor({ pageId, content, onContentChange, sections }: ImageSectionEditorProps) {
   const str = (key: string): string => toStr(content[key]);
 
   return (
@@ -20,7 +21,7 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
         label="Image"
         value={str("image")}
         onChange={(url) => { onContentChange({ image: url }); }}
-        pageId={sectionId}
+        pageId={pageId}
       />
 
       <FieldRow label="Caption (optional)">

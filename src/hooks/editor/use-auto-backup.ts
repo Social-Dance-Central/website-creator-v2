@@ -90,8 +90,13 @@ export function useAutoBackup(
         const backup: BackupEntry | null = saveBackup(pageId, page);
         if (backup) {
           setLastBackupTime(new Date(backup.timestamp));
-          previousPageRef.current = page;
         }
+        // Advance the baseline even when the write FAILED (e.g. localStorage
+        // quota exceeded). Otherwise every later edit re-attempts the same
+        // failing setItem, re-logs, and re-toggles isBackingUp — a per-edit
+        // re-render storm that has contributed to editor crashes. A genuine new
+        // edit still produces a fresh page object and gets its own attempt.
+        previousPageRef.current = page;
         setIsBackingUp(false);
         debounceTimerRef.current = null;
       }, debounceMs);

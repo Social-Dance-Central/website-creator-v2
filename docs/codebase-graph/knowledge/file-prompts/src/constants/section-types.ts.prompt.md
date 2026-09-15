@@ -69,6 +69,7 @@
 - <- src/components/public/sections/section-loaders.ts (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/constants/defaults.ts (imports, medium)
+- <- src/lib/section-layout-matrix.ts (imports, medium)
 - <- src/schemas/section-content.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

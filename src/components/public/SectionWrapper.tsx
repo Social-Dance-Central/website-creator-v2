@@ -65,6 +65,11 @@ interface SectionWrapperProps {
   cardEffectStyle?: string;
   /** Card chrome style: default (bordered) or borderless */
   cardStyle?: "default" | "borderless";
+  /** True when this card hosts a live third-party embed (cross-origin iframe /
+   *  injected script). Suppresses the GPU-compositing card chrome
+   *  (`backdrop-blur`, transform "lift") that flickers over a constantly-
+   *  repainting iframe on some GPUs, while keeping border/fill/glow/radius. */
+  hostsEmbed?: boolean;
   /** Max-width class for the `card` layout's inner container (default "max-w-4xl").
    *  Widened for content that needs more room, e.g. 4-up pricing on wide screens. */
   cardMaxWidthClass?: string;
@@ -222,6 +227,7 @@ export function SectionWrapper({
   cardEffectStyle,
   cardStyle = "default",
   cardMaxWidthClass = "max-w-4xl",
+  hostsEmbed = false,
   gridSpanClass,
   gridOverlay,
   isPreview = false,
@@ -243,6 +249,10 @@ export function SectionWrapper({
   const entranceAnim = `${entranceClass} ${speedClass}`.trim();
 
   const isBorderless = cardStyle === "borderless";
+  // Embed-hosting cards keep their frame (border/fill/glow/radius) but drop the
+  // GPU-compositing chrome (backdrop-blur + transform "lift") that flickers when
+  // layered over a live, constantly-repainting cross-origin iframe on some GPUs.
+  const embedSafe = hostsEmbed && !isBorderless;
   const effectStyle = cardEffectStyle ?? "shadow-medium";
   const isGlow = effectStyle.startsWith("glow-");
   const glowIntensity = isGlow ? effectStyle.replace("glow-", "") : "";
@@ -356,7 +366,7 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 md:p-6 hover-lift-effect`
+              : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 md:p-6${embedSafe ? "" : " hover-lift-effect"}`
           } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
           style={
             {
@@ -404,7 +414,7 @@ export function SectionWrapper({
               className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
-                  : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8 hover-lift-effect`
+                  : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
               } ${entranceAnim} scroll-mt-24 ${suppressCardEffect ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {

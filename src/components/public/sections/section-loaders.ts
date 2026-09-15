@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SECTION_TYPE } from "@/constants/section-types";
 import type { SectionTypeValue } from "@/constants/section-types";
 
@@ -38,28 +38,28 @@ export const SECTION_LOADERS = {
   // section-scaffold:public-loader
 } satisfies Record<RenderedSectionType, () => Promise<unknown>>;
 
-export const AboutSection = lazy(SECTION_LOADERS[SECTION_TYPE.ABOUT]);
-export const HighlightsSection = lazy(SECTION_LOADERS[SECTION_TYPE.HIGHLIGHTS]);
-export const InfoSection = lazy(SECTION_LOADERS[SECTION_TYPE.INFO]);
-export const AttributesSection = lazy(SECTION_LOADERS[SECTION_TYPE.ATTRIBUTES]);
-export const TestimonialsSection = lazy(SECTION_LOADERS[SECTION_TYPE.TESTIMONIALS]);
-export const BlogSection = lazy(SECTION_LOADERS[SECTION_TYPE.BLOG]);
-export const CountdownSection = lazy(SECTION_LOADERS[SECTION_TYPE.COUNTDOWN]);
-export const ImageSection = lazy(SECTION_LOADERS[SECTION_TYPE.IMAGE]);
-export const VideoSection = lazy(SECTION_LOADERS[SECTION_TYPE.VIDEO]);
-export const DownloadsSection = lazy(SECTION_LOADERS[SECTION_TYPE.DOWNLOADS]);
-export const LinksSection = lazy(SECTION_LOADERS[SECTION_TYPE.LINKS]);
-export const ButtonSection = lazy(SECTION_LOADERS[SECTION_TYPE.BUTTON]);
-export const EnhancedGallerySection = lazy(SECTION_LOADERS[SECTION_TYPE.ENHANCED_GALLERY]);
-export const LocationSection = lazy(SECTION_LOADERS[SECTION_TYPE.LOCATION]);
-export const DetailsSection = lazy(SECTION_LOADERS[SECTION_TYPE.DETAILS]);
-export const PricingSection = lazy(SECTION_LOADERS[SECTION_TYPE.PRICING]);
-export const FormSection = lazy(SECTION_LOADERS[SECTION_TYPE.FORM]);
-export const TicketTailorSection = lazy(SECTION_LOADERS[SECTION_TYPE.TICKET_TAILOR]);
-export const HtmlBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HTML_BLOCK]);
-export const ScriptSection = lazy(SECTION_LOADERS[SECTION_TYPE.SCRIPT]);
-export const ShortcodeSection = lazy(SECTION_LOADERS[SECTION_TYPE.SHORTCODE]);
-export const HeroBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HERO]);
+export const AboutSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.ABOUT]);
+export const HighlightsSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HIGHLIGHTS]);
+export const InfoSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.INFO]);
+export const AttributesSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.ATTRIBUTES]);
+export const TestimonialsSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.TESTIMONIALS]);
+export const BlogSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.BLOG]);
+export const CountdownSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.COUNTDOWN]);
+export const ImageSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.IMAGE]);
+export const VideoSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.VIDEO]);
+export const DownloadsSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.DOWNLOADS]);
+export const LinksSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.LINKS]);
+export const ButtonSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.BUTTON]);
+export const EnhancedGallerySection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.ENHANCED_GALLERY]);
+export const LocationSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.LOCATION]);
+export const DetailsSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.DETAILS]);
+export const PricingSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.PRICING]);
+export const FormSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.FORM]);
+export const TicketTailorSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.TICKET_TAILOR]);
+export const HtmlBlockSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HTML_BLOCK]);
+export const ScriptSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SCRIPT]);
+export const ShortcodeSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SHORTCODE]);
+export const HeroBlockSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HERO]);
 // section-scaffold:public-component
 
 let sectionChunksWarmed = false;

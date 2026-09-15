@@ -53,13 +53,27 @@ export async function loadExportArtifact(jobId: string, key: string): Promise<Ex
   const manifest = local ? await readFile(join(local, jobId, "manifest.json")) : await readObject(key, 2 * 1024 * 1024);
   if (manifest.length > 2 * 1024 * 1024) throw new Error("Artifact manifest too large");
   const entries = manifestSchema.parse(JSON.parse(manifest.toString()));
+  // Fetch bodies in parallel batches. A serial per-file GET dominated publish
+  // time (~200 files × one R2 round-trip ≈ 30s — the whole slow-publish stall);
+  // BATCH_SIZE mirrors the concurrency the upload side already uses in
+  // generate-export.ts. Batches run in order and Promise.all preserves order, so
+  // the returned file list and the cumulative byte-budget accounting are
+  // unchanged from the old serial loop.
+  const READ_BATCH_SIZE = 10;
   const files: ExportFile[] = []; let total = 0;
-  for (const entry of entries) {
-    if (!safePath(entry.path)) throw new Error("Unsafe artifact path");
-    const body = local ? await readFile(join(local, jobId, "site", entry.path)) : await readObject(`exports/${jobId}/${entry.path}`, 50 * 1024 * 1024);
-    total += body.length;
-    if (total > 256 * 1024 * 1024) throw new Error("GitHub artifact exceeds the worker memory budget");
-    files.push({ path: entry.path, encoding: entry.encoding, content: body.toString(entry.encoding === "base64" ? "base64" : "utf8") });
+  for (let i = 0; i < entries.length; i += READ_BATCH_SIZE) {
+    const loaded = await Promise.all(
+      entries.slice(i, i + READ_BATCH_SIZE).map(async (entry) => {
+        if (!safePath(entry.path)) throw new Error("Unsafe artifact path");
+        const body = local ? await readFile(join(local, jobId, "site", entry.path)) : await readObject(`exports/${jobId}/${entry.path}`, 50 * 1024 * 1024);
+        return { entry, body };
+      }),
+    );
+    for (const { entry, body } of loaded) {
+      total += body.length;
+      if (total > 256 * 1024 * 1024) throw new Error("GitHub artifact exceeds the worker memory budget");
+      files.push({ path: entry.path, encoding: entry.encoding, content: body.toString(entry.encoding === "base64" ? "base64" : "utf8") });
+    }
   }
   return files;
 }

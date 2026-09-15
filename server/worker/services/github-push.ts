@@ -125,8 +125,28 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
       HOME: scratch,
     };
 
-    const runGit = (args: string[], cwd: string) =>
-      execFileAsync("git", args, { cwd, env: gitEnv, timeout: GIT_TIMEOUT_MS, maxBuffer: GIT_MAX_BUFFER });
+    // INSTRUMENTATION: time every git subcommand so a slow publish can be pinned
+    // to a specific step (clone vs push) from the logs alone — the push subprocess
+    // can stay alive long after GitHub has the objects (its `pushed_at` updates
+    // immediately) while the HTTP response is held open, e.g. secondary-rate-limit
+    // backoff. `extraEnv` lets the caller layer on git's own tracing for one call.
+    const runGit = async (args: string[], cwd: string, extraEnv?: NodeJS.ProcessEnv) => {
+      const gitCmd = args[0];
+      const startedAt = Date.now();
+      try {
+        const out = await execFileAsync("git", args, {
+          cwd,
+          env: extraEnv ? { ...gitEnv, ...extraEnv } : gitEnv,
+          timeout: GIT_TIMEOUT_MS,
+          maxBuffer: GIT_MAX_BUFFER,
+        });
+        getLogger().info({ gitCmd, durationMs: Date.now() - startedAt }, "git step complete");
+        return out;
+      } catch (err) {
+        getLogger().warn({ gitCmd, durationMs: Date.now() - startedAt }, "git step failed");
+        throw err;
+      }
+    };
 
     // 1. Shallow-clone the target branch. The repo must already exist with an
     //    initialized branch — repos are not created automatically (the App lacks
@@ -166,9 +186,25 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     const { stdout: newSha } = await runGit(["rev-parse", "HEAD"], repoDir);
     const sha = newSha.trim();
 
-    await runGit(["push", "origin", `HEAD:${branch}`], repoDir);
+    // Deep HTTP tracing for the push, opt-in via GITHUB_PUSH_TRACE (read straight
+    // from process.env — NOT the worker env module — so the unit test that imports
+    // this service without a full worker env still loads). GIT_TRACE2 timestamps
+    // each phase; GIT_CURL_VERBOSE surfaces the /git-receive-pack POST + how long
+    // GitHub takes to answer. Trace goes to the subprocess stderr, which we log.
+    const pushTrace = process.env.GITHUB_PUSH_TRACE
+      ? { GIT_TRACE2: "1", GIT_CURL_VERBOSE: "1", GIT_TRACE_CURL_NO_DATA: "1" }
+      : undefined;
+    const pushStartedAt = Date.now();
+    const { stderr: pushStderr } = await runGit(["push", "origin", `HEAD:${branch}`], repoDir, pushTrace);
+    if (pushTrace && pushStderr) {
+      // Trim + redact: git echoes the askpass token into GIT_CURL_VERBOSE headers.
+      getLogger().info({ trace: redactToken(pushStderr, token).slice(-6000) }, "git push http trace");
+    }
 
-    getLogger().info({ commitSha: sha, fileCount: files.length }, "push succeeded");
+    getLogger().info(
+      { commitSha: sha, fileCount: files.length, pushDurationMs: Date.now() - pushStartedAt },
+      "push succeeded",
+    );
     return { success: true, commitSha: sha, commitUrl: `${repoUrl}/commit/${sha}`, repoUrl, fileCount: files.length };
   } catch (error) {
     // Redact the token defensively; git never puts it in argv/URL, but stderr is
@@ -178,6 +214,10 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     getLogger().error({ err: safe }, "push failed");
     return { success: false, fileCount: files.length, error: safe };
   } finally {
+    // Timed too: rmSync is synchronous, so a slow scratch delete would block the
+    // job between "push succeeded" and the "done" status write.
+    const cleanupStartedAt = Date.now();
     rmSync(scratch, { recursive: true, force: true });
+    getLogger().info({ durationMs: Date.now() - cleanupStartedAt }, "scratch cleanup complete");
   }
 }
