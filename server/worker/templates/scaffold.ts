@@ -1377,6 +1377,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
+import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
 import NotFound from "./NotFound";
 
 export default function BlogPost() {
@@ -1389,7 +1390,8 @@ export default function BlogPost() {
 
   const canonicalBase = (pageData as any).canonical_url?.replace(/\\/+$/, '');
   useDocumentHead({
-    title: post ? (post.seo_title || post.title) + ' | ' + ((pageData as any).title || '') : undefined,
+    // Shared with the baked export head (route-head.ts) — see buildBlogPostTitle.
+    title: post ? buildBlogPostTitle(post, pageData as any) : undefined,
     description: post?.seo_description || post?.excerpt,
     canonicalUrl: (canonicalBase && post) ? canonicalBase + '/blog/' + post.slug : undefined,
     fontHeading: styles.fontHeading,

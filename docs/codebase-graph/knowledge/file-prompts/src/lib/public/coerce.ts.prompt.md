@@ -46,6 +46,7 @@
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx::LocationEditor (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/lib/public/blog-post-title.ts::buildBlogPostTitle (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
 - <- src/schemas/button.ts::buttonConfigFromLinkItem (calls, medium)
@@ -56,6 +57,7 @@
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/lib/public/blog-post-title.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 - <- src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
