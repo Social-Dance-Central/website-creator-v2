@@ -45,8 +45,17 @@ import {
 import { isQuarantinedSection } from "@/schemas/section";
 import { applyPageToYDoc, yDocToPage, yMapToSection } from "@/lib/editor/yjs/page-ydoc";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
+import {
+  createCollabProvider,
+  type CollabProviderHandle,
+} from "@/lib/editor/yjs/collab-provider";
 
-import type { EditorState, EditorStore, EditorStoreApi } from "./editor-store.shared";
+import type {
+  CollabState,
+  EditorState,
+  EditorStore,
+  EditorStoreApi,
+} from "./editor-store.shared";
 import { ensureItemIds } from "./editor-store.shared";
 
 const META_KEY = "meta" as const;
@@ -497,9 +506,96 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     syncTemporal();
   }
 
-  // Attach the `.temporal` façade so the returned api matches EditorStoreApi.
-  const api = store as StoreApi<EditorStore> & { temporal: StoreApi<TemporalFacade> };
+  // ── Collab (C3c): provider-backed real-time sync ──────────────────────────
+  // Binds THIS store's Y.Doc to the C3b collab service. In flag-ON provider mode
+  // the SERVER hydrates the doc (onLoadDocument) — the load path connects and
+  // waits for `synced` instead of calling `setPage`, so page content is never
+  // seeded client-side here. Sync state is surfaced so C4's publish barrier can
+  // later block until synced (not built here).
+  let collabHandle: CollabProviderHandle | null = null;
+  let collabPageId: string | null = null;
+
+  const collab = createStore<CollabState>((setCollab, getCollab) => ({
+    status: "idle",
+    synced: false,
+    error: null,
+
+    connect: ({ pageId, token, url }) => {
+      // Idempotent: an already-synced binding for this page (e.g. a StrictMode
+      // double-mount or a redundant load) needs no reconnect.
+      if (collabPageId === pageId && getCollab().status === "synced") {
+        return Promise.resolve();
+      }
+      // Switching pages tears down the previous room's provider first.
+      if (collabHandle) {
+        collabHandle.destroy();
+        collabHandle = null;
+      }
+      collabPageId = pageId;
+      setCollab({ status: "connecting", synced: false, error: null });
+
+      return new Promise<void>((resolve, reject) => {
+        let settled = false;
+        const fail = (message: string): void => {
+          setCollab({ status: "error", synced: false, error: message });
+          if (!settled) {
+            settled = true;
+            reject(new Error(message));
+          }
+        };
+        try {
+          collabHandle = createCollabProvider({
+            pageId,
+            doc,
+            token,
+            url,
+            onSynced: (isSynced) => {
+              if (!isSynced) return;
+              // The server has hydrated the doc; `observeDeep` already
+              // materialized `page`. Mark a clean baseline (mirrors the
+              // post-load state of `setPage`) WITHOUT re-seeding content — the
+              // server owns hydration in provider mode.
+              const live = store.getState().page;
+              store.setState({
+                persistedPage: live,
+                saveError: null,
+                saveConflict: false,
+                saveStatus: "clean",
+              });
+              setCollab({ status: "synced", synced: true, error: null });
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            },
+            onAuthenticationFailed: (reason) => {
+              fail(reason || "Collaboration authentication failed");
+            },
+          });
+        } catch (err) {
+          fail(err instanceof Error ? err.message : "Failed to connect to the collaboration service");
+        }
+      });
+    },
+
+    disconnect: () => {
+      if (collabHandle) {
+        collabHandle.destroy();
+        collabHandle = null;
+      }
+      collabPageId = null;
+      setCollab({ status: "idle", synced: false, error: null });
+    },
+  }));
+
+  // Attach the `.temporal` façade + `.collab` slice so the returned api matches
+  // EditorStoreApi (and exposes collab via getCollabStore).
+  const api = store as StoreApi<EditorStore> & {
+    temporal: StoreApi<TemporalFacade>;
+    collab: StoreApi<CollabState>;
+  };
   api.temporal = temporal;
+  api.collab = collab;
 
   // The Yjs store and the Immer store are structurally different runtime objects
   // (a manual `.temporal` store vs zundo's). They expose the identical surface the

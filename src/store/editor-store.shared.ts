@@ -15,6 +15,7 @@
 
 import type { StoreApi } from "zustand/vanilla";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
+import type { CollabToken } from "@/lib/editor/yjs/collab-provider";
 
 export type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -129,6 +130,52 @@ export interface TemporalStateShape {
  * consumers never branch on the flag.
  */
 export type EditorStoreApi = StoreApi<EditorStore> & { temporal: StoreApi<TemporalStateShape> };
+
+/**
+ * Collab (C3c) sync lifecycle, exposed by the Y.Doc-backed store ONLY. The Immer
+ * store never carries a `.collab` slice, so the accessor below returns `null`
+ * there and the default (flag-off) load path is untouched.
+ *
+ * - `idle`       — no provider bound (initial / after disconnect).
+ * - `connecting` — a provider is opening / awaiting the first server sync.
+ * - `synced`     — the server has hydrated the doc and the first sync completed.
+ * - `error`      — auth/authorization was rejected, or connecting threw.
+ *
+ * `synced` is surfaced deliberately so C4's publish barrier can later block a
+ * publish until the doc has round-tripped through the server. C3c only exposes
+ * it; it does NOT build that barrier.
+ */
+export type CollabStatus = "idle" | "connecting" | "synced" | "error";
+
+export interface CollabState {
+  status: CollabStatus;
+  /** Convenience mirror of `status === "synced"` for the publish barrier (C4). */
+  synced: boolean;
+  /** Human-readable reason when `status === "error"`, else `null`. */
+  error: string | null;
+  /**
+   * Bind a provider to the store's Y.Doc for `pageId` and resolve on the FIRST
+   * successful sync (the server hydrates the doc; the store's materializer then
+   * renders the page). Rejects if auth/authorization fails or the provider
+   * throws. Re-calling for the already-synced page is a no-op; calling for a new
+   * page tears down the previous provider first. Prefer the function `token`
+   * form so reconnects pick up a refreshed Supabase token.
+   */
+  connect: (opts: { pageId: string; token: CollabToken; url?: string }) => Promise<void>;
+  /** Tear down the active provider and reset to `idle`. */
+  disconnect: () => void;
+}
+
+export type CollabStoreApi = StoreApi<CollabState>;
+
+/**
+ * The Y.Doc-backed store attaches a `.collab` slice (like `.temporal`); the
+ * Immer store does not. Returns it when present, else `null` — callers branch on
+ * `null` to keep the flag-off path fetch-based and byte-identical.
+ */
+export function getCollabStore(store: EditorStoreApi): CollabStoreApi | null {
+  return (store as EditorStoreApi & { collab?: CollabStoreApi }).collab ?? null;
+}
 
 /** The six id-less nested content arrays that need a stable per-item id (Slice 2). */
 const ITEM_ARRAY_KEYS = ["highlights", "items", "attributes", "links", "testimonials", "tiers"] as const;
