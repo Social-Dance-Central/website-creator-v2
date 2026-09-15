@@ -69,6 +69,8 @@ export const EXPORT_MANIFEST = {
     "src/lib/google-tags.ts",
     "src/lib/sanitize.ts",
     "src/lib/section-layout-matrix.ts",
+    // Imported by the exported section-loaders.ts (React.lazy chunk-reload wrapper).
+    "src/lib/lazy-with-reload.ts",
   ] as readonly string[],
   rootSchemaFiles: ["src/schemas/button.ts"] as readonly string[],
   sharedRegistryFiles: ["color-tokens.ts", "image-variants.ts"] as readonly string[],
