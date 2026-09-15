@@ -6,7 +6,7 @@
   "path": "src/lib/v1-import.ts",
   "purpose": "Convert a parsed v1 section export into v2-shaped raw section objects, splitting multi-concern sections and stringifying numeric ids.",
   "confidence": "verified",
-  "reviewed_hash": "7f203a974456",
+  "reviewed_hash": "5079571b2506",
   "symbols": {
     "baseFrom": {
       "purpose": "internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-import.ts" language="ts" blast_radius="medium" current_hash="7f203a974456" review_status="verified">
+<file_context path="src/lib/v1-import.ts" language="ts" blast_radius="medium" current_hash="5079571b2506" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

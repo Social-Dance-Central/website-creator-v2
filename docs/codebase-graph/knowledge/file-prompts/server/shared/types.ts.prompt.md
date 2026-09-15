@@ -6,7 +6,7 @@
   "path": "server/shared/types.ts",
   "purpose": "Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "b4011ce0bbac",
+  "reviewed_hash": "aa63ab515dc7",
   "symbols": {
     "isDiskFile": {
       "purpose": "Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="b4011ce0bbac" review_status="verified">
+<file_context path="server/shared/types.ts" language="ts" blast_radius="high" current_hash="aa63ab515dc7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

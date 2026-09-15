@@ -71,8 +71,6 @@
 - <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
 - <- server/worker/services/media-embedder.ts::embedMedia (calls, medium)
 - <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
 - <- server/worker/services/webapp-generator.ts::extractChildPages (calls, medium)
@@ -84,7 +82,9 @@
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/error-handler.ts (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- <- server/web/middleware/request-context.ts (imports, medium)
+- <- server/web/middleware/request-logger.ts (imports, medium)
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

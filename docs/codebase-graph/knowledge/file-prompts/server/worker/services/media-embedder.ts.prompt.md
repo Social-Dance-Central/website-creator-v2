@@ -6,10 +6,10 @@
   "path": "server/worker/services/media-embedder.ts",
   "purpose": "Collect and embed remote site media through a bounded public-address downloader.",
   "confidence": "verified",
-  "reviewed_hash": "f7fbe651e8c4",
+  "reviewed_hash": "1187dc95e180",
   "symbols": {
     "addUrlToMap": {
-      "purpose": "Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath",
+      "purpose": "Add a URL to the dedup map with its filename/localPath",
       "confidence": "verified"
     },
     "downloadMediaFiles": {
@@ -33,15 +33,11 @@
       "confidence": "verified"
     },
     "extractSectionImageUrls": {
-      "purpose": "Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment",
+      "purpose": "Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs",
       "confidence": "verified"
     },
     "getExtensionFromUrl": {
       "purpose": "Detect image extension from URL by substring match against IMAGE_EXTENSIONS set",
-      "confidence": "verified"
-    },
-    "getSupabaseThumbUrl": {
-      "purpose": "Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails",
       "confidence": "verified"
     },
     "isExcludedUrl": {
@@ -75,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="f7fbe651e8c4" review_status="verified">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="1187dc95e180" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,10 +85,9 @@
 - [fn] getExtensionFromUrl — Detect image extension from URL by substring match against IMAGE_EXTENSIONS set [verified]
 - [fn] isExcludedUrl — Return true for video-hosting domains (YouTube/Vimeo/etc.) and video-extension URLs — these are not downloaded [verified]
 - [fn] isHttpsUrl — Type guard: value is a string starting with https:// [verified]
-- [fn] getSupabaseThumbUrl — Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails [verified]
-- [fn] addUrlToMap — Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath [verified]
+- [fn] addUrlToMap — Add a URL to the dedup map with its filename/localPath [verified]
 - [fn] extractFieldUrls — Walk known page and blog image fields (logo, favicon, seo_image, hero_image, etc.) to collect URLs [verified]
-- [fn] extractSectionImageUrls — Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment [verified]
+- [fn] extractSectionImageUrls — Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs [verified]
 - [fn] extractPatternUrls — Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex [verified]
 - [fn] extractMediaUrls (exported) — Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[] [verified]
 - [fn] rewriteMediaUrls (exported) — Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths [verified]
