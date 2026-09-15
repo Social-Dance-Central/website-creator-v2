@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+const optionalUrl = z.preprocess(
+  (v) => (v === "" ? undefined : v),
+  z.string().url().optional(),
+);
+
+/**
+ * Environment for the Hocuspocus collaboration service (C3b).
+ *
+ * This is a long-lived Node process that holds the SUPABASE_SERVICE_ROLE_KEY
+ * (bypasses RLS) and serves EVERY tenant's page Y.Docs over websockets, so both
+ * the service-role key and a Supabase URL are HARD requirements — missing either
+ * is a boot-time failure, not a runtime error. The service role is the only way
+ * to read/write the RLS-locked `page_ydoc` table and to call the SECURITY
+ * DEFINER `user_can_edit_page` authz RPC.
+ *
+ * Mirrors server/web/config/env.ts. Either SUPABASE_URL or VITE_SUPABASE_URL may
+ * carry the project URL (document-persistence.ts reads VITE_SUPABASE_URL); we
+ * accept both and require at least one.
+ */
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+
+    // The project URL. Either name is accepted; document-persistence.ts's
+    // service-role factory reads VITE_SUPABASE_URL, so if only SUPABASE_URL is
+    // set we mirror it onto VITE_SUPABASE_URL in loadEnv() below.
+    SUPABASE_URL: optionalUrl,
+    VITE_SUPABASE_URL: optionalUrl,
+
+    // Required — see the file header. The auth gate (onAuthenticate) and the
+    // persistence layer both use the service-role client.
+    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+
+    // Websocket listen port for the collab service. Defaults to Hocuspocus's
+    // conventional 1234; set COLLAB_PORT in production.
+    COLLAB_PORT: z.coerce.number().default(1234),
+
+    // How long (ms) onStoreDocument is debounced so we persist on a settle,
+    // not on every keystroke. See server/collab/collab-server.ts.
+    COLLAB_STORE_DEBOUNCE_MS: z.coerce.number().default(2000),
+
+    SENTRY_DSN: optionalUrl,
+    SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+    LOG_LEVEL: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
+    ),
+  })
+  .refine((v) => Boolean(v.SUPABASE_URL ?? v.VITE_SUPABASE_URL), {
+    message: "SUPABASE_URL or VITE_SUPABASE_URL is required",
+    path: ["SUPABASE_URL"],
+  });
+
+export type CollabEnv = z.infer<typeof envSchema>;
+
+function loadEnv(): CollabEnv {
+  const result = envSchema.safeParse(process.env);
+  if (!result.success) {
+    const formatted = result.error.flatten().fieldErrors as Record<string, string[]>;
+    const message = Object.entries(formatted)
+      .map(([key, errors]) => `  ${key}: ${errors.join(", ")}`)
+      .join("\n");
+    throw new Error(`Invalid environment variables:\n${message}`);
+  }
+  // The service-role client factory (document-persistence.ts) reads
+  // VITE_SUPABASE_URL from process.env directly. If the operator only set
+  // SUPABASE_URL, mirror it so that factory keeps working.
+  if (!process.env.VITE_SUPABASE_URL && result.data.SUPABASE_URL) {
+    process.env.VITE_SUPABASE_URL = result.data.SUPABASE_URL;
+  }
+  return result.data;
+}
+
+export const env = loadEnv();

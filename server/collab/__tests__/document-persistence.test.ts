@@ -4,10 +4,13 @@ import * as Y from "yjs";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { appPageToDbWrites } from "@/lib/supabase/adapters";
-import type { Page } from "@/types";
-import { rpcResponseToAppPage, type RpcFullPage } from "@shared/page-adapter";
-import { yDocToPage } from "@shared/page-ydoc";
+// Server tests use relative imports — the server tsconfig has no `@`/`@shared`
+// path aliases (those are client-only), and a server test must not import client
+// (`src/`) code. Digest-parity is asserted at the Page level via the shared
+// materialization round-trip, which is strictly stronger than an appPageToDbWrites
+// comparison (Page identity ⇒ serialization identity) and needs no client module.
+import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
+import { yDocToPage } from "../../shared/page-ydoc.js";
 
 import { loadOrHydrateYDoc, persistYDoc } from "../document-persistence.js";
 
@@ -170,7 +173,7 @@ function makeRpcFullPage(): RpcFullPage {
 // ---------------------------------------------------------------------------
 
 describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)", () => {
-  it("hydrates a fresh page and round-trips to an appPageToDbWrites-identical Page", async () => {
+  it("hydrates a fresh page and round-trips to an identical Page", async () => {
     const fixture = makeRpcFullPage();
     const { client, rpc } = makeStatefulClient({
       rpcResult: { data: fixture, error: null },
@@ -182,14 +185,14 @@ describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)"
     // shared read adapter produced (blog_posts stripped, as the module does).
     const doc = new Y.Doc();
     Y.applyUpdate(doc, bytes);
-    const materialized = yDocToPage(doc) as unknown as Page;
+    const materialized = yDocToPage(doc);
 
     const expectedAppPage = rpcResponseToAppPage({
       ...fixture,
       blog_posts: [],
-    }) as unknown as Page;
+    });
 
-    expect(appPageToDbWrites(materialized)).toEqual(appPageToDbWrites(expectedAppPage));
+    expect(materialized).toEqual(expectedAppPage);
     // Hydration hit the RPC exactly once.
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith("get_full_page_service", { p_page_id: PAGE_ID });
