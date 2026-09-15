@@ -1,0 +1,376 @@
+/**
+ * @file server/shared/save-full-page-payload.ts
+ * @description SINGLE SOURCE OF TRUTH for the `save_full_page_v2` write payload —
+ *   the App `Page` → normalized-DB serialization PLUS the save-time guards
+ *   (enum-safety + quarantine hold-out, the A-21 empty-sections counts, and the
+ *   baseline-vs-payload deletion diff).
+ *
+ *   Shared by BOTH the editor client (`src/lib/supabase/queries.ts` `savePage`,
+ *   via the `@shared` alias) and the server collab projection
+ *   (`server/collab/projection.ts`, tsc build). Keeping the serializer + guards
+ *   here means the projection produces the EXACT payload the client save would —
+ *   they can never fork (the whole point of C4a). A digest-parity test asserts
+ *   the two agree for a fixture page.
+ *
+ * NOTE: intentionally loosely typed (`Record<string, unknown>` for the Page /
+ * Section inputs) so it compiles under the server's `server/`-rooted tsc build
+ * (no `@/` alias — same reason `page-adapter.ts` / `page-ydoc.ts` are typeless).
+ * The editor re-applies the typed `Page`/`Section` contract via thin wrappers in
+ * `src/lib/supabase/adapters.ts`.
+ */
+import {
+  HERO_CONTENT_FIELDS,
+  SETTINGS_JSONB_FIELDS,
+  SECTION_DESIGN_FIELDS,
+  type DbSection,
+} from "./page-adapter.js";
+import {
+  SECTION_TYPE_VALUES,
+  SECTION_LAYOUT_VALUES,
+  SECTION_BG_TYPE_VALUES,
+} from "./section-enums.js";
+
+// ---------------------------------------------------------------------------
+// Save-side DB type (the shape save_full_page_v2 receives per section)
+// ---------------------------------------------------------------------------
+
+export interface DbSectionForSave {
+  id: string;
+  page_id?: string;
+  type: string;
+  layout: string;
+  sort_order: number;
+  visible: boolean;
+  label: string;
+  description?: string | null;
+  bg_type: string;
+  bg_value?: string | null;
+  content: Record<string, unknown>;
+  design: Record<string, unknown>;
+}
+
+/** Decomposed writes for the `save_full_page_v2` RPC args. */
+export interface PageDbWrites {
+  page: Record<string, unknown>;
+  settings: Record<string, unknown>;
+  sections: DbSectionForSave[];
+  // Per-language content for save_full_page_v2's p_translations arg (full-replace).
+  // `page` rows target page_translations, `sections` rows target section_translations.
+  translations: {
+    page: Array<Record<string, unknown>>;
+    sections: Array<Record<string, unknown>>;
+  };
+}
+
+/** A `Page` / `Section`, loosely typed for the `server/`-rooted build. */
+type PageLike = Record<string, unknown>;
+type SectionLike = Record<string, unknown>;
+
+/** The `__quarantined` flag key (mirrors QUARANTINE_FLAG_KEY in src/schemas/section.ts).
+ *  Kept as a local literal so this worker-safe module needs no `@/`-aliased import. */
+const QUARANTINE_FLAG_KEY = "__quarantined" as const;
+
+/** True iff `section` is a quarantined opaque blob (held out of the save payload,
+ *  preserved server-side). Mirrors `isQuarantinedSection` in src/schemas/section.ts. */
+function isQuarantinedSection(section: unknown): boolean {
+  return (
+    section !== null &&
+    typeof section === "object" &&
+    (section as Record<string, unknown>)[QUARANTINE_FLAG_KEY] === true
+  );
+}
+
+// The enum member sets save_full_page_v2 hard-casts to (section_type_v2 /
+// section_layout_v2 / section_bg_type_v2). A value outside these raises 22P02 and
+// rolls back the WHOLE save; the caller holds such a section OUT of p_sections.
+const DB_SECTION_TYPES = new Set<string>(SECTION_TYPE_VALUES);
+const DB_SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);
+const DB_SECTION_BG_TYPES = new Set<string>(SECTION_BG_TYPE_VALUES);
+
+/** True iff every enum-cast field is a known Postgres enum member (won't 22P02). */
+export function isEnumSafeDbSection(s: {
+  type: string;
+  layout: string;
+  bg_type: string;
+}): boolean {
+  return (
+    DB_SECTION_TYPES.has(s.type) &&
+    DB_SECTION_LAYOUTS.has(s.layout) &&
+    DB_SECTION_BG_TYPES.has(s.bg_type)
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Section App → DB (ported verbatim from src/lib/supabase/adapters.ts)
+// ---------------------------------------------------------------------------
+
+export function appSectionToDb(section: SectionLike): DbSectionForSave {
+  const bgType = (section.background_type as DbSection["bg_type"] | undefined) ?? "default";
+
+  let bgValue: string | null = null;
+  if (bgType === "solid") {
+    bgValue = (section.background_color as string | undefined) ?? null;
+  } else if (bgType === "gradient") {
+    bgValue = (section.background_color as string | undefined) ?? null;
+  } else if (bgType === "image") {
+    bgValue = (section.background_image as string | undefined) ?? null;
+  } else if (bgType === "video") {
+    bgValue = (section.background_video as string | undefined) ?? null;
+  }
+
+  // Driven by the shared SECTION_DESIGN_FIELDS registry so this stays symmetric
+  // with the read side (dbSectionToApp) — see that registry's doc comment.
+  const design: Record<string, unknown> = {};
+  for (const field of SECTION_DESIGN_FIELDS) {
+    const val = section[field];
+    if (val !== undefined) {
+      design[field] = val;
+    }
+  }
+
+  return {
+    id: section.id as string,
+    type: section.type as string,
+    layout: section.layout as string,
+    sort_order: section.sort_order as number,
+    visible: section.show as boolean,
+    label: section.label as string,
+    description: (section.description as string | null | undefined) ?? null,
+    bg_type: bgType,
+    bg_value: bgValue,
+    content: section.content as Record<string, unknown>,
+    design,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// App Page → DB writes (ported verbatim from src/lib/supabase/adapters.ts)
+// ---------------------------------------------------------------------------
+
+export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
+  // Pack hero fields into hero_content jsonb. Field list = the shared
+  // HERO_CONTENT_FIELDS registry; the read side (rpcResponseToAppPage) unpacks from
+  // the same list, so the two halves cannot drift.
+  const heroContent: Record<string, unknown> = {};
+  for (const field of HERO_CONTENT_FIELDS) {
+    const val = appPage[field];
+    if (val !== undefined) {
+      heroContent[field] = val;
+    }
+  }
+
+  // Pack settings jsonb. Field list = the shared SETTINGS_JSONB_FIELDS registry
+  // (which itself spreads the COLOR_DB_KEYS color registry); the read side unpacks
+  // from the same list, so the two halves cannot drift.
+  const settingsJsonb: Record<string, unknown> = {};
+  for (const field of SETTINGS_JSONB_FIELDS) {
+    const val = appPage[field];
+    if (val !== undefined) {
+      settingsJsonb[field] = val;
+    }
+  }
+
+  // Pack per-language translations for save_full_page's p_translations arg.
+  // Symmetric with the read side (rpcResponseToAppPage): every page-level field
+  // is stored in hero_content jsonb (SEO routed to the dedicated meta columns),
+  // and each section override becomes one row per (section, locale). We serialize
+  // whatever the editor stored — no fixed field list — so new translatable fields
+  // round-trip automatically. Mirrors import_full_page's INSERT column shapes.
+  const pageTranslations: Array<Record<string, unknown>> = [];
+  const sectionTranslations: Array<Record<string, unknown>> = [];
+  // Typed as `unknown` values because the tolerant load path (lenientPageSchema)
+  // accepts any translation blob so a malformed one never nulls the page (D3); each
+  // entry is narrowed below before use.
+  const translations = (appPage.translations ?? {}) as Record<string, unknown>;
+  type LocaleTranslation = {
+    sections?: Record<
+      string,
+      { label?: string; description?: string; content?: Record<string, unknown> }
+    >;
+    seo_title?: string;
+    seo_description?: string;
+    [key: string]: unknown;
+  };
+  for (const [locale, rawTranslation] of Object.entries(translations)) {
+    // Guard the destructure: a null or primitive locale value would throw a raw
+    // TypeError and fail the whole save, undercutting D4's "a degraded load is still
+    // saveable". Skip such entries — they are preserved in-memory; the tombstone-only
+    // RPC leaves the stored row untouched.
+    if (rawTranslation === null || typeof rawTranslation !== "object") continue;
+    const translation = rawTranslation as LocaleTranslation;
+    const { sections: sectionOverrides, seo_title, seo_description, ...heroContentFields } =
+      translation;
+    pageTranslations.push({
+      locale,
+      hero_content: heroContentFields,
+      meta_title: seo_title ?? null,
+      meta_description: seo_description ?? null,
+    });
+    for (const [sectionId, entry] of Object.entries(sectionOverrides ?? {})) {
+      sectionTranslations.push({
+        section_id: sectionId,
+        locale,
+        content: entry.content ?? {},
+        label: entry.label ?? null,
+        description: entry.description ?? null,
+      });
+    }
+  }
+
+  const sectionsArray = (appPage.sections ?? []) as SectionLike[];
+
+  return {
+    page: {
+      slug: appPage.slug,
+      status: appPage.status,
+      hero_layout: appPage.hero_layout,
+      hero_content: heroContent,
+      nav_mode: undefined, // nav_mode lives in page but not exposed as a flat field in Page schema
+      nav_links: undefined,
+      social_links: appPage.social_links,
+      // custom_css / custom_head_html are not part of the Page schema and are not
+      // edited here. Sent as undefined (omitted from the RPC payload) so the
+      // COALESCE-guarded save_full_page leaves the stored columns unchanged
+      // rather than NULLing them on every save.
+      custom_css: undefined,
+      custom_head_html: undefined,
+      default_locale: appPage.default_language,
+      // Persisted to the admin-guarded pages_v2.github_repo_name column via
+      // save_full_page (COALESCE-safe: undefined leaves the column unchanged).
+      github_repo_name: appPage.github_repo_name,
+    },
+    settings: {
+      meta_title: appPage.seo_title,
+      meta_description: appPage.seo_description,
+      og_image_url: appPage.seo_image,
+      // favicon_url intentionally NOT written here: `favicon` is already packed into
+      // hero_content via HERO_CONTENT_FIELDS above, and hero_content is the sole
+      // source the app/export pipeline reads from. Writing a second, never-read copy
+      // here was a dead write.
+      settings: settingsJsonb,
+    },
+    // Quarantined sections (opaque blobs that failed load-time parse) are held out
+    // of the write payload: save_full_page_v2 is tombstone-only, so an absent
+    // section keeps its untouched server row rather than being deleted. Excluding
+    // them here — symmetrically for the page and its save baseline — also keeps them
+    // out of the baseline-vs-payload deletion diff computed in buildSaveFullPagePayload.
+    sections: sectionsArray
+      .filter((s) => !isQuarantinedSection(s))
+      .map((s) => appSectionToDb(s)),
+    translations: { page: pageTranslations, sections: sectionTranslations },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The whole save payload + guards (single source for client save + projection)
+// ---------------------------------------------------------------------------
+
+/** A page serializer — defaults to the shared {@link appPageToDbWrites}, but the
+ *  client injects its own (mockable) `@/lib/supabase/adapters` export so its tests
+ *  keep working and it stays byte-identical. */
+export type SerializePageFn = (page: PageLike) => PageDbWrites;
+
+/** Ids that were held OUT of the payload (quarantined + non-enum) and MUST NOT be
+ *  tombstoned. */
+export interface SaveFullPagePayload {
+  pagePayload: Record<string, unknown>;
+  settings: Record<string, unknown>;
+  sections: DbSectionForSave[];
+  translations: PageDbWrites["translations"];
+  deletions: {
+    sections: unknown[];
+    pageTranslations: unknown[];
+    sectionTranslations: Array<{ section_id: unknown; locale: unknown }>;
+  };
+  /** All ids held out of p_sections (quarantined from page/baseline + non-enum). */
+  heldOutIds: Set<string>;
+  /** The non-enum sections held out — surfaced so the caller can log them. */
+  enumHeldOutSections: DbSectionForSave[];
+  /** Non-quarantined sections present in the in-memory page (A-21 numerator). */
+  liveSectionCount: number;
+  /** Sections the serializer produced BEFORE the enum-safety filter (A-21 floor). */
+  serializedSectionCount: number;
+}
+
+/**
+ * Build the full `save_full_page_v2` payload from an app `Page` and its `baseline`
+ * (the last-known normalized state). Pure — it NEVER throws or writes; the caller
+ * makes the A-21 refusal decision from `liveSectionCount` / `serializedSectionCount`
+ * and issues the RPC. Guards folded in here, in order:
+ *
+ *  1. Serialize the page (`appPageToDbWrites`) — quarantined sections already excluded.
+ *  2. Seed the hold-out set with quarantined ids from BOTH the page and its baseline
+ *     (so preservation is independent of baseline provenance).
+ *  3. Enum-safety filter: hold any section whose type/layout/bg_type is outside the
+ *     Postgres enums OUT of p_sections (it would 22P02 and roll back the whole save)
+ *     and out of the deletion set (tombstone-only ⇒ its server row is preserved).
+ *  4. Deletion diff: baseline rows (sections / page-translations / section-translations)
+ *     absent from the new payload AND not held out.
+ *
+ * The `serialize` param defaults to the shared serializer; the client injects its own
+ * so its existing tests (which mock that export) stay green and its behavior stays
+ * byte-identical.
+ */
+export function buildSaveFullPagePayload(
+  page: PageLike,
+  baseline: PageLike,
+  serialize: SerializePageFn = appPageToDbWrites,
+): SaveFullPagePayload {
+  const {
+    page: pagePayload,
+    settings,
+    sections: serializedSections,
+    translations,
+  } = serialize(page);
+
+  // Seed the hold-out set with quarantined ids from BOTH the page and its baseline.
+  const heldOutIds = new Set<string>();
+  const pageSections = (page.sections ?? []) as SectionLike[];
+  const baselineSections = (baseline.sections ?? []) as SectionLike[];
+  for (const s of pageSections) if (isQuarantinedSection(s)) heldOutIds.add(s.id as string);
+  for (const s of baselineSections) if (isQuarantinedSection(s)) heldOutIds.add(s.id as string);
+
+  // Enum-safety: hold non-enum sections out of p_sections (and out of deletions).
+  const enumHeldOutSections: DbSectionForSave[] = [];
+  const sections = serializedSections.filter((s) => {
+    if (isEnumSafeDbSection(s)) return true;
+    heldOutIds.add(s.id);
+    enumHeldOutSections.push(s);
+    return false;
+  });
+
+  const liveSectionCount = pageSections.filter((s) => !isQuarantinedSection(s)).length;
+  const serializedSectionCount = serializedSections.length;
+
+  // Deletion diff against the baseline's serialization (same order as the client's
+  // original savePage: page first, then baseline).
+  const previous = serialize(baseline);
+  const deletions = {
+    sections: previous.sections
+      .filter((s) => !sections.some((next) => next.id === s.id) && !heldOutIds.has(s.id))
+      .map((s) => s.id),
+    pageTranslations: previous.translations.page
+      .filter((t) => !translations.page.some((next) => next.locale === t.locale))
+      .map((t) => t.locale),
+    sectionTranslations: previous.translations.sections
+      .filter(
+        (t) =>
+          !translations.sections.some(
+            (next) => next.section_id === t.section_id && next.locale === t.locale,
+          ),
+      )
+      .map((t) => ({ section_id: t.section_id, locale: t.locale })),
+  };
+
+  return {
+    pagePayload,
+    settings,
+    sections,
+    translations,
+    deletions,
+    heldOutIds,
+    enumHeldOutSections,
+    liveSectionCount,
+    serializedSectionCount,
+  };
+}
