@@ -816,10 +816,13 @@ export function generateLlmsTxt(
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────
 
-// Business-type selector value → schema.org @type. Kept in sync with
-// BUSINESS_TYPE_TO_SCHEMA in src/lib/public/schema-org.ts (worker tsc can't import
-// from src/). This CSR-shell fallback only renders when a route fails to prerender
-// and is corrected in place on hydration by useSchemaOrg, so minor drift is transient.
+// Business-type selector value → schema.org @type. Duplicated from
+// BUSINESS_TYPE_TO_SCHEMA in src/lib/public/schema-org.ts because the worker tsc
+// can't import from src/; the copy is guarded against drift by
+// server/worker/templates/__tests__/business-type-parity.test.ts. generateJsonLdSchemas
+// below mirrors that module's buildSchemaOrgSchemas (org url/logo/sameAs + address,
+// event gating on isEvent). This CSR-shell fallback only renders when a route fails
+// to prerender; useSchemaOrg corrects it in place on hydration.
 export const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
   organization: "Organization",
   local_business: "LocalBusiness",
@@ -850,9 +853,35 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     description: pageData.seo_description ?? pageData.tagline ?? "",
   });
 
+  const businessType = pageData.business_type as string | undefined;
+  const isEvent = businessType ? EVENT_BUSINESS_TYPES.has(businessType) : false;
+
+  // PostalAddress shared by the org block and the event location — mirrors the
+  // canonical builder in src/lib/public/schema-org.ts (the worker can't import it).
+  const postalAddress = ((): Record<string, unknown> | null => {
+    const hasStructured = Boolean(
+      pageData.business_locality ||
+        pageData.business_region ||
+        pageData.business_postal_code ||
+        pageData.business_country,
+    );
+    if (!pageData.business_address && !hasStructured) return null;
+    const address: Record<string, unknown> = { "@type": "PostalAddress" };
+    if (pageData.business_address) address.streetAddress = pageData.business_address;
+    if (pageData.business_locality) address.addressLocality = pageData.business_locality;
+    if (pageData.business_region) address.addressRegion = pageData.business_region;
+    if (pageData.business_postal_code) address.postalCode = pageData.business_postal_code;
+    if (pageData.business_country) address.addressCountry = pageData.business_country;
+    return address;
+  })();
+
+  // Only emit an absolute logo URL — a relative `/media/...` value is not a valid
+  // schema.org image reference.
+  const logo = typeof pageData.logo === "string" && /^https?:\/\//i.test(pageData.logo)
+    ? pageData.logo
+    : undefined;
+
   if (pageData.business_name) {
-    const businessType = pageData.business_type as string | undefined;
-    const isEvent = businessType ? EVENT_BUSINESS_TYPES.has(businessType) : false;
     const orgSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": businessType && !isEvent
@@ -863,65 +892,44 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     if (pageData.business_description ?? pageData.seo_description) {
       orgSchema.description = pageData.business_description ?? pageData.seo_description;
     }
+    if (pageData.business_website) orgSchema.url = pageData.business_website;
+    if (logo) orgSchema.logo = logo;
     if (pageData.business_email) orgSchema.email = pageData.business_email;
     if (pageData.business_phone) orgSchema.telephone = pageData.business_phone;
-    const hasStructuredAddress = Boolean(
-      pageData.business_locality ||
-        pageData.business_region ||
-        pageData.business_postal_code ||
-        pageData.business_country,
-    );
-    if (pageData.business_address || hasStructuredAddress) {
-      const address: Record<string, unknown> = { "@type": "PostalAddress" };
-      if (pageData.business_address) address.streetAddress = pageData.business_address;
-      if (pageData.business_locality) address.addressLocality = pageData.business_locality;
-      if (pageData.business_region) address.addressRegion = pageData.business_region;
-      if (pageData.business_postal_code) address.postalCode = pageData.business_postal_code;
-      if (pageData.business_country) address.addressCountry = pageData.business_country;
-      orgSchema.address = address;
-    }
+    if (postalAddress) orgSchema.address = postalAddress;
+    // Tolerant social_links → sameAs (mirrors schema-org.ts): exported page JSON is
+    // never Zod-parsed, so drop non-array / non-object / url-less entries.
+    const rawSocialLinks: unknown = pageData.social_links;
+    const socialUrls = (Array.isArray(rawSocialLinks) ? rawSocialLinks : [])
+      .map((link) => (typeof link === "object" && link !== null ? (link as { url?: unknown }).url : undefined))
+      .filter((url): url is string => typeof url === "string" && url.length > 0);
+    if (socialUrls.length > 0) orgSchema.sameAs = socialUrls;
     schemas.push(orgSchema);
   }
 
-  const sections = (pageData.sections ?? []) as Array<Record<string, unknown>>;
-  for (const section of sections) {
-    if (section.show !== false && section.type === "location") {
-      const content = (section.content ?? {}) as Record<string, unknown>;
-      if (content.address ?? content.venueName) {
-        const danceSchoolSchema: Record<string, unknown> = {
-          "@context": "https://schema.org",
-          "@type": "DanceSchool",
-          name: content.venueName ?? pageData.business_name ?? pageData.title,
-        };
-        if (content.address) {
-          danceSchoolSchema.address = {
-            "@type": "PostalAddress",
-            streetAddress: content.address,
-            ...(content.city ? { addressLocality: content.city } : {}),
-            ...(content.country ? { addressCountry: content.country } : {}),
-          };
-        }
-        schemas.push(danceSchoolSchema);
-        break;
-      }
-    }
-  }
-
-  if (pageData.start_date) {
+  // DanceEvent — only when an event business type is chosen AND a start date is
+  // set (mirrors schema-org.ts). Previously this fired on `start_date` alone, so a
+  // non-event page that happened to carry a start date emitted a spurious event.
+  if (isEvent && pageData.start_date) {
     const eventSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "DanceEvent",
-      name: pageData.title,
+      "@type": businessType ? BUSINESS_TYPE_TO_SCHEMA[businessType] ?? "DanceEvent" : "DanceEvent",
+      name: pageData.business_name ?? pageData.seo_title ?? pageData.title,
       startDate: pageData.start_date,
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     };
     if (pageData.end_date) eventSchema.endDate = pageData.end_date;
-    if (pageData.seo_description ?? pageData.tagline) {
-      eventSchema.description = pageData.seo_description ?? pageData.tagline;
+    if (pageData.business_description ?? pageData.seo_description ?? pageData.tagline) {
+      eventSchema.description = pageData.business_description ?? pageData.seo_description ?? pageData.tagline;
     }
-    if (pageData.location_text) {
-      eventSchema.location = { "@type": "Place", name: pageData.location_text };
+    if (pageData.business_website) eventSchema.url = pageData.business_website;
+    if (logo) eventSchema.image = logo;
+    if (pageData.location_text || postalAddress) {
+      const place: Record<string, unknown> = { "@type": "Place" };
+      if (pageData.location_text) place.name = pageData.location_text;
+      if (postalAddress) place.address = postalAddress;
+      eventSchema.location = place;
     }
     schemas.push(eventSchema);
   }
