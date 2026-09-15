@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, User } from "lucide-react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { withAlpha } from "@/lib/colors";
 import type { BlogPost } from "@/types";
 
 export interface BlogPostContentColors {
@@ -69,7 +70,9 @@ export function BlogPostContent({ post, effectiveColors, formatDate }: BlogPostC
                 key={tag}
                 variant="secondary"
                 style={{
-                  backgroundColor: `${effectiveColors.primary ?? ""}20`,
+                  backgroundColor: effectiveColors.primary
+                    ? withAlpha(effectiveColors.primary, 13)
+                    : undefined,
                   color: effectiveColors.primary,
                 }}
               >

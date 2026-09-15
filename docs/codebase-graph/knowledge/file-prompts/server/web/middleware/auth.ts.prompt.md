@@ -6,7 +6,7 @@
   "path": "server/web/middleware/auth.ts",
   "purpose": "Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.",
   "confidence": "verified",
-  "reviewed_hash": "b0cf6bc06dae",
+  "reviewed_hash": "8c61b3cc8742",
   "symbols": {
     "clearAuthenticationCache": {
       "purpose": "Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="b0cf6bc06dae" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="8c61b3cc8742" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

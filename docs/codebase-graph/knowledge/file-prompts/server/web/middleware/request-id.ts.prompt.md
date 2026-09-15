@@ -6,7 +6,7 @@
   "path": "server/web/middleware/request-id.ts",
   "purpose": "Assign a unique request-ID to every inbound HTTP request, honoring x-request-id if supplied, and echo it in the response header.",
   "confidence": "verified",
-  "reviewed_hash": "44924806f61d",
+  "reviewed_hash": "0e3b0db5817c",
   "symbols": {
     "requestId": {
       "purpose": "Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-id.ts" language="ts" blast_radius="medium" current_hash="44924806f61d" review_status="verified">
+<file_context path="server/web/middleware/request-id.ts" language="ts" blast_radius="medium" current_hash="0e3b0db5817c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

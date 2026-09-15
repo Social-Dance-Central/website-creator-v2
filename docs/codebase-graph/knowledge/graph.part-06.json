@@ -403,6 +403,7 @@
   {"source": "server/shared/r2-media.ts", "target": "server/shared/r2-client.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "server/shared/r2-media.ts", "target": "server/shared/safe-download.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "server/shared/r2-media.ts", "target": "server/shared/sanitize-svg.ts", "relationship": "imports", "criticality": "medium"},
+  {"source": "server/shared/r2-media.ts::deleteMediaObjects", "target": "server/shared/logger.ts::getLogger", "relationship": "calls", "criticality": "medium"},
   {"source": "server/shared/r2-media.ts::getClient", "target": "server/shared/r2-client.ts::getR2Client", "relationship": "calls", "criticality": "medium"},
   {"source": "server/shared/r2-media.ts::migrateUrlsToR2", "target": "server/shared/media-keys.ts::mediaUploadPathForPage", "relationship": "calls", "criticality": "medium"},
   {"source": "server/shared/r2-media.ts::migrateUrlsToR2", "target": "server/shared/safe-download.ts::safeFetch", "relationship": "calls", "criticality": "medium"},

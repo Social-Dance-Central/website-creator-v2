@@ -67,7 +67,9 @@ export const globalLimiter = rateLimit({
   // caller (authenticated or not) equally, with no new bypass surface, and
   // still bounds sustained abuse (25 req/s per IP). Do not lower this back to
   // 500 without re-checking the gallery burst size in uploadLimiter's comment.
-  max: 1500,
+  // Sourced from env (default 1500) so the ceiling is tunable without a code
+  // change and tests can drive quota exhaustion with a small value.
+  max: env.GLOBAL_RATE_LIMIT_MAX,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: clientIpKey,

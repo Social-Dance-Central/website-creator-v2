@@ -114,7 +114,7 @@ describe("SectionWrapper — background styles", () => {
     const style = container.querySelector("style");
     expect(style?.textContent).toContain("@media (max-width: 767.98px)");
     expect(style?.textContent).toContain("#section-mob{");
-    expect(style?.textContent).toContain("url(https://example.com/mobile.jpg)");
+    expect(style?.textContent).toContain('url("https://example.com/mobile.jpg")');
     // Overlay opacity matches the desktop layer (40% → 0.4).
     expect(style?.textContent).toContain("rgba(0, 0, 0, 0.4)");
   });

@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "693a0fd0a4b8",
+  "reviewed_hash": "dfc589a8e68b",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="693a0fd0a4b8" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="dfc589a8e68b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@
 - [fn] sanitizeHex (exported) — Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one. [verified]
 - [fn] normalizeToHSL (exported) — Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty. [verified]
 - [fn] toHSLValues (exported) — Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty. [verified]
+- [fn] withAlpha (exported) — Blend `color` toward transparent, expressed as a `color-mix()` call. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -79,8 +80,11 @@
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
+- <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -94,6 +98,9 @@
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
+- <- src/components/public/sections/CountdownSection.tsx::CountdownSection (calls, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
@@ -106,13 +113,7 @@
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- <- src/components/editor/shared/ColorField.tsx (imports, medium)
-- <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
-- <- src/components/public/build-section-blocks.tsx (imports, medium)
-- <- src/components/public/CardGridRow.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

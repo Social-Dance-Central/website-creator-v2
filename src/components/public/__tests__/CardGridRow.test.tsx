@@ -184,7 +184,7 @@ describe("CardGridRow — band mobile background", () => {
     const style = container.querySelector("style");
     expect(style?.textContent).toContain("@media (max-width: 767.98px)");
     expect(style?.textContent).toContain("#card-grid-band-s1{");
-    expect(style?.textContent).toContain("url(https://cdn.example/mobile.jpg)");
+    expect(style?.textContent).toContain('url("https://cdn.example/mobile.jpg")');
   });
 
   it("emits no band <style> when no mobile image is set", () => {

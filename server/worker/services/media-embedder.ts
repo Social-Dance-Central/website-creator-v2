@@ -398,6 +398,11 @@ export async function downloadMediaFiles(
               { err: thumbErr, filename: mapping.filename },
               "thumbnail download failed",
             );
+            // Mirror the main-image rejection handling below (reason?.message ??
+            // fallback) so a swallowed thumbnail failure still surfaces in manifest.errors.
+            errors.push(
+              thumbErr instanceof Error ? thumbErr.message : "Unknown download error",
+            );
           }
         }
 

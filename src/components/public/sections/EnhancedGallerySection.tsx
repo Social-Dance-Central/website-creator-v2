@@ -8,6 +8,7 @@ import { CdnPicture } from "@/components/public/CdnPicture";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 import { normalizeGalleryImages } from "@/lib/public/gallery";
+import { withAlpha } from "@/lib/colors";
 
 interface EnhancedGallerySectionProps {
   images?: unknown[];
@@ -176,7 +177,7 @@ export default function EnhancedGallerySection({
   const itemStyle = useMemo((): React.CSSProperties => {
     if (!glowEnabled) return {};
     const gc = glowColor ?? "var(--primary)";
-    return { boxShadow: `0 0 20px ${gc}4D` };
+    return { boxShadow: `0 0 20px ${withAlpha(gc, 30)}` };
   }, [glowEnabled, glowColor]);
 
   const borderStyleObj = useMemo((): React.CSSProperties => {

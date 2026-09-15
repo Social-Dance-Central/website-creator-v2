@@ -133,3 +133,16 @@ export function toHSLValues(color: string | undefined): string | undefined {
   if (!color.startsWith("#")) return color;
   return hexToHSLValues(color);
 }
+
+/**
+ * Blend `color` toward transparent, expressed as a `color-mix()` call. Replaces
+ * the old hex-alpha-suffix idiom (`${toCSS(color)}f0`), which only produces
+ * valid CSS when `toCSS` happens to return a 6/8-digit hex — it silently broke
+ * on SDC's bare HSL-triplet brand defaults (`toCSS("0 0% 100%")` → `"hsl(0 0%
+ * 100%)"`, and appending a hex suffix to that yields invalid CSS, which the
+ * browser drops, losing the fill entirely). `color-mix()` accepts any valid
+ * CSS color — hex, `hsl()`, `rgb()`, named — so this works unconditionally.
+ */
+export function withAlpha(color: string, alphaPercent: number): string {
+  return `color-mix(in srgb, ${toCSS(color)} ${alphaPercent.toString()}%, transparent)`;
+}

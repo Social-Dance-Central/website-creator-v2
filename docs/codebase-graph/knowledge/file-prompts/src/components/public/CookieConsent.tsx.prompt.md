@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "98a9664a5628",
+  "reviewed_hash": "72a744ac426f",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" blast_radius="medium" current_hash="98a9664a5628" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" blast_radius="medium" current_hash="72a744ac426f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTrigger (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/cookie-consent.ts::applyPosthogConsent (calls, medium)
 - -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
@@ -60,6 +61,7 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
 - -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)

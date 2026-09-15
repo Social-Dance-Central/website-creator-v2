@@ -33,6 +33,13 @@ export function useAutoBackup(
   // "did anything change?" test — and it keeps the hot subscription free of
   // serialization. The page is stringified only inside the debounced write.
   const previousPageRef = useRef<Page | null>(null);
+  // The `page` identity last SEEN by the subscription, independent of
+  // `previousPageRef` (the backup baseline). A status-only store write
+  // (markDirty/markSaving) leaves `state.page`'s reference unchanged, so
+  // comparing against this ref — not the baseline, which only advances once a
+  // debounced write actually lands — lets us skip re-arming the debounce for
+  // those writes instead of pushing the backup back indefinitely.
+  const lastSeenPageRef = useRef<Page | null>(null);
   const currentPageIdRef = useRef<string | null>(null);
 
   // Load existing backup timestamp on mount
@@ -52,6 +59,7 @@ export function useAutoBackup(
     const initialPage = store.getState().page;
     currentPageIdRef.current = initialPage?.id ?? null;
     previousPageRef.current = initialPage;
+    lastSeenPageRef.current = initialPage;
     const unsubscribe = store.subscribe((state) => {
       const pageId = state.page?.id;
       const page = state.page;
@@ -68,9 +76,19 @@ export function useAutoBackup(
       if (pageId !== currentPageIdRef.current) {
         currentPageIdRef.current = pageId;
         previousPageRef.current = page;
+        lastSeenPageRef.current = page;
         setIsBackingUp(false);
         return;
       }
+
+      // Nothing about the page changed since we last looked (a status-only
+      // write, e.g. markDirty/markSaving) — bail out WITHOUT touching the
+      // debounce timer, so it isn't cleared-and-rescheduled by writes that
+      // carry no new content to back up.
+      if (page === lastSeenPageRef.current) {
+        return;
+      }
+      lastSeenPageRef.current = page;
 
       if (page === previousPageRef.current) {
         setIsBackingUp(false);
@@ -123,6 +141,7 @@ export function useAutoBackup(
     if (backup) {
       setLastBackupTime(new Date(backup.timestamp));
       previousPageRef.current = page;
+      lastSeenPageRef.current = page;
     }
     setIsBackingUp(false);
   }, [store]);
