@@ -106,6 +106,43 @@ describe("EditorToolbar", () => {
     });
   });
 
+  // COLLAB MODE (C4c): passing `collabStatus` retires the explicit Save button +
+  // backup indicator in favour of a passive sync-status indicator.
+  describe("collab mode (sync indicator replaces Save)", () => {
+    it("renders 'Synced' and no Save button when collab is synced", () => {
+      renderToolbar({ collabStatus: "synced" });
+      expect(screen.getByText("Synced")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
+    });
+
+    it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (collabStatus) => {
+      renderToolbar({ collabStatus });
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' on error", () => {
+      renderToolbar({ collabStatus: "error" });
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("hides the backup indicator and drops the dirty flag in collab mode", () => {
+      renderToolbar({ collabStatus: "synced", saveStatus: "dirty" });
+      expect(screen.queryByTestId("backup-indicator")).not.toBeInTheDocument();
+      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
+    });
+
+    it("keeps the Publish button as the one explicit action", () => {
+      renderToolbar({ collabStatus: "synced" });
+      expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();
+    });
+
+    it("still renders the Save button on the default (flag-off) path", () => {
+      renderToolbar();
+      expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
+      expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
+    });
+  });
+
   describe("save status is not duplicated in the toolbar", () => {
     it.each(["dirty", "saving", "error"] as const)("guards page switching while %s", (saveStatus) => {
       renderToolbar({ saveStatus });

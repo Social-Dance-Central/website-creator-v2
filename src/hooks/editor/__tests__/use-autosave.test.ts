@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { createEditorStore } from "@/store/editor-store";
 import { useAutosave } from "../use-autosave";
+
+// FLAG-OFF (Immer) suite: client autosave only runs off the collab path. Pin the
+// flag off so `createEditorStore` is the Immer store under either test run; the
+// collab no-op is covered by use-autosave.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 afterEach(() => vi.useRealTimers());
 function setup() {
   vi.useFakeTimers();

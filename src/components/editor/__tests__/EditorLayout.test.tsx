@@ -18,6 +18,11 @@ import { useAuthStore } from "@/store/auth-store";
 import { useChromeThemeStore } from "@/store/chrome-theme";
 import type { Page } from "@/types";
 
+// This suite exercises the FLAG-OFF (Immer) layout wiring, incl. the local
+// backup-recovery dialog that C4c retires in collab mode. Pin the flag off so
+// `createEditorStore` is the Immer store even under the flag-on test run. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
 vi.mock("@/hooks/editor/use-page-crud", () => ({

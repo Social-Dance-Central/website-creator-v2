@@ -4,6 +4,7 @@ import { getLatestBackup, clearBackups, isBackupNewer } from "@/lib/backup";
 import type { BackupEntry } from "@/lib/backup";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store/editor-store";
+import { isCollabEditor } from "@/store/editor-store.shared";
 
 export interface BackupRecoveryOptions {
   /** The surviving editor boundary already resolved startup recovery. */
@@ -31,6 +32,13 @@ export function useBackupRecovery(
     if (!pageId) {
       checkedPageRef.current = null;
       setBackup(null);
+      return;
+    }
+    // COLLAB MODE (C4c): the server persists continuously, so the local backup /
+    // startup-recovery flow is obsolete — never offer a candidate, and mark
+    // startup recovery resolved so the shell doesn't preserve a stale backup.
+    if (isCollabEditor(store)) {
+      onResolved?.();
       return;
     }
     if (skipRecovery || checkedPageRef.current === pageId) return;

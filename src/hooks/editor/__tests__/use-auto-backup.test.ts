@@ -4,6 +4,11 @@ import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
 import { createEditorStore } from "@/store/editor-store";
 import type { Page, Section } from "@/types";
 
+// FLAG-OFF (Immer) suite: local auto-backup only runs off the collab path. Pin
+// the flag off so `createEditorStore` is the Immer store under either test run;
+// the collab no-op is covered by use-auto-backup.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
 const { mockSaveBackup, mockGetLatestBackup } = vi.hoisted(() => ({

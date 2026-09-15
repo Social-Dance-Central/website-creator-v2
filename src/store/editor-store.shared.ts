@@ -16,6 +16,7 @@
 import type { StoreApi } from "zustand/vanilla";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
 import type { CollabToken } from "@/lib/editor/yjs/collab-provider";
+import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 
 export type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -175,6 +176,19 @@ export type CollabStoreApi = StoreApi<CollabState>;
  */
 export function getCollabStore(store: EditorStoreApi): CollabStoreApi | null {
   return (store as EditorStoreApi & { collab?: CollabStoreApi }).collab ?? null;
+}
+
+/**
+ * True when the editor is in COLLAB MODE (C4c): the Y.Doc flag is on AND the
+ * mounted store actually carries a `.collab` slice. In this mode the doc syncs
+ * continuously to the server (C3) and projects to Supabase (C4a), so the old
+ * explicit-save machinery (client `savePage`, autosave, local backup/recovery)
+ * is obsolete and the hooks that drive it no-op. The Immer store never has a
+ * `.collab` slice and the flag defaults off, so the default path stays
+ * byte-identical (this returns `false`).
+ */
+export function isCollabEditor(store: EditorStoreApi): boolean {
+  return YJS_EDITOR_ENABLED && getCollabStore(store) != null;
 }
 
 /** The six id-less nested content arrays that need a stable per-item id (Slice 2). */
