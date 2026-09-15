@@ -41,6 +41,19 @@ const envSchema = z
     // not on every keystroke. See server/collab/collab-server.ts.
     COLLAB_STORE_DEBOUNCE_MS: z.coerce.number().default(2000),
 
+    // CORS allow-list for the browser-facing POST /api/flush endpoint (C4b):
+    // the editor origin(s) the publish barrier is allowed to be called from.
+    // Comma-separated; defaults to the local editor dev origin. In production
+    // set this to the canonical editor origin (see
+    // VITE_EDITOR_CANONICAL_ORIGIN on the web app). Parsed into a Set for O(1)
+    // membership checks in makeOnRequest.
+    COLLAB_ALLOWED_ORIGINS: z
+      .string()
+      .default("http://localhost:8095")
+      .transform(
+        (v) => new Set(v.split(",").map((origin) => origin.trim()).filter((origin) => origin.length > 0)),
+      ),
+
     SENTRY_DSN: optionalUrl,
     SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
     LOG_LEVEL: z.preprocess(

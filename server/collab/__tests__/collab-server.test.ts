@@ -1,8 +1,11 @@
 // @vitest-environment node
+import type { IncomingMessage, ServerResponse } from "node:http";
+
 import { describe, it, expect, vi } from "vitest";
 import * as Y from "yjs";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Hocuspocus } from "@hocuspocus/server";
 
 import {
   extractBearerToken,
@@ -10,8 +13,11 @@ import {
   makeFlushHandler,
   makeOnAuthenticate,
   makeOnLoadDocument,
+  makeOnRequest,
   makeOnStoreDocument,
+  FLUSH_PATH,
   type AuthorizeFn,
+  type CollabContext,
   type FlushProjectFn,
   type GetDocumentFn,
   type PersistDocumentFn,
@@ -316,5 +322,166 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     const result = await flush({ pageId: PAGE_ID, token: "good" });
 
     expect(result).toEqual({ ok: false, httpStatus: 500, reason: "flush-failed" });
+  });
+});
+
+describe("makeOnRequest — CORS on POST /api/flush", () => {
+  const ALLOWED_ORIGIN = "http://localhost:8095";
+  const DISALLOWED_ORIGIN = "http://evil.example";
+  const okAuthorize: AuthorizeFn = async () => ({ userId: USER_ID });
+
+  function makeRequest(overrides: {
+    method?: string;
+    origin?: string;
+    authorization?: string;
+  }): IncomingMessage {
+    return {
+      method: overrides.method ?? "POST",
+      url: `${FLUSH_PATH}?pageId=${PAGE_ID}`,
+      headers: {
+        ...(overrides.origin ? { origin: overrides.origin } : {}),
+        ...(overrides.authorization ? { authorization: overrides.authorization } : {}),
+      },
+    } as unknown as IncomingMessage;
+  }
+
+  function makeResponse(): {
+    response: ServerResponse;
+    headers: Record<string, string>;
+    getStatus: () => number | undefined;
+    end: ReturnType<typeof vi.fn>;
+  } {
+    const headers: Record<string, string> = {};
+    let status: number | undefined;
+    const writeHead = vi.fn((code: number, h?: Record<string, string>) => {
+      status = code;
+      Object.assign(headers, h ?? {});
+    });
+    const end = vi.fn();
+    const response = { writeHead, end } as unknown as ServerResponse;
+    return { response, headers, getStatus: () => status, end };
+  }
+
+  function makeInstance(doc: Y.Doc): Hocuspocus<CollabContext> {
+    // resolveLiveDoc checks instance.documents.get(pageId) first — a live room
+    // avoids the openDirectConnection fallback entirely for this test.
+    return { documents: new Map([[PAGE_ID, doc]]) } as unknown as Hocuspocus<CollabContext>;
+  }
+
+  it("OPTIONS preflight from an allowed origin returns 204 + CORS headers and short-circuits", async () => {
+    const onRequest = makeOnRequest({
+      authorize: okAuthorize,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus, end } = makeResponse();
+
+    await expect(
+      onRequest({
+        request: makeRequest({ method: "OPTIONS", origin: ALLOWED_ORIGIN }),
+        response,
+        instance: makeInstance(new Y.Doc()),
+      }),
+    ).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(204);
+    expect(end).toHaveBeenCalled();
+    expect(headers["Access-Control-Allow-Origin"]).toBe(ALLOWED_ORIGIN);
+    expect(headers["Vary"]).toBe("Origin");
+    expect(headers["Access-Control-Allow-Methods"]).toBe("POST, OPTIONS");
+    expect(headers["Access-Control-Allow-Headers"]).toBe("Authorization, Content-Type");
+    expect(headers["Access-Control-Max-Age"]).toBe("600");
+  });
+
+  it("OPTIONS preflight from a disallowed origin gets 204 with NO Access-Control-Allow-Origin (fail closed)", async () => {
+    const onRequest = makeOnRequest({
+      authorize: okAuthorize,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus } = makeResponse();
+
+    await expect(
+      onRequest({
+        request: makeRequest({ method: "OPTIONS", origin: DISALLOWED_ORIGIN }),
+        response,
+        instance: makeInstance(new Y.Doc()),
+      }),
+    ).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(204);
+    expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
+    expect(headers["Vary"]).toBeUndefined();
+  });
+
+  it("POST from an allowed origin includes Access-Control-Allow-Origin on the JSON response", async () => {
+    const onRequest = makeOnRequest({
+      authorize: okAuthorize,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 5 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus, end } = makeResponse();
+
+    await expect(
+      onRequest({
+        request: makeRequest({ origin: ALLOWED_ORIGIN, authorization: "Bearer good" }),
+        response,
+        instance: makeInstance(new Y.Doc()),
+      }),
+    ).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(200);
+    expect(headers["Access-Control-Allow-Origin"]).toBe(ALLOWED_ORIGIN);
+    expect(headers["Vary"]).toBe("Origin");
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, version: 5 }));
+  });
+
+  it("POST from a disallowed origin gets NO Access-Control-Allow-Origin header, response still written (fail closed)", async () => {
+    const onRequest = makeOnRequest({
+      authorize: okAuthorize,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 5 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus } = makeResponse();
+
+    await expect(
+      onRequest({
+        request: makeRequest({ origin: DISALLOWED_ORIGIN, authorization: "Bearer good" }),
+        response,
+        instance: makeInstance(new Y.Doc()),
+      }),
+    ).rejects.toBeUndefined();
+
+    // The flush itself still runs server-side (auth/flush logic is unchanged);
+    // only the CORS header is withheld so the browser can't read the response.
+    expect(getStatus()).toBe(200);
+    expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
+    expect(headers["Vary"]).toBeUndefined();
+  });
+
+  it("a non-flush path falls through untouched regardless of Origin", async () => {
+    const onRequest = makeOnRequest({
+      authorize: okAuthorize,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus } = makeResponse();
+    const request = {
+      method: "POST",
+      url: "/some-other-path",
+      headers: { origin: ALLOWED_ORIGIN },
+    } as unknown as IncomingMessage;
+
+    await expect(
+      onRequest({ request, response, instance: makeInstance(new Y.Doc()) }),
+    ).resolves.toBeUndefined();
+
+    expect(getStatus()).toBeUndefined();
+    expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
   });
 });
