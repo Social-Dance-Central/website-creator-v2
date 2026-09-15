@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911020001_page_route_rules.sql` (28 migrations, including the remediation additions below).
+Current as of migration `20260911070000_noop_save_shortcircuit.sql` (33 migrations, including the remediation additions below).
 
 ---
 
@@ -63,7 +63,7 @@ is the last one in filename order; earlier ones are superseded.
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
-| `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
+| `save_full_page` | `20260910010000_versioned_page_saves.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000`, `20260910000000` |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `transfer_page_ownership` | `20260611000000_transfer_page_ownership.sql` | — |
 | `user_can_access_page` | `20260524000000_rls_collaborator_via_definer.sql` | — |
