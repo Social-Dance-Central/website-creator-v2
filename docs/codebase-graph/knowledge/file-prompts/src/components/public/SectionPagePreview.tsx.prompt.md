@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "0276995e42c7",
+  "reviewed_hash": "dd6b24f5ceb9",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="0276995e42c7" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="dd6b24f5ceb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
+- -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/section-navigation.ts::findSubPageSection (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
@@ -74,8 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/hooks/public/use-hash-scroll.ts (imports, medium)
 - -> src/hooks/public/use-public-language.ts (imports, medium)
-- -> src/hooks/public/use-public-styles.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
