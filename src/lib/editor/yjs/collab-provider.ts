@@ -41,6 +41,20 @@ export function resolveCollabUrl(explicit?: string): string {
   return configured && configured.length > 0 ? configured : DEFAULT_COLLAB_URL;
 }
 
+/**
+ * The HTTP(S) origin of the collab service, derived from the resolved websocket
+ * URL: `ws://` → `http://`, `wss://` → `https://`. The C4b publish barrier POSTs
+ * to `<httpUrl>/api/flush` (the force-flush+project endpoint) on the SAME
+ * host/port the websocket runs on, so a single `VITE_COLLAB_URL` configures
+ * both. Any trailing slash is trimmed so callers can append a path cleanly.
+ */
+export function resolveCollabHttpUrl(explicit?: string): string {
+  const ws = resolveCollabUrl(explicit);
+  // Replace ONLY the leading ws/wss scheme; ws→http and wss→https both fall out
+  // of swapping the leading "ws" for "http".
+  return ws.replace(/^ws(s?):\/\//i, "http$1://").replace(/\/+$/, "");
+}
+
 export interface CreateCollabProviderOptions {
   /** Page id — the Hocuspocus room name (documentName). */
   pageId: string;

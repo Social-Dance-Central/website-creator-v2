@@ -32,6 +32,7 @@ vi.mock("@hocuspocus/provider", () => {
 import {
   createCollabProvider,
   resolveCollabUrl,
+  resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
 } from "@/lib/editor/yjs/collab-provider";
 
@@ -61,6 +62,21 @@ describe("resolveCollabUrl", () => {
   it("treats a blank/whitespace env var as unset", () => {
     vi.stubEnv("VITE_COLLAB_URL", "   ");
     expect(resolveCollabUrl()).toBe(DEFAULT_COLLAB_URL);
+  });
+});
+
+describe("resolveCollabHttpUrl", () => {
+  it("derives http from the local-dev ws default", () => {
+    expect(resolveCollabHttpUrl()).toBe("http://localhost:1234");
+  });
+
+  it("maps wss:// to https:// (the C4b flush endpoint shares the ws host)", () => {
+    vi.stubEnv("VITE_COLLAB_URL", "wss://collab.example.com");
+    expect(resolveCollabHttpUrl()).toBe("https://collab.example.com");
+  });
+
+  it("maps ws:// to http:// and trims a trailing slash", () => {
+    expect(resolveCollabHttpUrl("ws://collab.local:9000/")).toBe("http://collab.local:9000");
   });
 });
 

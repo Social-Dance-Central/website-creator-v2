@@ -5,13 +5,19 @@ import * as Y from "yjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  extractBearerToken,
   isValidPageId,
+  makeFlushHandler,
   makeOnAuthenticate,
   makeOnLoadDocument,
   makeOnStoreDocument,
+  type AuthorizeFn,
+  type FlushProjectFn,
+  type GetDocumentFn,
   type PersistDocumentFn,
   type ProjectDocumentFn,
 } from "../collab-server.js";
+import type { ProjectionResult } from "../projection.js";
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 const USER_ID = "22222222-2222-2222-2222-222222222222";
@@ -197,5 +203,118 @@ describe("makeOnStoreDocument", () => {
     // The just-persisted binary must survive a projection failure — no throw.
     await expect(onStoreDocument({ documentName: PAGE_ID, document })).resolves.toBeUndefined();
     expect(persist).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("extractBearerToken", () => {
+  it("extracts the token from a well-formed Authorization header (case-insensitive)", () => {
+    expect(extractBearerToken("Bearer abc.def.ghi")).toBe("abc.def.ghi");
+    expect(extractBearerToken("bearer abc")).toBe("abc");
+    expect(extractBearerToken("  Bearer   token-with-spaces-around  ")).toBe("token-with-spaces-around");
+  });
+
+  it("returns empty string for a missing or non-bearer header", () => {
+    expect(extractBearerToken(undefined)).toBe("");
+    expect(extractBearerToken("")).toBe("");
+    expect(extractBearerToken("Token abc")).toBe("");
+    expect(extractBearerToken("Bearer")).toBe("");
+  });
+});
+
+describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
+  const okAuthorize: AuthorizeFn = async () => ({ userId: USER_ID });
+  const denyAuthorize: AuthorizeFn = async () => {
+    throw new Error("Unauthorized");
+  };
+
+  function deps(overrides: {
+    authorize?: AuthorizeFn;
+    getDoc?: GetDocumentFn;
+    persist?: PersistDocumentFn;
+    project?: FlushProjectFn;
+  }) {
+    const doc = new Y.Doc();
+    return {
+      doc,
+      authorize: vi.fn<AuthorizeFn>(overrides.authorize ?? okAuthorize),
+      getDoc: vi.fn<GetDocumentFn>(overrides.getDoc ?? (async () => doc)),
+      persist: vi.fn<PersistDocumentFn>(overrides.persist ?? (async () => {})),
+      project: vi.fn<FlushProjectFn>(
+        overrides.project ?? (async (): Promise<ProjectionResult> => ({ status: "written", version: 7 })),
+      ),
+    };
+  }
+
+  it("rejects an unauthorized caller with a generic 401 and touches no document", async () => {
+    const d = deps({ authorize: denyAuthorize });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "bad" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 401, reason: "unauthorized" });
+    // Fail-closed: never resolve/persist/project a document for a rejected caller.
+    expect(d.getDoc).not.toHaveBeenCalled();
+    expect(d.persist).not.toHaveBeenCalled();
+    expect(d.project).not.toHaveBeenCalled();
+  });
+
+  it("on written projection: persists the live binary THEN projects, returns ok+version", async () => {
+    const order: string[] = [];
+    const d = deps({
+      persist: async () => { order.push("persist"); },
+      project: async (): Promise<ProjectionResult> => { order.push("project"); return { status: "written", version: 42 }; },
+    });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "good" });
+
+    expect(result).toEqual({ ok: true, version: 42 });
+    expect(d.authorize).toHaveBeenCalledWith({ token: "good", documentName: PAGE_ID });
+    // Order is load-bearing: durable binary first, then the derived projection.
+    expect(order).toEqual(["persist", "project"]);
+    expect(d.project).toHaveBeenCalledWith(PAGE_ID, d.doc);
+  });
+
+  it("aborts with 409 when the projection is an A-21 empty-sections abort", async () => {
+    const d = deps({
+      project: async (): Promise<ProjectionResult> => ({ status: "aborted", reason: "empty-sections" }),
+    });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "empty-sections" });
+  });
+
+  it("aborts with 502 when the projection save fails", async () => {
+    const d = deps({
+      project: async (): Promise<ProjectionResult> => ({ status: "error", reason: "save-failed", message: "boom" }),
+    });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 502, reason: "save-failed" });
+  });
+
+  it("aborts with 500 when no live document can be resolved", async () => {
+    const d = deps({ getDoc: async () => null });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 500, reason: "no-document" });
+    expect(d.project).not.toHaveBeenCalled();
+  });
+
+  it("aborts with 500 when persisting/projecting throws unexpectedly", async () => {
+    const d = deps({
+      persist: async () => { throw new Error("db down"); },
+    });
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 500, reason: "flush-failed" });
   });
 });

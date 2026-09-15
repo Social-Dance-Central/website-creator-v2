@@ -1,13 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/editor/use-export";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-provider";
+import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
+import { getCollabStore } from "@/store/editor-store.shared";
+
+/**
+ * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
+ * authoritative Y.Doc and project it → normalized rows BEFORE export reads them.
+ * POSTs to the same-host `/api/flush` endpoint with the Supabase access token +
+ * page id. Returns `true` only when the projection committed (HTTP 2xx). Any
+ * missing token, network error, or non-2xx (auth/abort/projection-failure) ⇒
+ * `false`, so the caller ABORTS publish and never exports stale/partial data.
+ */
+async function flushCollabProjection(pageId: string): Promise<boolean> {
+  try {
+    const { data } = await getSupabaseClient().auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return false;
+    // Path mirrors server/collab `FLUSH_PATH`; the client can't import server code.
+    const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?pageId=${encodeURIComponent(pageId)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 /** Save the current document before exporting, and surface the export outcome. */
 export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<boolean>) {
   const { startExport, isExporting, status, result, isMonitoringPaused, error: exportError, checkAgain } = useExport();
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
   const publishingRef = useRef(false);
+  // Present ONLY on the flag-ON Y.Doc store; `null` keeps the flag-off path
+  // (save → export) byte-identical.
+  const collab = YJS_EDITOR_ENABLED ? getCollabStore(store) : null;
 
   const handlePublish = useCallback(async () => {
     const page = store.getState().page;
@@ -15,8 +46,24 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     publishingRef.current = true;
     setIsSavingForPublish(true);
     try {
-      // The worker reads persisted content. A save superseded by newer edits
-      // returns false, so publishing cannot silently omit those edits.
+      if (collab) {
+        // C4b barrier: (1) block until fully synced, (2) force-flush+project on
+        // the server, (3) export only after the projection commits.
+        if (collab.getState().status !== "synced") {
+          toast.error("Still syncing — try again in a moment");
+          return;
+        }
+        if (!await flushCollabProjection(page.id)) {
+          toast.error("Couldn't sync before publishing");
+          return;
+        }
+        await startExport(page.id, page.github_repo_name?.trim() || undefined);
+        return;
+      }
+
+      // FLAG-OFF path (unchanged): the worker reads persisted content. A save
+      // superseded by newer edits returns false, so publishing cannot silently
+      // omit those edits.
       if (!await savePage() || store.getState().page !== page) {
         toast.error("Publish failed", {
           description: "Couldn't save your latest changes. Please try again.",
@@ -32,7 +79,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
       publishingRef.current = false;
       setIsSavingForPublish(false);
     }
-  }, [store, savePage, startExport, isExporting]);
+  }, [store, savePage, startExport, isExporting, collab]);
 
   useEffect(() => {
     if (status === "done") {
