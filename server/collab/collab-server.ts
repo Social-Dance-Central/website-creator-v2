@@ -341,13 +341,23 @@ async function resolveLiveDoc(
  * publish barrier endpoint) on the SAME port as the websocket. Every other path
  * (including the default liveness `/`) falls through to Hocuspocus's built-in
  * handler by resolving without touching the response.
+ *
+ * CORS: the editor calls this endpoint CROSS-ORIGIN from the browser (editor
+ * origin e.g. http://localhost:8095 → collab service origin e.g.
+ * http://localhost:1234) and sends `Authorization`, so the allow-list is
+ * reflected as a SPECIFIC origin (never `*`) — reflecting `*` with credentials
+ * is both invalid per the fetch spec and would defeat the allow-list. An origin
+ * NOT in `allowedOrigins` gets no `Access-Control-Allow-Origin` header at all
+ * (fail closed — the browser blocks the response/preflight itself).
  */
 export function makeOnRequest(deps: {
   authorize: AuthorizeFn;
   persist: PersistDocumentFn;
   project: FlushProjectFn;
+  /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
+  allowedOrigins: Set<string>;
 }) {
-  const { authorize, persist, project } = deps;
+  const { authorize, persist, project, allowedOrigins } = deps;
   return async function onRequest(payload: {
     request: IncomingMessage;
     response: ServerResponse;
@@ -357,7 +367,35 @@ export function makeOnRequest(deps: {
     const url = new URL(request.url ?? "/", "http://collab.local");
 
     // Only the flush endpoint is handled here; anything else falls through.
-    if (request.method !== "POST" || url.pathname !== FLUSH_PATH) {
+    if (url.pathname !== FLUSH_PATH) {
+      return;
+    }
+
+    // Reflect the specific request Origin only if it's allow-listed; otherwise
+    // omit the header entirely (fail closed).
+    const origin = request.headers.origin;
+    const allowOrigin = origin && allowedOrigins.has(origin) ? origin : undefined;
+
+    // Preflight: browsers send OPTIONS ahead of the real POST because it
+    // carries an Authorization header. Answer it here, before any auth/flush
+    // work, using the SAME "handled" convention as the POST path below.
+    if (request.method === "OPTIONS") {
+      const preflightHeaders: Record<string, string> = {
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        "Access-Control-Max-Age": "600",
+      };
+      if (allowOrigin) {
+        preflightHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+        preflightHeaders["Vary"] = "Origin";
+      }
+      response.writeHead(204, preflightHeaders);
+      response.end();
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
+    }
+
+    if (request.method !== "POST") {
       return;
     }
 
@@ -375,7 +413,12 @@ export function makeOnRequest(deps: {
     const body = result.ok
       ? JSON.stringify({ ok: true, version: result.version })
       : JSON.stringify({ ok: false, reason: result.reason });
-    response.writeHead(httpStatus, { "Content-Type": "application/json" });
+    const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+    if (allowOrigin) {
+      responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+      responseHeaders["Vary"] = "Origin";
+    }
+    response.writeHead(httpStatus, responseHeaders);
     response.end(body);
 
     // Signal "handled" to Hocuspocus per its onRequest contract: reject with NO
@@ -403,6 +446,8 @@ export interface CreateCollabServerOptions {
   project?: ProjectDocumentFn;
   /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
   flushProject?: FlushProjectFn;
+  /** CORS allow-list (editor origin(s)) for POST /api/flush. See COLLAB_ALLOWED_ORIGINS. */
+  allowedOrigins: Set<string>;
 }
 
 /**
@@ -436,6 +481,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     onLoadDocument: makeOnLoadDocument({ load }),
     onStoreDocument: makeOnStoreDocument({ persist, project }),
     // C4b: the publish force-flush+project endpoint, on the same port.
-    onRequest: makeOnRequest({ authorize, persist, project: flushProject }),
+    onRequest: makeOnRequest({
+      authorize,
+      persist,
+      project: flushProject,
+      allowedOrigins: options.allowedOrigins,
+    }),
   });
 }
