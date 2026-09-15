@@ -115,10 +115,20 @@ describe("EditorToolbar", () => {
   // COLLAB MODE (C4c): passing `collabStatus` retires the explicit Save button +
   // backup indicator in favour of a passive sync-status indicator.
   describe("collab mode (sync indicator replaces Save)", () => {
-    it("renders 'Synced' and no Save button when collab is synced", () => {
+    it("renders 'Autosaved' and no Save button when collab is synced", () => {
       renderToolbar({ collabStatus: "synced" });
-      expect(screen.getByText("Synced")).toBeInTheDocument();
+      expect(screen.getByText("Autosaved")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
+      renderToolbar({ collabStatus: "synced", connection: "disconnected" });
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("renders 'Saving…' while local edits are unsynced", () => {
+      renderToolbar({ collabStatus: "synced", pendingChanges: 4 });
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
     });
 
     it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (collabStatus) => {

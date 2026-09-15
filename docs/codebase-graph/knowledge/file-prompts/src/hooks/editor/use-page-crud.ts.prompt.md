@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
   "confidence": "verified",
-  "reviewed_hash": "673f6c781349",
+  "reviewed_hash": "8c3697e9cec8",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="673f6c781349" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="8c3697e9cec8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

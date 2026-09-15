@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Save the current editor snapshot before exporting and surface generic publishing outcomes with optional ZIP download.",
   "confidence": "verified",
-  "reviewed_hash": "9a71c095b355",
+  "reviewed_hash": "8f7e8faca056",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="9a71c095b355" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="8f7e8faca056" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

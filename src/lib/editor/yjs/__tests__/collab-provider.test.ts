@@ -106,9 +106,10 @@ describe("createCollabProvider", () => {
     expect(handle.synced).toBe(true);
   });
 
-  it("forwards onSynced / onStatus / onAuthenticationFailed through unwrapped payloads", () => {
+  it("forwards onSynced / onStatus / onUnsyncedChanges / onAuthenticationFailed through unwrapped payloads", () => {
     const onSynced = vi.fn();
     const onStatus = vi.fn();
+    const onUnsyncedChanges = vi.fn();
     const onAuthenticationFailed = vi.fn();
     const doc = new Y.Doc();
     createCollabProvider({
@@ -117,20 +118,24 @@ describe("createCollabProvider", () => {
       token: "t",
       onSynced,
       onStatus,
+      onUnsyncedChanges,
       onAuthenticationFailed,
     });
 
     const cfg = instances[0]!.configuration as {
       onSynced: (d: { state: boolean }) => void;
       onStatus: (d: { status: string }) => void;
+      onUnsyncedChanges: (d: { number: number }) => void;
       onAuthenticationFailed: (d: { reason: string }) => void;
     };
     cfg.onSynced({ state: true });
     cfg.onStatus({ status: "connected" });
+    cfg.onUnsyncedChanges({ number: 2 });
     cfg.onAuthenticationFailed({ reason: "denied" });
 
     expect(onSynced).toHaveBeenCalledWith(true);
     expect(onStatus).toHaveBeenCalledWith("connected");
+    expect(onUnsyncedChanges).toHaveBeenCalledWith(2);
     expect(onAuthenticationFailed).toHaveBeenCalledWith("denied");
   });
 

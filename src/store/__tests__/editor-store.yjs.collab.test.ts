@@ -1,13 +1,15 @@
 /**
  * @file editor-store.yjs.collab.test.ts
- * @description Regression coverage for the collab slice's page-switch doc reset.
+ * @description Regression coverage for the collab slice's per-page doc REBUILD.
  *
- * The store (and its single Y.Doc) is created ONCE per editor mount and reused
- * across in-editor page switches. A Y.Doc is a UNION CRDT, so binding a doc that
- * still holds page A's content to page B's room MERGES A's sections into B —
- * corrupting B (its projection then fails "Section belongs to another page" and
- * B becomes un-saveable). `connect()` must reset the doc when switching pages.
- * The `@hocuspocus/provider` module is mocked so no websocket is opened.
+ * A Y.Doc is a UNION CRDT with one persistent clientID, so reusing ONE doc
+ * across collab rooms leaks its struct/tombstone history between pages: page A's
+ * sections bleed into page B, AND (worse) the tombstones from leaving A replay
+ * when A is revisited — DELETING A's content and projecting it empty. `connect()`
+ * must REBUILD the doc (fresh clientID) when switching pages, not merely clear
+ * it. These tests assert the observable effect (no section bleed on a switch; a
+ * same-page reconnect preserves content). The `@hocuspocus/provider` module is
+ * mocked so no websocket is opened.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -45,7 +47,7 @@ function pageWith(id: string, sectionIds: string[]): Page {
   } as Page;
 }
 
-describe("collab slice — page-switch doc reset (cross-page contamination guard)", () => {
+describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-deletion guard)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

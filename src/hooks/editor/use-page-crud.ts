@@ -232,6 +232,12 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   }, [hydrateResolvedPage]);
 
   const savePage = useCallback((): Promise<boolean> => {
+    // COLLAB MODE owns persistence via the server-side projection (Y.Doc →
+    // save_full_page_service). The explicit-save affordances (Cmd+S / onSaveNow)
+    // must NOT also write via the authenticated save_full_page_v2 — that is a
+    // second, racing write path (optimistic-version churn / cross-writer
+    // conflicts against the service-role projection). No-op, report success.
+    if (YJS_EDITOR_ENABLED && getCollabStore(store)) return Promise.resolve(true);
     const active = activeSaves.get(store);
     if (active) return active;
     const { page, persistedPage, saveConflict, markSaving, markSaved, markError } = store.getState();

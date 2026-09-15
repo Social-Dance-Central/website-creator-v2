@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi), the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor), and the `ensureItemIds` load-time helper — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types/helper from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "7a0d4530fcdf",
+  "reviewed_hash": "c054ef8f8419",
   "symbols": {
     "isRecord": {
       "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/write `id` on section content and nested content-array items without an unsafe cast.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="7a0d4530fcdf" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="c054ef8f8419" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

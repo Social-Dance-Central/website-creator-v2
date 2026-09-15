@@ -45,7 +45,12 @@ import { PageSelector } from "./PageSelector";
 import { PresenceStack } from "./PresenceStack";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
-import type { CollabStatus, PresenceUser, SaveHealth } from "@/store/editor-store.shared";
+import type {
+  CollabConnection,
+  CollabStatus,
+  PresenceUser,
+  SaveHealth,
+} from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorToolbarProps {
@@ -71,6 +76,11 @@ interface EditorToolbarProps {
    * normal synced state; `undefined` on the flag-off path.
    */
   saveHealth?: SaveHealth;
+  /** COLLAB MODE live socket state (C4f): a drop after first sync → "Offline —
+   *  reconnecting". `undefined` on the flag-off path. */
+  connection?: CollabConnection;
+  /** COLLAB MODE unsynced local-edit count (C4f): >0 → transient "Saving…". */
+  pendingChanges?: number;
   /**
    * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
    * (self excluded). `undefined` on the default (flag-off) path — same
@@ -132,6 +142,8 @@ export function EditorToolbar({
   lastBackupTime,
   collabStatus,
   saveHealth,
+  connection,
+  pendingChanges,
   presence,
   isPublishing,
   canUndo,
@@ -151,7 +163,10 @@ export function EditorToolbar({
   // COLLAB MODE (C4c): the doc syncs continuously, so the passive sync indicator
   // replaces Save + the dirty-based cues. `undefined` ⇒ default (flag-off) chrome.
   const isCollab = collabStatus !== undefined;
-  const sync = collabStatus !== undefined ? syncStatusView(collabStatus, saveHealth) : null;
+  const sync =
+    collabStatus !== undefined
+      ? syncStatusView({ status: collabStatus, saveHealth, connection, pendingChanges })
+      : null;
 
   // Reflect the selected page's role; fall back to global admin/owner status
   // when no current page is resolved (e.g. during the initial load).

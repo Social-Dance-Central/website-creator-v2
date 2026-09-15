@@ -12,7 +12,7 @@
  */
 
 import { Keyboard, AlertTriangle, Check, CloudOff, Loader2 } from "lucide-react";
-import type { CollabStatus, SaveHealth } from "@/store/editor-store.shared";
+import type { CollabConnection, CollabStatus, SaveHealth } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorStatusBarProps {
@@ -33,6 +33,11 @@ interface EditorStatusBarProps {
    * to Supabase is failing. `undefined`/`"ok"` shows the normal synced strip.
    */
   saveHealth?: SaveHealth;
+  /** COLLAB MODE live socket state (C4f) — a drop after first sync flips the
+   *  strip to "Offline — reconnecting". */
+  connection?: CollabConnection;
+  /** COLLAB MODE unsynced local-edit count (C4f) — >0 shows "Saving…". */
+  pendingChanges?: number;
   onUndo: () => void;
   onSaveNow: () => void;
 }
@@ -66,10 +71,15 @@ export function EditorStatusBar({
   historyCount,
   syncStatus,
   saveHealth,
+  connection,
+  pendingChanges,
   onUndo,
   onSaveNow,
 }: EditorStatusBarProps) {
-  const sync = syncStatus !== undefined ? syncStatusView(syncStatus, saveHealth) : null;
+  const sync =
+    syncStatus !== undefined
+      ? syncStatusView({ status: syncStatus, saveHealth, connection, pendingChanges })
+      : null;
   const failed = saveStatus === "error";
   // The count each state reports. Saving/dirty/error state a number; the clean
   // state's number is the total history depth ("History · N").

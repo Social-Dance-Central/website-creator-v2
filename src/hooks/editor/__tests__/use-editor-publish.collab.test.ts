@@ -52,7 +52,14 @@ function mockSession(accessToken: string | null) {
 function makeStore(status: CollabStatus) {
   const store = createYjsEditorStore();
   store.getState().setPage({ id: "p", owner_id: "owner", title: "Page", sections: [], github_repo_name: "site" } satisfies Page);
-  getCollabStore(store)!.setState({ status, synced: status === "synced" });
+  // A "synced" store is also connected with no pending edits — the barrier now
+  // requires all three to be fully synced (see the C4f offline/pending gate).
+  getCollabStore(store)!.setState({
+    status,
+    synced: status === "synced",
+    connection: status === "synced" ? "connected" : "connecting",
+    pendingChanges: 0,
+  });
   return store;
 }
 
@@ -75,6 +82,29 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(exportState.startExport).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
     expect(result.current.isPublishing).toBe(false);
+  });
+
+  it("blocks publish while OFFLINE even if status is still 'synced' (sticky)", async () => {
+    const store = makeStore("synced");
+    getCollabStore(store)!.setState({ connection: "disconnected" });
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+  });
+
+  it("blocks publish while local edits are still unacknowledged (pendingChanges > 0)", async () => {
+    const store = makeStore("synced");
+    getCollabStore(store)!.setState({ pendingChanges: 2 });
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
   });
 
   it("flushes then exports: POSTs the token to /api/flush, then startExport", async () => {

@@ -164,12 +164,31 @@ export type CollabStatus = "idle" | "connecting" | "synced" | "error";
  */
 export type SaveHealth = "ok" | "error";
 
+/**
+ * Live websocket connection state (mirrors Hocuspocus `WebSocketStatus`),
+ * tracked SEPARATELY from {@link CollabStatus} so the indicator can show
+ * "Offline — reconnecting" if the socket drops AFTER the first sync (when
+ * `status` stays `"synced"` and the page is still editable from the local
+ * Y.Doc). `"connecting"` after a first sync means a reconnect is in flight.
+ */
+export type CollabConnection = "connecting" | "connected" | "disconnected";
+
 export interface CollabState {
   status: CollabStatus;
   /** Convenience mirror of `status === "synced"` for the publish barrier (C4). */
   synced: boolean;
   /** Human-readable reason when `status === "error"`, else `null`. */
   error: string | null;
+  /**
+   * Live socket state. Drives the mid-session "Offline — reconnecting" cue (a
+   * drop after the first sync). Reset to `"connecting"` on every (re)connect.
+   */
+  connection: CollabConnection;
+  /**
+   * Count of LOCAL edits not yet acknowledged by the server (0 ⇒ flushed).
+   * Drives the transient "Saving…" cue distinct from a connection drop.
+   */
+  pendingChanges: number;
   /**
    * Server-side persist/projection health ({@link SaveHealth}). Optimistically
    * `"ok"` until the server broadcasts a failing store; reset to `"ok"` on every

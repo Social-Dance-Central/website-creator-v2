@@ -115,6 +115,12 @@ export interface CreateCollabProviderOptions {
   onSynced?: (synced: boolean) => void;
   /** Fired on every websocket status transition. */
   onStatus?: (status: CollabConnectionStatus) => void;
+  /**
+   * Fired when the count of LOCAL edits not yet acknowledged by the server
+   * changes (`0` ⇒ everything is flushed). Drives the transient "Saving…"
+   * indicator distinct from a connection drop.
+   */
+  onUnsyncedChanges?: (pending: number) => void;
   /** Fired when the server rejects the token/authorization (fails closed). */
   onAuthenticationFailed?: (reason: string) => void;
   /**
@@ -154,6 +160,7 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     token: options.token,
     onSynced: ({ state }) => options.onSynced?.(state),
     onStatus: ({ status }) => options.onStatus?.(status as CollabConnectionStatus),
+    onUnsyncedChanges: ({ number }) => options.onUnsyncedChanges?.(number),
     onAuthenticationFailed: ({ reason }) => options.onAuthenticationFailed?.(reason),
     // Awareness (C4d): the local client id used to exclude "self" is the doc's
     // own clientID — Hocuspocus constructs its Awareness as `new Awareness(doc)`,

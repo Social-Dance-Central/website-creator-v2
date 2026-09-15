@@ -49,7 +49,14 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
       if (collab) {
         // C4b barrier: (1) block until fully synced, (2) force-flush+project on
         // the server, (3) export only after the projection commits.
-        if (collab.getState().status !== "synced") {
+        //
+        // "Fully synced" means more than the one-shot `status === "synced"`
+        // (which is sticky after the first sync): the socket must be CONNECTED
+        // and there must be NO unacknowledged local edits. Otherwise the server
+        // flush would project its OWN in-memory doc, which lacks the client's
+        // un-transmitted edits → a stale/partial export while offline.
+        const c = collab.getState();
+        if (c.status !== "synced" || c.connection !== "connected" || c.pendingChanges > 0) {
           toast.error("Still syncing — try again in a moment");
           return;
         }

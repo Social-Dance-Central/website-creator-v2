@@ -102,9 +102,35 @@ describe("EditorStatusBar", () => {
   // COLLAB MODE (C4c): `syncStatus` switches the left strip to a passive,
   // sync-based readout — no dirty/unsaved count.
   describe("collab mode (sync-based strip)", () => {
-    it("renders 'Synced' when the collab status is synced", () => {
+    it("renders 'Autosaved' when the collab status is synced", () => {
       render(<EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" />);
-      expect(screen.getByText("Synced")).toBeInTheDocument();
+      expect(screen.getByText("Autosaved")).toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
+      render(
+        <EditorStatusBar
+          {...base}
+          saveStatus="clean"
+          syncStatus="synced"
+          connection="disconnected"
+        />,
+      );
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("renders 'Saving…' while local edits are unsynced", () => {
+      render(
+        <EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" pendingChanges={2} />,
+      );
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
+    });
+
+    it("renders 'Not saved — retrying' when server persistence fails", () => {
+      render(
+        <EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" saveHealth="error" />,
+      );
+      expect(screen.getByText("Not saved — retrying")).toBeInTheDocument();
     });
 
     it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (syncStatus) => {
@@ -120,7 +146,7 @@ describe("EditorStatusBar", () => {
     it("does not show the dirty/unsaved count even when saveStatus is dirty", () => {
       render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={3} syncStatus="synced" />);
       expect(screen.queryByText("3 unsaved changes")).not.toBeInTheDocument();
-      expect(screen.getByText("Synced")).toBeInTheDocument();
+      expect(screen.getByText("Autosaved")).toBeInTheDocument();
     });
 
     it("stays a polite live region", () => {

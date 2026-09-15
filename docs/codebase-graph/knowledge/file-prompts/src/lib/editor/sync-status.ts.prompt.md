@@ -6,7 +6,7 @@
   "path": "src/lib/editor/sync-status.ts",
   "purpose": "Map the collab (.collab) sync lifecycle status to the passive sync-status indicator shown in COLLAB MODE (C4c), where the doc syncs continuously to the server and the old explicit Save button is retired. Shared by EditorToolbar and EditorStatusBar so both read one source of truth.",
   "confidence": "verified",
-  "reviewed_hash": "f7fdcb90ae78",
+  "reviewed_hash": "107163bf5134",
   "symbols": {
     "syncStatusView": {
       "purpose": "Collapse the four-state CollabStatus into the indicator's view: 'synced' -> Synced/synced tone; 'error' -> Offline — reconnecting/offline tone; 'idle'|'connecting' (default branch) -> Saving…/syncing tone.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/sync-status.ts" language="ts" blast_radius="medium" current_hash="f7fdcb90ae78" review_status="verified">
+<file_context path="src/lib/editor/sync-status.ts" language="ts" blast_radius="medium" current_hash="107163bf5134" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -35,7 +35,12 @@ import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
-import type { CollabStatus, PresenceUser, SaveHealth } from "@/store/editor-store.shared";
+import type {
+  CollabConnection,
+  CollabStatus,
+  PresenceUser,
+  SaveHealth,
+} from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -171,13 +176,26 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const [saveHealth, setSaveHealth] = useState<SaveHealth | undefined>(() =>
     inCollab && collabStore ? collabStore.getState().saveHealth : undefined,
   );
+  // Live socket state + unsynced-edit count (C4f): drive the mid-session
+  // "Offline — reconnecting" / "Saving…" cues. `undefined` on the flag-off path.
+  const [connection, setConnection] = useState<CollabConnection | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().connection : undefined,
+  );
+  const [pendingChanges, setPendingChanges] = useState<number | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().pendingChanges : undefined,
+  );
   useEffect(() => {
     if (!inCollab || !collabStore) return;
-    setCollabStatus(collabStore.getState().status);
-    setSaveHealth(collabStore.getState().saveHealth);
+    const s0 = collabStore.getState();
+    setCollabStatus(s0.status);
+    setSaveHealth(s0.saveHealth);
+    setConnection(s0.connection);
+    setPendingChanges(s0.pendingChanges);
     return collabStore.subscribe((s) => {
       setCollabStatus(s.status);
       setSaveHealth(s.saveHealth);
+      setConnection(s.connection);
+      setPendingChanges(s.pendingChanges);
     });
   }, [inCollab, collabStore]);
 
@@ -361,6 +379,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         lastBackupTime={lastBackupTime}
         collabStatus={collabStatus}
         saveHealth={saveHealth}
+        connection={connection}
+        pendingChanges={pendingChanges}
         presence={presence}
         isPublishing={isPublishing}
         canUndo={canUndo}
@@ -446,6 +466,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         historyCount={historyCount}
         syncStatus={collabStatus}
         saveHealth={saveHealth}
+        connection={connection}
+        pendingChanges={pendingChanges}
         onUndo={handleUndo}
         onSaveNow={() => { void savePage(); }}
       />

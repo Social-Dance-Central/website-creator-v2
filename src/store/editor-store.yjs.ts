@@ -129,39 +129,26 @@ function lenArray(n: number): unknown[] {
 }
 
 export function createYjsEditorStore(initialState?: Partial<EditorState>): EditorStoreApi {
-  const doc = new Y.Doc();
-  const ymeta = doc.getMap<unknown>(META_KEY);
-  const ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
-
   // Origins: LOCAL edits are undoable; HYDRATE (page load) is excluded so a load
   // never becomes an undo step (replaces the Immer store's `temporal.clear()`).
   const LOCAL_ORIGIN = { local: true } as const;
   const HYDRATE_ORIGIN = { hydrate: true } as const;
 
-  const undoManager = new Y.UndoManager([ymeta, ysections], {
-    captureTimeout: 250,
-    trackedOrigins: new Set([LOCAL_ORIGIN]),
-  });
+  const newUndoManager = (m: Y.Map<unknown>, s: Y.Array<Y.Map<unknown>>): Y.UndoManager =>
+    new Y.UndoManager([m, s], { captureTimeout: 250, trackedOrigins: new Set([LOCAL_ORIGIN]) });
 
-  const materializer = createMaterializer(doc);
-
-  /**
-   * Empty the shared Y.Doc. The store (and this one doc) is created ONCE per
-   * editor mount and REUSED across in-editor page switches, but a Y.Doc is a
-   * UNION CRDT: binding a doc that still holds page A's content to page B's
-   * collab room MERGES A's sections into B, corrupting B's doc. Projection then
-   * rejects the foreign section ids ("Section belongs to another page") and B
-   * becomes UN-SAVEABLE. Resetting before a switch prevents that bleed. Runs
-   * under HYDRATE_ORIGIN so it never becomes an undo step; the doc's default GC
-   * keeps the emptied structs compact.
-   */
-  const resetDoc = (): void => {
-    doc.transact(() => {
-      ymeta.clear();
-      ysections.delete(0, ysections.length);
-    }, HYDRATE_ORIGIN);
-    undoManager.clear();
-  };
+  // The doc + its bindings are REBUILT per page (see recreateDoc): a Y.Doc is a
+  // UNION CRDT with one persistent clientID, so reusing ONE doc across collab
+  // rooms leaks its struct/tombstone history between pages — content bleeds in
+  // AND (worse) the destructive tombstones from leaving page A replay when A is
+  // revisited, DELETING A's content and projecting it empty. A fresh doc per
+  // room has a brand-new clientID with no history to leak. Hence `let`, not
+  // `const` — recreateDoc reassigns all five in place.
+  let doc = new Y.Doc();
+  let ymeta = doc.getMap<unknown>(META_KEY);
+  let ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
+  let undoManager = newUndoManager(ymeta, ysections);
+  let materializer = createMaterializer(doc);
 
   // ── The `.temporal` façade store ──────────────────────────────────────────
   const temporal = createStore<TemporalFacade>(() => ({
@@ -506,6 +493,33 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   ysections.observeDeep(handleChange);
   ymeta.observeDeep(handleChange);
 
+  /**
+   * REBUILD the doc + its bindings with a fresh clientID. Called by the collab
+   * slice when SWITCHING pages so the new page's room binds a doc with NO struct
+   * history — the only correct way to reuse one editor mount across collab rooms
+   * (a reused doc/clientID leaks tombstones between rooms → cross-page
+   * contamination AND content deletion on revisit; see the `let doc` note). The
+   * old doc's observers/manager are torn down first; the new empty doc
+   * materializes to an empty page until the room hydrates it.
+   */
+  function recreateDoc(): void {
+    ysections.unobserveDeep(handleChange);
+    ymeta.unobserveDeep(handleChange);
+    undoManager.destroy();
+    doc.destroy();
+
+    doc = new Y.Doc();
+    ymeta = doc.getMap<unknown>(META_KEY);
+    ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
+    undoManager = newUndoManager(ymeta, ysections);
+    materializer = createMaterializer(doc);
+    ysections.observeDeep(handleChange);
+    ymeta.observeDeep(handleChange);
+
+    store.setState({ page: materializer.materialize() });
+    syncTemporal();
+  }
+
   // ── Undo/redo drivers (mark dirty on a real change, no new history) ────────
   function doUndo(steps: number): void {
     const before = store.getState().page;
@@ -540,6 +554,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     presence: [],
     saveHealth: "ok",
     saveHealthReason: null,
+    connection: "connecting",
+    pendingChanges: 0,
 
     connect: ({ pageId, token, url, user }) => {
       // Idempotent: an already-synced binding for this page (e.g. a StrictMode
@@ -552,12 +568,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabHandle.destroy();
         collabHandle = null;
       }
-      // Reset the shared doc when SWITCHING to a DIFFERENT page so the previous
-      // page's content can't merge into this page's room (see {@link resetDoc}).
-      // Skipped on the first connect (doc already empty) and on a same-page
-      // reconnect (`collabPageId === pageId` — preserve any offline edits).
+      // REBUILD the doc with a fresh clientID when SWITCHING to a DIFFERENT page
+      // so the previous page's struct history can't leak into — or, on revisit,
+      // delete — this page's room (see {@link recreateDoc}). Skipped on the first
+      // connect (doc already fresh) and on a same-page reconnect (`collabPageId
+      // === pageId` — preserve any offline edits). The provider below binds the
+      // NEW `doc`.
       if (collabPageId !== null && collabPageId !== pageId) {
-        resetDoc();
+        recreateDoc();
       }
       collabPageId = pageId;
       setCollab({
@@ -567,6 +585,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         presence: [],
         saveHealth: "ok",
         saveHealthReason: null,
+        connection: "connecting",
+        pendingChanges: 0,
       });
 
       return new Promise<void>((resolve, reject) => {
@@ -586,6 +606,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             url,
             user,
             onPresenceChange: (users) => { setCollab({ presence: users }); },
+            // Live socket state (C4f): a drop AFTER the first sync surfaces
+            // "Offline — reconnecting" while `status` stays "synced" (the page
+            // is still editable from the local Y.Doc; edits re-sync on reconnect).
+            onStatus: (connection) => { setCollab({ connection }); },
+            // Unsynced local-edit count (C4f): drives the transient "Saving…"
+            // cue, distinct from an offline drop.
+            onUnsyncedChanges: (pending) => { setCollab({ pendingChanges: pending }); },
             // Server-side durability (C4e): reflect the collab server's last
             // persist+projection outcome so the indicator warns when edits sync
             // to the Y.Doc but aren't reaching Supabase (stale-rows / no publish).
@@ -608,7 +635,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 saveConflict: false,
                 saveStatus: "clean",
               });
-              setCollab({ status: "synced", synced: true, error: null });
+              setCollab({
+                status: "synced",
+                synced: true,
+                error: null,
+                connection: "connected",
+                pendingChanges: 0,
+              });
               if (!settled) {
                 settled = true;
                 resolve();
@@ -637,6 +670,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         presence: [],
         saveHealth: "ok",
         saveHealthReason: null,
+        connection: "disconnected",
+        pendingChanges: 0,
       });
     },
   }));
