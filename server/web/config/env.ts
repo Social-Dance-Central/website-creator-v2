@@ -8,6 +8,11 @@ const optionalUrl = z.preprocess(
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(8080),
+  // Coarse per-IP DoS ceiling for the global limiter (requests/min). Tunable so
+  // the burst headroom can be adjusted without a code change, and so tests can
+  // set a small ceiling to exercise quota exhaustion deterministically. See the
+  // sizing rationale in server/web/middleware/rate-limit.ts.
+  GLOBAL_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(1500),
 
   VITE_SUPABASE_URL: optionalUrl,
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
