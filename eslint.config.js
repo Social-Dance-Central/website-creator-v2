@@ -35,9 +35,9 @@ const CHROME_TOKEN_SELECTORS = [
 // no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
 const SHARED_IMPORT_PATTERNS = [
   {
-    group: ["@shared/*", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter"],
+    group: ["@shared/*", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-ydoc"],
     message:
-      "Only @shared/color-tokens, @shared/image-variants and @shared/page-adapter are browser/export-safe. Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+      "Only @shared/color-tokens, @shared/image-variants, @shared/page-adapter and @shared/page-ydoc are browser/export-safe. Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
   },
 ];
 
