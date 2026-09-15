@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getServiceRoleClient } from "./supabase.js";
+import { getLogger } from "../../shared/logger.js";
 
 const formFieldSchema = z.object({
   id: z.string(),
@@ -32,5 +33,20 @@ export async function loadPublishedFormConfig(pageId: string, sectionId: string)
     .maybeSingle();
 
   if (error) throw error;
-  return data ? storedFormSchema.parse(data.content) : null;
+  if (!data) return null;
+
+  // A malformed stored config (most reachably a legacy non-email
+  // notificationEmail) must never 500 the whole /submit-form endpoint. Degrade
+  // like a missing form instead: the caller's `if (!config)` branch already
+  // responds 404 "Form not available" — the least-surprising outcome for a
+  // form that cannot be delivered.
+  const parsed = storedFormSchema.safeParse(data.content);
+  if (!parsed.success) {
+    getLogger().warn(
+      { pageId, sectionId, issues: parsed.error.issues },
+      "stored form config failed validation; treating form as unavailable",
+    );
+    return null;
+  }
+  return parsed.data;
 }

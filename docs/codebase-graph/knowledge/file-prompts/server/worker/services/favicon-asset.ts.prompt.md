@@ -6,7 +6,7 @@
   "path": "server/worker/services/favicon-asset.ts",
   "purpose": "Builds the exported root /favicon.ico from the site's REAL favicon (same source as the <link rel=icon>, via resolveRawFavicon), downloading absolute R2 URLs, reusing embedded /media files, or decoding data: URIs — falling back to the bundled SDC default so /favicon.ico always exists.",
   "confidence": "heuristic",
-  "reviewed_hash": "61a7c5a26405",
+  "reviewed_hash": "e894c4220b82",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="61a7c5a26405" review_status="verified">
+<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="e894c4220b82" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,6 +25,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] toInMemory — Wrap raw favicon bytes as the base64 InMemoryFile emitted at `public/favicon.ico`. [docstring]
 - [fn] readDefaultFavicon — Read the bundled SDC default favicon bytes from the repo. [docstring]
+- [fn] readContained — Read a file, asserting the resolved absolute path stays within `base`. [docstring]
 - [fn] decodeDataUri — Decode a `data:` URI's payload into bytes (base64 or percent-encoded). [docstring]
 - [fn] resolveFaviconBytes — Resolve the site's favicon into bytes. [docstring]
 - [fn] buildFaviconIcoFile (exported) — Build the exported `/favicon.ico` from the site's real favicon, falling back to the bundled SDC default (never throws — `/favicon.ico` must always be emitted). [docstring]

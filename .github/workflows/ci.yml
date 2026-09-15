@@ -86,6 +86,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # A duplicate 14-digit version prefix across two migration files is a real
+      # past incident: some migration runners key applied history off the prefix
+      # alone, so the second file with the same prefix is silently skipped
+      # instead of erroring. scripts/migration-preflight.mjs already has an
+      # equivalent guard, but it requires a live DATABASE_URL and isn't wired
+      # into any workflow here — it's a pre-deploy/manual check, not a PR gate.
+      # This is a pure `ls`/`grep` check with no DB dependency, so it belongs in
+      # this PR-blocking job instead.
+      - name: Check for duplicate migration version prefixes
+        run: test -z "$(ls supabase/migrations | grep -oE '^[0-9]{14}' | sort | uniq -d)"
       - name: Make PostgreSQL tools available
         run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
       - name: Test migrations and authorization in a disposable database

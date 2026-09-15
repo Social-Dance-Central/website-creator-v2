@@ -52,10 +52,22 @@ export function resetRateLimiters(): void {
 
 export const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
-  // Headroom for legitimate bursts: batch media uploads fire one presign
-  // request per file (up to ~100 at once), plus concurrent autosave/history
-  // calls, all under this coarse per-IP DoS guard.
-  max: 500,
+  // Headroom for legitimate bursts: a single "select all" gallery drop can
+  // fire up to 1,000 presign requests in quick succession (see uploadLimiter's
+  // cap below, which is sized for exactly this), plus concurrent variant
+  // batches, retries, and autosave/history calls, all under this coarse
+  // per-IP DoS guard. 500 clipped part of that legitimate burst even though
+  // uploadLimiter — the per-user guard actually sized for it — would allow it.
+  // Widening the shared ceiling (rather than an auth-aware `skip` for the
+  // presign routes) was the chosen fix: globalLimiter is mounted in app.ts
+  // BEFORE requireAuth runs on any route, so req.user isn't populated here —
+  // a `skip` could only key off the raw Authorization header's presence, not
+  // a verified identity, which an unauthenticated caller could spoof for free
+  // to bypass this guard entirely. A flat higher ceiling protects every
+  // caller (authenticated or not) equally, with no new bypass surface, and
+  // still bounds sustained abuse (25 req/s per IP). Do not lower this back to
+  // 500 without re-checking the gallery burst size in uploadLimiter's comment.
+  max: 1500,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: clientIpKey,

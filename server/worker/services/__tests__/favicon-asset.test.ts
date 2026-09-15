@@ -100,4 +100,33 @@ describe("buildFaviconIcoFile", () => {
     expect(file.content).toBe(DEFAULT_BYTES.toString("base64"));
     expect(error).toMatch(/HTTP 404/);
   });
+
+  // Path-traversal containment. `favicon`/`logo` are unvalidated owner-controlled
+  // strings (src/schemas/page.ts) that round-trip through hero_content and reach the
+  // readFileSync sink here. A `..` payload MUST NOT read an arbitrary worker file (e.g.
+  // /proc/self/environ, exfiltrating SUPABASE_SERVICE_ROLE_KEY into /favicon.ico) — it
+  // is neutralized by normalizeFaviconPath's allowlist and readContained, so the result
+  // is the bundled SDC default, never the traversed target, and never throws.
+  const TRAVERSAL_CASES: Array<{ label: string; pageData: Record<string, unknown> }> = [
+    { label: 'favicon="../../../../etc/passwd"', pageData: { favicon: "../../../../etc/passwd" } },
+    { label: 'favicon="/../../proc/self/environ"', pageData: { favicon: "/../../proc/self/environ" } },
+    { label: 'logo="..%2f..%2fetc/passwd"', pageData: { logo: "..%2f..%2fetc/passwd" } },
+  ];
+
+  it.each(TRAVERSAL_CASES)(
+    "does not read a traversal target ($label) — falls back to the SDC default",
+    async ({ pageData }) => {
+      // A distinctly-valued "secret" the traversal would reach if containment failed.
+      const secret = Buffer.from([0xba, 0xdc, 0x0f, 0xfe]);
+      writeFileSync(join(root, "secret.bin"), secret);
+
+      const result = await build(pageData);
+
+      expect(safeFetch).not.toHaveBeenCalled();
+      expect(result.file.path).toBe("public/favicon.ico");
+      // The emitted bytes are the bundled default — NOT the secret target.
+      expect(result.file.content).toBe(DEFAULT_BYTES.toString("base64"));
+      expect(result.file.content).not.toBe(secret.toString("base64"));
+    },
+  );
 });

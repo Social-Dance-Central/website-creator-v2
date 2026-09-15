@@ -86,14 +86,34 @@ export async function handlePushToGitHub(
 
     const commitUrl = result.commitUrl ?? `https://github.com/${owner}/${targetRepo}`;
 
-    await updateJobStatus(jobId, "done", {
-      result: {
-        commitUrl,
-        repoUrl: result.repoUrl,
-        commitSha: result.commitSha,
-        fileCount: result.fileCount,
-      },
-    });
+    // The git push has ALREADY fully succeeded at this point — a failure to
+    // persist the "done" status must not be treated as a push failure. Letting
+    // it fall through to the catch block below was the bug: isNonRetryableJobError
+    // would see a DB/network blip (not a permanent push error), mark the job
+    // retryable, and pg-boss would replay this whole handler — re-clone,
+    // re-commit, re-push — creating a second commit on a repo the caller
+    // already believes is done. Chosen over "check remote HEAD before
+    // committing" (the file's own follow-up note) because that would need a new
+    // GitHub API call plus diff-against-HEAD logic in github-push.ts just to
+    // detect a no-op; this only changes what happens after the point of no
+    // return, with no new I/O and no risk to the push path itself. Isolate the
+    // write in its own try/catch and treat a failure here as terminal success:
+    // log it, don't rethrow.
+    try {
+      await updateJobStatus(jobId, "done", {
+        result: {
+          commitUrl,
+          repoUrl: result.repoUrl,
+          commitSha: result.commitSha,
+          fileCount: result.fileCount,
+        },
+      });
+    } catch (statusErr) {
+      getLogger().error(
+        { err: statusErr, commitUrl },
+        "push succeeded but failed to record done status — not retrying (would duplicate the commit)",
+      );
+    }
 
     getLogger().info({ commitUrl }, "push completed");
     return commitUrl;
@@ -104,9 +124,12 @@ export async function handlePushToGitHub(
     // GitHub/internal errors never reach the site owner. See userFacingJobError.
     getLogger().error({ err: error, permanent }, "push failed");
     // See handleGenerateExport: permanent → failed (no retry); otherwise →
-    // queued while pg-boss retries. NOTE: a retry after the commit itself
-    // succeeded (e.g. the `done` status write failed) pushes the same tree
-    // again and creates a second commit — bounded by retryLimit; follow-up.
+    // queued while pg-boss retries. The `done` status write is no longer part
+    // of this — it's isolated in its own try/catch above, so a failure there
+    // no longer lands here and no longer triggers a duplicate-commit retry.
+    // A retry can still duplicate the commit if the process crashes between
+    // pushToGitHub() returning success and the `done` write actually landing
+    // (a much smaller window) — bounded by retryLimit; unresolved follow-up.
     await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: userFacingJobError(permanent) }).catch(
       (statusErr: unknown) => {
         getLogger().error({ err: statusErr }, "failed to record push failure");

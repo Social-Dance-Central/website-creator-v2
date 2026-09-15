@@ -269,9 +269,12 @@ router.post(
 const generateVariantsSchema = z.object({
   pageId: z.string().uuid(),
   // Public CDN URLs returned by the upload flow; the worker resolves each to an
-  // R2 key. Non-R2 / non-raster URLs are dropped. One request can cover a whole
-  // gallery drop; all resolved keys are enqueued in a single batched
-  // `enqueueMany()` round-trip (see below), not one `enqueue()` call per key.
+  // R2 key. Every URL must resolve to page-owned media (see isPageMediaKey
+  // below) or the WHOLE batch 404s — a foreign/non-R2 URL is rejected, not
+  // dropped. Only non-raster (svg/gif) URLs that ARE page-owned are silently
+  // skipped from the enqueue set. One request can cover a whole gallery drop;
+  // all resolved keys are enqueued in a single batched `enqueueMany()`
+  // round-trip (see below), not one `enqueue()` call per key.
   urls: z.array(z.string().url()).min(1).max(200),
 });
 
@@ -279,8 +282,10 @@ const generateVariantsSchema = z.object({
  * Enqueue background jobs to generate resized WebP variants for just-uploaded
  * images. Fire-and-forget from the client (one request per drop, covering the
  * whole gallery): a missing/failed enqueue only means the public renderer
- * falls back to Cloudflare runtime transforms, never a failed upload. Non-R2
- * (foreign/legacy) and non-raster (svg/gif) URLs are silently dropped.
+ * falls back to Cloudflare runtime transforms, never a failed upload. Any URL
+ * that isn't page-owned media 404s the whole batch (see the ownership check
+ * below); only non-raster (svg/gif) page-owned keys are silently dropped from
+ * the enqueue set.
  */
 router.post(
   "/generate-image-variants",

@@ -6,7 +6,7 @@
   "path": "src/lib/public/schema-org.ts",
   "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization/LocalBusiness subtype + WebSite + FAQPage + a DanceEvent for event business types) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "6e8dd7da135b",
+  "reviewed_hash": "bb59145bf89d",
   "symbols": {
     "buildSchemaOrgSchemas": {
       "purpose": "Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the first visible info section), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). Takes an explicit `origin` for the url fields.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="6e8dd7da135b" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="bb59145bf89d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -18,13 +18,6 @@ interface GitHubInstallationToken {
   expires_at: string;
 }
 
-interface GitHubRepository {
-  owner: { login: string };
-}
-
-interface GitHubInstallationRepos {
-  repositories: GitHubRepository[];
-}
 
 interface GitHubErrorResponse {
   message?: string;
@@ -224,10 +217,20 @@ async function fetchInstallationOwner(token: string): Promise<string> {
     throw new Error("Failed to get installation info");
   }
 
-  const data = await response.json() as GitHubInstallationRepos;
-  const firstRepo = data.repositories[0];
-  if (firstRepo) {
-    return firstRepo.owner.login;
+  // A 200 response with an unexpected shape (error page behind a proxy, API
+  // version drift) must not throw a raw TypeError from an unguarded index/
+  // property access here — that would bubble past the check-repo route's
+  // generic catch as an unhandled shape instead of the clean 503 it expects.
+  // Parse as `unknown` so the runtime shape guards below are load-bearing.
+  const data = await response.json() as unknown;
+  const repositories = (data as { repositories?: unknown }).repositories;
+  if (!Array.isArray(repositories)) {
+    throw new Error("unexpected GitHub response: repositories is not an array");
+  }
+  const firstRepo = repositories[0] as { owner?: { login?: unknown } } | undefined;
+  const login = firstRepo?.owner?.login;
+  if (typeof login === "string") {
+    return login;
   }
 
   throw new Error("No repositories found for this installation");

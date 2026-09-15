@@ -17,6 +17,26 @@ describe("toCSS", () => {
     expect(toCSS(null)).toBe("transparent");
     expect(toCSS(undefined)).toBe("transparent");
   });
+
+  it("passes through rgb()/rgba()/hsl()/hsla() calls unchanged", () => {
+    expect(toCSS("rgb(59, 130, 246)")).toBe("rgb(59, 130, 246)");
+    expect(toCSS("rgba(59, 130, 246, 0.5)")).toBe("rgba(59, 130, 246, 0.5)");
+    expect(toCSS("hsl(222, 47%, 50%)")).toBe("hsl(222, 47%, 50%)");
+    expect(toCSS("hsla(222, 47%, 50%, 0.5)")).toBe("hsla(222, 47%, 50%, 0.5)");
+  });
+
+  it("passes through a named color unchanged", () => {
+    expect(toCSS("tomato")).toBe("tomato");
+  });
+
+  it("falls back to transparent for an unsafe css function call", () => {
+    expect(toCSS("url(javascript:alert(1))")).toBe("transparent");
+    expect(toCSS("rgb(1,2,3); background: red")).toBe("transparent");
+  });
+
+  it("falls back to transparent for an invalid hex", () => {
+    expect(toCSS("#12345")).toBe("transparent");
+  });
 });
 
 describe("hslToHex / hexToHSLValues round-trip", () => {

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/history.ts",
   "purpose": "Session-local read model over the zundo temporal store: trackSaveMarker/unsavedCount (wired to EditorLayout's status strip) plus a parked, unwired rollback half (trackHistory/historyEntries/changesSince/rollbackTo/historyCount).",
   "confidence": "verified",
-  "reviewed_hash": "33aa76015d15",
+  "reviewed_hash": "27c46c5ca901",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/history.ts" language="ts" blast_radius="medium" current_hash="33aa76015d15" review_status="verified">
+<file_context path="src/lib/editor/history.ts" language="ts" blast_radius="medium" current_hash="27c46c5ca901" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,21 +25,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] summarizeChange — Top-level page diff → a short sentence. [docstring]
-- [fn] trackHistory (exported) — Start capturing per-edit timestamps + summaries for a store; idempotent, returns an unsubscribe. [docstring]
-- [fn] historyEntries (exported) — The display list, newest first. [docstring]
 - [fn] trackSaveMarker (exported) — Start tracking the save marker for a store. [docstring]
 - [fn] unsavedCount (exported) — How many unsaved changes there are right now. [docstring]
-- [fn] historyCount (exported) — Total history depth — the count the "History · N" affordance shows. [docstring]
-- [fn] changesSince (exported) — How many changes rolling back to `targetIndex` (an index into `pastStates`, where 0 is the oldest kept state) would undo. [docstring]
-- [fn] rollbackTo (exported) — Roll the page back to `targetIndex` in one logical action (a single `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the result toast can offer a working "Undo". [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/index.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
