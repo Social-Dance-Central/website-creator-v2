@@ -38,7 +38,10 @@ export function SectionDivider({
 
   if (safeType === "none") return null;
 
-  const fillColor = toCSS(color) || "var(--background)";
+  // toCSS() always returns a truthy string ("transparent" for empty/invalid input), so an
+  // `|| "var(--background)"` fallback after it can never fire. Only resolve through toCSS
+  // when a color was actually supplied; an unset divider should take the page background.
+  const fillColor = color ? toCSS(color) : "var(--background)";
   const transform = flip ? "rotate(180deg)" : undefined;
 
   const isValidIntensity = (v: string): v is IntensityKey => v in INTENSITY_VALUES;

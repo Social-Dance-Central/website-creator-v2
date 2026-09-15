@@ -18,7 +18,7 @@
         "src/components/public/"
       ],
       "node_count": 250,
-      "edge_count": 845
+      "edge_count": 848
     },
     {
       "file": "graph.part-03.json",
@@ -35,7 +35,7 @@
         "src/contexts/",
         "src/hooks/"
       ],
-      "node_count": 84,
+      "node_count": 85,
       "edge_count": 150
     },
     {
@@ -69,11 +69,11 @@
       "api_endpoint": 18,
       "class": 7,
       "file": 796,
-      "function": 1158
+      "function": 1159
     },
     "edges_by_relationship": {
-      "calls": 2016,
-      "imports": 2335,
+      "calls": 2018,
+      "imports": 2336,
       "instantiates": 1,
       "shares_data_with": 133
     },

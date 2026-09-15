@@ -763,10 +763,16 @@ export function generateRobotsTxt(
  * blockquote summary, and Markdown link lists for the home page, indexable child
  * pages, and published blog posts. URLs mirror generateSitemapXml exactly (same
  * canonical domain, same noindex/published filtering) so the two never drift.
+ *
+ * `siteConfig` is optional/defaulted (rather than required) because the sole
+ * caller (webapp-generator.ts) doesn't thread it through here yet the way it
+ * does for the sibling generators below — that caller wiring is a follow-up;
+ * this signature just makes it possible without a breaking change.
  */
 export function generateLlmsTxt(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
+  siteConfig: { canonicalUrl?: string } = {},
 ): string {
   // Collapse whitespace/newlines so a value can't break Markdown line structure.
   const clean = (v: unknown): string => {
@@ -774,18 +780,24 @@ export function generateLlmsTxt(
     return s.replace(/\s+/g, " ").trim();
   };
 
+  // Markdown-escape a cleaned label so it can't close the `]` early and splice
+  // in an attacker-controlled URL/markup via the trailing `(url)` that follows
+  // (e.g. a title of `Foo](https://evil.com) x` resolving as its own link).
+  const escapeMarkdownLabel = (s: string): string => s.replace(/([[\]()\\])/g, "\\$1");
+
   const title = clean(pageData.seo_title ?? pageData.title) || "Website";
   const description = clean(pageData.seo_description ?? pageData.tagline);
   // Route through normalizeSiteBaseUrl (same normalizer as sitemap/robots/index) so
   // llms.txt links are absolute + consistent with the other emitters, not just
-  // trailing-slash-stripped.
-  const domain = normalizeSiteBaseUrl(pageData.canonical_url as string | undefined);
+  // trailing-slash-stripped. Mirrors generateSitemapXml/generateRobotsTxt/
+  // generateIndexHtml's siteConfig.canonicalUrl ?? pageData.canonical_url precedence.
+  const domain = normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined));
   const home = domain || "/";
 
   const lines: string[] = [`# ${title}`, ""];
   if (description) lines.push(`> ${description}`, "");
 
-  lines.push("## Pages", `- [${title}](${home})`);
+  lines.push("## Pages", `- [${escapeMarkdownLabel(title)}](${home})`);
 
   const childPages = (pageData.child_pages ?? []) as Array<{
     slug?: string;
@@ -796,7 +808,7 @@ export function generateLlmsTxt(
   for (const child of childPages) {
     if (child.slug && child.noindex !== true) {
       const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
-      const label = clean(child.title ?? child.label) || child.slug;
+      const label = escapeMarkdownLabel(clean(child.title ?? child.label) || child.slug);
       lines.push(`- [${label}](${loc})`);
     }
   }
@@ -808,7 +820,7 @@ export function generateLlmsTxt(
     for (const post of publishedPosts) {
       const slug = post.slug as string;
       const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
-      const label = clean(post.title) || slug;
+      const label = escapeMarkdownLabel(clean(post.title) || slug);
       lines.push(`- [${label}](${loc})`);
     }
   }

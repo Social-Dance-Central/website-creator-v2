@@ -22,7 +22,7 @@ const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
 
 export default function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
   const shortcodeFromContent = typeof content.ticketTailorShortcode === "string" ? content.ticketTailorShortcode : "";
-  const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
+  const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "center" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
 
   const [localShortcode, setLocalShortcode] = useState(shortcodeFromContent);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

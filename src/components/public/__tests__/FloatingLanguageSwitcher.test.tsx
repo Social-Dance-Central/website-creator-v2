@@ -155,6 +155,43 @@ describe("FloatingLanguageSwitcher — close controls", () => {
   });
 });
 
+describe("FloatingLanguageSwitcher — defensive color handling (D-1)", () => {
+  it("wraps a bare-HSL backgroundColor in hsl(...) instead of emitting invalid CSS", () => {
+    // A bare-HSL default (e.g. from an uncustomized theme, "220 20% 30%") must
+    // not be inlined raw into color-mix() — that's invalid CSS, which the CSSOM
+    // rejects outright (leaving style.backgroundColor === ""). Wrapping it via
+    // toCSS/withAlpha keeps it valid, so jsdom's CSSOM accepts and normalizes it.
+    const { getByRole } = render(
+      <FloatingLanguageSwitcher
+        currentLanguage="en"
+        enabledLanguages={TWO_LANGS}
+        onLanguageChange={vi.fn()}
+        backgroundColor="220 20% 30%"
+        textColor="0 0% 100%"
+      />,
+    );
+    const trigger = getByRole("button", { name: "Change language" });
+    expect(trigger.style.backgroundColor).not.toBe("");
+    expect(trigger.style.color).not.toBe("");
+  });
+
+  it("falls back to transparent (not invalid CSS) for an unsafe color value", () => {
+    const { getByRole } = render(
+      <FloatingLanguageSwitcher
+        currentLanguage="en"
+        enabledLanguages={TWO_LANGS}
+        onLanguageChange={vi.fn()}
+        backgroundColor="url(javascript:alert(1))"
+      />,
+    );
+    const trigger = getByRole("button", { name: "Change language" });
+    // toCSS() rejects the unsafe value down to "transparent" — still valid CSS,
+    // so the CSSOM accepts it (a raw pass-through would either stay valid-but-
+    // unsafe or, for many unsafe shapes, get rejected and leave "" here).
+    expect(trigger.style.backgroundColor).toContain("transparent");
+  });
+});
+
 describe("FloatingLanguageSwitcher — displayStyle", () => {
   it("shows full native names in full-names mode", () => {
     const { getByRole, getByText } = render(

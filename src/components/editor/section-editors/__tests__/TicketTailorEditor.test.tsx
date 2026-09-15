@@ -61,10 +61,16 @@ describe("TicketTailorEditor", () => {
     it("selects the Left alignment radio when content specifies left", () => {
       setup({ ticketTailorAlignment: "left" });
       // base-ui RadioGroupItem uses aria-checked on the span role="radio".
-      // "center" is not a valid BlockAlignment so it coerces to "none";
-      // use "left" which is explicitly allowed.
       const leftRadio = screen.getByRole("radio", { name: /Left/i });
       expect(leftRadio).toHaveAttribute("aria-checked", "true");
+    });
+
+    it("selects the Center alignment radio when content specifies center", () => {
+      // Regression guard (C-2): the read-back guard used to omit "center",
+      // desyncing the control even though "center" is a valid saved value.
+      setup({ ticketTailorAlignment: "center" });
+      const centerRadio = screen.getByRole("radio", { name: /Center/i });
+      expect(centerRadio).toHaveAttribute("aria-checked", "true");
     });
   });
 

@@ -132,8 +132,22 @@ router.post(
       return;
     }
     const { notificationEmail, emailSubject, formTitle, fields } = config;
-    if (fields && (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
-        fields.some((field) => field.required && (formData[field.id] == null || formData[field.id] === "" || formData[field.id] === false)))) {
+    // `fields` absent (legacy configs saved before field metadata existed) is
+    // distinct from `fields: []`: buildFieldRows' fallback already treats the
+    // submitted formData itself as the field set for those legacy configs, so
+    // extra-key rejection only applies once we actually have field metadata
+    // to validate against — otherwise every legacy submission would 400.
+    // Values still go through escapeHtml either way, and the zod schema above
+    // already bounds key count/size. An empty array in `[field.required &&
+    // ...isMissing]` still counts as "missing" so a required multi-select
+    // can't be satisfied by submitting `[]`.
+    const isMissing = (value: unknown): boolean =>
+      value == null || value === "" || value === false || (Array.isArray(value) && value.length === 0);
+    if (
+      fields &&
+      (Object.keys(formData).some((key) => !fields.some((field) => field.id === key)) ||
+        fields.some((field) => field.required && isMissing(formData[field.id])))
+    ) {
       res.status(400).json({ error: "Invalid form values" }); return;
     }
 
