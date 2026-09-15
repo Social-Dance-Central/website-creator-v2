@@ -14,15 +14,22 @@
  */
 
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  createWriteStream,
+  mkdtempSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { getLogger } from "../../shared/logger.js";
 import {
-  getMediaObject,
-  putMediaObject,
+  getMediaObjectStream,
+  putMediaObjectStream,
   mediaPublicUrlForKey,
   purgeMediaCdnCache,
 } from "../../shared/r2-media.js";
@@ -80,8 +87,8 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
   try {
     getLogger().info({ key }, "downloading video");
-    const { body } = await getMediaObject(key);
-    writeFileSync(inputPath, body);
+    const { body } = await getMediaObjectStream(key);
+    await pipeline(body, createWriteStream(inputPath));
 
     const { codec, pixFmt } = await probeVideo(inputPath);
     const alreadyWebSafe = codec === "h264" && pixFmt === "yuv420p";
@@ -128,9 +135,14 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
     await execFileAsync(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 16, timeout: 10 * 60_000, killSignal: "SIGKILL" });
 
-    const out = readFileSync(outputPath);
-    await putMediaObject(key, out, "video/mp4");
-    getLogger().info({ key, bytes: out.length }, "overwrote video object");
+    const { size } = statSync(outputPath);
+    await putMediaObjectStream(
+      key,
+      createReadStream(outputPath),
+      "video/mp4",
+      size,
+    );
+    getLogger().info({ key, bytes: size }, "overwrote video object");
 
     await purgeMediaCdnCache([mediaPublicUrlForKey(key)]);
   } finally {
