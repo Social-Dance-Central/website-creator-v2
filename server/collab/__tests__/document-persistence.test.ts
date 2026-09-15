@@ -1,0 +1,234 @@
+// @vitest-environment node
+import { describe, it, expect, vi } from "vitest";
+import * as Y from "yjs";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { appPageToDbWrites } from "@/lib/supabase/adapters";
+import type { Page } from "@/types";
+import { rpcResponseToAppPage, type RpcFullPage } from "@shared/page-adapter";
+import { yDocToPage } from "@shared/page-ydoc";
+
+import { loadOrHydrateYDoc, persistYDoc } from "../document-persistence.js";
+
+// ---------------------------------------------------------------------------
+// Stateful Supabase service-role mock
+//
+// A tiny in-memory `page_ydoc` table so the persistence layer's real bytea
+// encode/decode round-trips end to end. Supports the exact chains the module
+// issues: `.from(t).select("ydoc").eq("page_id", id).maybeSingle()/.single()`,
+// `.from(t).upsert(row, opts)` (awaited directly), and `.rpc(fn, args)`.
+// ---------------------------------------------------------------------------
+
+interface YDocRow {
+  page_id: string;
+  ydoc: unknown;
+  updated_at?: string;
+}
+
+function makeStatefulClient(opts: {
+  rpcResult?: { data: unknown; error: { message: string } | null };
+}): { client: SupabaseClient; rpc: ReturnType<typeof vi.fn>; rows: Map<string, YDocRow> } {
+  const rows = new Map<string, YDocRow>();
+
+  const rpc = vi.fn(async () => opts.rpcResult ?? { data: null, error: null });
+
+  function tableBuilder() {
+    let filterId: string | undefined;
+    let pendingUpsert: { value: YDocRow; opts?: { ignoreDuplicates?: boolean } } | undefined;
+
+    const builder = {
+      select: () => builder,
+      eq: (_col: string, val: string) => {
+        filterId = val;
+        return builder;
+      },
+      maybeSingle: async () => {
+        const row = filterId !== undefined ? rows.get(filterId) : undefined;
+        return { data: row ?? null, error: null };
+      },
+      single: async () => {
+        const row = filterId !== undefined ? rows.get(filterId) : undefined;
+        return row
+          ? { data: row, error: null }
+          : { data: null, error: { message: "no row" } };
+      },
+      upsert: (value: YDocRow, upsertOpts?: { ignoreDuplicates?: boolean }) => {
+        pendingUpsert = { value, opts: upsertOpts };
+        return builder;
+      },
+      // Awaiting the builder resolves a pending upsert (INSERT/UPSERT path).
+      then: (onFulfilled: (v: { error: null }) => unknown) => {
+        if (pendingUpsert) {
+          const { value, opts: uo } = pendingUpsert;
+          const exists = rows.has(value.page_id);
+          // ignoreDuplicates === ON CONFLICT DO NOTHING.
+          if (!(exists && uo?.ignoreDuplicates)) {
+            rows.set(value.page_id, { ...value });
+          }
+          pendingUpsert = undefined;
+        }
+        return Promise.resolve({ error: null }).then(onFulfilled);
+      },
+    };
+    return builder;
+  }
+
+  const client = {
+    from: vi.fn(() => tableBuilder()),
+    rpc,
+  } as unknown as SupabaseClient;
+
+  return { client, rpc, rows };
+}
+
+// ---------------------------------------------------------------------------
+// Fixture: a normalized `get_full_page_service` payload (RpcFullPage shape).
+// ---------------------------------------------------------------------------
+
+const PAGE_ID = "11111111-1111-1111-1111-111111111111";
+
+function makeRpcFullPage(): RpcFullPage {
+  return {
+    page: {
+      version: 4,
+      id: PAGE_ID,
+      owner_id: "owner-1",
+      slug: "home",
+      status: "published",
+      default_locale: "en",
+      hero_layout: "centered",
+      hero_content: {
+        title: "Home",
+        tagline: "Welcome",
+        show_hero_scroll_indicator: true,
+        hero_title_color: "#112233",
+      },
+      nav_mode: "menu",
+      nav_links: [],
+      social_links: [{ platform: "instagram", url: "https://ig/x" }],
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-02T00:00:00Z",
+    },
+    settings: {
+      meta_title: "Home SEO",
+      meta_description: "desc",
+      og_image_url: "https://img/og",
+      settings: {
+        color_primary: "#abcdef",
+        font_heading: "Inter",
+        enabled_languages: ["en", "es"],
+        robots_index: true,
+      },
+    },
+    sections: [
+      {
+        section: {
+          id: "sec-1",
+          page_id: PAGE_ID,
+          type: "about",
+          layout: "card",
+          sort_order: 0,
+          visible: true,
+          label: "About",
+          description: "About us",
+          bg_type: "solid",
+          bg_value: "#000000",
+          content: { heading: "About", body: "Text", nested: { z: 1, a: 2 } },
+          design: { title_alignment: "center", show_title: true },
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-02T00:00:00Z",
+        },
+        translations: [],
+      },
+      {
+        section: {
+          id: "sec-2",
+          page_id: PAGE_ID,
+          type: "image",
+          layout: "full-width",
+          sort_order: 1,
+          visible: false,
+          label: "Image",
+          bg_type: "default",
+          bg_value: null,
+          content: { url: "https://img/1", altText: "alt" },
+          design: {},
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-02T00:00:00Z",
+        },
+        translations: [],
+      },
+    ],
+    translations: [],
+    blog_posts: [],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
+describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)", () => {
+  it("hydrates a fresh page and round-trips to an appPageToDbWrites-identical Page", async () => {
+    const fixture = makeRpcFullPage();
+    const { client, rpc } = makeStatefulClient({
+      rpcResult: { data: fixture, error: null },
+    });
+
+    const bytes = await loadOrHydrateYDoc(PAGE_ID, client);
+
+    // The bytes decode into a Y.Doc that materializes back to the SAME Page the
+    // shared read adapter produced (blog_posts stripped, as the module does).
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, bytes);
+    const materialized = yDocToPage(doc) as unknown as Page;
+
+    const expectedAppPage = rpcResponseToAppPage({
+      ...fixture,
+      blog_posts: [],
+    }) as unknown as Page;
+
+    expect(appPageToDbWrites(materialized)).toEqual(appPageToDbWrites(expectedAppPage));
+    // Hydration hit the RPC exactly once.
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("get_full_page_service", { p_page_id: PAGE_ID });
+  });
+});
+
+describe("loadOrHydrateYDoc: idempotence", () => {
+  it("returns the SAME persisted bytes on a second call without re-hydrating", async () => {
+    const fixture = makeRpcFullPage();
+    const { client, rpc } = makeStatefulClient({
+      rpcResult: { data: fixture, error: null },
+    });
+
+    const first = await loadOrHydrateYDoc(PAGE_ID, client);
+    const second = await loadOrHydrateYDoc(PAGE_ID, client);
+
+    expect(second).toEqual(first);
+    // Only the FIRST open hydrated; the second read the existing row.
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("persistYDoc → loadOrHydrateYDoc", () => {
+  it("returns exactly the persisted bytes and never hydrates", async () => {
+    const { client, rpc } = makeStatefulClient({
+      // No RPC result — proves the load path never falls through to hydration.
+      rpcResult: { data: null, error: null },
+    });
+
+    // Persist an arbitrary full doc-state.
+    const doc = new Y.Doc();
+    doc.getMap("meta").set("id", PAGE_ID);
+    doc.getMap("meta").set("title", "Persisted");
+    const update = Y.encodeStateAsUpdate(doc);
+
+    await persistYDoc(PAGE_ID, update, client);
+    const loaded = await loadOrHydrateYDoc(PAGE_ID, client);
+
+    expect(loaded).toEqual(update);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
