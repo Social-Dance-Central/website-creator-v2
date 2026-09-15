@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronDown } from "lucide-react";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import { sectionHref } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
@@ -120,7 +120,7 @@ export function MobileMenu({
           {isOpen && (
             <div
               className="border-l ml-4"
-              style={{ borderLeftColor: `${toCSS(textColor)}22` }}
+              style={{ borderLeftColor: withAlpha(textColor, 13) }}
             >
               {item.children?.map((child) => renderNavItem(child, depth + 1))}
             </div>
@@ -213,7 +213,7 @@ export function MobileMenu({
   return (
     <div
       className="md:hidden py-4 border-t backdrop-blur-md"
-      style={{ borderTopColor: `${toCSS(textColor)}22` }}
+      style={{ borderTopColor: withAlpha(textColor, 13) }}
     >
       {navItems.map((item) => renderNavItem(item))}
     </div>

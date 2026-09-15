@@ -6,7 +6,7 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Check installation repository existence with authentication, bounded retries, and a per-user probe quota.",
   "confidence": "verified",
-  "reviewed_hash": "2eb90ab5120f",
+  "reviewed_hash": "757955f76700",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Probe repository existence with the GitHub App installation token: requireAuth → repoProbeLimiter → validated(checkRepoSchema); only a confirmed 404 means missing, provider failures return a redacted 503",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="2eb90ab5120f" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" blast_radius="medium" current_hash="757955f76700" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

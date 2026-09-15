@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "29dfe96a4681",
+  "reviewed_hash": "0b4cb2e7d742",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="29dfe96a4681" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="0b4cb2e7d742" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)

@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-before-unload.ts",
   "purpose": "Warn before browser close whenever editor work is not clean.",
   "confidence": "verified",
-  "reviewed_hash": "000dbe692dbe",
+  "reviewed_hash": "d3156e8dc437",
   "symbols": {
     "useBeforeUnload": {
       "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="000dbe692dbe" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" blast_radius="medium" current_hash="d3156e8dc437" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

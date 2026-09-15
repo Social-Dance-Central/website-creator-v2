@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import {
@@ -10,7 +10,7 @@ import {
   type SpacingToNext,
   type FullWidthInset,
 } from "@/lib/public/section-spacing";
-import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
+import { responsiveBgMediaCss, blackOverlayGradient, sanitizeCssUrl } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -119,10 +119,11 @@ export function getBackgroundStyle(
       return { background: `linear-gradient(135deg, ${start}, ${end})` };
     }
     case "image": {
+      const safeImage = backgroundImage ? sanitizeCssUrl(backgroundImage) : null;
       const imgOpacity = String((overlayOpacity ?? 50) / 100);
-      return backgroundImage
+      return safeImage
         ? {
-            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url(${backgroundImage})`,
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url("${safeImage}")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }
@@ -140,8 +141,9 @@ export function getBackgroundStyle(
  * independent of the section/line background. Mirrors the old inline logic:
  *   - borderless / transparent / video → transparent (video is drawn behind content)
  *   - solid / gradient / image → the corresponding background style
- *   - default / unset → the theme card fill (`${cardColor}f0` ≈ 94%, else a
- *     color-mix of `--card`), preserving the historical look exactly.
+ *   - default / unset → the theme card fill (`withAlpha(cardColor, 94)`,
+ *     i.e. ≈ 94% opaque via `color-mix`; else a color-mix of `--card`),
+ *     preserving the historical look exactly.
  */
 export function getCardFillStyle(opts: {
   cardStyle?: "default" | "borderless";
@@ -173,7 +175,7 @@ export function getCardFillStyle(opts: {
     default:
       return {
         backgroundColor: opts.cardColor
-          ? `${toCSS(opts.cardColor)}f0`
+          ? withAlpha(opts.cardColor, 94)
           : "color-mix(in srgb, var(--card) 95%, transparent)",
       };
   }

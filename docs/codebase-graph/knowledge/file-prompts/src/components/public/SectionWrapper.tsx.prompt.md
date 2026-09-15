@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "1275e7358bd7",
+  "reviewed_hash": "49e81881e0b0",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="1275e7358bd7" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="49e81881e0b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,8 +50,10 @@
 - -> src/hooks/public/use-scroll-reveal.ts::useScrollReveal (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/responsive-image-css.ts::blackOverlayGradient (calls, medium)
 - -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
+- -> src/lib/public/responsive-image-css.ts::sanitizeCssUrl (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::fullWidthInsetClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)

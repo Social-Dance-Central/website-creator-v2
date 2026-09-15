@@ -44,7 +44,7 @@ describe("HeroBackground — mobile image", () => {
     const style = container.querySelector("style");
     expect(style?.textContent).toContain("@media (max-width: 767.98px)");
     expect(style?.textContent).toContain("#hero-bg-image{");
-    expect(style?.textContent).toContain("url(https://cdn.example/mobile.jpg)");
+    expect(style?.textContent).toContain('url("https://cdn.example/mobile.jpg")');
   });
 
   it("emits no <style> when no mobile image is set", () => {

@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-auto-backup.ts",
   "purpose": "Debounce-and-save full page snapshots to localStorage on every store change, detecting changes by page identity and serializing only inside the debounced write.",
   "confidence": "verified",
-  "reviewed_hash": "f243cccd1b59",
+  "reviewed_hash": "211e5a46a9c3",
   "symbols": {
     "useAutoBackup": {
       "purpose": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts.",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="f243cccd1b59" review_status="verified">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="211e5a46a9c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

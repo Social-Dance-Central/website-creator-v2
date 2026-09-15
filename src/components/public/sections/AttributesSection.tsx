@@ -1,5 +1,6 @@
 import { getIconComponent } from "@/lib/public/icon-utils";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { withAlpha } from "@/lib/colors";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import type { AttributeItem } from "@/types";
 
@@ -32,13 +33,13 @@ export default function AttributesSection({
 
   const badgeStyle = glowColor
     ? {
-        backgroundColor: `${glowColor}26`,
-        borderColor: `${glowColor}4d`,
+        backgroundColor: withAlpha(glowColor, 15),
+        borderColor: withAlpha(glowColor, 30),
         color: "var(--muted-foreground)",
       }
     : { color: "var(--muted-foreground)" };
 
-  const hoverBgColor = glowColor ? `${glowColor}40` : undefined;
+  const hoverBgColor = glowColor ? withAlpha(glowColor, 25) : undefined;
 
   return (
     <div className={`flex flex-wrap gap-3 ${justifyClass}`}>
@@ -66,7 +67,7 @@ export default function AttributesSection({
               style={badgeStyle}
               onClick={previewIntercept ? (e) => { e.preventDefault(); previewNavigate(slug || null); } : undefined}
               onMouseEnter={hoverBgColor ? (e) => { e.currentTarget.style.backgroundColor = hoverBgColor; } : undefined}
-              onMouseLeave={glowColor ? (e) => { e.currentTarget.style.backgroundColor = `${glowColor}26`; } : undefined}
+              onMouseLeave={glowColor ? (e) => { e.currentTarget.style.backgroundColor = withAlpha(glowColor, 15); } : undefined}
             >
               {badgeContent}
             </a>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { withAlpha } from "@/lib/colors";
 
 interface CountdownSectionProps {
   targetDate?: string;
@@ -146,7 +147,7 @@ export default function CountdownSection({
                         className="relative bg-card rounded-lg overflow-hidden shadow-lg"
                         style={{
                           boxShadow: glowColor
-                            ? `0 4px 20px ${glowColor}30`
+                            ? `0 4px 20px ${withAlpha(glowColor, 19)}`
                             : "0 4px 20px color-mix(in srgb, var(--primary) 20%, transparent)",
                         }}
                       >
@@ -287,7 +288,7 @@ export default function CountdownSection({
                 className="absolute -inset-0.5 rounded-xl blur-sm opacity-75 group-hover:opacity-100 transition-opacity"
                 style={{
                   background: glowColor
-                    ? `linear-gradient(to bottom right, ${glowColor}80, ${glowColor}40)`
+                    ? `linear-gradient(to bottom right, ${withAlpha(glowColor, 50)}, ${withAlpha(glowColor, 25)})`
                     : "linear-gradient(to bottom right, color-mix(in srgb, var(--primary) 50%, transparent), color-mix(in srgb, var(--accent) 50%, transparent))",
                 }}
               />

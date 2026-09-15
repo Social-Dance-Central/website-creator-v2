@@ -4,6 +4,18 @@
  * installation token, authenticated and rate-limited per user; only a
  * confirmed 404 is reported as "missing", provider failures return a
  * redacted 503.
+ *
+ * SECURITY NOTE (audit L-1, partially deferred): this still lets any
+ * authenticated user probe the existence of an arbitrary repo name under the
+ * App installation's owner — the preferred fix is to require a `pageId`,
+ * run `authorizeOwnership` on it, and only confirm/deny the repo name
+ * configured on THAT page (`pages_v2.github_repo_name`, see
+ * server/web/routes/exports.ts for the pattern). That needs the client
+ * caller (src/components/editor/panels/advanced/use-github-repo-status.ts)
+ * to start sending `pageId`, which is out of scope here (this task owns only
+ * server files). As a minimal, no-client-change hardening the response no
+ * longer echoes the resolved `owner`, which a caller had no legitimate need
+ * to see and which this route already doesn't use for authorization.
  */
 import { fetchWithRetry } from "../../shared/github-request.js";
 import { repoProbeLimiter } from "../middleware/rate-limit.js";
@@ -62,7 +74,9 @@ router.post("/check-repo", requireAuth, repoProbeLimiter, validated(checkRepoSch
     if (!response.ok && response.status !== 404) throw new Error("GitHub repository check unavailable");
     const exists = response.ok;
     getLogger().info({ owner, repoName, exists }, "check-repo result");
-    res.json({ exists, owner });
+    // `owner` is deliberately not echoed to the client — see the file-header
+    // security note; the caller only needs `exists`.
+    res.json({ exists });
   } catch (error) {
     getLogger().error({ err: error }, "check-repo failed");
     res.status(503).json({ error: "Repository check unavailable. Please try again." });
