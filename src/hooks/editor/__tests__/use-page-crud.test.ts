@@ -316,6 +316,23 @@ describe("usePageCrud.loadPageById", () => {
     expect(useUIStore.getState().previewSlug).toBeNull();
   });
 
+  it("resets the selected section when a new page is loaded", async () => {
+    // activeSectionId is a UI-store singleton (like previewSlug above); a stale
+    // id from the previous page must not survive the switch, or "scroll to
+    // section" silently no-ops against a section that isn't on the new page.
+    useUIStore.getState().setActiveSectionId("some-old-section-id");
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("page-b");
+    });
+
+    expect(useUIStore.getState().activeSectionId).toBeNull();
+  });
+
   it("sets isLoading to true during fetch and false after", async () => {
     let resolve: (p: ReturnType<typeof createTestPage>) => void;
     vi.mocked(fetchPage).mockReturnValue(

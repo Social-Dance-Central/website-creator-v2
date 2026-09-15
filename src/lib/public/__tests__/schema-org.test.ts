@@ -53,6 +53,41 @@ describe("buildSchemaOrgSchemas", () => {
     });
   });
 
+  it("L-2b: does not throw when social_links is not an array (tolerant of runtime-bad data)", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Acme Dance",
+        // Exported sites render page JSON raw (never Zod-parsed), so this can
+        // be anything at runtime even though the type says SocialLink[].
+        social_links: "not-an-array" as unknown as Page["social_links"],
+      }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => s["@type"] === "Organization");
+    expect(org?.sameAs).toBeUndefined();
+  });
+
+  it("L-2b: drops non-object/url-less entries instead of throwing", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Acme Dance",
+        social_links: [
+          { platform: "instagram", url: "https://instagram.com/acme" },
+          null,
+          "not-an-object",
+          { platform: "facebook" }, // no url
+          { platform: "tiktok", url: "https://tiktok.com/@acme" },
+        ] as unknown as Page["social_links"],
+      }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => s["@type"] === "Organization");
+    expect(org?.sameAs).toEqual([
+      "https://instagram.com/acme",
+      "https://tiktok.com/@acme",
+    ]);
+  });
+
   it("keeps @type Organization and a bare streetAddress when no local-SEO fields are set", () => {
     const schemas = buildSchemaOrgSchemas({
       page: basePage({ business_name: "Acme Dance", business_address: "123 Main St" }),

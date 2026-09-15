@@ -60,6 +60,10 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       // page's previewSlug points at a sub-page that usually doesn't exist here,
       // which would render "Section not found" in the live preview.
       useUIStore.getState().setPreviewSlug(null);
+      // Same reasoning for the selected section: activeSectionId is a UI-store
+      // singleton, so a stale id from the previous page survives the switch and
+      // "scroll to section" silently no-ops against a section that isn't here.
+      useUIStore.getState().setActiveSectionId(null);
     },
     [store],
   );

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "5d72ad83a161",
+  "reviewed_hash": "a0e62e27542a",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="5d72ad83a161" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="a0e62e27542a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -255,6 +255,7 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts

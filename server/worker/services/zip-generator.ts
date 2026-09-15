@@ -16,6 +16,7 @@ import JSZip from "jszip";
 import { env } from "../config/env.js";
 import { getR2Client } from "../../shared/r2-client.js";
 import { getLogger } from "../../shared/logger.js";
+import { safePath } from "./export-artifact.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 
 /**
@@ -66,7 +67,13 @@ export async function createZipFromFiles(
 
   const zip = new JSZip();
 
+  // Defensive hardening: these paths are currently internal (the export
+  // pipeline generates `files`/`mediaFiles` itself, no live traversal today),
+  // but zip.file() would otherwise place an unchecked path straight into the
+  // archive. Reuse the same safePath guard export-artifact.ts's writers
+  // already assert with, rather than inventing a second check.
   for (const file of files) {
+    if (!safePath(file.path)) throw new Error("Unsafe zip entry path");
     if (file.encoding === "base64") {
       zip.file(file.path, file.content, { base64: true });
     } else {
@@ -75,6 +82,7 @@ export async function createZipFromFiles(
   }
 
   for (const media of mediaFiles) {
+    if (!safePath(media.path)) throw new Error("Unsafe zip entry path");
     zip.file(media.path, readFileSync(media.diskPath));
   }
 

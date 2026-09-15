@@ -58,6 +58,7 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/error-handler.ts (imports, medium)
 - <- server/web/middleware/request-context.ts (imports, medium)
-- <- server/web/middleware/request-logger.ts (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 21 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

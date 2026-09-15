@@ -18,7 +18,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import type { DiskFile, InMemoryFile } from "../../shared/types.js";
 import { safeFetch } from "../../shared/safe-download.js";
 import { getLogger } from "../../shared/logger.js";
@@ -65,6 +65,23 @@ function readDefaultFavicon(projectRoot: string): Buffer {
   return readFileSync(join(projectRoot, DEFAULT_FAVICON_SOURCE));
 }
 
+/**
+ * Read a file, asserting the resolved absolute path stays within `base`. `rel` is
+ * owner-controlled: `favicon`/`logo` are unvalidated strings (src/schemas/page.ts)
+ * that round-trip through `hero_content` and reach this readFileSync sink, so a
+ * `..`-laden value must NOT be allowed to escape the export root and exfiltrate
+ * worker secrets (e.g. `/proc/self/environ` → `SUPABASE_SERVICE_ROLE_KEY`) into the
+ * emitted `/favicon.ico`. Defense-in-depth alongside normalizeFaviconPath's allowlist.
+ */
+function readContained(base: string, rel: string): Buffer {
+  const root = resolve(base);
+  const abs = resolve(root, rel);
+  if (abs !== root && !abs.startsWith(root + sep)) {
+    throw new Error(`favicon path escapes ${base}`);
+  }
+  return readFileSync(abs);
+}
+
 /** Decode a `data:` URI's payload into bytes (base64 or percent-encoded). */
 function decodeDataUri(uri: string): Buffer {
   const comma = uri.indexOf(",");
@@ -104,12 +121,17 @@ async function resolveFaviconBytes(input: BuildFaviconIcoInput): Promise<Buffer>
     // No-R2 fallback: the file was already downloaded into the export.
     const outputPath = `public${resolved}`; // e.g. public/media/foo.png
     const disk = input.mediaFiles.find((f) => f.path === outputPath);
-    const diskPath = disk?.diskPath ?? join(input.exportDir, resolved.replace(/^\//, ""));
-    return readFileSync(diskPath);
+    // `resolved` is owner-controlled (favicon/logo), so contain BOTH the
+    // generator-internal diskPath fast-path (an absolute path re-checked against
+    // exportDir) and the derived exportDir read to the export root — a `..` payload
+    // must never escape it. resolve() leaves an absolute `rel` as-is, so passing the
+    // absolute diskPath asserts it stays under exportDir.
+    const rel = disk?.diskPath ?? resolved.replace(/^\//, "");
+    return readContained(input.exportDir, rel);
   }
 
   // Any other rooted path (e.g. /branding/sdc-favicon.png) → read from public/.
-  return readFileSync(join(input.projectRoot, "public", resolved.replace(/^\//, "")));
+  return readContained(join(input.projectRoot, "public"), resolved.replace(/^\//, ""));
 }
 
 /**

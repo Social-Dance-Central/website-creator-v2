@@ -6,7 +6,7 @@
   "path": "src/components/editor/PanelErrorBoundary.tsx",
   "purpose": "Provide a React class error boundary that catches panel render errors and displays an inline error message instead of crashing the editor.",
   "confidence": "verified",
-  "reviewed_hash": "885f2ef9ada1",
+  "reviewed_hash": "1b491c71af79",
   "symbols": {
     "PanelErrorBoundary": {
       "purpose": "React.Component error boundary; renders destructive-styled error message on uncaught panel error",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="885f2ef9ada1" review_status="verified">
+<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="1b491c71af79" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/report-error.ts::reportError (calls, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/report-error.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

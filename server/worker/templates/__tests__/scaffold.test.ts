@@ -44,6 +44,7 @@ import {
   generateLlmsTxt,
   toCssColor,
   resolveRawFavicon,
+  normalizeFaviconPath,
 } from "../scaffold.js";
 
 describe("JSON-LD HTML boundary", () => {
@@ -733,8 +734,11 @@ describe("generateIndexHtml", () => {
   });
 
   it("normalizes favicon path with leading slash when not absolute", () => {
-    const html = generateIndexHtml({ favicon: "images/favicon.ico" });
-    expect(html).toContain('href="/images/favicon.ico"');
+    // An allowlisted asset tree (/media) exercised without a leading slash — the
+    // normalizer adds the slash; non-allowlisted rooted paths fall back to the default
+    // (covered by the traversal/allowlist test below).
+    const html = generateIndexHtml({ favicon: "media/favicon.ico" });
+    expect(html).toContain('href="/media/favicon.ico"');
   });
 
   it("passes through absolute favicon URLs unchanged", () => {
@@ -777,11 +781,11 @@ describe("generateIndexHtml", () => {
   });
 
   it("emits an icon type matching the favicon extension", () => {
-    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
-      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    expect(generateIndexHtml({ favicon: "/media/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/media/icon.svg" />',
     );
-    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
-      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    expect(generateIndexHtml({ favicon: "/media/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/media/icon.ico" />',
     );
     // Default (png) for the bundled fallback.
     expect(generateIndexHtml({})).toContain(
@@ -797,6 +801,29 @@ describe("generateIndexHtml", () => {
     expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
       'type="image/svg+xml"',
     );
+  });
+
+  it("normalizeFaviconPath rejects traversal + non-allowlisted rooted paths, passing safe forms through", () => {
+    const DEFAULT = "/branding/sdc-favicon.png";
+    // Empty → SDC default.
+    expect(normalizeFaviconPath("")).toBe(DEFAULT);
+    // `favicon`/`logo` are owner-controlled and reach a readFileSync sink: any `..`
+    // segment (path traversal → arbitrary worker file read → secret exfiltration) or a
+    // rooted path outside the export-shipped asset trees falls back to the safe default.
+    expect(normalizeFaviconPath("../../../../etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/../../proc/self/environ")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/media/../../etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/brand/icon.png")).toBe(DEFAULT);
+    // Allowlisted asset trees and remote/data forms pass through unchanged.
+    expect(normalizeFaviconPath("/media/x.png")).toBe("/media/x.png");
+    expect(normalizeFaviconPath("/branding/sdc-favicon.png")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("https://cdn.example.com/fav.png")).toBe(
+      "https://cdn.example.com/fav.png",
+    );
+    expect(normalizeFaviconPath("data:image/png;base64,AAAA")).toBe("data:image/png;base64,AAAA");
+    // Relative (no leading slash) allowlisted path gets the leading slash added.
+    expect(normalizeFaviconPath("media/x.png")).toBe("/media/x.png");
   });
 
   it("embeds the lang attribute from default_language", () => {

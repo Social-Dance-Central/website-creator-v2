@@ -5,7 +5,7 @@
  * console.error is spied on and suppressed to keep test output clean.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { PanelErrorBoundary } from "../PanelErrorBoundary";
 
@@ -13,6 +13,27 @@ import { PanelErrorBoundary } from "../PanelErrorBoundary";
 
 function ThrowingChild({ message }: { message: string }): ReactNode {
   throw new Error(message);
+}
+
+/**
+ * Throws while `control.shouldThrow` is true, renders cleanly once the test
+ * flips it off — lets a "Try again" click prove the boundary actually
+ * re-mounts its children rather than just clearing the fallback. Driven by an
+ * externally-owned flag (not a call counter): React may synchronously
+ * re-invoke a throwing component to distinguish a transient render error from
+ * a real one, so a "throw only on the Nth call" component can flip past the
+ * error before the boundary ever sees it.
+ */
+function makeThrowsWhile(message: string): {
+  Flaky: () => ReactNode;
+  control: { shouldThrow: boolean };
+} {
+  const control = { shouldThrow: true };
+  const Flaky = (): ReactNode => {
+    if (control.shouldThrow) throw new Error(message);
+    return <div data-testid="recovered">Recovered</div>;
+  };
+  return { Flaky, control };
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
@@ -67,6 +88,31 @@ describe("PanelErrorBoundary", () => {
         </PanelErrorBoundary>,
       );
       expect(screen.queryByTestId("child")).not.toBeInTheDocument();
+    });
+
+    it("renders a Try again button", () => {
+      render(
+        <PanelErrorBoundary>
+          <ThrowingChild message="boom" />
+        </PanelErrorBoundary>,
+      );
+      expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+    });
+
+    it("clicking Try again re-mounts the children and clears the fallback", () => {
+      const { Flaky, control } = makeThrowsWhile("transient failure");
+      render(
+        <PanelErrorBoundary>
+          <Flaky />
+        </PanelErrorBoundary>,
+      );
+      expect(screen.getByText(/Panel error:/i)).toBeInTheDocument();
+
+      control.shouldThrow = false;
+      fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+      expect(screen.queryByText(/Panel error:/i)).not.toBeInTheDocument();
+      expect(screen.getByTestId("recovered")).toBeInTheDocument();
     });
 
     it("applies destructive text class to the fallback", () => {

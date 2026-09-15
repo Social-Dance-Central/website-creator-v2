@@ -6,7 +6,7 @@
   "path": "server/worker/services/export-artifact.ts",
   "purpose": "Persist ordered export manifests and load bounded files from durable local or S3 storage.",
   "confidence": "verified",
-  "reviewed_hash": "288940d3fe69",
+  "reviewed_hash": "ab32301cea16",
   "symbols": {
     "artifactKey": {
       "purpose": "Construct and validate a job-scoped manifest key.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="288940d3fe69" review_status="verified">
+<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="ab32301cea16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,7 +40,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] safePath — Reject traversal, absolute paths and null bytes in artifact paths. [verified]
+- [fn] safePath (exported) — Reject traversal, absolute paths and null bytes in artifact paths. [verified]
 - [fn] artifactKey — Construct and validate a job-scoped manifest key. [verified]
 - [fn] client — Reuse the configured export S3 client. [verified]
 - [fn] createExportArtifact (exported) — Persist only an ordered file manifest: the actual files are already in the durable sink. [docstring]
@@ -66,8 +66,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
+- <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

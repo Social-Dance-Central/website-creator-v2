@@ -172,9 +172,14 @@ export function buildSchemaOrgSchemas({
       orgSchema.address = postalAddress;
     }
 
-    const socialUrls = (page.social_links ?? [])
-      .map((link) => link.url)
-      .filter((url): url is string => Boolean(url));
+    // Tolerant like section-items.ts: exported sites render page JSON raw (never
+    // Zod-parsed), so `social_links` can be a non-array or hold non-object/url-less
+    // entries at runtime even though the type says `SocialLink[]`. Drop the bad
+    // entries instead of throwing.
+    const rawSocialLinks: unknown = page.social_links;
+    const socialUrls = (Array.isArray(rawSocialLinks) ? rawSocialLinks : [])
+      .map((link) => (typeof link === "object" && link !== null ? (link as { url?: unknown }).url : undefined))
+      .filter((url): url is string => typeof url === "string" && url.length > 0);
     if (socialUrls.length > 0) {
       orgSchema.sameAs = socialUrls;
     }

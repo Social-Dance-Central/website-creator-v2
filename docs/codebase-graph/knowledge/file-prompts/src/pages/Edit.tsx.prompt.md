@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "582789451b1f",
+  "reviewed_hash": "a8f233c505db",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="582789451b1f" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="a8f233c505db" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

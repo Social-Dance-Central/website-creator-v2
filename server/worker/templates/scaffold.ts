@@ -585,16 +585,36 @@ export function resolveRawFavicon(
   return siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
 }
 
+/** Last-resort default favicon shipped by collectStaticAssets (public/branding/sdc-favicon.png). */
+const SDC_DEFAULT_FAVICON_PATH = "/branding/sdc-favicon.png";
+
+/**
+ * Rooted favicon paths may ONLY point at these export-shipped asset trees:
+ * `/media/...` (owner uploads localized in the no-R2 fallback) and `/branding/...`
+ * (the bundled SDC default). Any other rooted path is rejected — see below.
+ */
+const ALLOWED_FAVICON_PREFIXES = ["/media/", "/branding/"];
+
 export function normalizeFaviconPath(faviconPath: string): string {
   // The bundled SDC favicon (collectStaticAssets ships public/branding/sdc-favicon.png)
   // is the last-resort default. The root "/favicon.ico" is emitted per-site from the
   // page's real favicon by buildFaviconIcoFile — the <link rel="icon"> still points at
   // the resolved favicon source (URL / logo / this default), never at "/favicon.ico".
-  if (!faviconPath) return "/branding/sdc-favicon.png";
+  if (!faviconPath) return SDC_DEFAULT_FAVICON_PATH;
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
   if (faviconPath.startsWith("data:")) return faviconPath;
-  if (!faviconPath.startsWith("/")) return "/" + faviconPath;
-  return faviconPath;
+  const rooted = faviconPath.startsWith("/") ? faviconPath : "/" + faviconPath;
+  // `favicon`/`logo` are unvalidated owner-controlled strings (src/schemas/page.ts)
+  // that round-trip through hero_content, and this rooted value feeds a readFileSync
+  // sink in favicon-asset.ts. Constrain the shape so it cannot escape the export root:
+  // reject any `..` path segment (path traversal) or any path outside the two
+  // export-shipped asset trees, falling back to the safe SDC default. Defense-in-depth
+  // with readContained() at the read site.
+  if (rooted.split("/").includes("..")) return SDC_DEFAULT_FAVICON_PATH;
+  if (!ALLOWED_FAVICON_PREFIXES.some((prefix) => rooted.startsWith(prefix))) {
+    return SDC_DEFAULT_FAVICON_PATH;
+  }
+  return rooted;
 }
 
 // ── Site base URL normalizer ──────────────────────────────────────────────────
@@ -787,7 +807,7 @@ export function generateLlmsTxt(
 // BUSINESS_TYPE_TO_SCHEMA in src/lib/public/schema-org.ts (worker tsc can't import
 // from src/). This CSR-shell fallback only renders when a route fails to prerender
 // and is corrected in place on hydration by useSchemaOrg, so minor drift is transient.
-const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
+export const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
   organization: "Organization",
   local_business: "LocalBusiness",
   medical: "MedicalBusiness",
@@ -805,7 +825,7 @@ const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
 };
 
 /** Selector values that represent an Event, not a business. */
-const EVENT_BUSINESS_TYPES = new Set(["dance_event"]);
+export const EVENT_BUSINESS_TYPES = new Set(["dance_event"]);
 
 function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   const schemas: Array<Record<string, unknown>> = [];

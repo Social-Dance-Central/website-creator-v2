@@ -6,7 +6,7 @@
   "path": "server/worker/services/zip-generator.ts",
   "purpose": "Stream generated files into bounded site archives using the shared S3 transport.",
   "confidence": "verified",
-  "reviewed_hash": "a1ddb4c917c9",
+  "reviewed_hash": "15f4655002d4",
   "symbols": {
     "createZipFromFiles": {
       "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" blast_radius="medium" current_hash="a1ddb4c917c9" review_status="verified">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" blast_radius="medium" current_hash="15f4655002d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,10 +36,12 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
+- -> server/worker/services/export-artifact.ts::safePath (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-client.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
+- -> server/worker/services/export-artifact.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

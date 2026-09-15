@@ -199,13 +199,15 @@ export function EditorSidebar({
               )}
             </TabsList>
           </div>
-          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient line under the tab strip */}
           <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
           <TabsContent value="content" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                   <PanelList
                     scope="personalise"
@@ -257,7 +259,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="pages" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <PagesPanel storeApi={storeApi} pageId={page.id} />
               ) : (
@@ -266,7 +271,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="sections" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <SectionsPanel storeApi={storeApi} pageId={page.id} />
               ) : (
@@ -275,7 +283,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="blog" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <BlogPanel pageId={page.id} />
               ) : (
@@ -284,7 +295,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="design" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <DesignPanel page={page} storeApi={storeApi} />
               ) : (
@@ -293,7 +307,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="analytics" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <SEOPanel page={page} updatePage={updatePage} />
               ) : (
@@ -302,7 +319,10 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="settings" className="m-0 px-3 py-4">
-            <PanelErrorBoundary>
+            {/* Keyed on the active tab so switching context (which already
+                unmounts this TabsContent) also discards any crashed boundary
+                state instead of carrying it forward if the panel remounts. */}
+            <PanelErrorBoundary key={activeTab}>
               {page ? (
                 <SettingsPanel page={page} updatePage={updatePage} />
               ) : (
@@ -312,7 +332,10 @@ export function EditorSidebar({
           </TabsContent>
           {isAdmin && (
             <TabsContent value={EDITOR_ADMIN_TAB.value} className="m-0 px-3 py-4">
-              <PanelErrorBoundary>
+              {/* Keyed on the active tab so switching context (which already
+                  unmounts this TabsContent) also discards any crashed boundary
+                  state instead of carrying it forward if the panel remounts. */}
+              <PanelErrorBoundary key={activeTab}>
                 {page ? (
                   <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />
                 ) : (

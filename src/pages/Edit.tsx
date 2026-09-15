@@ -25,7 +25,7 @@ import type { EditorStoreApi } from "@/store";
 export default function Edit() {
   const navigate = useNavigate();
   const { pageId } = useParams<{ pageId: string }>();
-  const { setUser, setLoading, setInitialized, isInitialized, isAdmin } = useAuthStore();
+  const { setUser, setLoading, setInitialized, isAdmin } = useAuthStore();
   const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [pages, setPages] = useState<PageSummary[]>([]);
 
@@ -83,14 +83,19 @@ export default function Edit() {
         void navigate("/sign-in");
       } else {
         setUser(session.user);
-        if (!isInitialized) setInitialized();
+        // Read live from the store rather than a closed-over `isInitialized`
+        // (it's deliberately NOT a dep below — that value flips to true inside
+        // this same effect via checkAuth/setInitialized, and listing it would
+        // re-run the effect, re-subscribing onAuthStateChange and re-firing a
+        // second getSession + checkIsAdmin per navigate).
+        if (!useAuthStore.getState().isInitialized) setInitialized();
       }
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [navigate, setUser, setLoading, setInitialized, isInitialized]);
+  }, [navigate, setUser, setLoading, setInitialized]);
 
   // Load page data after auth succeeds. Re-runs when the :pageId param changes
   // so the URL stays the source of truth (deep-linkable + refresh-safe).
