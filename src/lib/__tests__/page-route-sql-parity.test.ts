@@ -24,7 +24,10 @@ const MIGRATION_SOURCES = import.meta.glob("../../../supabase/migrations/*.sql",
 
 function newestTriggerDefinition(): { file: string; sql: string } {
   const files = Object.keys(MIGRATION_SOURCES)
-    .filter((f) => /FUNCTION public\.validate_page_navigation\(\)/.test(MIGRATION_SOURCES[f]!))
+    // Must be an actual definition, not a mere reference (e.g. a later
+    // `REVOKE ALL ON FUNCTION public.validate_page_navigation()` in an
+    // authz-hardening migration), or the newest *definition* is mis-detected.
+    .filter((f) => /CREATE (?:OR REPLACE )?FUNCTION public\.validate_page_navigation\(\)/.test(MIGRATION_SOURCES[f]!))
     .sort();
   const file = files.at(-1);
   if (!file) throw new Error("No migration defines validate_page_navigation()");

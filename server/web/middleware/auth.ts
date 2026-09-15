@@ -29,7 +29,14 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   if (!token || token.length > 8192) { res.status(401).json({ error: "Invalid token" }); return; }
   const key = createHash("sha256").update(token).digest("hex");
   const cached = verifiedTokens.get(key);
-  if (cached && cached.expires > Date.now()) { req.user = cached.user; next(); return; }
+  if (cached && cached.expires > Date.now()) {
+    // LRU touch: re-insert so a hot token moves to the newest position and the
+    // size-cap eviction below (which drops the oldest by insertion order) never
+    // evicts a frequently-used token.
+    verifiedTokens.delete(key);
+    verifiedTokens.set(key, cached);
+    req.user = cached.user; next(); return;
+  }
   verifiedTokens.delete(key);
 
   const invalidUntil = invalidTokens.get(key);

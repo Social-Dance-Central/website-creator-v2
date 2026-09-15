@@ -856,20 +856,25 @@ describe("generateIndexHtml", () => {
     expect(html).toContain("Acme Dance Co.");
   });
 
-  it("generates JSON-LD DanceEvent schema when start_date is set", () => {
-    const html = generateIndexHtml({ title: "Bachata Congress", start_date: "2026-09-01" });
+  it("generates JSON-LD DanceEvent schema for an event business type with a start_date", () => {
+    const html = generateIndexHtml({ title: "Bachata Congress", business_type: "dance_event", start_date: "2026-09-01" });
     expect(html).toContain('"@type":"DanceEvent"');
   });
 
-  it("generates JSON-LD DanceSchool schema when a location section is present", () => {
-    const pageData = {
+  it("does not emit a DanceEvent for a non-event business type that carries a start_date", () => {
+    // Mirrors src/lib/public/schema-org.ts: the event block gates on an event
+    // business type, not merely the presence of a start date.
+    const html = generateIndexHtml({ title: "Studio", business_type: "dance_school", start_date: "2026-09-01" });
+    expect(html).not.toContain('"@type":"DanceEvent"');
+  });
+
+  it("does not derive a DanceSchool from a location section (mirrors the canonical builder)", () => {
+    const html = generateIndexHtml({
       sections: [
         { type: "location", show: true, content: { venueName: "The Studio", address: "123 Main St" } },
       ],
-    };
-    const html = generateIndexHtml(pageData);
-    expect(html).toContain('"@type":"DanceSchool"');
-    expect(html).toContain("The Studio");
+    });
+    expect(html).not.toContain('"@type":"DanceSchool"');
   });
 
   describe("TicketTailor CDN head hints", () => {
