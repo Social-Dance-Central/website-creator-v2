@@ -44,6 +44,7 @@
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
@@ -73,15 +74,14 @@
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-export.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/pages/AuthCallback.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
-- <- src/pages/BlogPost.tsx (imports, medium)
-- <- src/pages/Edit.tsx (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -91,6 +91,7 @@
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (high)
 - shares_data_with <- src/components/editor/panels/MediaMigrationSection.tsx (high)
 - shares_data_with <- src/components/editor/panels/advanced/use-github-repo-status.ts (high)
+- shares_data_with <- src/hooks/editor/use-editor-publish.ts (high)
 - shares_data_with <- src/hooks/editor/use-export.ts (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/lib/media-upload.ts (high)
@@ -121,6 +122,8 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -177,6 +177,7 @@
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts

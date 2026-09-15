@@ -81,6 +81,7 @@ Checking again must poll the existing job, never create a duplicate publish. Gen
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-export.test.ts
 <!-- AUTO:END test-files -->

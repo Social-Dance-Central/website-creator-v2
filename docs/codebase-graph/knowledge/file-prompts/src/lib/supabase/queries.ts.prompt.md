@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with never-drop quarantine recovery (three-pass Zod parse: strict, lenient, quarantine) and save transactional, enum-safe, revision-checked explicit changes.",
   "confidence": "verified",
-  "reviewed_hash": "2f44c462e0a3",
+  "reviewed_hash": "7627931eacce",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -40,10 +40,6 @@
       "purpose": "Preserve original RPC data when a page cannot be loaded safely.",
       "confidence": "verified"
     },
-    "isEnumSafeDbSection": {
-      "purpose": "Check that a serialized section's type/layout/bg_type are all members of the client-side enum sets, so savePage can hold out any section that would otherwise raise 22P02 and roll back the whole save.",
-      "confidence": "verified"
-    },
     "listCollaborators": {
       "purpose": "List page_collaborators rows for a page, oldest invite first.",
       "confidence": "verified"
@@ -69,7 +65,7 @@
       "confidence": "verified"
     },
     "savePage": {
-      "purpose": "Persist a full page via the tombstone-only save_full_page_v2 RPC, holding quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success.",
+      "purpose": "Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success.",
       "confidence": "verified"
     },
     "transferPageOwnership": {
@@ -83,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="2f44c462e0a3" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7627931eacce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,8 +95,7 @@
 - [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
 - [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with three-pass Zod recovery (strict, lenient parseSection, quarantineSection never-drop fallback), returning null on RPC failure/not-found. [verified]
 - [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
-- [fn] isEnumSafeDbSection — Check that a serialized section's type/layout/bg_type are all members of the client-side enum sets, so savePage can hold out any section that would otherwise raise 22P02 and roll back the whole save. [verified]
-- [fn] savePage (exported) — Persist a full page via the tombstone-only save_full_page_v2 RPC, holding quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success. [verified]
+- [fn] savePage (exported) — Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success. [verified]
 - [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
 - [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
 - [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
@@ -117,15 +112,16 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/save-full-page-payload.ts::buildSaveFullPagePayload (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
 - -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
 - -> src/schemas/section.ts::quarantineSection (calls, medium)
+- -> server/shared/save-full-page-payload.ts (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
@@ -185,8 +181,8 @@ save_full_page_v2 requires a persisted expected revision and explicit deletion t
 - Never-drop quarantine (D2): a section that fails even `parseSection`'s lenient fallback is NEVER dropped from the loaded page. `fetchPage` wraps it via `quarantineSection` into an opaque `__quarantined` blob (logged at `warn`, not `error`, with the quarantined id) and includes it in the returned page. `quarantineSection` never throws, so the per-section `try/catch` in `fetchPage`'s `rawSections.forEach` always succeeds.
 - Non-blocking load (D4): `fetchPage` no longer stamps any blocking warning on the returned Page — the old `loadWarning`/`recoveryData` fields were removed from `pageSchema` entirely. A degraded/quarantined load is surfaced ONLY as transient UI state (`loadDiagnostics`, derived in `editor-store.ts`'s `setPage` from the quarantine markers); `savePage` does not refuse and autosave does not suppress on it. This replaces the pre-#393 behavior AND the interim `loadWarning`-blocks-saving fix — `loadWarning` had hard-locked editors (banner + save refusal + autosave off + silent Publish no-op) out of otherwise-fine pages; now data is never lost (quarantined, not dropped) so there is nothing left to block on.
 - `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
-- `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row. Quarantined sections don't count toward `liveSectionCount` (they're intentionally excluded from serialization).
-- Enum-safety hold-out: `save_full_page_v2` hard-casts each section's `type`/`layout`/`bg_type` to Postgres enums; a value outside those sets raises `22P02` and rolls back the WHOLE save. `savePage` filters `serializedSections` through `isEnumSafeDbSection` and holds any non-conforming section out of `p_sections`. Both quarantined ids (from `page` AND `baseline`, for defense in depth) and enum-unsafe ids are collected into `heldOutIds`, which is also subtracted from `p_deletions.sections` so a held-out section is never tombstoned — its server row survives untouched (tombstone-only semantics: absence from the payload ≠ deletion, only explicit `p_deletions` ids are removed).
+- `savePage` enforces the A-21 floor: if the in-memory page has sections but the serializer produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row. Quarantined sections don't count toward `liveSectionCount` (they're intentionally excluded from serialization).
+- Enum-safety hold-out is now single-sourced: `save_full_page_v2` hard-casts each section's `type`/`layout`/`bg_type` to Postgres enums; a value outside those sets raises `22P02` and rolls back the WHOLE save. The enum-safety filter itself (`isEnumSafeDbSection`) moved into `@shared/save-full-page-payload` (`buildSaveFullPagePayload`) — the SAME function the server collab projection (`server/collab/projection.ts`) uses — so this file no longer defines or imports it directly; `savePage` just reads `payload.enumHeldOutSections` (for logging) off the builder's result. Both quarantined ids (from `page` AND `baseline`, for defense in depth) and enum-unsafe ids are collected into `payload.heldOutIds` by the shared builder, which is also subtracted from `p_deletions.sections` so a held-out section is never tombstoned — its server row survives untouched (tombstone-only semantics: absence from the payload ≠ deletion, only explicit `p_deletions` ids are removed).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -196,7 +192,7 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 - The empty-sections case is guarded by the A-21 floor; a *partially* short sections array is NOT (nothing can distinguish it from a real user deletion).
 - Read functions (fetchPage, listCollaborators) still return null on a not-found/unauthorized read; every write path (savePage, addCollaborator, transferPageOwnership) throws a user-friendly Error so callers can surface a toast.
 - Do not reintroduce a "drop the section" path in `fetchPage`'s per-section catch — every raw section must end up either parsed or quarantined; a silent drop reopens the tombstone-deletion hazard the next `savePage` call would inflict.
-- `heldOutIds` in `savePage` must be seeded from BOTH `page.sections` and `baseline.sections`; seeding from only one side can let a quarantined section fall out of the hold-out set and be tombstoned if the baseline's provenance differs from the live page.
+- `heldOutIds` is seeded (inside `buildSaveFullPagePayload`, not here) from BOTH `page.sections` and `baseline.sections`; seeding from only one side can let a quarantined section fall out of the hold-out set and be tombstoned if the baseline's provenance differs from the live page. `savePage` passes both through unchanged — do not narrow either argument.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.shared.ts",
-  "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the `ensureItemIds` load-time helper, shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types/helper from here, so there is no import cycle between the two store implementations.",
+  "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi), the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor), and the `ensureItemIds` load-time helper — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types/helper from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "87a6d5bc9b26",
+  "reviewed_hash": "928065b6051a",
   "symbols": {
     "isRecord": {
       "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/write `id` on section content and nested content-array items without an unsafe cast.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="87a6d5bc9b26" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="928065b6051a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] getCollabStore (exported) — The Y.Doc-backed store attaches a `.collab` slice (like `.temporal`); the Immer store does not. [docstring]
+- [fn] isCollabEditor (exported) — True when the editor is in COLLAB MODE (C4c): the Y.Doc flag is on AND the mounted store actually carries a `.collab` slice. [docstring]
 - [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/write `id` on section content and nested content-array items without an unsafe cast. [verified]
 - [fn] ensureItemIds (exported) — Stamp a stable `id` (crypto.randomUUID()) onto any item — across the six id-less nested content arrays (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`) — that is missing one. [docstring]
 <!-- AUTO:END owns -->
@@ -35,6 +37,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
+- -> src/lib/editor/yjs/presence.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -75,14 +80,14 @@
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
+- <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
+- <- src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
+- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/lib/editor/history.ts::rollbackTo (calls, medium)
-- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
-- <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
-- <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
-- <- src/store/editor-store.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -96,6 +101,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - `EditorStoreApi` (and `TemporalStateShape`) are defined STRUCTURALLY, not via `ReturnType<typeof createImmerEditorStore>` — this is the property that breaks the cycle: this file must depend on neither store factory. Both `createImmerEditorStore`'s zundo-backed `.temporal` and `createYjsEditorStore`'s hand-rolled `.temporal` façade satisfy the shape as-is.
 - `ensureItemIds` is idempotent-by-reference, mirroring `ensurePageNodes`'s contract: it returns the exact same `sections` array when no item needed an id, and only clones the sections/content/arrays it actually touches. Preserve this when editing — both store factories' `setPage` rely on it to decide whether a load is dirty (migration happened) or clean.
+- `getCollabStore`/`isCollabEditor` are the ONE gate every collab-aware consumer (hooks, EditorLayout/EditorToolbar/EditorStatusBar, Edit.tsx's unmount teardown) uses to branch flag-off vs collab-mode: `getCollabStore` duck-types a `.collab` slice off the passed `EditorStoreApi` and returns `null` when absent (the Immer store never attaches one), so callers never need to import `editor-store.yjs.ts` directly. `isCollabEditor` additionally requires `YJS_EDITOR_ENABLED`, so a stray `.collab` slice can never flip flag-off behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -108,7 +114,9 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/__tests__/PresenceStack.test.tsx
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

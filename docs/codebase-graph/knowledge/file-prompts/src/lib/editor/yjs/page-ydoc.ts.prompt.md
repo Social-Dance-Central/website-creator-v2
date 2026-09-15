@@ -4,20 +4,16 @@
 ```json
 {
   "path": "src/lib/editor/yjs/page-ydoc.ts",
-  "purpose": "Pure, unwired materialization layer converting a Page to/from a Yjs Y.Doc. Foundation for the Yjs collaboration store refactor (C1): the Y.Doc schema draws the CRDT granularity line at the section boundary (meta Y.Map of Page scalars + opaque JSON for arrays/records; sections Y.Array of one Y.Map per section with content as one opaque jsonb value by reference). Determinism mirrors appPageToDbWrites so an untouched page round-trips byte-identically, protecting the save_full_page_v2 md5 no-op guard.",
+  "purpose": "Typed, editor-facing Page<->Y.Doc wrappers, re-exporting the single-sourced implementation in server/shared/page-ydoc.ts so the client and the server collab/persistence layer share ONE materialization (C1a digest-parity). Consumed by editor-store.yjs.ts and materialize.ts.",
   "confidence": "verified",
-  "reviewed_hash": "def76512b60e",
+  "reviewed_hash": "f5dd2263d406",
   "symbols": {
     "applyPageToYDoc": {
-      "purpose": "Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate. Used later for hydration/replacePage.",
+      "purpose": "Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage.",
       "confidence": "verified"
     },
     "pageToYDoc": {
-      "purpose": "Build a fresh Y.Doc from a Page (news a doc, delegates to applyPageToYDoc).",
-      "confidence": "verified"
-    },
-    "sectionToYMap": {
-      "purpose": "Build one detached Y.Map from a Section, copying all own keys verbatim and skipping undefined; content stays an opaque value. Verbatim copy keeps quarantined sections intact.",
+      "purpose": "Typed wrapper over the shared pageToYDoc: build a fresh Y.Doc from a Page.",
       "confidence": "verified"
     },
     "yDocToPage": {
@@ -25,7 +21,7 @@
       "confidence": "verified"
     },
     "yMapToSection": {
-      "purpose": "Read one section Y.Map back to a Section object (inverse of sectionToYMap).",
+      "purpose": "Typed wrapper over the shared yMapToSection: read one section Y.Map back to a Section object.",
       "confidence": "verified"
     }
   },
@@ -35,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="def76512b60e" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="f5dd2263d406" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,16 +40,20 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pageToYDoc (exported) — Build a fresh Y.Doc from a Page (news a doc, delegates to applyPageToYDoc). [verified]
-- [fn] applyPageToYDoc (exported) — Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate. Used later for hydration/replacePage. [verified]
-- [fn] sectionToYMap — Build one detached Y.Map from a Section, copying all own keys verbatim and skipping undefined; content stays an opaque value. Verbatim copy keeps quarantined sections intact. [verified]
-- [fn] yMapToSection (exported) — Read one section Y.Map back to a Section object (inverse of sectionToYMap). [verified]
+- [fn] pageToYDoc (exported) — Typed wrapper over the shared pageToYDoc: build a fresh Y.Doc from a Page. [verified]
+- [fn] applyPageToYDoc (exported) — Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage. [verified]
+- [fn] yMapToSection (exported) — Typed wrapper over the shared yMapToSection: read one section Y.Map back to a Section object. [verified]
 - [fn] yDocToPage (exported) — Read the whole Page back out of a doc (meta entries + sections array); output is NOT re-validated through Zod, reconstructing the shape setPage received. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-ydoc.ts::applyPageToYDoc (calls, medium)
+- -> server/shared/page-ydoc.ts::pageToYDoc (calls, medium)
+- -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
+- -> server/shared/page-ydoc.ts::yMapToSection (calls, medium)
+- -> server/shared/page-ydoc.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -76,7 +76,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- PURE + UNWIRED: no store/React imports, no side effects beyond building/reading the doc. Nothing in the app imports it yet (only the test) — do not wire it in outside the gated C1b path.
+- WIRED (C1b+): consumed by `editor-store.yjs.ts` (`createYjsEditorStore`'s setPage/replacePage/updatePage) and `materialize.ts` (`createMaterializer`), gated behind `VITE_YJS_EDITOR`. No store/React imports of its own — these are thin typed pass-throughs; the real transform (including the section↔Y.Map helper, `sectionToYMap`) lives in `server/shared/page-ydoc.ts`, which this file re-exports.
 - DETERMINISM (must mirror `appPageToDbWrites`): never store an `undefined`-valued key; preserve `null`; preserve section order and nested key/element order (content/arrays/translations are opaque, stored by reference). Break any of these and an untouched load→save differs, defeating the server md5 no-op guard (version-churn risk).
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Keep the corresponding test green.
 - Quarantined sections must round-trip verbatim (all own keys, incl. `__quarantined`/raw payload) so the save-layer hold-out stays symmetric.

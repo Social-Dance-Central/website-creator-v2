@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/store/editor-store.yjs.ts",
-  "purpose": "The Y.Doc-backed editor store factory (C1b) — the flag-ON alternative to the Immer+Zundo store in editor-store.ts, behind the default-OFF VITE_YJS_EDITOR flag. Returns the SAME EditorStoreApi surface (a Y.Doc is authoritative; a plain Zustand store is a synced view driven by an incremental observeDeep materializer; `.temporal` is a Y.UndoManager-backed façade) so every existing consumer works unmodified.",
+  "purpose": "The Y.Doc-backed editor store factory (C1b) — the flag-ON alternative to the Immer+Zundo store in editor-store.ts, behind the default-OFF VITE_YJS_EDITOR flag. Returns the SAME EditorStoreApi surface (a Y.Doc is authoritative; a plain Zustand store is a synced view driven by an incremental observeDeep materializer; `.temporal` is a Y.UndoManager-backed façade) so every existing consumer works unmodified, plus a `.collab` slice (C3c/C4d) binding the doc to the Hocuspocus provider for real-time sync and presence.",
   "confidence": "verified",
-  "reviewed_hash": "65c0de4e857e",
+  "reviewed_hash": "4809f875b078",
   "symbols": {
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation.",
       "confidence": "verified"
     },
     "createYjsEditorStore": {
-      "purpose": "Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, and returns the result cast to EditorStoreApi with a `.temporal` façade attached.",
+      "purpose": "Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, attaches the `.collab` slice (connect/disconnect a createCollabProvider binding, tracks status/synced/error/presence), and returns the result cast to EditorStoreApi with `.temporal` + `.collab` attached.",
       "confidence": "verified"
     },
     "isRecord": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="65c0de4e857e" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="4809f875b078" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,12 +41,14 @@
 - [fn] applyPatchToYMap — Apply a partial patch INTO a section map: `undefined` deletes, else sets. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation. [verified]
 - [fn] lenArray — Length-only placeholder arrays: every WIRED `.temporal` consumer reads only `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`). [docstring]
-- [fn] createYjsEditorStore (exported) — Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, and returns the result cast to EditorStoreApi with a `.temporal` façade attached. [verified]
+- [fn] createYjsEditorStore (exported) — Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, attaches the `.collab` slice (connect/disconnect a createCollabProvider binding, tracks status/synced/error/presence), and returns the result cast to EditorStoreApi with `.temporal` + `.collab` attached. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
+- -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
@@ -63,6 +65,7 @@
 - -> src/store/editor-store.shared.ts::ensureItemIds (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
+- -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/materialize.ts (imports, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
@@ -92,6 +95,8 @@
 - `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (replaces the Immer store's `temporal.clear()`). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, resyncs the `.temporal` façade, and marks dirty.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
+- `.collab.connect({ pageId, token, url?, user? })` is idempotent for an already-synced binding to the SAME `pageId` (returns immediately, no reconnect); switching to a different `pageId` tears down the previous `CollabProviderHandle` first via `.destroy()`. In provider mode the doc's content is hydrated by the SERVER (`onLoadDocument`), not `setPage` — `connect` resolves on the first `onSynced` and mirrors a clean baseline (`persistedPage = live page, saveStatus: "clean"`) without re-seeding content. `disconnect()` tears down the handle and resets `status`/`presence` to idle/empty.
+- Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -105,6 +110,11 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
+- src/hooks/editor/__tests__/use-autosave.collab.test.ts
+- src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

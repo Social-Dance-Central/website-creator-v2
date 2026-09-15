@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
   "confidence": "verified",
-  "reviewed_hash": "f75eb81d08ed",
+  "reviewed_hash": "673f6c781349",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="f75eb81d08ed" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="673f6c781349" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,14 @@
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/lib/editor/server-state.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -95,6 +98,7 @@ Expected revisions come from the persisted baseline, never undo history. A save 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

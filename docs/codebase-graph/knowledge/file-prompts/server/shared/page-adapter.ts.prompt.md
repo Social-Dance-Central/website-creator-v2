@@ -85,8 +85,13 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, high)
+- <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
+- <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::dbSectionToApp (calls, medium)
 - <- src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
+- <- server/collab/document-persistence.ts (imports, medium)
+- <- server/collab/projection.ts (imports, medium)
+- <- server/shared/save-full-page-payload.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -127,6 +132,8 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/document-persistence.test.ts
+- server/collab/__tests__/projection.test.ts
 - server/shared/__tests__/page-adapter.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx

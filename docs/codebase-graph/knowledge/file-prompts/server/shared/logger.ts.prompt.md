@@ -44,6 +44,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
+- <- server/collab/collab-server.ts::makeOnAuthenticate (calls, medium)
+- <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
+- <- server/collab/index.ts (calls, medium)
+- <- server/collab/index.ts::main (calls, medium)
+- <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
 - <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
@@ -76,15 +82,9 @@
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
-- <- server/shared/github-auth.ts (imports, medium)
-- <- server/shared/github-request.ts (imports, medium)
-- <- server/shared/r2-media.ts (imports, medium)
-- <- server/web/index.ts (imports, medium)
-- <- server/web/middleware/error-handler.ts (imports, medium)
-- <- server/web/middleware/request-context.ts (imports, medium)
-- <- server/web/middleware/request-logger.ts (imports, medium)
-- <- server/web/routes/diagnostics.ts (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- <- server/collab/collab-server.ts (imports, medium)
+- <- server/collab/index.ts (imports, medium)
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

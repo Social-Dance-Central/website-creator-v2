@@ -100,6 +100,7 @@ Returning cached data must not overwrite dirty drafts. Clear caches on auth chan
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/LivePreview.test.tsx
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

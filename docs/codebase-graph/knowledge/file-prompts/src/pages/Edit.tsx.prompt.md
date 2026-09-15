@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "582789451b1f",
+  "reviewed_hash": "bbd4d8414899",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="582789451b1f" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="bbd4d8414899" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,8 @@
 - -> src/lib/supabase/queries.ts::checkIsAdmin (calls, medium)
 - -> src/lib/supabase/queries.ts::createPage (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
@@ -55,6 +57,7 @@
 - -> src/lib/editor/server-state.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -83,6 +86,7 @@ Keep one editor store per mounted route. Auth gates data loading; list refresh e
 - Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
 - The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.
 - `refreshPages` is called after auth succeeds AND after page creation, keeping the page list in sync without a full remount.
+- A dedicated unmount-only effect calls `getCollabStore(store)?.getState().disconnect()` to tear down the collab provider (flag-ON only) when the editor route unmounts, releasing the websocket + doc listeners. `getCollabStore` returns `null` on the default Immer store (no `.collab` slice), so this is a no-op on the flag-OFF path.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

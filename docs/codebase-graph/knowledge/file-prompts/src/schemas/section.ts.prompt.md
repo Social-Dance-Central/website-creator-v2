@@ -52,13 +52,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
-- <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/lib/section-transfer.ts (imports, medium)
-- <- src/lib/supabase/adapters.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
@@ -99,6 +96,7 @@
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
+- src/schemas/__tests__/section-enum-shared-parity.test.ts
 - src/schemas/__tests__/section-type-sql-parity.test.ts
 - src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->

@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "e56cf497298d",
+  "reviewed_hash": "f6df1991ed57",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="e56cf497298d" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="f6df1991ed57" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,9 +56,10 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::dbSectionToApp (calls, medium)
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
-- -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
+- -> server/shared/save-full-page-payload.ts::appPageToDbWrites (calls, medium)
+- -> server/shared/save-full-page-payload.ts::appSectionToDb (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
-- -> src/schemas/section.ts (imports, medium)
+- -> server/shared/save-full-page-payload.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -107,6 +108,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
+- src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

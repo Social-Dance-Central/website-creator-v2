@@ -36,6 +36,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
+- <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/store/editor-store.shared.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

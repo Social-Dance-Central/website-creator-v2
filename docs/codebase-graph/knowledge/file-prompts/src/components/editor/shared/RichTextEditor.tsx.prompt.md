@@ -4,16 +4,12 @@
 ```json
 {
   "path": "src/components/editor/shared/RichTextEditor.tsx",
-  "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.",
+  "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color), built from the shared createRichTextExtensions() schema, whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "77e47f7fd18c",
+  "reviewed_hash": "949d930ff14d",
   "symbols": {
     "RichTextEditor": {
-      "purpose": "Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
-      "confidence": "verified"
-    },
-    "sizeToMaxWidth": {
-      "purpose": "Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%.",
+      "purpose": "Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="77e47f7fd18c" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="949d930ff14d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,14 +28,15 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sizeToMaxWidth — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
-- [fn] RichTextEditor (exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
+- [fn] RichTextEditor (exported) — Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- -> src/components/editor/shared/richtext-extensions.ts (calls, medium)
+- -> src/components/editor/shared/richtext-extensions.ts::createRichTextExtensions (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenu (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuContent (calls, medium)
@@ -54,6 +51,7 @@
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
+- -> src/components/editor/shared/richtext-extensions.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -102,7 +100,7 @@
 - `InlineImage` renders sizing via an inline `style` attribute (`max-width: ...`) — not CSS classes — so the markup renders identically in the editor and via public `dangerouslySetInnerHTML` with no external CSS required.
 - `themeTextColor` re-color logic (lines 241–263) only swaps text runs whose stored color equals the OLD theme color; user-picked custom colors are not touched. The effect must guard `from === to` before calling `setColor` so it never clobbers a highlighted selection.
 - Image uploads in `handleImageUpload` enforce file type (`image/*`) and size (≤5 MB) before calling `uploadImage`; do not remove these guards.
-- `sizeToMaxWidth` uses a `switch`, not object indexing, to avoid the `security/detect-object-injection` eslint sink on DOM-derived keys.
+- The extension set (StarterKit, TextAlign, Link, Underline, TextStyle, Color, FontSize, InlineImage, and `sizeToMaxWidth`) is single-sourced in `createRichTextExtensions()` (src/components/editor/shared/richtext-extensions.ts) — this file no longer builds the ProseMirror schema itself. Any consumer needing the same schema (e.g. a future server-side HTML (de)serializer) should import that factory rather than duplicating extensions here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

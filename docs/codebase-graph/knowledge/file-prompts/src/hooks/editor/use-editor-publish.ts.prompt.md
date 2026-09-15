@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Save the current editor snapshot before exporting and surface generic publishing outcomes with optional ZIP download.",
   "confidence": "verified",
-  "reviewed_hash": "4c0fd500ce11",
+  "reviewed_hash": "9a71c095b355",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="4c0fd500ce11" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="9a71c095b355" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
 - [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -43,7 +44,14 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::useExport (calls, medium)
+- -> src/lib/editor/yjs/collab-provider.ts::resolveCollabHttpUrl (calls, medium)
+- -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
+- -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
+- -> src/lib/supabase/client.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -58,6 +66,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/editor-store.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -78,6 +87,7 @@ Save before publishing and verify the current page still matches the submitted s
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
