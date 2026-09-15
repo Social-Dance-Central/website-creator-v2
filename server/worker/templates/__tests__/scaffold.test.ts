@@ -42,6 +42,7 @@ import {
   generateServerJs,
   canonicalHostFromUrl,
   generateLlmsTxt,
+  toCssColor,
   resolveRawFavicon,
 } from "../scaffold.js";
 
@@ -74,6 +75,40 @@ describe("JSON-LD HTML boundary", () => {
     const document = new JSDOM(generateIndexHtml({ title, sections: [] })).window.document;
     const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "") as { name: string }[];
     expect(schemas[0]?.name).toBe(title);
+  });
+});
+
+// ── toCssColor ───────────────────────────────────────────────────────────────
+
+describe("toCssColor", () => {
+  const fallback = "hsl(25 33% 95%)";
+
+  it.each([
+    "#fff", "#ffff", "#100e25", "#100e25ff",
+    "rgb(16, 14, 37)", "rgba(16, 14, 37, 0.5)",
+    "hsl(25 33% 95%)", "hsl(25deg, 33%, 95%)", "hsla(25, 33%, 95%, 0.5)",
+    "red", "rebeccapurple",
+  ])("passes a valid value through unchanged: %s", (value) => {
+    expect(toCssColor(value, fallback)).toBe(value);
+  });
+
+  it("wraps a legacy bare HSL triplet", () => {
+    expect(toCssColor("25 33% 95%", fallback)).toBe("hsl(25 33% 95%)");
+  });
+
+  it("falls back for an empty value", () => {
+    expect(toCssColor("", fallback)).toBe(fallback);
+  });
+
+  it.each([
+    '#fff;}body{background:url(https://evil/?x)}',
+    "red;}*{}",
+    "hsl(1);}x{",
+    "rgb(0,0,0);}body{background:url(evil)}",
+    "url(evil.css)",
+    "expression(alert(1))",
+  ])("rejects a CSS-injection payload and returns the fallback: %s", (value) => {
+    expect(toCssColor(value, fallback)).toBe(fallback);
   });
 });
 
