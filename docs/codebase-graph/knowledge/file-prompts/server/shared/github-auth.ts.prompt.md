@@ -6,7 +6,7 @@
   "path": "server/shared/github-auth.ts",
   "purpose": "Mint GitHub App JWTs and cache installation access tokens, converting PKCS#1 keys to PKCS#8 and keeping credential-shaped detail out of info logs.",
   "confidence": "verified",
-  "reviewed_hash": "29b906d6b851",
+  "reviewed_hash": "d0e453cd3d64",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="29b906d6b851" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="d0e453cd3d64" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

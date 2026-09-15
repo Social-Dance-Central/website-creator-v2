@@ -14,10 +14,17 @@ function resolveTargetMoment(date: string, time: string, timezone?: string): Dat
   if (!timezone) return new Date(`${date}T${time}:00`);
   const asUtc = new Date(`${date}T${time}:00Z`);
   if (Number.isNaN(asUtc.getTime())) return asUtc;
-  const tzWall = new Date(asUtc.toLocaleString("en-US", { timeZone: timezone }));
-  const utcWall = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
-  const offset = tzWall.getTime() - utcWall.getTime();
-  return new Date(asUtc.getTime() - offset);
+  try {
+    const tzWall = new Date(asUtc.toLocaleString("en-US", { timeZone: timezone }));
+    const utcWall = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
+    const offset = tzWall.getTime() - utcWall.getTime();
+    return new Date(asUtc.getTime() - offset);
+  } catch {
+    // `timezone` isn't a valid IANA zone (e.g. stale/malformed stored value) —
+    // `toLocaleString` throws a RangeError for those. Fall back to local-time
+    // interpretation, same as the no-timezone branch above.
+    return new Date(`${date}T${time}:00`);
+  }
 }
 
 interface TimeLeft {

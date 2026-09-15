@@ -143,7 +143,7 @@ async function uploadDiskFileToR2(
       Bucket: env.R2_EXPORTS_BUCKET,
       Key: key,
       Body: body,
-      ContentType: contentTypeForPath(file.diskPath),
+      ContentType: contentTypeForPath(file.path),
     }),
   );
 
