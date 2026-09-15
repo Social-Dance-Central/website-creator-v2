@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { Transform } from "node:stream";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -256,10 +257,11 @@ describe("handleTranscodeVideo: streams R2 ↔ disk (no full-video buffers)", ()
 
     await handleTranscodeVideo("pages/pg-1/vid.mp4");
 
-    // Download: pipeline(downloadStream, createWriteStream(inputPath)).
+    // Download: pipeline(downloadStream, byteCap, createWriteStream(inputPath)).
     expect(pipelineMock).toHaveBeenCalledOnce();
-    const [srcStream, destStream] = pipelineMock.mock.calls[0]!;
+    const [srcStream, capStream, destStream] = pipelineMock.mock.calls[0]!;
     expect(srcStream).toBe("download-stream");
+    expect(capStream).toBeInstanceOf(Transform); // byte-cap guard
     expect(destStream).toBe("write-stream-handle");
     expect(createWriteStreamMock).toHaveBeenCalledWith("/tmp/transcode-abc/input");
 
@@ -274,5 +276,36 @@ describe("handleTranscodeVideo: streams R2 ↔ disk (no full-video buffers)", ()
       "video/mp4",
       9999,
     );
+  });
+});
+
+describe("handleTranscodeVideo: oversized input guard", () => {
+  it("rejects (before piping) when the object's ContentLength exceeds the cap, and cleans up", async () => {
+    getMediaObjectStreamMock.mockResolvedValue({
+      body: "download-stream",
+      contentLength: 500 * 1024 * 1024, // 500 MB > 200 MB cap
+    });
+
+    await expect(
+      handleTranscodeVideo("pages/pg-1/huge.mp4"),
+    ).rejects.toThrow("video too large to transcode");
+
+    // Never started the download pipeline or overwrote the object…
+    expect(pipelineMock).not.toHaveBeenCalled();
+    expect(putMediaObjectStreamMock).not.toHaveBeenCalled();
+    // …but still cleaned up the temp dir.
+    expect(rmSyncMock).toHaveBeenCalledOnce();
+  });
+
+  it("proceeds when ContentLength is absent (guard falls back to the byte-cap Transform)", async () => {
+    getMediaObjectStreamMock.mockResolvedValue({ body: "download-stream" });
+    stubExecFile(makeProbeJson("h264", "yuv420p"));
+
+    await handleTranscodeVideo("pages/pg-1/unknown-size.mp4");
+
+    expect(pipelineMock).toHaveBeenCalledOnce();
+    const capStream = pipelineMock.mock.calls[0]![1];
+    expect(capStream).toBeInstanceOf(Transform);
+    expect(putMediaObjectStreamMock).toHaveBeenCalledOnce();
   });
 });

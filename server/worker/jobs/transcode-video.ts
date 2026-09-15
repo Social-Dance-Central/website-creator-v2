@@ -24,6 +24,7 @@ import {
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import * as Sentry from "@sentry/node";
@@ -43,6 +44,36 @@ const ffmpegPath = require("ffmpeg-static") as string | null;
 const ffprobePath = (require("ffprobe-static") as { path: string }).path;
 
 const execFileAsync = promisify(execFile);
+
+// Disk-exhaustion backstop for the R2 → temp-file download. The uploaded object's
+// size is only enforced client-side (MAX_VIDEO_UPLOAD_SIZE = 50 MB in
+// src/constants/limits.ts) and the presigned PUT binds no ContentLength, so the
+// worker can't trust the object to be within that bound. 200 MB gives generous
+// headroom over the client cap while still bounding how much a rogue/oversized
+// upload can write to the worker's tempdir. (server/ can't import from src/.)
+const MAX_TRANSCODE_INPUT_BYTES = 200 * 1024 * 1024;
+
+/**
+ * A Transform that aborts the pipeline once more than `maxBytes` have flowed
+ * through it. Mirrors the byte-cap Transform in media-embedder.ts; used as a
+ * belt-and-suspenders guard alongside the ContentLength pre-check (a lying or
+ * absent ContentLength still can't overrun the tempdir).
+ */
+function byteCap(maxBytes: number): Transform {
+  let seen = 0;
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      seen += chunk.byteLength;
+      if (seen > maxBytes) {
+        callback(
+          new Error(`video exceeds the ${String(maxBytes)}-byte transcode input limit`),
+        );
+        return;
+      }
+      callback(null, chunk);
+    },
+  });
+}
 
 interface ProbeResult {
   codec?: string;
@@ -88,8 +119,13 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
   try {
     getLogger().info({ key }, "downloading video");
-    const { body } = await getMediaObjectStream(key);
-    await pipeline(body, createWriteStream(inputPath));
+    const { body, contentLength } = await getMediaObjectStream(key);
+    if (contentLength !== undefined && contentLength > MAX_TRANSCODE_INPUT_BYTES) {
+      throw new Error(
+        `video too large to transcode: ${String(contentLength)} bytes > ${String(MAX_TRANSCODE_INPUT_BYTES)} limit`,
+      );
+    }
+    await pipeline(body, byteCap(MAX_TRANSCODE_INPUT_BYTES), createWriteStream(inputPath));
 
     const { codec, pixFmt } = await probeVideo(inputPath);
     const alreadyWebSafe = codec === "h264" && pixFmt === "yuv420p";
