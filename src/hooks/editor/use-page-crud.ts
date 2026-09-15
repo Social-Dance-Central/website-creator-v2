@@ -94,7 +94,22 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return data.session?.access_token ?? "";
       };
 
-      await collab.getState().connect({ pageId, token: tokenProvider });
+      // Presence (C4d): seed the local Awareness identity from the SAME session
+      // already fetched above — no extra network round-trip. `user_metadata` is
+      // an untyped bag, so its `name`/`full_name` fields are read defensively.
+      const metadata = session.user.user_metadata;
+      const user = {
+        id: session.user.id,
+        email: session.user.email,
+        name:
+          typeof metadata.name === "string"
+            ? metadata.name
+            : typeof metadata.full_name === "string"
+              ? metadata.full_name
+              : undefined,
+      };
+
+      await collab.getState().connect({ pageId, token: tokenProvider, user });
       if (requestId !== loadRequestRef.current) return;
       // Fresh baseline + reset preview, mirroring loadPageIntoStore's non-content
       // side effects (the doc itself was hydrated by the server, not setPage).

@@ -16,6 +16,12 @@
  */
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import type * as Y from "yjs";
+import {
+  buildAwarenessIdentity,
+  derivePresenceList,
+  type AwarenessStateEntry,
+  type PresenceUser,
+} from "@/lib/editor/yjs/presence";
 
 /** Local-dev default when `VITE_COLLAB_URL` is unset (matches COLLAB_PORT 1234). */
 export const DEFAULT_COLLAB_URL = "ws://localhost:1234";
@@ -64,12 +70,25 @@ export interface CreateCollabProviderOptions {
   token: CollabToken;
   /** Explicit URL override; defaults via {@link resolveCollabUrl}. */
   url?: string;
+  /**
+   * The local Supabase identity (C4d). When provided, it is written ONCE right
+   * after the provider is constructed to the Yjs Awareness local state, as
+   * `{ user: { id, name, color } }` — see {@link buildAwarenessIdentity}. Omit
+   * to skip the awareness write entirely (e.g. tests that don't exercise
+   * presence, or a caller with no resolved session).
+   */
+  user?: { id: string; email?: string | null; name?: string | null };
   /** Fired whenever the first (or a re-established) sync completes/lapses. */
   onSynced?: (synced: boolean) => void;
   /** Fired on every websocket status transition. */
   onStatus?: (status: CollabConnectionStatus) => void;
   /** Fired when the server rejects the token/authorization (fails closed). */
   onAuthenticationFailed?: (reason: string) => void;
+  /**
+   * Fired on every Awareness change with the OTHER connected collaborators —
+   * self excluded, deduped by user id (see {@link derivePresenceList}).
+   */
+  onPresenceChange?: (users: PresenceUser[]) => void;
 }
 
 /** A live provider binding: the raw provider, its sync flag, and teardown. */
@@ -97,7 +116,24 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     onSynced: ({ state }) => options.onSynced?.(state),
     onStatus: ({ status }) => options.onStatus?.(status as CollabConnectionStatus),
     onAuthenticationFailed: ({ reason }) => options.onAuthenticationFailed?.(reason),
+    // Awareness (C4d): the local client id used to exclude "self" is the doc's
+    // own clientID — Hocuspocus constructs its Awareness as `new Awareness(doc)`,
+    // which seeds `awareness.clientID` from `doc.clientID` directly, so this is
+    // stable without waiting on the (also-available) `provider.awareness` getter.
+    onAwarenessChange: ({ states }) => {
+      options.onPresenceChange?.(
+        derivePresenceList(states as AwarenessStateEntry[], options.doc.clientID),
+      );
+    },
   });
+
+  // Write the local identity once per connection. A reconnect goes through a
+  // fresh createCollabProvider() call (the `.collab` slice tears down + rebuilds
+  // on page switch), so this naturally re-fires rather than needing its own
+  // "session changed" listener.
+  if (options.user) {
+    provider.setAwarenessField("user", buildAwarenessIdentity(options.user));
+  }
 
   return {
     provider,

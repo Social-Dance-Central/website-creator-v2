@@ -22,6 +22,7 @@ vi.mock("@hocuspocus/provider", () => {
   class HocuspocusProvider {
     synced = false;
     destroy = vi.fn();
+    setAwarenessField = vi.fn();
     constructor(config: Record<string, unknown>) {
       providerState.instances.push({ config });
       if (providerState.autoSync) {
@@ -60,7 +61,14 @@ function mockSession(accessToken: string | null) {
   vi.mocked(getSupabaseClient).mockReturnValue({
     auth: {
       getSession: vi.fn().mockResolvedValue({
-        data: { session: accessToken ? { access_token: accessToken } : null },
+        data: {
+          session: accessToken
+            ? {
+                access_token: accessToken,
+                user: { id: "user-1", email: "jane@example.com", user_metadata: {} },
+              }
+            : null,
+        },
       }),
     },
   } as never);

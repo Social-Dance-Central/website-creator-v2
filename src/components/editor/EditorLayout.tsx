@@ -35,7 +35,7 @@ import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
-import type { CollabStatus } from "@/store/editor-store.shared";
+import type { CollabStatus, PresenceUser } from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -169,6 +169,18 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     if (!inCollab || !collabStore) return;
     setCollabStatus(collabStore.getState().status);
     return collabStore.subscribe((s) => { setCollabStatus(s.status); });
+  }, [inCollab, collabStore]);
+
+  // Collaborator presence (C4d): the OTHER users on this page, driven by the
+  // same `.collab` slice. `undefined` on the default (flag-off) path, matching
+  // `collabStatus`'s optionality — the toolbar renders no presence UI there.
+  const [presence, setPresence] = useState<PresenceUser[] | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().presence : undefined,
+  );
+  useEffect(() => {
+    if (!inCollab || !collabStore) return;
+    setPresence(collabStore.getState().presence);
+    return collabStore.subscribe((s) => { setPresence(s.presence); });
   }, [inCollab, collabStore]);
 
   // Reflect the page being edited in the browser tab title. Falls back to the
@@ -338,6 +350,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
         collabStatus={collabStatus}
+        presence={presence}
         isPublishing={isPublishing}
         canUndo={canUndo}
         canRedo={canRedo}

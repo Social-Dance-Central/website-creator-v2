@@ -22,6 +22,12 @@ vi.mock("../PageSelector", () => ({
   ),
 }));
 
+vi.mock("../PresenceStack", () => ({
+  PresenceStack: ({ users }: { users: { id: string; name: string }[] }) => (
+    <div data-testid="presence-stack">{users.map((u) => u.name).join(",")}</div>
+  ),
+}));
+
 vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: () => ({
     auth: {
@@ -140,6 +146,27 @@ describe("EditorToolbar", () => {
       renderToolbar();
       expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
       expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
+    });
+  });
+
+  // Collaborator presence (C4d): an avatar stack in collab mode only.
+  describe("collaborator presence", () => {
+    it("renders no presence UI on the default (flag-off) path", () => {
+      renderToolbar();
+      expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
+    });
+
+    it("renders no presence UI in collab mode when solo (no other collaborators)", () => {
+      renderToolbar({ collabStatus: "synced", presence: [] });
+      expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
+    });
+
+    it("renders the presence stack in collab mode with other collaborators", () => {
+      renderToolbar({
+        collabStatus: "synced",
+        presence: [{ clientId: 1, id: "u1", name: "Alice", color: "#111111" }],
+      });
+      expect(screen.getByTestId("presence-stack")).toHaveTextContent("Alice");
     });
   });
 

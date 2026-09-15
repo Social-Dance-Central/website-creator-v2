@@ -41,9 +41,10 @@ import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
+import { PresenceStack } from "./PresenceStack";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
-import type { CollabStatus } from "@/store/editor-store.shared";
+import type { CollabStatus, PresenceUser } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorToolbarProps {
@@ -62,6 +63,12 @@ interface EditorToolbarProps {
    * Save button + backup indicator byte-identical.
    */
   collabStatus?: CollabStatus;
+  /**
+   * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
+   * (self excluded). `undefined` on the default (flag-off) path — same
+   * optionality convention as `collabStatus` — renders no presence UI there.
+   */
+  presence?: PresenceUser[];
   isPublishing: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -116,6 +123,7 @@ export function EditorToolbar({
   saveStatus,
   lastBackupTime,
   collabStatus,
+  presence,
   isPublishing,
   canUndo,
   canRedo,
@@ -227,6 +235,14 @@ export function EditorToolbar({
           <>
             <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
             <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
+          </>
+        )}
+
+        {/* Collaborator presence (C4d) — collab mode only; solo renders nothing. */}
+        {isCollab && presence && presence.length > 0 && (
+          <>
+            <PresenceStack users={presence} />
+            <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
           </>
         )}
 

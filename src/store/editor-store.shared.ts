@@ -16,7 +16,10 @@
 import type { StoreApi } from "zustand/vanilla";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
 import type { CollabToken } from "@/lib/editor/yjs/collab-provider";
+import type { PresenceUser } from "@/lib/editor/yjs/presence";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
+
+export type { PresenceUser } from "@/lib/editor/yjs/presence";
 
 export type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -155,15 +158,31 @@ export interface CollabState {
   /** Human-readable reason when `status === "error"`, else `null`. */
   error: string | null;
   /**
+   * Page-level presence (C4d): the OTHER collaborators currently connected to
+   * this page — self excluded, deduped by user id. Empty when solo or before
+   * the first Awareness update; always empty on the Immer store (no `.collab`
+   * slice exists there at all). Rich text is opaque/section-level, so this is
+   * WHO is on the page, not in-text cursor positions.
+   */
+  presence: PresenceUser[];
+  /**
    * Bind a provider to the store's Y.Doc for `pageId` and resolve on the FIRST
    * successful sync (the server hydrates the doc; the store's materializer then
    * renders the page). Rejects if auth/authorization fails or the provider
    * throws. Re-calling for the already-synced page is a no-op; calling for a new
    * page tears down the previous provider first. Prefer the function `token`
    * form so reconnects pick up a refreshed Supabase token.
+   *
+   * `user`, when provided, seeds the local Awareness identity (C4d) — see
+   * {@link PresenceUser} / `src/lib/editor/yjs/presence.ts`.
    */
-  connect: (opts: { pageId: string; token: CollabToken; url?: string }) => Promise<void>;
-  /** Tear down the active provider and reset to `idle`. */
+  connect: (opts: {
+    pageId: string;
+    token: CollabToken;
+    url?: string;
+    user?: { id: string; email?: string | null; name?: string | null };
+  }) => Promise<void>;
+  /** Tear down the active provider and reset to `idle` (clears `presence`). */
   disconnect: () => void;
 }
 
