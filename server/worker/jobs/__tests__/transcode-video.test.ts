@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { Transform } from "node:stream";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -12,39 +13,58 @@ vi.mock("node:child_process", () => ({
   execFile: execFileMock,
 }));
 
-// fs: mkdtempSync, writeFileSync, readFileSync, rmSync
-const { mkdtempSyncMock, writeFileSyncMock, readFileSyncMock, rmSyncMock } =
-  vi.hoisted(() => ({
-    mkdtempSyncMock: vi.fn(() => "/tmp/transcode-abc"),
-    writeFileSyncMock: vi.fn(),
-    readFileSyncMock: vi.fn(() => Buffer.from("mp4-bytes")),
-    rmSyncMock: vi.fn(),
-  }));
+// fs: mkdtempSync, createWriteStream, createReadStream, statSync, rmSync
+const {
+  mkdtempSyncMock,
+  createWriteStreamMock,
+  createReadStreamMock,
+  statSyncMock,
+  rmSyncMock,
+} = vi.hoisted(() => ({
+  mkdtempSyncMock: vi.fn(() => "/tmp/transcode-abc"),
+  createWriteStreamMock: vi.fn(() => "write-stream-handle"),
+  createReadStreamMock: vi.fn(() => "read-stream-handle"),
+  statSyncMock: vi.fn(() => ({ size: 4242 })),
+  rmSyncMock: vi.fn(),
+}));
 
 vi.mock("node:fs", () => ({
   mkdtempSync: mkdtempSyncMock,
-  writeFileSync: writeFileSyncMock,
-  readFileSync: readFileSyncMock,
+  createWriteStream: createWriteStreamMock,
+  createReadStream: createReadStreamMock,
+  statSync: statSyncMock,
   rmSync: rmSyncMock,
+}));
+
+// node:stream/promises — pipeline drives the R2 download stream to the temp
+// input file. Stubbed so no real streams are needed.
+const { pipelineMock } = vi.hoisted(() => ({
+  pipelineMock: vi.fn<(...args: unknown[]) => Promise<undefined>>(() =>
+    Promise.resolve(undefined),
+  ),
+}));
+
+vi.mock("node:stream/promises", () => ({
+  pipeline: pipelineMock,
 }));
 
 // r2-media: mock at the path relative to THIS test file
 // (../../../shared/r2-media.js  →  server/shared/r2-media.js)
 const {
-  getMediaObjectMock,
-  putMediaObjectMock,
+  getMediaObjectStreamMock,
+  putMediaObjectStreamMock,
   mediaPublicUrlForKeyMock,
   purgeMediaCdnCacheMock,
 } = vi.hoisted(() => ({
-  getMediaObjectMock: vi.fn(),
-  putMediaObjectMock: vi.fn(),
+  getMediaObjectStreamMock: vi.fn(),
+  putMediaObjectStreamMock: vi.fn(),
   mediaPublicUrlForKeyMock: vi.fn((key: string) => `https://cdn.test/${key}`),
   purgeMediaCdnCacheMock: vi.fn(),
 }));
 
 vi.mock("../../../shared/r2-media.js", () => ({
-  getMediaObject: getMediaObjectMock,
-  putMediaObject: putMediaObjectMock,
+  getMediaObjectStream: getMediaObjectStreamMock,
+  putMediaObjectStream: putMediaObjectStreamMock,
   mediaPublicUrlForKey: mediaPublicUrlForKeyMock,
   purgeMediaCdnCache: purgeMediaCdnCacheMock,
 }));
@@ -100,9 +120,11 @@ function makeProbeJson(codec: string, pixFmt: string): string {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  getMediaObjectMock.mockResolvedValue({ body: Buffer.from("input-bytes") });
-  putMediaObjectMock.mockResolvedValue(undefined);
+  getMediaObjectStreamMock.mockResolvedValue({ body: "download-stream" });
+  putMediaObjectStreamMock.mockResolvedValue(undefined);
   purgeMediaCdnCacheMock.mockResolvedValue(undefined);
+  statSyncMock.mockReturnValue({ size: 4242 });
+  pipelineMock.mockResolvedValue(undefined);
 });
 
 describe("handleTranscodeVideo: already web-safe (h264 + yuv420p)", () => {
@@ -123,7 +145,7 @@ describe("handleTranscodeVideo: already web-safe (h264 + yuv420p)", () => {
     // must NOT use libx264 for the cheap remux path
     expect(args).not.toContain("libx264");
 
-    expect(putMediaObjectMock).toHaveBeenCalledOnce();
+    expect(putMediaObjectStreamMock).toHaveBeenCalledOnce();
     expect(purgeMediaCdnCacheMock).toHaveBeenCalledOnce();
   });
 });
@@ -164,7 +186,7 @@ describe("handleTranscodeVideo: malformed probe output", () => {
     await handleTranscodeVideo("pages/pg-1/unknown.mp4");
 
     // Should not throw — falls back to full re-encode path
-    expect(putMediaObjectMock).toHaveBeenCalledOnce();
+    expect(putMediaObjectStreamMock).toHaveBeenCalledOnce();
   });
 
   it("handles empty streams array from ffprobe without throwing", async () => {
@@ -172,13 +194,13 @@ describe("handleTranscodeVideo: malformed probe output", () => {
 
     await handleTranscodeVideo("pages/pg-1/empty.mp4");
 
-    expect(putMediaObjectMock).toHaveBeenCalledOnce();
+    expect(putMediaObjectStreamMock).toHaveBeenCalledOnce();
   });
 });
 
 describe("handleTranscodeVideo: R2 download failure", () => {
   it("throws when getMediaObject rejects, and still cleans up the temp dir", async () => {
-    getMediaObjectMock.mockRejectedValue(new Error("R2 not found"));
+    getMediaObjectStreamMock.mockRejectedValue(new Error("R2 not found"));
 
     await expect(handleTranscodeVideo("pages/pg-1/missing.mp4")).rejects.toThrow(
       "R2 not found",
@@ -198,7 +220,7 @@ describe("handleTranscodeVideo: ffmpeg failure", () => {
 
     expect(rmSyncMock).toHaveBeenCalledOnce();
     // putMediaObject must NOT have been called on failure
-    expect(putMediaObjectMock).not.toHaveBeenCalled();
+    expect(putMediaObjectStreamMock).not.toHaveBeenCalled();
   });
 });
 
@@ -225,5 +247,65 @@ describe("handleTranscodeVideo: temp dir cleanup", () => {
       recursive: true,
       force: true,
     });
+  });
+});
+
+describe("handleTranscodeVideo: streams R2 ↔ disk (no full-video buffers)", () => {
+  it("pipes the download stream to the input temp file and uploads with the output size", async () => {
+    stubExecFile(makeProbeJson("h264", "yuv420p"));
+    statSyncMock.mockReturnValue({ size: 9999 });
+
+    await handleTranscodeVideo("pages/pg-1/vid.mp4");
+
+    // Download: pipeline(downloadStream, byteCap, createWriteStream(inputPath)).
+    expect(pipelineMock).toHaveBeenCalledOnce();
+    const [srcStream, capStream, destStream] = pipelineMock.mock.calls[0]!;
+    expect(srcStream).toBe("download-stream");
+    expect(capStream).toBeInstanceOf(Transform); // byte-cap guard
+    expect(destStream).toBe("write-stream-handle");
+    expect(createWriteStreamMock).toHaveBeenCalledWith("/tmp/transcode-abc/input");
+
+    // Upload: putMediaObjectStream(key, createReadStream(outputPath), "video/mp4", size).
+    expect(createReadStreamMock).toHaveBeenCalledWith(
+      "/tmp/transcode-abc/output.mp4",
+    );
+    expect(statSyncMock).toHaveBeenCalledWith("/tmp/transcode-abc/output.mp4");
+    expect(putMediaObjectStreamMock).toHaveBeenCalledWith(
+      "pages/pg-1/vid.mp4",
+      "read-stream-handle",
+      "video/mp4",
+      9999,
+    );
+  });
+});
+
+describe("handleTranscodeVideo: oversized input guard", () => {
+  it("rejects (before piping) when the object's ContentLength exceeds the cap, and cleans up", async () => {
+    getMediaObjectStreamMock.mockResolvedValue({
+      body: "download-stream",
+      contentLength: 500 * 1024 * 1024, // 500 MB > 200 MB cap
+    });
+
+    await expect(
+      handleTranscodeVideo("pages/pg-1/huge.mp4"),
+    ).rejects.toThrow("video too large to transcode");
+
+    // Never started the download pipeline or overwrote the object…
+    expect(pipelineMock).not.toHaveBeenCalled();
+    expect(putMediaObjectStreamMock).not.toHaveBeenCalled();
+    // …but still cleaned up the temp dir.
+    expect(rmSyncMock).toHaveBeenCalledOnce();
+  });
+
+  it("proceeds when ContentLength is absent (guard falls back to the byte-cap Transform)", async () => {
+    getMediaObjectStreamMock.mockResolvedValue({ body: "download-stream" });
+    stubExecFile(makeProbeJson("h264", "yuv420p"));
+
+    await handleTranscodeVideo("pages/pg-1/unknown-size.mp4");
+
+    expect(pipelineMock).toHaveBeenCalledOnce();
+    const capStream = pipelineMock.mock.calls[0]![1];
+    expect(capStream).toBeInstanceOf(Transform);
+    expect(putMediaObjectStreamMock).toHaveBeenCalledOnce();
   });
 });

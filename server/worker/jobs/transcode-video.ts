@@ -14,16 +14,24 @@
  */
 
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  createWriteStream,
+  mkdtempSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import * as Sentry from "@sentry/node";
 import { getLogger } from "../../shared/logger.js";
 import {
-  getMediaObject,
-  putMediaObject,
+  getMediaObjectStream,
+  putMediaObjectStream,
   mediaPublicUrlForKey,
   purgeMediaCdnCache,
 } from "../../shared/r2-media.js";
@@ -36,6 +44,36 @@ const ffmpegPath = require("ffmpeg-static") as string | null;
 const ffprobePath = (require("ffprobe-static") as { path: string }).path;
 
 const execFileAsync = promisify(execFile);
+
+// Disk-exhaustion backstop for the R2 → temp-file download. The uploaded object's
+// size is only enforced client-side (MAX_VIDEO_UPLOAD_SIZE = 50 MB in
+// src/constants/limits.ts) and the presigned PUT binds no ContentLength, so the
+// worker can't trust the object to be within that bound. 200 MB gives generous
+// headroom over the client cap while still bounding how much a rogue/oversized
+// upload can write to the worker's tempdir. (server/ can't import from src/.)
+const MAX_TRANSCODE_INPUT_BYTES = 200 * 1024 * 1024;
+
+/**
+ * A Transform that aborts the pipeline once more than `maxBytes` have flowed
+ * through it. Mirrors the byte-cap Transform in media-embedder.ts; used as a
+ * belt-and-suspenders guard alongside the ContentLength pre-check (a lying or
+ * absent ContentLength still can't overrun the tempdir).
+ */
+function byteCap(maxBytes: number): Transform {
+  let seen = 0;
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      seen += chunk.byteLength;
+      if (seen > maxBytes) {
+        callback(
+          new Error(`video exceeds the ${String(maxBytes)}-byte transcode input limit`),
+        );
+        return;
+      }
+      callback(null, chunk);
+    },
+  });
+}
 
 interface ProbeResult {
   codec?: string;
@@ -81,15 +119,13 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
   try {
     getLogger().info({ key }, "downloading video");
-    // DEFERRED (audit LOW): getMediaObject/putMediaObject (server/shared/r2-media.ts)
-    // buffer the whole object in memory, and this Buffer is written whole to disk here
-    // (and read back whole at the putMediaObject call below) rather than streamed. A
-    // streaming swap isn't clean from this file alone: it needs shared r2-media.ts
-    // (Buffer-typed API, not owned by this change) to expose a stream-based
-    // get/put, AND execFileAsync's buffered spawn to become a stdin/stdout-piped
-    // ffmpeg process. Left as-is rather than risk transcode correctness for a LOW.
-    const { body } = await getMediaObject(key);
-    writeFileSync(inputPath, body);
+    const { body, contentLength } = await getMediaObjectStream(key);
+    if (contentLength !== undefined && contentLength > MAX_TRANSCODE_INPUT_BYTES) {
+      throw new Error(
+        `video too large to transcode: ${String(contentLength)} bytes > ${String(MAX_TRANSCODE_INPUT_BYTES)} limit`,
+      );
+    }
+    await pipeline(body, byteCap(MAX_TRANSCODE_INPUT_BYTES), createWriteStream(inputPath));
 
     const { codec, pixFmt } = await probeVideo(inputPath);
     const alreadyWebSafe = codec === "h264" && pixFmt === "yuv420p";
@@ -136,9 +172,14 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
     await execFileAsync(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 16, timeout: 10 * 60_000, killSignal: "SIGKILL" });
 
-    const out = readFileSync(outputPath);
-    await putMediaObject(key, out, "video/mp4");
-    getLogger().info({ key, bytes: out.length }, "overwrote video object");
+    const { size } = statSync(outputPath);
+    await putMediaObjectStream(
+      key,
+      createReadStream(outputPath),
+      "video/mp4",
+      size,
+    );
+    getLogger().info({ key, bytes: size }, "overwrote video object");
 
     // Purge failure must NOT fail the job: the transcoded object is already persisted
     // on R2 at this point, so re-throwing here would make pg-boss re-run the whole
