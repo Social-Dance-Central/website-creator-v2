@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "NODE_ENV=development node --import tsx --import ./server/web/instrument.ts server/web/index.ts",
     "setup:local": "./scripts/setup-local.sh",
+    "stack:up": "./scripts/stack-up.sh",
+    "stack:down": "./scripts/stack-down.sh",
+    "stack:restart-supabase": "./scripts/restart-supabase.sh",
     "dev:local": "set -a && . ./.env && set +a && npm run dev",
     "dev:worker": "NODE_ENV=development node --import tsx --import ./server/worker/instrument.ts server/worker/index.ts",
     "dev:worker:local": "set -a && . ./.env && set +a && EXPORT_LOCAL_DIR=\"${EXPORT_LOCAL_DIR:-$PWD/local-exports}\" npm run dev:worker",

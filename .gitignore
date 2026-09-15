@@ -10,6 +10,8 @@ coverage
 .vitest-reports/
 # Local export sink output (npm run dev:worker:local)
 local-exports/
+# Local Docker stack export sink (worker EXPORT_LOCAL_DIR volume; npm run stack:up)
+.local-exports/
 *.tsbuildinfo
 .DS_Store
 .omc/
