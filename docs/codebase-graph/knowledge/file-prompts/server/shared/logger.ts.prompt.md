@@ -47,6 +47,7 @@
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
 - <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
+- <- server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/error-handler.ts (imports, medium)
-- <- server/web/middleware/request-context.ts (imports, medium)
-- …and 21 more — query the graph parts for the full list
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

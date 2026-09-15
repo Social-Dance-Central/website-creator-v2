@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/MobileMenu.tsx",
   "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
   "confidence": "verified",
-  "reviewed_hash": "8030cf0abe9d",
+  "reviewed_hash": "5d663e0da6ff",
   "symbols": {
     "MobileMenu": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="8030cf0abe9d" review_status="verified">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" blast_radius="medium" current_hash="5d663e0da6ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
 - -> src/components/public/navigation/navigation-types.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)

@@ -43,7 +43,7 @@ interface AdvancedPanelProps {
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
-  const repoStatus = useGithubRepoStatus(page.github_repo_name ?? "");
+  const repoStatus = useGithubRepoStatus(page.github_repo_name ?? "", page.id);
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);

@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/BlogPostCard.tsx",
   "purpose": "Render blog post preview cards (grid and list variants) with context-aware navigation: Link in published, div+callback or anchor in preview.",
   "confidence": "verified",
-  "reviewed_hash": "66db7900a973",
+  "reviewed_hash": "f1229fd76cfd",
   "symbols": {
     "BlogPostCard": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="66db7900a973" review_status="verified">
+<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" blast_radius="medium" current_hash="f1229fd76cfd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,8 +46,10 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

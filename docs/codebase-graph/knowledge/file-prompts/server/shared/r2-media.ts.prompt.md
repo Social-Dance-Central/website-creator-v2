@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "8e893002b1cc",
+  "reviewed_hash": "5a653720b364",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -22,6 +22,10 @@
     },
     "getMediaObject": {
       "purpose": "Download an R2 object into memory as a Buffer plus optional content-type.",
+      "confidence": "verified"
+    },
+    "getMediaObjectStream": {
+      "purpose": "Download an R2 object as a Node Readable (no in-memory Buffer) plus optional content-type and content-length; used by the transcode job to stream to disk.",
       "confidence": "verified"
     },
     "isR2MediaConfigured": {
@@ -52,6 +56,10 @@
       "purpose": "Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode).",
       "confidence": "verified"
     },
+    "putMediaObjectStream": {
+      "purpose": "Overwrite an R2 object from a Node Readable with an explicit content length (single PUT, no lib-storage); video-only, no SVG-sanitize branch.",
+      "confidence": "verified"
+    },
     "r2MediaStatus": {
       "purpose": "Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics.",
       "confidence": "verified"
@@ -67,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="8e893002b1cc" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="5a653720b364" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,8 +97,10 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - [fn] mediaPublicUrlForKey (exported) — Construct the public CDN URL for a given R2 object key. [verified]
 - [fn] mediaKeyFromPublicUrl (exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
 - [fn] getMediaObject (exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
+- [fn] getMediaObjectStream (exported) — Download an R2 object as a Node Readable (no in-memory Buffer) plus optional content-type and content-length; used by the transcode job to stream to disk. [verified]
 - [fn] mediaObjectExists (exported) — True when an object exists at `key`. [docstring]
 - [fn] putMediaObject (exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
+- [fn] putMediaObjectStream (exported) — Overwrite an R2 object from a Node Readable with an explicit content length (single PUT, no lib-storage); video-only, no SVG-sanitize branch. [verified]
 - [fn] purgeMediaCdnCache (exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
 - [fn] listKeysByPrefix (exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
 - [fn] deleteMediaObjects (exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
@@ -146,7 +156,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - shares_data_with <- server/web/routes/media.ts (high)
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
-- shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache
+- shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache
 <!-- AUTO:END shared_state -->
 </shared_state>
 

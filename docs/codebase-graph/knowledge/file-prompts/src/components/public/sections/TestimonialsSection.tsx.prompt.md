@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TestimonialsSection.tsx",
   "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
   "confidence": "verified",
-  "reviewed_hash": "c8b2dd0aaba3",
+  "reviewed_hash": "18fd7ef83c4a",
   "symbols": {
     "TestimonialsSection": {
       "purpose": "default-exported public section component; renders testimonial cards grid",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="c8b2dd0aaba3" review_status="verified">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="18fd7ef83c4a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +37,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)

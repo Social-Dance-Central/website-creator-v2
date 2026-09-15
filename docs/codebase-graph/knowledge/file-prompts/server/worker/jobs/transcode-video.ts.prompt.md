@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/transcode-video.ts",
   "purpose": "Re-encode uploaded videos with bounded probe and ffmpeg execution.",
   "confidence": "verified",
-  "reviewed_hash": "bf0f61d1f9d4",
+  "reviewed_hash": "07d7c3f0af6f",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
@@ -22,7 +22,7 @@
       "target": "server/shared/r2-media.ts",
       "relationship": "shares_data_with",
       "criticality": "high",
-      "note": "Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache"
+      "note": "Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache"
     }
   ],
   "edge_overrides": []
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="bf0f61d1f9d4" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="07d7c3f0af6f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] byteCap — A Transform that aborts the pipeline once more than `maxBytes` have flowed through it. [docstring]
 - [fn] probeVideo — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
 - [fn] handleTranscodeVideo (exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
 <!-- AUTO:END owns -->
@@ -47,10 +48,10 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
-- -> server/shared/r2-media.ts::getMediaObject (calls, medium)
+- -> server/shared/r2-media.ts::getMediaObjectStream (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
-- -> server/shared/r2-media.ts::putMediaObject (calls, medium)
+- -> server/shared/r2-media.ts::putMediaObjectStream (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -66,13 +67,17 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> server/shared/r2-media.ts (high) — Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache
+- shares_data_with -> server/shared/r2-media.ts (high) — Streams the same R2 media object (media bucket) identified by key to/from a tempdir; uses getMediaObjectStream, putMediaObjectStream, mediaPublicUrlForKey, purgeMediaCdnCache
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Preserve original URLs and use H.264 plus faststart. Bound ffprobe to 30 seconds and ffmpeg to ten minutes with SIGKILL on timeout. Worker authorization must run before this handler.
+
+The R2↔disk transfers are streamed (`getMediaObjectStream` → `pipeline` to the temp input; `createReadStream(outputPath)` with `statSync().size` → `putMediaObjectStream`) so no full-video Buffer is held in worker RAM. ffprobe/ffmpeg deliberately stay on seekable temp files — do NOT pipe through ffmpeg stdin/stdout: `+faststart` needs a seekable output (second moov-atom pass) and probing a moov-at-end MP4 needs a seekable input.
+
+The download is size-capped by `MAX_TRANSCODE_INPUT_BYTES` (200 MB) via a two-layer guard: a `contentLength` pre-check (reject before piping) plus a `byteCap()` Transform in the pipeline (backstops an absent/lying ContentLength). The uploaded object's size is only enforced client-side (`MAX_VIDEO_UPLOAD_SIZE` = 50 MB) and the presigned PUT binds no ContentLength, so the worker can't trust it. `server/` can't import from `src/`, so the constant is redeclared locally.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

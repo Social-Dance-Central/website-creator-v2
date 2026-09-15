@@ -256,16 +256,29 @@ export function generateServerJs(
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  // Function replacers below are load-bearing: String.prototype.replace() interprets
-  // $$, $&, $`, $', $n as substitution patterns in a REPLACEMENT STRING (even for a
-  // plain-string search), so a JSON.stringify'd value containing one of those sequences
-  // (e.g. a user-editable form field label like "Price in $'s") would otherwise corrupt
-  // the generated server.js. A function replacer's return value is inserted literally,
-  // with no pattern interpretation.
-  return EXPRESS_SERVER_TEMPLATE.replace('/*SCAFFOLD:CANONICAL_HOST*/ ""', () => JSON.stringify(canonicalHost))
-    .replace("/*SCAFFOLD:CANONICAL_HOST_EXCLUDE*/ []", () => JSON.stringify(excludePaths))
-    .replace("/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []", () => JSON.stringify(normalizedRecipients))
-    .replace("/*SCAFFOLD:FORM_CONFIGS*/ {}", () => JSON.stringify(formConfigs));
+  // Single pass over the template with one regex matching all four markers, substituted
+  // from a lookup table — defense-in-depth against marker re-scanning: four SEQUENTIAL
+  // .replace() calls would each re-scan the growing string, so an earlier substituted
+  // value that happens to contain a later marker's literal text (e.g. `/*SCAFFOLD:FORM_CONFIGS*/
+  // {}`) would get hijacked and substituted again. Not reachable today (page_slug is
+  // charset-constrained by the validate_page_navigation trigger, and these values are
+  // JSON-stringified), but a single pass makes it structurally impossible regardless.
+  // The replacer is still a FUNCTION (not a string) for the same reason as before:
+  // String.prototype.replace() interprets $$, $&, $`, $', $n as substitution patterns in a
+  // REPLACEMENT STRING (even for a plain-string/regex search), so a JSON.stringify'd value
+  // containing one of those sequences (e.g. a user-editable form field label like "Price in
+  // $'s") would otherwise corrupt the generated server.js. A function replacer's return
+  // value is inserted literally, with no pattern interpretation.
+  const VALUES: Record<string, string> = {
+    CANONICAL_HOST: JSON.stringify(canonicalHost),
+    CANONICAL_HOST_EXCLUDE: JSON.stringify(excludePaths),
+    ALLOWED_RECIPIENTS: JSON.stringify(normalizedRecipients),
+    FORM_CONFIGS: JSON.stringify(formConfigs),
+  };
+  return EXPRESS_SERVER_TEMPLATE.replace(
+    /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
+    (matched, key: string) => VALUES[key] ?? matched,
+  );
 }
 
 // Client entry. The site is prerendered to static HTML at build time (see

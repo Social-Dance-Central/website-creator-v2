@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 
@@ -118,8 +118,8 @@ export function LanguageSwitcher({
           <div
             className="absolute right-0 top-full mt-1 min-w-[180px] rounded-lg shadow-lg border backdrop-blur-md py-1 z-50"
             style={{
-              backgroundColor: `${toCSS(backgroundColor)}f0`,
-              borderColor: `${toCSS(textColor)}22`,
+              backgroundColor: withAlpha(backgroundColor, 94),
+              borderColor: withAlpha(textColor, 13),
             }}
             role="listbox"
             aria-label="Language options"
@@ -170,8 +170,8 @@ export function LanguageSwitcher({
         <div
           className="absolute right-0 top-full mt-1 min-w-[160px] rounded-lg shadow-lg border backdrop-blur-md py-1 z-50"
           style={{
-            backgroundColor: `${toCSS(backgroundColor)}f0`,
-            borderColor: `${toCSS(textColor)}22`,
+            backgroundColor: withAlpha(backgroundColor, 94),
+            borderColor: withAlpha(textColor, 13),
           }}
           role="listbox"
           aria-label="Language options"

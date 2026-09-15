@@ -10,8 +10,14 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 
 export type GithubRepoStatus = "idle" | "checking" | "exists" | "missing" | "unavailable";
 
-/** Debounced GitHub repo-existence check for the given repo name. */
-export function useGithubRepoStatus(repoName: string): GithubRepoStatus {
+/**
+ * Debounced GitHub repo-existence check for the given repo name.
+ *
+ * `pageId` is required: the `/check-repo` endpoint is page-scoped
+ * (authorizeOwnership), so the current page's id is sent to prove the caller may
+ * edit it.
+ */
+export function useGithubRepoStatus(repoName: string, pageId: string): GithubRepoStatus {
   const [repoStatus, setRepoStatus] = useState<GithubRepoStatus>("idle");
 
   useEffect(() => {
@@ -33,7 +39,7 @@ export function useGithubRepoStatus(repoName: string): GithubRepoStatus {
               const res = await fetch("/api/v1/check-repo", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-                body: JSON.stringify({ repoName: name }),
+                body: JSON.stringify({ repoName: name, pageId }),
                 signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
               });
               if (!res.ok) throw new Error("Repository check unavailable");
@@ -50,7 +56,7 @@ export function useGithubRepoStatus(repoName: string): GithubRepoStatus {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [repoName]);
+  }, [repoName, pageId]);
 
   return repoStatus;
 }

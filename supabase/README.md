@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260915130000_authz_definer_execute_hardening.sql`, including the remediation additions below.
+Current as of migration `20260916000000_security_hardening_followup.sql` (the latest by filename order), including the remediation additions below.
 
 ---
 
@@ -31,8 +31,10 @@ precedence over its function and RLS rows:
 | `20260910030000_section_page_identity.sql` | Rejects moving existing section IDs between pages. |
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
-| `20260911020001_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
-| `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
+| `20260911020001_page_route_rules.sql` | A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260911030000_navigation_trigger_perf.sql` | **Owns `validate_page_navigation`.** Later than `20260911020001` in filename order; re-declares the function (performance-motivated trigger changes) while preserving the route-rule behavior above. |
+| `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC, anon, authenticated`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
+| `20260916000000_security_hardening_followup.sql` | Pins `search_path = public, pg_temp` on `has_role`/`is_admin` (logic unchanged) and drops the deprecated, unused `page_settings.password_hash` column. Re-declares `has_role`/`is_admin` via `CREATE OR REPLACE`, which preserves the EXECUTE grants set by `20260915130000`. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -60,9 +62,9 @@ is the last one in filename order; earlier ones are superseded.
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
-| `has_role` | `20260602000000_admin_role_layer.sql` | — |
+| `has_role` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
-| `is_admin` | `20260602000000_admin_role_layer.sql` | — |
+| `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
@@ -103,6 +105,12 @@ Notes:
   two-arg forms. Reads use the access wrapper; writes are additionally gated by RESTRICTIVE editor
   policies using the edit wrapper (`20260910000002`), so the read predicate no longer governs writes
   on its own (was A-19 in `docs/improvement-plan.md`).
+- `20260916000000_security_hardening_followup.sql` re-declares `has_role`/`is_admin` to add
+  `pg_temp` to their `search_path` (defensive hardening; logic unchanged from `20260602000000`) and
+  drops `page_settings.password_hash` (deprecated, unused, previously readable by a viewer
+  collaborator via direct PostgREST). Its `CREATE OR REPLACE` preserves the EXECUTE grants that
+  `20260915130000` set, so the oracle narrowing done there stays in force (that migration's comment
+  predates the split and describes the pre-split state).
 
 ---
 
@@ -193,9 +201,16 @@ collaborators".
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage own export jobs | ALL | `user_id = auth.uid()` | `20260419000000` |
+| Users can manage own export jobs | ALL | `USING user_id = auth.uid()`; `WITH CHECK user_id = auth.uid() AND user_can_edit_page(page_id, auth.uid())` | `20260915000000` |
 | System themes visible to all | SELECT | `is_system = true OR owner_id = auth.uid()` | `20260419000000` |
-| Users can manage own themes | ALL | `owner_id = auth.uid()` | `20260419000000` |
+| Users manage own non-system themes | ALL | `USING owner_id = auth.uid()`; `WITH CHECK owner_id = auth.uid() AND is_system = false` | `20260915000000` |
+| Admins manage system themes | ALL | `is_admin()` | `20260915000000` |
+
+Retired (both dropped and replaced in `20260915000000_tenant_policy_hardening.sql`, defense-in-depth
+so a bypass at the route layer doesn't inherit a wider grant than the app ever exercises): the
+original "Users can manage own export jobs" (no page-edit check in its `WITH CHECK`) and "Users can
+manage own themes" (no `is_system` check, so an owner-matched system theme could theoretically be
+written) policies from `20260419000000`.
 
 ---
 

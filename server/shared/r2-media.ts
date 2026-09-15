@@ -24,6 +24,8 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { getR2Client } from "./r2-client.js";
 import { safeFetch } from "./safe-download.js";
 import { getLogger } from "./logger.js";
@@ -343,6 +345,33 @@ export async function getMediaObject(
 }
 
 /**
+ * Stream a media object without materializing it in memory. Unlike
+ * `getMediaObject` (which buffers the whole object), this returns the SDK body
+ * as a Node `Readable` so callers can pipe it straight to disk. Used by the
+ * transcode job to avoid holding the full video (often tens of MB) in RAM.
+ */
+export async function getMediaObjectStream(
+  key: string,
+): Promise<{ body: Readable; contentType?: string; contentLength?: number }> {
+  const s3 = getClient();
+  const response = await s3.send(
+    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+  );
+  if (!response.Body) {
+    throw new Error(`R2 object has no body: ${key}`);
+  }
+  // Convert the SDK v3 web stream body to a Node Readable (runtime-agnostic;
+  // mirrors media-embedder.ts's Readable.fromWeb pattern). The SDK returns a DOM
+  // ReadableStream; cast to the node:stream/web type Readable.fromWeb expects.
+  const webStream = response.Body.transformToWebStream() as unknown as WebReadableStream;
+  return {
+    body: Readable.fromWeb(webStream),
+    contentType: response.ContentType,
+    contentLength: response.ContentLength,
+  };
+}
+
+/**
  * True when an object exists at `key`. Uses a cheap HEAD request; a 404
  * (NotFound / NoSuchKey) resolves to `false`. Used by the image-variant job to
  * skip variants that already exist, so re-runs (pg-boss retries, backfill) are
@@ -386,6 +415,32 @@ export async function putMediaObject(
       Body: body,
       ContentType: contentType,
       ContentLength: body.length,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+}
+
+/**
+ * Stream-overwrite a media object from a Node `Readable` with a known length.
+ * The transcode job uses this to upload its re-encoded temp file without
+ * reading it back into a Buffer. A single PUT with an explicit `ContentLength`
+ * streams the body to R2 — no multipart / `@aws-sdk/lib-storage` needed. Unlike
+ * `putMediaObject`, this has no SVG-sanitize branch (video-only path).
+ */
+export async function putMediaObjectStream(
+  key: string,
+  body: Readable,
+  contentType: string,
+  contentLength: number,
+): Promise<void> {
+  const s3 = getClient();
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_MEDIA_BUCKET,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      ContentLength: contentLength,
       CacheControl: "public, max-age=31536000, immutable",
     }),
   );
@@ -473,8 +528,11 @@ export async function listKeysByPrefix(prefix: string): Promise<string[]> {
 
 /**
  * Delete media objects by key. S3 `DeleteObjects` accepts up to 1000 keys per
- * request, so larger lists are chunked. Returns the number of keys submitted
- * for deletion.
+ * request, so larger lists are chunked. Returns the number of keys the
+ * bucket actually confirmed as deleted (`response.Deleted`), NOT the number
+ * submitted — a per-key S3 failure (`response.Errors`, e.g. AccessDenied) is
+ * logged with the failed keys rather than silently counted as deleted, so
+ * callers reporting this count to a user never overstate what was removed.
  */
 export async function deleteMediaObjects(keys: string[]): Promise<number> {
   if (keys.length === 0) return 0;
@@ -483,13 +541,19 @@ export async function deleteMediaObjects(keys: string[]): Promise<number> {
   let deleted = 0;
   for (let i = 0; i < keys.length; i += 1000) {
     const batch = keys.slice(i, i + 1000);
-    await s3.send(
+    const response = await s3.send(
       new DeleteObjectsCommand({
         Bucket: R2_MEDIA_BUCKET,
         Delete: { Objects: batch.map((Key) => ({ Key })) },
       }),
     );
-    deleted += batch.length;
+    deleted += response.Deleted?.length ?? 0;
+    if (response.Errors && response.Errors.length > 0) {
+      getLogger().error(
+        { errors: response.Errors.map((e) => ({ key: e.Key, code: e.Code, message: e.Message })) },
+        "deleteMediaObjects: some keys were not deleted",
+      );
+    }
   }
 
   return deleted;

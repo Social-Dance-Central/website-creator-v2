@@ -197,7 +197,9 @@ describe("generatePackageJson", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
     };
-    // These are in EDITOR_ONLY_DEPENDENCIES — must not appear
+    // These must not appear — server/worker/export-package/package.json is the
+    // explicit, reviewed export manifest (generatePackageJson() above reads it
+    // verbatim); editor-only deps are simply never listed in it.
     expect(pkg.dependencies["@supabase/supabase-js"]).toBeUndefined();
     expect(pkg.dependencies["@tiptap/react"]).toBeUndefined();
     expect(pkg.dependencies["pg-boss"]).toBeUndefined();
@@ -1267,6 +1269,28 @@ describe("generateServerJs", () => {
     const js = generateServerJs('evil".attack');
     // JSON.stringify keeps it a single safe string literal
     expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+
+  it("does not let one marker's substituted value hijack a later marker (single-pass defense-in-depth)", () => {
+    // canonicalHost is baked FIRST (earliest marker in the template) and, if the four
+    // substitutions were done as sequential re-scanning .replace() calls, this literal
+    // marker text landing inside the CANONICAL_HOST string would be picked up by the
+    // later FORM_CONFIGS .replace() call instead of the real FORM_CONFIGS marker —
+    // corrupting the baked host AND leaving the real marker unsubstituted. A single
+    // pass over the ORIGINAL template (matches located before any substitution is
+    // inserted) must not exhibit this.
+    const injectedHost = '/*SCAFFOLD:FORM_CONFIGS*/ {}';
+    const formConfigs = { foo: { notificationEmail: "owner@example.com" } };
+    const js = generateServerJs(injectedHost, [], [], formConfigs);
+
+    // The injected marker-lookalike text is baked verbatim (just JSON-escaped) as the
+    // CANONICAL_HOST value — untouched by the FORM_CONFIGS substitution.
+    expect(js).toContain(
+      `process.env.CANONICAL_HOST || ${JSON.stringify(injectedHost)};`,
+    );
+    // The REAL FORM_CONFIGS marker still gets the real, correctly-substituted value —
+    // not corrupted or left unsubstituted by the injected marker-lookalike text above.
+    expect(js).toContain(`const FORM_CONFIGS = ${JSON.stringify(formConfigs)};`);
   });
 
   it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {
