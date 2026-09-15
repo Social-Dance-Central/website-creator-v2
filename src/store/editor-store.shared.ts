@@ -151,12 +151,34 @@ export type EditorStoreApi = StoreApi<EditorStore> & { temporal: StoreApi<Tempor
  */
 export type CollabStatus = "idle" | "connecting" | "synced" | "error";
 
+/**
+ * SERVER-SIDE durability health (C4e), distinct from the client↔server
+ * connection {@link CollabStatus}. `"ok"` (optimistic default) ⇒ the collab
+ * server's last store persisted the Y.Doc AND projected it into the normalized
+ * Supabase rows; `"error"` ⇒ that persist/projection last FAILED, so the page's
+ * edits are live + synced in the Y.Doc but are NOT reaching the database
+ * (publish would read stale rows). Delivered by a Hocuspocus stateless
+ * "sync-health" broadcast so the indicator can warn instead of showing a false
+ * "Synced". See `server/collab/collab-server.ts` (broadcast) and
+ * `src/lib/editor/yjs/collab-provider.ts` (receive).
+ */
+export type SaveHealth = "ok" | "error";
+
 export interface CollabState {
   status: CollabStatus;
   /** Convenience mirror of `status === "synced"` for the publish barrier (C4). */
   synced: boolean;
   /** Human-readable reason when `status === "error"`, else `null`. */
   error: string | null;
+  /**
+   * Server-side persist/projection health ({@link SaveHealth}). Optimistically
+   * `"ok"` until the server broadcasts a failing store; reset to `"ok"` on every
+   * (re)connect. Never surfaced on the Immer store (no `.collab` slice).
+   */
+  saveHealth: SaveHealth;
+  /** Coarse reason for a `saveHealth === "error"` (e.g. `"save-failed"`,
+   *  `"persist-failed"`); never raw internal error detail. `null` when healthy. */
+  saveHealthReason: string | null;
   /**
    * Page-level presence (C4d): the OTHER collaborators currently connected to
    * this page — self excluded, deduped by user id. Empty when solo or before

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client-side HocuspocusProvider factory (C3c) binding a flag-ON editor's Y.Doc to the C3b collab service over websockets: resolves the collab URL, wires the auth token, writes the local presence identity once, and surfaces sync/connection/presence state via plain callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "0ddf795d1339",
+  "reviewed_hash": "05452bb7b27f",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="0ddf795d1339" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="05452bb7b27f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] parseSyncHealthMessage (exported) — Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it is not a well-formed sync-health message (any other stateless traffic, or malformed JSON, is ignored rather than throwing). [docstring]
 - [fn] resolveCollabUrl (exported) — Resolve the collab websocket URL: an explicit override wins, else the build-time VITE_COLLAB_URL, else DEFAULT_COLLAB_URL. A blank/whitespace-only value is treated as unset. [verified]
 - [fn] resolveCollabHttpUrl (exported) — Derive the collab service's HTTP(S) origin from resolveCollabUrl (ws->http, wss->https), trailing slash trimmed — used by the C4b publish barrier to POST <httpUrl>/api/flush on the same host/port the websocket runs on. [verified]
 - [fn] createCollabProvider (exported) — Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided. [verified]

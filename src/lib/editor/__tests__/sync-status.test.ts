@@ -22,4 +22,31 @@ describe("syncStatusView", () => {
   it("maps error → 'Offline — reconnecting'", () => {
     expect(syncStatusView("error")).toEqual({ label: "Offline — reconnecting", tone: "offline" });
   });
+
+  it("defaults to healthy when saveHealth is omitted", () => {
+    expect(syncStatusView("synced")).toEqual({ label: "Synced", tone: "synced" });
+  });
+
+  it("synced + saveHealth 'error' → 'Not saved — retrying' (surfaces stale server rows)", () => {
+    expect(syncStatusView("synced", "error")).toEqual({
+      label: "Not saved — retrying",
+      tone: "error",
+    });
+  });
+
+  it("synced + saveHealth 'ok' → 'Synced'", () => {
+    expect(syncStatusView("synced", "ok")).toEqual({ label: "Synced", tone: "synced" });
+  });
+
+  it("connection state dominates: a stale saveHealth is NOT shown while offline", () => {
+    // Nothing can save while disconnected, so the connection message wins.
+    expect(syncStatusView("error", "error")).toEqual({
+      label: "Offline — reconnecting",
+      tone: "offline",
+    });
+  });
+
+  it("connection state dominates: saveHealth 'error' is not shown while connecting", () => {
+    expect(syncStatusView("connecting", "error")).toEqual({ label: "Saving…", tone: "syncing" });
+  });
 });

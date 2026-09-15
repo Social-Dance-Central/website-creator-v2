@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status (C4c/C4d), save, publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "96a58ed643d3",
+  "reviewed_hash": "0cca07156c16",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="96a58ed643d3" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="0cca07156c16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus Server: fail-closed onAuthenticate (uuid room -> getUser -> user_can_edit_page RPC), onLoadDocument/onStoreDocument wired to the C3a persistence core, and the C4b POST /api/flush publish-barrier endpoint (same port, CORS allow-listed).",
   "confidence": "verified",
-  "reviewed_hash": "ecf624140462",
+  "reviewed_hash": "39d056c77ed9",
   "symbols": {
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="ecf624140462" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="39d056c77ed9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,6 +70,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
 - [fn] makeOnStoreDocument (exported) — Build onStoreDocument: persist the full encoded Y.Doc FIRST (durable state), then best-effort project it into normalized rows (C4a) — a projection throw is caught and logged, never crashes the hook or loses the persisted binary. [verified]
+- [fn] broadcastSyncHealth — Broadcast a durability {@link https://tiptap.dev/hocuspocus | stateless} "sync-health" message to every client connected to the document, so the editor's sync indicator can warn when server-side persistence/projection… [docstring]
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
 - [fn] resolveLiveDoc — Resolve the LIVE authoritative Y.Doc for pageId: reuse the in-memory instance.documents entry if a client is connected, else open a short-lived direct connection, snapshot its state, and release. [verified]

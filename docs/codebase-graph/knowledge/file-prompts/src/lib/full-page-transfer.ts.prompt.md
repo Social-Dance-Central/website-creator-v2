@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).",
   "confidence": "verified",
-  "reviewed_hash": "fd1d09e5fca0",
+  "reviewed_hash": "b1b277fc51f7",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="fd1d09e5fca0" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="b1b277fc51f7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@ export format is supported — the legacy v1 full-page importer was removed.
 - [fn] exportFullPageToJson (exported) — serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string [verified]
 - [fn] copyKnownPageFields — Copy every v2-known page field from `raw` into an updates object, skipping identity/system fields ({@link SKIP_FIELDS}) and validating each field independently via `pageSchema.shape` so a single bad field is dropped (… [docstring]
 - [fn] remapSectionIdReferences — Section ids are regenerated on import, so id references that live OUTSIDE the section objects must be remapped or they'd dangle: page-level "scroll to section" CTA targets and section-level button scroll targets. [docstring]
+- [fn] remapTranslationSectionIds — Section translation overrides are keyed by section id (`translations[locale].sections[sectionId]`). [docstring]
 - [fn] unwrapFullPage — Unwrap a parsed payload into its page object + raw blog posts. [docstring]
 - [fn] normalizeBlogPosts — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
 - [fn] convertFullPage (exported) — parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape [verified]

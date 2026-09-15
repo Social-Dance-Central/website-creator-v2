@@ -45,13 +45,12 @@ export interface CollabContext {
 export type LoadDocumentFn = (pageId: string) => Promise<Uint8Array>;
 /** Signature of the C3a persist fn — injectable for tests. */
 export type PersistDocumentFn = (pageId: string, update: Uint8Array) => Promise<void>;
-/** Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for tests. */
-export type ProjectDocumentFn = (pageId: string, document: Y.Doc) => Promise<unknown>;
 /**
- * Signature of the projection fn as consumed by the C4b publish flush: unlike
- * {@link ProjectDocumentFn} it returns the discriminated {@link ProjectionResult}
- * so the flush can turn an `aborted`/`error` outcome into a non-2xx response and
- * make the publishing client ABORT rather than export stale rows.
+ * Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for
+ * tests. Returns the discriminated {@link ProjectionResult} so BOTH callers can
+ * act on the outcome: the C4b publish flush turns an `aborted`/`error` into a
+ * non-2xx (client ABORTs rather than exporting stale rows), and the continuous
+ * `onStoreDocument` broadcasts a sync-health warning to connected clients.
  */
 export type FlushProjectFn = (pageId: string, document: Y.Doc) => Promise<ProjectionResult>;
 /** Resolve the LIVE authoritative doc for a page (null if none can be produced). */
@@ -202,7 +201,7 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
  */
 export function makeOnStoreDocument(deps: {
   persist: PersistDocumentFn;
-  project: ProjectDocumentFn;
+  project: FlushProjectFn;
 }) {
   const { persist, project } = deps;
   return async function onStoreDocument(payload: {
@@ -210,20 +209,64 @@ export function makeOnStoreDocument(deps: {
     document: Y.Doc;
   }): Promise<void> {
     const { documentName, document } = payload;
-    await persist(documentName, Y.encodeStateAsUpdate(document));
 
-    // C4a: project the authoritative Y.Doc back into the normalized
-    // pages_v2/sections/translations rows so get_full_page_service (publish /
-    // preview / export) stays current. Best-effort — never let it crash the hook.
+    // Durability FIRST. If the Y.Doc binary itself fails to persist, the edits
+    // are NOT safe — warn every client (this is the truly dangerous silent
+    // failure) and stop; there is nothing consistent to project.
     try {
-      await project(documentName, document);
+      await persist(documentName, Y.encodeStateAsUpdate(document));
     } catch (err) {
       getLogger().error(
         { documentName, err },
-        "collab projection threw unexpectedly — normalized rows will catch up on the next store",
+        "collab persist FAILED — Y.Doc binary not durably stored; warning clients",
       );
+      broadcastSyncHealth(document, { ok: false, reason: "persist-failed" });
+      return;
+    }
+
+    // C4a: project the authoritative Y.Doc back into the normalized
+    // pages_v2/sections/translations rows so get_full_page_service (publish /
+    // preview / export) stays current. Best-effort — never let it crash the
+    // hook — but its OUTCOME is broadcast so a silent projection failure (stale
+    // rows behind a "Synced" doc) becomes visible in the editor's indicator.
+    try {
+      const result = await project(documentName, document);
+      if (result.status === "written") {
+        broadcastSyncHealth(document, { ok: true });
+      } else {
+        getLogger().warn(
+          { documentName, status: result.status, reason: result.reason },
+          "collab projection did not commit — normalized rows are stale; warning clients",
+        );
+        broadcastSyncHealth(document, { ok: false, reason: result.reason });
+      }
+    } catch (err) {
+      getLogger().error(
+        { documentName, err },
+        "collab projection threw unexpectedly — normalized rows are stale; warning clients",
+      );
+      broadcastSyncHealth(document, { ok: false, reason: "projection-error" });
     }
   };
+}
+
+/**
+ * Broadcast a durability {@link https://tiptap.dev/hocuspocus | stateless}
+ * "sync-health" message to every client connected to the document, so the
+ * editor's sync indicator can warn when server-side persistence/projection fails
+ * instead of showing a false "Synced". The reason is COARSE (a ProjectionResult
+ * discriminant or a fixed tag) — never raw internal error detail. The Hocuspocus
+ * `Document` passed to store hooks carries `broadcastStateless`; the parameter is
+ * typed as `Y.Doc` (its base), so narrow to the broadcast-capable shape and
+ * no-op if it is ever absent (e.g. a plain doc in a unit test).
+ */
+function broadcastSyncHealth(document: Y.Doc, signal: { ok: boolean; reason?: string }): void {
+  const broadcaster = document as unknown as {
+    broadcastStateless?: (payload: string) => void;
+  };
+  broadcaster.broadcastStateless?.(
+    JSON.stringify({ type: "sync-health", ok: signal.ok, reason: signal.reason }),
+  );
 }
 
 /**
@@ -443,7 +486,7 @@ export interface CreateCollabServerOptions {
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
   /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
-  project?: ProjectDocumentFn;
+  project?: FlushProjectFn;
   /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
   flushProject?: FlushProjectFn;
   /** CORS allow-list (editor origin(s)) for POST /api/flush. See COLLAB_ALLOWED_ORIGINS. */

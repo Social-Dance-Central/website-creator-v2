@@ -33,6 +33,7 @@ vi.mock("@hocuspocus/provider", () => {
 
 import {
   createCollabProvider,
+  parseSyncHealthMessage,
   resolveCollabUrl,
   resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
@@ -206,5 +207,61 @@ describe("createCollabProvider", () => {
       };
       expect(() => { cfg.onAwarenessChange({ states: [] }); }).not.toThrow();
     });
+  });
+
+  describe("server durability health (C4e)", () => {
+    it("forwards a parsed sync-health signal from onStateless to onSyncHealth", () => {
+      const doc = new Y.Doc();
+      const onSyncHealth = vi.fn();
+      createCollabProvider({ pageId: "p", doc, token: "t", onSyncHealth });
+
+      const cfg = instances[0]!.configuration as {
+        onStateless: (d: { payload: string }) => void;
+      };
+      cfg.onStateless({ payload: JSON.stringify({ type: "sync-health", ok: false, reason: "save-failed" }) });
+
+      expect(onSyncHealth).toHaveBeenCalledWith({ ok: false, reason: "save-failed" });
+    });
+
+    it("ignores non-sync-health stateless traffic", () => {
+      const doc = new Y.Doc();
+      const onSyncHealth = vi.fn();
+      createCollabProvider({ pageId: "p", doc, token: "t", onSyncHealth });
+
+      const cfg = instances[0]!.configuration as {
+        onStateless: (d: { payload: string }) => void;
+      };
+      cfg.onStateless({ payload: JSON.stringify({ type: "something-else", foo: 1 }) });
+      cfg.onStateless({ payload: "not json" });
+
+      expect(onSyncHealth).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("parseSyncHealthMessage", () => {
+  it("parses a well-formed ok:true message", () => {
+    expect(parseSyncHealthMessage(JSON.stringify({ type: "sync-health", ok: true }))).toEqual({
+      ok: true,
+      reason: undefined,
+    });
+  });
+
+  it("parses a failing message with a reason", () => {
+    expect(
+      parseSyncHealthMessage(JSON.stringify({ type: "sync-health", ok: false, reason: "persist-failed" })),
+    ).toEqual({ ok: false, reason: "persist-failed" });
+  });
+
+  it("returns null for a different message type", () => {
+    expect(parseSyncHealthMessage(JSON.stringify({ type: "presence", ok: true }))).toBeNull();
+  });
+
+  it("returns null when ok is not a boolean", () => {
+    expect(parseSyncHealthMessage(JSON.stringify({ type: "sync-health", ok: "yes" }))).toBeNull();
+  });
+
+  it("returns null for malformed JSON (never throws)", () => {
+    expect(parseSyncHealthMessage("{not json")).toBeNull();
   });
 });

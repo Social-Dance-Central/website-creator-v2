@@ -35,7 +35,7 @@ import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
-import type { CollabStatus, PresenceUser } from "@/store/editor-store.shared";
+import type { CollabStatus, PresenceUser, SaveHealth } from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -165,10 +165,20 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const [collabStatus, setCollabStatus] = useState<CollabStatus | undefined>(() =>
     inCollab && collabStore ? collabStore.getState().status : undefined,
   );
+  // Server-side durability health (C4e): "error" when the collab server's last
+  // persist/projection to Supabase failed, so the indicator warns instead of
+  // showing a false "Synced". `undefined` on the flag-off path (no `.collab`).
+  const [saveHealth, setSaveHealth] = useState<SaveHealth | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().saveHealth : undefined,
+  );
   useEffect(() => {
     if (!inCollab || !collabStore) return;
     setCollabStatus(collabStore.getState().status);
-    return collabStore.subscribe((s) => { setCollabStatus(s.status); });
+    setSaveHealth(collabStore.getState().saveHealth);
+    return collabStore.subscribe((s) => {
+      setCollabStatus(s.status);
+      setSaveHealth(s.saveHealth);
+    });
   }, [inCollab, collabStore]);
 
   // Collaborator presence (C4d): the OTHER users on this page, driven by the
@@ -350,6 +360,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
         collabStatus={collabStatus}
+        saveHealth={saveHealth}
         presence={presence}
         isPublishing={isPublishing}
         canUndo={canUndo}
@@ -434,6 +445,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         unsavedCount={unsavedChanges}
         historyCount={historyCount}
         syncStatus={collabStatus}
+        saveHealth={saveHealth}
         onUndo={handleUndo}
         onSaveNow={() => { void savePage(); }}
       />

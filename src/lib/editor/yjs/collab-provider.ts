@@ -38,6 +38,39 @@ export type CollabToken = string | (() => string) | (() => Promise<string>);
 export type CollabConnectionStatus = "connecting" | "connected" | "disconnected";
 
 /**
+ * Server→client durability signal, carried over Hocuspocus's stateless-message
+ * channel. The collab server broadcasts one after every store: `ok:true` when
+ * the Y.Doc persisted AND projected into the normalized Supabase rows, else
+ * `ok:false` with a COARSE reason (never raw error detail). Lets the client warn
+ * that edits aren't reaching the database instead of showing a false "Synced".
+ */
+export interface SyncHealthSignal {
+  ok: boolean;
+  reason?: string;
+}
+
+/** Discriminator marking a stateless payload as a sync-health broadcast. */
+export const SYNC_HEALTH_MESSAGE_TYPE = "sync-health";
+
+/**
+ * Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it
+ * is not a well-formed sync-health message (any other stateless traffic, or
+ * malformed JSON, is ignored rather than throwing).
+ */
+export function parseSyncHealthMessage(payload: string): SyncHealthSignal | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object") return null;
+  const msg = parsed as Record<string, unknown>;
+  if (msg.type !== SYNC_HEALTH_MESSAGE_TYPE || typeof msg.ok !== "boolean") return null;
+  return { ok: msg.ok, reason: typeof msg.reason === "string" ? msg.reason : undefined };
+}
+
+/**
  * Resolve the collab websocket URL: an explicit override wins, else the
  * build-time `VITE_COLLAB_URL`, else the local-dev default. An empty/whitespace
  * value is treated as unset so a blank env var never produces a bogus URL.
@@ -89,6 +122,12 @@ export interface CreateCollabProviderOptions {
    * self excluded, deduped by user id (see {@link derivePresenceList}).
    */
   onPresenceChange?: (users: PresenceUser[]) => void;
+  /**
+   * Fired when the server broadcasts a {@link SyncHealthSignal} (durability of
+   * the server-side persist + Supabase projection). Non-sync-health stateless
+   * traffic is filtered out before this fires.
+   */
+  onSyncHealth?: (signal: SyncHealthSignal) => void;
 }
 
 /** A live provider binding: the raw provider, its sync flag, and teardown. */
@@ -124,6 +163,13 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
       options.onPresenceChange?.(
         derivePresenceList(states as AwarenessStateEntry[], options.doc.clientID),
       );
+    },
+    // Server-side durability health (C4e): the collab server broadcasts a
+    // stateless "sync-health" message after each store. Ignore any other
+    // stateless traffic (parseSyncHealthMessage returns null for it).
+    onStateless: ({ payload }) => {
+      const signal = parseSyncHealthMessage(payload);
+      if (signal) options.onSyncHealth?.(signal);
     },
   });
 

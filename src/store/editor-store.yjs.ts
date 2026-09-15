@@ -520,6 +520,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     synced: false,
     error: null,
     presence: [],
+    saveHealth: "ok",
+    saveHealthReason: null,
 
     connect: ({ pageId, token, url, user }) => {
       // Idempotent: an already-synced binding for this page (e.g. a StrictMode
@@ -533,7 +535,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabHandle = null;
       }
       collabPageId = pageId;
-      setCollab({ status: "connecting", synced: false, error: null, presence: [] });
+      setCollab({
+        status: "connecting",
+        synced: false,
+        error: null,
+        presence: [],
+        saveHealth: "ok",
+        saveHealthReason: null,
+      });
 
       return new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -552,6 +561,15 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             url,
             user,
             onPresenceChange: (users) => { setCollab({ presence: users }); },
+            // Server-side durability (C4e): reflect the collab server's last
+            // persist+projection outcome so the indicator warns when edits sync
+            // to the Y.Doc but aren't reaching Supabase (stale-rows / no publish).
+            onSyncHealth: ({ ok, reason }) => {
+              setCollab({
+                saveHealth: ok ? "ok" : "error",
+                saveHealthReason: ok ? null : (reason ?? "unknown"),
+              });
+            },
             onSynced: (isSynced) => {
               if (!isSynced) return;
               // The server has hydrated the doc; `observeDeep` already
@@ -587,7 +605,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabHandle = null;
       }
       collabPageId = null;
-      setCollab({ status: "idle", synced: false, error: null, presence: [] });
+      setCollab({
+        status: "idle",
+        synced: false,
+        error: null,
+        presence: [],
+        saveHealth: "ok",
+        saveHealthReason: null,
+      });
     },
   }));
 

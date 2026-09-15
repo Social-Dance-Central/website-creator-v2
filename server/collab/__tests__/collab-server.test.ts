@@ -21,7 +21,6 @@ import {
   type FlushProjectFn,
   type GetDocumentFn,
   type PersistDocumentFn,
-  type ProjectDocumentFn,
 } from "../collab-server.js";
 import type { ProjectionResult } from "../projection.js";
 
@@ -158,9 +157,21 @@ describe("makeOnLoadDocument", () => {
 });
 
 describe("makeOnStoreDocument", () => {
+  // The real Hocuspocus `Document` (a Y.Doc subclass) carries `broadcastStateless`;
+  // attach a spy so the C4e sync-health broadcast can be asserted.
+  function docWithBroadcast(): { doc: Y.Doc; broadcasts: string[] } {
+    const doc = new Y.Doc();
+    const broadcasts: string[] = [];
+    (doc as unknown as { broadcastStateless: (p: string) => void }).broadcastStateless = (p) => {
+      broadcasts.push(p);
+    };
+    return { doc, broadcasts };
+  }
+  const written: FlushProjectFn = async () => ({ status: "written", version: 1 });
+
   it("persists the encoded document state for the page", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<ProjectDocumentFn>(async () => undefined);
+    const project = vi.fn<FlushProjectFn>(written);
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
     const document = new Y.Doc();
@@ -184,8 +195,9 @@ describe("makeOnStoreDocument", () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {
       order.push("persist");
     });
-    const project = vi.fn<ProjectDocumentFn>(async () => {
+    const project = vi.fn<FlushProjectFn>(async () => {
       order.push("project");
+      return { status: "written", version: 1 };
     });
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
@@ -198,17 +210,77 @@ describe("makeOnStoreDocument", () => {
     expect(project.mock.calls[0]![1]).toBe(document);
   });
 
-  it("does not crash the store hook when the projection throws (best-effort)", async () => {
+  it("broadcasts a healthy sync-health signal after a written projection (C4e)", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<ProjectDocumentFn>(async () => {
+    const project = vi.fn<FlushProjectFn>(written);
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
+
+    const { doc, broadcasts } = docWithBroadcast();
+    await onStoreDocument({ documentName: PAGE_ID, document: doc });
+
+    expect(broadcasts).toHaveLength(1);
+    expect(JSON.parse(broadcasts[0]!)).toEqual({ type: "sync-health", ok: true });
+  });
+
+  it("warns clients (ok:false + COARSE reason, no raw detail) when projection doesn't commit", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const project = vi.fn<FlushProjectFn>(async () => ({
+      status: "error",
+      reason: "save-failed",
+      message: "Section belongs to another page",
+    }));
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
+
+    const { doc, broadcasts } = docWithBroadcast();
+    await onStoreDocument({ documentName: PAGE_ID, document: doc });
+
+    expect(JSON.parse(broadcasts[0]!)).toEqual({
+      type: "sync-health",
+      ok: false,
+      reason: "save-failed",
+    });
+    // The raw internal message must never reach the client.
+    expect(broadcasts[0]).not.toContain("Section belongs to another page");
+  });
+
+  it("does not crash the hook + warns clients when the projection throws (best-effort)", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const project = vi.fn<FlushProjectFn>(async () => {
       throw new Error("projection boom");
     });
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
-    const document = new Y.Doc();
+    const { doc, broadcasts } = docWithBroadcast();
     // The just-persisted binary must survive a projection failure — no throw.
-    await expect(onStoreDocument({ documentName: PAGE_ID, document })).resolves.toBeUndefined();
+    await expect(
+      onStoreDocument({ documentName: PAGE_ID, document: doc }),
+    ).resolves.toBeUndefined();
     expect(persist).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(broadcasts[0]!)).toEqual({
+      type: "sync-health",
+      ok: false,
+      reason: "projection-error",
+    });
+  });
+
+  it("warns clients and skips projection when the persist itself fails", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {
+      throw new Error("persist boom");
+    });
+    const project = vi.fn<FlushProjectFn>(written);
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
+
+    const { doc, broadcasts } = docWithBroadcast();
+    await expect(
+      onStoreDocument({ documentName: PAGE_ID, document: doc }),
+    ).resolves.toBeUndefined();
+    // A failed persist means there is nothing consistent to project.
+    expect(project).not.toHaveBeenCalled();
+    expect(JSON.parse(broadcasts[0]!)).toEqual({
+      type: "sync-health",
+      ok: false,
+      reason: "persist-failed",
+    });
   });
 });
 

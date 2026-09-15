@@ -7,10 +7,10 @@
  * (the sync-based status strip) so both read one source of truth.
  */
 
-import type { CollabStatus } from "@/store/editor-store.shared";
+import type { CollabStatus, SaveHealth } from "@/store/editor-store.shared";
 
-/** The three visible sync states the indicator collapses `CollabStatus` into. */
-export type SyncTone = "synced" | "syncing" | "offline";
+/** The visible sync states the indicator collapses the collab state into. */
+export type SyncTone = "synced" | "syncing" | "offline" | "error";
 
 export interface SyncStatusView {
   /** User-facing label. */
@@ -20,15 +20,27 @@ export interface SyncStatusView {
 }
 
 /**
- * Collapse the four-state `CollabStatus` into the passive indicator's view:
- * - `synced`               → "Synced"
+ * Collapse the collab lifecycle into the passive indicator's view:
+ * - `synced` + healthy     → "Synced"
+ * - `synced` + `saveHealth:"error"` → "Not saved — retrying" (the Y.Doc is
+ *   synced client↔server, but the server's persist/projection to Supabase is
+ *   FAILING, so the database rows publish reads are stale — surface it instead
+ *   of a false "Synced").
  * - `idle` | `connecting`  → "Saving…" (a provider is opening / awaiting sync)
  * - `error`                → "Offline — reconnecting"
+ *
+ * Connection state dominates: while offline/connecting there is nothing to save,
+ * so a stale `saveHealth` is not shown — it only surfaces once `synced`.
  */
-export function syncStatusView(status: CollabStatus): SyncStatusView {
+export function syncStatusView(
+  status: CollabStatus,
+  saveHealth: SaveHealth = "ok",
+): SyncStatusView {
   switch (status) {
     case "synced":
-      return { label: "Synced", tone: "synced" };
+      return saveHealth === "error"
+        ? { label: "Not saved — retrying", tone: "error" }
+        : { label: "Synced", tone: "synced" };
     case "error":
       return { label: "Offline — reconnecting", tone: "offline" };
     default:

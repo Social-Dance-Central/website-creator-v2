@@ -12,7 +12,7 @@
  */
 
 import { Keyboard, AlertTriangle, Check, CloudOff, Loader2 } from "lucide-react";
-import type { CollabStatus } from "@/store/editor-store.shared";
+import type { CollabStatus, SaveHealth } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorStatusBarProps {
@@ -27,6 +27,12 @@ interface EditorStatusBarProps {
    * default/flag-off path) keeps the four-state save strip byte-identical.
    */
   syncStatus?: CollabStatus;
+  /**
+   * COLLAB MODE server durability (C4e): `"error"` flips the sync strip to a
+   * "Not saved — retrying" warning when the collab server's persist/projection
+   * to Supabase is failing. `undefined`/`"ok"` shows the normal synced strip.
+   */
+  saveHealth?: SaveHealth;
   onUndo: () => void;
   onSaveNow: () => void;
 }
@@ -59,10 +65,11 @@ export function EditorStatusBar({
   unsavedCount,
   historyCount,
   syncStatus,
+  saveHealth,
   onUndo,
   onSaveNow,
 }: EditorStatusBarProps) {
-  const sync = syncStatus !== undefined ? syncStatusView(syncStatus) : null;
+  const sync = syncStatus !== undefined ? syncStatusView(syncStatus, saveHealth) : null;
   const failed = saveStatus === "error";
   // The count each state reports. Saving/dirty/error state a number; the clean
   // state's number is the total history depth ("History · N").
@@ -82,10 +89,14 @@ export function EditorStatusBar({
             <Loader2 aria-hidden className="size-3.5 shrink-0 animate-spin text-chrome-ink-3" />
           ) : sync.tone === "offline" ? (
             <CloudOff aria-hidden className="size-3.5 shrink-0 text-chrome-danger" />
+          ) : sync.tone === "error" ? (
+            <AlertTriangle aria-hidden className="size-3.5 shrink-0 text-chrome-danger" />
           ) : (
             <Check aria-hidden className="size-3.5 shrink-0 text-chrome-confirm" />
           )}
-          <span>{sync.label}</span>
+          <span className={sync.tone === "error" ? "text-chrome-danger" : undefined}>
+            {sync.label}
+          </span>
         </div>
 
         <div className="flex items-center gap-3">

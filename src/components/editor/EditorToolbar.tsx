@@ -25,6 +25,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
+  AlertTriangle,
   Check,
   CloudOff,
   Globe,
@@ -44,7 +45,7 @@ import { PageSelector } from "./PageSelector";
 import { PresenceStack } from "./PresenceStack";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
-import type { CollabStatus, PresenceUser } from "@/store/editor-store.shared";
+import type { CollabStatus, PresenceUser, SaveHealth } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorToolbarProps {
@@ -63,6 +64,13 @@ interface EditorToolbarProps {
    * Save button + backup indicator byte-identical.
    */
   collabStatus?: CollabStatus;
+  /**
+   * COLLAB MODE server durability (C4e): `"error"` when the collab server's last
+   * persist/projection to Supabase failed, turning the indicator into a "Not
+   * saved — retrying" warning instead of "Synced". `undefined`/`"ok"` shows the
+   * normal synced state; `undefined` on the flag-off path.
+   */
+  saveHealth?: SaveHealth;
   /**
    * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
    * (self excluded). `undefined` on the default (flag-off) path — same
@@ -123,6 +131,7 @@ export function EditorToolbar({
   saveStatus,
   lastBackupTime,
   collabStatus,
+  saveHealth,
   presence,
   isPublishing,
   canUndo,
@@ -142,7 +151,7 @@ export function EditorToolbar({
   // COLLAB MODE (C4c): the doc syncs continuously, so the passive sync indicator
   // replaces Save + the dirty-based cues. `undefined` ⇒ default (flag-off) chrome.
   const isCollab = collabStatus !== undefined;
-  const sync = collabStatus !== undefined ? syncStatusView(collabStatus) : null;
+  const sync = collabStatus !== undefined ? syncStatusView(collabStatus, saveHealth) : null;
 
   // Reflect the selected page's role; fall back to global admin/owner status
   // when no current page is resolved (e.g. during the initial load).
@@ -259,10 +268,20 @@ export function EditorToolbar({
               <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
             ) : sync.tone === "offline" ? (
               <CloudOff className="h-4 w-4 text-chrome-danger" />
+            ) : sync.tone === "error" ? (
+              <AlertTriangle className="h-4 w-4 text-chrome-danger" />
             ) : (
               <Check className="h-4 w-4 text-chrome-confirm" />
             )}
-            <span className="hidden sm:inline">{sync.label}</span>
+            <span
+              className={
+                sync.tone === "error"
+                  ? "hidden sm:inline text-chrome-danger"
+                  : "hidden sm:inline"
+              }
+            >
+              {sync.label}
+            </span>
           </div>
         ) : (
           /* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */
