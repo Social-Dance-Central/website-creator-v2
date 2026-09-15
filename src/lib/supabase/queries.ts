@@ -4,16 +4,10 @@ import { validatePageRoutes } from "@/lib/page-nodes";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
-import {
-  parseSection,
-  quarantineSection,
-  isQuarantinedSection,
-  sectionTypeSchema,
-  sectionLayoutSchema,
-  backgroundTypeSchema,
-} from "@/schemas/section";
+import { parseSection, quarantineSection } from "@/schemas/section";
 import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
 import type { RpcFullPage } from "./adapters";
+import { buildSaveFullPagePayload } from "@shared/save-full-page-payload";
 import type { Page, BlogPost } from "@/types";
 
 /** The current user's effective role on a page, surfaced as a tag in the selector. */
@@ -268,22 +262,6 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
 export class SaveConflictError extends Error { override name = "SaveConflictError"; }
 
-// The Postgres enums save_full_page_v2 hard-casts each section's type/layout/bg_type
-// to (section_type_v2 / section_layout_v2 / section_bg_type_v2). The client schemas
-// are the single source of truth for each enum's members, so a section whose value
-// is outside these sets would raise 22P02 and roll back the WHOLE save. `savePage`
-// holds any such section out of the payload instead (see the comment there).
-// NOTE: the client type set is intentionally a SUBSET of section_type_v2 — the DB enum
-// still carries legacy members (e.g. `gallery`, migrated to enhanced_gallery in #346)
-// that the client schema drops. That direction is safe: a held-out DB-valid section is
-// only preserved untouched (tombstone-only), never rejected or deleted.
-const DB_SECTION_TYPES = new Set<string>(sectionTypeSchema.options);
-const DB_SECTION_LAYOUTS = new Set<string>(sectionLayoutSchema.options);
-const DB_SECTION_BG_TYPES = new Set<string>(backgroundTypeSchema.options);
-function isEnumSafeDbSection(s: { type: string; layout: string; bg_type: string }): boolean {
-  return DB_SECTION_TYPES.has(s.type) && DB_SECTION_LAYOUTS.has(s.layout) && DB_SECTION_BG_TYPES.has(s.bg_type);
-}
-
 /**
  * Persist the whole page through the versioned `save_full_page_v2` RPC and
  * return the new revision.
@@ -293,6 +271,12 @@ function isEnumSafeDbSection(s: { type: string; layout: string; bg_type: string 
  * showing an "error" dot with no explanation (A-27). A degraded/quarantined load
  * is NON-blocking (D4): saving and publishing are allowed. Still refuses when
  * there is no baseline revision, or when the serializer lost every section (A-21).
+ *
+ * The serialization + guards (enum-safety hold-out, quarantine hold-out, deletion
+ * diff) are single-sourced in `@shared/save-full-page-payload` so the server collab
+ * projection (C4) produces the byte-identical payload — they can never fork. The
+ * client's own (mockable) `appPageToDbWrites` is injected as the serializer so this
+ * stays byte-identical and its tests keep exercising the same code.
  */
 export async function savePage(page: Page, baseline: Page = page): Promise<number> {
   if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
@@ -301,59 +285,38 @@ export async function savePage(page: Page, baseline: Page = page): Promise<numbe
   const routeProblems = validatePageRoutes(page.sections ?? []);
   if (routeProblems[0]) throw new Error(`Can't save: ${routeProblems[0].message}. Fix it in the Pages tab.`);
   const supabase = getSupabaseClient();
-  const { page: pagePayload, settings, sections: serializedSections, translations } = appPageToDbWrites(page);
 
-  // Enum-safety (client-side coercion). save_full_page_v2 hard-casts each section's
-  // type/layout/bg_type to the Postgres enums; a value outside the enum raises 22P02
-  // and rolls back the ENTIRE save. Hold any such section OUT of p_sections instead
-  // of sending it. The RPC is tombstone-only (a section absent from p_sections is
-  // preserved — ONLY ids in p_deletions are removed), so a held-out section keeps
-  // its server row exactly as it was — which is precisely what a quarantined opaque
-  // blob needs. (Quarantined sections are already excluded upstream by
-  // appPageToDbWrites for the same reason.) Held-out ids are also removed from the
-  // deletions set below so a degraded save can never tombstone them.
-  //
-  // Seed the hold-out set with quarantined ids from BOTH the page and its baseline.
-  // Quarantined sections are already excluded from the serialized payload by
-  // appPageToDbWrites, so if a baseline still had that section non-quarantined it would
-  // appear "absent" in the deletion diff and be tombstoned (silent data loss). Seeding
-  // from both sides makes preservation independent of baseline provenance (defense in
-  // depth beyond the normal flow where baseline === the same fetched page).
-  const heldOutIds = new Set<string>();
-  for (const s of page.sections ?? []) if (isQuarantinedSection(s)) heldOutIds.add(s.id);
-  for (const s of baseline.sections ?? []) if (isQuarantinedSection(s)) heldOutIds.add(s.id);
-  const sections = serializedSections.filter((s) => {
-    if (isEnumSafeDbSection(s)) return true;
-    heldOutIds.add(s.id);
+  const payload = buildSaveFullPagePayload(
+    page as unknown as Record<string, unknown>,
+    baseline as unknown as Record<string, unknown>,
+    (p) => appPageToDbWrites(p as unknown as Page),
+  );
+
+  // Enum-safety hold-out is logged here (the shared builder is pure): each held-out
+  // section keeps its untouched server row (tombstone-only RPC) rather than 22P02-ing
+  // the whole save.
+  for (const s of payload.enumHeldOutSections) {
     logger.warn("Holding a non-enum section out of the save payload", {
       pageId: page.id, sectionId: s.id, type: s.type, layout: s.layout, bg_type: s.bg_type,
     });
-    return false;
-  });
+  }
 
   // The save deletes every baseline section that is absent from `sections`. If the
   // in-memory page still has real (non-quarantined) sections but serialization
   // produced none, something upstream lost them — refuse rather than persist the
   // deletion (A-21). Quarantined blobs are intentionally excluded from serialization,
   // so they don't count toward the live total here.
-  const liveSectionCount = (page.sections ?? []).filter((s) => !isQuarantinedSection(s)).length;
-  if (liveSectionCount > 0 && serializedSections.length === 0) {
-    logger.error("Refusing to save an empty sections payload", { pageId: page.id, liveSectionCount });
+  if (payload.liveSectionCount > 0 && payload.serializedSectionCount === 0) {
+    logger.error("Refusing to save an empty sections payload", { pageId: page.id, liveSectionCount: payload.liveSectionCount });
     throw new Error(
-      `Refusing to save: ${pluralize(liveSectionCount, "section")} in the editor serialized to none, which would delete them.`,
+      `Refusing to save: ${pluralize(payload.liveSectionCount, "section")} in the editor serialized to none, which would delete them.`,
     );
   }
 
-  const previous = appPageToDbWrites(baseline);
   const { data, error } = await supabase.rpc("save_full_page_v2", {
-    p_page_id: page.id, p_page: pagePayload, p_settings: settings,
-    p_sections: sections, p_translations: translations, p_expected_version: baseline.version,
-    p_deletions: {
-      sections: previous.sections.filter(s => !sections.some(next => next.id === s.id) && !heldOutIds.has(s.id)).map(s => s.id),
-      pageTranslations: previous.translations.page.filter(t => !translations.page.some(next => next.locale === t.locale)).map(t => t.locale),
-      sectionTranslations: previous.translations.sections.filter(t => !translations.sections.some(next => next.section_id === t.section_id && next.locale === t.locale))
-        .map(t => ({ section_id: t.section_id, locale: t.locale })),
-    },
+    p_page_id: page.id, p_page: payload.pagePayload, p_settings: payload.settings,
+    p_sections: payload.sections, p_translations: payload.translations, p_expected_version: baseline.version,
+    p_deletions: payload.deletions,
   }) as { data: unknown; error: { code?: string; message: string } | null };
   if (error) {
     if (error.code === "40001") throw new SaveConflictError("This page changed in another session. Download your draft and reload to continue.");

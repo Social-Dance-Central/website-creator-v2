@@ -10,6 +10,7 @@ import {
   makeOnLoadDocument,
   makeOnStoreDocument,
   type PersistDocumentFn,
+  type ProjectDocumentFn,
 } from "../collab-server.js";
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
@@ -147,7 +148,8 @@ describe("makeOnLoadDocument", () => {
 describe("makeOnStoreDocument", () => {
   it("persists the encoded document state for the page", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const onStoreDocument = makeOnStoreDocument({ persist });
+    const project = vi.fn<ProjectDocumentFn>(async () => undefined);
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
 
     const document = new Y.Doc();
     document.getMap("page").set("title", "Stored Home");
@@ -163,5 +165,37 @@ describe("makeOnStoreDocument", () => {
     const roundTrip = new Y.Doc();
     Y.applyUpdate(roundTrip, update);
     expect(roundTrip.getMap("page").get("title")).toBe("Stored Home");
+  });
+
+  it("projects the doc into the normalized rows AFTER persisting the binary (C4a)", async () => {
+    const order: string[] = [];
+    const persist = vi.fn<PersistDocumentFn>(async () => {
+      order.push("persist");
+    });
+    const project = vi.fn<ProjectDocumentFn>(async () => {
+      order.push("project");
+    });
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
+
+    const document = new Y.Doc();
+    await onStoreDocument({ documentName: PAGE_ID, document });
+
+    expect(order).toEqual(["persist", "project"]);
+    expect(project).toHaveBeenCalledTimes(1);
+    expect(project.mock.calls[0]![0]).toBe(PAGE_ID);
+    expect(project.mock.calls[0]![1]).toBe(document);
+  });
+
+  it("does not crash the store hook when the projection throws (best-effort)", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const project = vi.fn<ProjectDocumentFn>(async () => {
+      throw new Error("projection boom");
+    });
+    const onStoreDocument = makeOnStoreDocument({ persist, project });
+
+    const document = new Y.Doc();
+    // The just-persisted binary must survive a projection failure — no throw.
+    await expect(onStoreDocument({ documentName: PAGE_ID, document })).resolves.toBeUndefined();
+    expect(persist).toHaveBeenCalledTimes(1);
   });
 });

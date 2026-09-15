@@ -31,6 +31,7 @@ import {
   loadOrHydrateYDoc,
   persistYDoc,
 } from "./document-persistence.js";
+import { projectYDocToNormalized } from "./projection.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -42,6 +43,8 @@ export interface CollabContext {
 export type LoadDocumentFn = (pageId: string) => Promise<Uint8Array>;
 /** Signature of the C3a persist fn — injectable for tests. */
 export type PersistDocumentFn = (pageId: string, update: Uint8Array) => Promise<void>;
+/** Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for tests. */
+export type ProjectDocumentFn = (pageId: string, document: Y.Doc) => Promise<unknown>;
 
 /**
  * A room name (documentName) MUST be a strict page UUID. Anything else is
@@ -167,12 +170,22 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
 }
 
 /**
- * Build `onStoreDocument`: durably persist the FULL encoded Y.Doc state.
- * Debounced by Hocuspocus (see COLLAB_STORE_DEBOUNCE_MS) so we don't write on
- * every keystroke.
+ * Build `onStoreDocument`: durably persist the FULL encoded Y.Doc state, then
+ * project it back into the normalized rows (C4a). Debounced by Hocuspocus (see
+ * COLLAB_STORE_DEBOUNCE_MS) so both writes happen on settle, not per-keystroke.
+ *
+ * ORDER IS LOAD-BEARING: the Y.Doc binary is persisted FIRST (the authoritative
+ * durable state), then the normalized rows are projected from it. The projection
+ * is BEST-EFFORT — it returns a result rather than throwing, and any unexpected
+ * throw is caught here so a projection failure can never crash the store hook or
+ * lose the just-persisted binary; the normalized rows simply catch up on the next
+ * store (or are force-flushed at publish — C4b).
  */
-export function makeOnStoreDocument(deps: { persist: PersistDocumentFn }) {
-  const { persist } = deps;
+export function makeOnStoreDocument(deps: {
+  persist: PersistDocumentFn;
+  project: ProjectDocumentFn;
+}) {
+  const { persist, project } = deps;
   return async function onStoreDocument(payload: {
     documentName: string;
     document: Y.Doc;
@@ -180,10 +193,17 @@ export function makeOnStoreDocument(deps: { persist: PersistDocumentFn }) {
     const { documentName, document } = payload;
     await persist(documentName, Y.encodeStateAsUpdate(document));
 
-    // TODO(C4): project the normalized state back into the pages/sections
-    // tables here. That reverse projection (Y.Doc → normalized rows) is a
-    // SEPARATE later step and is deliberately NOT implemented in C3b — this is
-    // the intended hook location for it.
+    // C4a: project the authoritative Y.Doc back into the normalized
+    // pages_v2/sections/translations rows so get_full_page_service (publish /
+    // preview / export) stays current. Best-effort — never let it crash the hook.
+    try {
+      await project(documentName, document);
+    } catch (err) {
+      getLogger().error(
+        { documentName, err },
+        "collab projection threw unexpectedly — normalized rows will catch up on the next store",
+      );
+    }
   };
 }
 
@@ -198,6 +218,8 @@ export interface CreateCollabServerOptions {
   load?: LoadDocumentFn;
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
+  /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
+  project?: ProjectDocumentFn;
 }
 
 /**
@@ -210,6 +232,8 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   const client = options.client ?? createServiceRoleClient();
   const load = options.load ?? ((pageId: string) => loadOrHydrateYDoc(pageId));
   const persist = options.persist ?? ((pageId: string, update: Uint8Array) => persistYDoc(pageId, update));
+  const project =
+    options.project ?? ((pageId: string, document: Y.Doc) => projectYDocToNormalized(pageId, document));
 
   return new Server<CollabContext>({
     name: "collab",
@@ -220,6 +244,6 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     quiet: true,
     onAuthenticate: makeOnAuthenticate({ client }),
     onLoadDocument: makeOnLoadDocument({ load }),
-    onStoreDocument: makeOnStoreDocument({ persist }),
+    onStoreDocument: makeOnStoreDocument({ persist, project }),
   });
 }
