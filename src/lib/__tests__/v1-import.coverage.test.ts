@@ -28,7 +28,7 @@ describe("isV1Export — edge cases", () => {
   });
 
   it("returns true for a bare array with at least one numeric-id section", () => {
-    expect(isV1Export([{ id: 999, type: "gallery" }])).toBe(true);
+    expect(isV1Export([{ id: 999, type: "about" }])).toBe(true);
   });
 });
 
@@ -159,33 +159,6 @@ describe("convertV1Export — about section with image", () => {
 
     const out = convertV1Export(input);
     expect(out.filter((s) => s.type === "image")).toHaveLength(0);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// gallery section — legacy "gallery" is retired → imported as "enhanced_gallery"
-// ---------------------------------------------------------------------------
-describe("convertV1Export — gallery section", () => {
-  it("imports a legacy gallery as an enhanced_gallery with no extras", () => {
-    const input = {
-      sections: [
-        {
-          id: 10000,
-          show: true,
-          type: "gallery",
-          label: "Gallery",
-          layout: "card",
-          content: { images: ["https://a.com/1.jpg"] },
-          navigation_mode: "menu",
-          sort_order: 0,
-        },
-      ],
-    };
-
-    const out = convertV1Export(input);
-    expect(out).toHaveLength(1);
-    expect(out[0]!.type).toBe("enhanced_gallery");
-    expect((out[0]!.content as RawSection).images).toBeDefined();
   });
 });
 

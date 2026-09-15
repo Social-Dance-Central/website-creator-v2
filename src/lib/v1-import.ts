@@ -142,7 +142,6 @@ const HIGHLIGHTS_KEYS = [
   "highlightsAlignment",
   "title",
 ] as const;
-const GALLERY_KEYS = ["images", "title"] as const;
 
 /** Copy styling + navigation context from a source section (ids stringified). */
 function baseFrom(src: RawSection): RawSection {
@@ -262,13 +261,6 @@ function convertSection(src: RawSection): RawSection[] {
     }
     case "highlights": {
       out.push(primary("highlights", HIGHLIGHTS_KEYS));
-      break;
-    }
-    case "gallery": {
-      // Legacy "gallery" is retired — import v1 galleries as "enhanced_gallery".
-      // The enhanced gallery renderer reads the legacy `images` key as a fallback,
-      // so the copied content round-trips without a key rename.
-      out.push(primary("enhanced_gallery", GALLERY_KEYS));
       break;
     }
     default: {
