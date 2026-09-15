@@ -1,9 +1,17 @@
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { BUSINESS_TYPE_OPTIONS } from "@/lib/public/schema-org";
 import type { Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
 
@@ -59,14 +67,78 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
           />
         </FieldRow>
 
-        <FieldRow label="Address" htmlFor="business_address">
+        <FieldRow
+          label="Business type"
+          htmlFor="business_type"
+          help="Sets the structured-data type search engines use for local SEO."
+        >
+          <Select
+            value={page.business_type ?? "organization"}
+            onValueChange={(value) => {
+              updatePage({
+                business_type: value && value !== "organization" ? value : undefined,
+              });
+            }}
+          >
+            <SelectTrigger id="business_type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {BUSINESS_TYPE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldRow>
+
+        <FieldRow label="Street address" htmlFor="business_address">
           <Input
             id="business_address"
             value={page.business_address ?? ""}
             onChange={(e) => { updatePage({ business_address: e.target.value }); }}
-            placeholder="123 Dance Street, City, Country"
+            placeholder="123 Dance Street"
           />
         </FieldRow>
+
+        <div className="grid grid-cols-2 gap-3">
+          <FieldRow label="City" htmlFor="business_locality">
+            <Input
+              id="business_locality"
+              value={page.business_locality ?? ""}
+              onChange={(e) => { updatePage({ business_locality: e.target.value }); }}
+              placeholder="City"
+            />
+          </FieldRow>
+          <FieldRow label="Region / state" htmlFor="business_region">
+            <Input
+              id="business_region"
+              value={page.business_region ?? ""}
+              onChange={(e) => { updatePage({ business_region: e.target.value }); }}
+              placeholder="Region"
+            />
+          </FieldRow>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <FieldRow label="Postal code" htmlFor="business_postal_code">
+            <Input
+              id="business_postal_code"
+              value={page.business_postal_code ?? ""}
+              onChange={(e) => { updatePage({ business_postal_code: e.target.value }); }}
+              placeholder="00000"
+            />
+          </FieldRow>
+          <FieldRow label="Country" htmlFor="business_country">
+            <Input
+              id="business_country"
+              value={page.business_country ?? ""}
+              onChange={(e) => { updatePage({ business_country: e.target.value }); }}
+              placeholder="Country"
+            />
+          </FieldRow>
+        </div>
 
         <FieldRow label="Email" htmlFor="business_email">
           <Input

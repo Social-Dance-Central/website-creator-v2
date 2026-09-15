@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "a7f4c5f70fd5",
+  "reviewed_hash": "d5a48607cff1",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="a7f4c5f70fd5" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="d5a48607cff1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,14 +37,21 @@
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/public/schema-org.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

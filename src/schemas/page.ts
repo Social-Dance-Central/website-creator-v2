@@ -152,6 +152,15 @@ export const pageSchema = z.object({
   business_phone: z.string().optional(),
   business_address: z.string().optional(),
   business_website: z.string().optional(),
+  // Local-SEO structured data. All optional; when set they upgrade the JSON-LD
+  // Organization block to a LocalBusiness subtype with a full PostalAddress
+  // (see src/lib/public/schema-org.ts). `business_type` stores a selector key
+  // (BUSINESS_TYPE_OPTIONS), not the raw @type.
+  business_type: z.string().optional(),
+  business_locality: z.string().optional(),
+  business_region: z.string().optional(),
+  business_postal_code: z.string().optional(),
+  business_country: z.string().optional(),
   /** When false, hides the "Powered by Social Dance Central" footer badge. Defaults to shown. */
   show_footer_branding: z.boolean().optional(),
   /** Explicit footer text color. When unset, footer text auto-contrasts against the footer background. */

@@ -50,9 +50,9 @@ describe("FooterInfoEditor", () => {
       expect(screen.getByLabelText("Description")).toBeInTheDocument();
     });
 
-    it("renders Address label", () => {
+    it("renders Street address label", () => {
       renderEditor();
-      expect(screen.getByLabelText("Address")).toBeInTheDocument();
+      expect(screen.getByLabelText("Street address")).toBeInTheDocument();
     });
 
     it("renders Email label", () => {
@@ -97,7 +97,7 @@ describe("FooterInfoEditor", () => {
     it("calls updatePage with business_address when address input changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderEditor();
-      await user.type(screen.getByLabelText("Address"), "5 Salsa Ave");
+      await user.type(screen.getByLabelText("Street address"), "5 Salsa Ave");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ business_address: expect.stringContaining("5") }),
       );
@@ -136,6 +136,22 @@ describe("FooterInfoEditor", () => {
       await user.type(screen.getByLabelText("Business name"), "Tango Club");
       // In default language mode, updatePage is called with the field directly
       expect(updatePage).toHaveBeenCalled();
+    });
+
+    it("calls updatePage with a structured address part", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor();
+      await user.type(screen.getByLabelText("City"), "Madrid");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ business_locality: expect.stringContaining("M") }),
+      );
+    });
+  });
+
+  describe("business type selector", () => {
+    it("renders the business type field", () => {
+      renderEditor();
+      expect(screen.getByLabelText("Business type")).toBeInTheDocument();
     });
   });
 });
