@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-fields.ts" language="ts" blast_radius="medium" current_hash="aae6dc6f427b" review_status="verified">
+<file_context path="src/lib/public/section-fields.ts" language="ts" blast_radius="high" current_hash="aae6dc6f427b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,9 +84,11 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/HeroBlockSection.tsx::HeroBlockSection (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/lib/public/page-h1.ts::heroTitleIsVisibleH1 (calls, medium)
 - <- src/lib/public/schema-org.ts::buildFaqSchema (calls, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/lib/public/pricing-layout.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

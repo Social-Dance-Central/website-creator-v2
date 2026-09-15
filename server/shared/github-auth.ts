@@ -123,9 +123,11 @@ export async function generateGitHubAppJWT(
   const header = (lines[0] ?? "").trim();
 
   // debug, not info: these identify the key format and are pure noise on every
-  // export in production logs — and `header` is a fragment of the credential.
+  // export in production logs. `header` itself is a fragment of the credential
+  // (the PEM `-----BEGIN ... -----` line), so it is never interpolated into a
+  // log — only its length, which is enough to spot a truncated/mangled value.
   getLogger().debug("importing private key for GitHub App JWT");
-  getLogger().debug({ header }, "private key header");
+  getLogger().debug({ headerLength: header.length }, "private key header");
 
   if (header.includes("BEGIN OPENSSH PRIVATE KEY")) {
     throw new Error(
@@ -168,8 +170,9 @@ export async function generateGitHubAppJWT(
     return jwt;
   } catch (err) {
     getLogger().error({ err }, "failed to import private key");
+    // Never interpolate `header` here — it's a fragment of the PEM credential.
     throw new Error(
-      `GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8. Header was: ${header}`
+      "GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8."
     );
   }
 }

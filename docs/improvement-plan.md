@@ -5,11 +5,11 @@ implementation belongs in Git history. The [production audit](history/2026-09-pr
 and [remediation report](remediation-progress.md) are historical evidence, not current task lists.
 Generated graph counts live in `codebase-graph/knowledge/graph.index.json` and `STALENESS.md`.
 
-Last verified against `74d9889c0b8e7cbc2a4c7f1e127bf19b890a8670` on 2026-09-10: every remaining row
-below was re-checked against that commit's source (not just trusted from a prior pass).
+Last verified against `349dd16f3fc1cfbcaa64f59e364a6e69fd2c48ad` (#440) on 2026-09-10: every remaining
+row below was re-checked against that commit's source (not just trusted from a prior pass).
 
-Freshness note (2026-09-10): this pin now trails `origin/main` by ~18 commits (through #431); the
-rows below have not been re-reconciled against them. One thing worth flagging so a reader doesn't
+Freshness note (2026-09-10): this pin is now verified through `origin/main` #440 / `349dd16f`; the
+rows below have not been re-reconciled against commits after that. One thing worth flagging so a reader doesn't
 chase a stale scare: PR #421/#426 added a collaborators feature that broke all 67 `AdvancedPanel`
 tests (missing `listCollaborators` mock, slipped past PR CI, only caught on push-to-main); that was
 already fixed same-day by #431 (mocks extended) — the suite is green again as of current `main`, not

@@ -27,6 +27,7 @@ import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { buildBottomCtaProps, buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { findSubPageSection } from "@/lib/public/section-navigation";
+import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import type { Page, Section } from "@/types";
 
 interface SectionPagePreviewProps {
@@ -267,9 +268,11 @@ export function SectionPagePreview({
       mainChildren={
         <>
           {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
-              is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
-              visible title comes from the content sections below (each with its own eye icon). */}
-          {anchorIsMetadata && (
+              is structural-only, so this heading is visually hidden (sr-only). It is a
+              FALLBACK: skipped when a content section below already renders a visible <h1>
+              (title heading level "h1"), so the page never ends up with two H1s — while a
+              page with no visible H1 still keeps this one canonical heading. */}
+          {anchorIsMetadata && !pageHasVisibleH1(allSections) && (
             <SafeHtml
               as="h1"
               html={parseSimpleMarkdown(mainSection.label)}

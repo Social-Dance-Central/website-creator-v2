@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "e3f0ec9ecec1",
+  "reviewed_hash": "86182af4c124",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="e3f0ec9ecec1" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="86182af4c124" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -180,7 +180,8 @@
 - [fn] generateJsonLdSchemas — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] toCssColor — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
+- [fn] isSafeCssFunction — True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of those keywords, contains exactly one `(` and one `)` (rules out nested calls like `url(...)`), ends with `)`, and the interior is digits/sep… [docstring]
+- [fn] toCssColor (exported) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
 - [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
 - [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
