@@ -1350,7 +1350,12 @@ export default function BlogPost() {
 
   const canonicalBase = (pageData as any).canonical_url?.replace(/\\/+$/, '');
   useDocumentHead({
-    title: post ? (post.seo_title || post.title) + ' | ' + ((pageData as any).title || '') : undefined,
+    title: post
+      ? (post.seo_title
+          ? post.seo_title
+          : post.title + (((pageData as any).business_name || (pageData as any).title)
+              ? ' | ' + ((pageData as any).business_name || (pageData as any).title) : ''))
+      : undefined,
     description: post?.seo_description || post?.excerpt,
     canonicalUrl: (canonicalBase && post) ? canonicalBase + '/blog/' + post.slug : undefined,
     fontHeading: styles.fontHeading,

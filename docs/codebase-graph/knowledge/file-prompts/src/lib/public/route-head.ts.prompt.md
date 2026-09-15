@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "ca3dfd97a34b",
+  "reviewed_hash": "e9199f5a8bba",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="ca3dfd97a34b" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="e9199f5a8bba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

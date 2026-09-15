@@ -101,9 +101,17 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
     const slug = route.slice("/blog/".length);
     const post = blogPosts.find((p) => p.slug === slug);
     const siteTitle = toStr(page.title);
+    // Short brand suffix keeps blog <title>s under Google's ~60-char cutoff.
+    // When the post sets its own seo_title we use it verbatim (author owns the full title);
+    // otherwise we append the short business_name (falling back to the site title).
+    const brand = toStr(page.business_name) || siteTitle;
     return {
       ...baseModel,
-      title: post ? `${post.seo_title || post.title}${siteTitle ? ` | ${siteTitle}` : ""}` : undefined,
+      title: post
+        ? post.seo_title
+          ? post.seo_title
+          : `${post.title}${brand ? ` | ${brand}` : ""}`
+        : undefined,
       description: post ? post.seo_description || post.excerpt || undefined : undefined,
       ogTitle: post ? post.seo_title || post.title : undefined,
       ogDescription: post ? post.seo_description || post.excerpt || undefined : undefined,
