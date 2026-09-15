@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "e9199f5a8bba",
+  "reviewed_hash": "932342aeab30",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="e9199f5a8bba" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="932342aeab30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,13 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/blog-post-title.ts::buildBlogPostTitle (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> src/lib/public/blog-post-title.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)

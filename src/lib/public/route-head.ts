@@ -17,6 +17,7 @@
 import type { BlogPost, Page, Section } from "@/types";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
 import { toStr } from "@/lib/public/coerce";
+import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
@@ -100,18 +101,10 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
   if (route.startsWith("/blog/")) {
     const slug = route.slice("/blog/".length);
     const post = blogPosts.find((p) => p.slug === slug);
-    const siteTitle = toStr(page.title);
-    // Short brand suffix keeps blog <title>s under Google's ~60-char cutoff.
-    // When the post sets its own seo_title we use it verbatim (author owns the full title);
-    // otherwise we append the short business_name (falling back to the site title).
-    const brand = toStr(page.business_name) || siteTitle;
     return {
       ...baseModel,
-      title: post
-        ? post.seo_title
-          ? post.seo_title
-          : `${post.title}${brand ? ` | ${brand}` : ""}`
-        : undefined,
+      // Shared with the exported runtime template (scaffold.ts) — see buildBlogPostTitle.
+      title: post ? buildBlogPostTitle(post, page) : undefined,
       description: post ? post.seo_description || post.excerpt || undefined : undefined,
       ogTitle: post ? post.seo_title || post.title : undefined,
       ogDescription: post ? post.seo_description || post.excerpt || undefined : undefined,
