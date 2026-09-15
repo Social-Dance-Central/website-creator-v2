@@ -18,6 +18,7 @@ import type { BlogPost, Page, Section } from "@/types";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
 import { toStr } from "@/lib/public/coerce";
 import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
+import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
@@ -177,35 +178,4 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
     canonicalUrl: joinCanonical(base, "/"),
     schemas,
   };
-}
-
-/**
- * BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect
- * (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the
- * client-injected one agree. `base` is the normalized site base (the client uses
- * `getSiteBaseUrl()`, which resolves to the same origin at runtime).
- */
-function buildBlogPostSchema(post: BlogPost, base: string): Record<string, unknown> {
-  const image = post.featured_image
-    ? post.featured_image.startsWith("http")
-      ? post.featured_image
-      : base + (post.featured_image.startsWith("/") ? post.featured_image : `/${post.featured_image}`)
-    : undefined;
-
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.seo_title || post.title,
-    description: post.seo_description || post.excerpt || "",
-    author: post.author ? { "@type": "Person", name: post.author } : undefined,
-    datePublished: post.published_at || post.created_at,
-    dateModified: post.updated_at,
-    image,
-    url: `${base}/blog/${post.slug}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${base}/blog/${post.slug}` },
-    ...(post.tags && post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {}),
-  };
-
-  // Drop undefined fields (matches the template's JSON.parse(JSON.stringify(...))).
-  return JSON.parse(JSON.stringify(schema)) as Record<string, unknown>;
 }

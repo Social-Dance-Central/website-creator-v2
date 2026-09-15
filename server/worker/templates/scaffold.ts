@@ -1415,6 +1415,7 @@ import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
 import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
+import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import NotFound from "./NotFound";
 
 export default function BlogPost() {
@@ -1444,25 +1445,8 @@ export default function BlogPost() {
 
   useEffect(() => {
     if (!post) return;
-    const baseUrl = getSiteBaseUrl();
-    const blogPostingSchema = {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: post.seo_title || post.title,
-      description: post.seo_description || post.excerpt || "",
-      author: post.author ? { "@type": "Person", name: post.author } : undefined,
-      datePublished: post.published_at || post.created_at,
-      dateModified: post.updated_at,
-      image: post.featured_image ? (
-        post.featured_image.startsWith("http")
-          ? post.featured_image
-          : baseUrl + (post.featured_image.startsWith("/") ? post.featured_image : "/" + post.featured_image)
-      ) : undefined,
-      url: baseUrl + "/blog/" + post.slug,
-      mainEntityOfPage: { "@type": "WebPage", "@id": baseUrl + "/blog/" + post.slug },
-      ...(post.tags && post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {})
-    };
-    const cleanSchema = JSON.parse(JSON.stringify(blogPostingSchema));
+    // Shared with the baked export head (route-head.ts) — see buildBlogPostSchema.
+    const cleanSchema = buildBlogPostSchema(post, getSiteBaseUrl());
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.id = "blog-post-jsonld";
