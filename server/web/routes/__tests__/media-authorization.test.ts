@@ -68,7 +68,7 @@ describe("media deletion authorization", () => {
     expect(response.status).toBe(200);
     expect(roleQuery.eq).toHaveBeenCalledWith("user_id", "admin-user");
     expect(roleQuery.eq).toHaveBeenCalledWith("role", "admin");
-    expect(client.rpc).toHaveBeenCalledWith("user_can_edit_page", expect.objectContaining({ p_page_id: "11111111-1111-4111-8111-111111111111" }));
+    expect(client.rpc).toHaveBeenCalledWith("current_user_can_edit_page", expect.objectContaining({ p_page_id: "11111111-1111-4111-8111-111111111111" }));
     expect(deleteMediaMock).toHaveBeenCalledWith(["pages/11111111-1111-4111-8111-111111111111/logo.png"]);
   });
 

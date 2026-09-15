@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/authorize.ts",
-  "purpose": "Authorize page mutations through the shared user_can_edit_page predicate using the caller's own bearer token, failing closed.",
+  "purpose": "Authorize page mutations through the self-scoped current_user_can_edit_page predicate using the caller's own bearer token, failing closed.",
   "confidence": "verified",
-  "reviewed_hash": "b63b48570819",
+  "reviewed_hash": "c43d7c7ac3bf",
   "symbols": {
     "authorizeOwnership": {
-      "purpose": "Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable.",
+      "purpose": "Express middleware: require an authenticated user and a uuid pageId, then call current_user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="b63b48570819" review_status="verified">
+<file_context path="server/web/middleware/authorize.ts" language="ts" blast_radius="high" current_hash="c43d7c7ac3bf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (exported) — Express middleware: require an authenticated user and a uuid pageId, then call user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable. [verified]
+- [fn] authorizeOwnership (exported) — Express middleware: require an authenticated user and a uuid pageId, then call current_user_can_edit_page with the caller's token; 404 on denial, 503 when the check is unavailable. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,7 +67,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- This is the ONE page-level authorization gate for the API (`/exports`, `/upload-url`, `/upload-svg`, `/delete-media`, `/transcode-video`, `/generate-image-variants`, `/cleanup-page-media`, `/migrate-media-to-r2`). Do not add a second inline copy of the `user_can_edit_page` call in a route.
+- This is the ONE page-level authorization gate for the API (`/exports`, `/upload-url`, `/upload-svg`, `/delete-media`, `/transcode-video`, `/generate-image-variants`, `/cleanup-page-media`, `/migrate-media-to-r2`). Do not add a second inline copy of the `current_user_can_edit_page` call in a route. (`current_user_can_edit_page(page_id)` is the self-scoped `auth.uid()`-bound wrapper; the arbitrary-uid `user_can_edit_page(page_id, user_id)` is revoked from `authenticated` and reserved for `service_role`/internal callers.)
 - It fails closed: an absent/malformed pageId is 400, denial is 404 (existence is not leaked), and any client/RPC failure — including "Supabase not configured" thrown by `createUserScopedClient` — is 503. It must never call `next()` on an error path.
 - The RPC runs with the caller's bearer token via `createUserScopedClient`, never the service-role client, so authorization is evaluated as that user.
 - When mounted alongside `validated(schema, handler)` it must be listed BEFORE it, and therefore reads the raw body — which is why it re-parses `pageId` as a uuid itself.
