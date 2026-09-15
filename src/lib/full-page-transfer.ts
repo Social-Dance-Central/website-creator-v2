@@ -135,6 +135,34 @@ function remapSectionIdReferences(
 }
 
 /**
+ * Section translation overrides are keyed by section id
+ * (`translations[locale].sections[sectionId]`). Section ids are regenerated on
+ * import, so those keys must be remapped too or every translated section would
+ * dangle — `save_full_page` rejects a translation that targets a missing section
+ * ("Translation targets a missing section", SQLSTATE 22023). Keys with no entry
+ * in `idMap` reference a section that isn't in this import and are DROPPED (never
+ * kept as a dangling override). Mutates `updates.translations` in place.
+ */
+function remapTranslationSectionIds(
+  updates: Record<string, unknown>,
+  idMap: Map<string, string>,
+): void {
+  const translations = updates.translations;
+  if (translations === null || typeof translations !== "object") return;
+  for (const locale of Object.values(translations as Record<string, unknown>)) {
+    if (locale === null || typeof locale !== "object") continue;
+    const sections = (locale as Record<string, unknown>).sections;
+    if (sections === null || typeof sections !== "object") continue;
+    const remapped: Record<string, unknown> = {};
+    for (const [oldId, override] of Object.entries(sections as Record<string, unknown>)) {
+      const newId = idMap.get(oldId);
+      if (newId !== undefined) remapped[newId] = override;
+    }
+    (locale as Record<string, unknown>).sections = remapped;
+  }
+}
+
+/**
  * Unwrap a parsed payload into its page object + raw blog posts. Accepts both
  * the wrapped `{ page, blogPosts }` shape and a bare page object.
  */
@@ -189,8 +217,10 @@ export function convertFullPage(json: string): FullPageImportResult {
   const rawSections = Array.isArray(page.sections) ? (page.sections as RawSection[]) : [];
   const { sections, idMap } = finalizeSectionsWithIdMap(rawSections);
 
-  // Rewrite id references outside the section objects (CTA / button targets).
+  // Rewrite id references outside the section objects (CTA / button targets)
+  // and the section-keyed translation overrides.
   remapSectionIdReferences(updates, sections, idMap);
+  remapTranslationSectionIds(updates, idMap);
 
   updates.sections = sections;
 

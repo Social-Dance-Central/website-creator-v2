@@ -138,6 +138,44 @@ describe("convertFullPage — round-trip", () => {
   });
 });
 
+describe("convertFullPage — section translation remap", () => {
+  // A page whose `fr` translations are keyed by the OLD section ids, plus an
+  // override targeting a section that isn't in the import (must be dropped).
+  const PAGE_WITH_TRANSLATIONS = {
+    ...(PAGE as unknown as Record<string, unknown>),
+    translations: {
+      fr: {
+        sections: {
+          a1: { label: "Sur nous", content: { text: "<p>bonjour</p>" } },
+          "ghost-section": { label: "orphelin" },
+        },
+      },
+    },
+  } as unknown as Page;
+
+  const { updates } = convertFullPage(exportFullPageToJson(PAGE_WITH_TRANSLATIONS, []));
+  const u = updates as Record<string, unknown>;
+  const about = (updates.sections ?? []).find((s) => s.label === "Sobre nosotros");
+  const frSections = (u.translations as Record<string, { sections: Record<string, unknown> }>).fr
+    ?.sections as Record<string, unknown>;
+
+  it("re-keys section translations from the old id to the new section id", () => {
+    expect(about?.id).toMatch(UUID_RE);
+    expect(frSections[about!.id]).toEqual({
+      label: "Sur nous",
+      content: { text: "<p>bonjour</p>" },
+    });
+    // The stale key is gone — a projection would otherwise reject with
+    // "Translation targets a missing section" (SQLSTATE 22023).
+    expect(frSections.a1).toBeUndefined();
+  });
+
+  it("drops a translation override whose section is not in the import", () => {
+    expect(frSections["ghost-section"]).toBeUndefined();
+    expect(Object.keys(frSections)).toEqual([about!.id]);
+  });
+});
+
 describe("convertFullPage — errors & edge cases", () => {
   it("throws on invalid JSON", () => {
     expect(() => convertFullPage("not json")).toThrow(/Invalid JSON/i);
