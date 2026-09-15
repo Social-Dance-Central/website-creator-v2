@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "The Y.Doc-backed editor store factory (C1b) — the flag-ON alternative to the Immer+Zundo store in editor-store.ts, behind the default-OFF VITE_YJS_EDITOR flag. Returns the SAME EditorStoreApi surface (a Y.Doc is authoritative; a plain Zustand store is a synced view driven by an incremental observeDeep materializer; `.temporal` is a Y.UndoManager-backed façade) so every existing consumer works unmodified, plus a `.collab` slice (C3c/C4d) binding the doc to the Hocuspocus provider for real-time sync and presence.",
   "confidence": "verified",
-  "reviewed_hash": "a53c165f0f14",
+  "reviewed_hash": "ab2b79e45899",
   "symbols": {
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="a53c165f0f14" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="ab2b79e45899" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -115,6 +115,7 @@
 - src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

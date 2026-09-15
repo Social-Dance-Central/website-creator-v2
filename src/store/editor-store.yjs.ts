@@ -145,6 +145,24 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
   const materializer = createMaterializer(doc);
 
+  /**
+   * Empty the shared Y.Doc. The store (and this one doc) is created ONCE per
+   * editor mount and REUSED across in-editor page switches, but a Y.Doc is a
+   * UNION CRDT: binding a doc that still holds page A's content to page B's
+   * collab room MERGES A's sections into B, corrupting B's doc. Projection then
+   * rejects the foreign section ids ("Section belongs to another page") and B
+   * becomes UN-SAVEABLE. Resetting before a switch prevents that bleed. Runs
+   * under HYDRATE_ORIGIN so it never becomes an undo step; the doc's default GC
+   * keeps the emptied structs compact.
+   */
+  const resetDoc = (): void => {
+    doc.transact(() => {
+      ymeta.clear();
+      ysections.delete(0, ysections.length);
+    }, HYDRATE_ORIGIN);
+    undoManager.clear();
+  };
+
   // ── The `.temporal` façade store ──────────────────────────────────────────
   const temporal = createStore<TemporalFacade>(() => ({
     undo: (steps = 1) => { doUndo(steps); },
@@ -533,6 +551,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       if (collabHandle) {
         collabHandle.destroy();
         collabHandle = null;
+      }
+      // Reset the shared doc when SWITCHING to a DIFFERENT page so the previous
+      // page's content can't merge into this page's room (see {@link resetDoc}).
+      // Skipped on the first connect (doc already empty) and on a same-page
+      // reconnect (`collabPageId === pageId` — preserve any offline edits).
+      if (collabPageId !== null && collabPageId !== pageId) {
+        resetDoc();
       }
       collabPageId = pageId;
       setCollab({

@@ -211,6 +211,7 @@
 - src/pages/__tests__/SectionPage.test.tsx
 - src/pages/section-page/__tests__/use-section-page-data.test.ts
 - src/store/__tests__/editor-store.test.ts
+- src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

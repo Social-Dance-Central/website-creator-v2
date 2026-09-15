@@ -117,6 +117,7 @@
 - src/components/editor/__tests__/PresenceStack.test.tsx
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
+- src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
