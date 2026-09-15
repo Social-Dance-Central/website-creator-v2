@@ -48,14 +48,26 @@ describe("errorHandler middleware", () => {
     });
   });
 
-  it("uses statusCode from error when below 500 (client error)", () => {
+  it("uses statusCode from error when below 500 (client error) and expose is true", () => {
     const res = makeResMock();
     const req = makeReqMock();
-    const err = Object.assign(new Error("Not found"), { statusCode: 404 });
+    const err = Object.assign(new Error("Not found"), { statusCode: 404, expose: true });
     errorHandler(err, req, res as unknown as Response, next);
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.json).toHaveBeenCalledWith({
       error: "Not found",
+      requestId: "req-id-123",
+    });
+  });
+
+  it("keeps the generic message for a 4xx error that is not marked expose:true", () => {
+    const res = makeResMock();
+    const req = makeReqMock();
+    const err = Object.assign(new Error("internal detail leaked from a wrapped upstream error"), { statusCode: 404 });
+    errorHandler(err, req, res as unknown as Response, next);
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Internal server error",
       requestId: "req-id-123",
     });
   });
@@ -76,7 +88,7 @@ describe("errorHandler middleware", () => {
     const res = makeResMock();
     const req = makeReqMock();
     const longMessage = "x".repeat(400);
-    const err = Object.assign(new Error(longMessage), { statusCode: 400 });
+    const err = Object.assign(new Error(longMessage), { statusCode: 400, expose: true });
     errorHandler(err, req, res as unknown as Response, next);
     expect(res.status).toHaveBeenCalledWith(400);
     const jsonArg = res.json.mock.calls[0]?.[0] as { error: string };
@@ -86,7 +98,7 @@ describe("errorHandler middleware", () => {
   it("only forwards the first line of a multi-line 4xx message", () => {
     const res = makeResMock();
     const req = makeReqMock();
-    const err = Object.assign(new Error("Invalid input\nat internal/module.js:42:1"), { statusCode: 400 });
+    const err = Object.assign(new Error("Invalid input\nat internal/module.js:42:1"), { statusCode: 400, expose: true });
     errorHandler(err, req, res as unknown as Response, next);
     expect(res.json).toHaveBeenCalledWith({
       error: "Invalid input",

@@ -91,7 +91,7 @@ describe("POST /check-repo", () => {
       .send({ repoName: "myrepo" });
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: true, owner: "acme" });
+    expect(res.body).toEqual({ exists: true });
   });
 
   it("returns exists:false when the repo fetch is not ok", async () => {
@@ -105,7 +105,7 @@ describe("POST /check-repo", () => {
       .send({ repoName: "myrepo" });
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: false, owner: "acme" });
+    expect(res.body).toEqual({ exists: false });
   });
 
   it("returns exists:false with the error message when github-auth throws", async () => {

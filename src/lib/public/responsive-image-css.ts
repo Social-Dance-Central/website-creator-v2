@@ -22,6 +22,19 @@
 export const MOBILE_MAX = "767.98px";
 
 /**
+ * Reject a stored image URL (`z.string()`, not otherwise validated) before it's
+ * spliced verbatim into a hand-built `url("…")` or `<style>` block — unlike JSX
+ * text, React SSR does not escape this. Any of `)`, `;`, `{`, `}`, or a quote
+ * character could break out of the `url("…")` quotes or the enclosing
+ * `<style>`/media-query braces, so a URL containing one is rejected outright
+ * (returns null) rather than sanitized in place; callers treat null as "no
+ * background" instead of risking broken or injected CSS.
+ */
+export function sanitizeCssUrl(url: string): string | null {
+  return /[);{}'"]/.test(url) ? null : url;
+}
+
+/**
  * Build the CSS for a scoped `<style>` tag that swaps `background-image` to
  * `mobileImage` below {@link MOBILE_MAX} for the given selector.
  *
@@ -36,7 +49,9 @@ export function responsiveBgMediaCss(
   mobileImage: string,
   overlayGradient?: string,
 ): string {
-  const layers = `${overlayGradient ? `${overlayGradient}, ` : ""}url(${mobileImage})`;
+  const safeImage = sanitizeCssUrl(mobileImage);
+  if (!safeImage) return ""; // unsafe URL → no mobile background override at all
+  const layers = `${overlayGradient ? `${overlayGradient}, ` : ""}url("${safeImage}")`;
   return `@media (max-width: ${MOBILE_MAX}){${selector}{background-image:${layers} !important;}}`;
 }
 

@@ -1,4 +1,4 @@
-import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues, sanitizeHex } from "@/lib/colors";
+import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues, sanitizeHex, withAlpha } from "@/lib/colors";
 
 describe("toCSS", () => {
   it("returns hex colors unchanged", () => {
@@ -120,6 +120,16 @@ describe("sanitizeHex", () => {
 
   it("returns null for an HSL token", () => {
     expect(sanitizeHex("222 47% 50%")).toBeNull();
+  });
+});
+
+describe("withAlpha", () => {
+  it("blends a bare HSL triplet toward transparent via color-mix (the case the hex-suffix idiom broke)", () => {
+    expect(withAlpha("0 0% 100%", 94)).toBe("color-mix(in srgb, hsl(0 0% 100%) 94%, transparent)");
+  });
+
+  it("blends a hex color toward transparent via color-mix", () => {
+    expect(withAlpha("#3B82F6", 20)).toBe("color-mix(in srgb, #3B82F6 20%, transparent)");
   });
 });
 

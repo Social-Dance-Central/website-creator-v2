@@ -19,6 +19,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
+import * as Sentry from "@sentry/node";
 import { getLogger } from "../../shared/logger.js";
 import {
   getMediaObject,
@@ -80,6 +81,13 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
   try {
     getLogger().info({ key }, "downloading video");
+    // DEFERRED (audit LOW): getMediaObject/putMediaObject (server/shared/r2-media.ts)
+    // buffer the whole object in memory, and this Buffer is written whole to disk here
+    // (and read back whole at the putMediaObject call below) rather than streamed. A
+    // streaming swap isn't clean from this file alone: it needs shared r2-media.ts
+    // (Buffer-typed API, not owned by this change) to expose a stream-based
+    // get/put, AND execFileAsync's buffered spawn to become a stdin/stdout-piped
+    // ffmpeg process. Left as-is rather than risk transcode correctness for a LOW.
     const { body } = await getMediaObject(key);
     writeFileSync(inputPath, body);
 
@@ -132,7 +140,17 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
     await putMediaObject(key, out, "video/mp4");
     getLogger().info({ key, bytes: out.length }, "overwrote video object");
 
-    await purgeMediaCdnCache([mediaPublicUrlForKey(key)]);
+    // Purge failure must NOT fail the job: the transcoded object is already persisted
+    // on R2 at this point, so re-throwing here would make pg-boss re-run the whole
+    // download + re-encode (expensive, and pointless — the output is already correct)
+    // just to retry a CDN-cache purge. Report it non-fatally instead; the CDN edge
+    // cache will still expire on its own TTL, just later than intended.
+    try {
+      await purgeMediaCdnCache([mediaPublicUrlForKey(key)]);
+    } catch (purgeErr) {
+      getLogger().error({ err: purgeErr, key }, "CDN cache purge failed (non-fatal)");
+      Sentry.captureException(purgeErr, { tags: { job: "transcode-video-purge", key } });
+    }
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

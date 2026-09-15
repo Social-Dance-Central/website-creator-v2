@@ -352,6 +352,11 @@ export async function handleGenerateExport(
           getLogger().info({ zipKey }, "created downloadable zip");
         } else {
           getLogger().info("skipped site.zip (inputs too large)");
+          // Not a failure (the site itself already uploaded), but a silent skip here
+          // leaves the owner with no download link and no explanation — record it.
+          zipErrors.push(
+            "Downloadable site.zip was skipped: export exceeds the in-memory zip size cap",
+          );
         }
       } catch (err) {
         const zipErrMsg = err instanceof Error ? err.message : String(err);

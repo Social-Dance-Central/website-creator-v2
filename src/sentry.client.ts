@@ -6,9 +6,11 @@ import * as Sentry from "@sentry/react";
  * EXPORT-SAFETY: this file lives at the src/ root and is NOT under any
  * export-collected directory (the "public" component/lib/hook dirs, src/constants,
  * src/types, …) nor on EXPORT_MANIFEST.rootLibFiles, so the collector never ships it into an
- * exported customer site. `@sentry/react` is also in the export scaffold's
- * EDITOR_ONLY_DEPENDENCIES. Keep it that way — only main.tsx (the editor entry,
- * never collected) imports this.
+ * exported customer site. `@sentry/react` is also absent from the committed
+ * `server/worker/export-package/package.json` manifest that scaffold.ts installs
+ * into an export — the export build never even has the dependency available to
+ * bundle. Keep it that way — only main.tsx (the editor entry, never collected)
+ * imports this.
  *
  * Reads `VITE_SENTRY_DSN` (a DSN is public and safe to embed in the bundle).
  * No-ops when unset, so local dev / tests send nothing.

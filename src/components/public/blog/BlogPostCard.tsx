@@ -7,6 +7,7 @@ import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User } from "lucide-react";
+import { withAlpha } from "@/lib/colors";
 import type { BlogPost, EffectiveColors } from "@/types";
 
 export interface BlogPostCardColors {
@@ -92,7 +93,9 @@ export function BlogPostCard({
                 variant="secondary"
                 className="text-xs"
                 style={{
-                  backgroundColor: `${effectiveColors?.primary ?? ""}20`,
+                  backgroundColor: effectiveColors?.primary
+                    ? withAlpha(effectiveColors.primary, 13)
+                    : undefined,
                   color: effectiveColors?.primary,
                 }}
               >
