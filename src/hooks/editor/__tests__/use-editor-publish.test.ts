@@ -7,6 +7,11 @@ import { createEditorStore } from "@/store/editor-store";
 import type { UseExportResult } from "../use-export";
 import type { Page } from "@/types";
 
+// FLAG-OFF (Immer) suite: the default save→export publish path. Pin the flag off
+// so `createEditorStore` is the Immer store under either test run; the FLAG-ON
+// C4b publish-barrier path is covered by use-editor-publish.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 const { mockExport, mockSave } = vi.hoisted(() => ({ mockExport: vi.fn(), mockSave: vi.fn() }));
 vi.mock("../use-export", () => ({ useExport: mockExport }));
 vi.mock("@/lib/supabase/queries", () => ({ savePage: mockSave, fetchPage: vi.fn() }));

@@ -61,7 +61,7 @@ beforeEach(() => {
   exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
   mockExport.mockImplementation(() => exportState);
   mockSession("token-abc");
-  global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
+  globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
 });
 
 describe("useEditorPublish — C4b barrier (flag ON)", () => {
@@ -71,7 +71,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(exportState.startExport).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
     expect(result.current.isPublishing).toBe(false);
@@ -83,7 +83,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:1234/api/flush?pageId=p",
       { method: "POST", headers: { Authorization: "Bearer token-abc" } },
     );
@@ -92,7 +92,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
   });
 
   it("aborts (no export) when the flush endpoint returns non-ok", async () => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "empty-sections" }) }) as never;
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "empty-sections" }) }) as never;
     const store = makeStore("synced");
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
@@ -103,7 +103,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
   });
 
   it("aborts (no export) when the flush request throws", async () => {
-    global.fetch = vi.fn().mockRejectedValue(new Error("network down")) as never;
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error("network down")) as never;
     const store = makeStore("synced");
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
@@ -120,7 +120,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(exportState.startExport).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
   });

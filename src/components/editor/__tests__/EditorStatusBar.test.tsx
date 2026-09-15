@@ -98,4 +98,34 @@ describe("EditorStatusBar", () => {
       expect(document.querySelectorAll("kbd").length).toBeGreaterThanOrEqual(3);
     });
   });
+
+  // COLLAB MODE (C4c): `syncStatus` switches the left strip to a passive,
+  // sync-based readout — no dirty/unsaved count.
+  describe("collab mode (sync-based strip)", () => {
+    it("renders 'Synced' when the collab status is synced", () => {
+      render(<EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" />);
+      expect(screen.getByText("Synced")).toBeInTheDocument();
+    });
+
+    it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (syncStatus) => {
+      render(<EditorStatusBar {...base} saveStatus="clean" syncStatus={syncStatus} />);
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' on error", () => {
+      render(<EditorStatusBar {...base} saveStatus="clean" syncStatus="error" />);
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("does not show the dirty/unsaved count even when saveStatus is dirty", () => {
+      render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={3} syncStatus="synced" />);
+      expect(screen.queryByText("3 unsaved changes")).not.toBeInTheDocument();
+      expect(screen.getByText("Synced")).toBeInTheDocument();
+    });
+
+    it("stays a polite live region", () => {
+      render(<EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" />);
+      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    });
+  });
 });

@@ -33,7 +33,9 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
+import type { CollabStatus } from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -152,6 +154,23 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const saveStatus = useStore(storeApi, selectSaveStatus);
   const lastSavedAt = useStore(storeApi, selectLastSavedAt);
 
+  // COLLAB MODE (C4c): drive a passive sync indicator from the `.collab` slice
+  // instead of the retired Save/dirty chrome. `collabStatus` stays `undefined` on
+  // the default (flag-off / Immer) path, so the toolbar + status bar render the
+  // byte-identical Save button and save-state strip there. The collab store is
+  // stable per mount, so this subscription's presence never toggles across
+  // renders (no conditional-hook hazard).
+  const collabStore = getCollabStore(storeApi);
+  const inCollab = isCollabEditor(storeApi);
+  const [collabStatus, setCollabStatus] = useState<CollabStatus | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().status : undefined,
+  );
+  useEffect(() => {
+    if (!inCollab || !collabStore) return;
+    setCollabStatus(collabStore.getState().status);
+    return collabStore.subscribe((s) => { setCollabStatus(s.status); });
+  }, [inCollab, collabStore]);
+
   // Reflect the page being edited in the browser tab title. Falls back to the
   // branded default when no page is loaded yet. Restores the default on unmount
   // (e.g. when navigating away from the editor).
@@ -257,8 +276,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   );
 
   const handleSave = useCallback(async () => {
+    // COLLAB MODE (C4c): explicit save is retired — the doc persists continuously
+    // via the provider/server, so the ⌘S shortcut is inert (Publish is the one
+    // explicit action). Never fires the client `savePage`/`SaveConflictError` path.
+    if (inCollab) return;
     await savePage();
-  }, [savePage]);
+  }, [savePage, inCollab]);
 
   // Prevent tab close when there are unsaved changes
   useBeforeUnload(storeApi);
@@ -314,6 +337,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveStatus={saveStatus}
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
+        collabStatus={collabStatus}
         isPublishing={isPublishing}
         canUndo={canUndo}
         canRedo={canRedo}
@@ -396,6 +420,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveStatus={saveStatus}
         unsavedCount={unsavedChanges}
         historyCount={historyCount}
+        syncStatus={collabStatus}
         onUndo={handleUndo}
         onSaveNow={() => { void savePage(); }}
       />

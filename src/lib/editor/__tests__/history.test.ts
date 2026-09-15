@@ -11,6 +11,13 @@ import {
 } from "@/lib/editor/history";
 import type { Page } from "@/types";
 
+// The history summarizer diffs real `pastStates[].page` snapshots, which only the
+// Immer/zundo temporal store carries (the Y.Doc `.temporal` façade is a
+// length-only placeholder — see editor-store.yjs.ts). Pin the flag off so
+// `createEditorStore` is the Immer store under either test run; per-entry
+// summaries stay valid Immer-path coverage. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 function makePage(): Page {
   return {
     id: "p1",

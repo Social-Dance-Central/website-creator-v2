@@ -11,6 +11,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { saveBackup, getLatestBackup } from "@/lib/backup";
 import type { BackupEntry } from "@/lib/backup";
 import type { EditorStoreApi } from "@/store/editor-store";
+import { isCollabEditor } from "@/store/editor-store.shared";
 import type { Page } from "@/types";
 import { BACKUP_DEBOUNCE_MS } from "@/constants/limits";
 
@@ -37,6 +38,9 @@ export function useAutoBackup(
 
   // Load existing backup timestamp on mount
   useEffect(() => {
+    // COLLAB MODE (C4c): the server persists continuously, so the obsolete local
+    // backup is never written or read here.
+    if (isCollabEditor(store)) return;
     const { page } = store.getState();
     if (!page?.id) return;
     const existing = getLatestBackup(page.id);
@@ -47,6 +51,9 @@ export function useAutoBackup(
 
   // Watch sections and debounce backup
   useEffect(() => {
+    // COLLAB MODE (C4c): no local backup — the server owns persistence. Don't
+    // subscribe, so no backup is ever written.
+    if (isCollabEditor(store)) return;
     // The editor can mount with a loaded page, including after an error retry.
     // Establish its baseline now so the first subsequent edit is backed up.
     const initialPage = store.getState().page;
@@ -106,6 +113,8 @@ export function useAutoBackup(
   }, [store, debounceMs]);
 
   const triggerBackup = useCallback(() => {
+    // COLLAB MODE (C4c): the local backup is retired — a manual flush is a no-op.
+    if (isCollabEditor(store)) return;
     const { page } = store.getState();
     if (!page?.id) return;
 
