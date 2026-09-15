@@ -783,6 +783,30 @@ export function generateLlmsTxt(
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────
 
+// Business-type selector value → schema.org @type. Kept in sync with
+// BUSINESS_TYPE_TO_SCHEMA in src/lib/public/schema-org.ts (worker tsc can't import
+// from src/). This CSR-shell fallback only renders when a route fails to prerender
+// and is corrected in place on hydration by useSchemaOrg, so minor drift is transient.
+const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
+  organization: "Organization",
+  local_business: "LocalBusiness",
+  medical: "MedicalBusiness",
+  physiotherapy: "Physiotherapy",
+  dance_school: "DanceSchool",
+  restaurant: "Restaurant",
+  cafe: "CafeOrCoffeeShop",
+  store: "Store",
+  health_club: "HealthClub",
+  beauty_salon: "BeautySalon",
+  professional_service: "ProfessionalService",
+  // Event type: NOT a business — the org block keeps @type "Organization" and the
+  // DanceEvent block below (driven by start_date) carries the event data.
+  dance_event: "DanceEvent",
+};
+
+/** Selector values that represent an Event, not a business. */
+const EVENT_BUSINESS_TYPES = new Set(["dance_event"]);
+
 function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   const schemas: Array<Record<string, unknown>> = [];
 
@@ -794,9 +818,13 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   });
 
   if (pageData.business_name) {
+    const businessType = pageData.business_type as string | undefined;
+    const isEvent = businessType ? EVENT_BUSINESS_TYPES.has(businessType) : false;
     const orgSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": businessType && !isEvent
+        ? BUSINESS_TYPE_TO_SCHEMA[businessType] ?? "Organization"
+        : "Organization",
       name: pageData.business_name,
     };
     if (pageData.business_description ?? pageData.seo_description) {
@@ -804,11 +832,20 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     }
     if (pageData.business_email) orgSchema.email = pageData.business_email;
     if (pageData.business_phone) orgSchema.telephone = pageData.business_phone;
-    if (pageData.business_address) {
-      orgSchema.address = {
-        "@type": "PostalAddress",
-        streetAddress: pageData.business_address,
-      };
+    const hasStructuredAddress = Boolean(
+      pageData.business_locality ||
+        pageData.business_region ||
+        pageData.business_postal_code ||
+        pageData.business_country,
+    );
+    if (pageData.business_address || hasStructuredAddress) {
+      const address: Record<string, unknown> = { "@type": "PostalAddress" };
+      if (pageData.business_address) address.streetAddress = pageData.business_address;
+      if (pageData.business_locality) address.addressLocality = pageData.business_locality;
+      if (pageData.business_region) address.addressRegion = pageData.business_region;
+      if (pageData.business_postal_code) address.postalCode = pageData.business_postal_code;
+      if (pageData.business_country) address.addressCountry = pageData.business_country;
+      orgSchema.address = address;
     }
     schemas.push(orgSchema);
   }

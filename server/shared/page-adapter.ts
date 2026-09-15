@@ -186,6 +186,9 @@ export const SETTINGS_JSONB_FIELDS = [
   "business_name", "business_tagline", "business_description", "business_email",
   "business_phone", "business_address", "business_website", "show_footer_branding",
   "color_footer_text",
+  // Local-SEO structured data (JSON-LD LocalBusiness).
+  "business_type", "business_locality", "business_region", "business_postal_code",
+  "business_country",
   "enabled_languages", "enable_language_picker",
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",

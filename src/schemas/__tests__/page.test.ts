@@ -26,6 +26,22 @@ describe("pageSchema", () => {
     expect(result.sections?.[0]?.type).toBe("about");
   });
 
+  it("accepts local-SEO fields (business_type, structured address)", () => {
+    const result = pageSchema.parse(
+      minimalPage({
+        business_name: "Acme",
+        business_type: "physiotherapy",
+        business_locality: "Madrid",
+        business_region: "Community of Madrid",
+        business_postal_code: "28001",
+        business_country: "ES",
+      }),
+    );
+    expect(result.business_type).toBe("physiotherapy");
+    expect(result.business_locality).toBe("Madrid");
+    expect(result.business_country).toBe("ES");
+  });
+
   it("fails the whole page when a section is malformed", () => {
     const raw = minimalPage({
       sections: [{ id: "bad", type: "totally_new_type", content: {} }], // missing base fields (label/show/sort_order/layout)

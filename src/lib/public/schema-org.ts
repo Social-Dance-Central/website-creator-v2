@@ -58,6 +58,46 @@ function buildFaqSchema(sections: Section[]): Record<string, unknown> | null {
   };
 }
 
+/**
+ * Business-type selector options and their schema.org `@type`. Single source of
+ * truth shared by the JSON-LD builder (below) and the editor's business-type
+ * picker (`FooterInfoEditor`). Most mapped types are valid `LocalBusiness`
+ * subtypes (so Google inherits local-business semantics like address), and the
+ * default `organization` keeps output byte-identical to legacy sites that never
+ * pick a type. Event types (`isEvent: true`) are NOT businesses — picking one
+ * makes the builder emit a separate `DanceEvent` block from the page's hero
+ * dates/location instead of upgrading the Organization block's `@type`.
+ */
+export const BUSINESS_TYPE_OPTIONS: ReadonlyArray<{
+  value: string;
+  label: string;
+  schemaType: string;
+  isEvent?: boolean;
+}> = [
+  { value: "organization", label: "Organization (default)", schemaType: "Organization" },
+  { value: "local_business", label: "Local business (generic)", schemaType: "LocalBusiness" },
+  { value: "medical", label: "Medical practice / clinic", schemaType: "MedicalBusiness" },
+  { value: "physiotherapy", label: "Physiotherapy", schemaType: "Physiotherapy" },
+  { value: "dance_school", label: "Dance school", schemaType: "DanceSchool" },
+  { value: "dance_event", label: "Dance festival / event", schemaType: "DanceEvent", isEvent: true },
+  { value: "restaurant", label: "Restaurant", schemaType: "Restaurant" },
+  { value: "cafe", label: "Cafe / coffee shop", schemaType: "CafeOrCoffeeShop" },
+  { value: "store", label: "Shop / store", schemaType: "Store" },
+  { value: "health_club", label: "Gym / fitness studio", schemaType: "HealthClub" },
+  { value: "beauty_salon", label: "Beauty / hair salon", schemaType: "BeautySalon" },
+  { value: "professional_service", label: "Professional service", schemaType: "ProfessionalService" },
+];
+
+/** Selector value → schema.org `@type`. Unknown/unset falls back to `Organization`. */
+export const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = Object.fromEntries(
+  BUSINESS_TYPE_OPTIONS.map((o) => [o.value, o.schemaType]),
+);
+
+/** Selector values that represent an Event (schema.org `Event` subtype), not a business. */
+export const EVENT_BUSINESS_TYPES: ReadonlySet<string> = new Set(
+  BUSINESS_TYPE_OPTIONS.filter((o) => o.isEvent).map((o) => o.value),
+);
+
 export interface SchemaOrgArgs {
   page: Page;
   logo?: string;
@@ -81,11 +121,39 @@ export function buildSchemaOrgSchemas({
 }: SchemaOrgArgs): Record<string, unknown>[] {
   const schemas: Record<string, unknown>[] = [];
 
-  // Organization schema — only when a business name is present.
+  const isEvent = page.business_type ? EVENT_BUSINESS_TYPES.has(page.business_type) : false;
+
+  // A schema.org PostalAddress from the free-text + structured address fields, or
+  // null when none are set. Reused by both the Organization block and (for events)
+  // the DanceEvent's location.
+  const postalAddress = ((): Record<string, unknown> | null => {
+    const hasStructured = Boolean(
+      page.business_locality ||
+        page.business_region ||
+        page.business_postal_code ||
+        page.business_country,
+    );
+    if (!page.business_address && !hasStructured) return null;
+    const address: Record<string, unknown> = { "@type": "PostalAddress" };
+    if (page.business_address) address.streetAddress = page.business_address;
+    if (page.business_locality) address.addressLocality = page.business_locality;
+    if (page.business_region) address.addressRegion = page.business_region;
+    if (page.business_postal_code) address.postalCode = page.business_postal_code;
+    if (page.business_country) address.addressCountry = page.business_country;
+    return address;
+  })();
+
+  // Organization / LocalBusiness schema — only when a business name is present.
+  // The @type upgrades to a LocalBusiness subtype when the owner picks one; unset
+  // stays "Organization" so legacy sites emit byte-identical output. Event types
+  // are NOT businesses, so they never change this @type (they add a DanceEvent
+  // block below instead) — the org block still describes the organiser.
   if (page.business_name) {
     const orgSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": page.business_type && !isEvent
+        ? BUSINESS_TYPE_TO_SCHEMA[page.business_type] ?? "Organization"
+        : "Organization",
       name: page.business_name,
       description: page.business_description ?? page.seo_description,
       url: page.business_website ?? origin,
@@ -100,11 +168,8 @@ export function buildSchemaOrgSchemas({
     if (page.business_phone) {
       orgSchema.telephone = page.business_phone;
     }
-    if (page.business_address) {
-      orgSchema.address = {
-        "@type": "PostalAddress",
-        streetAddress: page.business_address,
-      };
+    if (postalAddress) {
+      orgSchema.address = postalAddress;
     }
 
     const socialUrls = (page.social_links ?? [])
@@ -115,6 +180,52 @@ export function buildSchemaOrgSchemas({
     }
 
     schemas.push(orgSchema);
+  }
+
+  // DanceEvent schema — emitted when an event business type is chosen and the page
+  // carries a start date. Populated from the hero/page event fields (title, dates,
+  // location) the editor already exposes.
+  if (isEvent && page.start_date) {
+    const eventSchema: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": page.business_type
+        ? BUSINESS_TYPE_TO_SCHEMA[page.business_type] ?? "DanceEvent"
+        : "DanceEvent",
+      name: page.business_name ?? page.seo_title ?? toPlainText(page.title),
+      startDate: page.start_date,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    };
+
+    if (page.end_date) {
+      eventSchema.endDate = page.end_date;
+    }
+    const eventDescription =
+      page.business_description ?? page.seo_description ?? toPlainText(page.tagline);
+    if (eventDescription) {
+      eventSchema.description = eventDescription;
+    }
+    if (page.business_website ?? origin) {
+      eventSchema.url = page.business_website ?? origin;
+    }
+    if (logo) {
+      eventSchema.image = logo;
+    }
+
+    // Location: a Place named after the hero location, with the structured address
+    // attached when present.
+    if (page.location_text || postalAddress) {
+      const place: Record<string, unknown> = { "@type": "Place" };
+      if (page.location_text) place.name = page.location_text;
+      if (postalAddress) place.address = postalAddress;
+      eventSchema.location = place;
+    }
+
+    if (page.business_name) {
+      eventSchema.organizer = { "@type": "Organization", name: page.business_name };
+    }
+
+    schemas.push(eventSchema);
   }
 
   // WebSite schema — always emitted.

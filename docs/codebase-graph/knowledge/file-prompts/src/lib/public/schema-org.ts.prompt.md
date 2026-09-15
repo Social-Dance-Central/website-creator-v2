@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/public/schema-org.ts",
-  "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization + WebSite + FAQPage) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
+  "purpose": "Pure shared builders for the public site's Schema.org JSON-LD (Organization/LocalBusiness subtype + WebSite + FAQPage + a DanceEvent for event business types) and the Open Graph locale map, extracted from use-schema-org.ts / use-document-head.ts so the static-export prerender (route-head/head-serialize) and the client hooks emit byte-identical output.",
   "confidence": "verified",
-  "reviewed_hash": "9cd15e15b28e",
+  "reviewed_hash": "6e8dd7da135b",
   "symbols": {
     "buildSchemaOrgSchemas": {
-      "purpose": "Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields.",
+      "purpose": "Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the first visible info section), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). Takes an explicit `origin` for the url fields.",
       "confidence": "verified"
     },
     "getOgLocale": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="medium" current_hash="9cd15e15b28e" review_status="verified">
+<file_context path="src/lib/public/schema-org.ts" language="ts" blast_radius="high" current_hash="6e8dd7da135b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] stripHtmlTags — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
 - [fn] buildFaqSchema — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
-- [fn] buildSchemaOrgSchemas (exported) — Build the JSON-LD array: Organization (only when business_name is set), WebSite (always, with inLanguage/availableLanguage for multi-language), and FAQPage (from the first visible info section). Takes an explicit `origin` for the url fields. [verified]
+- [fn] buildSchemaOrgSchemas (exported) — Build the JSON-LD array: Organization (only when business_name is set; its @type upgrades to a LocalBusiness subtype from page.business_type via BUSINESS_TYPE_TO_SCHEMA, with a PostalAddress from the free-text + structured address fields), WebSite (always, with inLanguage/availableLanguage for multi-language), FAQPage (from the first visible info section), and a DanceEvent (when business_type is an event type in EVENT_BUSINESS_TYPES and start_date is set, populated from the hero dates/location). Takes an explicit `origin` for the url fields. [verified]
 - [fn] getOgLocale (exported) — Map a language code to its Open Graph locale (en -> en_US, …), falling back to `${lang}_${LANG}`. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -59,6 +59,7 @@
 - <- src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - <- src/lib/public/head-serialize.ts::serializeHead (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
+- <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/hooks/public/use-document-head.ts (imports, medium)
 - <- src/hooks/public/use-schema-org.ts (imports, medium)
 - <- src/lib/public/head-serialize.ts (imports, medium)
@@ -82,6 +83,14 @@
 - Field-presence conditions mirror the v1 editor exactly (Organization only when
   `business_name` is present, WebSite always). `origin` is injected by the caller
   (client passes `window.location.origin`; SSR passes the normalized canonical base).
+- `BUSINESS_TYPE_OPTIONS` is the single source of truth for the editor's business-type
+  picker AND this builder's `@type`. A value with `isEvent` maps to a schema.org `Event`
+  subtype (e.g. `DanceEvent`): it must NEVER become the Organization block's `@type`
+  (Event is not an Organization) — instead the builder emits a separate DanceEvent block
+  and keeps the org block's `@type` as `Organization`. Backward-compat: an unset
+  `business_type` and no new address fields must emit output identical to the legacy
+  Organization block. The CSR-shell fallback in `server/worker/templates/scaffold.ts`
+  duplicates this value→@type map (worker tsc can't import from `src/`); keep them in sync.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

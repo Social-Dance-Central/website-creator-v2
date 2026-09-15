@@ -53,6 +53,124 @@ describe("buildSchemaOrgSchemas", () => {
     });
   });
 
+  it("keeps @type Organization and a bare streetAddress when no local-SEO fields are set", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({ business_name: "Acme Dance", business_address: "123 Main St" }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => ["Organization"].includes(s["@type"] as string));
+    expect(org?.["@type"]).toBe("Organization");
+    expect(org?.address).toEqual({ "@type": "PostalAddress", streetAddress: "123 Main St" });
+  });
+
+  it("maps business_type to the matching schema.org @type", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({ business_name: "Physio Clinic", business_type: "physiotherapy" }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => s["@type"] === "Physiotherapy");
+    expect(org).toBeDefined();
+  });
+
+  it("falls back to Organization for an unknown business_type", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({ business_name: "Acme", business_type: "not-a-real-type" }),
+      origin: "https://example.com",
+    });
+    expect(schemas.some((s) => s["@type"] === "Organization")).toBe(true);
+  });
+
+  it("emits a full PostalAddress when structured address parts are present", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Acme",
+        business_type: "local_business",
+        business_address: "123 Main St",
+        business_locality: "Springfield",
+        business_region: "IL",
+        business_postal_code: "62704",
+        business_country: "US",
+      }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => s["@type"] === "LocalBusiness");
+    expect(org?.address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "123 Main St",
+      addressLocality: "Springfield",
+      addressRegion: "IL",
+      postalCode: "62704",
+      addressCountry: "US",
+    });
+  });
+
+  it("emits a DanceEvent (from hero dates/location) for an event business_type", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Bachata Fest",
+        business_type: "dance_event",
+        start_date: "2026-10-01",
+        end_date: "2026-10-03",
+        location_text: "Barcelona, Spain",
+        business_address: "Gran Via 1",
+        business_locality: "Barcelona",
+      }),
+      origin: "https://example.com",
+    });
+    const event = schemas.find((s) => s["@type"] === "DanceEvent");
+    expect(event).toMatchObject({
+      "@type": "DanceEvent",
+      name: "Bachata Fest",
+      startDate: "2026-10-01",
+      endDate: "2026-10-03",
+      eventStatus: "https://schema.org/EventScheduled",
+      organizer: { "@type": "Organization", name: "Bachata Fest" },
+    });
+    expect(event?.location).toEqual({
+      "@type": "Place",
+      name: "Barcelona, Spain",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Gran Via 1",
+        addressLocality: "Barcelona",
+      },
+    });
+  });
+
+  it("keeps the Organization @type as Organization (not DanceEvent) for an event type", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Bachata Fest",
+        business_type: "dance_event",
+        start_date: "2026-10-01",
+      }),
+      origin: "https://example.com",
+    });
+    const org = schemas.find((s) => s.name === "Bachata Fest" && s["@type"] === "Organization");
+    expect(org).toBeDefined();
+    expect(schemas.some((s) => s["@type"] === "DanceEvent")).toBe(true);
+  });
+
+  it("omits the DanceEvent when an event type has no start_date", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({ business_name: "Bachata Fest", business_type: "dance_event" }),
+      origin: "https://example.com",
+    });
+    expect(schemas.some((s) => s["@type"] === "DanceEvent")).toBe(false);
+  });
+
+  it("does not emit a DanceEvent for a non-event type even with a start_date", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Studio",
+        business_type: "dance_school",
+        start_date: "2026-10-01",
+      }),
+      origin: "https://example.com",
+    });
+    expect(schemas.some((s) => s["@type"] === "DanceEvent")).toBe(false);
+  });
+
   it("adds inLanguage + availableLanguage for multi-language sites", () => {
     const schemas = buildSchemaOrgSchemas({
       page: basePage(),
