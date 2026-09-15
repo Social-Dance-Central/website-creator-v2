@@ -68,6 +68,35 @@ BEGIN
 END;
 $$;
 
+-- Oracle closure (20260915130000): the arbitrary-uid SECURITY DEFINER predicates
+-- must not be executable by anon/authenticated (no admin enumeration / no
+-- cross-tenant page-access probing); only the self-scoped auth.uid()-bound
+-- wrappers are, and the export worker keeps the arbitrary-uid write predicate.
+DO $$
+DECLARE fn regprocedure;
+BEGIN
+  FOREACH fn IN ARRAY ARRAY[
+    'public.has_role(uuid, public.app_role)'::regprocedure,
+    'public.user_can_access_page(uuid, uuid)'::regprocedure,
+    'public.user_can_edit_page(uuid, uuid)'::regprocedure
+  ] LOOP
+    PERFORM test_support.assert_true(NOT has_function_privilege('anon', fn, 'EXECUTE'), 'anon oracle ACL');
+    PERFORM test_support.assert_true(NOT has_function_privilege('authenticated', fn, 'EXECUTE'), 'authenticated oracle ACL');
+  END LOOP;
+  PERFORM test_support.assert_true(
+    has_function_privilege('service_role', 'public.user_can_edit_page(uuid, uuid)'::regprocedure, 'EXECUTE'),
+    'service keeps arbitrary-uid write predicate');
+  FOREACH fn IN ARRAY ARRAY[
+    'public.current_user_can_access_page(uuid)'::regprocedure,
+    'public.current_user_can_edit_page(uuid)'::regprocedure,
+    'public.is_admin()'::regprocedure
+  ] LOOP
+    PERFORM test_support.assert_true(has_function_privilege('anon', fn, 'EXECUTE'), 'anon self-scoped ACL');
+    PERFORM test_support.assert_true(has_function_privilege('authenticated', fn, 'EXECUTE'), 'authenticated self-scoped ACL');
+  END LOOP;
+END;
+$$;
+
 SET ROLE anon;
 SELECT test_support.assert_denied($q$SELECT public._build_full_page('20000000-0000-4000-8000-000000000001')$q$);
 SELECT test_support.assert_denied($q$SELECT public.get_full_page_service('20000000-0000-4000-8000-000000000001')$q$);
@@ -77,6 +106,11 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', false);
 SELECT test_support.assert_true(public.get_full_page('20000000-0000-4000-8000-000000000001') IS NOT NULL, 'authorized wrapper still works');
+-- Oracle closed at runtime: cannot probe an arbitrary user id, only self.
+SELECT test_support.assert_denied($q$SELECT public.has_role('10000000-0000-4000-8000-000000000003', 'admin')$q$);
+SELECT test_support.assert_denied($q$SELECT public.user_can_edit_page('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002')$q$);
+SELECT test_support.assert_true(public.current_user_can_edit_page('20000000-0000-4000-8000-000000000001'), 'self edit wrapper works for owner');
+SELECT test_support.assert_true(NOT public.current_user_can_edit_page('20000000-0000-4000-8000-000000000002'), 'self edit wrapper denies a foreign page');
 SELECT test_support.assert_denied($q$SELECT public._build_full_page('20000000-0000-4000-8000-000000000002')$q$);
 SELECT test_support.assert_denied($q$SELECT public.get_full_page_service('20000000-0000-4000-8000-000000000002')$q$);
 SELECT test_support.assert_denied($q$SELECT public.get_full_page('20000000-0000-4000-8000-000000000002')$q$);

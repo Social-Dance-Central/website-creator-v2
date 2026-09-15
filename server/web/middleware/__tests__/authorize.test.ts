@@ -15,7 +15,7 @@ async function check(body: object = { pageId }, user: Request["user"] = { id: "e
 describe("page write authorization", () => {
   it("uses the effective write permission RPC with the authenticated identity", async () => {
     const { next } = await check(); expect(next).toHaveBeenCalledOnce();
-    expect(rpc).toHaveBeenCalledWith("user_can_edit_page", { p_page_id: pageId, p_user_id: "editor" });
+    expect(rpc).toHaveBeenCalledWith("current_user_can_edit_page", { p_page_id: pageId });
   });
   it("never bypasses authorization for absent or malformed page IDs", async () => {
     for (const body of [{}, { pageId: "wrong" }]) { const { res, next } = await check(body); expect(res.status).toHaveBeenCalledWith(400); expect(next).not.toHaveBeenCalled(); }

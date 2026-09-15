@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911070000_noop_save_shortcircuit.sql` (33 migrations, including the remediation additions below).
+Current as of migration `20260915130000_authz_definer_execute_hardening.sql`, including the remediation additions below.
 
 ---
 
@@ -32,6 +32,7 @@ precedence over its function and RLS rows:
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
 | `20260911020001_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -53,7 +54,9 @@ is the last one in filename order; earlier ones are superseded.
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
-| `add_collaborator` | `20260530000000_collaborator_edit_and_invites.sql` | — |
+| `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
+| `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
+| `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
@@ -77,9 +80,29 @@ Notes:
 - Execute grants are narrowed in `20260910000001_restrict_service_page_rpcs.sql`:
   `_build_full_page` and `get_full_page_service` are `REVOKE ALL` from `PUBLIC` and granted to
   `service_role` only.
+- `20260915130000_authz_definer_execute_hardening.sql` audits every remaining definer grant. Because
+  Supabase grants `EXECUTE` on public functions **directly** to `anon`/`authenticated`/`service_role`
+  (via `ALTER DEFAULT PRIVILEGES`), `REVOKE ... FROM PUBLIC` alone is a no-op — revokes name the
+  client roles explicitly. Summary at head:
+  - `has_role`, `user_can_access_page(uuid,uuid)` — `REVOKE ... FROM PUBLIC, anon, authenticated`, no
+    grant (internal SECURITY DEFINER callers reach them as the owner).
+  - `user_can_edit_page(uuid,uuid)` — `REVOKE ... FROM PUBLIC, anon, authenticated` + `GRANT ... TO
+    service_role` (the export worker calls it with an arbitrary uid).
+  - `current_user_can_access_page(uuid)`, `current_user_can_edit_page(uuid)` — `GRANT ... TO
+    authenticated, anon` (self-scoped; safe to expose).
+  - `is_admin()` — kept callable by `authenticated, anon` (the no-`TO` admin policies evaluate it for
+    anon; returns false for anon).
+  - `get_full_page`, `add_collaborator`, `get_page_owner_email`, `transfer_page_ownership` —
+    `REVOKE ... FROM PUBLIC, anon` + `GRANT ... TO authenticated`.
+  - trigger functions (`protect_advanced_fields`, `touch_parent_page_revision`,
+    `validate_page_navigation`) — `REVOKE ... FROM PUBLIC, anon, authenticated` (hygiene; not directly
+    callable — triggers run as the owner).
 - `user_can_access_page` is the **read** predicate and `user_can_edit_page` is the **write**
-  predicate. They are not interchangeable; the collaborator RLS policies below still use the read
-  predicate for writes (tracked as A-19 in `docs/improvement-plan.md`).
+  predicate. They are not interchangeable. RLS policies now call the self-scoped
+  `current_user_can_*_page(page_id)` wrappers (bound to `auth.uid()`), which delegate to these
+  two-arg forms. Reads use the access wrapper; writes are additionally gated by RESTRICTIVE editor
+  policies using the edit wrapper (`20260910000002`), so the read predicate no longer governs writes
+  on its own (was A-19 in `docs/improvement-plan.md`).
 
 ---
 
@@ -104,7 +127,7 @@ migration. RLS is enabled on all ten tables.
 | Users can view own pages | SELECT | `auth.uid() = owner_id` | `20260419000000` |
 | Users can update own pages | UPDATE | `auth.uid() = owner_id` | `20260419000000` |
 | Users can delete own pages | DELETE | `auth.uid() = owner_id` | `20260419000000` |
-| Collaborators can view pages | SELECT | `user_can_access_page(id, auth.uid())` | `20260524000000` |
+| Collaborators can view pages | SELECT | `current_user_can_access_page(id)` (expr swapped in `20260915130000`) | `20260524000000` |
 | Admins can view all pages | SELECT | `is_admin()` | `20260602000000` |
 | Admins can update all pages | UPDATE | `is_admin()` | `20260602000000` |
 | Admins can insert pages | INSERT | `auth.uid() = owner_id AND (is_admin() OR is_bootstrap_admin())` | `20260617000000` |
@@ -116,10 +139,14 @@ page creation is admin-only).
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage page settings | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage sections | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage page translations | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage blog posts | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
+| Users can manage page settings | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage sections | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage page translations | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage blog posts | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+
+The RESTRICTIVE "Editors insert/update/delete" write policies on these four tables (plus
+`section_translations`) from `20260910000002` now gate on `current_user_can_edit_page(page_id)` (expr
+swapped in `20260915130000`).
 
 `blog_posts` additionally has:
 
@@ -139,7 +166,7 @@ in `20260524000000`, which routed collaborator access through the SECURITY DEFIN
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage section translations | ALL | `EXISTS (SELECT 1 FROM sections s …)` joined to the page predicate | `20260524000000` |
+| Users can manage section translations | ALL | `EXISTS (SELECT 1 FROM sections s …)` joined to `current_user_can_access_page(s.page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
 
 ### `page_collaborators`
 
