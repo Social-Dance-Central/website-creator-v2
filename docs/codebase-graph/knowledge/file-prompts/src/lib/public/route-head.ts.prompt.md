@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Build per-route export SEO, giving editable blog landings the same metadata precedence as other pages.",
   "confidence": "verified",
-  "reviewed_hash": "932342aeab30",
+  "reviewed_hash": "0690bac49b65",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="932342aeab30" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" blast_radius="medium" current_hash="0690bac49b65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,18 +40,19 @@
 - [fn] findMainSection — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
 - [fn] joinCanonical — Append a route path to an already normalized site base, leaving canonical undefined when the base is absent. [verified]
 - [fn] buildRouteHead (exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
-- [fn] buildBlogPostSchema — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/blog-post-schema.ts::buildBlogPostSchema (calls, medium)
 - -> src/lib/public/blog-post-title.ts::buildBlogPostTitle (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> src/lib/public/blog-post-schema.ts (imports, medium)
 - -> src/lib/public/blog-post-title.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)

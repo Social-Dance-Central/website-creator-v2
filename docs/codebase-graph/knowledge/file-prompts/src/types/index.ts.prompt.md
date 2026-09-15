@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 108 more — query the graph parts for the full list
+- …and 109 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -194,6 +194,7 @@
 - src/lib/editor/__tests__/history.test.ts
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
+- src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
 - src/lib/public/__tests__/page-h1.test.ts
