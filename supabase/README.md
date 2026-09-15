@@ -48,13 +48,14 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-25 `CREATE [OR REPLACE] FUNCTION` statements define 16 distinct functions. The **owning** migration
+43 `CREATE [OR REPLACE] FUNCTION` statements define 22 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
-| `add_collaborator` | `20260530000000_collaborator_edit_and_invites.sql` | — |
+| `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
+| `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
@@ -64,11 +65,16 @@ is the last one in filename order; earlier ones are superseded.
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
+| `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
+| `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910010000_versioned_page_saves.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000`, `20260910000000` |
+| `save_full_page_v2` | `20260911070000_noop_save_shortcircuit.sql` | `20260910010000`, `20260911050000`, `20260911060000` |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
+| `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
 | `transfer_page_ownership` | `20260611000000_transfer_page_ownership.sql` | — |
-| `user_can_access_page` | `20260524000000_rls_collaborator_via_definer.sql` | — |
+| `user_can_access_page` | `20260910000002_tenant_write_permissions.sql` | `20260524000000` |
 | `user_can_edit_page` | `20260609000000_admin_full_page_access.sql` | `20260530000000` |
+| `validate_page_navigation` | `20260911030000_navigation_trigger_perf.sql` | `20260910020000`, `20260911010000`, `20260911020001` |
 
 Notes:
 
