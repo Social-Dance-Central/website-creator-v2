@@ -1,10 +1,10 @@
 /**
  * @file richtext-extensions.ts
  * @description Single source of truth for the shared rich-text ProseMirror schema.
- * Both the live {@link RichTextEditor} (via `useEditor`) and the Yjs round-trip
- * harness (`src/lib/editor/yjs/richtext-fragment.ts`) build their extension set
- * from {@link createRichTextExtensions} so the two can NEVER drift — any divergence
- * in the schema silently drops or normalizes stored markup.
+ * The live {@link RichTextEditor} (via `useEditor`) builds its extension set from
+ * {@link createRichTextExtensions}. Kept as a shared factory so any future consumer
+ * (e.g. server-side HTML (de)serialization) uses the exact same schema — a divergent
+ * schema silently drops or normalizes stored markup.
  *
  * Extracted verbatim from RichTextEditor.tsx (StarterKit heading levels 1–3,
  * TextAlign on heading/paragraph, Link with the accent class, Underline, TextStyle,
