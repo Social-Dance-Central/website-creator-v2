@@ -6,7 +6,7 @@
   "path": "server/worker/services/export-artifact.ts",
   "purpose": "Persist ordered export manifests and load bounded files from durable local or S3 storage.",
   "confidence": "verified",
-  "reviewed_hash": "ab32301cea16",
+  "reviewed_hash": "53eeff9eec61",
   "symbols": {
     "artifactKey": {
       "purpose": "Construct and validate a job-scoped manifest key.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="ab32301cea16" review_status="verified">
+<file_context path="server/worker/services/export-artifact.ts" language="ts" blast_radius="medium" current_hash="53eeff9eec61" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "19b7e49c402b",
+  "reviewed_hash": "084af331ccb5",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="19b7e49c402b" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="084af331ccb5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -85,6 +85,7 @@
 - <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -112,8 +113,7 @@
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
-- <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
-- …and 33 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

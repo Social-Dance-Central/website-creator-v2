@@ -6,8 +6,12 @@
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
   "purpose": "Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.",
   "confidence": "verified",
-  "reviewed_hash": "726d06989fb7",
+  "reviewed_hash": "c56d8e83f87e",
   "symbols": {
+    "isEditableTarget": {
+      "purpose": "true when the event target is a contenteditable / INPUT / TEXTAREA; gates the global undo/redo shortcut so it does not hijack in-field editing (Tiptap/native undo owns those keys)",
+      "confidence": "verified"
+    },
     "useKeyboardShortcuts": {
       "purpose": "registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle",
       "confidence": "verified"
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="726d06989fb7" review_status="verified">
+<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" blast_radius="medium" current_hash="c56d8e83f87e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isEditableTarget — true when the event target is a contenteditable / INPUT / TEXTAREA; gates the global undo/redo shortcut so it does not hijack in-field editing (Tiptap/native undo owns those keys) [verified]
 - [fn] useKeyboardShortcuts (exported) — registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle [verified]
 <!-- AUTO:END owns -->
 </owns>

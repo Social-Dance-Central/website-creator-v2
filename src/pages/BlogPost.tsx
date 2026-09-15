@@ -96,10 +96,14 @@ const BlogPost = ({
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "";
+    // Pin to UTC: export prerenders in the build host's timezone while the visitor's browser
+    // hydrates in its own, so a date-only/near-midnight published_at must format identically
+    // in both places or React 19 flags a hydration text mismatch.
     return new Date(dateString).toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     });
   };
 

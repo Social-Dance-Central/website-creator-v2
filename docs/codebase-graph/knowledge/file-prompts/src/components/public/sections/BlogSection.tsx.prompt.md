@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/BlogSection.tsx",
   "purpose": "Render published site articles in editable grid, list or featured layouts with working article links and post limits.",
   "confidence": "verified",
-  "reviewed_hash": "ade6de2980ec",
+  "reviewed_hash": "5bb629263796",
   "symbols": {
     "BlogCard": {
       "purpose": "verified",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="ade6de2980ec" review_status="verified">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" blast_radius="medium" current_hash="5bb629263796" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

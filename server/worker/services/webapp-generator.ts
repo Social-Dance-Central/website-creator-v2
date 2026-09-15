@@ -486,7 +486,7 @@ export async function generateWebapp(
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
     getLogger().info("generated robots.txt");
 
-    const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData);
+    const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData, input.siteConfig ?? {});
     files.push({ path: "public/llms.txt", content: llmsTxt, encoding: "utf8" });
     getLogger().info("generated llms.txt");
 

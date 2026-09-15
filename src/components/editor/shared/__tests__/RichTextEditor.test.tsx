@@ -940,6 +940,66 @@ describe("RichTextEditor component", () => {
     expect(document.querySelector("[contenteditable]")?.textContent).toContain("themed");
   });
 
+  it("M-1: stops propagation to window for Cmd/Ctrl+Z so the global undo doesn't also fire", async () => {
+    render(
+      <RichTextEditor content="<p>Undo test</p>" onChange={vi.fn()} />,
+    );
+    await waitFor(() => {
+      expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+    });
+    const editable = document.querySelector("[contenteditable]") as HTMLElement;
+
+    const windowKeydown = vi.fn();
+    window.addEventListener("keydown", windowKeydown);
+    try {
+      const event = new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true });
+      act(() => { editable.dispatchEvent(event); });
+      expect(windowKeydown).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("keydown", windowKeydown);
+    }
+  });
+
+  it("M-1: stops propagation to window for Cmd/Ctrl+Y (redo) as well", async () => {
+    render(
+      <RichTextEditor content="<p>Redo test</p>" onChange={vi.fn()} />,
+    );
+    await waitFor(() => {
+      expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+    });
+    const editable = document.querySelector("[contenteditable]") as HTMLElement;
+
+    const windowKeydown = vi.fn();
+    window.addEventListener("keydown", windowKeydown);
+    try {
+      const event = new KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true, cancelable: true });
+      act(() => { editable.dispatchEvent(event); });
+      expect(windowKeydown).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("keydown", windowKeydown);
+    }
+  });
+
+  it("M-1: does NOT stop propagation for other keys, so global Cmd+S save still bubbles from within the field", async () => {
+    render(
+      <RichTextEditor content="<p>Save test</p>" onChange={vi.fn()} />,
+    );
+    await waitFor(() => {
+      expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+    });
+    const editable = document.querySelector("[contenteditable]") as HTMLElement;
+
+    const windowKeydown = vi.fn();
+    window.addEventListener("keydown", windowKeydown);
+    try {
+      const event = new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true, cancelable: true });
+      act(() => { editable.dispatchEvent(event); });
+      expect(windowKeydown).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener("keydown", windowKeydown);
+    }
+  });
+
   it("themeTextColor change: re-colors text that was using the old theme color", async () => {
     const onChange = vi.fn();
     const { rerender } = render(

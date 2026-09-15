@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260916000000_security_hardening_followup.sql` (the latest by filename order), including the remediation additions below.
+Current as of migration `20260917000000_pin_search_path_authz_predicates.sql` (the latest by filename order), including the remediation additions below.
 
 ---
 
@@ -35,6 +35,7 @@ precedence over its function and RLS rows:
 | `20260911030000_navigation_trigger_perf.sql` | **Owns `validate_page_navigation`.** Later than `20260911020001` in filename order; re-declares the function (performance-motivated trigger changes) while preserving the route-rule behavior above. |
 | `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC, anon, authenticated`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
 | `20260916000000_security_hardening_followup.sql` | Pins `search_path = public, pg_temp` on `has_role`/`is_admin` (logic unchanged) and drops the deprecated, unused `page_settings.password_hash` column. Re-declares `has_role`/`is_admin` via `CREATE OR REPLACE`, which preserves the EXECUTE grants set by `20260915130000`. |
+| `20260917000000_pin_search_path_authz_predicates.sql` | Completes the `search_path = public, pg_temp` sweep: re-declares `user_can_edit_page`, `add_collaborator`, `transfer_page_ownership`, `get_page_owner_email` (bodies unchanged) so the write-authz predicate and its siblings match the `has_role`/`is_admin` hardening. `CREATE OR REPLACE` preserves the grants set by `20260915130000`. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -50,19 +51,19 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-45 `CREATE [OR REPLACE] FUNCTION` statements define 24 distinct functions. The **owning** migration
+49 `CREATE [OR REPLACE] FUNCTION` statements define 24 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
-| `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
+| `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
-| `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
+| `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `has_role` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
 | `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
@@ -75,9 +76,9 @@ is the last one in filename order; earlier ones are superseded.
 | `save_full_page_v2` | `20260911070000_noop_save_shortcircuit.sql` | `20260910010000`, `20260911050000`, `20260911060000` |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
-| `transfer_page_ownership` | `20260611000000_transfer_page_ownership.sql` | — |
+| `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `user_can_access_page` | `20260910000002_tenant_write_permissions.sql` | `20260524000000` |
-| `user_can_edit_page` | `20260609000000_admin_full_page_access.sql` | `20260530000000` |
+| `user_can_edit_page` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260609000000` |
 | `validate_page_navigation` | `20260911030000_navigation_trigger_perf.sql` | `20260910020000`, `20260911010000`, `20260911020001` |
 
 Notes:
