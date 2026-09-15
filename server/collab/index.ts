@@ -1,0 +1,47 @@
+// Startup commands preload this with node --import before the ESM graph loads.
+// Keep the import for direct callers; a static import alone cannot instrument ESM.
+import "./instrument.js";
+import * as Sentry from "@sentry/node";
+
+import { setRootLogger, getLogger } from "../shared/logger.js";
+import { env } from "./config/env.js";
+import { createCollabServer } from "./collab-server.js";
+
+setRootLogger("collab");
+getLogger().info("starting collab service");
+
+// env is parsed at import of ./config/env.js and THROWS on invalid env (missing
+// SUPABASE_SERVICE_ROLE_KEY / project URL). That is deliberate: this process
+// holds the service-role key and gates every tenant's documents, so it must not
+// boot half-configured. The throw is caught by the top-level handler below.
+async function main(): Promise<void> {
+  const server = createCollabServer({
+    port: env.COLLAB_PORT,
+    debounceMs: env.COLLAB_STORE_DEBOUNCE_MS,
+  });
+
+  await server.listen();
+  getLogger().info(
+    { port: env.COLLAB_PORT, debounceMs: env.COLLAB_STORE_DEBOUNCE_MS },
+    "collab service listening (websocket + HTTP liveness on the same port)",
+  );
+
+  const shutdown = async (signal: string): Promise<void> => {
+    getLogger().info({ signal }, "shutting down collab service");
+    try {
+      await server.destroy();
+    } catch (err) {
+      getLogger().warn({ err }, "collab server destroy failed during shutdown");
+    }
+    await Sentry.flush(2000);
+    process.exit(0);
+  };
+  process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
+  process.on("SIGINT", () => { void shutdown("SIGINT"); });
+}
+
+main().catch((err: unknown) => {
+  getLogger().fatal({ err }, "collab service failed to start");
+  Sentry.captureException(err, { tags: { source: "collab-startup" } });
+  void Sentry.flush(2000).finally(() => { process.exit(1); });
+});

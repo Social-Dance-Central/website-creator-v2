@@ -24,9 +24,9 @@ function stripEditorOriginSecret<T extends Sentry.Event>(event: T): T {
  * no network handles are opened.
  *
  * @param component Which service this is, attached as a `component` tag so one
- *   shared Sentry project can distinguish web vs worker events.
+ *   shared Sentry project can distinguish web vs worker vs collab events.
  */
-export function initSentry(component: "web" | "worker"): void {
+export function initSentry(component: "web" | "worker" | "collab"): void {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn) return;
 

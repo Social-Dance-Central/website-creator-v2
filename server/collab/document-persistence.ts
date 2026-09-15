@@ -30,6 +30,20 @@ import { pageToYDoc } from "../shared/page-ydoc.js";
 const PAGE_YDOC_TABLE = "page_ydoc";
 
 /**
+ * Reject a non-UUID pageId before it reaches any service-role query. The collab
+ * server's onAuthenticate already UUID-validates the room name, but these
+ * functions are exported and could be called from a future entry point without
+ * that gate — keep them safe in isolation (defense-in-depth; PostgREST
+ * parameterization already prevents injection).
+ */
+const PAGE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function assertValidPageId(pageId: string): void {
+  if (!PAGE_ID_RE.test(pageId)) {
+    throw new Error("Invalid pageId: expected a UUID");
+  }
+}
+
+/**
  * Build a service-role Supabase client (mirrors the export worker's factory in
  * server/worker/jobs/generate-export.ts). The service role bypasses RLS, which
  * is the only way to read/write the locked-down `page_ydoc` table.
@@ -83,6 +97,7 @@ export async function loadOrHydrateYDoc(
   pageId: string,
   client: SupabaseClient = createServiceRoleClient(),
 ): Promise<Uint8Array> {
+  assertValidPageId(pageId);
   // 1. Fast path: an existing row is authoritative — return it, never re-hydrate.
   const existing = await client
     .from(PAGE_YDOC_TABLE)
@@ -151,6 +166,7 @@ export async function persistYDoc(
   update: Uint8Array,
   client: SupabaseClient = createServiceRoleClient(),
 ): Promise<void> {
+  assertValidPageId(pageId);
   const { error } = await client
     .from(PAGE_YDOC_TABLE)
     .upsert(
