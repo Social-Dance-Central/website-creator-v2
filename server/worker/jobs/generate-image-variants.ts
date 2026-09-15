@@ -209,14 +209,23 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   const todo = plan.filter((_, i) => !present[i]);
   const skipped = plan.length - todo.length;
 
-  // Encode each distinct rung once (deduped by encodeKey), all in parallel.
+  // Encode each distinct rung once (deduped by encodeKey), in small batches —
+  // running every rung's encode concurrently (unbounded Promise.all) spikes
+  // libvips thread/memory usage on images with many ladder rungs; ENCODE_BATCH_SIZE
+  // caps the fan-out the same way generate-export.ts batches its R2 uploads.
   const encodeParams = new Map<string, PlannedWrite>();
   for (const w of todo) encodeParams.set(w.encodeKey, w);
-  const encoded = new Map(
+  const encodeEntries = [...encodeParams];
+  const ENCODE_BATCH_SIZE = 4;
+  const encoded = new Map<string, Buffer>();
+  for (let i = 0; i < encodeEntries.length; i += ENCODE_BATCH_SIZE) {
+    const batch = encodeEntries.slice(i, i + ENCODE_BATCH_SIZE);
     await Promise.all(
-      [...encodeParams].map(async ([k, w]) => [k, await encode(w.targetWidth, w.kind, w.quality)] as const),
-    ),
-  );
+      batch.map(async ([k, w]) => {
+        encoded.set(k, await encode(w.targetWidth, w.kind, w.quality));
+      }),
+    );
+  }
 
   // Upload every planned write (each reuses its shared encoded buffer), parallel.
   await Promise.all(

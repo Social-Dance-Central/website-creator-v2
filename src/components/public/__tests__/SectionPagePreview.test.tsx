@@ -205,3 +205,94 @@ describe("SectionPagePreview — metadata page node hide_nav / hide_footer", () 
     expect(container.querySelector("nav")).not.toBeNull();
   });
 });
+
+describe("SectionPagePreview — sr-only fallback h1 gating (no double h1)", () => {
+  // A metadata-anchored page whose single child section carries the given props.
+  // The child's title header is rendered by SectionBlock (not the mocked
+  // SectionRenderer), so its <h1> is real in the DOM.
+  function metaPageWithChild(child: Partial<Section>): Page {
+    const node = makeSection({
+      id: "campaign",
+      type: "metadata",
+      label: "Campaign",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "campaign",
+      sort_order: 0,
+      content: {},
+    });
+    const childSection = makeSection({
+      id: "campaign-child",
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "campaign",
+      sort_order: 1,
+      ...child,
+    });
+    return { ...MINIMAL_PAGE, sections: [node, childSection] } as unknown as Page;
+  }
+
+  const h1s = (c: HTMLElement) => Array.from(c.querySelectorAll("h1"));
+  const fallbackPresent = (c: HTMLElement) =>
+    h1s(c).some(
+      (h) => h.classList.contains("sr-only") && (h.textContent ?? "").includes("Campaign"),
+    );
+
+  it("keeps the sr-only fallback when no section renders a visible h1", () => {
+    const { container } = wrap(
+      <SectionPagePreview page={metaPageWithChild({ title_heading_level: "h2", label: "Intro" })} slug="campaign" />,
+    );
+    expect(fallbackPresent(container)).toBe(true);
+    // The h2 child adds no competing h1: the fallback is the only h1.
+    expect(h1s(container)).toHaveLength(1);
+  });
+
+  it("omits the sr-only fallback when a section renders a visible h1", () => {
+    const { container } = wrap(
+      <SectionPagePreview
+        page={metaPageWithChild({ title_heading_level: "h1", label: "Visible Heading" })}
+        slug="campaign"
+      />,
+    );
+    expect(fallbackPresent(container)).toBe(false);
+    const visible = h1s(container).filter((h) => !h.classList.contains("sr-only"));
+    expect(visible).toHaveLength(1);
+    expect(visible[0]?.textContent).toContain("Visible Heading");
+  });
+
+  it("keeps the fallback when the section h1 is hidden via show_title=false", () => {
+    const { container } = wrap(
+      <SectionPagePreview
+        page={metaPageWithChild({ title_heading_level: "h1", label: "Hidden", show_title: false })}
+        slug="campaign"
+      />,
+    );
+    expect(fallbackPresent(container)).toBe(true);
+  });
+
+  it("omits the fallback for a hero section whose own title is a shown h1", () => {
+    const { container } = wrap(
+      <SectionPagePreview
+        page={metaPageWithChild({
+          type: "hero",
+          title_heading_level: "h1",
+          label: "",
+          show_title: false,
+          content: { title: "Welcome", show_hero_title: true },
+        })}
+        slug="campaign"
+      />,
+    );
+    expect(fallbackPresent(container)).toBe(false);
+  });
+
+  it("keeps the fallback when the section h1 has an empty label", () => {
+    const { container } = wrap(
+      <SectionPagePreview
+        page={metaPageWithChild({ title_heading_level: "h1", label: "" })}
+        slug="campaign"
+      />,
+    );
+    expect(fallbackPresent(container)).toBe(true);
+  });
+});
