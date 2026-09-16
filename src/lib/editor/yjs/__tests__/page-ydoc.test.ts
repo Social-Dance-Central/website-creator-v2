@@ -339,6 +339,66 @@ describe("page-ydoc concurrent convergence", () => {
     expect(items.map((item) => item.text)).toEqual(["Left edit", "Right edit"]);
   });
 
+  it("preserves an image edit made concurrently with an id-less gallery reorder", () => {
+    const normalized = normalizePageForYDoc({
+      ...minimalPage,
+      sections: [makeSection({
+        id: "gallery",
+        content: {
+          enhancedGalleryImages: [
+            { url: "a.jpg", caption: "" },
+            { url: "b.jpg", caption: "" },
+          ],
+        },
+      })],
+    } as Page);
+    const [left, right, leftVector, rightVector] = peers(normalized);
+    const getContent = (doc: Y.Doc) => doc.getArray<Y.Map<unknown>>("sections")
+      .get(0).get("content") as Y.Map<unknown>;
+    const leftImages = getContent(left).get("enhancedGalleryImages") as Y.Array<Y.Map<unknown>>;
+    leftImages.toArray().find((image) => image.get("url") === "a.jpg")!
+      .set("caption", "Edited");
+    const rightPage = yDocToPage(right);
+    const rightImages = (rightPage.sections?.[0]?.content as {
+      enhancedGalleryImages: Array<Record<string, unknown>>;
+    }).enhancedGalleryImages;
+    syncStructuredMap(getContent(right), {
+      enhancedGalleryImages: [...rightImages].reverse(),
+    });
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    const merged = (yDocToPage(left).sections?.[0]?.content as {
+      enhancedGalleryImages: Array<{ url: string; caption: string }>;
+    }).enhancedGalleryImages;
+    expect(merged.map((image) => image.url)).toEqual(["b.jpg", "a.jpg"]);
+    expect(merged.find((image) => image.url === "a.jpg")?.caption).toBe("Edited");
+  });
+
+  it("preserves a primitive-list edit made concurrently with deleting another item", () => {
+    const page = {
+      ...minimalPage,
+      sections: [makeSection({
+        id: "pricing",
+        content: { features: ["one", "two"] },
+      })],
+    } as Page;
+    const [left, right, leftVector, rightVector] = peers(page);
+    const getContent = (doc: Y.Doc) => doc.getArray<Y.Map<unknown>>("sections")
+      .get(0).get("content") as Y.Map<unknown>;
+    syncStructuredMap(getContent(left), { features: ["one", "TWO"] });
+    syncStructuredMap(getContent(right), { features: ["two"] });
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect((yDocToPage(left).sections?.[0]?.content as { features: string[] }).features)
+      .toEqual(["TWO"]);
+  });
+
   it("merges edits to different fields in top-level array items", () => {
     const page = {
       ...minimalPage,

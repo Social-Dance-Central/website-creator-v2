@@ -294,45 +294,80 @@ export function makeBeforeHandleMessage(deps: {
 export function makeActiveConnectionReauthorization(
   reauthorize: ReturnType<typeof makeBeforeHandleMessage>,
   intervalMs: number,
+  tokenRefreshMs = Math.max(60_000, intervalMs),
 ) {
-  const timers = new Map<string, ReturnType<typeof setInterval>>();
+  interface ActiveConnection {
+    documentName: string;
+    context: CollabContext;
+    connection: {
+      close: (event?: CloseEvent) => void;
+      requestToken?: () => void;
+    };
+    timer: ReturnType<typeof setInterval>;
+    lastTokenRequestAt: number;
+  }
+  const active = new Map<string, ActiveConnection>();
   return {
     connected(payload: {
       socketId: string;
       documentName: string;
       context: CollabContext;
-      connection: { close: (event?: CloseEvent) => void };
+      connection: ActiveConnection["connection"];
     }): void {
-      const previous = timers.get(payload.socketId);
-      if (previous) clearInterval(previous);
+      const previous = active.get(payload.socketId);
+      if (previous) clearInterval(previous.timer);
+      payload.connection.requestToken?.();
+      const record = {
+        documentName: payload.documentName,
+        context: payload.context,
+        connection: payload.connection,
+        timer: null as unknown as ReturnType<typeof setInterval>,
+        lastTokenRequestAt: Date.now(),
+      } satisfies ActiveConnection;
       const timer = setInterval(() => {
+        const now = Date.now();
+        if (now - record.lastTokenRequestAt >= tokenRefreshMs) {
+          record.lastTokenRequestAt = now;
+          record.connection.requestToken?.();
+        }
         void reauthorize({
-          documentName: payload.documentName,
-          context: payload.context,
+          documentName: record.documentName,
+          context: record.context,
         }).catch(() => {
           clearInterval(timer);
-          timers.delete(payload.socketId);
-          payload.connection.close({ code: 4403, reason: "Authorization revoked" });
+          active.delete(payload.socketId);
+          record.connection.close({ code: 4403, reason: "Authorization revoked" });
         });
       }, Math.max(1_000, intervalMs));
+      record.timer = timer;
       timer.unref();
-      timers.set(payload.socketId, timer);
+      active.set(payload.socketId, record);
+    },
+    updateContext(payload: { socketId: string; context: CollabContext }): void {
+      const record = active.get(payload.socketId);
+      if (record) record.context = payload.context;
     },
     disconnected(payload: { socketId: string }): void {
-      const timer = timers.get(payload.socketId);
-      if (timer) clearInterval(timer);
-      timers.delete(payload.socketId);
+      const record = active.get(payload.socketId);
+      if (record) clearInterval(record.timer);
+      active.delete(payload.socketId);
     },
   };
 }
 
 /** Validate a provider-supplied refreshed token and replace the cached context. */
-export function makeOnTokenSync(authorize: ReturnType<typeof makeOnAuthenticate>) {
+export function makeOnTokenSync(
+  authorize: ReturnType<typeof makeOnAuthenticate>,
+  onAuthorized?: (socketId: string, context: CollabContext) => void,
+) {
   return async function onTokenSync(payload: {
     token: string;
     documentName: string;
+    socketId: string;
   }): Promise<CollabContext> {
-    return authorize({ token: payload.token, documentName: payload.documentName });
+    const context = await authorize({ token: payload.token, documentName: payload.documentName });
+    onAuthorized?.(payload.socketId, context);
+    return context;
   };
 }
 
@@ -863,7 +898,9 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     // No ASCII start screen — we log our own structured listen line.
     quiet: true,
     onAuthenticate: authorize,
-    onTokenSync: makeOnTokenSync(authorize),
+    onTokenSync: makeOnTokenSync(authorize, (socketId, context) => {
+      activeReauthorization.updateContext({ socketId, context });
+    }),
     beforeHandleMessage: reauthorize,
     connected: (payload) => {
       activeReauthorization.connected(payload);

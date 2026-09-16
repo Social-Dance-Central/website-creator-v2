@@ -80,6 +80,22 @@ const AUTHORITY_MAP = "__collab_authority" as const;
 const AUTHORITY_EPOCH_KEY = "epoch" as const;
 export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
 
+/** Bound one phase of initial collaboration setup by the remaining shared deadline. */
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("The collaboration service did not respond. Check your connection and try again."));
+    }, Math.max(1, timeoutMs));
+    void promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+  });
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -720,9 +736,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           throw new Error(message);
         }
         if (generation !== connectGeneration) return;
+        const connectDeadline = Date.now() + COLLAB_INITIAL_CONNECT_TIMEOUT_MS;
+        const remainingConnectMs = (): number => Math.max(1, connectDeadline - Date.now());
         let session: { authorityEpoch: number };
         try {
-          session = await fetchCollabSession({ pageId, token, url });
+          session = await fetchCollabSession({
+            pageId,
+            token,
+            url,
+            signal: AbortSignal.timeout(remainingConnectMs()),
+            timeoutMs: remainingConnectMs(),
+          });
         } catch (err) {
           const message = err instanceof Error
             ? err.message
@@ -766,7 +790,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // into the fresh page before the epoch conflict can be observed.
         let pendingOffline: OfflineDocumentRecord | null = null;
         try {
-          pendingOffline = await loadOfflineUpdate(nextOfflineKey);
+          pendingOffline = await withTimeout(
+            loadOfflineUpdate(nextOfflineKey),
+            remainingConnectMs(),
+          );
           if (generation !== connectGeneration) return;
         } catch {
           // IndexedDB availability must never prevent the online editor loading.
@@ -780,7 +807,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           collabHandle?.destroy();
           collabHandle = null;
           fail("The collaboration service did not respond. Check your connection and try again.");
-        }, COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
+        }, remainingConnectMs());
         const finish = (): void => {
           if (timeoutId) clearTimeout(timeoutId);
           timeoutId = null;
@@ -814,6 +841,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             // "Offline — reconnecting" while `status` stays "synced" (the page
             // is still editable from the local Y.Doc; edits re-sync on reconnect).
             onStatus: (connection) => { setCollab({ connection }); },
+            onClose: (reason) => {
+              if (generation !== connectGeneration) return;
+              setCollab({
+                connection: "disconnected",
+                synced: false,
+                ...(reason ? {
+                  status: "error",
+                  error: reason,
+                } : {}),
+              });
+            },
             // Unsynced local-edit count (C4f): drives the transient "Saving…"
             // cue, distinct from an offline drop.
             onUnsyncedChanges: (pending) => {
@@ -848,7 +886,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               }
             },
             onSynced: (isSynced) => {
-              if (!isSynced) return;
+              if (!isSynced) {
+                setCollab({ synced: false });
+                return;
+              }
               let replayedOffline = false;
               let staleOfflineDraft = false;
               if (pendingOffline) {

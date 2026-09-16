@@ -6,7 +6,7 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for Page<->Y.Doc materialization, nested CRDT reconciliation, and stable section identities/order shared by browser and server.",
   "confidence": "verified",
-  "reviewed_hash": "b1d1c7f031c0",
+  "reviewed_hash": "b51d19f03c40",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="b1d1c7f031c0" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="b51d19f03c40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,6 +91,9 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization. [verified]
 - [fn] valuesEqual — Compare JSON-compatible leaf values so reconciliation avoids needless CRDT writes. [verified]
+- [fn] isPrimitiveWrapper — Recognize the internal identity-bearing representation of one scalar list item. [docstring]
+- [fn] primitiveToYMap — Wrap one scalar list item with a stable CRDT identity and logical order. [docstring]
+- [fn] normalizeRecordArray — Return a record list only when every item carries a unique stable string ID. [docstring]
 - [fn] yValueToJson (exported) — Recursively materialize nested Y.Maps and Y.Arrays into plain JSON-compatible values. [verified]
 - [fn] jsonValueToYValue — Recursively convert one JSON-compatible record, array, or scalar into its nested Yjs representation. [verified]
 - [fn] structuredArrayToYArray (exported) — Convert a JSON array into a detached nested Y.Array. [docstring]
@@ -145,7 +148,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- SEMANTIC:BEGIN invariants -->
 - Schema: `meta` contains page fields other than sections; structured records are recursive Y.Maps and arrays are Y.Arrays whose record items retain independent CRDT identity. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
 - Logical section order is ascending `sort_order` with physical Y.Array position only as a tie-breaker. Reorders update ordering registers and preserve each section Y.Map identity, allowing concurrent field edits to survive.
-- Stable-id nested arrays reconcile each item Y.Map in place and store logical order in internal `__collab_order` registers. Field reconciliation preserves that register so an ordinary item edit does not race with a concurrent reorder.
+- Stable-id nested record arrays reconcile each item Y.Map in place and store logical order in internal `__collab_order` registers. Primitive lists use identity-bearing internal wrapper maps whose IDs and values are hidden during materialization; semantic matching keeps edits, deletes, and reorders on the same CRDT objects. Field reconciliation preserves ordering registers so an ordinary item edit does not race with a concurrent reorder.
 - `github_repo_name` is protected state and is excluded/removed from shared metadata; authenticated normalized-storage paths own it.
 - Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.
@@ -167,7 +170,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - server/collab/__tests__/projection.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Two-peer tests cover edit-plus-reorder, different translation fields, different stable-id content items, and different fields in top-level array items.
+Two-peer tests cover edit-plus-reorder, different translation fields, different stable-id content items, primitive-list edit-plus-delete, normalized id-less gallery reorder, and different fields in top-level array items.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -288,7 +288,7 @@ describe("loadOrHydrateYDoc: idempotence", () => {
     const appPage = rpcResponseToAppPage({ ...fixture, blog_posts: [] });
     const legacyDoc = pageToYDoc(appPage);
     legacyDoc.getMap("__collab_authority").set("epoch", 3);
-    legacyDoc.getMap("__collab_authority").set("schema_version", 3);
+    legacyDoc.getMap("__collab_authority").set("schema_version", 4);
     const { client, rows } = makeStatefulClient({});
     rows.set(PAGE_ID, {
       page_id: PAGE_ID,
@@ -303,7 +303,7 @@ describe("loadOrHydrateYDoc: idempotence", () => {
 
     expect(rows.get(PAGE_ID)?.authority_epoch).toBe(4);
     expect(migrated.getMap("__collab_authority").get("epoch")).toBe(4);
-    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(4);
+    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(5);
   });
 });
 

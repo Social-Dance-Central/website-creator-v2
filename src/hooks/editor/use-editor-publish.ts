@@ -2,10 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/editor/use-export";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import {
+  flushPageGithubRepository,
+  getPageGithubRepository,
+} from "@/lib/supabase/queries";
 import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
+
+const COLLAB_PUBLISH_TIMEOUT_MS = 15_000;
 
 /**
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
@@ -28,6 +34,7 @@ async function flushCollabProjection(pageId: string, authorityEpoch: number): Pr
     const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?${params.toString()}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS),
     });
     return res.ok;
   } catch {
@@ -65,13 +72,24 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
           toast.error("Still syncing — try again in a moment");
           return;
         }
+        let targetRepo: string | undefined;
+        try {
+          await flushPageGithubRepository(page.id);
+          targetRepo = (await getPageGithubRepository(page.id)).trim() || undefined;
+        } catch (error) {
+          toast.error("Couldn't save the repository setting", {
+            description: error instanceof Error ? error.message : "Please try again.",
+          });
+          return;
+        }
         if (!await flushCollabProjection(page.id, c.authorityEpoch)) {
           toast.error("Couldn't sync before publishing");
           return;
         }
-        // The server resolves the protected repository from normalized storage;
-        // never trust or forward a value from the shared document.
-        await startExport(page.id);
+        // Current servers resolve and revalidate the protected target themselves.
+        // Forward the separately server-read value as a compatibility hint for
+        // the previous server version during a rolling deployment.
+        await startExport(page.id, targetRepo);
         return;
       }
 

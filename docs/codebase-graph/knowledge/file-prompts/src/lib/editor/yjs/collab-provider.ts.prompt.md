@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client-side HocuspocusProvider factory (C3c) binding a flag-ON editor's Y.Doc to the C3b collab service over websockets: resolves the collab URL, wires the auth token, writes the local presence identity once, and surfaces sync/connection/presence state via plain callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "2f6ce37d2011",
+  "reviewed_hash": "7adbe3e56cd7",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="2f6ce37d2011" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="7adbe3e56cd7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] resolveCollabToken (exported) — Resolve either a static collaboration token or an async token supplier to the current access token. [verified]
+- [fn] withAbortSignal — Await a token or request while respecting the shared bootstrap abort signal. [docstring]
 - [fn] fetchCollabSession (exported) — Authorize and activate a page before opening its generation-specific room. [docstring]
 - [fn] parseSyncHealthMessage (exported) — Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it is not a well-formed sync-health message (any other stateless traffic, or malformed JSON, is ignored rather than throwing). [docstring]
 - [fn] createCollabProvider (exported) — Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided. [verified]
@@ -85,7 +86,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - The local identity write (`provider.setAwarenessField("user", buildAwarenessIdentity(...))`) happens exactly ONCE per `createCollabProvider` call, not on a "session changed" listener — a reconnect goes through a fresh `createCollabProvider()` call (the `.collab` slice tears down + rebuilds on page switch), so this naturally re-fires.
 - `resolveCollabHttpUrl` swaps ONLY the leading `ws`/`wss` scheme (regex-anchored) — it does not otherwise touch the URL, so a `VITE_COLLAB_URL` with a path/query still resolves correctly for both the websocket and the flush HTTP call.
 - Sync-health parsing carries an optional base64 Yjs state vector for the exact server snapshot that became durable; malformed or unrelated stateless messages remain ignored.
-- `fetchCollabSession` resolves a fresh token and obtains the active authority epoch before provider construction. Providers join `<pageId>:<authorityEpoch>` rooms so stale and rebuilt CRDT generations never exchange structs.
+- `fetchCollabSession` resolves a fresh token and obtains the active authority epoch before provider construction, with one abortable 15-second default deadline covering both token acquisition and the HTTP request. Providers join `<pageId>:<authorityEpoch>` rooms so stale and rebuilt CRDT generations never exchange structs. Provider close reasons are surfaced separately so a server authorization close cannot look like a healthy synchronized session.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

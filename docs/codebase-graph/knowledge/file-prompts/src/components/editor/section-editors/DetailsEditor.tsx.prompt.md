@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
   "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
   "confidence": "verified",
-  "reviewed_hash": "085b23c40d02",
+  "reviewed_hash": "838fdfecf43c",
   "symbols": {
     "DetailsEditor": {
       "purpose": "Default-exported editor component for the details section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="085b23c40d02" review_status="verified">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="838fdfecf43c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,7 +70,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` (array of {title, description}). Paired public renderer: `DetailsSection` (src/components/public/sections/DetailsSection.tsx). All arrays default to [] and strings to "" when missing so the editor is safe to mount on an empty content object.
+Writes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` (array of stable `{id, title, description}` records). New custom details receive UUIDs so collaboration can preserve item identity across concurrent edits and reorders. Paired public renderer: `DetailsSection` (src/components/public/sections/DetailsSection.tsx). All arrays default to [] and strings to "" when missing so the editor is safe to mount on an empty content object.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

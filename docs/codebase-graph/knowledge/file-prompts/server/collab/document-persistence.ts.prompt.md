@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
   "confidence": "verified",
-  "reviewed_hash": "9c31c8924410",
+  "reviewed_hash": "79688aa9500d",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="9c31c8924410" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="79688aa9500d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,7 +100,7 @@ A page's active authoritative CRDT state lives in `page_ydoc` with an authority 
 <!-- SEMANTIC:BEGIN invariants -->
 - `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. `activate_page_collaboration` locks the same page row as `save_full_page_v2` and compares the hydrated page revision before establishing a fresh epoch; the final re-select is authoritative under concurrent first opens.
 - `persistYDoc` is an UPDATE constrained by `page_id`, `active=true`, and `authority_epoch`; it must never upsert, because upsert would resurrect a document deactivated for rollback.
-- Internal Y.Doc metadata carries both schema version and authority epoch. A schema rebuild increments the epoch and updates bytes+epoch with an old-epoch compare-and-swap, fencing old rooms out of the rebuilt lineage. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
+- Internal Y.Doc metadata carries both schema version and authority epoch. Schema v5 rebuilds older lineages so primitive nested lists gain stable internal CRDT identities; every schema rebuild increments the epoch and updates bytes+epoch with an old-epoch compare-and-swap, fencing old rooms out of the rebuilt lineage. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
 <!-- SEMANTIC:END invariants -->

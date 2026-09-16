@@ -36,9 +36,32 @@ export {
  * explicit re-wiring. A bare string is a one-shot value (fine for tests).
  */
 export type CollabToken = string | (() => string) | (() => Promise<string>);
+export const COLLAB_HTTP_TIMEOUT_MS = 15_000;
 
 export async function resolveCollabToken(token: CollabToken): Promise<string> {
   return typeof token === "string" ? token : await token();
+}
+
+/** Await a token or request while respecting the shared bootstrap abort signal. */
+function withAbortSignal<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  const abortError = (): Error => signal.reason instanceof Error
+    ? signal.reason
+    : new Error(String(signal.reason ?? "Collaboration bootstrap aborted"));
+  if (signal.aborted) return Promise.reject(abortError());
+  return new Promise<T>((resolve, reject) => {
+    const abort = (): void => { reject(abortError()); };
+    signal.addEventListener("abort", abort, { once: true });
+    void promise.then(
+      (value) => {
+        signal.removeEventListener("abort", abort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", abort);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+  });
 }
 
 /** Authorize and activate a page before opening its generation-specific room. */
@@ -47,14 +70,35 @@ export async function fetchCollabSession(options: {
   token: CollabToken;
   url?: string;
   fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }): Promise<{ authorityEpoch: number }> {
-  const accessToken = await resolveCollabToken(options.token);
-  if (!accessToken) throw new Error("Collaboration authentication failed");
-  const request = options.fetchImpl ?? fetch;
-  const response = await request(
-    `${resolveCollabHttpUrl(options.url)}/api/session?pageId=${encodeURIComponent(options.pageId)}`,
-    { method: "POST", headers: { Authorization: `Bearer ${accessToken}` } },
-  );
+  const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? COLLAB_HTTP_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
+  let response: Response;
+  try {
+    const accessToken = await withAbortSignal(resolveCollabToken(options.token), signal);
+    if (!accessToken) throw new Error("Collaboration authentication failed");
+    const request = options.fetchImpl ?? fetch;
+    response = await request(
+      `${resolveCollabHttpUrl(options.url)}/api/session?pageId=${encodeURIComponent(options.pageId)}`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal,
+      },
+    );
+  } catch (error) {
+    const errorName = error !== null && typeof error === "object" && "name" in error
+      ? String(error.name)
+      : "";
+    if (errorName === "AbortError" || errorName === "TimeoutError") {
+      throw new Error("The collaboration service did not respond. Check your connection and try again.");
+    }
+    throw error;
+  }
   if (!response.ok) {
     if (response.status === 503) throw new Error("Collaboration service is temporarily unavailable");
     throw new Error("Collaboration authentication failed");
@@ -140,6 +184,8 @@ export interface CreateCollabProviderOptions {
   onSynced?: (synced: boolean) => void;
   /** Fired on every websocket status transition. */
   onStatus?: (status: CollabConnectionStatus) => void;
+  /** Fired when the server or transport closes this document connection. */
+  onClose?: (reason: string) => void;
   /**
    * Fired when the count of LOCAL edits not yet acknowledged by the server
    * changes (`0` ⇒ everything is flushed). Drives the transient "Saving…"
@@ -185,6 +231,7 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     token: options.token,
     onSynced: ({ state }) => options.onSynced?.(state),
     onStatus: ({ status }) => options.onStatus?.(status as CollabConnectionStatus),
+    onClose: ({ event }) => options.onClose?.(event.reason),
     onUnsyncedChanges: ({ number }) => options.onUnsyncedChanges?.(number),
     onAuthenticationFailed: ({ reason }) => options.onAuthenticationFailed?.(reason),
     // Awareness (C4d): the local client id used to exclude "self" is the doc's

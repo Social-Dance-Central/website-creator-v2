@@ -33,7 +33,13 @@ import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildCollaboratorsGroup } from "./advanced/collaborators-group";
 import { buildGithubGroup } from "./advanced/github-group";
 import { buildColorMaintenanceGroup } from "./advanced/color-maintenance-group";
-import { getPageGithubRepository, setPageGithubRepository } from "@/lib/supabase/queries";
+import {
+  flushPageGithubRepository,
+  getPageGithubRepository,
+  reloadPageGithubRepository,
+  setPageGithubRepository,
+  stagePageGithubRepository,
+} from "@/lib/supabase/queries";
 import { toast } from "sonner";
 import { isCollabEditor } from "@/store/editor-store.shared";
 import type { Page } from "@/types";
@@ -53,7 +59,10 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     let active = true;
     setProtectedRepository("");
     void getPageGithubRepository(page.id)
-      .then((name) => { if (active) setProtectedRepository(name); })
+      .then((name) => {
+        if (!active) return;
+        setProtectedRepository(name);
+      })
       .catch((error: unknown) => {
         if (!active) return;
         toast.error("Couldn't load the repository setting", {
@@ -84,14 +93,27 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildGithubGroup(
           githubPage,
           collabMode
-            ? (updates) => { setProtectedRepository(updates.github_repo_name ?? ""); }
+            ? (updates) => {
+              const name = updates.github_repo_name ?? "";
+              setProtectedRepository(name);
+              stagePageGithubRepository(page.id, name);
+            }
             : updatePage,
           repoStatus,
           (name) => {
-            void setPageGithubRepository(page.id, name).catch((error: unknown) => {
+            const save = collabMode
+              ? flushPageGithubRepository(page.id)
+              : setPageGithubRepository(page.id, name);
+            void save.catch(async (error: unknown) => {
               toast.error("Couldn't save the repository setting", {
                 description: error instanceof Error ? error.message : "Please try again.",
               });
+              try {
+                const current = await reloadPageGithubRepository(page.id, name);
+                setProtectedRepository(current);
+              } catch {
+                // Keep the draft visible when even the authoritative reload fails.
+              }
             });
           },
         )}

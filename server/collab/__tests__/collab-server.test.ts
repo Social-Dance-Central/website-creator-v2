@@ -20,6 +20,7 @@ import {
   makeOnLoadDocument,
   makeOnRequest,
   makeOnStoreDocument,
+  makeOnTokenSync,
   FLUSH_PATH,
   type AuthorizePageFn,
   type CollabContext,
@@ -495,6 +496,47 @@ describe("idle active-session authorization", () => {
     const checks = reauthorize.mock.calls.length;
     await vi.advanceTimersByTimeAsync(5_000);
     expect(reauthorize).toHaveBeenCalledTimes(checks);
+    vi.useRealTimers();
+  });
+
+  it("requests fresh tokens and reauthorizes with the token-sync context", async () => {
+    vi.useFakeTimers();
+    const reauthorize = vi.fn().mockResolvedValue(undefined);
+    const lifecycle = makeActiveConnectionReauthorization(reauthorize, 1_000, 1_000);
+    const requestToken = vi.fn();
+    const initial: CollabContext = {
+      userId: USER_ID,
+      accessToken: "old-token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+    };
+    lifecycle.connected({
+      socketId: "socket-refresh",
+      documentName: ROOM_NAME,
+      context: initial,
+      connection: { close: vi.fn(), requestToken },
+    });
+
+    expect(requestToken).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(requestToken).toHaveBeenCalledTimes(2);
+
+    const refreshed = { ...initial, accessToken: "fresh-token", authorizedAt: 1_000 };
+    const authorize = vi.fn().mockResolvedValue(refreshed);
+    const onTokenSync = makeOnTokenSync(authorize, (socketId, context) => {
+      lifecycle.updateContext({ socketId, context });
+    });
+    await expect(onTokenSync({
+      socketId: "socket-refresh",
+      documentName: ROOM_NAME,
+      token: "fresh-token",
+    })).resolves.toBe(refreshed);
+
+    reauthorize.mockClear();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context: refreshed });
+    lifecycle.disconnected({ socketId: "socket-refresh" });
     vi.useRealTimers();
   });
 });

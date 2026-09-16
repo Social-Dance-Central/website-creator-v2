@@ -26,7 +26,8 @@ interface ExportJobResponse {
 
 interface CreateExportResponse {
   jobId: string;
-  hasTargetRepo: boolean;
+  /** Added by the current server; absent during old/new rolling overlap. */
+  hasTargetRepo?: boolean;
 }
 
 // =============================================================================
@@ -168,7 +169,9 @@ export function useExport(): UseExportResult {
       }
 
       const data = await res.json() as CreateExportResponse;
-      hasTargetRepo.current = data.hasTargetRepo;
+      if (typeof data.hasTargetRepo === "boolean") {
+        hasTargetRepo.current = data.hasTargetRepo;
+      }
       setJobId(data.jobId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

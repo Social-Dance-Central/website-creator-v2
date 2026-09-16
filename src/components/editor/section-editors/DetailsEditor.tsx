@@ -121,7 +121,14 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
           items={customDetails}
           getKey={(_, i) => String(i)}
           reorderable={false}
-          onAdd={() => { onContentChange({ customDetails: [...customDetails, { title: "", description: "" }] }); }}
+          onAdd={() => {
+            onContentChange({
+              customDetails: [
+                ...customDetails,
+                { id: crypto.randomUUID(), title: "", description: "" },
+              ],
+            });
+          }}
           addLabel="Add detail"
           emptyLabel="No custom details added yet."
           renderItem={(detail, index) => ({

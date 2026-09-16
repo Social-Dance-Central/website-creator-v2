@@ -155,6 +155,25 @@ describe("useExport — startExport success path", () => {
     expect(result.current.isExporting).toBe(true);
   });
 
+  it("keeps monitoring a legacy-server job when the request included a repository", async () => {
+    mockFetchPost({ jobId: "job-legacy" });
+    mockFetchGet({
+      id: "job-legacy",
+      status: "generated",
+      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      error: null,
+      updated_at: new Date().toISOString(),
+    });
+
+    const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+    await act(async () => {
+      await result.current.startExport("page-1", "owner/repository");
+    });
+
+    await waitFor(() => { expect(result.current.status).toBe("generated"); });
+    expect(result.current.isExporting).toBe(true);
+  });
+
   it("marks isExporting true while a job is in-progress", async () => {
     mockFetchPost({ jobId: "job-3", hasTargetRepo: false });
     mockFetchGet({

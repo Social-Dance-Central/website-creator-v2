@@ -57,6 +57,7 @@ describe("GalleryUploadTile", () => {
     expect(observe.mock.calls[0]?.[0]).toHaveLength(2);
     const images = observe.mock.lastCall?.[0] as GalleryImage[];
     expect(images.map((image) => image.url)).toEqual(["existing", ...files.map((file) => `https://cdn.test/${file.name}`)]);
+    expect(images.slice(1).every((image) => typeof image.id === "string")).toBe(true);
     expect(screen.getByRole("status")).toHaveTextContent("1000 of 1000 uploaded");
     expect(enqueueImageVariants).toHaveBeenCalledWith(files.map((file) => `https://cdn.test/${file.name}`), expect.any(AbortSignal));
   }, 20_000);
@@ -85,6 +86,7 @@ describe("GalleryUploadTile", () => {
     expect(vi.mocked(uploadImage).mock.calls[3]?.[2]?.filename).toBe(names[0]);
     const images = observe.mock.lastCall?.[0] as GalleryImage[];
     expect(images.map((img) => img.url)).toEqual(["existing", "first", "second", "third"]);
+    expect(images.slice(1).every((image) => typeof image.id === "string")).toBe(true);
     expect(images[0]?.caption).toBe("Edited");
     expect(images[3]?.caption).toBe("Edited");
   });

@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with fail-closed connection and periodic message authorization, authority-epoch-aware load/store hooks, durable-first projection, and the authenticated C4b flush endpoint.",
   "confidence": "verified",
-  "reviewed_hash": "607bcbe6286e",
+  "reviewed_hash": "376efed8e341",
   "symbols": {
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="607bcbe6286e" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="376efed8e341" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -140,7 +140,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <!-- SEMANTIC:BEGIN invariants -->
 - The authenticated `/api/session` bootstrap activates/loads the page and returns its authority epoch before a provider opens a room. Room names are `<page UUID>:<epoch>`; authentication verifies both edit access and the active database epoch before any Yjs sync.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
-- `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. `onTokenSync` accepts only server-validated replacement tokens.
+- `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
 - onStoreDocument order is load-bearing: capture one immutable snapshot, persist those exact bytes with its authority epoch FIRST, THEN project that same snapshot. Persistence uses two bounded backoff delays and logs each failed attempt; exhausted errors must propagate so Hocuspocus keeps the document resident. A successful persist broadcasts the snapshot's state vector so clients clear offline recovery only when that durable state covers their document.
 - Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.

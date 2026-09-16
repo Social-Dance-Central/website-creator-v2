@@ -24,13 +24,15 @@ vi.mock("@hocuspocus/provider", () => {
   return { HocuspocusProvider };
 });
 
-const { mockExport, mockSetRepository } = vi.hoisted(() => ({
+const { mockExport, mockFlushRepository, mockGetRepository } = vi.hoisted(() => ({
   mockExport: vi.fn(),
-  mockSetRepository: vi.fn(),
+  mockFlushRepository: vi.fn(),
+  mockGetRepository: vi.fn(),
 }));
 vi.mock("../use-export", () => ({ useExport: mockExport }));
 vi.mock("@/lib/supabase/queries", () => ({
-  setPageGithubRepository: mockSetRepository,
+  flushPageGithubRepository: mockFlushRepository,
+  getPageGithubRepository: mockGetRepository,
 }));
 vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -74,7 +76,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
   mockExport.mockImplementation(() => exportState);
-  mockSetRepository.mockResolvedValue(undefined);
+  mockFlushRepository.mockResolvedValue(undefined);
+  mockGetRepository.mockResolvedValue("server-site");
   mockSession("token-abc");
   globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
 });
@@ -92,16 +95,17 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(result.current.isPublishing).toBe(false);
   });
 
-  it("never trusts or elevates a protected repository value from the shared document", async () => {
+  it("uses only the separately loaded protected repository value", async () => {
     const store = makeStore("synced");
     store.getState().updatePage({ github_repo_name: "new-site" });
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(mockSetRepository).not.toHaveBeenCalled();
+    expect(mockFlushRepository).toHaveBeenCalledWith("p");
+    expect(mockGetRepository).toHaveBeenCalledWith("p");
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-    expect(exportState.startExport).toHaveBeenCalledWith("p");
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
   });
 
   it("blocks publish while OFFLINE even if status is still 'synced' (sticky)", async () => {
@@ -133,12 +137,16 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(mockSetRepository).not.toHaveBeenCalled();
+    expect(mockFlushRepository).toHaveBeenCalledWith("p");
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:1234/api/flush?pageId=p&authorityEpoch=1",
-      { method: "POST", headers: { Authorization: "Bearer token-abc" } },
+      expect.objectContaining({
+        method: "POST",
+        headers: { Authorization: "Bearer token-abc" },
+        signal: expect.any(AbortSignal),
+      }),
     );
-    expect(exportState.startExport).toHaveBeenCalledWith("p");
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
     expect(result.current.isPublishing).toBe(false);
   });
 
@@ -151,6 +159,21 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     expect(exportState.startExport).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Couldn't sync before publishing");
+  });
+
+  it("waits for the protected repository write and aborts if it fails", async () => {
+    mockFlushRepository.mockRejectedValueOnce(new Error("admin RPC failed"));
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      "Couldn't save the repository setting",
+      { description: "admin RPC failed" },
+    );
   });
 
   it("aborts (no export) when the flush request throws", async () => {
@@ -184,6 +207,6 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     await act(async () => { await result.current.handlePublish(); });
 
     expect(savePage).not.toHaveBeenCalled();
-    expect(exportState.startExport).toHaveBeenCalledWith("p");
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
   });
 });

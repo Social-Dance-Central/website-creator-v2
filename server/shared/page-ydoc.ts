@@ -54,6 +54,8 @@ const SECTIONS_KEY = "sections" as const;
 const STRUCTURED_META_KEYS = new Set(["translations"]);
 const STRUCTURED_SECTION_KEYS = new Set(["content"]);
 const ARRAY_ORDER_KEY = "__collab_order";
+const ARRAY_PRIMITIVE_ID_KEY = "__collab_primitive_id";
+const ARRAY_PRIMITIVE_VALUE_KEY = "__collab_primitive_value";
 const PROTECTED_PAGE_FIELDS = new Set(["github_repo_name"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,12 +73,47 @@ function valuesEqual(left: unknown, right: unknown): boolean {
   }
 }
 
+/** Recognize the internal identity-bearing representation of one scalar list item. */
+function isPrimitiveWrapper(value: unknown): boolean {
+  return value instanceof Y.Map
+    && typeof value.get(ARRAY_PRIMITIVE_ID_KEY) === "string"
+    && value.has(ARRAY_PRIMITIVE_VALUE_KEY);
+}
+
+/** Wrap one scalar list item with a stable CRDT identity and logical order. */
+function primitiveToYMap(value: unknown, order: number): Y.Map<unknown> {
+  const map = new Y.Map<unknown>();
+  map.set(ARRAY_PRIMITIVE_ID_KEY, crypto.randomUUID());
+  map.set(ARRAY_PRIMITIVE_VALUE_KEY, value);
+  map.set(ARRAY_ORDER_KEY, order);
+  return map;
+}
+
+/** Return a record list only when every item carries a unique stable string ID. */
+function normalizeRecordArray(value: unknown[]): Record<string, unknown>[] | null {
+  if (!value.every(isRecord)) return null;
+  const usedIds = new Set<string>();
+  for (const child of value) {
+    const id = typeof child.id === "string" && child.id.trim() && !usedIds.has(child.id)
+      ? child.id
+      : null;
+    if (!id) return null;
+    usedIds.add(id);
+  }
+  return value;
+}
+
 /** Convert nested Y values back to the plain JSON shape consumed by Page. */
 export function yValueToJson(value: unknown): unknown {
   if (value instanceof Y.Map) {
+    if (isPrimitiveWrapper(value)) {
+      return yValueToJson(value.get(ARRAY_PRIMITIVE_VALUE_KEY));
+    }
     return Object.fromEntries(
       [...value.entries()]
-        .filter(([key]) => key !== ARRAY_ORDER_KEY)
+        .filter(([key]) => key !== ARRAY_ORDER_KEY
+          && key !== ARRAY_PRIMITIVE_ID_KEY
+          && key !== ARRAY_PRIMITIVE_VALUE_KEY)
         .map(([key, child]) => [key, yValueToJson(child)]),
     );
   }
@@ -107,7 +144,12 @@ function jsonValueToYValue(value: unknown): unknown {
 /** Convert a JSON array into a detached nested Y.Array. */
 export function structuredArrayToYArray(value: unknown[]): Y.Array<unknown> {
   const array = new Y.Array<unknown>();
-  array.push(value.map((child, index) => {
+  const records = normalizeRecordArray(value);
+  const normalized = records ?? value;
+  array.push(normalized.map((child, index) => {
+    if (!records && !isRecord(child) && !Array.isArray(child)) {
+      return primitiveToYMap(child, index);
+    }
     const converted = jsonValueToYValue(child);
     if (converted instanceof Y.Map) converted.set(ARRAY_ORDER_KEY, index);
     return converted;
@@ -127,9 +169,9 @@ export function structuredRecordToYMap(value: Record<string, unknown>): Y.Map<un
 }
 
 function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
-  const stableIds = value.every((child) => isRecord(child) && typeof child.id === "string");
-  if (stableIds) {
-    const desiredIds = new Set(value.map((child) => String((child as Record<string, unknown>).id)));
+  const records = normalizeRecordArray(value);
+  if (records) {
+    const desiredIds = new Set(records.map((child) => String(child.id)));
     for (let index = array.length - 1; index >= 0; index -= 1) {
       const current = array.get(index);
       const id = current instanceof Y.Map ? current.get("id") as unknown : undefined;
@@ -142,8 +184,7 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
         existing.set(childId, child);
       }
     }
-    value.forEach((child, index) => {
-      const record = child as Record<string, unknown>;
+    records.forEach((record, index) => {
       const current = existing.get(String(record.id));
       if (current) {
         syncStructuredMap(current, record);
@@ -152,6 +193,77 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
         const inserted = structuredRecordToYMap(record);
         inserted.set(ARRAY_ORDER_KEY, index);
         array.push([inserted]);
+      }
+    });
+    return;
+  }
+
+  const primitives = value.every((child) => !isRecord(child) && !Array.isArray(child));
+  if (primitives) {
+    // Schema-v5 documents store primitive list entries in identity-bearing maps.
+    // Upgrade any legacy raw values in-place before reconciling this edit.
+    for (let index = array.length - 1; index >= 0; index -= 1) {
+      const current = array.get(index);
+      if (!isPrimitiveWrapper(current)) {
+        const materialized = yValueToJson(current);
+        array.delete(index, 1);
+        array.insert(index, [primitiveToYMap(materialized, index)]);
+      }
+    }
+
+    const existing = array.toArray()
+      .map((child, physicalIndex) => ({
+        map: child as Y.Map<unknown>,
+        physicalIndex,
+        value: yValueToJson(child),
+        order: typeof (child as Y.Map<unknown>).get(ARRAY_ORDER_KEY) === "number"
+          ? (child as Y.Map<unknown>).get(ARRAY_ORDER_KEY) as number
+          : physicalIndex,
+      }))
+      .sort((left, right) => left.order - right.order || left.physicalIndex - right.physicalIndex);
+    const unused = new Set(existing.map((_, index) => index));
+    const assignments = new Map<number, number>();
+
+    // Preserve identity for unchanged values first. Remaining pairs represent
+    // edits at the same logical slots (rather than delete+insert), so a
+    // concurrent deletion/reorder can still target the same CRDT item.
+    value.forEach((next, desiredIndex) => {
+      const match = [...unused].find((index) => valuesEqual(existing[index]?.value, next));
+      if (match !== undefined) {
+        assignments.set(desiredIndex, match);
+        unused.delete(match);
+      }
+    });
+    const unmatchedDesired = value.map((_, index) => index)
+      .filter((index) => !assignments.has(index));
+    const unmatchedExisting = [...unused];
+    const pairedCount = Math.min(unmatchedDesired.length, unmatchedExisting.length);
+    for (let index = 0; index < pairedCount; index += 1) {
+      const desiredIndex = unmatchedDesired[index];
+      const existingIndex = unmatchedExisting[index];
+      if (desiredIndex === undefined || existingIndex === undefined) continue;
+      assignments.set(desiredIndex, existingIndex);
+      unused.delete(existingIndex);
+    }
+
+    const deletedPhysicalIndexes = [...unused]
+      .flatMap((index) => existing[index]?.physicalIndex ?? [])
+      .sort((left, right) => right - left);
+    for (const index of deletedPhysicalIndexes) array.delete(index, 1);
+
+    value.forEach((next, desiredIndex) => {
+      const existingIndex = assignments.get(desiredIndex);
+      if (existingIndex === undefined) {
+        array.push([primitiveToYMap(next, desiredIndex)]);
+        return;
+      }
+      const current = existing[existingIndex]?.map;
+      if (!current) return;
+      if (!valuesEqual(yValueToJson(current), next)) {
+        current.set(ARRAY_PRIMITIVE_VALUE_KEY, next);
+      }
+      if (current.get(ARRAY_ORDER_KEY) !== desiredIndex) {
+        current.set(ARRAY_ORDER_KEY, desiredIndex);
       }
     });
     return;

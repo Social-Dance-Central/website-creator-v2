@@ -71,7 +71,7 @@ interface PageYDocRow {
 const AUTHORITY_MAP = "__collab_authority";
 const AUTHORITY_EPOCH_KEY = "epoch";
 const AUTHORITY_SCHEMA_KEY = "schema_version";
-const CURRENT_YDOC_SCHEMA_VERSION = 4;
+const CURRENT_YDOC_SCHEMA_VERSION = 5;
 
 /** Read the persisted authority epoch carried alongside page content in the Y.Doc. */
 export function getYDocAuthorityEpoch(doc: Y.Doc): number {
@@ -94,9 +94,10 @@ function prepareStoredUpdate(
   Y.applyUpdate(doc, update);
   const authority = doc.getMap(AUTHORITY_MAP);
   if (authority.get(AUTHORITY_SCHEMA_KEY) !== CURRENT_YDOC_SCHEMA_VERSION) {
-    // Pre-v2 documents used whole JSON translation/content values and v2 still
-    // stored nested arrays as opaque JSON values. Rebuild once while the room is
-    // unloaded so records and stable-id array items all have CRDT identities.
+    // Earlier documents used whole JSON translation/content values, positional
+    // primitive lists, or record arrays without stable IDs. Rebuild once while
+    // the room is unloaded so every independently editable array item has a
+    // durable CRDT identity.
     const migrated = pageToYDoc(normalizePageForYDoc(yDocToPage(doc)));
     const migratedAuthority = migrated.getMap(AUTHORITY_MAP);
     const migratedEpoch = epoch + 1;

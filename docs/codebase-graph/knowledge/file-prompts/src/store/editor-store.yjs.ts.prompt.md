@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "1b049331df92",
+  "reviewed_hash": "9c22a3607189",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1b049331df92" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="9c22a3607189" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] withTimeout — Bound one phase of initial collaboration setup by the remaining shared deadline. [docstring]
 - [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch. [verified]
 - [fn] authorityEpoch — Read and validate the current collaboration authority generation carried inside a Y.Doc. [verified]
 - [fn] offlineRecordEpoch — Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records. [verified]
@@ -128,7 +129,7 @@
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
 - `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation-specific provider. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches, otherwise the stale draft stays quarantined.
 - If that durable snapshot fails or IndexedDB is unavailable, page switching rejects with a visible error and retains the prior provider/document. Route disconnect makes a best-effort snapshot and always destroys the provider so unmount cannot leak a socket; the dirty-state navigation guard is the protection before unmount.
-- Initial sync is bounded by a 15-second timeout and reports a visible retryable error rather than leaving the editor loading forever. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
+- Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
 - Reorder changes only each existing section map's `sort_order`; whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.

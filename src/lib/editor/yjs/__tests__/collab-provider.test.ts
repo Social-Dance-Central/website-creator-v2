@@ -106,7 +106,11 @@ describe("fetchCollabSession", () => {
     })).resolves.toEqual({ authorityEpoch: 9 });
     expect(fetchImpl).toHaveBeenCalledWith(
       "https://collab.example.com/api/session?pageId=page%20id",
-      { method: "POST", headers: { Authorization: "Bearer fresh-token" } },
+      expect.objectContaining({
+        method: "POST",
+        headers: { Authorization: "Bearer fresh-token" },
+        signal: expect.any(AbortSignal),
+      }),
     );
   });
 
@@ -123,6 +127,35 @@ describe("fetchCollabSession", () => {
     const fetchImpl = vi.fn().mockResolvedValue({ ok: false, status: 503 });
     await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
       .rejects.toThrow("temporarily unavailable");
+  });
+
+  it("times out a session bootstrap that never responds", async () => {
+    const fetchImpl = vi.fn((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          const reason = init.signal?.reason;
+          reject(reason instanceof Error ? reason : new Error(String(reason)));
+        });
+      }));
+
+    await expect(fetchCollabSession({
+      pageId: "p",
+      token: "t",
+      fetchImpl,
+      timeoutMs: 1,
+    })).rejects.toThrow("did not respond");
+  });
+
+  it("times out when the async token provider never responds", async () => {
+    const fetchImpl = vi.fn();
+
+    await expect(fetchCollabSession({
+      pageId: "p",
+      token: () => new Promise<string>(() => undefined),
+      fetchImpl,
+      timeoutMs: 1,
+    })).rejects.toThrow("did not respond");
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
 
@@ -148,11 +181,12 @@ describe("createCollabProvider", () => {
     expect(handle.synced).toBe(true);
   });
 
-  it("forwards onSynced / onStatus / onUnsyncedChanges / onAuthenticationFailed through unwrapped payloads", () => {
+  it("forwards lifecycle callbacks through unwrapped payloads", () => {
     const onSynced = vi.fn();
     const onStatus = vi.fn();
     const onUnsyncedChanges = vi.fn();
     const onAuthenticationFailed = vi.fn();
+    const onClose = vi.fn();
     const doc = new Y.Doc();
     createCollabProvider({
       pageId: "p",
@@ -162,6 +196,7 @@ describe("createCollabProvider", () => {
       onStatus,
       onUnsyncedChanges,
       onAuthenticationFailed,
+      onClose,
     });
 
     const cfg = instances[0]!.configuration as {
@@ -169,16 +204,19 @@ describe("createCollabProvider", () => {
       onStatus: (d: { status: string }) => void;
       onUnsyncedChanges: (d: { number: number }) => void;
       onAuthenticationFailed: (d: { reason: string }) => void;
+      onClose: (d: { event: { reason: string } }) => void;
     };
     cfg.onSynced({ state: true });
     cfg.onStatus({ status: "connected" });
     cfg.onUnsyncedChanges({ number: 2 });
     cfg.onAuthenticationFailed({ reason: "denied" });
+    cfg.onClose({ event: { reason: "Authorization revoked" } });
 
     expect(onSynced).toHaveBeenCalledWith(true);
     expect(onStatus).toHaveBeenCalledWith("connected");
     expect(onUnsyncedChanges).toHaveBeenCalledWith(2);
     expect(onAuthenticationFailed).toHaveBeenCalledWith("denied");
+    expect(onClose).toHaveBeenCalledWith("Authorization revoked");
   });
 
   it("destroy() delegates to the provider", () => {

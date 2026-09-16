@@ -47,7 +47,7 @@ import {
   COLLAB_INITIAL_CONNECT_TIMEOUT_MS,
   createYjsEditorStore,
 } from "@/store/editor-store.yjs";
-import { saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
+import { loadOfflineUpdate, saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
 import { getCollabStore } from "@/store/editor-store.shared";
 import { pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
 import type { Page } from "@/types";
@@ -331,5 +331,40 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     await vi.advanceTimersByTimeAsync(COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
     await rejected;
     expect(collab.getState().status).toBe("error");
+  });
+
+  it("bounds offline recovery inside the same initial connection deadline", async () => {
+    vi.useFakeTimers();
+    vi.mocked(loadOfflineUpdate).mockImplementationOnce(() => new Promise(() => undefined));
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
+
+    const rejected = expect(connection).rejects.toThrow("did not respond");
+    await vi.advanceTimersByTimeAsync(COLLAB_INITIAL_CONNECT_TIMEOUT_MS + 1);
+    await rejected;
+    expect(collab.getState().status).toBe("error");
+  });
+
+  it("surfaces a server authorization close instead of staying falsely synced", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onClose: (payload: { event: { reason: string } }) => void;
+    };
+    provider.onSynced({ state: true });
+    await connection;
+
+    provider.onClose({ event: { reason: "Authorization revoked" } });
+
+    expect(collab.getState()).toMatchObject({
+      status: "error",
+      connection: "disconnected",
+      synced: false,
+      error: "Authorization revoked",
+    });
   });
 });
