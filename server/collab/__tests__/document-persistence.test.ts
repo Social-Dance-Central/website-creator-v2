@@ -228,7 +228,13 @@ describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)"
       blog_posts: [],
     });
 
-    expect(materialized).toEqual(expectedAppPage);
+    const { social_links: expectedSocial, ...expectedRest } = expectedAppPage;
+    const { social_links: materializedSocial, ...materializedRest } = materialized;
+    expect(materializedRest).toEqual(JSON.parse(JSON.stringify(expectedRest)));
+    expect(materializedSocial).toEqual(
+      (expectedSocial as Array<Record<string, unknown>> | undefined)
+        ?.map((link) => ({ ...link, id: expect.any(String) })),
+    );
     // Hydration reads the normalized snapshot, then establishes authority with
     // the version-fenced activation RPC.
     expect(rpc).toHaveBeenCalledTimes(2);
@@ -275,6 +281,29 @@ describe("loadOrHydrateYDoc: idempotence", () => {
     await expect(loadOrHydrateYDoc(PAGE_ID, client)).rejects.toThrow(
       "refusing stale Y.Doc migration",
     );
+  });
+
+  it("advances the authority generation when rebuilding an old schema lineage", async () => {
+    const fixture = makeRpcFullPage();
+    const appPage = rpcResponseToAppPage({ ...fixture, blog_posts: [] });
+    const legacyDoc = pageToYDoc(appPage);
+    legacyDoc.getMap("__collab_authority").set("epoch", 3);
+    legacyDoc.getMap("__collab_authority").set("schema_version", 3);
+    const { client, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: `\\x${Buffer.from(Y.encodeStateAsUpdate(legacyDoc)).toString("hex")}`,
+      active: true,
+      authority_epoch: 3,
+    });
+
+    const migratedBytes = await loadOrHydrateYDoc(PAGE_ID, client);
+    const migrated = new Y.Doc();
+    Y.applyUpdate(migrated, migratedBytes);
+
+    expect(rows.get(PAGE_ID)?.authority_epoch).toBe(4);
+    expect(migrated.getMap("__collab_authority").get("epoch")).toBe(4);
+    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(4);
   });
 });
 

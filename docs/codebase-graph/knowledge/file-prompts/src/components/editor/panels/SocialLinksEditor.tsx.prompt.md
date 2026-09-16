@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SocialLinksEditor.tsx",
   "purpose": "Render an editor panel that adds, removes, and updates page.social_links entries with platform selector and URL input.",
   "confidence": "verified",
-  "reviewed_hash": "64378240516c",
+  "reviewed_hash": "81539185c3dd",
   "symbols": {
     "platformIcon": {
       "purpose": "Return a lucide icon for tiktok/threads/pinterest/whatsapp; all other platforms fall back to Share2.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="64378240516c" review_status="verified">
+<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="81539185c3dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,7 +74,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - All mutations go through `save(updated: SocialLink[])` which calls `storeApi.getState().updatePage({ social_links: updated })` — always replaces the full array, never patches individual items directly.
-- New links default to `{ platform: "instagram", url: "" }` — the platform dropdown starts on Instagram, not undefined.
+- New links default to `{ id: crypto.randomUUID(), platform: "instagram", url: "" }`; the UUID is stable CRDT identity and the platform starts on Instagram.
 - `platformIcon` covers only tiktok/threads/pinterest/whatsapp with distinct icons; all other platforms (facebook, instagram, twitter, youtube, linkedin) fall through to the Share2 default — this is intentional but means most platforms share the generic icon.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

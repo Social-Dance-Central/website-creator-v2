@@ -50,7 +50,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
   const handleAddUrl = () => {
     const trimmed = urlInput.trim();
     if (!trimmed) return;
-    onContentChange({ enhancedGalleryImages: [...images, { url: trimmed, altText: "", caption: "" }] });
+    onContentChange({ enhancedGalleryImages: [...images, { id: crypto.randomUUID(), url: trimmed, altText: "", caption: "" }] });
     setUrlInput("");
   };
 

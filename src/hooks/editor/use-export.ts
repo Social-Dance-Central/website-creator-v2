@@ -26,6 +26,7 @@ interface ExportJobResponse {
 
 interface CreateExportResponse {
   jobId: string;
+  hasTargetRepo: boolean;
 }
 
 // =============================================================================
@@ -167,6 +168,7 @@ export function useExport(): UseExportResult {
       }
 
       const data = await res.json() as CreateExportResponse;
+      hasTargetRepo.current = data.hasTargetRepo;
       setJobId(data.jobId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

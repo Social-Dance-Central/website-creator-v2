@@ -63,6 +63,7 @@ function makeStore(status: CollabStatus) {
   getCollabStore(store)!.setState({
     status,
     synced: status === "synced",
+    authorityEpoch: status === "synced" ? 1 : null,
     connection: status === "synced" ? "connected" : "connecting",
     pendingChanges: 0,
   });
@@ -91,16 +92,16 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(result.current.isPublishing).toBe(false);
   });
 
-  it("persists a changed protected repository before flushing and exporting", async () => {
+  it("never trusts or elevates a protected repository value from the shared document", async () => {
     const store = makeStore("synced");
     store.getState().updatePage({ github_repo_name: "new-site" });
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(mockSetRepository).toHaveBeenCalledWith("p", "new-site");
+    expect(mockSetRepository).not.toHaveBeenCalled();
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-    expect(exportState.startExport).toHaveBeenCalledWith("p", "new-site");
+    expect(exportState.startExport).toHaveBeenCalledWith("p");
   });
 
   it("blocks publish while OFFLINE even if status is still 'synced' (sticky)", async () => {
@@ -132,15 +133,12 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    // Even an unchanged-looking Y.Doc value must pass through the authenticated
-    // admin RPC: the shared document is not proof that this protected field was
-    // ever persisted to normalized rows.
-    expect(mockSetRepository).toHaveBeenCalledWith("p", "site");
+    expect(mockSetRepository).not.toHaveBeenCalled();
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      "http://localhost:1234/api/flush?pageId=p",
+      "http://localhost:1234/api/flush?pageId=p&authorityEpoch=1",
       { method: "POST", headers: { Authorization: "Bearer token-abc" } },
     );
-    expect(exportState.startExport).toHaveBeenCalledWith("p", "site");
+    expect(exportState.startExport).toHaveBeenCalledWith("p");
     expect(result.current.isPublishing).toBe(false);
   });
 
@@ -186,6 +184,6 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     await act(async () => { await result.current.handlePublish(); });
 
     expect(savePage).not.toHaveBeenCalled();
-    expect(exportState.startExport).toHaveBeenCalledWith("p", "site");
+    expect(exportState.startExport).toHaveBeenCalledWith("p");
   });
 });

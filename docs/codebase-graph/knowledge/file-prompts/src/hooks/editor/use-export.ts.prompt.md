@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-export.ts",
   "purpose": "Start exports and monitor bounded status polling with resumable checks.",
   "confidence": "verified",
-  "reviewed_hash": "e5789da1f89e",
+  "reviewed_hash": "dfeecc1ae79b",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="e5789da1f89e" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="dfeecc1ae79b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Poll with backoff and request deadlines for at most ten minutes per monitoring session. Retain the job ID on timeout/provider errors and expose Check again. Only a failed server state or creation failure marks the export failed.
+Poll with backoff and request deadlines for at most ten minutes per monitoring session. Retain the job ID on timeout/provider errors and expose Check again. Only a failed server state or creation failure marks the export failed. The create response's `hasTargetRepo` is authoritative for whether `generated` is terminal, because the server may select a protected repository even when the client omits `targetRepo`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

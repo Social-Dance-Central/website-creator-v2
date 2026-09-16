@@ -71,7 +71,7 @@ interface PageYDocRow {
 const AUTHORITY_MAP = "__collab_authority";
 const AUTHORITY_EPOCH_KEY = "epoch";
 const AUTHORITY_SCHEMA_KEY = "schema_version";
-const CURRENT_YDOC_SCHEMA_VERSION = 3;
+const CURRENT_YDOC_SCHEMA_VERSION = 4;
 
 /** Read the persisted authority epoch carried alongside page content in the Y.Doc. */
 export function getYDocAuthorityEpoch(doc: Y.Doc): number {
@@ -89,7 +89,7 @@ export function getYDocAuthorityEpoch(doc: Y.Doc): number {
 function prepareStoredUpdate(
   update: Uint8Array,
   epoch: number,
-): { update: Uint8Array; migrated: boolean } {
+): { update: Uint8Array; migrated: boolean; authorityEpoch: number } {
   const doc = new Y.Doc();
   Y.applyUpdate(doc, update);
   const authority = doc.getMap(AUTHORITY_MAP);
@@ -99,12 +99,42 @@ function prepareStoredUpdate(
     // unloaded so records and stable-id array items all have CRDT identities.
     const migrated = pageToYDoc(normalizePageForYDoc(yDocToPage(doc)));
     const migratedAuthority = migrated.getMap(AUTHORITY_MAP);
-    migratedAuthority.set(AUTHORITY_EPOCH_KEY, epoch);
+    const migratedEpoch = epoch + 1;
+    if (!Number.isSafeInteger(migratedEpoch)) {
+      throw new Error("Y.Doc authority epoch cannot be advanced safely");
+    }
+    migratedAuthority.set(AUTHORITY_EPOCH_KEY, migratedEpoch);
     migratedAuthority.set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
-    return { update: Y.encodeStateAsUpdate(migrated), migrated: true };
+    return {
+      update: Y.encodeStateAsUpdate(migrated),
+      migrated: true,
+      authorityEpoch: migratedEpoch,
+    };
   }
   if (authority.get(AUTHORITY_EPOCH_KEY) !== epoch) authority.set(AUTHORITY_EPOCH_KEY, epoch);
-  return { update: Y.encodeStateAsUpdate(doc), migrated: false };
+  return { update: Y.encodeStateAsUpdate(doc), migrated: false, authorityEpoch: epoch };
+}
+
+/** Read the currently active collaboration generation without activating an inactive page. */
+export async function getActiveYDocAuthorityEpoch(
+  pageId: string,
+  client: SupabaseClient = createServiceRoleClient(),
+): Promise<number | null> {
+  assertValidPageId(pageId);
+  const result = await client
+    .from(PAGE_YDOC_TABLE)
+    .select("active, authority_epoch")
+    .eq("page_id", pageId)
+    .maybeSingle();
+  if (result.error) {
+    throw new Error(`Failed to read page_ydoc authority for ${pageId}: ${result.error.message}`);
+  }
+  const row = result.data as Pick<PageYDocRow, "active" | "authority_epoch"> | null;
+  if (!row?.active) return null;
+  if (!Number.isSafeInteger(row.authority_epoch) || row.authority_epoch < 1) {
+    throw new Error(`Invalid page_ydoc authority epoch for ${pageId}`);
+  }
+  return row.authority_epoch;
 }
 
 /**
@@ -161,7 +191,11 @@ export async function loadOrHydrateYDoc(
     if (prepared.migrated) {
       const migrationWrite = await client
         .from(PAGE_YDOC_TABLE)
-        .update({ ydoc: encodeBytea(prepared.update) })
+        .update({
+          ydoc: encodeBytea(prepared.update),
+          authority_epoch: prepared.authorityEpoch,
+          updated_at: new Date().toISOString(),
+        })
         .eq("page_id", pageId)
         .eq("active", true)
         .eq("authority_epoch", existingRow.authority_epoch)

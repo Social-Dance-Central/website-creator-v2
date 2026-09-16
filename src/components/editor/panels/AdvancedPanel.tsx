@@ -16,6 +16,7 @@
  *   rendered as a PanelList sibling exactly as before.
  */
 
+import { useEffect, useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { buildTrackingSettingsGroups } from "./advanced/tracking-settings-groups";
@@ -32,8 +33,9 @@ import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildCollaboratorsGroup } from "./advanced/collaborators-group";
 import { buildGithubGroup } from "./advanced/github-group";
 import { buildColorMaintenanceGroup } from "./advanced/color-maintenance-group";
-import { setPageGithubRepository } from "@/lib/supabase/queries";
+import { getPageGithubRepository, setPageGithubRepository } from "@/lib/supabase/queries";
 import { toast } from "sonner";
+import { isCollabEditor } from "@/store/editor-store.shared";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -44,8 +46,27 @@ interface AdvancedPanelProps {
 }
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
+  const collabMode = isCollabEditor(storeApi);
+  const [protectedRepository, setProtectedRepository] = useState("");
+  useEffect(() => {
+    if (!collabMode) return;
+    let active = true;
+    setProtectedRepository("");
+    void getPageGithubRepository(page.id)
+      .then((name) => { if (active) setProtectedRepository(name); })
+      .catch((error: unknown) => {
+        if (!active) return;
+        toast.error("Couldn't load the repository setting", {
+          description: error instanceof Error ? error.message : "Please try again.",
+        });
+      });
+    return () => { active = false; };
+  }, [collabMode, page.id]);
+  const githubPage = collabMode
+    ? { ...page, github_repo_name: protectedRepository }
+    : page;
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
-  const repoStatus = useGithubRepoStatus(page.github_repo_name ?? "");
+  const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "");
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);
@@ -60,13 +81,20 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {buildCollaboratorsGroup(collaborators)}
 
-        {buildGithubGroup(page, updatePage, repoStatus, (name) => {
-          void setPageGithubRepository(page.id, name).catch((error: unknown) => {
-            toast.error("Couldn't save the repository setting", {
-              description: error instanceof Error ? error.message : "Please try again.",
+        {buildGithubGroup(
+          githubPage,
+          collabMode
+            ? (updates) => { setProtectedRepository(updates.github_repo_name ?? ""); }
+            : updatePage,
+          repoStatus,
+          (name) => {
+            void setPageGithubRepository(page.id, name).catch((error: unknown) => {
+              toast.error("Couldn't save the repository setting", {
+                description: error instanceof Error ? error.message : "Please try again.",
+              });
             });
-          });
-        })}
+          },
+        )}
 
         {buildTrackingSettingsGroups(page, updatePage)}
 

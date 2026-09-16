@@ -139,7 +139,10 @@ describe("POST /exports", () => {
     createClientMock.mockReturnValue(
       makeClient({
         rpcResult: { data: true, error: null },
-        tableResults: { export_jobs: { data: null, error: { message: "x" } } },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null }, error: null },
+          export_jobs: { data: null, error: { message: "x" } },
+        },
       }),
     );
     const res = await request(makeApp())
@@ -156,7 +159,10 @@ describe("POST /exports", () => {
     createClientMock.mockReturnValue(
       makeClient({
         rpcResult: { data: true, error: null },
-        tableResults: { export_jobs: { data: null, error: null } },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null }, error: null },
+          export_jobs: { data: null, error: null },
+        },
       }),
     );
     const res = await request(makeApp())
@@ -176,7 +182,10 @@ describe("POST /exports", () => {
     createClientMock.mockReturnValue(
       makeClient({
         rpcResult: { data: true, error: null },
-        tableResults: { export_jobs: { data: null, error: null } },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null }, error: null },
+          export_jobs: { data: null, error: null },
+        },
       }),
     );
     const res = await request(makeApp())
@@ -186,6 +195,7 @@ describe("POST /exports", () => {
 
     expect(res.status).toBe(202);
     expect(typeof res.body.jobId).toBe("string");
+    expect(res.body.hasTargetRepo).toBe(false);
     expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
   });
 });
@@ -340,6 +350,33 @@ describe("POST /exports: with targetRepo field", () => {
       .send({ pageId: VALID_UUID, targetRepo: "repo" });
 
     expect(res.status).toBe(202);
+    expect(res.body.hasTargetRepo).toBe(true);
     expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+  });
+
+  it("uses the protected configured repository when a collaborator omits targetRepo", async () => {
+    const client = makeClient({
+      rpcResult: { data: true, error: null },
+      tableResults: {
+        export_jobs: { data: null, error: null },
+        pages_v2: { data: { github_repo_name: "admin-repo" }, error: null },
+      },
+    });
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(res.body.hasTargetRepo).toBe(true);
+    const exportCall = client.from.mock.calls.findIndex(([table]) => table === "export_jobs");
+    const builder = client.from.mock.results[exportCall]!.value as {
+      insert: ReturnType<typeof vi.fn>;
+    };
+    expect(builder.insert).toHaveBeenCalledWith(expect.objectContaining({
+      target_repo: "admin-repo",
+    }));
   });
 });

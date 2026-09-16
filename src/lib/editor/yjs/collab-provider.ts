@@ -22,7 +22,7 @@ import {
   type AwarenessStateEntry,
   type PresenceUser,
 } from "@/lib/editor/yjs/presence";
-import { resolveCollabUrl } from "@/lib/editor/yjs/collab-url";
+import { resolveCollabHttpUrl, resolveCollabUrl } from "@/lib/editor/yjs/collab-url";
 export {
   DEFAULT_COLLAB_URL,
   resolveCollabHttpUrl,
@@ -36,6 +36,37 @@ export {
  * explicit re-wiring. A bare string is a one-shot value (fine for tests).
  */
 export type CollabToken = string | (() => string) | (() => Promise<string>);
+
+export async function resolveCollabToken(token: CollabToken): Promise<string> {
+  return typeof token === "string" ? token : await token();
+}
+
+/** Authorize and activate a page before opening its generation-specific room. */
+export async function fetchCollabSession(options: {
+  pageId: string;
+  token: CollabToken;
+  url?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{ authorityEpoch: number }> {
+  const accessToken = await resolveCollabToken(options.token);
+  if (!accessToken) throw new Error("Collaboration authentication failed");
+  const request = options.fetchImpl ?? fetch;
+  const response = await request(
+    `${resolveCollabHttpUrl(options.url)}/api/session?pageId=${encodeURIComponent(options.pageId)}`,
+    { method: "POST", headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  if (!response.ok) {
+    if (response.status === 503) throw new Error("Collaboration service is temporarily unavailable");
+    throw new Error("Collaboration authentication failed");
+  }
+  const body = await response.json() as { authorityEpoch?: unknown };
+  if (typeof body.authorityEpoch !== "number"
+    || !Number.isSafeInteger(body.authorityEpoch)
+    || body.authorityEpoch < 1) {
+    throw new Error("Collaboration service returned an invalid generation");
+  }
+  return { authorityEpoch: body.authorityEpoch };
+}
 
 /** Websocket connection status, mirrors Hocuspocus's `WebSocketStatus` values. */
 export type CollabConnectionStatus = "connecting" | "connected" | "disconnected";
@@ -89,6 +120,8 @@ export function parseSyncHealthMessage(payload: string): SyncHealthSignal | null
 export interface CreateCollabProviderOptions {
   /** Page id — the Hocuspocus room name (documentName). */
   pageId: string;
+  /** Database-fenced generation; forms part of the room identity. */
+  authorityEpoch: number;
   /** The Y.Doc to sync; the server hydrates it via onLoadDocument on connect. */
   doc: Y.Doc;
   /** Supabase access token (or a function returning one) for onAuthenticate. */
@@ -147,7 +180,7 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
   const url = resolveCollabUrl(options.url);
   const provider = new HocuspocusProvider({
     url,
-    name: options.pageId,
+    name: `${options.pageId}:${String(options.authorityEpoch)}`,
     document: options.doc,
     token: options.token,
     onSynced: ({ state }) => options.onSynced?.(state),

@@ -54,6 +54,7 @@ const SECTIONS_KEY = "sections" as const;
 const STRUCTURED_META_KEYS = new Set(["translations"]);
 const STRUCTURED_SECTION_KEYS = new Set(["content"]);
 const ARRAY_ORDER_KEY = "__collab_order";
+const PROTECTED_PAGE_FIELDS = new Set(["github_repo_name"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -61,6 +62,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function valuesEqual(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) return true;
+  if ((left === null || typeof left !== "object")
+    && (right === null || typeof right !== "object")) return false;
   try {
     return JSON.stringify(left) === JSON.stringify(right);
   } catch {
@@ -144,7 +147,7 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
       const current = existing.get(String(record.id));
       if (current) {
         syncStructuredMap(current, record);
-        current.set(ARRAY_ORDER_KEY, index);
+        if (current.get(ARRAY_ORDER_KEY) !== index) current.set(ARRAY_ORDER_KEY, index);
       } else {
         const inserted = structuredRecordToYMap(record);
         inserted.set(ARRAY_ORDER_KEY, index);
@@ -160,7 +163,7 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
     const next = value[index];
     if (current instanceof Y.Map && isRecord(next)) {
       syncStructuredMap(current, next);
-      current.set(ARRAY_ORDER_KEY, index);
+      if (current.get(ARRAY_ORDER_KEY) !== index) current.set(ARRAY_ORDER_KEY, index);
     } else if (current instanceof Y.Array && Array.isArray(next)) {
       syncStructuredArray(current, next);
     } else if (!valuesEqual(yValueToJson(current), next)) {
@@ -181,6 +184,10 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
  */
 export function syncStructuredMap(map: Y.Map<unknown>, value: Record<string, unknown>): void {
   for (const key of [...map.keys()]) {
+    // Internal ordering metadata belongs to the containing Y.Array reconciler,
+    // not to the user-visible object. Preserve it while syncing item fields so
+    // an unrelated edit does not race with a concurrent reorder.
+    if (key === ARRAY_ORDER_KEY) continue;
     if (!(key in value) || value[key] === undefined) map.delete(key);
   }
   for (const [key, next] of Object.entries(value)) {
@@ -198,6 +205,30 @@ export function syncStructuredMap(map: Y.Map<unknown>, value: Record<string, unk
     }
     if (!valuesEqual(yValueToJson(current), next)) map.set(key, next);
   }
+}
+
+export function setStructuredMapValue(
+  map: Y.Map<unknown>,
+  key: string,
+  value: unknown,
+): void {
+  if (value === undefined) {
+    map.delete(key);
+    return;
+  }
+  if (Array.isArray(value)) {
+    const current = map.get(key);
+    if (current instanceof Y.Array) syncStructuredArray(current, value);
+    else map.set(key, structuredArrayToYArray(value));
+    return;
+  }
+  if (isRecord(value)) {
+    const current = map.get(key);
+    if (current instanceof Y.Map) syncStructuredMap(current, value);
+    else map.set(key, structuredRecordToYMap(value));
+    return;
+  }
+  if (!valuesEqual(yValueToJson(map.get(key)), value)) map.set(key, value);
 }
 
 function setMapValue(
@@ -253,12 +284,13 @@ export function applyPageToYDoc(doc: Y.Doc, page: PageLike): void {
 
   doc.transact(() => {
     for (const key of [...meta.keys()]) {
-      if (key === ARRAY_ORDER_KEY || !(key in page) || page[key] === undefined) meta.delete(key);
+      if (key === ARRAY_ORDER_KEY || PROTECTED_PAGE_FIELDS.has(key)
+        || !(key in page) || page[key] === undefined) meta.delete(key);
     }
 
     for (const [key, value] of Object.entries(page)) {
       // `sections` lives in the Y.Array, not the meta map (granularity line).
-      if (key === SECTIONS_KEY) continue;
+      if (key === SECTIONS_KEY || PROTECTED_PAGE_FIELDS.has(key)) continue;
       // Rule 1: never materialize an undefined-valued key.
       if (value === undefined) continue;
       setMapValue(meta, key, value, STRUCTURED_META_KEYS);

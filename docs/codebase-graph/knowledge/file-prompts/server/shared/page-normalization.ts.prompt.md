@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "72d1f8d07c75",
+  "reviewed_hash": "4b3da93c93a2",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -39,6 +39,10 @@
     "stableItemIds": {
       "purpose": "Idempotently add UUIDs to supported nested content-item arrays without changing already-normalized references.",
       "confidence": "verified"
+    },
+    "stablePageItemIds": {
+      "purpose": "Idempotently add UUIDs to supported page-level item arrays such as social and footer links.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -47,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="72d1f8d07c75" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="4b3da93c93a2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +63,7 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — Narrow non-null, non-array values before reading section or content fields. [verified]
 - [fn] stableItemIds — Idempotently add UUIDs to supported nested content-item arrays without changing already-normalized references. [verified]
+- [fn] stablePageItemIds — Idempotently add UUIDs to supported page-level item arrays such as social and footer links. [verified]
 - [fn] quarantineSection — Wrap an unusable raw section with safe render fields while retaining the original payload losslessly. [verified]
 - [fn] isUsableSection — Check the minimum stable identity and object shape required before a section enters either editor store. [verified]
 - [fn] isLegacyAnchor — Identify pre-page-node sections whose navigation fields represent a standalone page anchor. [verified]
@@ -96,7 +101,7 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 - Normalization is idempotent by reference: an already-normalized page and sections retain their identities, while only changed levels are copied.
 - Malformed or base-enum-invalid sections are never discarded; quarantine retains the exact raw payload under `__rawSection` while supplying the same safe layout and minimum fields as the flag-off Zod recovery path.
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.
-- Supported content arrays receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved.
+- Supported content arrays plus page-level `social_links`/`footer_links` receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved. Coverage includes downloads, enhanced gallery images, custom details, and form fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

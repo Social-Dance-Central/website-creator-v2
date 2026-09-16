@@ -44,7 +44,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
   };
 
   const addLink = () => {
-    save([...links, { label: "", type: "url", target: "" }]);
+    save([...links, { id: crypto.randomUUID(), label: "", type: "url", target: "" }]);
   };
 
   const updateLink = (index: number, field: keyof FooterLink, value: string) => {

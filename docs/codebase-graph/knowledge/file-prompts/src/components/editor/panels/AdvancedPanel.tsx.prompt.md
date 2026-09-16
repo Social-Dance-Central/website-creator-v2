@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Advanced admin panel wiring import, ownership, collaborators, GitHub, tracking, media, and colour controls; protected GitHub changes are persisted through the authenticated admin RPC.",
   "confidence": "verified",
-  "reviewed_hash": "2179d31831d7",
+  "reviewed_hash": "096262ad825c",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="2179d31831d7" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="096262ad825c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,9 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::setPageGithubRepository (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
@@ -67,6 +69,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -96,7 +99,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
 - GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
-- The GitHub field updates the editor snapshot immediately, then persists on blur through `setPageGithubRepository`; this authenticated RPC is the authority for the protected column because service-role collaboration projection intentionally cannot impersonate an admin.
+- In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. On blur it persists through `setPageGithubRepository`, whose authenticated admin check owns the protected column. Legacy mode still mirrors the field into the editor snapshot.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

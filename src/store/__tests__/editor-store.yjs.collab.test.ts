@@ -17,6 +17,7 @@ import * as Y from "yjs";
 const mocks = vi.hoisted(() => ({
   providers: [] as Array<{ configuration: Record<string, unknown>; destroy: ReturnType<typeof vi.fn> }>,
   snapshots: new Map<string, { update: Uint8Array; authorityEpoch: number | null }>(),
+  authorityEpoch: 1,
 }));
 
 vi.mock("@hocuspocus/provider", () => {
@@ -48,6 +49,7 @@ import {
 } from "@/store/editor-store.yjs";
 import { saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
 import { getCollabStore } from "@/store/editor-store.shared";
+import { pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
 import type { Page } from "@/types";
 
 function pageWith(id: string, sectionIds: string[]): Page {
@@ -67,13 +69,22 @@ function pageWith(id: string, sectionIds: string[]): Page {
   } as Page;
 }
 
+async function waitForProviderCount(count: number): Promise<void> {
+  await vi.waitFor(() => { expect(mocks.providers).toHaveLength(count); });
+}
+
 describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-deletion guard)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.authorityEpoch = 1;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ authorityEpoch: mocks.authorityEpoch }),
+    }));
     mocks.providers.length = 0;
     mocks.snapshots.clear();
   });
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   it("empties the doc when connecting to a DIFFERENT page (no section bleed)", async () => {
     const store = createYjsEditorStore();
@@ -82,6 +93,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
     // Connected to page A, with A's sections hydrated into the shared doc.
     void collab!.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1", "a2"]));
     expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["a1", "a2"]);
 
@@ -89,8 +101,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     // into B's room. (B's own content would arrive from the server afterwards;
     // the provider is mocked here, so the doc is simply left empty.)
     void collab!.getState().connect({ pageId: "page-B", token: "t" });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(2);
 
     const sectionsAfter = store.getState().page?.sections ?? [];
     expect(sectionsAfter).toHaveLength(0);
@@ -103,8 +114,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     const collab = getCollabStore(store);
 
     void collab!.getState().connect({ pageId: "page-A", token: "t" });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1", "a2"]));
 
     // Reconnect to the SAME page (e.g. after a dropped socket) — content stays.
@@ -113,14 +123,42 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["a1", "a2"]);
   });
 
+  it("rebuilds the doc before joining a newer generation of the same page", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    store.getState().setPage(pageWith("page-A", ["old-generation"]));
+
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onAuthenticationFailed: (payload: { reason: string }) => void;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    firstProvider.onSynced({ state: true });
+    await firstConnection;
+    firstProvider.onAuthenticationFailed({ reason: "authority generation changed" });
+    mocks.authorityEpoch = 2;
+
+    void collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(2);
+
+    const secondProvider = mocks.providers[1]!.configuration as {
+      document: Y.Doc;
+      name: string;
+    };
+    expect(secondProvider.name).toBe("page-A:2");
+    expect(secondProvider.document.getArray("sections")).toHaveLength(0);
+    expect(store.getState().page?.sections).toEqual([]);
+  });
+
   it("blocks a page switch when pending edits cannot be stored durably", async () => {
     const store = createYjsEditorStore();
     const collab = getCollabStore(store)!;
     const user = { id: "user-1" };
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1"]));
     const firstProvider = mocks.providers[0]!.configuration as {
       onUnsyncedChanges: (payload: { number: number }) => void;
@@ -144,8 +182,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     const user = { id: "user-1" };
 
     void collab.getState().connect({ pageId: "page-A", token: "t", user });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
     store.getState().setPage(pageWith("page-A", ["a1"]));
     const firstProvider = mocks.providers[0]!.configuration as {
       onUnsyncedChanges: (payload: { number: number }) => void;
@@ -156,9 +193,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
     void collab.getState().connect({ pageId: "page-B", token: "t", user });
     void collab.getState().connect({ pageId: "page-A", token: "t", user });
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(2);
 
     const reconnect = mocks.providers.at(-1)!.configuration as {
       document: Y.Doc;
@@ -187,8 +222,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       token: "t",
       user: { id: "user-1" },
     });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
     const provider = mocks.providers[0]!.configuration as {
       document: Y.Doc;
       onSynced: (payload: { state: boolean }) => void;
@@ -212,8 +246,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       token: "t",
       user: { id: "user-1" },
     });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
     const provider = mocks.providers[0]!.configuration as {
       document: Y.Doc;
       onSynced: (payload: { state: boolean }) => void;
@@ -240,13 +273,59 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().saveStatus).toBe("clean");
   });
 
+  it("preserves an item edit concurrent with a gallery reorder through real store actions", async () => {
+    const leftStore = createYjsEditorStore();
+    const rightStore = createYjsEditorStore();
+    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(2);
+    const leftProvider = mocks.providers[0]!.configuration as { document: Y.Doc };
+    const rightProvider = mocks.providers[1]!.configuration as { document: Y.Doc };
+    const page = pageWith("page-A", ["gallery"]);
+    page.sections![0]!.content = {
+      enhancedGalleryImages: [
+        { id: "image-a", url: "a.jpg", caption: "old-a" },
+        { id: "image-b", url: "b.jpg", caption: "old-b" },
+      ],
+    };
+    const seed = Y.encodeStateAsUpdate(pageToYDoc(page));
+    Y.applyUpdate(leftProvider.document, seed);
+    Y.applyUpdate(rightProvider.document, seed);
+    leftStore.getState().updateSectionContent("gallery", {
+      enhancedGalleryImages: [
+        { id: "image-a", url: "a.jpg", caption: "edited-a" },
+        { id: "image-b", url: "b.jpg", caption: "old-b" },
+      ],
+    });
+    rightStore.getState().updateSectionContent("gallery", {
+      enhancedGalleryImages: [
+        { id: "image-b", url: "b.jpg", caption: "old-b" },
+        { id: "image-a", url: "a.jpg", caption: "old-a" },
+      ],
+    });
+
+    // Capture both peers' independent deltas before either peer sees the other
+    // update. This models the updates that cross on the wire while offline.
+    const leftDelta = Y.encodeStateAsUpdate(leftProvider.document);
+    const rightDelta = Y.encodeStateAsUpdate(rightProvider.document);
+    Y.applyUpdate(leftProvider.document, rightDelta);
+    Y.applyUpdate(rightProvider.document, leftDelta);
+
+    const leftContent = leftStore.getState().page?.sections?.[0]?.content as Record<string, unknown>;
+    const rightContent = rightStore.getState().page?.sections?.[0]?.content as Record<string, unknown>;
+    const leftImages = leftContent.enhancedGalleryImages as Array<{ id: string; caption: string }>;
+    const rightImages = rightContent.enhancedGalleryImages as Array<{ id: string; caption: string }>;
+    expect(leftImages).toEqual(rightImages);
+    expect(leftImages.map((image) => image.id)).toEqual(["image-b", "image-a"]);
+    expect(leftImages.find((image) => image.id === "image-a")?.caption).toBe("edited-a");
+  });
+
   it("rejects an initial connection that never syncs instead of loading forever", async () => {
     vi.useFakeTimers();
     const store = createYjsEditorStore();
     const collab = getCollabStore(store)!;
     const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
-    await Promise.resolve();
-    await Promise.resolve();
+    await waitForProviderCount(1);
 
     const rejected = expect(connection).rejects.toThrow("did not respond");
     await vi.advanceTimersByTimeAsync(COLLAB_INITIAL_CONNECT_TIMEOUT_MS);

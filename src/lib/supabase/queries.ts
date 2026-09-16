@@ -271,6 +271,17 @@ export async function setPageGithubRepository(pageId: string, repoName: string):
   if (error) throw new Error(error.message || "Couldn't save the repository setting.");
 }
 
+/** Load the protected GitHub target outside the collaboration Y.Doc. */
+export async function getPageGithubRepository(pageId: string): Promise<string> {
+  const { data, error } = await getSupabaseClient()
+    .from("pages_v2")
+    .select("github_repo_name")
+    .eq("id", pageId)
+    .single();
+  if (error) throw new Error(error.message || "Couldn't load the repository setting.");
+  return typeof data.github_repo_name === "string" ? data.github_repo_name : "";
+}
+
 /**
  * Persist the whole page through the versioned `save_full_page_v2` RPC and
  * return the new revision.

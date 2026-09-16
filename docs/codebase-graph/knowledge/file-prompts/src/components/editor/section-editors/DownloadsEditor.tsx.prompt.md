@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "9b2b1cd62915",
+  "reviewed_hash": "2572b51e7dd4",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="9b2b1cd62915" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="2572b51e7dd4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,7 +81,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content field: `files` (DownloadFile[]: {name, url, fileName, fileSize, fileType, description?}). Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is derived from `ALLOWED_FILE_TYPES` (exported by `src/lib/media-upload.ts`) — a single source of truth shared with the client-side upload guard — rather than a hand-typed string. The server's presign allow-list (`ALLOWED_CONTENT_TYPES` in `server/web/routes/media.ts`) is kept in parity with the client set (minus svg, which is routed to a separate sanitized endpoint) by `src/lib/__tests__/upload-allowlist-parity.test.ts`. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
+Writes content field: `files` (DownloadFile[]: {id?, name, url, fileName, fileSize, fileType, description?}). Newly uploaded or URL-added files receive a stable UUID for per-item Yjs reconciliation. Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is derived from `ALLOWED_FILE_TYPES` (exported by `src/lib/media-upload.ts`) — a single source of truth shared with the client-side upload guard — rather than a hand-typed string. The server's presign allow-list (`ALLOWED_CONTENT_TYPES` in `server/web/routes/media.ts`) is kept in parity with the client set (minus svg, which is routed to a separate sanitized endpoint) by `src/lib/__tests__/upload-allowlist-parity.test.ts`. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -10,16 +10,18 @@ import type { Hocuspocus } from "@hocuspocus/server";
 import {
   extractBearerToken,
   createCollabServer,
+  createPageOperationSerializer,
   isValidPageId,
   makeFlushHandler,
   makeActiveConnectionReauthorization,
   makeBeforeHandleMessage,
+  makeAuthorizePage,
   makeOnAuthenticate,
   makeOnLoadDocument,
   makeOnRequest,
   makeOnStoreDocument,
   FLUSH_PATH,
-  type AuthorizeFn,
+  type AuthorizePageFn,
   type CollabContext,
   type FlushProjectFn,
   type GetDocumentFn,
@@ -28,6 +30,8 @@ import {
 import type { ProjectionResult } from "../projection.js";
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
+const AUTHORITY_EPOCH = 1;
+const ROOM_NAME = `${PAGE_ID}:${String(AUTHORITY_EPOCH)}`;
 const USER_ID = "22222222-2222-2222-2222-222222222222";
 
 // ---------------------------------------------------------------------------
@@ -49,6 +53,13 @@ function makeClient(opts: {
   return { client, getUser, rpc };
 }
 
+function makeAuthenticator(client: SupabaseClient) {
+  return makeOnAuthenticate({
+    authorizePage: makeAuthorizePage({ client }),
+    getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+  });
+}
+
 describe("isValidPageId", () => {
   it("accepts a strict uuid and rejects anything else", () => {
     expect(isValidPageId(PAGE_ID)).toBe(true);
@@ -63,14 +74,16 @@ describe("isValidPageId", () => {
 describe("makeOnAuthenticate — the gate (fails closed)", () => {
   it("valid token + authorized ⇒ returns context { userId }", async () => {
     const { client, getUser, rpc } = makeClient({});
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
-    const ctx = await onAuthenticate({ token: "good-token", documentName: PAGE_ID });
+    const ctx = await onAuthenticate({ token: "good-token", documentName: ROOM_NAME });
 
     expect(ctx).toEqual({
       userId: USER_ID,
       accessToken: "good-token",
       authorizedAt: expect.any(Number),
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
     });
     expect(getUser).toHaveBeenCalledWith("good-token");
     expect(rpc).toHaveBeenCalledWith("user_can_edit_page", {
@@ -81,9 +94,9 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
 
   it("absent token ⇒ reject (no getUser/rpc call)", async () => {
     const { client, getUser, rpc } = makeClient({});
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
-    await expect(onAuthenticate({ token: "", documentName: PAGE_ID })).rejects.toThrow();
+    await expect(onAuthenticate({ token: "", documentName: ROOM_NAME })).rejects.toThrow();
     expect(getUser).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -92,20 +105,20 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
     const { client, rpc } = makeClient({
       getUser: { data: null, error: { message: "invalid JWT" } },
     });
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
     await expect(
-      onAuthenticate({ token: "bad-token", documentName: PAGE_ID }),
+      onAuthenticate({ token: "bad-token", documentName: ROOM_NAME }),
     ).rejects.toThrow();
     expect(rpc).not.toHaveBeenCalled();
   });
 
   it("valid token but user_can_edit_page=false ⇒ reject", async () => {
     const { client } = makeClient({ canEdit: { data: false, error: null } });
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
     await expect(
-      onAuthenticate({ token: "good-token", documentName: PAGE_ID }),
+      onAuthenticate({ token: "good-token", documentName: ROOM_NAME }),
     ).rejects.toThrow();
   });
 
@@ -113,16 +126,16 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
     const { client } = makeClient({
       canEdit: { data: null, error: { message: "boom" } },
     });
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
     await expect(
-      onAuthenticate({ token: "good-token", documentName: PAGE_ID }),
+      onAuthenticate({ token: "good-token", documentName: ROOM_NAME }),
     ).rejects.toThrow();
   });
 
   it("non-uuid documentName ⇒ reject BEFORE any DB/network call", async () => {
     const { client, getUser, rpc } = makeClient({});
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
     await expect(
       onAuthenticate({ token: "good-token", documentName: "../secret-room" }),
@@ -136,10 +149,22 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
     const { client } = makeClient({
       getUser: { data: null, error: { message: "SECRET internal detail" } },
     });
-    const onAuthenticate = makeOnAuthenticate({ client });
+    const onAuthenticate = makeAuthenticator(client);
 
     await expect(
-      onAuthenticate({ token: "bad-token", documentName: PAGE_ID }),
+      onAuthenticate({ token: "bad-token", documentName: ROOM_NAME }),
+    ).rejects.toThrow("Unauthorized");
+  });
+
+  it("rejects a stale generation before the client can join or sync the room", async () => {
+    const { client } = makeClient({});
+    const onAuthenticate = makeOnAuthenticate({
+      authorizePage: makeAuthorizePage({ client }),
+      getActiveAuthorityEpoch: async () => 2,
+    });
+
+    await expect(
+      onAuthenticate({ token: "good-token", documentName: ROOM_NAME }),
     ).rejects.toThrow("Unauthorized");
   });
 });
@@ -149,6 +174,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     const { client, rpc } = makeClient({ canEdit: { data: false, error: null } });
     const beforeHandleMessage = makeBeforeHandleMessage({
       client,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
       reauthorizeMs: 5_000,
       now: () => 10_000,
     });
@@ -156,9 +182,11 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
       userId: USER_ID,
       accessToken: "validated-token",
       authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
     };
 
-    await expect(beforeHandleMessage({ documentName: PAGE_ID, context })).rejects.toThrow(
+    await expect(beforeHandleMessage({ documentName: ROOM_NAME, context })).rejects.toThrow(
       "Unauthorized",
     );
     expect(rpc).toHaveBeenCalledWith("user_can_edit_page", {
@@ -171,6 +199,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     const { client, getUser, rpc } = makeClient({});
     const beforeHandleMessage = makeBeforeHandleMessage({
       client,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
       reauthorizeMs: 5_000,
       now: () => 10_000,
     });
@@ -178,9 +207,11 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
       userId: USER_ID,
       accessToken: "validated-token",
       authorizedAt: 9_000,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
     };
 
-    await beforeHandleMessage({ documentName: PAGE_ID, context });
+    await beforeHandleMessage({ documentName: ROOM_NAME, context });
     expect(getUser).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -191,17 +222,33 @@ describe("makeOnLoadDocument", () => {
     // Encode a source doc, then hydrate a fresh document from its bytes.
     const source = new Y.Doc();
     source.getMap("page").set("title", "Hydrated Home");
+    source.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
     const bytes = Y.encodeStateAsUpdate(source);
 
     const load = vi.fn(async () => bytes);
     const onLoadDocument = makeOnLoadDocument({ load });
 
     const document = new Y.Doc();
-    const result = await onLoadDocument({ documentName: PAGE_ID, document });
+    const result = await onLoadDocument({ documentName: ROOM_NAME, document });
 
     expect(load).toHaveBeenCalledWith(PAGE_ID);
     expect(result).toBe(document);
     expect(document.getMap("page").get("title")).toBe("Hydrated Home");
+  });
+
+  it("rejects bytes from a different authority generation before applying them", async () => {
+    const stale = new Y.Doc();
+    stale.getMap("__collab_authority").set("epoch", 1);
+    stale.getMap("page").set("title", "stale");
+    const document = new Y.Doc();
+    const onLoadDocument = makeOnLoadDocument({
+      load: async () => Y.encodeStateAsUpdate(stale),
+    });
+
+    await expect(
+      onLoadDocument({ documentName: `${PAGE_ID}:2`, document }),
+    ).rejects.toThrow("Unauthorized");
+    expect(document.getMap("page").get("title")).toBeUndefined();
   });
 });
 
@@ -226,7 +273,7 @@ describe("makeOnStoreDocument", () => {
     const document = new Y.Doc();
     document.getMap("page").set("title", "Stored Home");
 
-    await onStoreDocument({ documentName: PAGE_ID, document });
+    await onStoreDocument({ documentName: ROOM_NAME, document });
 
     expect(persist).toHaveBeenCalledTimes(1);
     const [pageId, update] = persist.mock.calls[0]!;
@@ -251,7 +298,7 @@ describe("makeOnStoreDocument", () => {
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
     const document = new Y.Doc();
-    await onStoreDocument({ documentName: PAGE_ID, document });
+    await onStoreDocument({ documentName: ROOM_NAME, document });
 
     expect(order).toEqual(["persist", "project"]);
     expect(project).toHaveBeenCalledTimes(1);
@@ -271,7 +318,7 @@ describe("makeOnStoreDocument", () => {
     });
     const project = vi.fn<FlushProjectFn>(written);
 
-    await makeOnStoreDocument({ persist, project })({ documentName: PAGE_ID, document });
+    await makeOnStoreDocument({ persist, project })({ documentName: ROOM_NAME, document });
 
     const durable = new Y.Doc();
     Y.applyUpdate(durable, persisted!);
@@ -286,7 +333,7 @@ describe("makeOnStoreDocument", () => {
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
     const { doc, broadcasts } = docWithBroadcast();
-    await onStoreDocument({ documentName: PAGE_ID, document: doc });
+    await onStoreDocument({ documentName: ROOM_NAME, document: doc });
 
     expect(broadcasts).toHaveLength(1);
     expect(JSON.parse(broadcasts[0]!)).toEqual({
@@ -306,7 +353,7 @@ describe("makeOnStoreDocument", () => {
     const onStoreDocument = makeOnStoreDocument({ persist, project });
 
     const { doc, broadcasts } = docWithBroadcast();
-    await onStoreDocument({ documentName: PAGE_ID, document: doc });
+    await onStoreDocument({ documentName: ROOM_NAME, document: doc });
 
     expect(JSON.parse(broadcasts[0]!)).toEqual({
       type: "sync-health",
@@ -328,7 +375,7 @@ describe("makeOnStoreDocument", () => {
     const { doc, broadcasts } = docWithBroadcast();
     // The just-persisted binary must survive a projection failure — no throw.
     await expect(
-      onStoreDocument({ documentName: PAGE_ID, document: doc }),
+      onStoreDocument({ documentName: ROOM_NAME, document: doc }),
     ).resolves.toBeUndefined();
     expect(persist).toHaveBeenCalledTimes(1);
     expect(JSON.parse(broadcasts[0]!)).toEqual({
@@ -354,7 +401,7 @@ describe("makeOnStoreDocument", () => {
 
     const { doc, broadcasts } = docWithBroadcast();
     await expect(
-      onStoreDocument({ documentName: PAGE_ID, document: doc }),
+      onStoreDocument({ documentName: ROOM_NAME, document: doc }),
     ).rejects.toThrow("persist boom");
     expect(persist).toHaveBeenCalledTimes(3);
     expect(retrySleep.mock.calls).toEqual([[10], [20]]);
@@ -392,26 +439,28 @@ describe("persistence failure lifecycle", () => {
       userId: USER_ID,
       accessToken: "token",
       authorizedAt: Date.now(),
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
     };
 
-    const connection = await server.hocuspocus.openDirectConnection(PAGE_ID, context);
+    const connection = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
     await connection.transact((document) => {
       document.getMap("meta").set("title", "Unpersisted edit");
     });
     await connection.disconnect({ unloadImmediately: false });
     await new Promise((resolve) => { setTimeout(resolve, 20); });
 
-    expect(server.hocuspocus.documents.has(PAGE_ID)).toBe(true);
+    expect(server.hocuspocus.documents.has(ROOM_NAME)).toBe(true);
     // The hook performs its bounded three attempts; Hocuspocus may invoke the
     // failed store hook again while retaining the document for recovery.
     expect(persistAttempts).toBeGreaterThanOrEqual(3);
-    expect(server.hocuspocus.documents.get(PAGE_ID)?.getMap("meta").get("title"))
+    expect(server.hocuspocus.documents.get(ROOM_NAME)?.getMap("meta").get("title"))
       .toBe("Unpersisted edit");
 
     // Make cleanup durable so this test does not intentionally leave a retained
     // document/timer alive after proving the failure behavior.
     failPersistence = false;
-    const cleanup = await server.hocuspocus.openDirectConnection(PAGE_ID, context);
+    const cleanup = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
     await cleanup.disconnect();
     await server.destroy();
   });
@@ -427,17 +476,19 @@ describe("idle active-session authorization", () => {
       userId: USER_ID,
       accessToken: "token",
       authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
     };
 
     lifecycle.connected({
       socketId: "socket-1",
-      documentName: PAGE_ID,
+      documentName: ROOM_NAME,
       context,
       connection: { close },
     });
     await vi.advanceTimersByTimeAsync(1_000);
 
-    expect(reauthorize).toHaveBeenCalledWith({ documentName: PAGE_ID, context });
+    expect(reauthorize).toHaveBeenCalledWith({ documentName: ROOM_NAME, context });
     expect(close).toHaveBeenCalledWith({ code: 4403, reason: "Authorization revoked" });
 
     lifecycle.disconnected({ socketId: "socket-1" });
@@ -464,23 +515,25 @@ describe("extractBearerToken", () => {
 });
 
 describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
-  const okAuthorize: AuthorizeFn = async () => ({
-    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(),
+  const okAuthorize: AuthorizePageFn = async () => ({
+    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
   });
-  const denyAuthorize: AuthorizeFn = async () => {
+  const denyAuthorize: AuthorizePageFn = async () => {
     throw new Error("Unauthorized");
   };
 
   function deps(overrides: {
-    authorize?: AuthorizeFn;
+    authorizePage?: AuthorizePageFn;
     getDoc?: GetDocumentFn;
     persist?: PersistDocumentFn;
     project?: FlushProjectFn;
   }) {
     const doc = new Y.Doc();
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
     return {
       doc,
-      authorize: vi.fn<AuthorizeFn>(overrides.authorize ?? okAuthorize),
+      authorizePage: vi.fn<AuthorizePageFn>(overrides.authorizePage ?? okAuthorize),
+      getActiveAuthorityEpoch: vi.fn(async () => AUTHORITY_EPOCH),
       getDoc: vi.fn<GetDocumentFn>(overrides.getDoc ?? (async () => doc)),
       persist: vi.fn<PersistDocumentFn>(overrides.persist ?? (async () => {})),
       project: vi.fn<FlushProjectFn>(
@@ -490,16 +543,30 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
   }
 
   it("rejects an unauthorized caller with a generic 401 and touches no document", async () => {
-    const d = deps({ authorize: denyAuthorize });
+    const d = deps({ authorizePage: denyAuthorize });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "bad" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "bad" });
 
     expect(result).toEqual({ ok: false, httpStatus: 401, reason: "unauthorized" });
     // Fail-closed: never resolve/persist/project a document for a rejected caller.
     expect(d.getDoc).not.toHaveBeenCalled();
     expect(d.persist).not.toHaveBeenCalled();
     expect(d.project).not.toHaveBeenCalled();
+  });
+
+  it("rejects a generation that changes while the flush waits for the page queue", async () => {
+    const d = deps({});
+    d.getActiveAuthorityEpoch
+      .mockResolvedValueOnce(AUTHORITY_EPOCH)
+      .mockResolvedValueOnce(AUTHORITY_EPOCH + 1);
+    const flush = makeFlushHandler(d);
+
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "stale-generation" });
+    expect(d.getDoc).not.toHaveBeenCalled();
+    expect(d.persist).not.toHaveBeenCalled();
   });
 
   it("on written projection: persists the live binary THEN projects, returns ok+version", async () => {
@@ -510,10 +577,10 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "good" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
 
     expect(result).toEqual({ ok: true, version: 42 });
-    expect(d.authorize).toHaveBeenCalledWith({ token: "good", documentName: PAGE_ID });
+    expect(d.authorizePage).toHaveBeenCalledWith({ token: "good", pageId: PAGE_ID });
     // Order is load-bearing: durable binary first, then the derived projection.
     expect(order).toEqual(["persist", "project"]);
     const projected = d.project.mock.calls[0]![1];
@@ -527,7 +594,7 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "good" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
 
     expect(result).toEqual({ ok: false, httpStatus: 409, reason: "empty-sections" });
   });
@@ -538,7 +605,7 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "good" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
 
     expect(result).toEqual({ ok: false, httpStatus: 502, reason: "save-failed" });
   });
@@ -547,7 +614,7 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     const d = deps({ getDoc: async () => null });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "good" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
 
     expect(result).toEqual({ ok: false, httpStatus: 500, reason: "no-document" });
     expect(d.project).not.toHaveBeenCalled();
@@ -559,27 +626,72 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     });
     const flush = makeFlushHandler(d);
 
-    const result = await flush({ pageId: PAGE_ID, token: "good" });
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
 
     expect(result).toEqual({ ok: false, httpStatus: 500, reason: "flush-failed" });
+  });
+
+  it("serializes a delayed store with publish so an older snapshot cannot overwrite NEW", async () => {
+    const serialize = createPageOperationSerializer();
+    const document = new Y.Doc();
+    document.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    document.getMap("page").set("title", "OLD");
+    let persisted = new Uint8Array();
+    let callCount = 0;
+    let releaseFirst!: () => void;
+    const firstBlocked = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    let firstStarted!: () => void;
+    const firstStartedPromise = new Promise<void>((resolve) => { firstStarted = resolve; });
+    const persist: PersistDocumentFn = async (_pageId, update) => {
+      callCount += 1;
+      if (callCount === 1) {
+        firstStarted();
+        await firstBlocked;
+      }
+      persisted = update.slice();
+    };
+    const project: FlushProjectFn = async () => ({ status: "written", version: 1 });
+    const storePromise = makeOnStoreDocument({ persist, project, serialize })({
+      documentName: ROOM_NAME,
+      document,
+    });
+    await firstStartedPromise;
+
+    document.getMap("page").set("title", "NEW");
+    const flushPromise = makeFlushHandler({
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      getDoc: async () => document,
+      persist,
+      project,
+      serialize,
+    })({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    releaseFirst();
+    await Promise.all([storePromise, flushPromise]);
+    const durable = new Y.Doc();
+    Y.applyUpdate(durable, persisted);
+    expect(durable.getMap("page").get("title")).toBe("NEW");
   });
 });
 
 describe("makeOnRequest — CORS on POST /api/flush", () => {
   const ALLOWED_ORIGIN = "http://localhost:8095";
   const DISALLOWED_ORIGIN = "http://evil.example";
-  const okAuthorize: AuthorizeFn = async () => ({
-    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(),
+  const okAuthorize: AuthorizePageFn = async () => ({
+    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
   });
 
   function makeRequest(overrides: {
     method?: string;
     origin?: string;
     authorization?: string;
+    url?: string;
   }): IncomingMessage {
     return {
       method: overrides.method ?? "POST",
-      url: `${FLUSH_PATH}?pageId=${PAGE_ID}`,
+      url: overrides.url
+        ?? `${FLUSH_PATH}?pageId=${PAGE_ID}&authorityEpoch=${String(AUTHORITY_EPOCH)}`,
       headers: {
         ...(overrides.origin ? { origin: overrides.origin } : {}),
         ...(overrides.authorization ? { authorization: overrides.authorization } : {}),
@@ -607,12 +719,71 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
   function makeInstance(doc: Y.Doc): Hocuspocus<CollabContext> {
     // resolveLiveDoc checks instance.documents.get(pageId) first — a live room
     // avoids the openDirectConnection fallback entirely for this test.
-    return { documents: new Map([[PAGE_ID, doc]]) } as unknown as Hocuspocus<CollabContext>;
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    return { documents: new Map([[ROOM_NAME, doc]]) } as unknown as Hocuspocus<CollabContext>;
   }
+
+  const requestDeps = () => ({
+    authorizePage: okAuthorize,
+    getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+    load: async () => {
+      const doc = new Y.Doc();
+      doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+      return Y.encodeStateAsUpdate(doc);
+    },
+  });
+
+  it("bootstraps an authorized session with the persisted authority generation", async () => {
+    const dependencies = requestDeps();
+    const onRequest = makeOnRequest({
+      ...dependencies,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer good",
+        url: `/api/session?pageId=${PAGE_ID}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(200);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, authorityEpoch: AUTHORITY_EPOCH }));
+  });
+
+  it("returns 503 rather than misreporting a session storage failure as unauthorized", async () => {
+    const dependencies = requestDeps();
+    const onRequest = makeOnRequest({
+      ...dependencies,
+      load: async () => { throw new Error("database unavailable"); },
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        authorization: "Bearer good",
+        url: `/api/session?pageId=${PAGE_ID}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(503);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: false, reason: "session-unavailable" }));
+  });
 
   it("OPTIONS preflight from an allowed origin returns 204 + CORS headers and short-circuits", async () => {
     const onRequest = makeOnRequest({
-      authorize: okAuthorize,
+      ...requestDeps(),
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),
@@ -638,7 +809,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
   it("OPTIONS preflight from a disallowed origin gets 204 with NO Access-Control-Allow-Origin (fail closed)", async () => {
     const onRequest = makeOnRequest({
-      authorize: okAuthorize,
+      ...requestDeps(),
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),
@@ -660,7 +831,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
   it("POST from an allowed origin includes Access-Control-Allow-Origin on the JSON response", async () => {
     const onRequest = makeOnRequest({
-      authorize: okAuthorize,
+      ...requestDeps(),
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 5 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),
@@ -683,7 +854,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
   it("POST from a disallowed origin gets NO Access-Control-Allow-Origin header, response still written (fail closed)", async () => {
     const onRequest = makeOnRequest({
-      authorize: okAuthorize,
+      ...requestDeps(),
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 5 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),
@@ -707,7 +878,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
 
   it("a non-flush path falls through untouched regardless of Origin", async () => {
     const onRequest = makeOnRequest({
-      authorize: okAuthorize,
+      ...requestDeps(),
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),

@@ -14,7 +14,12 @@ const ITEM_ARRAY_KEYS = new Set([
   "links",
   "testimonials",
   "tiers",
+  "files",
+  "enhancedGalleryImages",
+  "customDetails",
+  "fields",
 ]);
+const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links"]);
 const SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);
 const OPTIONAL_ENUMS: ReadonlyArray<readonly [string, ReadonlySet<unknown>]> = [
   ["card_style", new Set(["default", "borderless"])],
@@ -56,6 +61,24 @@ function stableItemIds(content: Record<string, unknown>): Record<string, unknown
     );
     if (items.some((item, index) => item !== sourceItems[index])) {
       if (next === content) next = { ...content };
+      next[key] = items;
+    }
+  }
+  return next;
+}
+
+function stablePageItemIds(page: NormalizedPageLike): NormalizedPageLike {
+  let next = page;
+  for (const key of PAGE_ITEM_ARRAY_KEYS) {
+    const value = page[key];
+    if (!Array.isArray(value)) continue;
+    const items = value.map((item: unknown): unknown =>
+      isRecord(item) && typeof item.id !== "string"
+        ? { ...item, id: crypto.randomUUID() }
+        : item,
+    );
+    if (items.some((item, index) => item !== value[index])) {
+      if (next === page) next = { ...page };
       next[key] = items;
     }
   }
@@ -168,7 +191,10 @@ function normalizeSections(rawSections: unknown[]): NormalizedSectionLike[] {
 
 /** Normalize legacy nodes/item ids and losslessly quarantine unusable sections. */
 export function normalizePageForYDoc(page: NormalizedPageLike): NormalizedPageLike {
-  if (!Array.isArray(page.sections)) return { ...page, sections: [] };
-  const sections = normalizeSections(page.sections);
-  return sections === page.sections ? page : { ...page, sections };
+  const withPageItemIds = stablePageItemIds(page);
+  if (!Array.isArray(withPageItemIds.sections)) return { ...withPageItemIds, sections: [] };
+  const sections = normalizeSections(withPageItemIds.sections);
+  return sections === withPageItemIds.sections
+    ? withPageItemIds
+    : { ...withPageItemIds, sections };
 }

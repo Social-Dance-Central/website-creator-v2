@@ -45,6 +45,7 @@ import { isQuarantinedSection } from "@/schemas/section";
 import {
   applyPageToYDoc,
   sectionToYMap,
+  setStructuredMapValue,
   structuredRecordToYMap,
   syncSectionYMap,
   syncStructuredMap,
@@ -55,6 +56,7 @@ import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
 import {
   createCollabProvider,
+  fetchCollabSession,
   type CollabProviderHandle,
 } from "@/lib/editor/yjs/collab-provider";
 import {
@@ -397,14 +399,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             sy.set("content", content);
           }
           for (const [key, value] of Object.entries(contentUpdates)) {
-            if (value === undefined) content.delete(key);
-            else if (isRecord(value)) {
-              const nested = content.get(key);
-              if (nested instanceof Y.Map) syncStructuredMap(nested, value);
-              else {
-                content.set(key, structuredRecordToYMap(value));
-              }
-            } else content.set(key, value);
+            setStructuredMapValue(content, key, value);
           }
         }, LOCAL_ORIGIN);
         commitLocalEdit();
@@ -567,7 +562,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             } else if (value === undefined) {
               ymeta.delete(key);
             } else {
-              ymeta.set(key, value);
+              setStructuredMapValue(ymeta, key, value);
             }
           }
         }, LOCAL_ORIGIN);
@@ -673,12 +668,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   // later block until synced (not built here).
   let collabHandle: CollabProviderHandle | null = null;
   let collabPageId: string | null = null;
+  let collabAuthorityEpoch: number | null = null;
   let requestedPageId: string | null = null;
   let cancelPendingConnect: (() => void) | null = null;
   let connectGeneration = 0;
 
   const collab = createStore<CollabState>((setCollab, getCollab) => ({
     status: "idle",
+    authorityEpoch: null,
     synced: false,
     error: null,
     presence: [],
@@ -723,6 +720,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           throw new Error(message);
         }
         if (generation !== connectGeneration) return;
+        let session: { authorityEpoch: number };
+        try {
+          session = await fetchCollabSession({ pageId, token, url });
+        } catch (err) {
+          const message = err instanceof Error
+            ? err.message
+            : "Failed to establish a collaboration session";
+          setCollab({ status: "error", synced: false, error: message });
+          throw new Error(message);
+        }
+        if (generation !== connectGeneration) return;
         if (collabHandle) {
           collabHandle.destroy();
           collabHandle = null;
@@ -730,12 +738,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // A different page gets a fresh clientID so prior struct/tombstone
         // history cannot contaminate its room. Same-page reconnect preserves
         // the current doc and its offline edits.
-        if (pageBeingLeft !== null && pageBeingLeft !== pageId) recreateDoc();
+        if ((pageBeingLeft !== null && pageBeingLeft !== pageId)
+          || (collabAuthorityEpoch !== null
+            && collabAuthorityEpoch !== session.authorityEpoch)) {
+          recreateDoc();
+        }
+        doc.getMap(AUTHORITY_MAP).set(AUTHORITY_EPOCH_KEY, session.authorityEpoch);
         collabPageId = pageId;
+        collabAuthorityEpoch = session.authorityEpoch;
         const nextOfflineKey = offlineDocumentKey(user?.id, pageId);
         offlineKey = nextOfflineKey;
         setCollab({
           status: "connecting",
+          authorityEpoch: session.authorityEpoch,
           synced: false,
           error: null,
           presence: [],
@@ -789,6 +804,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         try {
           collabHandle = createCollabProvider({
             pageId,
+            authorityEpoch: session.authorityEpoch,
             doc,
             token,
             url,
@@ -907,10 +923,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           collabHandle = null;
         }
         collabPageId = null;
+        collabAuthorityEpoch = null;
         requestedPageId = null;
         offlineKey = null;
         setCollab({
           status: "idle",
+          authorityEpoch: null,
           synced: false,
           error: null,
           presence: [],

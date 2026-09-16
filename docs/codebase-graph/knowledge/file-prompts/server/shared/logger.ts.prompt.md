@@ -44,9 +44,11 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/collab-server.ts::makeAuthorizePage (calls, medium)
 - <- server/collab/collab-server.ts::makeBeforeHandleMessage (calls, medium)
 - <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
 - <- server/collab/collab-server.ts::makeOnAuthenticate (calls, medium)
+- <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
 - <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
@@ -82,9 +84,7 @@
 - <- server/worker/services/webapp-generator.ts::extractChildPages (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
-- <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
-- <- server/collab/collab-server.ts (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- …and 29 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

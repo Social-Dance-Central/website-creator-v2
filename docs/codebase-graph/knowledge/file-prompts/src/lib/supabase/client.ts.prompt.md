@@ -56,6 +56,7 @@
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
+- <- src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - <- src/lib/supabase/queries.ts::getPageOwnerEmail (calls, medium)
 - <- src/lib/supabase/queries.ts::listCollaborators (calls, medium)
 - <- src/lib/supabase/queries.ts::listMyPages (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
-- <- src/pages/AuthCallback.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

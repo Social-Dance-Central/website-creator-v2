@@ -6,7 +6,7 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for Page<->Y.Doc materialization, nested CRDT reconciliation, and stable section identities/order shared by browser and server.",
   "confidence": "verified",
-  "reviewed_hash": "3b744c289f1e",
+  "reviewed_hash": "b1d1c7f031c0",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
@@ -34,6 +34,10 @@
     },
     "setMapValue": {
       "purpose": "Set, delete, or recursively reconcile one structured map key according to the incoming JSON value.",
+      "confidence": "verified"
+    },
+    "setStructuredMapValue": {
+      "purpose": "Set, delete, or recursively reconcile one arbitrary structured Y.Map value while preserving nested CRDT identities.",
       "confidence": "verified"
     },
     "structuredRecordToYMap": {
@@ -75,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="3b744c289f1e" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="b1d1c7f031c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,6 +97,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - [fn] structuredRecordToYMap (exported) — Convert a JSON record into a detached nested Y.Map/Y.Array tree while omitting undefined values. [verified]
 - [fn] syncStructuredArray — Reconcile an array into an existing Y.Array, preserving stable-id item maps and assigning logical item-order registers. [verified]
 - [fn] syncStructuredMap (exported) — Reconcile a JSON record into an existing nested Y.Map without rewriting unchanged leaves or child identities. [verified]
+- [fn] setStructuredMapValue (exported) — Set, delete, or recursively reconcile one arbitrary structured Y.Map value while preserving nested CRDT identities. [verified]
 - [fn] setMapValue — Set, delete, or recursively reconcile one structured map key according to the incoming JSON value. [verified]
 - [fn] syncSectionYMap (exported) — Reconcile a section into its existing Y.Map and nested content map without rewriting unchanged CRDT identities. [verified]
 - [fn] pageToYDoc (exported) — Build a fresh Y.Doc from a Page (delegates to applyPageToYDoc). [verified]
@@ -140,6 +145,8 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- SEMANTIC:BEGIN invariants -->
 - Schema: `meta` contains page fields other than sections; structured records are recursive Y.Maps and arrays are Y.Arrays whose record items retain independent CRDT identity. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
 - Logical section order is ascending `sort_order` with physical Y.Array position only as a tie-breaker. Reorders update ordering registers and preserve each section Y.Map identity, allowing concurrent field edits to survive.
+- Stable-id nested arrays reconcile each item Y.Map in place and store logical order in internal `__collab_order` registers. Field reconciliation preserves that register so an ordinary item edit does not race with a concurrent reorder.
+- `github_repo_name` is protected state and is excluded/removed from shared metadata; authenticated normalized-storage paths own it.
 - Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.
 - The re-exported `normalizePageForYDoc` is dependency-free and must run before first server hydration so flag-on and flag-off loading agree on legacy anchors, item IDs, and quarantine behavior.

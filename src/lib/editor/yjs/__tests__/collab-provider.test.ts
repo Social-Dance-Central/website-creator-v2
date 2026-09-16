@@ -32,13 +32,20 @@ vi.mock("@hocuspocus/provider", () => {
 });
 
 import {
-  createCollabProvider,
+  createCollabProvider as createRawCollabProvider,
+  fetchCollabSession,
   parseSyncHealthMessage,
   resolveCollabUrl,
   resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
 } from "@/lib/editor/yjs/collab-provider";
 import { colorForUserId } from "@/lib/editor/yjs/presence";
+
+function createCollabProvider(
+  options: Omit<Parameters<typeof createRawCollabProvider>[0], "authorityEpoch">,
+) {
+  return createRawCollabProvider({ ...options, authorityEpoch: 7 });
+}
 
 beforeEach(() => {
   instances.length = 0;
@@ -84,6 +91,41 @@ describe("resolveCollabHttpUrl", () => {
   });
 });
 
+describe("fetchCollabSession", () => {
+  it("opens the authenticated HTTP session and validates its authority generation", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ authorityEpoch: 9 }),
+    });
+
+    await expect(fetchCollabSession({
+      pageId: "page id",
+      token: async () => "fresh-token",
+      url: "wss://collab.example.com",
+      fetchImpl,
+    })).resolves.toEqual({ authorityEpoch: 9 });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://collab.example.com/api/session?pageId=page%20id",
+      { method: "POST", headers: { Authorization: "Bearer fresh-token" } },
+    );
+  });
+
+  it("rejects an invalid or failed session response", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ authorityEpoch: 0 }),
+    });
+    await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
+      .rejects.toThrow("invalid generation");
+  });
+
+  it("surfaces a temporary bootstrap outage separately from authorization failure", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
+      .rejects.toThrow("temporarily unavailable");
+  });
+});
+
 describe("createCollabProvider", () => {
   it("constructs the provider with the room name, doc, token, and resolved url", () => {
     const doc = new Y.Doc();
@@ -92,7 +134,7 @@ describe("createCollabProvider", () => {
 
     expect(instances).toHaveLength(1);
     const cfg = instances[0]!.configuration;
-    expect(cfg.name).toBe("page-uuid");
+    expect(cfg.name).toBe("page-uuid:7");
     expect(cfg.document).toBe(doc);
     expect(cfg.token).toBe(token);
     expect(cfg.url).toBe("wss://collab.example.com");

@@ -44,7 +44,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
   };
 
   const addLink = () => {
-    save([...links, { platform: "instagram", url: "" }]);
+    save([...links, { id: crypto.randomUUID(), platform: "instagram", url: "" }]);
   };
 
   const updateLink = (index: number, field: keyof SocialLink, value: string) => {

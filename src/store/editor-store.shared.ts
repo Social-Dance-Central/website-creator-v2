@@ -175,6 +175,8 @@ export type CollabConnection = "connecting" | "connected" | "disconnected";
 
 export interface CollabState {
   status: CollabStatus;
+  /** Active database-fenced generation used in the websocket room identity. */
+  authorityEpoch: number | null;
   /** Convenience mirror of `status === "synced"` for the publish barrier (C4). */
   synced: boolean;
   /** Human-readable reason when `status === "error"`, else `null`. */

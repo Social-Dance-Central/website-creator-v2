@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/page-ydoc.ts",
   "purpose": "Typed editor-facing wrappers for the shared Page<->Y.Doc transform, including stable section-map creation and nested reconciliation used by the Yjs store.",
   "confidence": "verified",
-  "reviewed_hash": "27bec99c9c95",
+  "reviewed_hash": "11465b02d28d",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="27bec99c9c95" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="11465b02d28d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,6 +98,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. Load-t
 - DETERMINISM (must mirror `appPageToDbWrites`): never store an undefined-valued key; preserve null and nested array order; materialize sections in `sort_order`; represent content and translations as nested Y structures without changing their plain JSON shape.
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Keep the corresponding test green.
 - Quarantined sections must round-trip verbatim (all own keys, incl. `__quarantined`/raw payload) so the save-layer hold-out stays symmetric.
+- Structured map/array reconciliation helpers are typed re-exports from the shared implementation; editor actions use them to preserve nested item identities and logical order registers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -109,6 +110,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. Load-t
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
+- src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

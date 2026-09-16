@@ -18,6 +18,7 @@ import {
   applyPageToYDoc as sharedApplyPageToYDoc,
   pageToYDoc as sharedPageToYDoc,
   sectionToYMap as sharedSectionToYMap,
+  setStructuredMapValue,
   structuredRecordToYMap,
   syncSectionYMap as sharedSyncSectionYMap,
   syncStructuredMap,
@@ -56,7 +57,7 @@ export function syncSectionYMap(sy: Y.Map<unknown>, section: Section): void {
   sharedSyncSectionYMap(sy, section as unknown as Record<string, unknown>);
 }
 
-export { structuredRecordToYMap, syncStructuredMap, yValueToJson };
+export { setStructuredMapValue, structuredRecordToYMap, syncStructuredMap, yValueToJson };
 
 /** Read the whole `Page` back out of a doc. */
 export function yDocToPage(doc: Y.Doc): Page {

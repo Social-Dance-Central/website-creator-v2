@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "ee7c2baa85ac",
+  "reviewed_hash": "5036fda665d7",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="ee7c2baa85ac" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="5036fda665d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -119,7 +119,7 @@ EVERY item object schema in this file is `.passthrough()` and must stay that way
 
 pricingTierSchema uses z.coerce.number() on price — preserve this or numeric strings from the DB will fail validation. galleryContentSchema in section-content.ts has a preprocess migration that converts legacy string items to galleryImageSchema objects; the shape of galleryImageSchema must stay compatible.
 
-Slice 2 ("stable per-item ids for nested content arrays"): `highlightItemSchema`, `faqItemSchema`, `attributeItemSchema`, `linkItemSchema`, `testimonialItemSchema`, and `pricingTierSchema` each declare `id: z.string().optional()`. It MUST stay optional — stored content predates this field, so legacy items have no id and the strict parse in `fetchPage` would otherwise reject them. The id is a stable per-item identity for CRDT-safe reordering/editing, not a display value; `ensureItemIds` (src/store/editor-store.ts) lazily backfills a `crypto.randomUUID()` onto any item missing one the first time a page loads, and the six paired section editors (HighlightsEditor, InfoEditor, AttributesEditor, LinksEditor, TestimonialsEditor, PricingEditor) stamp a fresh id onto every newly added item.
+Stable item identity: repeatable object schemas, including social/footer links, gallery images, downloads, and custom details, declare `id: z.string().optional()`. It MUST stay optional because stored content predates the field. Normalization backfills missing UUIDs, and editors stamp new items at creation so nested Yjs reconciliation never relies on array position.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

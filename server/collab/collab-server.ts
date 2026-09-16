@@ -32,6 +32,7 @@ import { z } from "zod";
 
 import {
   createServiceRoleClient,
+  getActiveYDocAuthorityEpoch,
   getYDocAuthorityEpoch,
   loadOrHydrateYDoc,
   persistYDoc,
@@ -44,6 +45,15 @@ export interface CollabContext {
   userId: string;
   accessToken: string;
   authorizedAt: number;
+  pageId: string;
+  authorityEpoch: number;
+}
+
+export interface AuthorizedPageContext {
+  userId: string;
+  accessToken: string;
+  authorizedAt: number;
+  pageId: string;
 }
 
 /** Signature of the C3a hydrate/load fn — injectable for tests. */
@@ -63,12 +73,18 @@ export type PersistDocumentFn = (
  */
 export type FlushProjectFn = (pageId: string, document: Y.Doc) => Promise<ProjectionResult>;
 /** Resolve the LIVE authoritative doc for a page (null if none can be produced). */
-export type GetDocumentFn = (pageId: string) => Promise<Y.Doc | null>;
+export type GetDocumentFn = (pageId: string, authorityEpoch: number) => Promise<Y.Doc | null>;
 /** The authz gate signature (the value returned by {@link makeOnAuthenticate}). */
 export type AuthorizeFn = (payload: {
   token: string;
   documentName: string;
 }) => Promise<CollabContext>;
+export type AuthorizePageFn = (payload: {
+  token: string;
+  pageId: string;
+}) => Promise<AuthorizedPageContext>;
+export type GetAuthorityEpochFn = (pageId: string) => Promise<number | null>;
+export type SerializePageOperation = <T>(pageId: string, operation: () => Promise<T>) => Promise<T>;
 
 /** Bounded persistence retries before Hocuspocus is told the store failed. */
 const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
@@ -81,6 +97,8 @@ const sleep: SleepFn = async (delayMs) => {
 
 /** HTTP path of the C4b force-flush+project endpoint (POST). */
 export const FLUSH_PATH = "/api/flush";
+export const SESSION_PATH = "/api/session";
+const ROOM_SEPARATOR = ":";
 
 /**
  * A room name (documentName) MUST be a strict page UUID. Anything else is
@@ -91,6 +109,27 @@ const pageIdSchema = z.string().uuid();
 /** True iff `documentName` is a strict UUID (a valid page/room id). */
 export function isValidPageId(documentName: string): boolean {
   return pageIdSchema.safeParse(documentName).success;
+}
+
+export function formatCollabRoomName(pageId: string, authorityEpoch: number): string {
+  if (!isValidPageId(pageId) || !Number.isSafeInteger(authorityEpoch) || authorityEpoch < 1) {
+    throw new Error("Invalid collaboration room generation");
+  }
+  return `${pageId}${ROOM_SEPARATOR}${String(authorityEpoch)}`;
+}
+
+export function parseCollabRoomName(documentName: string): {
+  pageId: string;
+  authorityEpoch: number;
+} | null {
+  const separator = documentName.lastIndexOf(ROOM_SEPARATOR);
+  if (separator < 1) return null;
+  const pageId = documentName.slice(0, separator);
+  const authorityEpoch = Number(documentName.slice(separator + 1));
+  if (!isValidPageId(pageId) || !Number.isSafeInteger(authorityEpoch) || authorityEpoch < 1) {
+    return null;
+  }
+  return { pageId, authorityEpoch };
 }
 
 /**
@@ -118,24 +157,20 @@ class UnauthorizedError extends Error {
  * On success returns `{ userId }`. On any failure throws UnauthorizedError
  * (Hocuspocus rejects the connection); the specific reason is logged, not sent.
  */
-export function makeOnAuthenticate(deps: { client: SupabaseClient }) {
+export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePageFn {
   const { client } = deps;
-  return async function onAuthenticate(payload: {
-    token: string;
-    documentName: string;
-  }): Promise<CollabContext> {
-    const { token, documentName } = payload;
+  return async function authorizePage(payload): Promise<AuthorizedPageContext> {
+    const { token, pageId } = payload;
     const log = getLogger();
 
-    // a. Validate the room id BEFORE any DB/network call.
-    if (!isValidPageId(documentName)) {
-      log.warn({ documentName }, "collab auth rejected: documentName is not a page uuid");
+    if (!isValidPageId(pageId)) {
+      log.warn({ pageId }, "collab auth rejected: pageId is not a uuid");
       throw new UnauthorizedError();
     }
 
     // b. Validate the token server-side. Never trust its claims unvalidated.
     if (!token) {
-      log.warn({ documentName }, "collab auth rejected: missing token");
+      log.warn({ pageId }, "collab auth rejected: missing token");
       throw new UnauthorizedError();
     }
     let userId: string;
@@ -150,7 +185,7 @@ export function makeOnAuthenticate(deps: { client: SupabaseClient }) {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (error || !data?.user) {
         log.warn(
-          { documentName, err: error?.message },
+          { pageId, err: error?.message },
           "collab auth rejected: token validation failed",
         );
         throw new UnauthorizedError();
@@ -158,32 +193,56 @@ export function makeOnAuthenticate(deps: { client: SupabaseClient }) {
       userId = data.user.id;
     } catch (err) {
       if (err instanceof UnauthorizedError) throw err;
-      log.warn({ documentName, err }, "collab auth rejected: token validation threw");
+      log.warn({ pageId, err }, "collab auth rejected: token validation threw");
       throw new UnauthorizedError();
     }
 
     // c. Authorize this user for this page via the SECURITY DEFINER RPC.
     try {
       const { data: canEdit, error } = (await client.rpc("user_can_edit_page", {
-        p_page_id: documentName,
+        p_page_id: pageId,
         p_user_id: userId,
       })) as { data: unknown; error: { message: string } | null };
       if (error || canEdit !== true) {
         log.warn(
-          { documentName, userId, err: error?.message },
+          { pageId, userId, err: error?.message },
           "collab auth rejected: user_can_edit_page denied",
         );
         throw new UnauthorizedError();
       }
     } catch (err) {
       if (err instanceof UnauthorizedError) throw err;
-      log.warn({ documentName, userId, err }, "collab auth rejected: authz RPC threw");
+      log.warn({ pageId, userId, err }, "collab auth rejected: authz RPC threw");
       throw new UnauthorizedError();
     }
 
     // d. Success — attach the authenticated user to the connection context.
-    log.info({ documentName, userId }, "collab auth granted");
-    return { userId, accessToken: token, authorizedAt: Date.now() };
+    log.info({ pageId, userId }, "collab page auth granted");
+    return { userId, accessToken: token, authorizedAt: Date.now(), pageId };
+  };
+}
+
+export function makeOnAuthenticate(deps: {
+  authorizePage: AuthorizePageFn;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
+}) {
+  const { authorizePage, getActiveAuthorityEpoch } = deps;
+  return async function onAuthenticate(payload: {
+    token: string;
+    documentName: string;
+  }): Promise<CollabContext> {
+    const room = parseCollabRoomName(payload.documentName);
+    if (!room) throw new UnauthorizedError();
+    const pageContext = await authorizePage({ token: payload.token, pageId: room.pageId });
+    const activeEpoch = await getActiveAuthorityEpoch(room.pageId);
+    if (activeEpoch !== room.authorityEpoch) {
+      getLogger().warn(
+        { pageId: room.pageId, requestedEpoch: room.authorityEpoch, activeEpoch },
+        "collab auth rejected: stale authority generation",
+      );
+      throw new UnauthorizedError();
+    }
+    return { ...pageContext, authorityEpoch: room.authorityEpoch };
   };
 }
 
@@ -194,10 +253,11 @@ export function makeOnAuthenticate(deps: { client: SupabaseClient }) {
  */
 export function makeBeforeHandleMessage(deps: {
   client: SupabaseClient;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
   reauthorizeMs: number;
   now?: () => number;
 }) {
-  const { client, reauthorizeMs, now = Date.now } = deps;
+  const { client, getActiveAuthorityEpoch, reauthorizeMs, now = Date.now } = deps;
   return async function beforeHandleMessage(payload: {
     documentName: string;
     context: CollabContext;
@@ -208,11 +268,17 @@ export function makeBeforeHandleMessage(deps: {
     try {
       const { data, error: userError } = await client.auth.getUser(context.accessToken);
       if (userError || data.user.id !== context.userId) throw new UnauthorizedError();
+      const room = parseCollabRoomName(documentName);
+      if (!room || room.pageId !== context.pageId || room.authorityEpoch !== context.authorityEpoch) {
+        throw new UnauthorizedError();
+      }
       const { data: canEdit, error } = (await client.rpc("user_can_edit_page", {
-        p_page_id: documentName,
+        p_page_id: context.pageId,
         p_user_id: context.userId,
       })) as { data: unknown; error: { message: string } | null };
       if (error || canEdit !== true) throw new UnauthorizedError();
+      const activeEpoch = await getActiveAuthorityEpoch(context.pageId);
+      if (activeEpoch !== context.authorityEpoch) throw new UnauthorizedError();
       context.authorizedAt = checkedAt;
     } catch (err) {
       getLogger().warn(
@@ -282,9 +348,35 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
     document: Y.Doc;
   }): Promise<Y.Doc> {
     const { documentName, document } = payload;
-    const bytes = await load(documentName);
+    const room = parseCollabRoomName(documentName);
+    if (!room) throw new UnauthorizedError();
+    const bytes = await load(room.pageId);
+    const snapshot = new Y.Doc();
+    Y.applyUpdate(snapshot, bytes);
+    if (getYDocAuthorityEpoch(snapshot) !== room.authorityEpoch) {
+      throw new UnauthorizedError();
+    }
     Y.applyUpdate(document, bytes);
     return document;
+  };
+}
+
+/** Serialize every durable operation for a page, including store hooks and publish flushes. */
+export function createPageOperationSerializer(): SerializePageOperation {
+  const tails = new Map<string, Promise<void>>();
+  return async function serialize<T>(pageId: string, operation: () => Promise<T>): Promise<T> {
+    const previous = tails.get(pageId) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const current = previous.then(() => gate);
+    tails.set(pageId, current);
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (tails.get(pageId) === current) tails.delete(pageId);
+    }
   };
 }
 
@@ -303,6 +395,7 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
 export function makeOnStoreDocument(deps: {
   persist: PersistDocumentFn;
   project: FlushProjectFn;
+  serialize?: SerializePageOperation;
   retryDelaysMs?: readonly number[];
   sleep?: SleepFn;
 }) {
@@ -311,12 +404,18 @@ export function makeOnStoreDocument(deps: {
     project,
     retryDelaysMs = DEFAULT_PERSIST_RETRY_DELAYS_MS,
     sleep: wait = sleep,
+    serialize = async (_pageId, operation) => operation(),
   } = deps;
   return async function onStoreDocument(payload: {
     documentName: string;
     document: Y.Doc;
   }): Promise<void> {
     const { documentName, document } = payload;
+    const room = parseCollabRoomName(documentName);
+    if (!room) throw new UnauthorizedError();
+    const pageId = room.pageId;
+
+    await serialize(pageId, async () => {
 
     // Durability FIRST. If the Y.Doc binary itself fails to persist, the edits
     // are NOT safe — warn every client (this is the truly dangerous silent
@@ -328,13 +427,13 @@ export function makeOnStoreDocument(deps: {
     const durableStateVector = Buffer.from(Y.encodeStateVector(snapshot)).toString("base64");
     for (let attempt = 0; ; attempt += 1) {
       try {
-        await persist(documentName, update, authorityEpoch);
+        await persist(pageId, update, authorityEpoch);
         break;
       } catch (err) {
         const retryDelayMs = retryDelaysMs[attempt];
         if (retryDelayMs === undefined) {
           getLogger().error(
-            { documentName, attempts: attempt + 1, err },
+            { documentName, pageId, attempts: attempt + 1, err },
             "collab persist FAILED — Y.Doc binary not durably stored; warning clients",
           );
           broadcastSyncHealth(document, { ok: false, reason: "persist-failed" });
@@ -343,7 +442,7 @@ export function makeOnStoreDocument(deps: {
           throw err;
         }
         getLogger().warn(
-          { documentName, attempt: attempt + 1, retryDelayMs, err },
+          { documentName, pageId, attempt: attempt + 1, retryDelayMs, err },
           "collab persist failed transiently — retrying",
         );
         await wait(retryDelayMs);
@@ -356,12 +455,12 @@ export function makeOnStoreDocument(deps: {
     // hook — but its OUTCOME is broadcast so a silent projection failure (stale
     // rows behind a "Synced" doc) becomes visible in the editor's indicator.
     try {
-      const result = await project(documentName, snapshot);
+      const result = await project(pageId, snapshot);
       if (result.status === "written") {
         broadcastSyncHealth(document, { ok: true, durableStateVector });
       } else {
         getLogger().warn(
-          { documentName, status: result.status, reason: result.reason },
+          { documentName, pageId, status: result.status, reason: result.reason },
           "collab projection did not commit — normalized rows are stale; warning clients",
         );
         broadcastSyncHealth(document, {
@@ -372,7 +471,7 @@ export function makeOnStoreDocument(deps: {
       }
     } catch (err) {
       getLogger().error(
-        { documentName, err },
+        { documentName, pageId, err },
         "collab projection threw unexpectedly — normalized rows are stale; warning clients",
       );
       broadcastSyncHealth(document, {
@@ -381,6 +480,7 @@ export function makeOnStoreDocument(deps: {
         durableStateVector,
       });
     }
+    });
   };
 }
 
@@ -438,19 +538,35 @@ export type FlushResult =
  *      or any unexpected throw ⇒ a NON-2xx result so the client never exports.
  */
 export function makeFlushHandler(deps: {
-  authorize: AuthorizeFn;
+  authorizePage: AuthorizePageFn;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
   getDoc: GetDocumentFn;
   persist: PersistDocumentFn;
   project: FlushProjectFn;
+  serialize?: SerializePageOperation;
 }) {
-  const { authorize, getDoc, persist, project } = deps;
-  return async function flush(input: { pageId: string; token: string }): Promise<FlushResult> {
+  const {
+    authorizePage,
+    getActiveAuthorityEpoch,
+    getDoc,
+    persist,
+    project,
+    serialize = async (_pageId, operation) => operation(),
+  } = deps;
+  return async function flush(input: {
+    pageId: string;
+    authorityEpoch: number;
+    token: string;
+  }): Promise<FlushResult> {
     const log = getLogger();
-    const { pageId, token } = input;
+    const { pageId, authorityEpoch, token } = input;
 
     // 1. AUTHN/AUTHZ — same gate as the socket. Any failure ⇒ generic 401.
     try {
-      await authorize({ token, documentName: pageId });
+      await authorizePage({ token, pageId });
+      if (await getActiveAuthorityEpoch(pageId) !== authorityEpoch) {
+        return { ok: false, httpStatus: 409, reason: "stale-generation" };
+      }
     } catch {
       return { ok: false, httpStatus: 401, reason: "unauthorized" };
     }
@@ -458,37 +574,40 @@ export function makeFlushHandler(deps: {
     // 2. Force-flush + project the LIVE doc. Any unexpected throw ⇒ abort (500);
     //    never export stale/partial data.
     try {
-      const doc = await getDoc(pageId);
-      if (!doc) {
-        log.error({ pageId }, "collab flush: no live document could be resolved for the page");
-        return { ok: false, httpStatus: 500, reason: "no-document" };
-      }
-      // Persist the live binary FIRST (durable source of truth), then project.
-      const update = Y.encodeStateAsUpdate(doc);
-      const snapshot = new Y.Doc();
-      Y.applyUpdate(snapshot, update);
-      await persist(pageId, update, getYDocAuthorityEpoch(snapshot));
-      const result = await project(pageId, snapshot);
-      if (result.status === "written") {
-        broadcastSyncHealth(doc, {
-          ok: true,
-          durableStateVector: Buffer.from(Y.encodeStateVector(snapshot)).toString("base64"),
-        });
-        log.info({ pageId, version: result.version }, "collab flush: projection committed");
-        // A successful publish flush means the normalized rows are current — tell
-        // connected clients so a stale "Not saved — retrying" (from an earlier
-        // failed continuous projection) clears instead of sticking (M4).
-        broadcastSyncHealth(doc, { ok: true });
-        return { ok: true, version: result.version };
-      }
-      // A-21 / not-found ⇒ 409; load/save failure ⇒ 502. Either way the client
-      // MUST abort publish — the export path would otherwise read stale rows.
-      log.error({ pageId, result }, "collab flush: projection did not commit — aborting publish");
-      return {
-        ok: false,
-        httpStatus: result.status === "aborted" ? 409 : 502,
-        reason: result.reason,
-      };
+      return await serialize(pageId, async () => {
+        if (await getActiveAuthorityEpoch(pageId) !== authorityEpoch) {
+          return { ok: false, httpStatus: 409, reason: "stale-generation" };
+        }
+        const doc = await getDoc(pageId, authorityEpoch);
+        if (!doc) {
+          log.error({ pageId }, "collab flush: no live document could be resolved for the page");
+          return { ok: false, httpStatus: 500, reason: "no-document" };
+        }
+        // Capture only after entering the page queue: a delayed older store can
+        // never commit after this publish snapshot.
+        const update = Y.encodeStateAsUpdate(doc);
+        const snapshot = new Y.Doc();
+        Y.applyUpdate(snapshot, update);
+        if (getYDocAuthorityEpoch(snapshot) !== authorityEpoch) {
+          return { ok: false, httpStatus: 409, reason: "stale-generation" };
+        }
+        await persist(pageId, update, authorityEpoch);
+        const result = await project(pageId, snapshot);
+        if (result.status === "written") {
+          broadcastSyncHealth(doc, {
+            ok: true,
+            durableStateVector: Buffer.from(Y.encodeStateVector(snapshot)).toString("base64"),
+          });
+          log.info({ pageId, version: result.version }, "collab flush: projection committed");
+          return { ok: true, version: result.version };
+        }
+        log.error({ pageId, result }, "collab flush: projection did not commit — aborting publish");
+        return {
+          ok: false,
+          httpStatus: result.status === "aborted" ? 409 : 502,
+          reason: result.reason,
+        };
+      });
     } catch (err) {
       log.error({ pageId, err }, "collab flush: unexpected error — aborting publish");
       return { ok: false, httpStatus: 500, reason: "flush-failed" };
@@ -514,11 +633,13 @@ export function extractBearerToken(header: string | undefined): string {
 async function resolveLiveDoc(
   instance: Hocuspocus<CollabContext>,
   pageId: string,
+  authorityEpoch: number,
 ): Promise<Y.Doc | null> {
-  const live = instance.documents.get(pageId);
+  const roomName = formatCollabRoomName(pageId, authorityEpoch);
+  const live = instance.documents.get(roomName);
   if (live) return live;
 
-  const connection = await instance.openDirectConnection(pageId);
+  const connection = await instance.openDirectConnection(roomName);
   try {
     const doc = connection.document;
     if (!doc) return null;
@@ -533,8 +654,8 @@ async function resolveLiveDoc(
 }
 
 /**
- * Build the Hocuspocus `onRequest` hook that serves `POST /api/flush` (the C4b
- * publish barrier endpoint) on the SAME port as the websocket. Every other path
+ * Build the Hocuspocus `onRequest` hook that serves the authenticated session
+ * bootstrap and `POST /api/flush` publish barrier on the websocket port. Other paths
  * (including the default liveness `/`) falls through to Hocuspocus's built-in
  * handler by resolving without touching the response.
  *
@@ -547,13 +668,24 @@ async function resolveLiveDoc(
  * (fail closed — the browser blocks the response/preflight itself).
  */
 export function makeOnRequest(deps: {
-  authorize: AuthorizeFn;
+  authorizePage: AuthorizePageFn;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
+  load: LoadDocumentFn;
   persist: PersistDocumentFn;
   project: FlushProjectFn;
+  serialize?: SerializePageOperation;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
 }) {
-  const { authorize, persist, project, allowedOrigins } = deps;
+  const {
+    authorizePage,
+    getActiveAuthorityEpoch,
+    load,
+    persist,
+    project,
+    serialize,
+    allowedOrigins,
+  } = deps;
   return async function onRequest(payload: {
     request: IncomingMessage;
     response: ServerResponse;
@@ -562,8 +694,9 @@ export function makeOnRequest(deps: {
     const { request, response, instance } = payload;
     const url = new URL(request.url ?? "/", "http://collab.local");
 
-    // Only the flush endpoint is handled here; anything else falls through.
-    if (url.pathname !== FLUSH_PATH) {
+    const isFlush = url.pathname === FLUSH_PATH;
+    const isSession = url.pathname === SESSION_PATH;
+    if (!isFlush && !isSession) {
       return;
     }
 
@@ -597,13 +730,54 @@ export function makeOnRequest(deps: {
 
     const pageId = url.searchParams.get("pageId") ?? "";
     const token = extractBearerToken(request.headers.authorization);
+    if (isSession) {
+      try {
+        await authorizePage({ token, pageId });
+      } catch {
+        const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+        if (allowOrigin) {
+          responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+          responseHeaders.Vary = "Origin";
+        }
+        response.writeHead(401, responseHeaders);
+        response.end(JSON.stringify({ ok: false, reason: "unauthorized" }));
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        return Promise.reject();
+      }
+      let httpStatus = 200;
+      let body: string;
+      try {
+        const bytes = await load(pageId);
+        const snapshot = new Y.Doc();
+        Y.applyUpdate(snapshot, bytes);
+        const authorityEpoch = getYDocAuthorityEpoch(snapshot);
+        body = JSON.stringify({ ok: true, authorityEpoch });
+      } catch (err) {
+        getLogger().error({ pageId, err }, "collab session bootstrap failed");
+        httpStatus = 503;
+        body = JSON.stringify({ ok: false, reason: "session-unavailable" });
+      }
+      const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (allowOrigin) {
+        responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+        responseHeaders.Vary = "Origin";
+      }
+      response.writeHead(httpStatus, responseHeaders);
+      response.end(body);
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
+    }
+
+    const authorityEpoch = Number(url.searchParams.get("authorityEpoch"));
     const flush = makeFlushHandler({
-      authorize,
-      getDoc: (id) => resolveLiveDoc(instance, id),
+      authorizePage,
+      getActiveAuthorityEpoch,
+      getDoc: (id, epoch) => resolveLiveDoc(instance, id, epoch),
       persist,
       project,
+      serialize,
     });
-    const result = await flush({ pageId, token });
+    const result = await flush({ pageId, authorityEpoch, token });
 
     const httpStatus = result.ok ? 200 : result.httpStatus;
     const body = result.ok
@@ -638,6 +812,8 @@ export interface CreateCollabServerOptions {
   client?: SupabaseClient;
   /** Hydrate/load fn. Defaults to the C3a {@link loadOrHydrateYDoc}. */
   load?: LoadDocumentFn;
+  /** Read the active authority generation without activating an inactive page. */
+  getActiveAuthorityEpoch?: GetAuthorityEpochFn;
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
   /** Bounded retry delays for transient Y.Doc persistence failures. */
@@ -658,10 +834,12 @@ export interface CreateCollabServerOptions {
  */
 export function createCollabServer(options: CreateCollabServerOptions): Server<CollabContext> {
   const client = options.client ?? createServiceRoleClient();
-  const load = options.load ?? ((pageId: string) => loadOrHydrateYDoc(pageId));
+  const load = options.load ?? ((pageId: string) => loadOrHydrateYDoc(pageId, client));
+  const getActiveAuthorityEpoch = options.getActiveAuthorityEpoch
+    ?? ((pageId: string) => getActiveYDocAuthorityEpoch(pageId, client));
   const persist = options.persist
     ?? ((pageId: string, update: Uint8Array, authorityEpoch: number) =>
-      persistYDoc(pageId, update, authorityEpoch));
+      persistYDoc(pageId, update, authorityEpoch, client));
   const project =
     options.project ?? ((pageId: string, document: Y.Doc) => projectYDocToNormalized(pageId, document));
   // The flush endpoint needs the RESULT-returning projection so it can turn an
@@ -670,10 +848,12 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     options.flushProject ?? ((pageId, document) => projectYDocToNormalized(pageId, document));
   // ONE authz gate, shared by the socket (onAuthenticate) and the flush endpoint
   // (onRequest) so the two can never drift.
-  const authorize = makeOnAuthenticate({ client });
+  const authorizePage = makeAuthorizePage({ client });
+  const authorize = makeOnAuthenticate({ authorizePage, getActiveAuthorityEpoch });
   const reauthorizeMs = options.reauthorizeMs ?? 5_000;
-  const reauthorize = makeBeforeHandleMessage({ client, reauthorizeMs });
+  const reauthorize = makeBeforeHandleMessage({ client, getActiveAuthorityEpoch, reauthorizeMs });
   const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
+  const serialize = createPageOperationSerializer();
 
   return new Server<CollabContext>({
     name: "collab",
@@ -697,13 +877,17 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     onStoreDocument: makeOnStoreDocument({
       persist,
       project,
+      serialize,
       retryDelaysMs: options.persistRetryDelaysMs,
     }),
     // C4b: the publish force-flush+project endpoint, on the same port.
     onRequest: makeOnRequest({
-      authorize,
+      authorizePage,
+      getActiveAuthorityEpoch,
+      load,
       persist,
       project: flushProject,
+      serialize,
       allowedOrigins: options.allowedOrigins,
     }),
   });

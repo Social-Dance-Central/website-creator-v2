@@ -399,6 +399,33 @@ describe("pre-hydration normalization", () => {
     });
   });
 
+  it("backfills stable ids for gallery, download, social, and footer arrays", () => {
+    const normalized = normalizePageForYDoc({
+      id: "arrays",
+      owner_id: "owner-1",
+      social_links: [{ platform: "instagram", url: "https://instagram.com/x" }],
+      footer_links: [{ label: "Terms", type: "url", target: "/terms" }],
+      sections: [makeSection({
+        content: {
+          enhancedGalleryImages: [{ url: "image.jpg" }],
+          files: [{ url: "file.pdf", name: "File", fileName: "file.pdf" }],
+        },
+      } as never)],
+    } as Page);
+
+    expect(normalized.social_links?.[0]?.id).toEqual(expect.any(String));
+    expect(normalized.footer_links?.[0]?.id).toEqual(expect.any(String));
+    const content = normalized.sections?.[0]?.content as Record<string, Array<{ id?: string }>>;
+    expect(content.enhancedGalleryImages?.[0]?.id).toEqual(expect.any(String));
+    expect(content.files?.[0]?.id).toEqual(expect.any(String));
+  });
+
+  it("keeps the protected GitHub repository outside the shared Y.Doc", () => {
+    const doc = pageToYDoc({ ...minimalPage, github_repo_name: "admin-target" } as Page);
+    expect(doc.getMap("meta").has("github_repo_name")).toBe(false);
+    expect(yDocToPage(doc).github_repo_name).toBeUndefined();
+  });
+
   it("quarantines enum-invalid sections just like the flag-off schema path", () => {
     const raw = {
       id: "invalid-layout",

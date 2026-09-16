@@ -6,7 +6,6 @@ import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
-import { setPageGithubRepository } from "@/lib/supabase/queries";
 
 /**
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
@@ -16,13 +15,17 @@ import { setPageGithubRepository } from "@/lib/supabase/queries";
  * missing token, network error, or non-2xx (auth/abort/projection-failure) ⇒
  * `false`, so the caller ABORTS publish and never exports stale/partial data.
  */
-async function flushCollabProjection(pageId: string): Promise<boolean> {
+async function flushCollabProjection(pageId: string, authorityEpoch: number): Promise<boolean> {
   try {
     const { data } = await getSupabaseClient().auth.getSession();
     const token = data.session?.access_token;
     if (!token) return false;
     // Path mirrors server/collab `FLUSH_PATH`; the client can't import server code.
-    const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?pageId=${encodeURIComponent(pageId)}`, {
+    const params = new URLSearchParams({
+      pageId,
+      authorityEpoch: String(authorityEpoch),
+    });
+    const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?${params.toString()}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -57,24 +60,18 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         // flush would project its OWN in-memory doc, which lacks the client's
         // un-transmitted edits → a stale/partial export while offline.
         const c = collab.getState();
-        if (c.status !== "synced" || c.connection !== "connected" || c.pendingChanges > 0) {
+        if (c.status !== "synced" || c.connection !== "connected"
+          || c.pendingChanges > 0 || c.authorityEpoch === null) {
           toast.error("Still syncing — try again in a moment");
           return;
         }
-        // Protected fields cannot be projected by the service-role writer: it
-        // deliberately has no end-user identity. Persist the target through the
-        // narrow admin RPC before the projection/export barrier.
-        // Never infer protected-field durability from the shared Y.Doc: another
-        // peer can edit that value, while service-role projection deliberately
-        // cannot persist it. Publishing is the authenticated admin's explicit
-        // approval point, so always commit the exact target through the narrow
-        // admin RPC before flushing/exporting.
-        await setPageGithubRepository(page.id, page.github_repo_name?.trim() ?? "");
-        if (!await flushCollabProjection(page.id)) {
+        if (!await flushCollabProjection(page.id, c.authorityEpoch)) {
           toast.error("Couldn't sync before publishing");
           return;
         }
-        await startExport(page.id, page.github_repo_name?.trim() || undefined);
+        // The server resolves the protected repository from normalized storage;
+        // never trust or forward a value from the shared document.
+        await startExport(page.id);
         return;
       }
 

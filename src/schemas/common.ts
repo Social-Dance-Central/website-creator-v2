@@ -14,17 +14,20 @@ import { z } from "zod";
  */
 
 export const socialLinkSchema = z.object({
+  id: z.string().optional(),
   platform: z.string(),
   url: z.string(),
 }).passthrough();
 
 export const footerLinkSchema = z.object({
+  id: z.string().optional(),
   label: z.string(),
   type: z.enum(["url", "internal"]),
   target: z.string(),
 }).passthrough();
 
 export const galleryImageSchema = z.object({
+  id: z.string().optional(),
   url: z.string(),
   altText: z.string().optional(),
   caption: z.string().optional(),
@@ -33,6 +36,7 @@ export const galleryImageSchema = z.object({
 }).passthrough();
 
 export const downloadFileSchema = z.object({
+  id: z.string().optional(),
   url: z.string(),
   name: z.string(),
   fileName: z.string(),
@@ -144,6 +148,7 @@ export const pricingTierSchema = z.object({
 }).passthrough();
 
 export const customDetailSchema = z.object({
+  id: z.string().optional(),
   label: z.string().optional(),
   value: z.string().optional(),
   title: z.string().optional(),

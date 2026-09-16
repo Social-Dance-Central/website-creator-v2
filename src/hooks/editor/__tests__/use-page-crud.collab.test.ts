@@ -6,7 +6,7 @@
  * The provider module is mocked so no websocket server is required. The default
  * fetch-mode (flag-off) path is covered by use-page-crud.test.ts.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
 // Flag ON for this suite only.
@@ -78,9 +78,14 @@ const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ authorityEpoch: 1 }),
+  }));
   providerState.instances.length = 0;
   providerState.autoSync = true;
 });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("usePageCrud — provider mode (flag ON)", () => {
   it("loadPageById connects the provider and does NOT fetch the page", async () => {
@@ -94,7 +99,7 @@ describe("usePageCrud — provider mode (flag ON)", () => {
 
     expect(fetchEditorPage).not.toHaveBeenCalled();
     expect(providerState.instances).toHaveLength(1);
-    expect(providerState.instances[0]!.config.name).toBe(PAGE_ID);
+    expect(providerState.instances[0]!.config.name).toBe(`${PAGE_ID}:1`);
     // Token is passed as a function so reconnects fetch a fresh token.
     expect(typeof providerState.instances[0]!.config.token).toBe("function");
     expect(getCollabStore(store)!.getState().status).toBe("synced");

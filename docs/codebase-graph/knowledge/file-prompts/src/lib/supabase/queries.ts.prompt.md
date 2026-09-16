@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read pages with never-drop quarantine recovery, perform revision-checked legacy saves, and expose authenticated protected-setting operations such as the admin GitHub repository update.",
   "confidence": "verified",
-  "reviewed_hash": "1dcff461d2a1",
+  "reviewed_hash": "310422a74878",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -83,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="1dcff461d2a1" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="310422a74878" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,6 +100,7 @@
 - [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with three-pass Zod recovery (strict, lenient parseSection, quarantineSection never-drop fallback), returning null on RPC failure/not-found. [verified]
 - [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
 - [fn] setPageGithubRepository (exported) — Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor. [verified]
+- [fn] getPageGithubRepository (exported) — Load the protected GitHub target outside the collaboration Y.Doc. [docstring]
 - [fn] savePage (exported) — Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success. [verified]
 - [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
 - [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
@@ -150,7 +151,6 @@
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
-- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
@@ -168,7 +168,6 @@
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
@@ -192,6 +191,7 @@ save_full_page_v2 requires a persisted expected revision and explicit deletion t
 - `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
 - `savePage` translates SQLSTATE `55000` into a reload-required error: once an active `page_ydoc` exists, normalized legacy writers are rejected rather than allowed to race and later be overwritten.
 - `setPageGithubRepository` is intentionally authenticated and admin-only. It is the only collaboration-safe write path for that protected column; the service-role projection leaves it unchanged.
+- `getPageGithubRepository` reads the protected column separately for collaboration UI. Do not copy its result into the shared Y.Doc.
 - `savePage` enforces the A-21 floor: if the in-memory page has sections but the serializer produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row. Quarantined sections don't count toward `liveSectionCount` (they're intentionally excluded from serialization).
 - Enum-safety hold-out is now single-sourced: `save_full_page_v2` hard-casts each section's `type`/`layout`/`bg_type` to Postgres enums; a value outside those sets raises `22P02` and rolls back the WHOLE save. The enum-safety filter itself (`isEnumSafeDbSection`) moved into `@shared/save-full-page-payload` (`buildSaveFullPagePayload`) — the SAME function the server collab projection (`server/collab/projection.ts`) uses — so this file no longer defines or imports it directly; `savePage` just reads `payload.enumHeldOutSections` (for logging) off the builder's result. Both quarantined ids (from `page` AND `baseline`, for defense in depth) and enum-unsafe ids are collected into `payload.heldOutIds` by the shared builder, which is also subtracted from `p_deletions.sections` so a held-out section is never tombstoned — its server row survives untouched (tombstone-only semantics: absence from the payload ≠ deletion, only explicit `p_deletions` ids are removed).
 <!-- SEMANTIC:END invariants -->

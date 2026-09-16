@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client-side HocuspocusProvider factory (C3c) binding a flag-ON editor's Y.Doc to the C3b collab service over websockets: resolves the collab URL, wires the auth token, writes the local presence identity once, and surfaces sync/connection/presence state via plain callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "0839d1ae16f2",
+  "reviewed_hash": "2f6ce37d2011",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -20,6 +20,10 @@
       "purpose": "Derive the collab service's HTTP(S) origin from resolveCollabUrl (ws->http, wss->https), trailing slash trimmed — used by the C4b publish barrier to POST <httpUrl>/api/flush on the same host/port the websocket runs on.",
       "confidence": "verified"
     },
+    "resolveCollabToken": {
+      "purpose": "Resolve either a static collaboration token or an async token supplier to the current access token.",
+      "confidence": "verified"
+    },
     "resolveCollabUrl": {
       "purpose": "Resolve the collab websocket URL: an explicit override wins, else the build-time VITE_COLLAB_URL, else DEFAULT_COLLAB_URL. A blank/whitespace-only value is treated as unset.",
       "confidence": "verified"
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="0839d1ae16f2" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="2f6ce37d2011" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +45,8 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] resolveCollabToken (exported) — Resolve either a static collaboration token or an async token supplier to the current access token. [verified]
+- [fn] fetchCollabSession (exported) — Authorize and activate a page before opening its generation-specific room. [docstring]
 - [fn] parseSyncHealthMessage (exported) — Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it is not a well-formed sync-health message (any other stateless traffic, or malformed JSON, is ignored rather than throwing). [docstring]
 - [fn] createCollabProvider (exported) — Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided. [verified]
 <!-- AUTO:END owns -->
@@ -48,6 +54,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts::resolveCollabUrl (calls, medium)
 - -> src/lib/editor/yjs/presence.ts::buildAwarenessIdentity (calls, medium)
 - -> src/lib/editor/yjs/presence.ts::derivePresenceList (calls, medium)
@@ -78,6 +85,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - The local identity write (`provider.setAwarenessField("user", buildAwarenessIdentity(...))`) happens exactly ONCE per `createCollabProvider` call, not on a "session changed" listener — a reconnect goes through a fresh `createCollabProvider()` call (the `.collab` slice tears down + rebuilds on page switch), so this naturally re-fires.
 - `resolveCollabHttpUrl` swaps ONLY the leading `ws`/`wss` scheme (regex-anchored) — it does not otherwise touch the URL, so a `VITE_COLLAB_URL` with a path/query still resolves correctly for both the websocket and the flush HTTP call.
 - Sync-health parsing carries an optional base64 Yjs state vector for the exact server snapshot that became durable; malformed or unrelated stateless messages remain ignored.
+- `fetchCollabSession` resolves a fresh token and obtains the active authority epoch before provider construction. Providers join `<pageId>:<authorityEpoch>` rooms so stale and rebuilt CRDT generations never exchange structs.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
