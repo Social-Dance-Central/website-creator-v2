@@ -4,12 +4,20 @@
 ```json
 {
   "path": "server/shared/page-ydoc.ts",
-  "purpose": "SINGLE SOURCE OF TRUTH (C1a) for pure Page<->Y.Doc materialization, shared by the editor client (via the typed re-export src/lib/editor/yjs/page-ydoc.ts) and the server collab/persistence layer, so there is exactly ONE implementation and no client/server drift.",
+  "purpose": "Single source of truth for Page<->Y.Doc materialization, nested CRDT reconciliation, and stable section identities/order shared by browser and server.",
   "confidence": "verified",
-  "reviewed_hash": "7a8f2f089908",
+  "reviewed_hash": "4fab454b7999",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate from the given page. Used for hydration and replacePage.",
+      "confidence": "verified"
+    },
+    "isRecord": {
+      "purpose": "Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization.",
+      "confidence": "verified"
+    },
+    "normalizePageForYDoc": {
+      "purpose": "Idempotently migrate legacy page nodes, backfill stable content-item IDs, and losslessly quarantine malformed sections before initial Y.Doc persistence.",
       "confidence": "verified"
     },
     "pageToYDoc": {
@@ -17,7 +25,27 @@
       "confidence": "verified"
     },
     "sectionToYMap": {
-      "purpose": "Build one detached Y.Map from a Section, copying all own keys verbatim (undefined skipped); content and any array/record field flow through as ONE opaque value. Verbatim copy keeps quarantined sections intact.",
+      "purpose": "Build one detached section Y.Map, representing content as nested Y.Maps/Y.Arrays so independent fields and items can merge without replacing the section object.",
+      "confidence": "verified"
+    },
+    "setMapValue": {
+      "purpose": "Set, delete, or recursively reconcile one structured map key according to the incoming JSON value.",
+      "confidence": "verified"
+    },
+    "structuredRecordToYMap": {
+      "purpose": "Convert a JSON record into a detached nested Y.Map, preserving arrays as ordered JSON values and omitting undefined values.",
+      "confidence": "verified"
+    },
+    "syncSectionYMap": {
+      "purpose": "Reconcile a section into its existing Y.Map and nested content map without rewriting unchanged CRDT identities.",
+      "confidence": "verified"
+    },
+    "syncStructuredMap": {
+      "purpose": "Reconcile a JSON record into an existing nested Y.Map without rewriting unchanged leaves or child identities.",
+      "confidence": "verified"
+    },
+    "valuesEqual": {
+      "purpose": "Compare JSON-compatible leaf values so reconciliation avoids needless CRDT writes.",
       "confidence": "verified"
     },
     "yDocToPage": {
@@ -27,6 +55,10 @@
     "yMapToSection": {
       "purpose": "Read one section Y.Map back to a Section (inverse of sectionToYMap).",
       "confidence": "verified"
+    },
+    "yValueToJson": {
+      "purpose": "Recursively materialize nested Y.Maps and Y.Arrays into plain JSON-compatible values.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,19 +67,26 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="7a8f2f089908" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="4fab454b7999" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather than importing Page/Section from @/types) so it compiles under the server's server/-rooted tsc build, which has no @/ alias — the same reason page-adapter.ts is typeless. The editor re-applies the typed Page/Section contract via thin wrappers in src/lib/editor/yjs/page-ydoc.ts. `yjs` is isomorphic, so this module runs unchanged in the browser and in Node; it never encodes/decodes, subscribes, or wraps the doc in immer.
+Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather than importing Page/Section from @/types) so it compiles under the server's server/-rooted tsc build, which has no @/ alias — the same reason page-adapter.ts is typeless. The editor re-applies the typed Page/Section contract via thin wrappers in src/lib/editor/yjs/page-ydoc.ts. `yjs` is isomorphic, so this module runs unchanged in the browser and in Node; it never encodes/decodes, subscribes, or wraps the doc in immer. Pre-hydration normalization lives in and is re-exported from the dependency-free `page-normalization.ts` module.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isRecord — Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization. [verified]
+- [fn] valuesEqual — Compare JSON-compatible leaf values so reconciliation avoids needless CRDT writes. [verified]
+- [fn] yValueToJson (exported) — Recursively materialize nested Y.Maps and Y.Arrays into plain JSON-compatible values. [verified]
+- [fn] structuredRecordToYMap (exported) — Convert a JSON record into a detached nested Y.Map, preserving arrays as ordered JSON values and omitting undefined values. [verified]
+- [fn] syncStructuredMap (exported) — Reconcile a JSON record into an existing nested Y.Map without rewriting unchanged leaves or child identities. [verified]
+- [fn] setMapValue — Set, delete, or recursively reconcile one structured map key according to the incoming JSON value. [verified]
+- [fn] syncSectionYMap (exported) — Reconcile a section into its existing Y.Map and nested content map without rewriting unchanged CRDT identities. [verified]
 - [fn] pageToYDoc (exported) — Build a fresh Y.Doc from a Page (delegates to applyPageToYDoc). [verified]
 - [fn] applyPageToYDoc (exported) — Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate from the given page. Used for hydration and replacePage. [verified]
-- [fn] sectionToYMap — Build one detached Y.Map from a Section, copying all own keys verbatim (undefined skipped); content and any array/record field flow through as ONE opaque value. Verbatim copy keeps quarantined sections intact. [verified]
+- [fn] sectionToYMap (exported) — Build one detached section Y.Map, representing content as nested Y.Maps/Y.Arrays so independent fields and items can merge without replacing the section object. [verified]
 - [fn] yMapToSection (exported) — Read one section Y.Map back to a Section (inverse of sectionToYMap). [verified]
 - [fn] yDocToPage (exported) — Read the whole Page back out of a doc (meta entries + sections array, always emitted as an array); output is NOT re-validated through Zod, reconstructing the shape setPage receives. [verified]
 <!-- AUTO:END owns -->
@@ -55,7 +94,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/page-normalization.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -63,11 +102,17 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
+- <- server/collab/document-persistence.ts::prepareStoredUpdate (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::pageToYDoc (calls, medium)
+- <- src/lib/editor/yjs/page-ydoc.ts::sectionToYMap (calls, medium)
+- <- src/lib/editor/yjs/page-ydoc.ts::syncSectionYMap (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::yDocToPage (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::yMapToSection (calls, medium)
+- <- src/store/editor-store.yjs.ts::applyPatchToYMap (calls, medium)
+- <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)
@@ -82,9 +127,11 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Schema (CRDT granularity at the SECTION boundary): `doc.getMap('meta')` holds every own Page field EXCEPT sections (array/record fields like social_links/translations stored as ONE opaque plain-JSON value each — NOT nested Y types); `doc.getArray('sections')` holds one Y.Map per Section, in order.
-- Determinism (mirrors appPageToDbWrites in src/lib/supabase/adapters.ts, whose output defines the server md5 no-op-guard identity): (1) an undefined-valued key is NEVER set into any Y.Map; (2) sections order = Y.Array order; (3) opaque values are stored/read BY REFERENCE so element/nested-key order is preserved exactly (jsonb byte-identity); (4) null is preserved, only undefined is dropped; (5) yDocToPage reconstructs the plain shape setPage receives, NOT re-validated through Zod; (6) all writes happen in a single doc.transact(...).
+- Schema: `meta` contains page fields other than sections; structured records, especially translations, are recursive Y.Maps while arrays remain ordered JSON values. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
+- Logical section order is ascending `sort_order` with physical Y.Array position only as a tie-breaker. Reorders update ordering registers and preserve each section Y.Map identity, allowing concurrent field edits to survive.
+- Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.
+- The re-exported `normalizePageForYDoc` is dependency-free and must run before first server hydration so flag-on and flag-off loading agree on legacy anchors, item IDs, and quarantine behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -92,7 +139,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- SEMANTIC:BEGIN danger-zones -->
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Breaking determinism here silently churns `save_full_page`'s md5 no-op guard (spurious version bumps) for every page that round-trips through the collab path.
 - Do NOT import `@/`-aliased client code here — this file must compile under the server's `server/`-rooted tsc build with no path alias. Keep it Record<string, unknown>-typed; the typed Page/Section contract belongs only in the client-side re-export (src/lib/editor/yjs/page-ydoc.ts).
-- `sectionToYMap` is NOT exported — it's an internal helper. The client-side re-export module does not wrap it because nothing outside this file needs to build a detached section Y.Map directly (editor-store.yjs.ts has its OWN local `sectionToYMap` for in-place section mutation, a separate concern).
+- Do not replace existing section maps during reorder or whole-page reconciliation. Stable Y.Map identity is required for concurrent edits and the client materializer cache.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

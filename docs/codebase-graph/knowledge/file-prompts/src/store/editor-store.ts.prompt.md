@@ -4,14 +4,10 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "Maintain editor drafts, persisted save baselines, live-state read-modify-write page updates, conflict/error state, and transient (never-persisted) load diagnostics for degraded/quarantined sections. Exports `createEditorStore`, the per-mount factory that a build-time flag (VITE_YJS_EDITOR) resolves to either the Immer+Zundo factory defined here (createImmerEditorStore) or the Y.Doc-backed factory in editor-store.yjs.ts. The shared EditorStoreApi/EditorState/... types and the ensureItemIds helper now live in editor-store.shared.ts (re-exported here for backward-compatible import paths) so this file and editor-store.yjs.ts do not import each other.",
+  "purpose": "Implement the Immer+Zundo editor store and re-export shared store types. Runtime selection is handled by build-time-aliased facade modules so flag-off bundles do not import Yjs.",
   "confidence": "verified",
-  "reviewed_hash": "be150f17c2e6",
+  "reviewed_hash": "8fc0125ffd33",
   "symbols": {
-    "createEditorStore": {
-      "purpose": "The per-mount editor store factory every consumer calls. A build-time constant: `YJS_EDITOR_ENABLED ? createYjsEditorStore : createImmerEditorStore`, resolved once at module load. Default (flag-OFF) build is byte-identical to before this file split — it always calls createImmerEditorStore.",
-      "confidence": "verified"
-    },
     "createImmerEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation.",
       "confidence": "verified"
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="be150f17c2e6" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="8fc0125ffd33" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,24 +39,22 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/yjs/page-normalization.ts::normalizePageForYDoc (calls, medium)
 - -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
-- -> src/lib/page-nodes.ts::ensurePageNodes (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
 - -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/store/editor-store.shared.ts::ensureItemIds (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
-- -> src/lib/editor/yjs/flag.ts (imports, medium)
+- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/store/editor-store.yjs.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -79,6 +73,7 @@
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/store/editor-store-runtime.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -96,10 +91,9 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Store persistedPage separately from undoable page state. markSaved only cleans the matching snapshot and updates its revision; newer edits stay dirty. setPage establishes the baseline and recomputes `loadDiagnostics`.
 - `loadDiagnostics` (D4) is transient, load-time-only state: `setPage` derives `{ quarantinedSectionIds }` (or `null` when clean) by filtering the loaded page's sections through `isQuarantinedSection` — it is NEVER written back onto the `Page`/persisted anywhere, and it drives only the passive advisory in `SaveRecovery`. It does not block `saveStatus`, saving, or autosave.
-- createImmerEditorStore returns one new vanilla Zustand store per call; the route owns its lifetime and passes it to editor consumers. `createEditorStore` (the name every consumer imports) is a build-time constant selecting between `createImmerEditorStore` (flag OFF, default) and `createYjsEditorStore` (flag ON, `editor-store.yjs.ts`) — both satisfy the same structural `EditorStoreApi` (defined in `editor-store.shared.ts`), so no consumer branches on the flag.
+- `createImmerEditorStore` returns one new vanilla Zustand store per call; the route owns its lifetime. `src/store/editor-store-runtime.ts` re-exports it as `createEditorStore`, and Vite aliases that facade to the Yjs variant at build time when enabled. This module must not statically import Yjs.
 - Temporal history snapshots only page, excluding blogPosts and saveStatus. Factory-installed undo/redo wrappers mark dirty only when page identity changes; save-state mutations do not create undo entries. Redoing to a previously saved snapshot conservatively remains dirty.
-- setPage migrates legacy sections via ensurePageNodes and marks the migrated document dirty. Restore callers must additionally mark restored content dirty because setPage otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
-- `ensureItemIds` (Slice 2; implemented in `editor-store.shared.ts`, re-exported here) mirrors `ensurePageNodes`'s idempotent-by-reference contract, but for the six nested content-item arrays named in `ITEM_ARRAY_KEYS` (`highlights`, `items`, `attributes`, `links`, `testimonials`, `tiers`): it stamps a `crypto.randomUUID()` onto any item missing an `id`, and returns the SAME `sections` array reference when nothing needed one. `setPage` chains it after `ensurePageNodes` so both migrations run in a single load, and marks the page dirty when EITHER migration actually changed anything (`nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated`) — so a page with id-less items loads dirty (one Save persists the backfill) while an already-ided page loads clean with no version churn.
+- `setPage` calls the shared dependency-free `normalizePageForYDoc`, which performs legacy page-node migration, stable content-item ID backfill, and lossless quarantine identically to collaboration hydration. Any normalization changes mark the loaded document dirty so one Save persists them; an already-normalized page stays clean by reference. Restore callers must additionally mark restored content dirty because `setPage` otherwise establishes a clean loaded baseline. `replacePage` is the *edit* counterpart: it swaps a wholesale-rewritten page in and marks it dirty, so a failed save cannot leave a rewritten page looking saved.
 - Section insertion/removal/reorder actions re-index sort_order densely. changeSectionType resets incompatible content and clamps layout; stale translation entries are ignored.
 - `updatePage` accepts either a literal `Partial<Page>` patch or a recipe `(livePage) => Partial<Page>`. Any handler that DERIVES its patch from the current page (recoloring the whole `sections` array, rewriting the whole `translations` object) must use the recipe form: the recipe is resolved against `get().page` at call time, whereas a value computed from a rendered `page` prop is a stale snapshot and writing a whole sub-object back from it silently reverts every edit made since that render.
 - Page mutations mark dirty; markSaved marks clean and records lastSavedAt. History is capped at MAX_HISTORY.

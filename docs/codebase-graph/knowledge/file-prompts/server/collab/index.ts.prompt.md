@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/index.ts",
-  "purpose": "Entrypoint for the collab service: starts the Hocuspocus server built by collab-server.ts, wires structured logging, and handles SIGTERM/SIGINT graceful shutdown (server.destroy() + Sentry flush).",
+  "purpose": "Entrypoint for the collab service: starts Hocuspocus with configured persistence debounce and reauthorization interval, wires structured logging, and handles graceful shutdown.",
   "confidence": "verified",
-  "reviewed_hash": "f804019d8d25",
+  "reviewed_hash": "0bd2f7954777",
   "symbols": {
     "main": {
       "purpose": "Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="f804019d8d25" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="0bd2f7954777" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -26,7 +26,7 @@ import * as Y from "yjs";
 
 import type { Page, Section } from "@/types";
 
-import { yMapToSection } from "./page-ydoc";
+import { yMapToSection, yValueToJson } from "./page-ydoc";
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
@@ -62,6 +62,14 @@ export function createMaterializer(doc: Y.Doc): Materializer {
         if (target instanceof Y.Map) {
           sectionCache.delete(target);
         }
+        // Nested section content is itself a Y.Map. Its event target is the
+        // nested map, so invalidate the owning top-level section map via the
+        // first observeDeep path segment (the physical Y.Array index).
+        const sectionIndex = event.path[0];
+        if (event.currentTarget === ysections && typeof sectionIndex === "number") {
+          const owner = ysections.get(sectionIndex);
+          sectionCache.delete(owner);
+        }
         // Structural changes to the sections Y.Array (add/remove/reorder) have
         // `target === ysections`; the surviving section maps stay cached, new
         // maps are cache-missed, and removed maps drop out of the iteration.
@@ -72,7 +80,7 @@ export function createMaterializer(doc: Y.Doc): Materializer {
       const page: Record<string, unknown> = {};
       // Meta: primitives copied; opaque object/array fields reused by reference.
       for (const [key, value] of ymeta.entries()) {
-        page[key] = value;
+        page[key] = yValueToJson(value);
       }
       // Sections: reuse the cached Section for any untouched Y.Map.
       const sections: Section[] = ysections.map((sy) => {
@@ -81,7 +89,10 @@ export function createMaterializer(doc: Y.Doc): Materializer {
         const built = yMapToSection(sy);
         sectionCache.set(sy, built);
         return built;
-      });
+      }).map((section, index) => ({ section, index })).sort((a, b) => {
+        const order = a.section.sort_order - b.section.sort_order;
+        return order || a.index - b.index;
+      }).map(({ section }) => section);
       page[SECTIONS_KEY] = sections;
       return page as unknown as Page;
     },

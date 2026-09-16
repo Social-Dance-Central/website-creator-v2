@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # One-command local CONTAINER stack: build + run the web editor and export/publish
-# worker as Docker containers, wired to the local Supabase CLI stack, with the Yjs
+# worker and collaboration service as Docker containers, wired to the local Supabase CLI stack, with the Yjs
 # editor flag ON so save/publish can be tested end-to-end.
 #
 # Idempotent and NON-INTERACTIVE — safe to re-run and safe for an agent to run
@@ -10,8 +10,8 @@
 #   2. Runs `npm run setup:local` (brings Supabase up + seeds admin user + demo page).
 #   3. Pulls the live local keys from `supabase status` and exports the names that
 #      docker-compose.yml substitutes.
-#   4. `docker compose up --build -d` (web builds the image; worker reuses it).
-#   5. Waits for the web container to become healthy and prints how to log in.
+#   4. `docker compose up --build -d` (web builds the image; worker/collab reuse it).
+#   5. Waits for the web and collaboration containers to become healthy.
 #
 # Usage:  ./scripts/stack-up.sh [admin-email]
 # See:    docs/LOCAL_DOCKER_STACK.md
@@ -46,7 +46,7 @@ export SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
 export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
 
 # ── 4. Build + run the containers ──────────────────────────────────────────
-echo "→ Building + starting web and worker containers…"
+echo "→ Building + starting web, worker, and collaboration containers…"
 docker compose up --build -d
 
 # A `supabase start` during setup:local can restart the DB under a worker container

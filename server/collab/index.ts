@@ -18,6 +18,7 @@ async function main(): Promise<void> {
   const server = createCollabServer({
     port: env.COLLAB_PORT,
     debounceMs: env.COLLAB_STORE_DEBOUNCE_MS,
+    reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
     allowedOrigins: env.COLLAB_ALLOWED_ORIGINS,
   });
 
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
     {
       port: env.COLLAB_PORT,
       debounceMs: env.COLLAB_STORE_DEBOUNCE_MS,
+      reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
       allowedOrigins: [...env.COLLAB_ALLOWED_ORIGINS],
     },
     "collab service listening (websocket + HTTP liveness on the same port)",

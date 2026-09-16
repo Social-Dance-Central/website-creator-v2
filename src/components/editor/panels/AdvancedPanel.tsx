@@ -32,6 +32,8 @@ import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildCollaboratorsGroup } from "./advanced/collaborators-group";
 import { buildGithubGroup } from "./advanced/github-group";
 import { buildColorMaintenanceGroup } from "./advanced/color-maintenance-group";
+import { setPageGithubRepository } from "@/lib/supabase/queries";
+import { toast } from "sonner";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -58,7 +60,13 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {buildCollaboratorsGroup(collaborators)}
 
-        {buildGithubGroup(page, updatePage, repoStatus)}
+        {buildGithubGroup(page, updatePage, repoStatus, (name) => {
+          void setPageGithubRepository(page.id, name).catch((error: unknown) => {
+            toast.error("Couldn't save the repository setting", {
+              description: error instanceof Error ? error.message : "Please try again.",
+            });
+          });
+        })}
 
         {buildTrackingSettingsGroups(page, updatePage)}
 

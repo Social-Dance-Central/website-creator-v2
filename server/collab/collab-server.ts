@@ -8,7 +8,8 @@
  * {@link loadOrHydrateYDoc}, `onStoreDocument` durably writes via
  * {@link persistYDoc}.
  *
- * SECURITY — `onAuthenticate` is the ONLY gate.
+ * SECURITY — `onAuthenticate` is the initial gate and `beforeHandleMessage`
+ * periodically revalidates the same token + page permission for live sockets.
  * This is a long-lived process holding the SUPABASE_SERVICE_ROLE_KEY (bypasses
  * RLS) and serving EVERY tenant's documents. `onAuthenticate` is the single
  * thing preventing cross-tenant access, so it FAILS CLOSED: any validation or
@@ -30,6 +31,7 @@ import { z } from "zod";
 
 import {
   createServiceRoleClient,
+  getYDocAuthorityEpoch,
   loadOrHydrateYDoc,
   persistYDoc,
 } from "./document-persistence.js";
@@ -39,12 +41,18 @@ import { getLogger } from "../shared/logger.js";
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
 export interface CollabContext {
   userId: string;
+  accessToken: string;
+  authorizedAt: number;
 }
 
 /** Signature of the C3a hydrate/load fn — injectable for tests. */
 export type LoadDocumentFn = (pageId: string) => Promise<Uint8Array>;
 /** Signature of the C3a persist fn — injectable for tests. */
-export type PersistDocumentFn = (pageId: string, update: Uint8Array) => Promise<void>;
+export type PersistDocumentFn = (
+  pageId: string,
+  update: Uint8Array,
+  authorityEpoch: number,
+) => Promise<void>;
 /**
  * Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for
  * tests. Returns the discriminated {@link ProjectionResult} so BOTH callers can
@@ -60,6 +68,15 @@ export type AuthorizeFn = (payload: {
   token: string;
   documentName: string;
 }) => Promise<CollabContext>;
+
+/** Bounded persistence retries before Hocuspocus is told the store failed. */
+const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
+
+type SleepFn = (delayMs: number) => Promise<void>;
+
+const sleep: SleepFn = async (delayMs) => {
+  await new Promise<void>((resolve) => { setTimeout(resolve, delayMs); });
+};
 
 /** HTTP path of the C4b force-flush+project endpoint (POST). */
 export const FLUSH_PATH = "/api/flush";
@@ -165,7 +182,54 @@ export function makeOnAuthenticate(deps: { client: SupabaseClient }) {
 
     // d. Success — attach the authenticated user to the connection context.
     log.info({ documentName, userId }, "collab auth granted");
-    return { userId };
+    return { userId, accessToken: token, authorizedAt: Date.now() };
+  };
+}
+
+/**
+ * Revalidate long-lived connections before accepting another inbound message.
+ * Successful checks are cached briefly; permission removals and token
+ * revocations therefore take effect without waiting for the websocket to drop.
+ */
+export function makeBeforeHandleMessage(deps: {
+  client: SupabaseClient;
+  reauthorizeMs: number;
+  now?: () => number;
+}) {
+  const { client, reauthorizeMs, now = Date.now } = deps;
+  return async function beforeHandleMessage(payload: {
+    documentName: string;
+    context: CollabContext;
+  }): Promise<void> {
+    const { documentName, context } = payload;
+    const checkedAt = now();
+    if (checkedAt - context.authorizedAt < reauthorizeMs) return;
+    try {
+      const { data, error: userError } = await client.auth.getUser(context.accessToken);
+      if (userError || data.user.id !== context.userId) throw new UnauthorizedError();
+      const { data: canEdit, error } = (await client.rpc("user_can_edit_page", {
+        p_page_id: documentName,
+        p_user_id: context.userId,
+      })) as { data: unknown; error: { message: string } | null };
+      if (error || canEdit !== true) throw new UnauthorizedError();
+      context.authorizedAt = checkedAt;
+    } catch (err) {
+      getLogger().warn(
+        { documentName, userId: context.userId, err },
+        "collab active-session authorization revoked",
+      );
+      throw new UnauthorizedError();
+    }
+  };
+}
+
+/** Validate a provider-supplied refreshed token and replace the cached context. */
+export function makeOnTokenSync(authorize: ReturnType<typeof makeOnAuthenticate>) {
+  return async function onTokenSync(payload: {
+    token: string;
+    documentName: string;
+  }): Promise<CollabContext> {
+    return authorize({ token: payload.token, documentName: payload.documentName });
   };
 }
 
@@ -202,8 +266,15 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
 export function makeOnStoreDocument(deps: {
   persist: PersistDocumentFn;
   project: FlushProjectFn;
+  retryDelaysMs?: readonly number[];
+  sleep?: SleepFn;
 }) {
-  const { persist, project } = deps;
+  const {
+    persist,
+    project,
+    retryDelaysMs = DEFAULT_PERSIST_RETRY_DELAYS_MS,
+    sleep: wait = sleep,
+  } = deps;
   return async function onStoreDocument(payload: {
     documentName: string;
     document: Y.Doc;
@@ -213,15 +284,30 @@ export function makeOnStoreDocument(deps: {
     // Durability FIRST. If the Y.Doc binary itself fails to persist, the edits
     // are NOT safe — warn every client (this is the truly dangerous silent
     // failure) and stop; there is nothing consistent to project.
-    try {
-      await persist(documentName, Y.encodeStateAsUpdate(document));
-    } catch (err) {
-      getLogger().error(
-        { documentName, err },
-        "collab persist FAILED — Y.Doc binary not durably stored; warning clients",
-      );
-      broadcastSyncHealth(document, { ok: false, reason: "persist-failed" });
-      return;
+    const update = Y.encodeStateAsUpdate(document);
+    const authorityEpoch = getYDocAuthorityEpoch(document);
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await persist(documentName, update, authorityEpoch);
+        break;
+      } catch (err) {
+        const retryDelayMs = retryDelaysMs[attempt];
+        if (retryDelayMs === undefined) {
+          getLogger().error(
+            { documentName, attempts: attempt + 1, err },
+            "collab persist FAILED — Y.Doc binary not durably stored; warning clients",
+          );
+          broadcastSyncHealth(document, { ok: false, reason: "persist-failed" });
+          // Hocuspocus retains a last-client document when its store hook rejects,
+          // leaving the in-memory state recoverable for a later store attempt.
+          throw err;
+        }
+        getLogger().warn(
+          { documentName, attempt: attempt + 1, retryDelayMs, err },
+          "collab persist failed transiently — retrying",
+        );
+        await wait(retryDelayMs);
+      }
     }
 
     // C4a: project the authoritative Y.Doc back into the normalized
@@ -322,10 +408,14 @@ export function makeFlushHandler(deps: {
         return { ok: false, httpStatus: 500, reason: "no-document" };
       }
       // Persist the live binary FIRST (durable source of truth), then project.
-      await persist(pageId, Y.encodeStateAsUpdate(doc));
+      await persist(pageId, Y.encodeStateAsUpdate(doc), getYDocAuthorityEpoch(doc));
       const result = await project(pageId, doc);
       if (result.status === "written") {
         log.info({ pageId, version: result.version }, "collab flush: projection committed");
+        // A successful publish flush means the normalized rows are current — tell
+        // connected clients so a stale "Not saved — retrying" (from an earlier
+        // failed continuous projection) clears instead of sticking (M4).
+        broadcastSyncHealth(doc, { ok: true });
         return { ok: true, version: result.version };
       }
       // A-21 / not-found ⇒ 409; load/save failure ⇒ 502. Either way the client
@@ -479,12 +569,16 @@ export interface CreateCollabServerOptions {
   port: number;
   /** onStoreDocument debounce in ms (persist on settle, not per-keystroke). */
   debounceMs: number;
+  /** Maximum interval before an active editor is reauthorized. */
+  reauthorizeMs?: number;
   /** Service-role Supabase client (auth + authz). Defaults to the real factory. */
   client?: SupabaseClient;
   /** Hydrate/load fn. Defaults to the C3a {@link loadOrHydrateYDoc}. */
   load?: LoadDocumentFn;
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
+  /** Bounded retry delays for transient Y.Doc persistence failures. */
+  persistRetryDelaysMs?: readonly number[];
   /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
   project?: FlushProjectFn;
   /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
@@ -502,7 +596,9 @@ export interface CreateCollabServerOptions {
 export function createCollabServer(options: CreateCollabServerOptions): Server<CollabContext> {
   const client = options.client ?? createServiceRoleClient();
   const load = options.load ?? ((pageId: string) => loadOrHydrateYDoc(pageId));
-  const persist = options.persist ?? ((pageId: string, update: Uint8Array) => persistYDoc(pageId, update));
+  const persist = options.persist
+    ?? ((pageId: string, update: Uint8Array, authorityEpoch: number) =>
+      persistYDoc(pageId, update, authorityEpoch));
   const project =
     options.project ?? ((pageId: string, document: Y.Doc) => projectYDocToNormalized(pageId, document));
   // The flush endpoint needs the RESULT-returning projection so it can turn an
@@ -521,8 +617,17 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     // No ASCII start screen — we log our own structured listen line.
     quiet: true,
     onAuthenticate: authorize,
+    onTokenSync: makeOnTokenSync(authorize),
+    beforeHandleMessage: makeBeforeHandleMessage({
+      client,
+      reauthorizeMs: options.reauthorizeMs ?? 5_000,
+    }),
     onLoadDocument: makeOnLoadDocument({ load }),
-    onStoreDocument: makeOnStoreDocument({ persist, project }),
+    onStoreDocument: makeOnStoreDocument({
+      persist,
+      project,
+      retryDelaysMs: options.persistRetryDelaysMs,
+    }),
     // C4b: the publish force-flush+project endpoint, on the same port.
     onRequest: makeOnRequest({
       authorize,

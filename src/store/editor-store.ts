@@ -26,15 +26,12 @@ import {
   MAIN_PAGE_ID,
   assignToMainPatch,
   assignToPageNodePatch,
-  ensurePageNodes,
   isPageNodeSection,
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
+import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
 import { isQuarantinedSection } from "@/schemas/section";
-import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
-import { createYjsEditorStore } from "./editor-store.yjs";
 import type { EditorState, EditorStore, EditorStoreApi, SaveStatus } from "./editor-store.shared";
-import { ensureItemIds } from "./editor-store.shared";
 
 // Re-exported so existing import paths (`@/store/editor-store`, `@/store`) keep
 // resolving these names unchanged — the types/helper now live in
@@ -96,14 +93,9 @@ export function createImmerEditorStore(initialState?: Partial<EditorState>) {
               .map((s) => s.id);
             state.loadDiagnostics =
               quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null;
-            const existingSections = page.sections ?? [];
-            const nodesMigrated = ensurePageNodes(existingSections);
-            // Slice 2: backfill stable ids onto id-less nested content-array items
-            // (highlights/items/attributes/links/testimonials/tiers), chained after
-            // the page-nodes migration so both run idempotently in one load.
-            const itemsMigrated = ensureItemIds(nodesMigrated);
-            const anyMigration = nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated;
-            state.page = anyMigration ? { ...page, sections: itemsMigrated } : page;
+            const normalizedPage = normalizePageForYDoc(page);
+            const anyMigration = normalizedPage !== page;
+            state.page = normalizedPage;
             // If either migration normalised anything, mark dirty so a Save persists it.
             state.saveStatus = anyMigration ? "dirty" : "clean";
           });
@@ -461,4 +453,4 @@ export function createImmerEditorStore(initialState?: Partial<EditorState>) {
  */
 export const createEditorStore: (
   initialState?: Partial<EditorState>,
-) => EditorStoreApi = YJS_EDITOR_ENABLED ? createYjsEditorStore : createImmerEditorStore;
+) => EditorStoreApi = createImmerEditorStore;

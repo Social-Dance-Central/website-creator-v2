@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.yjs.ts",
-  "purpose": "The Y.Doc-backed editor store factory (C1b) — the flag-ON alternative to the Immer+Zundo store in editor-store.ts, behind the default-OFF VITE_YJS_EDITOR flag. Returns the SAME EditorStoreApi surface (a Y.Doc is authoritative; a plain Zustand store is a synced view driven by an incremental observeDeep materializer; `.temporal` is a Y.UndoManager-backed façade) so every existing consumer works unmodified, plus a `.collab` slice (C3c/C4d) binding the doc to the Hocuspocus provider for real-time sync and presence.",
+  "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "09d60b73cf46",
+  "reviewed_hash": "734841f66e21",
   "symbols": {
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="09d60b73cf46" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="734841f66e21" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +37,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch. [verified]
-- [fn] sectionToYMap — Build one detached section `Y.Map` (own keys, undefined skipped — rule 1). [docstring]
 - [fn] applyPatchToYMap — Apply a partial patch INTO a section map: `undefined` deletes, else sets. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation. [verified]
 - [fn] lenArray — Length-only placeholder arrays: every WIRED `.temporal` consumer reads only `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`). [docstring]
@@ -47,26 +46,35 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-ydoc.ts::structuredRecordToYMap (calls, medium)
+- -> server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::clearOfflineUpdate (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::loadOfflineUpdate (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::offlineDocumentKey (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::saveOfflineUpdate (calls, medium)
+- -> src/lib/editor/yjs/page-normalization.ts::normalizePageForYDoc (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
+- -> src/lib/editor/yjs/page-ydoc.ts::sectionToYMap (calls, medium)
+- -> src/lib/editor/yjs/page-ydoc.ts::syncSectionYMap (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::yMapToSection (calls, medium)
 - -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
-- -> src/lib/page-nodes.ts::ensurePageNodes (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
 - -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/store/editor-store.shared.ts::ensureItemIds (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/materialize.ts (imports, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts (imports, medium)
+- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
@@ -79,7 +87,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/store/editor-store.ts (imports, medium)
+- <- src/store/editor-store-runtime.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -93,9 +101,13 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Every mutating action wraps its Y.Doc mutations in exactly ONE `doc.transact(..., LOCAL_ORIGIN)`; non-doc fields (`saveStatus`, etc.) are plain `set()` writes, out of undo scope — mirroring the Immer store's zundo `partialize`.
 - `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (replaces the Immer store's `temporal.clear()`). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, resyncs the `.temporal` façade, and marks dirty.
+- `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
-- `.collab.connect({ pageId, token, url?, user? })` is idempotent for an already-synced binding to the SAME `pageId` (returns immediately, no reconnect); switching to a different `pageId` tears down the previous `CollabProviderHandle` first via `.destroy()`. In provider mode the doc's content is hydrated by the SERVER (`onLoadDocument`), not `setPage` — `connect` resolves on the first `onSynced` and mirrors a clean baseline (`persistedPage = live page, saveStatus: "clean"`) without re-seeding content. `disconnect()` tears down the handle and resets `status`/`presence` to idle/empty.
+- `.collab.connect` restores the user/page IndexedDB update before opening the provider, is idempotent for the same synced page, and uses a connection generation to ignore callbacks from destroyed providers. Switching pages first snapshots pending local state, then tears down the prior provider.
+- If that durable snapshot fails or IndexedDB is unavailable, page switching rejects with a visible error and retains the prior provider/document. Route disconnect likewise destroys the live binding only after pending edits are durable.
+- Initial sync is bounded by a 15-second timeout and reports a visible retryable error rather than leaving the editor loading forever. Successful synchronization clears the durable local snapshot only after pending changes reach zero.
+- Reorder changes only each existing section map's `sort_order`; whole-section and translation updates reconcile nested maps in place. Section Y.Map identity must survive reorder and page reconciliation so concurrent field edits are not discarded.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -104,7 +116,8 @@
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Never mutate `ysections`/`ymeta` outside a `doc.transact` call — an out-of-transaction write still applies but is not batched into one `Y.UndoManager` history entry, breaking the "one local edit = one undo step" contract `commitLocalEdit` assumes.
 - In the `observeDeep` handler (`handleChange`), always call `materializer.invalidate(events)` BEFORE `materializer.materialize()` — reversing the order re-materializes from a stale cache.
-- This factory is only reached when `YJS_EDITOR_ENABLED` is true (selected in `editor-store.ts`); it is exercised in production only once the flag flips on.
+- Never destroy a provider with pending edits before awaiting the IndexedDB snapshot. Route/page teardown may be the only chance to preserve an offline update.
+- This factory is selected through Vite's compile-time alias to `editor-store-runtime.yjs.ts`; do not reintroduce a static import from the default runtime facade or the flag-off bundle will contain Yjs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

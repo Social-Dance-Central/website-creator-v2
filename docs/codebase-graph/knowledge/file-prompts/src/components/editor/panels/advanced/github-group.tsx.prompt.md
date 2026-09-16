@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/github-group.tsx",
-  "purpose": "Builds AdvancedPanel's GitHub PanelGroup (repository name field + existence-check badge).",
+  "purpose": "Build AdvancedPanel's GitHub group: update the local repository name, show existence status, and request authenticated persistence on blur.",
   "confidence": "verified",
-  "reviewed_hash": "068c51009681",
+  "reviewed_hash": "3c7e4bff52cb",
   "symbols": {
     "buildGithubGroup": {
       "purpose": "Builds AdvancedPanel's GitHub PanelGroup: repository name field + existence-check badge.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="068c51009681" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="3c7e4bff52cb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,11 +63,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `onChange` updates the editor Page so collaboration peers see the draft; `onBlur` passes the trimmed value to the authenticated persistence callback. Empty input is allowed and clears the protected database column through the RPC.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- The blur callback must remain separate from the Y.Doc update: the service-role projector has no authenticated admin identity and cannot safely persist this protected field.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

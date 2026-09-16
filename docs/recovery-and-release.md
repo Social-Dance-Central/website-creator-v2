@@ -81,6 +81,16 @@ and editable Blog sites, including article links and per-page SEO.
 
 Prefer an additive corrective migration and redeploy the compatible application. Do not reverse enum additions or drop recovered customer data. The old editor cannot write safely against the new save protocol; an emergency code rollback must retain the new save client or pause writes and provide draft recovery. Use an isolated restored database to inspect/extract lost records before any production replacement. Restore missing media into a separate bucket, verify counts/hashes, then deliberately switch or copy references. Keep original shared media until all referring customer sites have been republished and verified.
 
+### Collaboration rollback
+
+Do not mix legacy writers with an active `page_ydoc`: authenticated
+`save_full_page_v2` calls are deliberately rejected while that page is
+collaboration-authoritative. For a rollback, stop/drain the single collab replica,
+force-flush every open page, then call the service-role-only
+`deactivate_page_collaboration(page_id)` RPC for each affected page before enabling
+legacy writes. A later collaboration open rehydrates from normalized rows and
+advances `authority_epoch`; stale service processes cannot write across that boundary.
+
 ## Customer-site republishing
 
 ```sh

@@ -62,6 +62,7 @@
 - <- src/lib/supabase/queries.ts::removeCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
+- <- src/lib/supabase/queries.ts::setPageGithubRepository (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/pages/AuthCallback.tsx (imports, medium)
-- <- src/pages/Blog.tsx (imports, medium)
-- …and 5 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

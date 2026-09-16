@@ -38,17 +38,31 @@ import {
   MAIN_PAGE_ID,
   assignToMainPatch,
   assignToPageNodePatch,
-  ensurePageNodes,
   isPageNodeSection,
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
 import { isQuarantinedSection } from "@/schemas/section";
-import { applyPageToYDoc, yDocToPage, yMapToSection } from "@/lib/editor/yjs/page-ydoc";
+import {
+  applyPageToYDoc,
+  sectionToYMap,
+  structuredRecordToYMap,
+  syncSectionYMap,
+  syncStructuredMap,
+  yDocToPage,
+  yMapToSection,
+} from "@/lib/editor/yjs/page-ydoc";
+import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
 import {
   createCollabProvider,
   type CollabProviderHandle,
 } from "@/lib/editor/yjs/collab-provider";
+import {
+  clearOfflineUpdate,
+  loadOfflineUpdate,
+  offlineDocumentKey,
+  saveOfflineUpdate,
+} from "@/lib/editor/yjs/offline-update-store";
 
 import type {
   CollabState,
@@ -56,23 +70,13 @@ import type {
   EditorStore,
   EditorStoreApi,
 } from "./editor-store.shared";
-import { ensureItemIds } from "./editor-store.shared";
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
+export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
-}
-
-/** Build one detached section `Y.Map` (own keys, undefined skipped — rule 1). */
-function sectionToYMap(section: Section): Y.Map<unknown> {
-  const sy = new Y.Map<unknown>();
-  for (const [key, value] of Object.entries(section as Record<string, unknown>)) {
-    if (value === undefined) continue;
-    sy.set(key, value);
-  }
-  return sy;
 }
 
 /** Apply a partial patch INTO a section map: `undefined` deletes, else sets.
@@ -81,7 +85,13 @@ function sectionToYMap(section: Section): Y.Map<unknown> {
 function applyPatchToYMap(sy: Y.Map<unknown>, patch: Record<string, unknown>): void {
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) sy.delete(key);
-    else sy.set(key, value);
+    else if (key === "content" && isRecord(value)) {
+      const current = sy.get(key);
+      if (current instanceof Y.Map) syncStructuredMap(current, value);
+      else {
+        sy.set(key, structuredRecordToYMap(value));
+      }
+    } else sy.set(key, value);
   }
 }
 
@@ -174,8 +184,45 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       }
       return -1;
     };
+    // Ordering is LOGICAL — carried by each section's `sort_order` register, NOT
+    // the physical Y.Array position (which the H2 fix stopped rebuilding so
+    // concurrent per-section edits survive a reorder). `toOrder` reads that
+    // register with a physical-index fallback for legacy/missing values.
+    const toOrder = (raw: unknown, physicalIndex: number): number =>
+      typeof raw === "number" && Number.isFinite(raw) ? raw : physicalIndex;
+    /**
+     * Densify `sort_order` to 0..n-1 while PRESERVING the current logical order
+     * (sort by the existing `sort_order`, not by physical position). Called after
+     * a structural insert/delete so a fractional insert-slot collapses back to
+     * dense integers WITHOUT reverting a prior drag-reorder — the bug that a
+     * physical-index reindex reintroduced.
+     */
     const reindex = (): void => {
-      for (let i = 0; i < ysections.length; i++) ysections.get(i).set("sort_order", i);
+      const ordered = ysections
+        .toArray()
+        .map((sy, i) => ({ sy, order: toOrder(sy.get("sort_order"), i) }))
+        .sort((a, b) => a.order - b.order);
+      ordered.forEach(({ sy }, i) => {
+        if (sy.get("sort_order") !== i) sy.set("sort_order", i);
+      });
+    };
+    /**
+     * The `sort_order` for a section inserted AFTER `afterSectionId` (or appended
+     * when absent/not found): a fractional slot right after the target's current
+     * order, so the following {@link reindex} places it correctly regardless of
+     * physical position.
+     */
+    const orderAfter = (afterSectionId?: string): number => {
+      if (afterSectionId !== undefined) {
+        const idx = findIndex(afterSectionId);
+        if (idx !== -1) return toOrder(ysections.get(idx).get("sort_order"), idx) + 0.5;
+      }
+      let max = -1;
+      for (let i = 0; i < ysections.length; i++) {
+        const o = toOrder(ysections.get(i).get("sort_order"), i);
+        if (o > max) max = o;
+      }
+      return max + 1;
     };
     /** After a local edit: split the undo item, cap history, sync façade, dirty. */
     const commitLocalEdit = (): void => {
@@ -200,12 +247,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       setPage: (page) => {
         // Migrate legacy pages + backfill stable item ids (same idempotent chain
         // as the Immer store) BEFORE hydrating the doc.
-        const existingSections = page.sections ?? [];
-        const nodesMigrated = ensurePageNodes(existingSections);
-        const itemsMigrated = ensureItemIds(nodesMigrated);
-        const anyMigration =
-          nodesMigrated !== existingSections || itemsMigrated !== nodesMigrated;
-        const migratedPage = anyMigration ? { ...page, sections: itemsMigrated } : page;
+        const migratedPage = normalizePageForYDoc(page);
+        const anyMigration = migratedPage !== page;
         const quarantinedSectionIds = (page.sections ?? [])
           .filter((s) => isQuarantinedSection(s))
           .map((s) => s.id);
@@ -235,13 +278,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       addSection: (type, afterSectionId, overrides) => {
         if (!get().page) return;
         doc.transact(() => {
-          let insertIndex = ysections.length;
-          if (afterSectionId !== undefined) {
-            const idx = findIndex(afterSectionId);
-            if (idx !== -1) insertIndex = idx + 1;
-          }
-          const newSection = createNewSection(type, insertIndex, overrides);
-          ysections.insert(insertIndex, [sectionToYMap(newSection)]);
+          // Placement is LOGICAL via sort_order (physical position is irrelevant
+          // — the materializer orders by sort_order). Slot right after the target.
+          const order = orderAfter(afterSectionId);
+          const newSection = createNewSection(type, Math.floor(order), overrides);
+          const ymap = sectionToYMap(newSection);
+          ymap.set("sort_order", order);
+          ysections.push([ymap]);
           reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
@@ -268,7 +311,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           copy.id = crypto.randomUUID();
           copy.label = `${original.label} (copy)`;
           newId = copy.id;
-          ysections.insert(idx + 1, [sectionToYMap(copy)]);
+          // Slot the copy right AFTER the original in LOGICAL order (sort_order),
+          // independent of physical position; reindex densifies afterward.
+          copy.sort_order = toOrder(ysections.get(idx).get("sort_order"), idx) + 0.5;
+          ysections.push([sectionToYMap(copy)]);
           reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
@@ -311,9 +357,22 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         doc.transact(() => {
           const sy = ysections.get(idx);
           const current = sy.get("content");
-          const base = isRecord(current) ? current : {};
-          // Opaque whole-blob replace (by reference), mirroring C1a semantics.
-          sy.set("content", { ...base, ...contentUpdates });
+          const content: Y.Map<unknown> = current instanceof Y.Map
+            ? current as Y.Map<unknown>
+            : structuredRecordToYMap(isRecord(current) ? current : {});
+          if (!(current instanceof Y.Map)) {
+            sy.set("content", content);
+          }
+          for (const [key, value] of Object.entries(contentUpdates)) {
+            if (value === undefined) content.delete(key);
+            else if (isRecord(value)) {
+              const nested = content.get(key);
+              if (nested instanceof Y.Map) syncStructuredMap(nested, value);
+              else {
+                content.set(key, structuredRecordToYMap(value));
+              }
+            } else content.set(key, value);
+          }
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -321,20 +380,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       reorderSections: (sectionIds) => {
         if (!get().page) return;
         doc.transact(() => {
-          const current = ysections.toArray().map((sy) => yMapToSection(sy));
-          const sectionMap = new Map(current.map((s) => [s.id, s]));
-          const reordered: Section[] = [];
+          const current = ysections.toArray();
+          const sectionMap = new Map(current.map((sy) => [String(sy.get("id")), sy]));
+          const reordered: Y.Map<unknown>[] = [];
           for (const id of sectionIds) {
             const section = sectionMap.get(id);
             if (section) reordered.push(section);
           }
-          for (const section of current) {
-            if (!sectionIds.includes(section.id)) reordered.push(section);
+          for (const sy of current) {
+            if (!sectionIds.includes(String(sy.get("id")))) reordered.push(sy);
           }
-          reordered.forEach((s, i) => { s.sort_order = i; });
-          // Y.Array has no atomic move: delete all then reinsert as fresh maps.
-          ysections.delete(0, ysections.length);
-          ysections.insert(0, reordered.map(sectionToYMap));
+          // Preserve every integrated Y.Map. Ordering is represented by the
+          // per-section sort_order register and materialized deterministically.
+          reordered.forEach((sy, i) => { sy.set("sort_order", i); });
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -365,7 +423,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       deletePageNode: (nodeId, deleteChildren = false) => {
         if (!get().page) return;
         doc.transact(() => {
-          const sections = ysections.toArray().map((sy) => yMapToSection(sy));
+          const maps = ysections.toArray();
+          const sections = maps.map((sy) => yMapToSection(sy));
 
           const isAttachedChild = (s: Section) =>
             s.navigation_mode === "hidden" &&
@@ -374,24 +433,23 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
           const grandparentId = sections.find((s) => s.id === nodeId)?.parent_section_id;
 
-          for (const s of sections) {
+          for (const [index, s] of sections.entries()) {
+            const sy = maps[index];
+            if (!sy) continue;
             if (isAttachedChild(s) && !deleteChildren) {
-              Object.assign(s, assignToMainPatch(true));
+              applyPatchToYMap(sy, assignToMainPatch(true) as Record<string, unknown>);
             }
             if (s.parent_section_id === nodeId) {
-              s.parent_section_id = grandparentId;
+              applyPatchToYMap(sy, { parent_section_id: grandparentId });
             }
           }
-
-          const next = sections.filter((s) => {
-            if (s.id === nodeId) return false;
-            if (deleteChildren && isAttachedChild(s)) return false;
-            return true;
-          });
-          next.forEach((s, i) => { s.sort_order = i; });
-
-          ysections.delete(0, ysections.length);
-          ysections.insert(0, next.map(sectionToYMap));
+          const deleteIndexes = sections
+            .map((s, index) => ({ s, index }))
+            .filter(({ s }) => s.id === nodeId || (deleteChildren && isAttachedChild(s)))
+            .map(({ index }) => index)
+            .sort((a, b) => b - a);
+          for (const index of deleteIndexes) ysections.delete(index, 1);
+          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -428,12 +486,15 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             return copy;
           });
 
-          const next = [...sections];
-          next.splice(idx + 1, 0, nodeCopy, ...childCopies);
-          next.forEach((s, i) => { s.sort_order = i; });
-
-          ysections.delete(0, ysections.length);
-          ysections.insert(0, next.map(sectionToYMap));
+          // Slot the copies right AFTER the original node in LOGICAL order
+          // (sort_order), grouped together; physical position is irrelevant and
+          // reindex densifies afterward.
+          const baseOrder =
+            typeof original.sort_order === "number" ? original.sort_order : idx;
+          nodeCopy.sort_order = baseOrder + 0.5;
+          childCopies.forEach((c, k) => { c.sort_order = baseOrder + 0.5 + (k + 1) * 0.001; });
+          ysections.push([nodeCopy, ...childCopies].map(sectionToYMap));
+          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
         return newNodeId;
@@ -449,8 +510,27 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           for (const [key, value] of Object.entries(patch as Record<string, unknown>)) {
             if (key === SECTIONS_KEY) {
               const arr = (value as Section[] | undefined) ?? [];
-              ysections.delete(0, ysections.length);
-              ysections.insert(0, arr.map(sectionToYMap));
+              const existing = new Map(
+                ysections.toArray().map((sy, index) => [String(sy.get("id")), { sy, index }]),
+              );
+              const desiredIds = new Set(arr.map((section) => section.id));
+              const deleteIndexes = [...existing.entries()]
+                .filter(([id]) => !desiredIds.has(id))
+                .map(([, entry]) => entry.index)
+                .sort((a, b) => b - a);
+              for (const index of deleteIndexes) ysections.delete(index, 1);
+              for (const [index, nextSection] of arr.entries()) {
+                const section = { ...nextSection, sort_order: index } as Section;
+                const current = existing.get(section.id)?.sy;
+                if (current) syncSectionYMap(current, section);
+                else ysections.push([sectionToYMap(section)]);
+              }
+            } else if (key === "translations" && isRecord(value)) {
+              const current = ymeta.get(key);
+              if (current instanceof Y.Map) syncStructuredMap(current, value);
+              else {
+                ymeta.set(key, structuredRecordToYMap(value));
+              }
             } else if (value === undefined) {
               ymeta.delete(key);
             } else {
@@ -493,6 +573,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   ysections.observeDeep(handleChange);
   ymeta.observeDeep(handleChange);
 
+  let offlineKey: string | null = null;
+  const persistCurrentDocOffline = (): Promise<void> =>
+    offlineKey ? saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc)) : Promise.resolve();
+  const handleDocUpdate = (): void => {
+    if (offlineKey) void persistCurrentDocOffline().catch(() => undefined);
+  };
+  doc.on("update", handleDocUpdate);
+
   /**
    * REBUILD the doc + its bindings with a fresh clientID. Called by the collab
    * slice when SWITCHING pages so the new page's room binds a doc with NO struct
@@ -505,6 +593,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   function recreateDoc(): void {
     ysections.unobserveDeep(handleChange);
     ymeta.unobserveDeep(handleChange);
+    doc.off("update", handleDocUpdate);
     undoManager.destroy();
     doc.destroy();
 
@@ -515,6 +604,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     materializer = createMaterializer(doc);
     ysections.observeDeep(handleChange);
     ymeta.observeDeep(handleChange);
+    doc.on("update", handleDocUpdate);
 
     store.setState({ page: materializer.materialize() });
     syncTemporal();
@@ -546,6 +636,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   // later block until synced (not built here).
   let collabHandle: CollabProviderHandle | null = null;
   let collabPageId: string | null = null;
+  let requestedPageId: string | null = null;
+  let cancelPendingConnect: (() => void) | null = null;
+  let connectGeneration = 0;
 
   const collab = createStore<CollabState>((setCollab, getCollab) => ({
     status: "idle",
@@ -563,35 +656,91 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       if (collabPageId === pageId && getCollab().status === "synced") {
         return Promise.resolve();
       }
-      // Switching pages tears down the previous room's provider first.
-      if (collabHandle) {
-        collabHandle.destroy();
-        collabHandle = null;
-      }
-      // REBUILD the doc with a fresh clientID when SWITCHING to a DIFFERENT page
-      // so the previous page's struct history can't leak into — or, on revisit,
-      // delete — this page's room (see {@link recreateDoc}). Skipped on the first
-      // connect (doc already fresh) and on a same-page reconnect (`collabPageId
-      // === pageId` — preserve any offline edits). The provider below binds the
-      // NEW `doc`.
-      if (collabPageId !== null && collabPageId !== pageId) {
-        recreateDoc();
-      }
-      collabPageId = pageId;
-      setCollab({
-        status: "connecting",
-        synced: false,
-        error: null,
-        presence: [],
-        saveHealth: "ok",
-        saveHealthReason: null,
-        connection: "connecting",
-        pendingChanges: 0,
-      });
+      // Resolve (rather than reject) a superseded load attempt; its caller has
+      // already moved to a different request id and must not hang forever.
+      cancelPendingConnect?.();
+      cancelPendingConnect = null;
+      const generation = ++connectGeneration;
+      const pageBeingLeft = collabPageId ?? requestedPageId;
+      requestedPageId = pageId;
+      const previousOfflineSave = getCollab().pendingChanges > 0
+        ? persistCurrentDocOffline()
+        : Promise.resolve();
 
-      return new Promise<void>((resolve, reject) => {
+      return (async () => {
+        // Never destroy the previous page's provider/doc until every pending
+        // edit has reached durable browser storage. A failed IndexedDB write
+        // blocks the switch and leaves the live document recoverable.
+        try {
+          await previousOfflineSave;
+        } catch {
+          requestedPageId = collabPageId;
+          const message = "Your offline edits could not be saved. Keep this page open and try again.";
+          setCollab({
+            status: "error",
+            synced: false,
+            error: message,
+            saveHealth: "error",
+            saveHealthReason: "offline-storage",
+          });
+          throw new Error(message);
+        }
+        if (generation !== connectGeneration) return;
+        if (collabHandle) {
+          collabHandle.destroy();
+          collabHandle = null;
+        }
+        // A different page gets a fresh clientID so prior struct/tombstone
+        // history cannot contaminate its room. Same-page reconnect preserves
+        // the current doc and its offline edits.
+        if (pageBeingLeft !== null && pageBeingLeft !== pageId) recreateDoc();
+        collabPageId = pageId;
+        const nextOfflineKey = offlineDocumentKey(user?.id, pageId);
+        offlineKey = nextOfflineKey;
+        setCollab({
+          status: "connecting",
+          synced: false,
+          error: null,
+          presence: [],
+          saveHealth: "ok",
+          saveHealthReason: null,
+          connection: "connecting",
+          pendingChanges: 0,
+        });
+
+        // Applying a durable local snapshot before provider construction lets
+        // Yjs merge the offline edits into server state during the first sync.
+        try {
+          const pending = await loadOfflineUpdate(nextOfflineKey);
+          if (generation !== connectGeneration) return;
+          if (pending) Y.applyUpdate(doc, pending);
+        } catch {
+          // IndexedDB availability must never prevent the online editor loading.
+        }
+        if (generation !== connectGeneration) return;
+
+        return new Promise<void>((resolve, reject) => {
         let settled = false;
+        let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+          if (settled) return;
+          collabHandle?.destroy();
+          collabHandle = null;
+          fail("The collaboration service did not respond. Check your connection and try again.");
+        }, COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
+        const finish = (): void => {
+          if (timeoutId) clearTimeout(timeoutId);
+          timeoutId = null;
+          if (cancelPendingConnect === cancelThis) cancelPendingConnect = null;
+        };
+        const cancelThis = (): void => {
+          if (settled) return;
+          settled = true;
+          finish();
+          resolve();
+        };
+        cancelPendingConnect = cancelThis;
         const fail = (message: string): void => {
+          finish();
           setCollab({ status: "error", synced: false, error: message });
           if (!settled) {
             settled = true;
@@ -612,7 +761,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             onStatus: (connection) => { setCollab({ connection }); },
             // Unsynced local-edit count (C4f): drives the transient "Saving…"
             // cue, distinct from an offline drop.
-            onUnsyncedChanges: (pending) => { setCollab({ pendingChanges: pending }); },
+            onUnsyncedChanges: (pending) => {
+              setCollab({ pendingChanges: pending });
+              if (pending === 0 && offlineKey) void clearOfflineUpdate(offlineKey);
+              else if (pending > 0) {
+                void persistCurrentDocOffline().catch(() => {
+                  setCollab({
+                    saveHealth: "error",
+                    saveHealthReason: "offline-storage",
+                    error: "Offline edits are not safely stored. Keep this page open.",
+                  });
+                });
+              }
+            },
             // Server-side durability (C4e): reflect the collab server's last
             // persist+projection outcome so the indicator warns when edits sync
             // to the Y.Doc but aren't reaching Supabase (stale-rows / no publish).
@@ -629,11 +790,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               // post-load state of `setPage`) WITHOUT re-seeding content — the
               // server owns hydration in provider mode.
               const live = store.getState().page;
+              const quarantinedSectionIds = (live?.sections ?? [])
+                .filter((section) => isQuarantinedSection(section))
+                .map((section) => section.id);
               store.setState({
                 persistedPage: live,
                 saveError: null,
                 saveConflict: false,
                 saveStatus: "clean",
+                loadDiagnostics: quarantinedSectionIds.length > 0
+                  ? { quarantinedSectionIds }
+                  : null,
               });
               setCollab({
                 status: "synced",
@@ -644,6 +811,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               });
               if (!settled) {
                 settled = true;
+                finish();
+                if (offlineKey) void clearOfflineUpdate(offlineKey);
                 resolve();
               }
             },
@@ -654,25 +823,43 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         } catch (err) {
           fail(err instanceof Error ? err.message : "Failed to connect to the collaboration service");
         }
-      });
+        });
+      })();
     },
 
     disconnect: () => {
-      if (collabHandle) {
-        collabHandle.destroy();
-        collabHandle = null;
+      const generation = ++connectGeneration;
+      cancelPendingConnect?.();
+      cancelPendingConnect = null;
+      const finishDisconnect = (): void => {
+        if (generation !== connectGeneration) return;
+        if (collabHandle) {
+          collabHandle.destroy();
+          collabHandle = null;
+        }
+        collabPageId = null;
+        requestedPageId = null;
+        offlineKey = null;
+        setCollab({
+          status: "idle",
+          synced: false,
+          error: null,
+          presence: [],
+          saveHealth: "ok",
+          saveHealthReason: null,
+          connection: "disconnected",
+          pendingChanges: 0,
+        });
+      };
+      if (getCollab().pendingChanges > 0) {
+        // Best-effort buffer of unsent edits, THEN always tear down — disconnect()
+        // runs on editor unmount, so the provider/socket must be released even if
+        // the offline write fails (leaking it is worse than losing an offline
+        // buffer). `persistCurrentDocOffline` no-ops when IndexedDB is absent.
+        void persistCurrentDocOffline().catch(() => undefined).then(finishDisconnect);
+        return;
       }
-      collabPageId = null;
-      setCollab({
-        status: "idle",
-        synced: false,
-        error: null,
-        presence: [],
-        saveHealth: "ok",
-        saveHealthReason: null,
-        connection: "disconnected",
-        pendingChanges: 0,
-      });
+      finishDisconnect();
     },
   }));
 

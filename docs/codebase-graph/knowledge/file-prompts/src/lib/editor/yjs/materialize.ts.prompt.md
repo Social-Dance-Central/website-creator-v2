@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/materialize.ts",
   "purpose": "Incremental Y.Doc -> Page materializer for the Y.Doc-backed editor store (C1b). Load-bearing for C1b's identity contract: reproduces Immer's structural-sharing behavior over a CRDT by caching each materialized Section keyed by its own Y.Map (a WeakMap), so an observeDeep batch invalidates only the sections that actually changed and untouched sections re-emit the same object reference — which markSaved and the save-race guards depend on.",
   "confidence": "verified",
-  "reviewed_hash": "959968098e9b",
+  "reviewed_hash": "e0276b949bb3",
   "symbols": {
     "createMaterializer": {
       "purpose": "Build an incremental materializer bound to one Y.Doc's meta/sections roots: returns `invalidate(events)` (drop the cache entry for every changed section Y.Map from an observeDeep batch) and `materialize()` (rebuild the Page, reusing cached Section references for untouched Y.Maps).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/materialize.ts" language="ts" blast_radius="medium" current_hash="959968098e9b" review_status="verified">
+<file_context path="src/lib/editor/yjs/materialize.ts" language="ts" blast_radius="medium" current_hash="e0276b949bb3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-ydoc.ts::yValueToJson (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::yMapToSection (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -56,8 +57,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Granularity line is the SECTION boundary (same as `page-ydoc.ts`): each section is cached by its own `Y.Map` instance. `invalidate` must be called with a batch's events BEFORE `materialize()` — the store's `observeDeep` handler does this on every change.
-- A section's `content` blob is stored by reference in Yjs (`yMapToSection` returns it verbatim), so an untouched section's `content` keeps its identity for free once the Section itself is reused from cache; meta scalars are cheap primitives rebuilt every pass, and opaque meta fields (`social_links`, `translations`, …) are reused by reference straight out of the meta map.
+- Granularity line is the SECTION boundary: each section is cached by its Y.Map instance. Events from nested content maps/arrays walk their parent chain to invalidate the owning section before materialization.
+- Materialization converts nested Y values back to plain JSON and sorts section maps by `sort_order`, using physical array position only to break ties. Unchanged section maps reuse their cached Section object.
 - A naive full re-materialize per keystroke would be data-correct but would rewrite every section's identity on every edit — breaking the zundo-equivalent change detection (`markSaved`'s `state.page === snapshot` check) and the save-race guards in `use-page-crud.ts`/`use-editor-publish.ts`. The incremental cache exists specifically to avoid that.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -65,7 +66,7 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Do not call `materialize()` without a preceding `invalidate(events)` for the same batch — a stale `WeakMap` entry silently returns an out-of-date `Section` object.
-- The `WeakMap` keys on the `Y.Map` INSTANCE, not on section `id`. Any code path that replaces a section's `Y.Map` wholesale (e.g. `reorderSections`/`updatePage`'s delete-then-reinsert in `editor-store.yjs.ts`) relies on the old map simply falling out of cache and the new one cache-missing — do not "optimize" this into an id-keyed cache without re-checking that invariant.
+- The WeakMap keys on Y.Map identity. Reorder and reconciliation deliberately preserve those map instances; replacing them would both defeat structural sharing and discard concurrent nested changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

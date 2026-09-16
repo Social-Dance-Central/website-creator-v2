@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/editor/yjs/offline-update-store.ts
 - src/store/editor-store.shared.ts
 - src/store/editor-store.yjs.ts
 - src/types/index.ts

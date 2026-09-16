@@ -4,16 +4,28 @@
 ```json
 {
   "path": "src/lib/editor/yjs/page-ydoc.ts",
-  "purpose": "Typed, editor-facing Page<->Y.Doc wrappers, re-exporting the single-sourced implementation in server/shared/page-ydoc.ts so the client and the server collab/persistence layer share ONE materialization (C1a digest-parity). Consumed by editor-store.yjs.ts and materialize.ts.",
+  "purpose": "Typed editor-facing wrappers for the shared Page<->Y.Doc transform, including stable section-map creation and nested reconciliation used by the Yjs store.",
   "confidence": "verified",
-  "reviewed_hash": "f5dd2263d406",
+  "reviewed_hash": "27bec99c9c95",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage.",
       "confidence": "verified"
     },
+    "normalizePageForYDoc": {
+      "purpose": "Re-export the typed dependency-free normalization adapter for compatibility with existing YDoc callers and tests.",
+      "confidence": "verified"
+    },
     "pageToYDoc": {
       "purpose": "Typed wrapper over the shared pageToYDoc: build a fresh Y.Doc from a Page.",
+      "confidence": "verified"
+    },
+    "sectionToYMap": {
+      "purpose": "Typed wrapper that creates a detached nested section Y.Map for insertion into the editor document.",
+      "confidence": "verified"
+    },
+    "syncSectionYMap": {
+      "purpose": "Typed wrapper that reconciles a Section into its existing nested Y.Map while preserving CRDT identity.",
       "confidence": "verified"
     },
     "yDocToPage": {
@@ -31,10 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="f5dd2263d406" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="27bec99c9c95" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Thin Page/Section-typed adapters over the isomorphic shared materializer. Load-time normalization is re-exported from the separate dependency-free adapter; the default store imports that adapter directly so it does not pull Yjs into flag-off bundles.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -43,6 +56,8 @@
 - [fn] pageToYDoc (exported) — Typed wrapper over the shared pageToYDoc: build a fresh Y.Doc from a Page. [verified]
 - [fn] applyPageToYDoc (exported) — Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage. [verified]
 - [fn] yMapToSection (exported) — Typed wrapper over the shared yMapToSection: read one section Y.Map back to a Section object. [verified]
+- [fn] sectionToYMap (exported) — Typed wrapper that creates a detached nested section Y.Map for insertion into the editor document. [verified]
+- [fn] syncSectionYMap (exported) — Typed wrapper that reconciles a Section into its existing nested Y.Map while preserving CRDT identity. [verified]
 - [fn] yDocToPage (exported) — Read the whole Page back out of a doc (meta entries + sections array); output is NOT re-validated through Zod, reconstructing the shape setPage received. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -51,9 +66,12 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-ydoc.ts::applyPageToYDoc (calls, medium)
 - -> server/shared/page-ydoc.ts::pageToYDoc (calls, medium)
+- -> server/shared/page-ydoc.ts::sectionToYMap (calls, medium)
+- -> server/shared/page-ydoc.ts::syncSectionYMap (calls, medium)
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/page-ydoc.ts::yMapToSection (calls, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)
+- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -77,7 +95,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - WIRED (C1b+): consumed by `editor-store.yjs.ts` (`createYjsEditorStore`'s setPage/replacePage/updatePage) and `materialize.ts` (`createMaterializer`), gated behind `VITE_YJS_EDITOR`. No store/React imports of its own — these are thin typed pass-throughs; the real transform (including the section↔Y.Map helper, `sectionToYMap`) lives in `server/shared/page-ydoc.ts`, which this file re-exports.
-- DETERMINISM (must mirror `appPageToDbWrites`): never store an `undefined`-valued key; preserve `null`; preserve section order and nested key/element order (content/arrays/translations are opaque, stored by reference). Break any of these and an untouched load→save differs, defeating the server md5 no-op guard (version-churn risk).
+- DETERMINISM (must mirror `appPageToDbWrites`): never store an undefined-valued key; preserve null and nested array order; materialize sections in `sort_order`; represent content and translations as nested Y structures without changing their plain JSON shape.
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Keep the corresponding test green.
 - Quarantined sections must round-trip verbatim (all own keys, incl. `__quarantined`/raw payload) so the save-layer hold-out stays symmetric.
 <!-- SEMANTIC:END invariants -->

@@ -44,6 +44,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/collab-server.ts::makeBeforeHandleMessage (calls, medium)
 - <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
 - <- server/collab/collab-server.ts::makeOnAuthenticate (calls, medium)
 - <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
-- <- server/collab/index.ts (imports, medium)
-- …and 26 more — query the graph parts for the full list
+- …and 27 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

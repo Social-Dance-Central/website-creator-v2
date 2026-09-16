@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/collab-server.ts",
-  "purpose": "Construct the Hocuspocus Server: fail-closed onAuthenticate (uuid room -> getUser -> user_can_edit_page RPC), onLoadDocument/onStoreDocument wired to the C3a persistence core, and the C4b POST /api/flush publish-barrier endpoint (same port, CORS allow-listed).",
+  "purpose": "Construct the Hocuspocus server with fail-closed connection and periodic message authorization, authority-epoch-aware load/store hooks, durable-first projection, and the authenticated C4b flush endpoint.",
   "confidence": "verified",
-  "reviewed_hash": "39d056c77ed9",
+  "reviewed_hash": "c5cc3ae74fee",
   "symbols": {
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
@@ -18,6 +18,10 @@
     },
     "isValidPageId": {
       "purpose": "True iff documentName is a strict UUID (the only valid page/room id) — checked BEFORE any DB/network call in onAuthenticate.",
+      "confidence": "verified"
+    },
+    "makeBeforeHandleMessage": {
+      "purpose": "Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed.",
       "confidence": "verified"
     },
     "makeFlushHandler": {
@@ -37,11 +41,19 @@
       "confidence": "verified"
     },
     "makeOnStoreDocument": {
-      "purpose": "Build onStoreDocument: persist the full encoded Y.Doc FIRST (durable state), then best-effort project it into normalized rows (C4a) — a projection throw is caught and logged, never crashes the hook or loses the persisted binary.",
+      "purpose": "Persist the full encoded Y.Doc first with bounded backoff; exhausted failures are broadcast and rethrown so Hocuspocus retains the document, while later projection failures remain non-fatal.",
+      "confidence": "verified"
+    },
+    "makeOnTokenSync": {
+      "purpose": "Validate a refreshed provider token and replace the cached connection identity and authorization timestamp.",
       "confidence": "verified"
     },
     "resolveLiveDoc": {
       "purpose": "Resolve the LIVE authoritative Y.Doc for pageId: reuse the in-memory instance.documents entry if a client is connected, else open a short-lived direct connection, snapshot its state, and release.",
+      "confidence": "verified"
+    },
+    "sleep": {
+      "purpose": "Await one configured persistence retry delay; injectable in hook tests to avoid real timers.",
       "confidence": "verified"
     },
     "UnauthorizedError": {
@@ -55,21 +67,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="39d056c77ed9" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c5cc3ae74fee" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) and serving EVERY tenant's page Y.Docs, so onAuthenticate is the ONLY tenant-isolation gate — everything else assumes it already ran. Hooks are exposed as `makeOn*` factories taking their collaborators (client + persistence fns) as injected arguments, so the auth accept/reject matrix and load/store behavior are unit-testable without a running websocket server or real database.
+This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) and serving every tenant's page Y.Docs. Initial authentication and periodic inbound-message reauthorization are therefore both tenant-isolation boundaries. Hooks are exposed as `makeOn*` factories with injected collaborators so authorization, lifecycle, and load/store behavior are testable without a real database.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
 - [fn] isValidPageId (exported) — True iff documentName is a strict UUID (the only valid page/room id) — checked BEFORE any DB/network call in onAuthenticate. [verified]
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
+- [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
+- [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
-- [fn] makeOnStoreDocument (exported) — Build onStoreDocument: persist the full encoded Y.Doc FIRST (durable state), then best-effort project it into normalized rows (C4a) — a projection throw is caught and logged, never crashes the hook or loses the persisted binary. [verified]
+- [fn] makeOnStoreDocument (exported) — Persist the full encoded Y.Doc first with bounded backoff; exhausted failures are broadcast and rethrown so Hocuspocus retains the document, while later projection failures remain non-fatal. [verified]
 - [fn] broadcastSyncHealth — Broadcast a durability {@link https://tiptap.dev/hocuspocus | stateless} "sync-health" message to every client connected to the document, so the editor's sync indicator can warn when server-side persistence/projection… [docstring]
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
@@ -82,6 +97,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/collab/document-persistence.ts::createServiceRoleClient (calls, medium)
+- -> server/collab/document-persistence.ts::getYDocAuthorityEpoch (calls, medium)
 - -> server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - -> server/collab/document-persistence.ts::persistYDoc (calls, medium)
 - -> server/collab/projection.ts::projectYDocToNormalized (calls, medium)
@@ -109,7 +125,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - onAuthenticate order is load-bearing and FAILS CLOSED: (a) documentName must be a strict page UUID, checked BEFORE any DB/network call; (b) the token is validated server-side via `client.auth.getUser(token)`, never trusting its claims; (c) authorize via the SECURITY DEFINER `user_can_edit_page` RPC. Any step's failure throws UnauthorizedError; the specific reason is logged, never returned to the client.
-- onStoreDocument order is load-bearing: persist the Y.Doc binary FIRST (the durable authoritative state), THEN project to normalized rows. The projection is best-effort and caught — a projection failure never loses the just-persisted binary; it catches up on the next store or a force-flush (C4b).
+- `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; a denial throws `UnauthorizedError`, preventing the inbound update and terminating the stale session. `onTokenSync` accepts only server-validated replacement tokens.
+- onStoreDocument order is load-bearing: persist the Y.Doc binary with its authority epoch FIRST, THEN project to normalized rows. Persistence uses two bounded backoff delays and logs each failed attempt; exhausted errors must propagate so Hocuspocus keeps the document resident. Projection is best-effort only after durability succeeds.
 - The C4b flush endpoint reuses the EXACT SAME `makeOnAuthenticate` gate as the socket (via the shared `authorize` closure in `createCollabServer`) so the two paths can never drift in who they let through.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
 <!-- SEMANTIC:END invariants -->
@@ -118,7 +135,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - `onRequest`'s "handled" signal to Hocuspocus is an EMPTY `Promise.reject()` (no Error value) — a thrown Error would be truthy, get logged AND rethrown as an unhandled rejection. Preserve the empty-reject convention on both the OPTIONS and POST paths.
-- Never let a projection failure inside `makeOnStoreDocument` propagate — it must stay caught-and-logged so a bad projection can never crash the collab hook or block further edits from persisting.
+- Never swallow a persistence failure inside `makeOnStoreDocument`: resolving the hook would permit the last-client disconnect to unload the server's only copy. Projection failures remain caught only because the binary is already durable.
+- Retry the same encoded update and authority epoch, and keep the delay list bounded. An unbounded retry inside the store hook would prevent shutdown/unload progress during a prolonged outage.
 - `resolveLiveDoc`'s direct-connection fallback (used when no client is currently connected) MUST `disconnect()` in a `finally` so the doc unloads normally; leaking it holds the room open.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -128,6 +146,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - server/collab/__tests__/collab-server.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+The real Hocuspocus lifecycle test injects repeated persistence failure, asserts bounded retries occur, and verifies the last disconnected document remains in memory and recoverable.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

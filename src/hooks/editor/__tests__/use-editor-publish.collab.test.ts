@@ -24,8 +24,14 @@ vi.mock("@hocuspocus/provider", () => {
   return { HocuspocusProvider };
 });
 
-const { mockExport } = vi.hoisted(() => ({ mockExport: vi.fn() }));
+const { mockExport, mockSetRepository } = vi.hoisted(() => ({
+  mockExport: vi.fn(),
+  mockSetRepository: vi.fn(),
+}));
 vi.mock("../use-export", () => ({ useExport: mockExport }));
+vi.mock("@/lib/supabase/queries", () => ({
+  setPageGithubRepository: mockSetRepository,
+}));
 vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -67,6 +73,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
   mockExport.mockImplementation(() => exportState);
+  mockSetRepository.mockResolvedValue(undefined);
   mockSession("token-abc");
   globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
 });
@@ -82,6 +89,18 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(exportState.startExport).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
     expect(result.current.isPublishing).toBe(false);
+  });
+
+  it("persists a changed protected repository before flushing and exporting", async () => {
+    const store = makeStore("synced");
+    store.getState().updatePage({ github_repo_name: "new-site" });
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(mockSetRepository).toHaveBeenCalledWith("p", "new-site");
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "new-site");
   });
 
   it("blocks publish while OFFLINE even if status is still 'synced' (sticky)", async () => {

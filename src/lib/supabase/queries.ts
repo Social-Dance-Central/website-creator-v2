@@ -262,6 +262,15 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
 export class SaveConflictError extends Error { override name = "SaveConflictError"; }
 
+/** Persist the admin-only GitHub target with the caller's authenticated identity. */
+export async function setPageGithubRepository(pageId: string, repoName: string): Promise<void> {
+  const { error } = await getSupabaseClient().rpc("set_page_github_repo_name", {
+    p_page_id: pageId,
+    p_repo_name: repoName,
+  });
+  if (error) throw new Error(error.message || "Couldn't save the repository setting.");
+}
+
 /**
  * Persist the whole page through the versioned `save_full_page_v2` RPC and
  * return the new revision.
@@ -320,6 +329,9 @@ export async function savePage(page: Page, baseline: Page = page): Promise<numbe
   }) as { data: unknown; error: { code?: string; message: string } | null };
   if (error) {
     if (error.code === "40001") throw new SaveConflictError("This page changed in another session. Download your draft and reload to continue.");
+    if (error.code === "55000") {
+      throw new Error("This page moved to the collaborative editor. Reload before making more changes.");
+    }
     throw new Error(error.message || "Couldn't save. Please try again.");
   }
   if (typeof data !== "number") throw new Error("Save response was incomplete. Reload to check the saved page.");

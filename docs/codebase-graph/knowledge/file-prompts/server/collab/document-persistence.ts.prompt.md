@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/document-persistence.ts",
-  "purpose": "Server-side durability + hydration for a page's Y.Doc (C3a): loadOrHydrateYDoc reads/creates the page_ydoc row (hydrating from normalized data on first open), persistYDoc overwrites it with the full latest state. Does not start any server; does not touch client editor code.",
+  "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
   "confidence": "verified",
-  "reviewed_hash": "2f097af68c7e",
+  "reviewed_hash": "1d5d6fbaa51d",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -25,11 +25,15 @@
       "confidence": "verified"
     },
     "loadOrHydrateYDoc": {
-      "purpose": "Return the durable Y.Doc state bytes for pageId: fast path returns an existing page_ydoc row verbatim; else hydrate from normalized data via get_full_page_service, upsert with ON CONFLICT DO NOTHING, then re-SELECT the authoritative row so two concurrent first-opens converge on ONE hydration.",
+      "purpose": "Load an active stored Y.Doc, upgrading old schema versions, or normalize and hydrate from normalized rows before atomically establishing a new active authority epoch.",
       "confidence": "verified"
     },
     "persistYDoc": {
-      "purpose": "Upsert (overwrite) the full Y.Doc state bytes for pageId — what the Hocuspocus onStoreDocument hook calls with Y.encodeStateAsUpdate(doc).",
+      "purpose": "Conditionally overwrite the full Y.Doc state only while its active row still has the document's authority epoch; stale/deactivated writers fail instead of recreating authority.",
+      "confidence": "verified"
+    },
+    "prepareStoredUpdate": {
+      "purpose": "Decode a stored update, migrate schema-v1 opaque content/translations into nested CRDT maps when needed, attach the authority epoch, and return the ready full-state update.",
       "confidence": "verified"
     }
   },
@@ -39,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="2f097af68c7e" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="1d5d6fbaa51d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-A page's authoritative CRDT state lives in the `page_ydoc` table (one row per page, RLS-locked to the service role). We store the FULL document state (Y.encodeStateAsUpdate), not incremental updates — every persistYDoc overwrites the row. The reverse direction (C4: projecting the Y.Doc BACK into normalized tables) lives in `server/collab/projection.ts`, not here.
+A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch. Full encoded state is overwritten only when the row is still active and its epoch matches the document, so an old service process cannot write after coordinated rollback. First hydration normalizes legacy nodes, missing item IDs, and malformed sections before the initial Y.Doc is persisted; stored schema-v1 documents are upgraded to nested CRDT structures on load.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -51,17 +55,21 @@ A page's authoritative CRDT state lives in the `page_ydoc` table (one row per pa
 <!-- AUTO:BEGIN owns -->
 - [fn] assertValidPageId — Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate. [verified]
 - [fn] createServiceRoleClient (exported) — Build a service-role Supabase client from VITE_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) — the only way to read/write the locked-down page_ydoc table. [verified]
+- [fn] getYDocAuthorityEpoch (exported) — Read the persisted authority epoch carried alongside page content in the Y.Doc. [docstring]
+- [fn] prepareStoredUpdate — Decode a stored update, migrate schema-v1 opaque content/translations into nested CRDT maps when needed, attach the authority epoch, and return the ready full-state update. [verified]
 - [fn] encodeBytea — Encode raw doc-state bytes to the PostgREST bytea input format (\x-prefixed hex) so supabase-js writes them as a real bytea value. [verified]
 - [fn] decodeBytea — Decode a bytea value read back from PostgREST (\x-prefixed hex string, or a Buffer/Uint8Array defensively) into raw bytes. [verified]
-- [fn] loadOrHydrateYDoc (exported) — Return the durable Y.Doc state bytes for pageId: fast path returns an existing page_ydoc row verbatim; else hydrate from normalized data via get_full_page_service, upsert with ON CONFLICT DO NOTHING, then re-SELECT the authoritative row so two concurrent first-opens converge on ONE hydration. [verified]
-- [fn] persistYDoc (exported) — Upsert (overwrite) the full Y.Doc state bytes for pageId — what the Hocuspocus onStoreDocument hook calls with Y.encodeStateAsUpdate(doc). [verified]
+- [fn] loadOrHydrateYDoc (exported) — Load an active stored Y.Doc, upgrading old schema versions, or normalize and hydrate from normalized rows before atomically establishing a new active authority epoch. [verified]
+- [fn] persistYDoc (exported) — Conditionally overwrite the full Y.Doc state only while its active row still has the document's authority epoch; stale/deactivated writers fail instead of recreating authority. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
+- -> server/shared/page-normalization.ts::normalizePageForYDoc (calls, medium)
 - -> server/shared/page-ydoc.ts::pageToYDoc (calls, medium)
+- -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -71,6 +79,8 @@ A page's authoritative CRDT state lives in the `page_ydoc` table (one row per pa
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::createCollabServer (calls, medium)
+- <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
+- <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
@@ -85,7 +95,9 @@ A page's authoritative CRDT state lives in the `page_ydoc` table (one row per pa
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `loadOrHydrateYDoc`'s race-safety: hydrate via `get_full_page_service` -> `pageToYDoc`, then `upsert(..., { onConflict: "page_id", ignoreDuplicates: true })` (= `INSERT ... ON CONFLICT DO NOTHING`), then RE-SELECT the row. This lets two concurrent first-opens both attempt the hydrate-and-insert, but only one write wins and BOTH callers end up reading the same authoritative row — never split-brained.
+- `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. The conditional insert/update establishes a fresh active epoch; the final re-select is authoritative under concurrent first opens.
+- `persistYDoc` is an UPDATE constrained by `page_id`, `active=true`, and `authority_epoch`; it must never upsert, because upsert would resurrect a document deactivated for rollback.
+- Internal Y.Doc metadata carries both schema version and authority epoch. `prepareStoredUpdate` migrates schema-v1 opaque content/translations once and returns the upgraded full update for storage.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
 <!-- SEMANTIC:END invariants -->
@@ -95,7 +107,7 @@ A page's authoritative CRDT state lives in the `page_ydoc` table (one row per pa
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Every exported function calls `assertValidPageId` first — do not add a new exported entry point here without the same guard; PostgREST parameterization already prevents injection, but a non-UUID `pageId` should never reach a query.
 - `loadOrHydrateYDoc`'s hydrate step calls `get_full_page_service` (the UNGATED service-role RPC — the same one the export worker uses), not `get_full_page` (client-gated). Do not swap it for the gated RPC; this path runs with no authenticated user session.
-- The re-SELECT after upsert uses `.single()` (throws if zero/multiple rows), not `.maybeSingle()` — this is intentional: after the upsert step, exactly one row MUST exist.
+- Never bypass `normalizePageForYDoc` on normalized-row hydration; the collaboration path must have the same lossless quarantine, page-node, and item-ID semantics as the legacy loader.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

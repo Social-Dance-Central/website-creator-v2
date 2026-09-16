@@ -49,7 +49,7 @@
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)

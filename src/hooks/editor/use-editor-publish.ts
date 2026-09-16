@@ -6,6 +6,7 @@ import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-provider";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
+import { setPageGithubRepository } from "@/lib/supabase/queries";
 
 /**
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
@@ -59,6 +60,12 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         if (c.status !== "synced" || c.connection !== "connected" || c.pendingChanges > 0) {
           toast.error("Still syncing — try again in a moment");
           return;
+        }
+        // Protected fields cannot be projected by the service-role writer: it
+        // deliberately has no end-user identity. Persist the target through the
+        // narrow admin RPC before the projection/export barrier.
+        if (page.github_repo_name !== store.getState().persistedPage?.github_repo_name) {
+          await setPageGithubRepository(page.id, page.github_repo_name?.trim() ?? "");
         }
         if (!await flushCollabProjection(page.id)) {
           toast.error("Couldn't sync before publishing");

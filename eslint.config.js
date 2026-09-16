@@ -35,9 +35,9 @@ const CHROME_TOKEN_SELECTORS = [
 // no-restricted-imports for files inside src/ (flat config REPLACES, not merges).
 const SHARED_IMPORT_PATTERNS = [
   {
-    group: ["@shared/*", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-ydoc", "!@shared/save-full-page-payload", "!@shared/section-enums"],
+    group: ["@shared/*", "!@shared/color-tokens", "!@shared/image-variants", "!@shared/page-adapter", "!@shared/page-normalization", "!@shared/page-ydoc", "!@shared/save-full-page-payload", "!@shared/section-enums"],
     message:
-      "Only @shared/color-tokens, @shared/image-variants, @shared/page-adapter, @shared/page-ydoc, @shared/save-full-page-payload and @shared/section-enums are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
+      "Only @shared/color-tokens, @shared/image-variants, @shared/page-adapter, @shared/page-normalization, @shared/page-ydoc, @shared/save-full-page-payload and @shared/section-enums are browser/export-safe (pure, dependency-free). Other shared/ modules are server-only (e.g. @shared/r2-media pulls @aws-sdk + process.env into the client bundle) — move the pure part into an allowed module or call the server.",
   },
 ];
 
@@ -73,7 +73,7 @@ const PUBLIC_BOUNDARY_PATTERNS = [
 ];
 
 export default tseslint.config(
-  { ignores: ["local-exports/**","dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
+  { ignores: ["local-exports/**", ".local-exports/**", "dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...compat.extends("plugin:security/recommended-legacy"),

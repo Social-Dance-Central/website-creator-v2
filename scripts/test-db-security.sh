@@ -104,4 +104,5 @@ wait "$db_test_writer_pid" || {
 }
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-assertions.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/role-priority.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-authority.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

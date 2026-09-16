@@ -17,11 +17,18 @@ import type * as Y from "yjs";
 import {
   applyPageToYDoc as sharedApplyPageToYDoc,
   pageToYDoc as sharedPageToYDoc,
+  sectionToYMap as sharedSectionToYMap,
+  structuredRecordToYMap,
+  syncSectionYMap as sharedSyncSectionYMap,
+  syncStructuredMap,
+  yValueToJson,
   yDocToPage as sharedYDocToPage,
   yMapToSection as sharedYMapToSection,
 } from "@shared/page-ydoc";
 
 import type { Page, Section } from "@/types";
+
+export { normalizePageForYDoc } from "./page-normalization";
 
 /** Build a fresh `Y.Doc` from a `Page`. */
 export function pageToYDoc(page: Page): Y.Doc {
@@ -40,6 +47,16 @@ export function applyPageToYDoc(doc: Y.Doc, page: Page): void {
 export function yMapToSection(sy: Y.Map<unknown>): Section {
   return sharedYMapToSection(sy) as unknown as Section;
 }
+
+export function sectionToYMap(section: Section): Y.Map<unknown> {
+  return sharedSectionToYMap(section as unknown as Record<string, unknown>);
+}
+
+export function syncSectionYMap(sy: Y.Map<unknown>, section: Section): void {
+  sharedSyncSectionYMap(sy, section as unknown as Record<string, unknown>);
+}
+
+export { structuredRecordToYMap, syncStructuredMap, yValueToJson };
 
 /** Read the whole `Page` back out of a doc. */
 export function yDocToPage(doc: Y.Doc): Page {

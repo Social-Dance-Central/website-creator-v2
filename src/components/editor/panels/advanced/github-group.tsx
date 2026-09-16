@@ -16,6 +16,7 @@ export function buildGithubGroup(
   page: Page,
   updatePage: (updates: Partial<Page>) => void,
   repoStatus: GithubRepoStatus,
+  persistRepository?: (name: string) => void,
 ) {
   return (
     <PanelGroup
@@ -46,6 +47,7 @@ export function buildGithubGroup(
           id="github-repo"
           value={page.github_repo_name ?? ""}
           onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
+          onBlur={(e) => { persistRepository?.(e.target.value.trim()); }}
           placeholder="my-dance-website"
         />
       </FieldRow>

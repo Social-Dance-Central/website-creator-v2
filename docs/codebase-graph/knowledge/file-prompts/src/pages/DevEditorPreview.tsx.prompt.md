@@ -42,7 +42,7 @@
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)

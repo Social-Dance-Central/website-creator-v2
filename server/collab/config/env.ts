@@ -41,6 +41,10 @@ const envSchema = z
     // not on every keystroke. See server/collab/collab-server.ts.
     COLLAB_STORE_DEBOUNCE_MS: z.coerce.number().default(2000),
 
+    // Bound how long a removed collaborator or revoked token may keep using an
+    // already-open websocket before the next inbound message is rejected.
+    COLLAB_REAUTHORIZE_MS: z.coerce.number().int().min(0).default(5000),
+
     // CORS allow-list for the browser-facing POST /api/flush endpoint (C4b):
     // the editor origin(s) the publish barrier is allowed to be called from.
     // Comma-separated; defaults to the local editor dev origin. In production

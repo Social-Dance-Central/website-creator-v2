@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Save the current editor snapshot before exporting and surface generic publishing outcomes with optional ZIP download.",
+  "purpose": "Coordinate safe publish: persist protected admin settings, save or flush the authoritative editor state, then export only after the normalized projection is current.",
   "confidence": "verified",
-  "reviewed_hash": "8f7e8faca056",
+  "reviewed_hash": "870b62895bfd",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="8f7e8faca056" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="870b62895bfd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,13 @@
 - -> src/hooks/editor/use-export.ts::useExport (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::resolveCollabHttpUrl (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/lib/supabase/queries.ts::setPageGithubRepository (calls, medium)
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -74,6 +76,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
+- In collaboration mode, persist a changed `github_repo_name` with the authenticated admin RPC before the server flush. Then force the live Y.Doc to durable storage and normalized projection before starting export.
+- In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -82,6 +86,7 @@ Save before publishing and verify the current page still matches the submitted s
 - savePage is a callback contract. The production caller supplies usePageCrud, whose true result acknowledges only its submitted immutable snapshot. Keep the additional identity check before startExport.
 - Export result notifications follow useExport status/result transitions. Do not duplicate them in EditorLayout.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
+- Never rely on service-role projection for `github_repo_name`; export validates the normalized protected column, so publishing must await the authenticated RPC when the draft differs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

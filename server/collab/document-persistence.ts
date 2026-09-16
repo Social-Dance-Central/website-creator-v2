@@ -8,7 +8,7 @@
  * client editor code.
  *
  * A page's authoritative CRDT state lives in the `page_ydoc` table (one row per
- * page, RLS-locked to the service role — see the 20260915000000_page_ydoc.sql
+ * page, RLS-locked to the service role — see the 20260917010000_page_ydoc.sql
  * migration). We store the FULL document state (`Y.encodeStateAsUpdate`), not
  * incremental updates, for simplicity: every `persistYDoc` overwrites the row
  * with the complete latest state.
@@ -25,7 +25,11 @@ import {
 import * as Y from "yjs";
 
 import { rpcResponseToAppPage, type RpcFullPage } from "../shared/page-adapter.js";
-import { pageToYDoc } from "../shared/page-ydoc.js";
+import {
+  normalizePageForYDoc,
+  pageToYDoc,
+  yDocToPage,
+} from "../shared/page-ydoc.js";
 
 const PAGE_YDOC_TABLE = "page_ydoc";
 
@@ -60,6 +64,46 @@ export function createServiceRoleClient(): SupabaseClient {
 /** Row shape read back from `page_ydoc` (only the bytes column is selected). */
 interface PageYDocRow {
   ydoc: unknown;
+  active: boolean;
+  authority_epoch: number;
+}
+
+const AUTHORITY_MAP = "__collab_authority";
+const AUTHORITY_EPOCH_KEY = "epoch";
+const AUTHORITY_SCHEMA_KEY = "schema_version";
+const CURRENT_YDOC_SCHEMA_VERSION = 2;
+
+/** Read the persisted authority epoch carried alongside page content in the Y.Doc. */
+export function getYDocAuthorityEpoch(doc: Y.Doc): number {
+  const epoch = doc.getMap(AUTHORITY_MAP).get(AUTHORITY_EPOCH_KEY);
+  // Documents created before the authority migration belong to epoch 1. Once a
+  // page is deactivated/reactivated its database epoch is >1, so this fallback
+  // cannot let an old untagged process overwrite the new generation.
+  if (epoch === undefined) return 1;
+  if (typeof epoch !== "number" || !Number.isSafeInteger(epoch) || epoch < 1) {
+    throw new Error("Y.Doc is missing a valid collaboration authority epoch");
+  }
+  return epoch;
+}
+
+function prepareStoredUpdate(
+  update: Uint8Array,
+  epoch: number,
+): { update: Uint8Array; migrated: boolean } {
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, update);
+  const authority = doc.getMap(AUTHORITY_MAP);
+  if (authority.get(AUTHORITY_SCHEMA_KEY) !== CURRENT_YDOC_SCHEMA_VERSION) {
+    // Pre-v2 documents used whole JSON translation/content values. Rebuild once
+    // while the room is unloaded so future field edits have nested CRDT granularity.
+    const migrated = pageToYDoc(normalizePageForYDoc(yDocToPage(doc)));
+    const migratedAuthority = migrated.getMap(AUTHORITY_MAP);
+    migratedAuthority.set(AUTHORITY_EPOCH_KEY, epoch);
+    migratedAuthority.set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
+    return { update: Y.encodeStateAsUpdate(migrated), migrated: true };
+  }
+  if (authority.get(AUTHORITY_EPOCH_KEY) !== epoch) authority.set(AUTHORITY_EPOCH_KEY, epoch);
+  return { update: Y.encodeStateAsUpdate(doc), migrated: false };
 }
 
 /**
@@ -101,14 +145,30 @@ export async function loadOrHydrateYDoc(
   // 1. Fast path: an existing row is authoritative — return it, never re-hydrate.
   const existing = await client
     .from(PAGE_YDOC_TABLE)
-    .select("ydoc")
+    .select("ydoc, active, authority_epoch")
     .eq("page_id", pageId)
     .maybeSingle();
   if (existing.error) {
     throw new Error(`Failed to load page_ydoc for ${pageId}: ${existing.error.message}`);
   }
-  if (existing.data) {
-    return decodeBytea((existing.data as PageYDocRow).ydoc);
+  const existingRow = existing.data as PageYDocRow | null;
+  if (existingRow?.active) {
+    const prepared = prepareStoredUpdate(
+      decodeBytea(existingRow.ydoc),
+      existingRow.authority_epoch,
+    );
+    if (prepared.migrated) {
+      const migrationWrite = await client
+        .from(PAGE_YDOC_TABLE)
+        .update({ ydoc: encodeBytea(prepared.update) })
+        .eq("page_id", pageId)
+        .eq("active", true)
+        .eq("authority_epoch", existingRow.authority_epoch);
+      if (migrationWrite.error) {
+        throw new Error(`Failed to migrate page_ydoc for ${pageId}: ${migrationWrite.error.message}`);
+      }
+    }
+    return prepared.update;
   }
 
   // 2. Hydrate from the normalized data via the ungated service-role RPC (the
@@ -126,17 +186,27 @@ export async function loadOrHydrateYDoc(
   // Blog data is not part of the editable Y.Doc; keep it empty like the worker.
   const rpc: RpcFullPage = { ...(fullPage as RpcFullPage), blog_posts: [] };
   const appPage = rpcResponseToAppPage(rpc);
-  const doc = pageToYDoc(appPage);
+  const doc = pageToYDoc(normalizePageForYDoc(appPage));
+  const nextEpoch = existingRow ? existingRow.authority_epoch + 1 : 1;
+  doc.getMap(AUTHORITY_MAP).set(AUTHORITY_EPOCH_KEY, nextEpoch);
+  doc.getMap(AUTHORITY_MAP).set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
   const update = Y.encodeStateAsUpdate(doc);
 
   // 3. INSERT ... ON CONFLICT (page_id) DO NOTHING. `ignoreDuplicates: true`
   //    emits exactly that, so a racing first-open that already inserted wins.
-  const insert = await client
-    .from(PAGE_YDOC_TABLE)
-    .upsert(
-      { page_id: pageId, ydoc: encodeBytea(update) },
-      { onConflict: "page_id", ignoreDuplicates: true },
-    );
+  const insert = existingRow
+    ? await client
+      .from(PAGE_YDOC_TABLE)
+      .update({ ydoc: encodeBytea(update), active: true, authority_epoch: nextEpoch })
+      .eq("page_id", pageId)
+      .eq("active", false)
+      .eq("authority_epoch", existingRow.authority_epoch)
+    : await client
+      .from(PAGE_YDOC_TABLE)
+      .upsert(
+        { page_id: pageId, ydoc: encodeBytea(update), active: true, authority_epoch: nextEpoch },
+        { onConflict: "page_id", ignoreDuplicates: true },
+      );
   if (insert.error) {
     throw new Error(`Failed to hydrate page_ydoc for ${pageId}: ${insert.error.message}`);
   }
@@ -145,7 +215,7 @@ export async function loadOrHydrateYDoc(
   //    concurrent hydrations converge on ONE doc state.
   const authoritative = await client
     .from(PAGE_YDOC_TABLE)
-    .select("ydoc")
+    .select("ydoc, active, authority_epoch")
     .eq("page_id", pageId)
     .single();
   if (authoritative.error) {
@@ -153,7 +223,14 @@ export async function loadOrHydrateYDoc(
       `Failed to re-read page_ydoc after hydrate for ${pageId}: ${authoritative.error.message}`,
     );
   }
-  return decodeBytea((authoritative.data as PageYDocRow).ydoc);
+  const authoritativeRow = authoritative.data as PageYDocRow;
+  if (!authoritativeRow.active) {
+    throw new Error(`Failed to activate collaboration authority for ${pageId}`);
+  }
+  return prepareStoredUpdate(
+    decodeBytea(authoritativeRow.ydoc),
+    authoritativeRow.authority_epoch,
+  ).update;
 }
 
 /**
@@ -164,16 +241,22 @@ export async function loadOrHydrateYDoc(
 export async function persistYDoc(
   pageId: string,
   update: Uint8Array,
+  authorityEpoch: number,
   client: SupabaseClient = createServiceRoleClient(),
 ): Promise<void> {
   assertValidPageId(pageId);
-  const { error } = await client
+  const { data, error } = await client
     .from(PAGE_YDOC_TABLE)
-    .upsert(
-      { page_id: pageId, ydoc: encodeBytea(update), updated_at: new Date().toISOString() },
-      { onConflict: "page_id" },
-    );
+    .update({ ydoc: encodeBytea(update), updated_at: new Date().toISOString() })
+    .eq("page_id", pageId)
+    .eq("active", true)
+    .eq("authority_epoch", authorityEpoch)
+    .select("page_id")
+    .maybeSingle();
   if (error) {
     throw new Error(`Failed to persist page_ydoc for ${pageId}: ${error.message}`);
+  }
+  if (!data) {
+    throw new Error(`Collaboration authority changed for ${pageId}; refusing stale Y.Doc write`);
   }
 }

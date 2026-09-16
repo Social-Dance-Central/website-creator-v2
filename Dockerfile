@@ -14,6 +14,7 @@ ARG VITE_EDITOR_CANONICAL_ORIGIN
 # Opt-in Yjs (CRDT) editor store. Default empty so a normal prod build is
 # unchanged (flag OFF → Immer store). The local Docker stack passes "true".
 ARG VITE_YJS_EDITOR
+ARG VITE_COLLAB_URL
 # Vite only reads `import.meta.env.VITE_*` from process.env at build time, so the
 # ARGs above must be present in the RUN's environment. Promote them to ENV so the
 # `npm run build` below bakes the intended values into the client bundle instead
@@ -22,7 +23,8 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY \
     VITE_SENTRY_DSN=$VITE_SENTRY_DSN \
     VITE_EDITOR_CANONICAL_ORIGIN=$VITE_EDITOR_CANONICAL_ORIGIN \
-    VITE_YJS_EDITOR=$VITE_YJS_EDITOR
+    VITE_YJS_EDITOR=$VITE_YJS_EDITOR \
+    VITE_COLLAB_URL=$VITE_COLLAB_URL
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24.21.0-bookworm-slim
@@ -46,5 +48,5 @@ COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/server/shared ./server/shared
 COPY --from=build --chown=node:node /app/server/worker/export-package ./server/worker/export-package
 USER node
-EXPOSE 8080
+EXPOSE 8080 1234
 CMD ["npm", "run", "start:web"]

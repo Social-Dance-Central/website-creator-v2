@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as Y from "yjs";
 
 import { appPageToDbWrites } from "@/lib/supabase/adapters";
 import {
@@ -10,7 +11,9 @@ import type { Page, Section } from "@/types";
 
 import {
   applyPageToYDoc,
+  normalizePageForYDoc,
   pageToYDoc,
+  syncStructuredMap,
   yDocToPage,
 } from "../page-ydoc";
 
@@ -210,5 +213,112 @@ describe("applyPageToYDoc replaces prior contents", () => {
 
     applyPageToYDoc(doc, translationsPage);
     expect(yDocToPage(doc)).toEqual(translationsPage);
+  });
+});
+
+describe("page-ydoc concurrent convergence", () => {
+  function peers(page: Page): [Y.Doc, Y.Doc, Uint8Array, Uint8Array] {
+    const seed = pageToYDoc(page);
+    const update = Y.encodeStateAsUpdate(seed);
+    const left = new Y.Doc();
+    const right = new Y.Doc();
+    Y.applyUpdate(left, update);
+    Y.applyUpdate(right, update);
+    return [left, right, Y.encodeStateVector(left), Y.encodeStateVector(right)];
+  }
+
+  it("preserves a section edit made concurrently with a reorder", () => {
+    const [left, right, leftVector, rightVector] = peers(fullPage);
+    const leftSection = left.getArray<Y.Map<unknown>>("sections").toArray()
+      .find((section) => section.get("id") === "s1")!;
+    leftSection.set("label", "Edited concurrently");
+
+    const rightSections = right.getArray<Y.Map<unknown>>("sections").toArray();
+    const desired = ["s3", "s1", "s2"];
+    for (const section of rightSections) {
+      section.set("sort_order", desired.indexOf(String(section.get("id"))));
+    }
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect(yDocToPage(left).sections?.map((section) => section.id)).toEqual(desired);
+    expect(yDocToPage(left).sections?.find((section) => section.id === "s1")?.label)
+      .toBe("Edited concurrently");
+  });
+
+  it("merges edits to different translated sections instead of replacing the blob", () => {
+    const page: Page = {
+      id: "translations-concurrent",
+      owner_id: "owner-1",
+      translations: {
+        es: {
+          sections: {
+            s1: { content: { heading: "Uno" } },
+            s2: { content: { heading: "Dos" } },
+          },
+        },
+      },
+      sections: [makeSection({ id: "s1" }), makeSection({ id: "s2", sort_order: 1 })],
+    };
+    const [left, right, leftVector, rightVector] = peers(page);
+    const leftTranslations = left.getMap("meta").get("translations") as Y.Map<unknown>;
+    const rightTranslations = right.getMap("meta").get("translations") as Y.Map<unknown>;
+    syncStructuredMap(leftTranslations, {
+      es: { sections: {
+        s1: { content: { heading: "Edit one" } },
+        s2: { content: { heading: "Dos" } },
+      } },
+    });
+    syncStructuredMap(rightTranslations, {
+      es: { sections: {
+        s1: { content: { heading: "Uno" } },
+        s2: { content: { heading: "Edit two" } },
+      } },
+    });
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect(yDocToPage(left).translations?.es?.sections?.s1?.content?.heading).toBe("Edit one");
+    expect(yDocToPage(left).translations?.es?.sections?.s2?.content?.heading).toBe("Edit two");
+  });
+});
+
+describe("pre-hydration normalization", () => {
+  it("migrates legacy anchors, backfills item ids, and quarantines unreadable sections", () => {
+    const normalized = normalizePageForYDoc({
+      id: "legacy-page",
+      owner_id: "owner-1",
+      sections: [
+        {
+          id: "legacy-anchor",
+          type: "highlights",
+          label: "Classes",
+          show: true,
+          sort_order: 0,
+          layout: "card",
+          page_slug: "classes",
+          navigation_mode: "page",
+          content: { items: [{ text: "One" }] },
+        },
+        { id: "broken", type: "about", content: "not-an-object" },
+      ],
+    } as unknown as Page);
+    const sections = normalized.sections as Array<Record<string, unknown>>;
+
+    expect(sections[0]?.type).toBe("metadata");
+    expect(sections[1]?.hidden_parent_id).toBe(sections[0]?.id);
+    expect(
+      ((sections[1]?.content as Record<string, unknown>).items as Array<Record<string, unknown>>)[0]?.id,
+    ).toEqual(expect.any(String));
+    expect(sections[2]?.__quarantined).toBe(true);
+    expect(sections[2]?.__rawSection).toEqual({
+      id: "broken",
+      type: "about",
+      content: "not-an-object",
+    });
   });
 });

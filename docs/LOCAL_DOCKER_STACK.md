@@ -1,11 +1,11 @@
 # Local Docker stack — full pipeline in containers
 
-Run the **whole pipeline** — web editor + export/publish worker + local Supabase —
+Run the **whole pipeline** — web editor + collaboration service + export/publish worker + local Supabase —
 on your machine with one command, so save/publish can be tested end-to-end. The
 new **Yjs (CRDT) editor store is ON** in this stack.
 
 Unlike `npm run dev:local` (which runs the Node servers on the host), this stack
-builds the production image from the root `Dockerfile` and runs the web + worker
+builds the production image from the root `Dockerfile` and runs the web + collab + worker
 as containers wired to the Supabase CLI stack. Publish/export runs **offline**:
 generated sites are written to `./.local-exports` instead of Cloudflare R2 / GitHub.
 
@@ -26,13 +26,14 @@ This is idempotent and non-interactive. It:
 1. Brings up local Supabase and seeds an **admin user + kitchen-sink demo page**
    (`npm run setup:local`).
 2. Reads the live local keys from `supabase status`.
-3. Builds the image (`sdc-app:local`) and starts `web` + `worker`
-   (`docker compose up --build -d`). The worker **reuses** the web image.
-4. Waits for the web container to become healthy and prints the URLs.
+3. Builds the image (`sdc-app:local`) and starts `web` + `collab` + `worker`
+   (`docker compose up --build -d`). The worker and collab service **reuse** the web image.
+4. Waits for the web container to become healthy; Compose separately health-checks collaboration.
 
 When it finishes:
 
 - **Editor:** http://localhost:8095/dev/editor
+- **Collaboration websocket:** ws://localhost:1234
 - **Sign in:** http://localhost:8095/sign-in
 - **Exports:** `./.local-exports` (publish output lands here)
 
@@ -50,7 +51,8 @@ Local Supabase does not send real email — it captures it in **Mailpit/Inbucket
 
 ## The Yjs editor flag
 
-`VITE_YJS_EDITOR=true` is passed as a **build ARG** in `docker-compose.yml`, so it
+`VITE_YJS_EDITOR=true` and `VITE_COLLAB_URL=ws://localhost:1234` are passed as
+**build ARGs** in `docker-compose.yml`, so they
 is baked into the client bundle (`src/lib/editor/yjs/flag.ts` reads
 `import.meta.env.VITE_YJS_EDITOR`). The editor store therefore uses the Y.Doc-backed
 path in this stack.
@@ -69,13 +71,13 @@ A normal production build leaves the ARG empty, so the flag defaults OFF there.
   hit the host → runtime env `http://host.docker.internal:54321`.
 
 `docker-compose.yml` sets both: the ARG for the build, the env for the runtime.
-`DATABASE_URL` likewise targets `host.docker.internal:54322`, and both services
+`DATABASE_URL` likewise targets `host.docker.internal:54322`, and all services
 declare `extra_hosts: host.docker.internal:host-gateway`.
 
 ## Tear down
 
 ```bash
-npm run stack:down          # stops web + worker; leaves Supabase running
+npm run stack:down          # stops web + collab + worker; leaves Supabase running
 npm run stack:down -- --all # also stops the Supabase stack
 ```
 
@@ -87,6 +89,8 @@ npm run stack:down -- --all # also stops the Supabase stack
   mapping is automatic.
 - **Server env error on boot:** `SUPABASE_SERVICE_ROLE_KEY` is required. `stack:up`
   exports it from `supabase status`; re-run after Supabase is healthy.
+- **Editor remains on Loading:** inspect `docker compose logs collab`; the client now
+  times out with a Retry surface instead of waiting indefinitely.
 - **Stale keys:** local Supabase keys are stable across restarts, but if you
   `supabase stop`/`start`, just re-run `npm run stack:up`.
 

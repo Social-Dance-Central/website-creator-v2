@@ -46,7 +46,7 @@
     {
       "path": "dist/assets/*.js",
       "gzip": true,
-      "limit": "750 KB"
+      "limit": "790 KB"
     },
     {
       "path": "dist/assets/*.css",

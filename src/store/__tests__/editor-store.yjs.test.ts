@@ -310,6 +310,40 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(result).toHaveLength(3);
       expect(result[2]?.id).toBe(sections[2]!.id);
     });
+
+    // Regression: a structural edit must NOT revert a prior drag-reorder. Order
+    // is logical (sort_order); a physical-index reindex used to overwrite it.
+    it("keeps the reordered order after a subsequent removeSection", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(4)); // [0,1,2,3]
+      const [s0, s1, s2, s3] = store.getState().page!.sections!.map((s) => s.id);
+      store.getState().reorderSections([s3!, s0!, s1!, s2!]); // → 3,0,1,2
+      store.getState().removeSection(s1!); // structural op
+      expect(store.getState().page!.sections!.map((s) => s.id)).toEqual([s3, s0, s2]);
+    });
+
+    it("keeps the reordered order after a subsequent addSection", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3)); // [0,1,2]
+      const [s0, s1, s2] = store.getState().page!.sections!.map((s) => s.id);
+      store.getState().reorderSections([s2!, s0!, s1!]); // → 2,0,1
+      store.getState().addSection("about", s0!); // insert after s0 (logical)
+      const order = store.getState().page!.sections!.map((s) => s.id);
+      // Existing order preserved; the new section sits right after s0.
+      expect(order.filter((id) => id === s2 || id === s0 || id === s1)).toEqual([s2, s0, s1]);
+      expect(order.indexOf(order[order.indexOf(s0!) + 1]!)).toBe(order.indexOf(s0!) + 1);
+      expect(order).toHaveLength(4);
+    });
+
+    it("keeps the reordered order after duplicateSection (copy follows original)", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3)); // [0,1,2]
+      const [s0, s1, s2] = store.getState().page!.sections!.map((s) => s.id);
+      store.getState().reorderSections([s2!, s0!, s1!]); // → 2,0,1
+      const copyId = store.getState().duplicateSection(s2!); // copy after s2
+      const order = store.getState().page!.sections!.map((s) => s.id);
+      expect(order).toEqual([s2, copyId, s0, s1]);
+    });
   });
 
   describe("toggleSectionVisibility", () => {

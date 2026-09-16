@@ -19,21 +19,19 @@
  * editor re-applies the typed `Page`/`Section` contract via thin wrappers in
  * `src/lib/editor/yjs/page-ydoc.ts`.
  *
- * ## Schema (granularity line at the SECTION boundary)
- * - `doc.getMap('meta')` — every own Page field EXCEPT `sections`. Scalars stored
- *   as-is; array/record fields (`social_links`, `translations`, …) stored as ONE
- *   OPAQUE plain-JSON value each (NOT nested Y types in C1).
- * - `doc.getArray('sections')` — one `Y.Map` per Section, in order. Each own
- *   key whose value `!== undefined` is set verbatim; `content` is stored as ONE
- *   OPAQUE plain-JSON value (the whole jsonb blob, by reference).
+ * ## Schema
+ * - `doc.getMap('meta')` — every own Page field except `sections`.
+ *   `translations` is recursively represented by nested Y.Maps so independent
+ *   locale/section/field edits merge instead of replacing one opaque object.
+ * - `doc.getArray('sections')` — one stable `Y.Map` per Section. `content` is a
+ *   nested Y.Map; logical display order comes from each map's `sort_order`.
  *
  * ## Determinism (mirrors `appPageToDbWrites` in `src/lib/supabase/adapters.ts`,
  * whose output defines the server md5 no-op-guard identity):
  * 1. An `undefined`-valued key is NEVER set into any Y.Map — absent-in-doc ⇒
  *    absent-in-Page (mirrors the `val !== undefined` skips in adapters.ts).
- * 2. `sections` order = `Y.Array` order.
- * 3. Opaque values are stored/read BY REFERENCE, so element order and nested key
- *    order are preserved exactly (jsonb byte-identity).
+ * 2. Section order is `sort_order`, with Y.Array position as a tie-breaker.
+ * 3. Structured records are nested Y.Maps; arrays remain ordered JSON values.
  * 4. `null` is preserved (JSON null); only `undefined` is dropped.
  * 5. `yDocToPage` reconstructs the plain shape `setPage` receives — it is NOT
  *    re-validated through Zod.
@@ -44,6 +42,7 @@
  * losslessly.
  */
 import * as Y from "yjs";
+export { normalizePageForYDoc } from "./page-normalization.js";
 
 /** A `Page`, loosely typed for the `server/`-rooted build (see file note). */
 export type PageLike = Record<string, unknown>;
@@ -52,6 +51,91 @@ export type SectionLike = Record<string, unknown>;
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
+const STRUCTURED_META_KEYS = new Set(["translations"]);
+const STRUCTURED_SECTION_KEYS = new Set(["content"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function valuesEqual(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  try {
+    return JSON.stringify(left) === JSON.stringify(right);
+  } catch {
+    return false;
+  }
+}
+
+/** Convert nested Y values back to the plain JSON shape consumed by Page. */
+export function yValueToJson(value: unknown): unknown {
+  if (value instanceof Y.Map) {
+    return Object.fromEntries([...value.entries()].map(([key, child]) => [key, yValueToJson(child)]));
+  }
+  if (value instanceof Y.Array) return value.toArray().map(yValueToJson);
+  return value;
+}
+
+export function structuredRecordToYMap(value: Record<string, unknown>): Y.Map<unknown> {
+  const map = new Y.Map<unknown>();
+  // Detached Y types may be written but not read. Build them directly; the
+  // reconcile helper below is reserved for already-integrated maps.
+  for (const [key, child] of Object.entries(value)) {
+    if (child === undefined) continue;
+    map.set(key, isRecord(child) ? structuredRecordToYMap(child) : child);
+  }
+  return map;
+}
+
+/**
+ * Reconcile a JSON record into a Y.Map without rewriting unchanged leaves.
+ * Independent peers editing different translation/content fields therefore
+ * produce independent CRDT operations instead of competing whole-object sets.
+ */
+export function syncStructuredMap(map: Y.Map<unknown>, value: Record<string, unknown>): void {
+  for (const key of [...map.keys()]) {
+    if (!(key in value) || value[key] === undefined) map.delete(key);
+  }
+  for (const [key, next] of Object.entries(value)) {
+    if (next === undefined) continue;
+    const current = map.get(key);
+    if (isRecord(next)) {
+      if (current instanceof Y.Map) syncStructuredMap(current, next);
+      else map.set(key, structuredRecordToYMap(next));
+      continue;
+    }
+    if (!valuesEqual(yValueToJson(current), next)) map.set(key, next);
+  }
+}
+
+function setMapValue(
+  map: Y.Map<unknown>,
+  key: string,
+  value: unknown,
+  structuredKeys: Set<string>,
+): void {
+  if (value === undefined) {
+    map.delete(key);
+    return;
+  }
+  if (structuredKeys.has(key) && isRecord(value)) {
+    const current = map.get(key);
+    if (current instanceof Y.Map) syncStructuredMap(current, value);
+    else map.set(key, structuredRecordToYMap(value));
+    return;
+  }
+  if (!valuesEqual(yValueToJson(map.get(key)), value)) map.set(key, value);
+}
+
+/** Reconcile a section into its existing Y.Map, preserving its CRDT identity. */
+export function syncSectionYMap(sy: Y.Map<unknown>, section: SectionLike): void {
+  for (const key of [...sy.keys()]) {
+    if (!(key in section) || section[key] === undefined) sy.delete(key);
+  }
+  for (const [key, value] of Object.entries(section)) {
+    setMapValue(sy, key, value, STRUCTURED_SECTION_KEYS);
+  }
+}
 
 /** Build a fresh `Y.Doc` from a `Page`. */
 export function pageToYDoc(page: PageLike): Y.Doc {
@@ -80,7 +164,7 @@ export function applyPageToYDoc(doc: Y.Doc, page: PageLike): void {
       if (key === SECTIONS_KEY) continue;
       // Rule 1: never materialize an undefined-valued key.
       if (value === undefined) continue;
-      meta.set(key, value);
+      setMapValue(meta, key, value, STRUCTURED_META_KEYS);
     }
 
     const pageSections = page[SECTIONS_KEY];
@@ -93,13 +177,14 @@ export function applyPageToYDoc(doc: Y.Doc, page: PageLike): void {
 }
 
 /** Build one detached `Y.Map` from a `Section` (own keys, undefined skipped). */
-function sectionToYMap(section: SectionLike): Y.Map<unknown> {
+export function sectionToYMap(section: SectionLike): Y.Map<unknown> {
   const sy = new Y.Map<unknown>();
   for (const [key, value] of Object.entries(section)) {
-    // Rule 1: never materialize an undefined-valued key. `content` and any
-    // array/record field flow through here verbatim as one opaque value.
     if (value === undefined) continue;
-    sy.set(key, value);
+    sy.set(
+      key,
+      STRUCTURED_SECTION_KEYS.has(key) && isRecord(value) ? structuredRecordToYMap(value) : value,
+    );
   }
   return sy;
 }
@@ -108,7 +193,7 @@ function sectionToYMap(section: SectionLike): Y.Map<unknown> {
 export function yMapToSection(sy: Y.Map<unknown>): SectionLike {
   const section: Record<string, unknown> = {};
   for (const [key, value] of sy.entries()) {
-    section[key] = value;
+    section[key] = yValueToJson(value);
   }
   // Rule 5: reconstruct the plain shape setPage receives; not re-validated.
   return section;
@@ -121,12 +206,19 @@ export function yDocToPage(doc: Y.Doc): PageLike {
 
   const page: Record<string, unknown> = {};
   for (const [key, value] of meta.entries()) {
-    page[key] = value;
+    page[key] = yValueToJson(value);
   }
   // `sections` is always emitted as an array: the store's setPage always receives
   // one (rpcResponseToAppPage never omits it), and an absent-vs-empty sections
   // list is digest-identical under appPageToDbWrites (`appPage.sections ?? []`).
-  page[SECTIONS_KEY] = sections.map((sy) => yMapToSection(sy));
+  page[SECTIONS_KEY] = sections
+    .map((sy, index) => ({ section: yMapToSection(sy), index }))
+    .sort((a, b) => {
+      const aOrder = typeof a.section.sort_order === "number" ? a.section.sort_order : a.index;
+      const bOrder = typeof b.section.sort_order === "number" ? b.section.sort_order : b.index;
+      return aOrder - bOrder || a.index - b.index;
+    })
+    .map(({ section }) => section);
 
   // Rule 5: reconstruct the plain shape setPage receives; not re-validated.
   return page;

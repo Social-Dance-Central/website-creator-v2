@@ -9,16 +9,19 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260911020001_page_route_rules.sql` (28 migrations, including the remediation additions below).
+Current as of migration `20260917030000_collab_authority_safety.sql` (36 migrations).
 
 ---
 
 ## Versioned saves and remediation overrides
 
-The editor calls `save_full_page_v2` with an expected revision and explicit deletion tombstones.
-Missing sections/translations are preserved; stale revisions and foreign section IDs abort the
-transaction, including concurrent foreign inserts. Settings still replace their complete row.
-The legacy `save_full_page` raises a reload-required error; `import_full_page` is removed.
+The non-collaboration editor calls `save_full_page_v2` with an expected revision and explicit
+deletion tombstones. Missing sections/translations are preserved; stale revisions and foreign
+section IDs abort the transaction, including concurrent foreign inserts. Once an active
+`page_ydoc` exists, that RPC rejects normalized-table writes with SQLSTATE `55000`; the Y.Doc is
+then the page's authority until an operator drains projection and calls
+`deactivate_page_collaboration`. Settings still replace their complete row. The legacy
+`save_full_page` raises a reload-required error; `import_full_page` is removed.
 
 The generated inventory below predates the remediation migrations; these later definitions take
 precedence over its function and RLS rows:
@@ -32,6 +35,9 @@ precedence over its function and RLS rows:
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
 | `20260911020001_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260917010000_page_ydoc.sql` | Adds the service-only durable Y.Doc table; client roles have no table privileges or policies. |
+| `20260917020000_save_full_page_service.sql` | Adds the service-role projection RPC used after a Y.Doc binary is durable. |
+| `20260917030000_collab_authority_safety.sql` | **Owns `save_full_page_v2`.** Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -47,13 +53,15 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-25 `CREATE [OR REPLACE] FUNCTION` statements define 16 distinct functions. The **owning** migration
+45 `CREATE [OR REPLACE] FUNCTION` statements define 25 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
-| `add_collaborator` | `20260530000000_collaborator_edit_and_invites.sql` | — |
+| `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
+| `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
+| `deactivate_page_collaboration` | `20260917030000_collab_authority_safety.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
@@ -63,11 +71,18 @@ is the last one in filename order; earlier ones are superseded.
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
+| `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
+| `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
+| `save_full_page_service` | `20260917020000_save_full_page_service.sql` | — |
+| `save_full_page_v2` | `20260917030000_collab_authority_safety.sql` | `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000` |
+| `set_page_github_repo_name` | `20260917030000_collab_authority_safety.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
+| `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
 | `transfer_page_ownership` | `20260611000000_transfer_page_ownership.sql` | — |
-| `user_can_access_page` | `20260524000000_rls_collaborator_via_definer.sql` | — |
+| `user_can_access_page` | `20260910000002_tenant_write_permissions.sql` | `20260524000000` |
 | `user_can_edit_page` | `20260609000000_admin_full_page_access.sql` | `20260530000000` |
+| `validate_page_navigation` | `20260911030000_navigation_trigger_perf.sql` | `20260910020000`, `20260911010000`, `20260911020001` |
 
 Notes:
 
@@ -95,7 +110,7 @@ rg -n --no-heading -o 'DROP POLICY (?:IF EXISTS )?"([^"]+)"\s+ON\s+(?:public\.)?
 ```
 
 A policy is current when its latest `CREATE POLICY` is not followed by a `DROP POLICY` in a later
-migration. RLS is enabled on all ten tables.
+migration. RLS is enabled on all eleven tables.
 
 ### `pages_v2`
 
@@ -162,6 +177,13 @@ collaborators".
 | Admins can update roles | UPDATE | `is_admin()` | `20260602000000` |
 | Admins can delete roles | DELETE | `is_admin()` | `20260602000000` |
 
+### `page_ydoc`
+
+The collaboration service owns this table through the service role. RLS is enabled with no client
+policies, and `anon`/`authenticated` have no table privileges. `active` selects the authoritative
+writer mode; `authority_epoch` prevents a stale collaboration process from recreating or
+overwriting a document after rollback.
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -203,9 +225,10 @@ text, with no database required.
 
 ## Tables
 
-All ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
+The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
 `page_settings`, `sections`, `section_translations`, `page_translations`, `blog_posts`,
-`page_collaborators`, `user_roles`, `export_jobs`.
+`page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
+`20260917010000_page_ydoc.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

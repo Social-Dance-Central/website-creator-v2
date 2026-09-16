@@ -9,8 +9,10 @@ import type { Hocuspocus } from "@hocuspocus/server";
 
 import {
   extractBearerToken,
+  createCollabServer,
   isValidPageId,
   makeFlushHandler,
+  makeBeforeHandleMessage,
   makeOnAuthenticate,
   makeOnLoadDocument,
   makeOnRequest,
@@ -64,7 +66,11 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
 
     const ctx = await onAuthenticate({ token: "good-token", documentName: PAGE_ID });
 
-    expect(ctx).toEqual({ userId: USER_ID });
+    expect(ctx).toEqual({
+      userId: USER_ID,
+      accessToken: "good-token",
+      authorizedAt: expect.any(Number),
+    });
     expect(getUser).toHaveBeenCalledWith("good-token");
     expect(rpc).toHaveBeenCalledWith("user_can_edit_page", {
       p_page_id: PAGE_ID,
@@ -134,6 +140,48 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
     await expect(
       onAuthenticate({ token: "bad-token", documentName: PAGE_ID }),
     ).rejects.toThrow("Unauthorized");
+  });
+});
+
+describe("makeBeforeHandleMessage — active-session authorization", () => {
+  it("rechecks after the TTL and rejects a collaborator whose access was removed", async () => {
+    const { client, rpc } = makeClient({ canEdit: { data: false, error: null } });
+    const beforeHandleMessage = makeBeforeHandleMessage({
+      client,
+      reauthorizeMs: 5_000,
+      now: () => 10_000,
+    });
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "validated-token",
+      authorizedAt: 0,
+    };
+
+    await expect(beforeHandleMessage({ documentName: PAGE_ID, context })).rejects.toThrow(
+      "Unauthorized",
+    );
+    expect(rpc).toHaveBeenCalledWith("user_can_edit_page", {
+      p_page_id: PAGE_ID,
+      p_user_id: USER_ID,
+    });
+  });
+
+  it("uses the short successful-check cache before querying Supabase again", async () => {
+    const { client, getUser, rpc } = makeClient({});
+    const beforeHandleMessage = makeBeforeHandleMessage({
+      client,
+      reauthorizeMs: 5_000,
+      now: () => 10_000,
+    });
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "validated-token",
+      authorizedAt: 9_000,
+    };
+
+    await beforeHandleMessage({ documentName: PAGE_ID, context });
+    expect(getUser).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
@@ -268,12 +316,20 @@ describe("makeOnStoreDocument", () => {
       throw new Error("persist boom");
     });
     const project = vi.fn<FlushProjectFn>(written);
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
+    const retrySleep = vi.fn(async () => {});
+    const onStoreDocument = makeOnStoreDocument({
+      persist,
+      project,
+      retryDelaysMs: [10, 20],
+      sleep: retrySleep,
+    });
 
     const { doc, broadcasts } = docWithBroadcast();
     await expect(
       onStoreDocument({ documentName: PAGE_ID, document: doc }),
-    ).resolves.toBeUndefined();
+    ).rejects.toThrow("persist boom");
+    expect(persist).toHaveBeenCalledTimes(3);
+    expect(retrySleep.mock.calls).toEqual([[10], [20]]);
     // A failed persist means there is nothing consistent to project.
     expect(project).not.toHaveBeenCalled();
     expect(JSON.parse(broadcasts[0]!)).toEqual({
@@ -281,6 +337,55 @@ describe("makeOnStoreDocument", () => {
       ok: false,
       reason: "persist-failed",
     });
+  });
+});
+
+describe("persistence failure lifecycle", () => {
+  it("keeps the last disconnected document in memory when persistence fails", async () => {
+    const source = new Y.Doc();
+    source.getMap("meta").set("id", PAGE_ID);
+    let failPersistence = true;
+    let persistAttempts = 0;
+    const { client } = makeClient({});
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      client,
+      load: async () => Y.encodeStateAsUpdate(source),
+      persist: async () => {
+        persistAttempts += 1;
+        if (failPersistence) throw new Error("database unavailable");
+      },
+      persistRetryDelaysMs: [0, 0],
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: Date.now(),
+    };
+
+    const connection = await server.hocuspocus.openDirectConnection(PAGE_ID, context);
+    await connection.transact((document) => {
+      document.getMap("meta").set("title", "Unpersisted edit");
+    });
+    await connection.disconnect({ unloadImmediately: false });
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+
+    expect(server.hocuspocus.documents.has(PAGE_ID)).toBe(true);
+    // The hook performs its bounded three attempts; Hocuspocus may invoke the
+    // failed store hook again while retaining the document for recovery.
+    expect(persistAttempts).toBeGreaterThanOrEqual(3);
+    expect(server.hocuspocus.documents.get(PAGE_ID)?.getMap("meta").get("title"))
+      .toBe("Unpersisted edit");
+
+    // Make cleanup durable so this test does not intentionally leave a retained
+    // document/timer alive after proving the failure behavior.
+    failPersistence = false;
+    const cleanup = await server.hocuspocus.openDirectConnection(PAGE_ID, context);
+    await cleanup.disconnect();
+    await server.destroy();
   });
 });
 
@@ -300,7 +405,9 @@ describe("extractBearerToken", () => {
 });
 
 describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
-  const okAuthorize: AuthorizeFn = async () => ({ userId: USER_ID });
+  const okAuthorize: AuthorizeFn = async () => ({
+    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(),
+  });
   const denyAuthorize: AuthorizeFn = async () => {
     throw new Error("Unauthorized");
   };
@@ -400,7 +507,9 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
 describe("makeOnRequest — CORS on POST /api/flush", () => {
   const ALLOWED_ORIGIN = "http://localhost:8095";
   const DISALLOWED_ORIGIN = "http://evil.example";
-  const okAuthorize: AuthorizeFn = async () => ({ userId: USER_ID });
+  const okAuthorize: AuthorizeFn = async () => ({
+    userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(),
+  });
 
   function makeRequest(overrides: {
     method?: string;

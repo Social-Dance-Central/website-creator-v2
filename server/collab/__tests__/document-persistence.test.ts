@@ -26,6 +26,8 @@ import { loadOrHydrateYDoc, persistYDoc } from "../document-persistence.js";
 interface YDocRow {
   page_id: string;
   ydoc: unknown;
+  active: boolean;
+  authority_epoch: number;
   updated_at?: string;
 }
 
@@ -37,27 +39,43 @@ function makeStatefulClient(opts: {
   const rpc = vi.fn(async () => opts.rpcResult ?? { data: null, error: null });
 
   function tableBuilder() {
-    let filterId: string | undefined;
+    const filters = new Map<string, unknown>();
     let pendingUpsert: { value: YDocRow; opts?: { ignoreDuplicates?: boolean } } | undefined;
+    let pendingUpdate: Partial<YDocRow> | undefined;
+
+    const matches = (row: YDocRow): boolean => [...filters].every(([key, value]) =>
+      row[key as keyof YDocRow] === value,
+    );
+    const filteredRow = (): YDocRow | undefined => [...rows.values()].find(matches);
+    const applyUpdate = (): YDocRow | undefined => {
+      const row = filteredRow();
+      if (row && pendingUpdate) Object.assign(row, pendingUpdate);
+      pendingUpdate = undefined;
+      return row;
+    };
 
     const builder = {
       select: () => builder,
-      eq: (_col: string, val: string) => {
-        filterId = val;
+      eq: (col: string, val: unknown) => {
+        filters.set(col, val);
         return builder;
       },
       maybeSingle: async () => {
-        const row = filterId !== undefined ? rows.get(filterId) : undefined;
+        const row = pendingUpdate ? applyUpdate() : filteredRow();
         return { data: row ?? null, error: null };
       },
       single: async () => {
-        const row = filterId !== undefined ? rows.get(filterId) : undefined;
+        const row = pendingUpdate ? applyUpdate() : filteredRow();
         return row
           ? { data: row, error: null }
           : { data: null, error: { message: "no row" } };
       },
       upsert: (value: YDocRow, upsertOpts?: { ignoreDuplicates?: boolean }) => {
         pendingUpsert = { value, opts: upsertOpts };
+        return builder;
+      },
+      update: (value: Partial<YDocRow>) => {
+        pendingUpdate = value;
         return builder;
       },
       // Awaiting the builder resolves a pending upsert (INSERT/UPSERT path).
@@ -71,6 +89,7 @@ function makeStatefulClient(opts: {
           }
           pendingUpsert = undefined;
         }
+        if (pendingUpdate) applyUpdate();
         return Promise.resolve({ error: null }).then(onFulfilled);
       },
     };
@@ -217,7 +236,7 @@ describe("loadOrHydrateYDoc: idempotence", () => {
 
 describe("persistYDoc → loadOrHydrateYDoc", () => {
   it("returns exactly the persisted bytes and never hydrates", async () => {
-    const { client, rpc } = makeStatefulClient({
+    const { client, rpc, rows } = makeStatefulClient({
       // No RPC result — proves the load path never falls through to hydration.
       rpcResult: { data: null, error: null },
     });
@@ -228,10 +247,34 @@ describe("persistYDoc → loadOrHydrateYDoc", () => {
     doc.getMap("meta").set("title", "Persisted");
     const update = Y.encodeStateAsUpdate(doc);
 
-    await persistYDoc(PAGE_ID, update, client);
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: "\\x",
+      active: true,
+      authority_epoch: 1,
+    });
+    await persistYDoc(PAGE_ID, update, 1, client);
     const loaded = await loadOrHydrateYDoc(PAGE_ID, client);
 
-    expect(loaded).toEqual(update);
+    const loadedDoc = new Y.Doc();
+    Y.applyUpdate(loadedDoc, loaded);
+    expect(loadedDoc.getMap("meta").get("title")).toBe("Persisted");
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("refuses a stale process after the page authority epoch changes", async () => {
+    const { client, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: "\\x",
+      active: true,
+      authority_epoch: 2,
+    });
+    const doc = new Y.Doc();
+    doc.getMap("meta").set("id", PAGE_ID);
+
+    await expect(
+      persistYDoc(PAGE_ID, Y.encodeStateAsUpdate(doc), 1, client),
+    ).rejects.toThrow("authority changed");
   });
 });
