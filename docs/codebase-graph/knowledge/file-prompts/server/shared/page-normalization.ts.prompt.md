@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "89a1f8c7ea10",
+  "reviewed_hash": "72d1f8d07c75",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -47,11 +47,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="89a1f8c7ea10" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="72d1f8d07c75" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Provides the one load-time migration path used in both feature-flag modes. It deliberately has no Yjs, editor, schema, or server dependencies, so the default bundle can share exact normalization behavior without importing the collaboration runtime.
+Provides the one load-time migration path used in both feature-flag modes. It has no Yjs, editor, Zod, or Node-only dependencies; its only shared dependency is the browser-safe section enum value list, so the default bundle can share exact normalization behavior without importing the collaboration runtime.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -70,7 +70,7 @@ Provides the one load-time migration path used in both feature-flag modes. It de
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/section-enums.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -94,7 +94,7 @@ Provides the one load-time migration path used in both feature-flag modes. It de
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Normalization is idempotent by reference: an already-normalized page and sections retain their identities, while only changed levels are copied.
-- Malformed sections are never discarded; quarantine retains the exact raw payload under `__rawSection` while supplying the minimum safe section fields.
+- Malformed or base-enum-invalid sections are never discarded; quarantine retains the exact raw payload under `__rawSection` while supplying the same safe layout and minimum fields as the flag-off Zod recovery path.
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.
 - Supported content arrays receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved.
 <!-- SEMANTIC:END invariants -->
@@ -102,7 +102,7 @@ Provides the one load-time migration path used in both feature-flag modes. It de
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Keep this module dependency-free and browser-safe. Importing Yjs, editor state, Zod, or Node-only APIs here would either restore the flag-off bundle regression or break the server build.
+- Keep this module browser-safe and limited to dependency-free shared value declarations. Importing Yjs, editor state, Zod, or Node-only APIs here would either restore the flag-off bundle regression or break the server build.
 - Any normalization rule added elsewhere must also move here; divergent flag-on/flag-off hydration can permanently encode different page shapes into a stored Y.Doc.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

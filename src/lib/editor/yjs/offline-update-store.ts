@@ -3,6 +3,12 @@ const DATABASE_NAME = "sdc-collab-offline";
 const STORE_NAME = "pending-documents";
 const DATABASE_VERSION = 1;
 
+export interface OfflineDocumentRecord {
+  update: Uint8Array;
+  /** Null only for a legacy record written before epoch fencing was introduced. */
+  authorityEpoch: number | null;
+}
+
 const operations = new Map<string, Promise<void>>();
 
 function available(): boolean {
@@ -46,14 +52,18 @@ export function offlineDocumentKey(userId: string | undefined, pageId: string): 
   return `${userId ?? "anonymous"}:${pageId}`;
 }
 
-export function saveOfflineUpdate(key: string, update: Uint8Array): Promise<void> {
-  // Structurally impossible to persist (no IndexedDB — private mode / locked-down
-  // webviews) ⇒ best-effort NO-OP, never reject: callers await this before a page
-  // switch / disconnect, and a browser without offline support must not be BLOCKED
-  // from those. A genuine write FAILURE (below) still rejects so it can be surfaced.
-  if (!available()) return Promise.resolve();
+export function saveOfflineUpdate(
+  key: string,
+  update: Uint8Array,
+  authorityEpoch: number,
+): Promise<void> {
+  if (!available()) {
+    return Promise.reject(new Error("Offline storage is unavailable in this browser"));
+  }
   const copy = update.slice();
-  return run(key, () => transact("readwrite", (store) => { store.put(copy, key); }));
+  return run(key, () => transact("readwrite", (store) => {
+    store.put({ update: copy, authorityEpoch }, key);
+  }));
 }
 
 export function clearOfflineUpdate(key: string): Promise<void> {
@@ -61,16 +71,36 @@ export function clearOfflineUpdate(key: string): Promise<void> {
   return run(key, () => transact("readwrite", (store) => { store.delete(key); }));
 }
 
-export async function loadOfflineUpdate(key: string): Promise<Uint8Array | null> {
+export async function loadOfflineUpdate(key: string): Promise<OfflineDocumentRecord | null> {
   if (!available()) return null;
   await (operations.get(key) ?? Promise.resolve()).catch(() => undefined);
   const database = await openDatabase();
-  return new Promise<Uint8Array | null>((resolve, reject) => {
+  return new Promise<OfflineDocumentRecord | null>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readonly");
     const request = transaction.objectStore(STORE_NAME).get(key);
     request.onsuccess = () => {
       const value: unknown = request.result;
-      resolve(value instanceof Uint8Array ? value : value instanceof ArrayBuffer ? new Uint8Array(value) : null);
+      if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
+        resolve({
+          update: value instanceof Uint8Array ? value : new Uint8Array(value),
+          authorityEpoch: null,
+        });
+        return;
+      }
+      if (value !== null && typeof value === "object") {
+        const record = value as Record<string, unknown>;
+        const update = record.update instanceof Uint8Array
+          ? record.update
+          : record.update instanceof ArrayBuffer
+            ? new Uint8Array(record.update)
+            : null;
+        const authorityEpoch = typeof record.authorityEpoch === "number"
+          ? record.authorityEpoch
+          : null;
+        resolve(update ? { update, authorityEpoch } : null);
+        return;
+      }
+      resolve(null);
     };
     request.onerror = () => {
       database.close();

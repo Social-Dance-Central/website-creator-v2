@@ -12,10 +12,11 @@
  * mocked so no websocket is opened.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import * as Y from "yjs";
 
 const mocks = vi.hoisted(() => ({
   providers: [] as Array<{ configuration: Record<string, unknown>; destroy: ReturnType<typeof vi.fn> }>,
-  snapshots: new Map<string, Uint8Array>(),
+  snapshots: new Map<string, { update: Uint8Array; authorityEpoch: number | null }>(),
 }));
 
 vi.mock("@hocuspocus/provider", () => {
@@ -34,8 +35,8 @@ vi.mock("@hocuspocus/provider", () => {
 
 vi.mock("@/lib/editor/yjs/offline-update-store", () => ({
   offlineDocumentKey: (userId: string | undefined, pageId: string) => `${userId ?? "anonymous"}:${pageId}`,
-  saveOfflineUpdate: vi.fn(async (key: string, update: Uint8Array) => {
-    mocks.snapshots.set(key, update.slice());
+  saveOfflineUpdate: vi.fn(async (key: string, update: Uint8Array, authorityEpoch: number) => {
+    mocks.snapshots.set(key, { update: update.slice(), authorityEpoch });
   }),
   loadOfflineUpdate: vi.fn(async (key: string) => mocks.snapshots.get(key) ?? null),
   clearOfflineUpdate: vi.fn(async (key: string) => { mocks.snapshots.delete(key); }),
@@ -159,7 +160,84 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     await Promise.resolve();
     await Promise.resolve();
 
+    const reconnect = mocks.providers.at(-1)!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    reconnect.document.getMap("__collab_authority").set("epoch", 1);
+    reconnect.onSynced({ state: true });
+
     expect(store.getState().page?.sections?.[0]?.label).toBe("Offline edit");
+  });
+
+  it("keeps and refuses to merge a draft from an older authority epoch", async () => {
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("meta").set("title", "Stale title");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    mocks.snapshots.set("user-1:page-A", {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    });
+
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    provider.document.getMap("meta").set("id", "page-A");
+    provider.document.getMap("meta").set("title", "Current title");
+    provider.document.getMap("__collab_authority").set("epoch", 2);
+    provider.onSynced({ state: true });
+    await connection;
+
+    expect(store.getState().page?.title).toBe("Current title");
+    expect(collab.getState().saveHealthReason).toBe("stale-offline-draft");
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+  });
+
+  it("clears a local draft only after a durable server vector covers it", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onStateless: (payload: { payload: string }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 1);
+    provider.onSynced({ state: true });
+    await connection;
+
+    store.getState().updatePage({ title: "Durable title" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+
+    const vector = Y.encodeStateVector(provider.document);
+    const base64 = btoa(String.fromCharCode(...vector));
+    provider.onStateless({
+      payload: JSON.stringify({ type: "sync-health", ok: true, durableStateVector: base64 }),
+    });
+    await Promise.resolve();
+
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(false);
+    expect(store.getState().saveStatus).toBe("clean");
   });
 
   it("rejects an initial connection that never syncs instead of loading forever", async () => {

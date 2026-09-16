@@ -28,7 +28,8 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -b",
     "new:section": "tsx scripts/new-section.ts",
-    "size": "size-limit",
+    "size": "SIZE_LIMIT_COLLAB=false size-limit",
+    "size:collab": "SIZE_LIMIT_COLLAB=true size-limit",
     "graph:build": "tsx scripts/graphify.ts",
     "graph:check": "tsx scripts/graphify.ts --check",
     "audit:security": "node scripts/audit-security.mjs",
@@ -42,18 +43,6 @@
   "simple-git-hooks": {
     "pre-push": "bash ./scripts/pre-push.sh"
   },
-  "size-limit": [
-    {
-      "path": "dist/assets/*.js",
-      "gzip": true,
-      "limit": "790 KB"
-    },
-    {
-      "path": "dist/assets/*.css",
-      "gzip": true,
-      "limit": "50 KB"
-    }
-  ],
   "dependencies": {
     "@aws-sdk/client-s3": "3.1032.0",
     "@aws-sdk/s3-request-presigner": "3.1032.0",

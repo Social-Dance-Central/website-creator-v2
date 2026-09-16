@@ -10,7 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // materialization round-trip, which is strictly stronger than an appPageToDbWrites
 // comparison (Page identity ⇒ serialization identity) and needs no client module.
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
-import { yDocToPage } from "../../shared/page-ydoc.js";
+import { pageToYDoc, yDocToPage } from "../../shared/page-ydoc.js";
 
 import { loadOrHydrateYDoc, persistYDoc } from "../document-persistence.js";
 
@@ -33,10 +33,26 @@ interface YDocRow {
 
 function makeStatefulClient(opts: {
   rpcResult?: { data: unknown; error: { message: string } | null };
+  dropRowsBeforeUpdate?: boolean;
 }): { client: SupabaseClient; rpc: ReturnType<typeof vi.fn>; rows: Map<string, YDocRow> } {
   const rows = new Map<string, YDocRow>();
 
-  const rpc = vi.fn(async () => opts.rpcResult ?? { data: null, error: null });
+  const rpc = vi.fn(async (name: string, args?: Record<string, unknown>) => {
+    if (name === "activate_page_collaboration") {
+      const pageId = String(args?.p_page_id);
+      const current = rows.get(pageId);
+      if (current?.active) return { data: current.authority_epoch, error: null };
+      const nextEpoch = (current?.authority_epoch ?? 0) + 1;
+      rows.set(pageId, {
+        page_id: pageId,
+        ydoc: args?.p_ydoc,
+        active: true,
+        authority_epoch: nextEpoch,
+      });
+      return { data: nextEpoch, error: null };
+    }
+    return opts.rpcResult ?? { data: null, error: null };
+  });
 
   function tableBuilder() {
     const filters = new Map<string, unknown>();
@@ -75,6 +91,7 @@ function makeStatefulClient(opts: {
         return builder;
       },
       update: (value: Partial<YDocRow>) => {
+        if (opts.dropRowsBeforeUpdate) rows.clear();
         pendingUpdate = value;
         return builder;
       },
@@ -212,9 +229,16 @@ describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)"
     });
 
     expect(materialized).toEqual(expectedAppPage);
-    // Hydration hit the RPC exactly once.
-    expect(rpc).toHaveBeenCalledTimes(1);
+    // Hydration reads the normalized snapshot, then establishes authority with
+    // the version-fenced activation RPC.
+    expect(rpc).toHaveBeenCalledTimes(2);
     expect(rpc).toHaveBeenCalledWith("get_full_page_service", { p_page_id: PAGE_ID });
+    expect(rpc).toHaveBeenCalledWith("activate_page_collaboration", {
+      p_page_id: PAGE_ID,
+      p_ydoc: expect.stringMatching(/^\\x/),
+      p_expected_page_version: 4,
+      p_expected_authority_epoch: null,
+    });
   });
 });
 
@@ -230,7 +254,27 @@ describe("loadOrHydrateYDoc: idempotence", () => {
 
     expect(second).toEqual(first);
     // Only the FIRST open hydrated; the second read the existing row.
-    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls.filter(([name]) => name === "get_full_page_service")).toHaveLength(1);
+  });
+
+  it("rejects a schema migration if collaboration authority changes before its guarded write", async () => {
+    const fixture = makeRpcFullPage();
+    const appPage = rpcResponseToAppPage({ ...fixture, blog_posts: [] });
+    const legacyDoc = pageToYDoc(appPage);
+    legacyDoc.getMap("__collab_authority").delete("schema_version");
+    const legacyUpdate = Y.encodeStateAsUpdate(legacyDoc);
+    const { client, rows } = makeStatefulClient({ dropRowsBeforeUpdate: true });
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: `\\x${Buffer.from(legacyUpdate).toString("hex")}`,
+      active: true,
+      authority_epoch: 1,
+    });
+
+    await expect(loadOrHydrateYDoc(PAGE_ID, client)).rejects.toThrow(
+      "refusing stale Y.Doc migration",
+    );
   });
 });
 

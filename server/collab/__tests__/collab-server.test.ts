@@ -12,6 +12,7 @@ import {
   createCollabServer,
   isValidPageId,
   makeFlushHandler,
+  makeActiveConnectionReauthorization,
   makeBeforeHandleMessage,
   makeOnAuthenticate,
   makeOnLoadDocument,
@@ -255,7 +256,28 @@ describe("makeOnStoreDocument", () => {
     expect(order).toEqual(["persist", "project"]);
     expect(project).toHaveBeenCalledTimes(1);
     expect(project.mock.calls[0]![0]).toBe(PAGE_ID);
-    expect(project.mock.calls[0]![1]).toBe(document);
+    const projected = project.mock.calls[0]![1];
+    expect(projected).not.toBe(document);
+    expect(Y.encodeStateAsUpdate(projected)).toEqual(Y.encodeStateAsUpdate(document));
+  });
+
+  it("persists and projects the same immutable snapshot when the live doc changes mid-store", async () => {
+    const document = new Y.Doc();
+    document.getMap("page").set("title", "first");
+    let persisted: Uint8Array | undefined;
+    const persist = vi.fn<PersistDocumentFn>(async (_pageId, update) => {
+      persisted = update.slice();
+      document.getMap("page").set("title", "second");
+    });
+    const project = vi.fn<FlushProjectFn>(written);
+
+    await makeOnStoreDocument({ persist, project })({ documentName: PAGE_ID, document });
+
+    const durable = new Y.Doc();
+    Y.applyUpdate(durable, persisted!);
+    expect(durable.getMap("page").get("title")).toBe("first");
+    expect(project.mock.calls[0]![1].getMap("page").get("title")).toBe("first");
+    expect(document.getMap("page").get("title")).toBe("second");
   });
 
   it("broadcasts a healthy sync-health signal after a written projection (C4e)", async () => {
@@ -267,7 +289,11 @@ describe("makeOnStoreDocument", () => {
     await onStoreDocument({ documentName: PAGE_ID, document: doc });
 
     expect(broadcasts).toHaveLength(1);
-    expect(JSON.parse(broadcasts[0]!)).toEqual({ type: "sync-health", ok: true });
+    expect(JSON.parse(broadcasts[0]!)).toEqual({
+      type: "sync-health",
+      ok: true,
+      durableStateVector: expect.any(String),
+    });
   });
 
   it("warns clients (ok:false + COARSE reason, no raw detail) when projection doesn't commit", async () => {
@@ -286,6 +312,7 @@ describe("makeOnStoreDocument", () => {
       type: "sync-health",
       ok: false,
       reason: "save-failed",
+      durableStateVector: expect.any(String),
     });
     // The raw internal message must never reach the client.
     expect(broadcasts[0]).not.toContain("Section belongs to another page");
@@ -308,6 +335,7 @@ describe("makeOnStoreDocument", () => {
       type: "sync-health",
       ok: false,
       reason: "projection-error",
+      durableStateVector: expect.any(String),
     });
   });
 
@@ -389,6 +417,37 @@ describe("persistence failure lifecycle", () => {
   });
 });
 
+describe("idle active-session authorization", () => {
+  it("closes a revoked idle socket and stops checking it after disconnect", async () => {
+    vi.useFakeTimers();
+    const reauthorize = vi.fn(async () => { throw new Error("revoked"); });
+    const lifecycle = makeActiveConnectionReauthorization(reauthorize, 1_000);
+    const close = vi.fn();
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+    };
+
+    lifecycle.connected({
+      socketId: "socket-1",
+      documentName: PAGE_ID,
+      context,
+      connection: { close },
+    });
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(reauthorize).toHaveBeenCalledWith({ documentName: PAGE_ID, context });
+    expect(close).toHaveBeenCalledWith({ code: 4403, reason: "Authorization revoked" });
+
+    lifecycle.disconnected({ socketId: "socket-1" });
+    const checks = reauthorize.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(reauthorize).toHaveBeenCalledTimes(checks);
+    vi.useRealTimers();
+  });
+});
+
 describe("extractBearerToken", () => {
   it("extracts the token from a well-formed Authorization header (case-insensitive)", () => {
     expect(extractBearerToken("Bearer abc.def.ghi")).toBe("abc.def.ghi");
@@ -457,7 +516,9 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     expect(d.authorize).toHaveBeenCalledWith({ token: "good", documentName: PAGE_ID });
     // Order is load-bearing: durable binary first, then the derived projection.
     expect(order).toEqual(["persist", "project"]);
-    expect(d.project).toHaveBeenCalledWith(PAGE_ID, d.doc);
+    const projected = d.project.mock.calls[0]![1];
+    expect(projected).not.toBe(d.doc);
+    expect(Y.encodeStateAsUpdate(projected)).toEqual(Y.encodeStateAsUpdate(d.doc));
   });
 
   it("aborts with 409 when the projection is an A-21 empty-sections abort", async () => {

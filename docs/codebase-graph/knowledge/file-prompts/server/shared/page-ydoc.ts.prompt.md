@@ -6,14 +6,18 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for Page<->Y.Doc materialization, nested CRDT reconciliation, and stable section identities/order shared by browser and server.",
   "confidence": "verified",
-  "reviewed_hash": "4fab454b7999",
+  "reviewed_hash": "3b744c289f1e",
   "symbols": {
     "applyPageToYDoc": {
-      "purpose": "Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate from the given page. Used for hydration and replacePage.",
+      "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
       "confidence": "verified"
     },
     "isRecord": {
       "purpose": "Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization.",
+      "confidence": "verified"
+    },
+    "jsonValueToYValue": {
+      "purpose": "Recursively convert one JSON-compatible record, array, or scalar into its nested Yjs representation.",
       "confidence": "verified"
     },
     "normalizePageForYDoc": {
@@ -33,11 +37,15 @@
       "confidence": "verified"
     },
     "structuredRecordToYMap": {
-      "purpose": "Convert a JSON record into a detached nested Y.Map, preserving arrays as ordered JSON values and omitting undefined values.",
+      "purpose": "Convert a JSON record into a detached nested Y.Map/Y.Array tree while omitting undefined values.",
       "confidence": "verified"
     },
     "syncSectionYMap": {
       "purpose": "Reconcile a section into its existing Y.Map and nested content map without rewriting unchanged CRDT identities.",
+      "confidence": "verified"
+    },
+    "syncStructuredArray": {
+      "purpose": "Reconcile an array into an existing Y.Array, preserving stable-id item maps and assigning logical item-order registers.",
       "confidence": "verified"
     },
     "syncStructuredMap": {
@@ -67,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="4fab454b7999" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="3b744c289f1e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,12 +88,15 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - [fn] isRecord — Narrow non-null, non-array objects for recursive JSON-to-Yjs conversion and normalization. [verified]
 - [fn] valuesEqual — Compare JSON-compatible leaf values so reconciliation avoids needless CRDT writes. [verified]
 - [fn] yValueToJson (exported) — Recursively materialize nested Y.Maps and Y.Arrays into plain JSON-compatible values. [verified]
-- [fn] structuredRecordToYMap (exported) — Convert a JSON record into a detached nested Y.Map, preserving arrays as ordered JSON values and omitting undefined values. [verified]
+- [fn] jsonValueToYValue — Recursively convert one JSON-compatible record, array, or scalar into its nested Yjs representation. [verified]
+- [fn] structuredArrayToYArray (exported) — Convert a JSON array into a detached nested Y.Array. [docstring]
+- [fn] structuredRecordToYMap (exported) — Convert a JSON record into a detached nested Y.Map/Y.Array tree while omitting undefined values. [verified]
+- [fn] syncStructuredArray — Reconcile an array into an existing Y.Array, preserving stable-id item maps and assigning logical item-order registers. [verified]
 - [fn] syncStructuredMap (exported) — Reconcile a JSON record into an existing nested Y.Map without rewriting unchanged leaves or child identities. [verified]
 - [fn] setMapValue — Set, delete, or recursively reconcile one structured map key according to the incoming JSON value. [verified]
 - [fn] syncSectionYMap (exported) — Reconcile a section into its existing Y.Map and nested content map without rewriting unchanged CRDT identities. [verified]
 - [fn] pageToYDoc (exported) — Build a fresh Y.Doc from a Page (delegates to applyPageToYDoc). [verified]
-- [fn] applyPageToYDoc (exported) — Apply a Page INTO an existing doc in one transaction: clear the meta map + sections array, then repopulate from the given page. Used for hydration and replacePage. [verified]
+- [fn] applyPageToYDoc (exported) — Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities. [verified]
 - [fn] sectionToYMap (exported) — Build one detached section Y.Map, representing content as nested Y.Maps/Y.Arrays so independent fields and items can merge without replacing the section object. [verified]
 - [fn] yMapToSection (exported) — Read one section Y.Map back to a Section (inverse of sectionToYMap). [verified]
 - [fn] yDocToPage (exported) — Read the whole Page back out of a doc (meta entries + sections array, always emitted as an array); output is NOT re-validated through Zod, reconstructing the shape setPage receives. [verified]
@@ -127,7 +138,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Schema: `meta` contains page fields other than sections; structured records, especially translations, are recursive Y.Maps while arrays remain ordered JSON values. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
+- Schema: `meta` contains page fields other than sections; structured records are recursive Y.Maps and arrays are Y.Arrays whose record items retain independent CRDT identity. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
 - Logical section order is ascending `sort_order` with physical Y.Array position only as a tie-breaker. Reorders update ordering registers and preserve each section Y.Map identity, allowing concurrent field edits to survive.
 - Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.
@@ -139,7 +150,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- SEMANTIC:BEGIN danger-zones -->
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Breaking determinism here silently churns `save_full_page`'s md5 no-op guard (spurious version bumps) for every page that round-trips through the collab path.
 - Do NOT import `@/`-aliased client code here — this file must compile under the server's `server/`-rooted tsc build with no path alias. Keep it Record<string, unknown>-typed; the typed Page/Section contract belongs only in the client-side re-export (src/lib/editor/yjs/page-ydoc.ts).
-- Do not replace existing section maps during reorder or whole-page reconciliation. Stable Y.Map identity is required for concurrent edits and the client materializer cache.
+- Do not replace existing section maps or stable-id array-item maps during reorder or whole-page reconciliation. Their CRDT identities are required for concurrent edits and the client materializer cache.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -149,6 +160,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - server/collab/__tests__/projection.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Two-peer tests cover edit-plus-reorder, different translation fields, different stable-id content items, and different fields in top-level array items.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

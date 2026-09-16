@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/document-persistence.test.ts",
-  "purpose": "Verify loadOrHydrateYDoc's hydration path (digest parity through the persistence round-trip), idempotence under concurrent first-opens (ON CONFLICT DO NOTHING converges to one row), and persistYDoc -> loadOrHydrateYDoc round-tripping the exact Y.Doc state bytes.",
+  "purpose": "Verify normalized hydration and version-fenced atomic activation, idempotent active-row reuse, and authority-epoch-fenced Y.Doc persistence round-trips.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

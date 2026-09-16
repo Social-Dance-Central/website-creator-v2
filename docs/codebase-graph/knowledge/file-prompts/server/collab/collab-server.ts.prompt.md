@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with fail-closed connection and periodic message authorization, authority-epoch-aware load/store hooks, durable-first projection, and the authenticated C4b flush endpoint.",
   "confidence": "verified",
-  "reviewed_hash": "c5cc3ae74fee",
+  "reviewed_hash": "ad0f398cc660",
   "symbols": {
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c5cc3ae74fee" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="ad0f398cc660" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,6 +82,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
 - [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
+- [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
 - [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
 - [fn] makeOnStoreDocument (exported) — Persist the full encoded Y.Doc first with bounded backoff; exhausted failures are broadcast and rethrown so Hocuspocus retains the document, while later projection failures remain non-fatal. [verified]
@@ -125,8 +126,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - onAuthenticate order is load-bearing and FAILS CLOSED: (a) documentName must be a strict page UUID, checked BEFORE any DB/network call; (b) the token is validated server-side via `client.auth.getUser(token)`, never trusting its claims; (c) authorize via the SECURITY DEFINER `user_can_edit_page` RPC. Any step's failure throws UnauthorizedError; the specific reason is logged, never returned to the client.
-- `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; a denial throws `UnauthorizedError`, preventing the inbound update and terminating the stale session. `onTokenSync` accepts only server-validated replacement tokens.
-- onStoreDocument order is load-bearing: persist the Y.Doc binary with its authority epoch FIRST, THEN project to normalized rows. Persistence uses two bounded backoff delays and logs each failed attempt; exhausted errors must propagate so Hocuspocus keeps the document resident. Projection is best-effort only after durability succeeds.
+- `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. `onTokenSync` accepts only server-validated replacement tokens.
+- onStoreDocument order is load-bearing: capture one immutable snapshot, persist those exact bytes with its authority epoch FIRST, THEN project that same snapshot. Persistence uses two bounded backoff delays and logs each failed attempt; exhausted errors must propagate so Hocuspocus keeps the document resident. A successful persist broadcasts the snapshot's state vector so clients clear offline recovery only when that durable state covers their document.
 - The C4b flush endpoint reuses the EXACT SAME `makeOnAuthenticate` gate as the socket (via the shared `authorize` closure in `createCollabServer`) so the two paths can never drift in who they let through.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
 <!-- SEMANTIC:END invariants -->
@@ -146,7 +147,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - server/collab/__tests__/collab-server.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-The real Hocuspocus lifecycle test injects repeated persistence failure, asserts bounded retries occur, and verifies the last disconnected document remains in memory and recoverable.
+The real Hocuspocus lifecycle test injects repeated persistence failure, asserts bounded retries occur, and verifies the last disconnected document remains in memory and recoverable. Unit coverage also mutates the live document during persistence to prove projection uses the immutable persisted snapshot, and verifies idle revocation closes a socket.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

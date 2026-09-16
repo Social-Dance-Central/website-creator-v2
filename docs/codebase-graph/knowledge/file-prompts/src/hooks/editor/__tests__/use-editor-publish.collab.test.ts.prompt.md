@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-editor-publish.collab.test.ts",
-  "purpose": "Verify the C4b publish barrier (flag ON): publish blocks with a toast until collab status is synced, POSTs the flush request with the Supabase access token to resolveCollabHttpUrl()/api/flush, aborts on a non-2xx/network failure, and only starts export after the flush response is ok.",
+  "purpose": "Verify the flag-on publish barrier: fully-synced gating, unconditional authenticated protected-repository persistence, token-authenticated flush, failure aborts, and export only after projection succeeds.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

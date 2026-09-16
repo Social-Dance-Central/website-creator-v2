@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client-side HocuspocusProvider factory (C3c) binding a flag-ON editor's Y.Doc to the C3b collab service over websockets: resolves the collab URL, wires the auth token, writes the local presence identity once, and surfaces sync/connection/presence state via plain callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "ad136f6256dd",
+  "reviewed_hash": "0839d1ae16f2",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="ad136f6256dd" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="0839d1ae16f2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,16 +42,16 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] parseSyncHealthMessage (exported) — Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it is not a well-formed sync-health message (any other stateless traffic, or malformed JSON, is ignored rather than throwing). [docstring]
-- [fn] resolveCollabUrl (exported) — Resolve the collab websocket URL: an explicit override wins, else the build-time VITE_COLLAB_URL, else DEFAULT_COLLAB_URL. A blank/whitespace-only value is treated as unset. [verified]
-- [fn] resolveCollabHttpUrl (exported) — Derive the collab service's HTTP(S) origin from resolveCollabUrl (ws->http, wss->https), trailing slash trimmed — used by the C4b publish barrier to POST <httpUrl>/api/flush on the same host/port the websocket runs on. [verified]
 - [fn] createCollabProvider (exported) — Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/editor/yjs/collab-url.ts::resolveCollabUrl (calls, medium)
 - -> src/lib/editor/yjs/presence.ts::buildAwarenessIdentity (calls, medium)
 - -> src/lib/editor/yjs/presence.ts::derivePresenceList (calls, medium)
+- -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/editor/yjs/presence.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -59,9 +59,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
-- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/store/editor-store.shared.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -79,6 +77,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - Awareness "self" exclusion uses the doc's own `clientID` (`options.doc.clientID`), not `provider.awareness.clientID` — Hocuspocus constructs its Awareness as `new Awareness(doc)`, which seeds `awareness.clientID` from `doc.clientID` directly, so this is stable without waiting on the provider getter.
 - The local identity write (`provider.setAwarenessField("user", buildAwarenessIdentity(...))`) happens exactly ONCE per `createCollabProvider` call, not on a "session changed" listener — a reconnect goes through a fresh `createCollabProvider()` call (the `.collab` slice tears down + rebuilds on page switch), so this naturally re-fires.
 - `resolveCollabHttpUrl` swaps ONLY the leading `ws`/`wss` scheme (regex-anchored) — it does not otherwise touch the URL, so a `VITE_COLLAB_URL` with a path/query still resolves correctly for both the websocket and the flush HTTP call.
+- Sync-health parsing carries an optional base64 Yjs state vector for the exact server snapshot that became durable; malformed or unrelated stateless messages remain ignored.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

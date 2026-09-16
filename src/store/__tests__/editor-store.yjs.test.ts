@@ -327,11 +327,12 @@ describe("editor-store.yjs (flag ON parity)", () => {
       store.getState().setPage(createTestPage(3)); // [0,1,2]
       const [s0, s1, s2] = store.getState().page!.sections!.map((s) => s.id);
       store.getState().reorderSections([s2!, s0!, s1!]); // → 2,0,1
-      store.getState().addSection("about", s0!); // insert after s0 (logical)
+      store.getState().addSection("about", s0); // insert after s0 (logical)
       const order = store.getState().page!.sections!.map((s) => s.id);
       // Existing order preserved; the new section sits right after s0.
       expect(order.filter((id) => id === s2 || id === s0 || id === s1)).toEqual([s2, s0, s1]);
-      expect(order.indexOf(order[order.indexOf(s0!) + 1]!)).toBe(order.indexOf(s0!) + 1);
+      const inserted = order.find((id) => id !== s0 && id !== s1 && id !== s2);
+      expect(order.indexOf(inserted!)).toBe(order.indexOf(s0!) + 1);
       expect(order).toHaveLength(4);
     });
 

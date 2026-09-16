@@ -25,6 +25,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Server, type Hocuspocus } from "@hocuspocus/server";
+import type { CloseEvent } from "@hocuspocus/common";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as Y from "yjs";
 import { z } from "zod";
@@ -223,6 +224,42 @@ export function makeBeforeHandleMessage(deps: {
   };
 }
 
+/** Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. */
+export function makeActiveConnectionReauthorization(
+  reauthorize: ReturnType<typeof makeBeforeHandleMessage>,
+  intervalMs: number,
+) {
+  const timers = new Map<string, ReturnType<typeof setInterval>>();
+  return {
+    connected(payload: {
+      socketId: string;
+      documentName: string;
+      context: CollabContext;
+      connection: { close: (event?: CloseEvent) => void };
+    }): void {
+      const previous = timers.get(payload.socketId);
+      if (previous) clearInterval(previous);
+      const timer = setInterval(() => {
+        void reauthorize({
+          documentName: payload.documentName,
+          context: payload.context,
+        }).catch(() => {
+          clearInterval(timer);
+          timers.delete(payload.socketId);
+          payload.connection.close({ code: 4403, reason: "Authorization revoked" });
+        });
+      }, Math.max(1_000, intervalMs));
+      timer.unref();
+      timers.set(payload.socketId, timer);
+    },
+    disconnected(payload: { socketId: string }): void {
+      const timer = timers.get(payload.socketId);
+      if (timer) clearInterval(timer);
+      timers.delete(payload.socketId);
+    },
+  };
+}
+
 /** Validate a provider-supplied refreshed token and replace the cached context. */
 export function makeOnTokenSync(authorize: ReturnType<typeof makeOnAuthenticate>) {
   return async function onTokenSync(payload: {
@@ -285,7 +322,10 @@ export function makeOnStoreDocument(deps: {
     // are NOT safe — warn every client (this is the truly dangerous silent
     // failure) and stop; there is nothing consistent to project.
     const update = Y.encodeStateAsUpdate(document);
-    const authorityEpoch = getYDocAuthorityEpoch(document);
+    const snapshot = new Y.Doc();
+    Y.applyUpdate(snapshot, update);
+    const authorityEpoch = getYDocAuthorityEpoch(snapshot);
+    const durableStateVector = Buffer.from(Y.encodeStateVector(snapshot)).toString("base64");
     for (let attempt = 0; ; attempt += 1) {
       try {
         await persist(documentName, update, authorityEpoch);
@@ -316,22 +356,30 @@ export function makeOnStoreDocument(deps: {
     // hook — but its OUTCOME is broadcast so a silent projection failure (stale
     // rows behind a "Synced" doc) becomes visible in the editor's indicator.
     try {
-      const result = await project(documentName, document);
+      const result = await project(documentName, snapshot);
       if (result.status === "written") {
-        broadcastSyncHealth(document, { ok: true });
+        broadcastSyncHealth(document, { ok: true, durableStateVector });
       } else {
         getLogger().warn(
           { documentName, status: result.status, reason: result.reason },
           "collab projection did not commit — normalized rows are stale; warning clients",
         );
-        broadcastSyncHealth(document, { ok: false, reason: result.reason });
+        broadcastSyncHealth(document, {
+          ok: false,
+          reason: result.reason,
+          durableStateVector,
+        });
       }
     } catch (err) {
       getLogger().error(
         { documentName, err },
         "collab projection threw unexpectedly — normalized rows are stale; warning clients",
       );
-      broadcastSyncHealth(document, { ok: false, reason: "projection-error" });
+      broadcastSyncHealth(document, {
+        ok: false,
+        reason: "projection-error",
+        durableStateVector,
+      });
     }
   };
 }
@@ -346,12 +394,20 @@ export function makeOnStoreDocument(deps: {
  * typed as `Y.Doc` (its base), so narrow to the broadcast-capable shape and
  * no-op if it is ever absent (e.g. a plain doc in a unit test).
  */
-function broadcastSyncHealth(document: Y.Doc, signal: { ok: boolean; reason?: string }): void {
+function broadcastSyncHealth(
+  document: Y.Doc,
+  signal: { ok: boolean; reason?: string; durableStateVector?: string },
+): void {
   const broadcaster = document as unknown as {
     broadcastStateless?: (payload: string) => void;
   };
   broadcaster.broadcastStateless?.(
-    JSON.stringify({ type: "sync-health", ok: signal.ok, reason: signal.reason }),
+    JSON.stringify({
+      type: "sync-health",
+      ok: signal.ok,
+      reason: signal.reason,
+      durableStateVector: signal.durableStateVector,
+    }),
   );
 }
 
@@ -408,9 +464,16 @@ export function makeFlushHandler(deps: {
         return { ok: false, httpStatus: 500, reason: "no-document" };
       }
       // Persist the live binary FIRST (durable source of truth), then project.
-      await persist(pageId, Y.encodeStateAsUpdate(doc), getYDocAuthorityEpoch(doc));
-      const result = await project(pageId, doc);
+      const update = Y.encodeStateAsUpdate(doc);
+      const snapshot = new Y.Doc();
+      Y.applyUpdate(snapshot, update);
+      await persist(pageId, update, getYDocAuthorityEpoch(snapshot));
+      const result = await project(pageId, snapshot);
       if (result.status === "written") {
+        broadcastSyncHealth(doc, {
+          ok: true,
+          durableStateVector: Buffer.from(Y.encodeStateVector(snapshot)).toString("base64"),
+        });
         log.info({ pageId, version: result.version }, "collab flush: projection committed");
         // A successful publish flush means the normalized rows are current — tell
         // connected clients so a stale "Not saved — retrying" (from an earlier
@@ -608,6 +671,9 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   // ONE authz gate, shared by the socket (onAuthenticate) and the flush endpoint
   // (onRequest) so the two can never drift.
   const authorize = makeOnAuthenticate({ client });
+  const reauthorizeMs = options.reauthorizeMs ?? 5_000;
+  const reauthorize = makeBeforeHandleMessage({ client, reauthorizeMs });
+  const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
 
   return new Server<CollabContext>({
     name: "collab",
@@ -618,10 +684,15 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     quiet: true,
     onAuthenticate: authorize,
     onTokenSync: makeOnTokenSync(authorize),
-    beforeHandleMessage: makeBeforeHandleMessage({
-      client,
-      reauthorizeMs: options.reauthorizeMs ?? 5_000,
-    }),
+    beforeHandleMessage: reauthorize,
+    connected: (payload) => {
+      activeReauthorization.connected(payload);
+      return Promise.resolve();
+    },
+    onDisconnect: (payload) => {
+      activeReauthorization.disconnected(payload);
+      return Promise.resolve();
+    },
     onLoadDocument: makeOnLoadDocument({ load }),
     onStoreDocument: makeOnStoreDocument({
       persist,

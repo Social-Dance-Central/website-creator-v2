@@ -71,7 +71,7 @@ interface PageYDocRow {
 const AUTHORITY_MAP = "__collab_authority";
 const AUTHORITY_EPOCH_KEY = "epoch";
 const AUTHORITY_SCHEMA_KEY = "schema_version";
-const CURRENT_YDOC_SCHEMA_VERSION = 2;
+const CURRENT_YDOC_SCHEMA_VERSION = 3;
 
 /** Read the persisted authority epoch carried alongside page content in the Y.Doc. */
 export function getYDocAuthorityEpoch(doc: Y.Doc): number {
@@ -94,8 +94,9 @@ function prepareStoredUpdate(
   Y.applyUpdate(doc, update);
   const authority = doc.getMap(AUTHORITY_MAP);
   if (authority.get(AUTHORITY_SCHEMA_KEY) !== CURRENT_YDOC_SCHEMA_VERSION) {
-    // Pre-v2 documents used whole JSON translation/content values. Rebuild once
-    // while the room is unloaded so future field edits have nested CRDT granularity.
+    // Pre-v2 documents used whole JSON translation/content values and v2 still
+    // stored nested arrays as opaque JSON values. Rebuild once while the room is
+    // unloaded so records and stable-id array items all have CRDT identities.
     const migrated = pageToYDoc(normalizePageForYDoc(yDocToPage(doc)));
     const migratedAuthority = migrated.getMap(AUTHORITY_MAP);
     migratedAuthority.set(AUTHORITY_EPOCH_KEY, epoch);
@@ -163,9 +164,16 @@ export async function loadOrHydrateYDoc(
         .update({ ydoc: encodeBytea(prepared.update) })
         .eq("page_id", pageId)
         .eq("active", true)
-        .eq("authority_epoch", existingRow.authority_epoch);
+        .eq("authority_epoch", existingRow.authority_epoch)
+        .select("page_id")
+        .maybeSingle();
       if (migrationWrite.error) {
         throw new Error(`Failed to migrate page_ydoc for ${pageId}: ${migrationWrite.error.message}`);
+      }
+      if (!migrationWrite.data) {
+        throw new Error(
+          `Collaboration authority changed for ${pageId}; refusing stale Y.Doc migration`,
+        );
       }
     }
     return prepared.update;
@@ -186,29 +194,27 @@ export async function loadOrHydrateYDoc(
   // Blog data is not part of the editable Y.Doc; keep it empty like the worker.
   const rpc: RpcFullPage = { ...(fullPage as RpcFullPage), blog_posts: [] };
   const appPage = rpcResponseToAppPage(rpc);
+  if (typeof appPage.version !== "number" || !Number.isSafeInteger(appPage.version)) {
+    throw new Error(`Page ${pageId} has no valid version for collaboration activation`);
+  }
   const doc = pageToYDoc(normalizePageForYDoc(appPage));
   const nextEpoch = existingRow ? existingRow.authority_epoch + 1 : 1;
   doc.getMap(AUTHORITY_MAP).set(AUTHORITY_EPOCH_KEY, nextEpoch);
   doc.getMap(AUTHORITY_MAP).set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
   const update = Y.encodeStateAsUpdate(doc);
 
-  // 3. INSERT ... ON CONFLICT (page_id) DO NOTHING. `ignoreDuplicates: true`
-  //    emits exactly that, so a racing first-open that already inserted wins.
-  const insert = existingRow
-    ? await client
-      .from(PAGE_YDOC_TABLE)
-      .update({ ydoc: encodeBytea(update), active: true, authority_epoch: nextEpoch })
-      .eq("page_id", pageId)
-      .eq("active", false)
-      .eq("authority_epoch", existingRow.authority_epoch)
-    : await client
-      .from(PAGE_YDOC_TABLE)
-      .upsert(
-        { page_id: pageId, ydoc: encodeBytea(update), active: true, authority_epoch: nextEpoch },
-        { onConflict: "page_id", ignoreDuplicates: true },
-      );
-  if (insert.error) {
-    throw new Error(`Failed to hydrate page_ydoc for ${pageId}: ${insert.error.message}`);
+  // 3. Establish authority inside ONE database transaction that locks the same
+  //    pages_v2 row as save_full_page_v2. A legacy save can therefore either
+  //    finish first (the version CAS rejects this stale hydrate) or observe the
+  //    active row and fail — it can never pass the guard mid-activation.
+  const activation = await client.rpc("activate_page_collaboration", {
+    p_page_id: pageId,
+    p_ydoc: encodeBytea(update),
+    p_expected_page_version: appPage.version,
+    p_expected_authority_epoch: existingRow?.authority_epoch ?? null,
+  });
+  if (activation.error) {
+    throw new Error(`Failed to activate page_ydoc for ${pageId}: ${activation.error.message}`);
   }
 
   // 4. Re-SELECT the authoritative row (ours, or the racer's) and return it, so

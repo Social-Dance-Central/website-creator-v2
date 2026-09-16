@@ -214,6 +214,35 @@ describe("applyPageToYDoc replaces prior contents", () => {
     applyPageToYDoc(doc, translationsPage);
     expect(yDocToPage(doc)).toEqual(translationsPage);
   });
+
+  it("preserves section and stable array-item identities while reconciling", () => {
+    const page = {
+      ...minimalPage,
+      sections: [makeSection({
+        id: "s1",
+        content: { items: [{ id: "a", text: "A" }, { id: "b", text: "B" }] },
+      })],
+    } as Page;
+    const doc = pageToYDoc(page);
+    const section = doc.getArray<Y.Map<unknown>>("sections").get(0);
+    const content = section.get("content") as Y.Map<unknown>;
+    const items = content.get("items") as Y.Array<unknown>;
+    const firstItem = items.get(0);
+
+    applyPageToYDoc(doc, {
+      ...page,
+      sections: [makeSection({
+        id: "s1",
+        label: "Changed",
+        content: { items: [{ id: "a", text: "Edited" }, { id: "b", text: "B" }] },
+      })],
+    });
+
+    expect(doc.getArray<Y.Map<unknown>>("sections").get(0)).toBe(section);
+    expect(section.get("content")).toBe(content);
+    expect((content.get("items") as Y.Array<unknown>).get(0)).toBe(firstItem);
+    expect((firstItem as Y.Map<unknown>).get("text")).toBe("Edited");
+  });
 });
 
 describe("page-ydoc concurrent convergence", () => {
@@ -285,6 +314,54 @@ describe("page-ydoc concurrent convergence", () => {
     expect(yDocToPage(left).translations?.es?.sections?.s1?.content?.heading).toBe("Edit one");
     expect(yDocToPage(left).translations?.es?.sections?.s2?.content?.heading).toBe("Edit two");
   });
+
+  it("merges edits to different stable-id content array items", () => {
+    const page = {
+      ...minimalPage,
+      sections: [makeSection({
+        id: "s1",
+        content: { items: [{ id: "a", text: "A" }, { id: "b", text: "B" }] },
+      })],
+    } as Page;
+    const [left, right, leftVector, rightVector] = peers(page);
+    const getItems = (doc: Y.Doc) => {
+      const section = doc.getArray<Y.Map<unknown>>("sections").get(0);
+      return (section.get("content") as Y.Map<unknown>).get("items") as Y.Array<Y.Map<unknown>>;
+    };
+    getItems(left).toArray().find((item) => item.get("id") === "a")!.set("text", "Left edit");
+    getItems(right).toArray().find((item) => item.get("id") === "b")!.set("text", "Right edit");
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    const items = (yDocToPage(left).sections?.[0]?.content as { items: Array<{ text: string }> }).items;
+    expect(items.map((item) => item.text)).toEqual(["Left edit", "Right edit"]);
+  });
+
+  it("merges edits to different fields in top-level array items", () => {
+    const page = {
+      ...minimalPage,
+      social_links: [
+        { platform: "instagram", url: "https://old/instagram" },
+        { platform: "x", url: "https://old/x" },
+      ],
+    } as Page;
+    const [left, right, leftVector, rightVector] = peers(page);
+    const leftLinks = left.getMap("meta").get("social_links") as Y.Array<Y.Map<unknown>>;
+    const rightLinks = right.getMap("meta").get("social_links") as Y.Array<Y.Map<unknown>>;
+    leftLinks.get(0).set("url", "https://new/instagram");
+    rightLinks.get(1).set("url", "https://new/x");
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect(yDocToPage(left).social_links).toEqual([
+      { platform: "instagram", url: "https://new/instagram" },
+      { platform: "x", url: "https://new/x" },
+    ]);
+  });
 });
 
 describe("pre-hydration normalization", () => {
@@ -320,5 +397,23 @@ describe("pre-hydration normalization", () => {
       type: "about",
       content: "not-an-object",
     });
+  });
+
+  it("quarantines enum-invalid sections just like the flag-off schema path", () => {
+    const raw = {
+      id: "invalid-layout",
+      type: "about",
+      label: "Invalid",
+      show: true,
+      sort_order: 0,
+      layout: "wide-ish",
+      content: {},
+    };
+    const normalized = normalizePageForYDoc({ sections: [raw] } as unknown as Page);
+    const section = (normalized.sections as Array<Record<string, unknown>>)[0]!;
+
+    expect(section.__quarantined).toBe(true);
+    expect(section.layout).toBe("full-width");
+    expect(section.__rawSection).toEqual(raw);
   });
 });

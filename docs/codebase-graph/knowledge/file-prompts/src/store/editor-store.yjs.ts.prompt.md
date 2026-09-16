@@ -6,8 +6,12 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "734841f66e21",
+  "reviewed_hash": "48ab31bb2c33",
   "symbols": {
+    "authorityEpoch": {
+      "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
+      "confidence": "verified"
+    },
     "createNewSection": {
       "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation.",
       "confidence": "verified"
@@ -16,8 +20,20 @@
       "purpose": "Construct one Y.Doc-backed editor store instance: creates the Y.Doc + Y.UndoManager + incremental materializer, wires observeDeep to keep the view store's `page` in sync, attaches the `.collab` slice (connect/disconnect a createCollabProvider binding, tracks status/synced/error/presence), and returns the result cast to EditorStoreApi with `.temporal` + `.collab` attached.",
       "confidence": "verified"
     },
+    "decodeBase64": {
+      "purpose": "Decode a server-provided base64 Yjs state vector into bytes in the browser.",
+      "confidence": "verified"
+    },
+    "durableVectorCoversDoc": {
+      "purpose": "Return true only when a server-durable state vector covers every client clock in the current local Y.Doc.",
+      "confidence": "verified"
+    },
     "isRecord": {
       "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch.",
+      "confidence": "verified"
+    },
+    "offlineRecordEpoch": {
+      "purpose": "Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records.",
       "confidence": "verified"
     }
   },
@@ -27,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="734841f66e21" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="48ab31bb2c33" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +53,10 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch. [verified]
+- [fn] authorityEpoch — Read and validate the current collaboration authority generation carried inside a Y.Doc. [verified]
+- [fn] offlineRecordEpoch — Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records. [verified]
+- [fn] decodeBase64 — Decode a server-provided base64 Yjs state vector into bytes in the browser. [verified]
+- [fn] durableVectorCoversDoc — Return true only when a server-durable state vector covers every client clock in the current local Y.Doc. [verified]
 - [fn] applyPatchToYMap — Apply a partial patch INTO a section map: `undefined` deletes, else sets. [docstring]
 - [fn] createNewSection — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides — mirrors editor-store.ts's createNewSection so addSection produces identical section shapes under either store implementation. [verified]
 - [fn] lenArray — Length-only placeholder arrays: every WIRED `.temporal` consumer reads only `.length` (EditorLayout undo/redo counts, history.ts `unsavedCount`/`historyCount`). [docstring]
@@ -104,10 +124,10 @@
 - `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
-- `.collab.connect` restores the user/page IndexedDB update before opening the provider, is idempotent for the same synced page, and uses a connection generation to ignore callbacks from destroyed providers. Switching pages first snapshots pending local state, then tears down the prior provider.
-- If that durable snapshot fails or IndexedDB is unavailable, page switching rejects with a visible error and retains the prior provider/document. Route disconnect likewise destroys the live binding only after pending edits are durable.
-- Initial sync is bounded by a 15-second timeout and reports a visible retryable error rather than leaving the editor loading forever. Successful synchronization clears the durable local snapshot only after pending changes reach zero.
-- Reorder changes only each existing section map's `sort_order`; whole-section and translation updates reconcile nested maps in place. Section Y.Map identity must survive reorder and page reconciliation so concurrent field edits are not discarded.
+- `.collab.connect` loads the user/page IndexedDB record but waits for server hydration before replay. It replays only when the stored authority epoch matches the server document, otherwise keeps the stale draft quarantined for recovery. Switching pages first snapshots pending local state, then tears down the prior provider.
+- If that durable snapshot fails or IndexedDB is unavailable, page switching rejects with a visible error and retains the prior provider/document. Route disconnect makes a best-effort snapshot and always destroys the provider so unmount cannot leak a socket; the dirty-state navigation guard is the protection before unmount.
+- Initial sync is bounded by a 15-second timeout and reports a visible retryable error rather than leaving the editor loading forever. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
+- Reorder changes only each existing section map's `sort_order`; whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

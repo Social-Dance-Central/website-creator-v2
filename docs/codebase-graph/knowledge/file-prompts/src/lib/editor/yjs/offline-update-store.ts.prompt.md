@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/offline-update-store.ts",
   "purpose": "Durably store a full pending Y.Doc update in IndexedDB per authenticated user and page so offline edits survive route changes, page switches, and reloads.",
   "confidence": "verified",
-  "reviewed_hash": "12521a25069c",
+  "reviewed_hash": "bd126c7ea2d1",
   "symbols": {
     "available": {
       "purpose": "Report whether the current browser environment exposes IndexedDB.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="12521a25069c" review_status="verified">
+<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="bd126c7ea2d1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,7 +91,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Keys include both user id and page id to prevent cross-account or cross-page replay.
-- Stored data is a full `Y.encodeStateAsUpdate` snapshot, not an incremental queue, making repeated saves idempotent and replay order-independent.
+- Stored data is a full `Y.encodeStateAsUpdate` snapshot plus its authority epoch, not an incremental queue, making repeated saves idempotent while preventing a pre-rollback CRDT generation from being replayed into a later one. Legacy raw-update records remain readable and derive their epoch from the document metadata.
 - Reads degrade to null when IndexedDB is unavailable, but a requested save rejects: callers must never interpret absent storage as durable success before destroying a live document.
 - All writes/deletes are serialized through `run` so a late save cannot be erased by an earlier sync callback.
 <!-- SEMANTIC:END invariants -->
@@ -99,7 +99,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Clear only after the provider reports synchronization and the local pending count is zero. Clearing at connect start or on route teardown reopens offline data loss.
+- Clear only after the server reports a durable state vector that covers the current local document. Transport acknowledgement or a zero pending count does not prove database durability.
 - Never use page id alone as the key; a shared browser may host multiple authenticated accounts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

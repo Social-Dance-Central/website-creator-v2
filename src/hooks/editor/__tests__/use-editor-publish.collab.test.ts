@@ -132,6 +132,10 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
+    // Even an unchanged-looking Y.Doc value must pass through the authenticated
+    // admin RPC: the shared document is not proof that this protected field was
+    // ever persisted to normalized rows.
+    expect(mockSetRepository).toHaveBeenCalledWith("p", "site");
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:1234/api/flush?pageId=p",
       { method: "POST", headers: { Authorization: "Bearer token-abc" } },

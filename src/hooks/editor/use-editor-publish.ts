@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/editor/use-export";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-provider";
+import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
@@ -64,9 +64,12 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         // Protected fields cannot be projected by the service-role writer: it
         // deliberately has no end-user identity. Persist the target through the
         // narrow admin RPC before the projection/export barrier.
-        if (page.github_repo_name !== store.getState().persistedPage?.github_repo_name) {
-          await setPageGithubRepository(page.id, page.github_repo_name?.trim() ?? "");
-        }
+        // Never infer protected-field durability from the shared Y.Doc: another
+        // peer can edit that value, while service-role projection deliberately
+        // cannot persist it. Publishing is the authenticated admin's explicit
+        // approval point, so always commit the exact target through the narrow
+        // admin RPC before flushing/exporting.
+        await setPageGithubRepository(page.id, page.github_repo_name?.trim() ?? "");
         if (!await flushCollabProjection(page.id)) {
           toast.error("Couldn't sync before publishing");
           return;

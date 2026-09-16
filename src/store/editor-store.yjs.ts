@@ -62,6 +62,7 @@ import {
   loadOfflineUpdate,
   offlineDocumentKey,
   saveOfflineUpdate,
+  type OfflineDocumentRecord,
 } from "@/lib/editor/yjs/offline-update-store";
 
 import type {
@@ -73,10 +74,42 @@ import type {
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
+const AUTHORITY_MAP = "__collab_authority" as const;
+const AUTHORITY_EPOCH_KEY = "epoch" as const;
 export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function authorityEpoch(document: Y.Doc): number {
+  const value = document.getMap(AUTHORITY_MAP).get(AUTHORITY_EPOCH_KEY);
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 1;
+}
+
+function offlineRecordEpoch(record: OfflineDocumentRecord): number {
+  if (record.authorityEpoch !== null) return record.authorityEpoch;
+  const snapshot = new Y.Doc();
+  Y.applyUpdate(snapshot, record.update);
+  return authorityEpoch(snapshot);
+}
+
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+function durableVectorCoversDoc(document: Y.Doc, encoded: string): boolean {
+  try {
+    const durable = Y.decodeStateVector(decodeBase64(encoded));
+    const current = Y.decodeStateVector(Y.encodeStateVector(document));
+    for (const [client, clock] of current) {
+      if ((durable.get(client) ?? 0) < clock) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Apply a partial patch INTO a section map: `undefined` deletes, else sets.
@@ -575,9 +608,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
   let offlineKey: string | null = null;
   const persistCurrentDocOffline = (): Promise<void> =>
-    offlineKey ? saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc)) : Promise.resolve();
-  const handleDocUpdate = (): void => {
-    if (offlineKey) void persistCurrentDocOffline().catch(() => undefined);
+    offlineKey
+      ? saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc), authorityEpoch(doc))
+      : Promise.resolve();
+  const handleDocUpdate = (_update: Uint8Array, origin: unknown): void => {
+    if (offlineKey && (origin === LOCAL_ORIGIN || origin === undoManager)) {
+      void persistCurrentDocOffline().catch(() => undefined);
+    }
   };
   doc.on("update", handleDocUpdate);
 
@@ -708,12 +745,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           pendingChanges: 0,
         });
 
-        // Applying a durable local snapshot before provider construction lets
-        // Yjs merge the offline edits into server state during the first sync.
+        // Load the durable draft, but do NOT merge it until the server has
+        // supplied the current authority epoch. A pre-rollback snapshot belongs
+        // to a different CRDT generation and merging it would union stale structs
+        // into the fresh page before the epoch conflict can be observed.
+        let pendingOffline: OfflineDocumentRecord | null = null;
         try {
-          const pending = await loadOfflineUpdate(nextOfflineKey);
+          pendingOffline = await loadOfflineUpdate(nextOfflineKey);
           if (generation !== connectGeneration) return;
-          if (pending) Y.applyUpdate(doc, pending);
         } catch {
           // IndexedDB availability must never prevent the online editor loading.
         }
@@ -763,8 +802,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             // cue, distinct from an offline drop.
             onUnsyncedChanges: (pending) => {
               setCollab({ pendingChanges: pending });
-              if (pending === 0 && offlineKey) void clearOfflineUpdate(offlineKey);
-              else if (pending > 0) {
+              if (pending > 0) {
                 void persistCurrentDocOffline().catch(() => {
                   setCollab({
                     saveHealth: "error",
@@ -777,14 +815,44 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             // Server-side durability (C4e): reflect the collab server's last
             // persist+projection outcome so the indicator warns when edits sync
             // to the Y.Doc but aren't reaching Supabase (stale-rows / no publish).
-            onSyncHealth: ({ ok, reason }) => {
+            onSyncHealth: ({ ok, reason, durableStateVector }) => {
               setCollab({
                 saveHealth: ok ? "ok" : "error",
                 saveHealthReason: ok ? null : (reason ?? "unknown"),
               });
+              if (durableStateVector && durableVectorCoversDoc(doc, durableStateVector)) {
+                void clearOfflineUpdate(nextOfflineKey);
+                const live = store.getState().page;
+                store.setState({
+                  persistedPage: live,
+                  saveStatus: "clean",
+                  saveError: null,
+                  lastSavedAt: new Date(),
+                });
+              }
             },
             onSynced: (isSynced) => {
               if (!isSynced) return;
+              let replayedOffline = false;
+              let staleOfflineDraft = false;
+              if (pendingOffline) {
+                const draftEpoch = offlineRecordEpoch(pendingOffline);
+                const serverEpoch = authorityEpoch(doc);
+                if (draftEpoch === serverEpoch) {
+                  const update = pendingOffline.update;
+                  pendingOffline = null;
+                  Y.applyUpdate(doc, update, LOCAL_ORIGIN);
+                  replayedOffline = true;
+                } else {
+                  pendingOffline = null;
+                  staleOfflineDraft = true;
+                  setCollab({
+                    saveHealth: "error",
+                    saveHealthReason: "stale-offline-draft",
+                    error: "An offline draft belongs to an older collaboration session and was kept for recovery.",
+                  });
+                }
+              }
               // The server has hydrated the doc; `observeDeep` already
               // materialized `page`. Mark a clean baseline (mirrors the
               // post-load state of `setPage`) WITHOUT re-seeding content — the
@@ -797,7 +865,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 persistedPage: live,
                 saveError: null,
                 saveConflict: false,
-                saveStatus: "clean",
+                saveStatus: replayedOffline ? "dirty" : "clean",
                 loadDiagnostics: quarantinedSectionIds.length > 0
                   ? { quarantinedSectionIds }
                   : null,
@@ -805,14 +873,15 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               setCollab({
                 status: "synced",
                 synced: true,
-                error: null,
+                error: staleOfflineDraft
+                  ? "An offline draft belongs to an older collaboration session and was kept for recovery."
+                  : null,
                 connection: "connected",
-                pendingChanges: 0,
+                ...(replayedOffline ? {} : { pendingChanges: 0 }),
               });
               if (!settled) {
                 settled = true;
                 finish();
-                if (offlineKey) void clearOfflineUpdate(offlineKey);
                 resolve();
               }
             },

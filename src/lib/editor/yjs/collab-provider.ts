@@ -22,9 +22,12 @@ import {
   type AwarenessStateEntry,
   type PresenceUser,
 } from "@/lib/editor/yjs/presence";
-
-/** Local-dev default when `VITE_COLLAB_URL` is unset (matches COLLAB_PORT 1234). */
-export const DEFAULT_COLLAB_URL = "ws://localhost:1234";
+import { resolveCollabUrl } from "@/lib/editor/yjs/collab-url";
+export {
+  DEFAULT_COLLAB_URL,
+  resolveCollabHttpUrl,
+  resolveCollabUrl,
+} from "@/lib/editor/yjs/collab-url";
 
 /**
  * The auth token, as accepted by Hocuspocus. Prefer the FUNCTION form: it is
@@ -47,6 +50,8 @@ export type CollabConnectionStatus = "connecting" | "connected" | "disconnected"
 export interface SyncHealthSignal {
   ok: boolean;
   reason?: string;
+  /** Base64 Yjs state vector for the exact binary durably stored by the server. */
+  durableStateVector?: string;
 }
 
 /** Discriminator marking a stateless payload as a sync-health broadcast. */
@@ -67,7 +72,13 @@ export function parseSyncHealthMessage(payload: string): SyncHealthSignal | null
   if (parsed === null || typeof parsed !== "object") return null;
   const msg = parsed as Record<string, unknown>;
   if (msg.type !== SYNC_HEALTH_MESSAGE_TYPE || typeof msg.ok !== "boolean") return null;
-  return { ok: msg.ok, reason: typeof msg.reason === "string" ? msg.reason : undefined };
+  return {
+    ok: msg.ok,
+    reason: typeof msg.reason === "string" ? msg.reason : undefined,
+    durableStateVector: typeof msg.durableStateVector === "string"
+      ? msg.durableStateVector
+      : undefined,
+  };
 }
 
 /**
@@ -75,25 +86,6 @@ export function parseSyncHealthMessage(payload: string): SyncHealthSignal | null
  * build-time `VITE_COLLAB_URL`, else the local-dev default. An empty/whitespace
  * value is treated as unset so a blank env var never produces a bogus URL.
  */
-export function resolveCollabUrl(explicit?: string): string {
-  const configured = (explicit ?? import.meta.env.VITE_COLLAB_URL)?.trim();
-  return configured && configured.length > 0 ? configured : DEFAULT_COLLAB_URL;
-}
-
-/**
- * The HTTP(S) origin of the collab service, derived from the resolved websocket
- * URL: `ws://` → `http://`, `wss://` → `https://`. The C4b publish barrier POSTs
- * to `<httpUrl>/api/flush` (the force-flush+project endpoint) on the SAME
- * host/port the websocket runs on, so a single `VITE_COLLAB_URL` configures
- * both. Any trailing slash is trimmed so callers can append a path cleanly.
- */
-export function resolveCollabHttpUrl(explicit?: string): string {
-  const ws = resolveCollabUrl(explicit);
-  // Replace ONLY the leading ws/wss scheme; ws→http and wss→https both fall out
-  // of swapping the leading "ws" for "http".
-  return ws.replace(/^ws(s?):\/\//i, "http$1://").replace(/\/+$/, "");
-}
-
 export interface CreateCollabProviderOptions {
   /** Page id — the Hocuspocus room name (documentName). */
   pageId: string;

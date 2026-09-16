@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/collab-server.test.ts",
-  "purpose": "Verify isValidPageId's UUID gate, makeOnAuthenticate's fail-closed accept/reject matrix (bad room id, missing/invalid token, denied user_can_edit_page), makeOnLoadDocument/makeOnStoreDocument's persist-then-project order and best-effort projection catch, extractBearerToken parsing, makeFlushHandler's C4b auth->flush->project outcome matrix, and makeOnRequest's CORS/preflight behavior on POST /api/flush.",
+  "purpose": "Verify authentication and idle-session revocation, persistence-failure retention/retries, exact persisted-snapshot projection with durable state-vector health, flush ordering/outcomes, and CORS behavior.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

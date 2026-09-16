@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/yjs/__tests__/page-ydoc.test.ts",
-  "purpose": "Verify the pure Page<->Y.Doc materialization layer: round-trip identity (yDocToPage(pageToYDoc(p)) toEqual p) across a fixture corpus (minimal/full/translations/quarantine/mixed-optionals), the load-bearing digest-parity invariant (appPageToDbWrites(round-trip) deep-equals appPageToDbWrites(p)), preservation of section and nested key/element order, undefined-key omission, verbatim quarantined-section survival, and applyPageToYDoc replacing a doc's prior page.",
+  "purpose": "Verify Page<->Y.Doc identity/digest parity, lossless quarantine normalization, identity-preserving reconciliation, and true two-peer convergence for reorder, translations, stable-id content arrays, and top-level arrays.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

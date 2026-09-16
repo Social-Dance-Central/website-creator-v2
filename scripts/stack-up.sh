@@ -22,6 +22,7 @@ cd "$(dirname "$0")/.."   # repo root, regardless of where we're invoked from
 
 EMAIL="${1:-rodrigo@rodrigomompo.com}"
 WEB_URL="http://localhost:8095"
+COLLAB_URL="http://localhost:1234"
 
 # ── 1. Preflight ───────────────────────────────────────────────────────────
 if ! command -v supabase >/dev/null 2>&1; then
@@ -70,6 +71,22 @@ if [[ -z "$ready" ]]; then
   echo
   echo "✗ Web did not become healthy in time. Recent logs:" >&2
   docker compose logs --tail 40 web >&2 || true
+  exit 1
+fi
+
+echo -n "→ Waiting for collaboration health"
+collab_ready=""
+for _ in $(seq 1 60); do
+  if curl -sf "$COLLAB_URL/" >/dev/null 2>&1; then
+    collab_ready="yes"; echo " — ready."; break
+  fi
+  echo -n "."
+  sleep 2
+done
+if [[ -z "$collab_ready" ]]; then
+  echo
+  echo "✗ Collaboration service did not become healthy in time. Recent logs:" >&2
+  docker compose logs --tail 40 collab >&2 || true
   exit 1
 fi
 

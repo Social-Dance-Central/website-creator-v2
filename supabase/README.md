@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260917030000_collab_authority_safety.sql` (36 migrations).
+Current as of migration `20260917040000_atomic_collab_activation.sql` (37 migrations).
 
 ---
 
@@ -38,6 +38,7 @@ precedence over its function and RLS rows:
 | `20260917010000_page_ydoc.sql` | Adds the service-only durable Y.Doc table; client roles have no table privileges or policies. |
 | `20260917020000_save_full_page_service.sql` | Adds the service-role projection RPC used after a Y.Doc binary is durable. |
 | `20260917030000_collab_authority_safety.sql` | **Owns `save_full_page_v2`.** Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
+| `20260917040000_atomic_collab_activation.sql` | **Owns `save_full_page_v2`.** Serializes activation with legacy saves and adds the service-only atomic activation RPC. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -59,6 +60,7 @@ is the last one in filename order; earlier ones are superseded.
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
+| `activate_page_collaboration` | `20260917040000_atomic_collab_activation.sql` | — |
 | `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `deactivate_page_collaboration` | `20260917030000_collab_authority_safety.sql` | — |
@@ -75,7 +77,7 @@ is the last one in filename order; earlier ones are superseded.
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260917020000_save_full_page_service.sql` | — |
-| `save_full_page_v2` | `20260917030000_collab_authority_safety.sql` | `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000` |
+| `save_full_page_v2` | `20260917040000_atomic_collab_activation.sql` | `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
 | `set_page_github_repo_name` | `20260917030000_collab_authority_safety.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |

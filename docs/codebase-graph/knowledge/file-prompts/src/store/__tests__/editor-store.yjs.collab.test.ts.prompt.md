@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.yjs.collab.test.ts",
-  "purpose": "Regression suite for the collab slice's page-switch doc reset: connecting the shared Y.Doc to a DIFFERENT page must empty it first (no cross-page section bleed / 'Section belongs to another page'), while a same-page reconnect preserves it. Mocks @hocuspocus/provider (no socket).",
+  "purpose": "Regression suite for per-page Y.Doc rebuilding, durable offline page switches, authority-epoch replay fencing, exact durable-vector cleanup, and bounded initial connection failure.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

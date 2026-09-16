@@ -25,6 +25,55 @@ SELECT test_support.assert_denied($q$
 $q$);
 RESET ROLE;
 
+-- If a legacy save commits after hydration read but before activation, the
+-- stale snapshot must be rejected. A fresh activation using the new revision
+-- can then establish authority without overwriting that normalized save.
+CREATE TEMP TABLE stale_activation_version AS
+SELECT version FROM public.pages_v2
+WHERE id = '20000000-0000-4000-8000-000000000002';
+GRANT SELECT ON stale_activation_version TO service_role;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', false);
+SELECT test_support.save(
+  '20000000-0000-4000-8000-000000000002',
+  '30000000-0000-4000-8000-000000000002',
+  'Legacy save won before activation'
+);
+RESET ROLE;
+SET ROLE service_role;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.activate_page_collaboration(
+      '20000000-0000-4000-8000-000000000002',
+      decode('00', 'hex'),
+      (SELECT version FROM stale_activation_version),
+      NULL
+    );
+    RAISE EXCEPTION 'Stale collaboration hydration was accepted';
+  EXCEPTION WHEN SQLSTATE '40001' THEN NULL;
+  END;
+END;
+$$;
+SELECT test_support.assert_true(
+  NOT EXISTS (
+    SELECT 1 FROM public.page_ydoc
+    WHERE page_id = '20000000-0000-4000-8000-000000000002'
+  ),
+  'failed stale activation must not create an authoritative Y.Doc'
+);
+SELECT test_support.assert_true(
+  public.activate_page_collaboration(
+    '20000000-0000-4000-8000-000000000002',
+    decode('01', 'hex'),
+    (SELECT version FROM public.pages_v2
+     WHERE id = '20000000-0000-4000-8000-000000000002'),
+    NULL
+  ) = 1,
+  'fresh activation succeeds after the winning legacy save'
+);
+RESET ROLE;
+
 SET ROLE service_role;
 SELECT test_support.assert_true(
   public.deactivate_page_collaboration('20000000-0000-4000-8000-000000000001') = 2,
@@ -50,4 +99,3 @@ SELECT test_support.assert_true(
   'admin repository RPC persists the protected field'
 );
 RESET ROLE;
-

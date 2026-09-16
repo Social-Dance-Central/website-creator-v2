@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
   "confidence": "verified",
-  "reviewed_hash": "1d5d6fbaa51d",
+  "reviewed_hash": "245aacf6d800",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="1d5d6fbaa51d" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="245aacf6d800" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch. Full encoded state is overwritten only when the row is still active and its epoch matches the document, so an old service process cannot write after coordinated rollback. First hydration normalizes legacy nodes, missing item IDs, and malformed sections before the initial Y.Doc is persisted; stored schema-v1 documents are upgraded to nested CRDT structures on load.
+A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch. Full encoded state is overwritten only when the row is still active and its epoch matches the document, so an old service process cannot write after coordinated rollback. First hydration normalizes legacy nodes, missing item IDs, and malformed sections, then establishes authority through a version-fenced database RPC that serializes against legacy saves. Stored pre-v3 documents are upgraded to nested CRDT records and arrays on load.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -95,9 +95,9 @@ A page's active authoritative CRDT state lives in `page_ydoc` with an authority 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. The conditional insert/update establishes a fresh active epoch; the final re-select is authoritative under concurrent first opens.
+- `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. `activate_page_collaboration` locks the same page row as `save_full_page_v2` and compares the hydrated page revision before establishing a fresh epoch; the final re-select is authoritative under concurrent first opens.
 - `persistYDoc` is an UPDATE constrained by `page_id`, `active=true`, and `authority_epoch`; it must never upsert, because upsert would resurrect a document deactivated for rollback.
-- Internal Y.Doc metadata carries both schema version and authority epoch. `prepareStoredUpdate` migrates schema-v1 opaque content/translations once and returns the upgraded full update for storage.
+- Internal Y.Doc metadata carries both schema version and authority epoch. `prepareStoredUpdate` migrates pre-v3 opaque records/arrays once and returns the upgraded full update for storage.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
 <!-- SEMANTIC:END invariants -->

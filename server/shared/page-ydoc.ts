@@ -31,7 +31,7 @@
  * 1. An `undefined`-valued key is NEVER set into any Y.Map — absent-in-doc ⇒
  *    absent-in-Page (mirrors the `val !== undefined` skips in adapters.ts).
  * 2. Section order is `sort_order`, with Y.Array position as a tie-breaker.
- * 3. Structured records are nested Y.Maps; arrays remain ordered JSON values.
+ * 3. Structured records are nested Y.Maps and arrays are nested Y.Arrays.
  * 4. `null` is preserved (JSON null); only `undefined` is dropped.
  * 5. `yDocToPage` reconstructs the plain shape `setPage` receives — it is NOT
  *    re-validated through Zod.
@@ -53,6 +53,7 @@ const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
 const STRUCTURED_META_KEYS = new Set(["translations"]);
 const STRUCTURED_SECTION_KEYS = new Set(["content"]);
+const ARRAY_ORDER_KEY = "__collab_order";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -70,10 +71,45 @@ function valuesEqual(left: unknown, right: unknown): boolean {
 /** Convert nested Y values back to the plain JSON shape consumed by Page. */
 export function yValueToJson(value: unknown): unknown {
   if (value instanceof Y.Map) {
-    return Object.fromEntries([...value.entries()].map(([key, child]) => [key, yValueToJson(child)]));
+    return Object.fromEntries(
+      [...value.entries()]
+        .filter(([key]) => key !== ARRAY_ORDER_KEY)
+        .map(([key, child]) => [key, yValueToJson(child)]),
+    );
   }
-  if (value instanceof Y.Array) return value.toArray().map(yValueToJson);
+  if (value instanceof Y.Array) {
+    return (value.toArray() as unknown[])
+      .map((child, index) => {
+        const storedOrder = child instanceof Y.Map
+          ? child.get(ARRAY_ORDER_KEY) as unknown
+          : undefined;
+        return {
+          child,
+          index,
+          order: typeof storedOrder === "number" ? storedOrder : index,
+        };
+      })
+      .sort((left, right) => left.order - right.order || left.index - right.index)
+      .map(({ child }) => yValueToJson(child));
+  }
   return value;
+}
+
+function jsonValueToYValue(value: unknown): unknown {
+  if (isRecord(value)) return structuredRecordToYMap(value);
+  if (Array.isArray(value)) return structuredArrayToYArray(value);
+  return value;
+}
+
+/** Convert a JSON array into a detached nested Y.Array. */
+export function structuredArrayToYArray(value: unknown[]): Y.Array<unknown> {
+  const array = new Y.Array<unknown>();
+  array.push(value.map((child, index) => {
+    const converted = jsonValueToYValue(child);
+    if (converted instanceof Y.Map) converted.set(ARRAY_ORDER_KEY, index);
+    return converted;
+  }));
+  return array;
 }
 
 export function structuredRecordToYMap(value: Record<string, unknown>): Y.Map<unknown> {
@@ -82,9 +118,60 @@ export function structuredRecordToYMap(value: Record<string, unknown>): Y.Map<un
   // reconcile helper below is reserved for already-integrated maps.
   for (const [key, child] of Object.entries(value)) {
     if (child === undefined) continue;
-    map.set(key, isRecord(child) ? structuredRecordToYMap(child) : child);
+    map.set(key, jsonValueToYValue(child));
   }
   return map;
+}
+
+function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
+  const stableIds = value.every((child) => isRecord(child) && typeof child.id === "string");
+  if (stableIds) {
+    const desiredIds = new Set(value.map((child) => String((child as Record<string, unknown>).id)));
+    for (let index = array.length - 1; index >= 0; index -= 1) {
+      const current = array.get(index);
+      const id = current instanceof Y.Map ? current.get("id") as unknown : undefined;
+      if (typeof id !== "string" || !desiredIds.has(id)) array.delete(index, 1);
+    }
+    const existing = new Map<string, Y.Map<unknown>>();
+    for (const child of array.toArray()) {
+      const childId = child instanceof Y.Map ? child.get("id") as unknown : undefined;
+      if (child instanceof Y.Map && typeof childId === "string") {
+        existing.set(childId, child);
+      }
+    }
+    value.forEach((child, index) => {
+      const record = child as Record<string, unknown>;
+      const current = existing.get(String(record.id));
+      if (current) {
+        syncStructuredMap(current, record);
+        current.set(ARRAY_ORDER_KEY, index);
+      } else {
+        const inserted = structuredRecordToYMap(record);
+        inserted.set(ARRAY_ORDER_KEY, index);
+        array.push([inserted]);
+      }
+    });
+    return;
+  }
+
+  const sharedLength = Math.min(array.length, value.length);
+  for (let index = 0; index < sharedLength; index += 1) {
+    const current = array.get(index);
+    const next = value[index];
+    if (current instanceof Y.Map && isRecord(next)) {
+      syncStructuredMap(current, next);
+      current.set(ARRAY_ORDER_KEY, index);
+    } else if (current instanceof Y.Array && Array.isArray(next)) {
+      syncStructuredArray(current, next);
+    } else if (!valuesEqual(yValueToJson(current), next)) {
+      array.delete(index, 1);
+      array.insert(index, [jsonValueToYValue(next)]);
+    }
+  }
+  if (array.length > value.length) array.delete(value.length, array.length - value.length);
+  if (value.length > array.length) {
+    array.push(value.slice(array.length).map(jsonValueToYValue));
+  }
 }
 
 /**
@@ -99,6 +186,11 @@ export function syncStructuredMap(map: Y.Map<unknown>, value: Record<string, unk
   for (const [key, next] of Object.entries(value)) {
     if (next === undefined) continue;
     const current = map.get(key);
+    if (Array.isArray(next)) {
+      if (current instanceof Y.Array) syncStructuredArray(current, next);
+      else map.set(key, structuredArrayToYArray(next));
+      continue;
+    }
     if (isRecord(next)) {
       if (current instanceof Y.Map) syncStructuredMap(current, next);
       else map.set(key, structuredRecordToYMap(next));
@@ -116,6 +208,12 @@ function setMapValue(
 ): void {
   if (value === undefined) {
     map.delete(key);
+    return;
+  }
+  if (Array.isArray(value)) {
+    const current = map.get(key);
+    if (current instanceof Y.Array) syncStructuredArray(current, value);
+    else map.set(key, structuredArrayToYArray(value));
     return;
   }
   if (structuredKeys.has(key) && isRecord(value)) {
@@ -145,18 +243,17 @@ export function pageToYDoc(page: PageLike): Y.Doc {
 }
 
 /**
- * Apply a `Page` INTO an existing doc: clear the `meta` map + `sections` array and
- * repopulate them from `page`, all in a single transaction. Used later for
- * hydration / `replacePage`.
+ * Apply a `Page` INTO an existing doc by reconciling its meta and stable section
+ * identities in one transaction. Used for hydration / `replacePage` without
+ * destroying CRDT objects that may carry concurrent edits.
  */
 export function applyPageToYDoc(doc: Y.Doc, page: PageLike): void {
   const meta = doc.getMap(META_KEY);
   const sections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
 
   doc.transact(() => {
-    meta.clear();
-    if (sections.length > 0) {
-      sections.delete(0, sections.length);
+    for (const key of [...meta.keys()]) {
+      if (key === ARRAY_ORDER_KEY || !(key in page) || page[key] === undefined) meta.delete(key);
     }
 
     for (const [key, value] of Object.entries(page)) {
@@ -167,12 +264,20 @@ export function applyPageToYDoc(doc: Y.Doc, page: PageLike): void {
       setMapValue(meta, key, value, STRUCTURED_META_KEYS);
     }
 
-    const pageSections = page[SECTIONS_KEY];
-    if (Array.isArray(pageSections)) {
-      for (const section of pageSections) {
-        sections.push([sectionToYMap(section as SectionLike)]);
-      }
+    const pageSections = Array.isArray(page[SECTIONS_KEY]) ? page[SECTIONS_KEY] as SectionLike[] : [];
+    const desiredIds = new Set(pageSections.map((section) => String(section.id)));
+    for (let index = sections.length - 1; index >= 0; index -= 1) {
+      if (!desiredIds.has(String(sections.get(index).get("id")))) sections.delete(index, 1);
     }
+    const existing = new Map(
+      sections.toArray().map((section) => [String(section.get("id")), section]),
+    );
+    pageSections.forEach((section) => {
+      const normalized = { ...section };
+      const current = existing.get(String(section.id));
+      if (current) syncSectionYMap(current, normalized);
+      else sections.push([sectionToYMap(normalized)]);
+    });
   });
 }
 
@@ -183,7 +288,11 @@ export function sectionToYMap(section: SectionLike): Y.Map<unknown> {
     if (value === undefined) continue;
     sy.set(
       key,
-      STRUCTURED_SECTION_KEYS.has(key) && isRecord(value) ? structuredRecordToYMap(value) : value,
+      Array.isArray(value)
+        ? structuredArrayToYArray(value)
+        : STRUCTURED_SECTION_KEYS.has(key) && isRecord(value)
+          ? structuredRecordToYMap(value)
+          : value,
     );
   }
   return sy;

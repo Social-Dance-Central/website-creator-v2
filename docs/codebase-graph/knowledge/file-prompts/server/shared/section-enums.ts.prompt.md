@@ -37,6 +37,7 @@ These three arrays exist ONLY because save_full_page_v2 hard-casts each section'
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/save-full-page-payload.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

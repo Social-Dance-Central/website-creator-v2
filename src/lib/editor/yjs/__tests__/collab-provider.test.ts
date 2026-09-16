@@ -223,9 +223,20 @@ describe("createCollabProvider", () => {
       const cfg = instances[0]!.configuration as {
         onStateless: (d: { payload: string }) => void;
       };
-      cfg.onStateless({ payload: JSON.stringify({ type: "sync-health", ok: false, reason: "save-failed" }) });
+      cfg.onStateless({
+        payload: JSON.stringify({
+          type: "sync-health",
+          ok: false,
+          reason: "save-failed",
+          durableStateVector: "AQID",
+        }),
+      });
 
-      expect(onSyncHealth).toHaveBeenCalledWith({ ok: false, reason: "save-failed" });
+      expect(onSyncHealth).toHaveBeenCalledWith({
+        ok: false,
+        reason: "save-failed",
+        durableStateVector: "AQID",
+      });
     });
 
     it("ignores non-sync-health stateless traffic", () => {
@@ -249,13 +260,22 @@ describe("parseSyncHealthMessage", () => {
     expect(parseSyncHealthMessage(JSON.stringify({ type: "sync-health", ok: true }))).toEqual({
       ok: true,
       reason: undefined,
+      durableStateVector: undefined,
     });
   });
 
   it("parses a failing message with a reason", () => {
     expect(
       parseSyncHealthMessage(JSON.stringify({ type: "sync-health", ok: false, reason: "persist-failed" })),
-    ).toEqual({ ok: false, reason: "persist-failed" });
+    ).toEqual({ ok: false, reason: "persist-failed", durableStateVector: undefined });
+  });
+
+  it("parses the durable state vector when present", () => {
+    expect(parseSyncHealthMessage(JSON.stringify({
+      type: "sync-health",
+      ok: true,
+      durableStateVector: "AQID",
+    }))).toEqual({ ok: true, reason: undefined, durableStateVector: "AQID" });
   });
 
   it("returns null for a different message type", () => {
