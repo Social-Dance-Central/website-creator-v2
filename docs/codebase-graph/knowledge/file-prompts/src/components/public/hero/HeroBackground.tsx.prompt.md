@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroBackground.tsx",
-  "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
+  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay), video with overlay, or gradient fallback.",
   "confidence": "verified",
-  "reviewed_hash": "ffcdb7e0f18d",
+  "reviewed_hash": "4bfcc6a313e0",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="ffcdb7e0f18d" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="4bfcc6a313e0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,8 +37,8 @@
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnHeroUrl (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
+- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
@@ -67,16 +67,18 @@
 - Layer ordering (absolute, inset-0): image div → image overlay div → video container → video overlay div → gradient fallback div. Each layer is conditionally rendered and mutually exclusive: gradient only shows when neither usable image nor usable video exists.
 - `useVideoFallback` latches a per-URL `failed` flag; when the video fails to decode/autoplay (e.g. HEVC on Android, non-faststart on iOS), the gradient fallback renders instead without requiring a page reload.
 - The `pulseGlow` / hero glow animation for the hero is NOT in this file — it lives in the parent HeroSection. This file is purely background layers.
-- Blur is applied via CSS `filter: blur(Xpx)` on the image/video container div (not the overlay), paired with `scale(1.1)` to prevent edge artifacts from the blur.
-- Hero image is preloaded via a dynamically-appended `<link rel="preload" as="image">` in a `useEffect` that cleans up on unmount or image change.
-- The background-image AND its preload both request `cdnImage(effectiveHeroImage, { width: 3840 })` — the top ladder rung, encoded lossy at WebP q90. Because the variant job caps every rung at the original width (`withoutEnlargement`), a high-res original serves at ≈ its own resolution (never upscaled) while a smaller original stays its size; no `<img>` onError is possible for a CSS background, so the CF/original fallback inside `cdnImage` is what guarantees the URL always resolves.
+- Blur is applied via CSS `filter: blur(Xpx)` on the image/video container div (not the overlay), paired with `scale(1.1)` to prevent edge artifacts from the blur; the image wrapper is `overflow-hidden` so the scaled `<img>` doesn't show edges.
+- The hero IMAGE renders as a real `<picture>`/`<img>` (NOT a CSS `background-image`), built from `cdnPictureSources(effectiveHeroImage, { widths: HERO_WIDTHS, displayWidth: 2560 })`. It therefore uses the precomputed AVIF/WebP variant srcsets plus the shared `handleImgVariantError` onError chain (variant → CF transform → raw original) — the same resilient path every other `<img>` uses. A missing variant degrades gracefully instead of blanking the banner. This is why the hero no longer depends on the Cloudflare `/cdn-cgi/image/` runtime transform (the removed `cdnHeroUrl`).
+- The `<img>` is absolutely-positioned `object-cover`, `loading="eager"` + `fetchPriority="high"` (hero is the LCP element). Being real markup, it is discoverable by the browser's preload scanner, so no manual `<link rel="preload">`/`useEffect` is needed anymore.
+- Optional mobile hero image swaps in below `MOBILE_MAX` (767.98px) via `<source media>` entries placed BEFORE the desktop sources. A plain (type-less) mobile `<source>` follows the mobile AVIF/WebP sources to guarantee the swap even for non-media / non-raster URLs that have no variants.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 76–87 (gradient fallback condition): the double-negated condition `!(bgType === "image" && effectiveHeroImage) && !(bgType === "video" && page.hero_video && !videoFailed)` must cover exactly the cases where no usable image or video exists. Simplifying it incorrectly can show gradient on top of a valid image/video.
-- Lines 56–59 (image div style): `backgroundColor: "#1a0a2e"` is a hardcoded dark fallback shown while the image loads — changing it affects the flash-of-background color before the image decodes.
+- Gradient fallback condition `!(bgType === "image" && effectiveHeroImage) && !(bgType === "video" && page.hero_video && !videoFailed)` must cover exactly the cases where no usable image or video exists. Simplifying it incorrectly can show the gradient on top of a valid image/video.
+- `handleImgVariantError` recovery removes sibling `<source>` elements on error before swapping the `<img>` src — keep the mobile `<source>`s inside the same `<picture>` so the fallback chain behaves (on mobile, recovery falls back to the desktop image, an accepted error-path edge).
+- `backgroundColor: "#1a0a2e"` on the image wrapper div is the hardcoded dark fallback shown before the image decodes — changing it affects the flash-of-background color.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -85,7 +87,7 @@
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- No dedicated test file. Test manually: image bg with blur, video bg with overlay opacity, video fallback (use a corrupt/HEVC video to trigger videoFailed), gradient-only (no image/video set).
+- `hero-mobile-image.test.tsx` covers: mobile `<source media>` swap, bare `<picture>` with no mobile image, media-CDN hero serving `.v2.avif`/`.v2.webp` variants (regression guard: no `/cdn-cgi/image/`), and the blur/scale wrapper. Test manually: video bg with overlay opacity, video fallback (corrupt/HEVC video → videoFailed), gradient-only (no image/video set).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
