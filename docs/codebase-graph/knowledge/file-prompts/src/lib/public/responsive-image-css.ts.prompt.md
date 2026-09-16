@@ -39,7 +39,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)

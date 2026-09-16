@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "20c14312fa9e",
+  "reviewed_hash": "fbb19ac80ab6",
   "symbols": {
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="medium" current_hash="20c14312fa9e" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="medium" current_hash="fbb19ac80ab6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,6 @@
 - [fn] cdnImageSrcSet (exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
 - [fn] cdnPictureSources (exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
 - [fn] cdnFallbackUrl (exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
-- [fn] cdnHeroUrl (exported) — URL for a HERO background image. [docstring]
 - [fn] handleImgVariantError (exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
