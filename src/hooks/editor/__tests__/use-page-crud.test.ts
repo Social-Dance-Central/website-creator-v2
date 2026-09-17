@@ -37,7 +37,10 @@ vi.mock("@/lib/supabase/client", () => ({
  * Build a minimal supabase client mock for loadPage. loadPage may issue two
  * pages_v2 queries in order:
  *   1. owned pages:  from(...).select(...).eq("owner_id", ...).order(...).limit(10)
- *   2. any page:     from(...).select("id").limit(100)   (admin random fallback)
+ *   2. second query (depends on the caller):
+ *        - non-admin: RLS-scoped collaborator lookup .select(...).order(...).limit(1)
+ *        - admin:     any page .select("id").limit(100)   (random fallback)
+ * The second builder resolves with `allRows` in both cases.
  * `from` returns a fresh builder per call so each query resolves independently.
  */
 function mockSupabaseWithPages(
@@ -381,6 +384,27 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
 
     expect(createPage).not.toHaveBeenCalled();
     expect(result.current.error).toMatch(/don't have any pages yet/i);
+  });
+
+  // Regression: an editor collaborator owns 0 pages but is accepted on a shared
+  // page. loadPage must fall back to the RLS-scoped (owner OR accepted
+  // collaborator) lookup and land them on it, instead of the "no pages" screen.
+  it("loads an accepted collaborator page for non-admins with no owned pages", async () => {
+    mockSupabaseWithPages([], [{ id: "shared-page" }]);
+    useAuthStore.getState().setAdmin(false);
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(createPage).not.toHaveBeenCalled();
+    expect(fetchPage).toHaveBeenCalledWith("shared-page");
+    expect(store.getState().page).not.toBeNull();
+    expect(result.current.error).toBeNull();
   });
 
   it("loads a random existing page for admins with no owned pages", async () => {

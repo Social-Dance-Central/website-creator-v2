@@ -187,9 +187,28 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       }
 
       // No owned pages. Only admins may create pages, so non-admins (e.g.
-      // invited collaborators landing on the bare /edit route) get a friendly
-      // empty state instead of a failed auto-create against the RLS gate.
+      // invited collaborators landing on the bare /edit route) can't own a
+      // page — but they may still be an accepted collaborator on one.
       if (!useAuthStore.getState().isAdmin) {
+        // Drop the owner filter and let RLS (owner OR accepted
+        // page_collaborators row) scope the result, mirroring listMyPages, so
+        // invited editors/viewers land on their shared page instead of a
+        // dead-end "no pages" screen.
+        const { data: sharedRows, error: sharedError } = await supabase
+          .from("pages_v2")
+          .select("id, updated_at")
+          .order("updated_at", { ascending: false })
+          .limit(1);
+        if (requestId !== loadRequestRef.current) return;
+
+        if (sharedError) throw sharedError;
+        if (sharedRows[0]) {
+          await hydrateResolvedPage(String(sharedRows[0].id), requestId);
+          return;
+        }
+
+        // Truly nothing owned or shared — friendly empty state instead of a
+        // failed auto-create against the RLS gate.
         setError(
           "You don't have any pages yet. Ask an administrator to create one or invite you to edit a page.",
         );

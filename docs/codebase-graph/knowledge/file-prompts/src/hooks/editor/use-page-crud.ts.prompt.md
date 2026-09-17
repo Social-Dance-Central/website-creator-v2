@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load pages through legacy or collaboration paths under generation guards and shared deadlines, and serialize revision-aware legacy saves without replacing dirty drafts.",
   "confidence": "verified",
-  "reviewed_hash": "2e85fe025f90",
+  "reviewed_hash": "c38354648619",
   "symbols": {
     "usePageCrud": {
-      "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
+      "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
       "confidence": "verified"
     }
   },
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="2e85fe025f90" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="c38354648619" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
+- [fn] usePageCrud (exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
