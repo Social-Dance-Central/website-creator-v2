@@ -168,10 +168,11 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
       });
     } else if (status === "failed") {
       toast.error("Publish failed", {
-        description: "Something went wrong while publishing. Please try again.",
+        description: exportError?.trim()
+          || "Something went wrong while publishing. Please try again.",
       });
     }
-  }, [status, result]);
+  }, [status, result, exportError]);
 
   return { handlePublish, isPublishing: isSavingForPublish || isExporting, isMonitoringPaused, exportError, checkAgain };
 }

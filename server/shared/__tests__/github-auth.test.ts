@@ -33,6 +33,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
   clearGitHubTokenCache();
 });
@@ -267,14 +268,37 @@ describe("getRepositoryVisibility", () => {
   });
 
   it("returns missing only for a confirmed 404", async () => {
-    mockFetch.mockResolvedValueOnce({
+    vi.useFakeTimers();
+    mockFetch.mockResolvedValue({
       ok: false,
       status: 404,
       json: () => Promise.resolve({ message: "Not Found" }),
     } as unknown as Response);
 
-    await expect(getRepositoryVisibility("token", "owner", "missing"))
-      .resolves.toBe("missing");
+    const visibility = getRepositoryVisibility("token", "owner", "missing");
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(visibility).resolves.toBe("missing");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries one installation-propagation 404 before classifying the repository", async () => {
+    vi.useFakeTimers();
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        json: () => Promise.resolve({ message: "Not Found" }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ private: true }),
+      } as unknown as Response);
+
+    const visibility = getRepositoryVisibility("token", "owner", "new-private-repo");
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(visibility).resolves.toBe("private");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
   it("rejects provider failures and malformed success responses", async () => {

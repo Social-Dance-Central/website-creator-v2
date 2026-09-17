@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.yjs.ts",
-  "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
+  "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "ee0c971bf8d7",
+  "reviewed_hash": "a85261fd56e4",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="ee0c971bf8d7" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="a85261fd56e4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -137,6 +137,7 @@
 - Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
 - Reorder changes only each existing section map's `sort_order`; ordinary structural insert/delete/duplicate operations never renumber surviving maps. Inserts allocate fractional ranks between logical neighbours; at the IEEE-754 no-midpoint boundary only, the current logical order is re-spaced before allocation. Materialization and projection expose dense integer `sort_order` values. Whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Every provider lifecycle callback checks its connection generation before changing state; a superseded provider's late sync event must be inert.
+- Lifecycle request generation is separate from provider generation: switching/unmounting immediately makes old callbacks inert, while the outgoing provider generation remains valid long enough to resolve its recovery fence and snapshot the exact current document. Disconnect marks the slice idle synchronously so an immediate same-page remount cannot mistake a retiring provider for an active synced binding.
 - Whole-section maintenance preserves survivor `sort_order` registers whenever their relative order is unchanged, allocating fractional ranks only to new maps. Only an explicit change in survivor order may rewrite those registers.
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.

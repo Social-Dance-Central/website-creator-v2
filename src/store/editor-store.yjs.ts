@@ -782,6 +782,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   let requestedPageId: string | null = null;
   let cancelPendingConnect: (() => void) | null = null;
   let connectGeneration = 0;
+  let lifecycleGeneration = 0;
 
   const collab = createStore<CollabState>((setCollab, getCollab) => ({
     status: "idle",
@@ -798,14 +799,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     connect: ({ pageId, token, url, user, timeoutMs }) => {
       // Idempotent: an already-synced binding for this page (e.g. a StrictMode
       // double-mount or a redundant load) needs no reconnect.
-      if (collabPageId === pageId && getCollab().status === "synced") {
+      if (collabPageId === pageId
+        && requestedPageId === pageId
+        && getCollab().status === "synced") {
         return Promise.resolve();
       }
+      const lifecycle = ++lifecycleGeneration;
       // Resolve (rather than reject) a superseded load attempt; its caller has
       // already moved to a different request id and must not hang forever.
       cancelPendingConnect?.();
       cancelPendingConnect = null;
-      const generation = ++connectGeneration;
       const pageBeingLeft = collabPageId ?? requestedPageId;
       requestedPageId = pageId;
       const previousOfflineSave = getCollab().pendingChanges > 0
@@ -819,6 +822,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         try {
           await previousOfflineSave;
         } catch {
+          if (lifecycle !== lifecycleGeneration) return;
           requestedPageId = collabPageId;
           const message = "Your offline edits could not be saved. Keep this page open and try again.";
           setCollab({
@@ -830,7 +834,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           });
           throw new Error(message);
         }
-        if (generation !== connectGeneration) return;
+        if (lifecycle !== lifecycleGeneration) return;
+        const generation = ++connectGeneration;
+        const isCurrentProviderGeneration = (): boolean => generation === connectGeneration;
+        const isCurrentConnection = (): boolean => isCurrentProviderGeneration()
+          && lifecycle === lifecycleGeneration;
         const connectDeadline = Date.now()
           + Math.max(1, timeoutMs ?? COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
         const remainingConnectMs = (): number => Math.max(1, connectDeadline - Date.now());
@@ -844,13 +852,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             timeoutMs: remainingConnectMs(),
           });
         } catch (err) {
+          if (!isCurrentConnection()) return;
           const message = err instanceof Error
             ? err.message
             : "Failed to establish a collaboration session";
           setCollab({ status: "error", synced: false, error: message });
           throw new Error(message);
         }
-        if (generation !== connectGeneration) return;
+        if (!isCurrentConnection()) return;
         if (collabHandle) {
           collabHandle.destroy();
           collabHandle = null;
@@ -897,13 +906,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           withTimeout(loadOfflineUpdate(nextOfflineKey), recoveryReadBudget),
           withTimeout(loadLatestQuarantinedOfflineUpdate(nextOfflineKey), recoveryReadBudget),
         ]);
-        if (generation !== connectGeneration) return;
+        if (!isCurrentConnection()) return;
         const pendingReadSucceeded = pendingResult.status === "fulfilled";
         if (pendingReadSucceeded) pendingOffline = pendingResult.value;
         if (quarantineResult.status === "fulfilled") {
           quarantinedOffline = quarantineResult.value;
         }
-        if (generation !== connectGeneration) return;
+        if (!isCurrentConnection()) return;
         offlineKey = nextOfflineKey;
 
         const exposeRecoverableDraft = (
@@ -911,7 +920,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           quarantinedAt: number,
           discard: () => void,
         ): void => {
-          if (generation !== connectGeneration) return;
+          if (!isCurrentConnection()) return;
           setCollab({
             saveHealth: "error",
             saveHealthReason: "stale-offline-draft",
@@ -923,14 +932,15 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             },
           });
         };
-        const resumeOfflineWrites = (): void => {
-          if (generation !== connectGeneration) return;
+        const resumeOfflineWrites = (duringLifecycleTransition = false): void => {
+          if (!isCurrentProviderGeneration()
+            || (!duringLifecycleTransition && lifecycle !== lifecycleGeneration)) return;
           offlineWritesBlocked = false;
           if (!offlineWriteDeferred) return;
           offlineWriteDeferred = false;
           void persistCurrentDocOffline().catch(() => {
             offlineWriteDeferred = true;
-            if (generation !== connectGeneration) return;
+            if (!isCurrentConnection()) return;
             setCollab({
               saveHealth: "error",
               saveHealthReason: "offline-storage",
@@ -943,7 +953,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         ): void => {
           exposeRecoverableDraft(record, record.quarantinedAt, () => {
             void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               setCollab({
                 staleDraft: null,
                 saveHealth: "ok",
@@ -951,7 +961,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 error: null,
               });
             }).catch(() => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               setCollab({
                 error: "The recovered offline draft could not be removed from this browser.",
               });
@@ -976,7 +986,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
               () => clearOfflineUpdate(nextOfflineKey),
             ).then(() => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               setCollab({
                 staleDraft: null,
                 saveHealth: "ok",
@@ -985,7 +995,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               });
               resumeOfflineWrites();
             }).catch(() => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               setCollab({
                 error: "The recovered offline draft could not be removed from this browser.",
               });
@@ -1000,7 +1010,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             exposeQuarantinedDraft(record);
             resumeOfflineWrites();
           }).catch(() => {
-            if (generation !== connectGeneration) return;
+            if (!isCurrentConnection()) return;
             setCollab({
               error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
             });
@@ -1043,6 +1053,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         cancelPendingConnect = cancelThis;
         const fail = (message: string): void => {
           finish();
+          if (!isCurrentConnection()) {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+            return;
+          }
           setCollab({ status: "error", synced: false, error: message });
           if (!settled) {
             settled = true;
@@ -1057,13 +1074,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             token,
             url,
             user,
-            onPresenceChange: (users) => { setCollab({ presence: users }); },
+            onPresenceChange: (users) => {
+              if (!isCurrentConnection()) return;
+              setCollab({ presence: users });
+            },
             // Live socket state (C4f): a drop AFTER the first sync surfaces
             // "Offline — reconnecting" while `status` stays "synced" (the page
             // is still editable from the local Y.Doc; edits re-sync on reconnect).
-            onStatus: (connection) => { setCollab({ connection }); },
+            onStatus: (connection) => {
+              if (!isCurrentConnection()) return;
+              setCollab({ connection });
+            },
             onClose: (reason) => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               setCollab({
                 connection: "disconnected",
                 synced: false,
@@ -1076,6 +1099,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             // Unsynced local-edit count (C4f): drives the transient "Saving…"
             // cue, distinct from an offline drop.
             onUnsyncedChanges: (pending) => {
+              if (!isCurrentConnection()) return;
               setCollab({ pendingChanges: pending });
               if (pending > 0) {
                 if (offlineWritesBlocked) {
@@ -1083,6 +1107,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   return;
                 }
                 void persistCurrentDocOffline().catch(() => {
+                  if (!isCurrentConnection()) return;
                   setCollab({
                     saveHealth: "error",
                     saveHealthReason: "offline-storage",
@@ -1095,6 +1120,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             // persist+projection outcome so the indicator warns when edits sync
             // to the Y.Doc but aren't reaching Supabase (stale-rows / no publish).
             onSyncHealth: ({ ok, reason, durableStateVector }) => {
+              if (!isCurrentConnection()) return;
               setCollab({
                 saveHealth: ok ? "ok" : "error",
                 saveHealthReason: ok ? null : (reason ?? "unknown"),
@@ -1114,7 +1140,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               }
             },
             onSynced: (isSynced) => {
-              if (generation !== connectGeneration) return;
+              if (!isCurrentConnection()) return;
               if (!isSynced) {
                 setCollab({ synced: false });
                 return;
@@ -1174,19 +1200,31 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                       loadOfflineUpdate(nextOfflineKey),
                       OFFLINE_STORAGE_TIMEOUT_MS,
                     );
-                    if (generation !== connectGeneration) return;
-                    retryOfflineFence = null;
+                    if (!isCurrentProviderGeneration()) return;
                     if (recovered) {
                       if (offlineRecordEpoch(recovered) === authorityEpoch(doc)) {
+                        retryOfflineFence = null;
                         Y.applyUpdate(doc, recovered.update, LOCAL_ORIGIN);
                         store.setState({ saveStatus: "dirty" });
+                      } else if (!isCurrentConnection()) {
+                        // A page switch/unmount may be the operation that
+                        // finally recovers IndexedDB. Move the stale generation
+                        // aside synchronously before allowing the outgoing
+                        // document to reuse its live key.
+                        quarantinedOffline = await withTimeout(
+                          quarantineOfflineUpdate(nextOfflineKey, recovered),
+                          OFFLINE_STORAGE_TIMEOUT_MS,
+                        );
+                        if (!isCurrentProviderGeneration()) return;
+                        retryOfflineFence = null;
                       } else {
+                        retryOfflineFence = null;
                         preserveStaleOfflineDraft(recovered);
                         return;
                       }
-                    }
-                    resumeOfflineWrites();
-                    if (!quarantinedOffline) {
+                    } else retryOfflineFence = null;
+                    resumeOfflineWrites(true);
+                    if (!quarantinedOffline && isCurrentConnection()) {
                       setCollab({
                         saveHealth: "ok",
                         saveHealthReason: null,
@@ -1209,6 +1247,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               }
             },
             onAuthenticationFailed: (reason) => {
+              if (!isCurrentConnection()) return;
               fail(reason || "Collaboration authentication failed");
             },
           });
@@ -1220,11 +1259,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     },
 
     disconnect: () => {
-      const generation = ++connectGeneration;
+      const lifecycle = ++lifecycleGeneration;
       cancelPendingConnect?.();
       cancelPendingConnect = null;
+      requestedPageId = null;
+      // Make a same-page remount start a real connection immediately. The old
+      // provider stays alive only while its exact document is snapshotted.
+      setCollab({ status: "idle", synced: false, connection: "disconnected" });
       const finishDisconnect = (): void => {
-        if (generation !== connectGeneration) return;
+        if (lifecycle !== lifecycleGeneration) return;
+        ++connectGeneration;
         if (collabHandle) {
           collabHandle.destroy();
           collabHandle = null;

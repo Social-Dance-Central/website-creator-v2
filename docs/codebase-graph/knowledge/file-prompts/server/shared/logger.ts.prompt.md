@@ -53,6 +53,7 @@
 - <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
 - <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/collab-server.ts::makePersistenceRecoveryScheduler (calls, medium)
+- <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 38 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

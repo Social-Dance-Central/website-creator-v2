@@ -3,6 +3,8 @@ const DATABASE_NAME = "sdc-collab-offline";
 const STORE_NAME = "pending-documents";
 const DATABASE_VERSION = 1;
 export const OFFLINE_STORAGE_TIMEOUT_MS = 3_000;
+export const QUARANTINE_RETENTION_MS = 30 * 24 * 60 * 60 * 1_000;
+export const MAX_QUARANTINED_DOCUMENTS = 25;
 
 export interface OfflineDocumentRecord {
   update: Uint8Array;
@@ -177,6 +179,64 @@ function parseOfflineRecord(value: unknown): OfflineDocumentRecord | null {
   return null;
 }
 
+function parseQuarantinedRecord(value: unknown): QuarantinedOfflineDocumentRecord | null {
+  if (value === null || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.documentKey !== "string"
+      || typeof raw.quarantineKey !== "string"
+      || typeof raw.quarantinedAt !== "number") return null;
+  const parsed = parseOfflineRecord(value);
+  return parsed ? {
+    ...parsed,
+    quarantineKey: raw.quarantineKey,
+    documentKey: raw.documentKey,
+    quarantinedAt: raw.quarantinedAt,
+  } : null;
+}
+
+/** Compute a bounded global quarantine set while preserving the requested page's newest draft. */
+export function planQuarantineRetention(
+  values: readonly unknown[],
+  requestedDocumentKey: string,
+  now = Date.now(),
+): {
+  latestForRequestedDocument: QuarantinedOfflineDocumentRecord | null;
+  deleteKeys: string[];
+} {
+  const records = values.flatMap((value) => {
+    const record = parseQuarantinedRecord(value);
+    return record ? [record] : [];
+  }).sort((left, right) => right.quarantinedAt - left.quarantinedAt);
+  const newestByDocument = new Map<string, QuarantinedOfflineDocumentRecord>();
+  const deleteKeys = new Set<string>();
+  for (const record of records) {
+    if (newestByDocument.has(record.documentKey)) deleteKeys.add(record.quarantineKey);
+    else newestByDocument.set(record.documentKey, record);
+  }
+
+  const requested = newestByDocument.get(requestedDocumentKey) ?? null;
+  const cutoff = now - QUARANTINE_RETENTION_MS;
+  const eligible = [...newestByDocument.values()].filter((record) => {
+    const retain = record.documentKey === requestedDocumentKey || record.quarantinedAt >= cutoff;
+    if (!retain) deleteKeys.add(record.quarantineKey);
+    return retain;
+  });
+  eligible.sort((left, right) => right.quarantinedAt - left.quarantinedAt);
+  const retained = new Set<string>();
+  if (requested) retained.add(requested.quarantineKey);
+  for (const record of eligible) {
+    if (retained.size >= MAX_QUARANTINED_DOCUMENTS) break;
+    retained.add(record.quarantineKey);
+  }
+  for (const record of eligible) {
+    if (!retained.has(record.quarantineKey)) deleteKeys.add(record.quarantineKey);
+  }
+  return {
+    latestForRequestedDocument: requested,
+    deleteKeys: [...deleteKeys],
+  };
+}
+
 /** Return the newest separately preserved stale-generation draft for a page. */
 export async function loadLatestQuarantinedOfflineUpdate(
   key: string,
@@ -204,23 +264,9 @@ export async function loadLatestQuarantinedOfflineUpdate(
       finish(() => { reject(new Error("Offline quarantine read did not respond")); });
     }, OFFLINE_STORAGE_TIMEOUT_MS);
     request.onsuccess = () => {
-      const matches = (request.result as unknown[]).flatMap((value) => {
-        if (value === null || typeof value !== "object") return [];
-        const raw = value as Record<string, unknown>;
-        if (raw.documentKey !== key
-            || typeof raw.quarantineKey !== "string"
-            || typeof raw.quarantinedAt !== "number") return [];
-        const parsed = parseOfflineRecord(value);
-        return parsed ? [{
-          ...parsed,
-          quarantineKey: raw.quarantineKey,
-          documentKey: key,
-          quarantinedAt: raw.quarantinedAt,
-        }] : [];
-      });
-      matches.sort((left, right) => right.quarantinedAt - left.quarantinedAt);
-      latest = matches[0] ?? null;
-      for (const obsolete of matches.slice(1)) store.delete(obsolete.quarantineKey);
+      const plan = planQuarantineRetention(request.result as unknown[], key);
+      latest = plan.latestForRequestedDocument;
+      for (const obsoleteKey of plan.deleteKeys) store.delete(obsoleteKey);
     };
     request.onerror = () => { /* transaction.onerror supplies the failure */ };
     transaction.oncomplete = () => { finish(() => { resolve(latest); }); };

@@ -4,16 +4,24 @@
 ```json
 {
   "path": "server/collab/collab-server.ts",
-  "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
+  "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "3c2bd5774195",
+  "reviewed_hash": "04f2ece32102",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
       "confidence": "verified"
     },
+    "createCollabRateLimiters": {
+      "purpose": "Create independent bounded quotas for session bootstrap, publish flush, authenticated room joins, and inbound socket messages.",
+      "confidence": "verified"
+    },
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
+      "confidence": "verified"
+    },
+    "createFixedWindowRateLimiter": {
+      "purpose": "Create a single-replica fixed-window limiter with bounded key memory and deterministic retry timing.",
       "confidence": "verified"
     },
     "extractBearerToken": {
@@ -56,6 +64,10 @@
       "purpose": "Validate a refreshed provider token and replace the cached connection identity and authorization timestamp.",
       "confidence": "verified"
     },
+    "makeRateLimitedAuthorize": {
+      "purpose": "Apply a per-user/page room-join quota after fail-closed authentication and before room allocation.",
+      "confidence": "verified"
+    },
     "parseCollabRoomName": {
       "purpose": "Parse and validate a generation-specific room name into its page UUID and positive authority epoch.",
       "confidence": "verified"
@@ -79,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="3c2bd5774195" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="04f2ece32102" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,6 +101,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] createFixedWindowRateLimiter (exported) — Create a single-replica fixed-window limiter with bounded key memory and deterministic retry timing. [verified]
+- [fn] createCollabRateLimiters (exported) — Create independent bounded quotas for session bootstrap, publish flush, authenticated room joins, and inbound socket messages. [verified]
 - [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
 - [fn] withServerTimeout — Bound server-side probes without leaving a ref'ed timer behind on success. [docstring]
 - [fn] withServerDeadline — Bound and actively abort one data-plane operation when its deadline expires. [docstring]
@@ -103,6 +117,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
+- [fn] makeRateLimitedAuthorize (exported) — Apply a per-user/page room-join quota after fail-closed authentication and before room allocation. [verified]
 - [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
 - [fn] makeBeforeHandleAwareness (exported) — Replace client-supplied awareness identity with authenticated server state. [docstring]
 - [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
@@ -155,6 +170,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` binds each authenticated socket to exactly one Yjs client ID, rejects multi-ID updates and IDs owned by another connection, and overwrites the remaining client-supplied `user` object with trusted identity. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 5 MiB by default; callers may lower or raise the explicit `maxPayloadBytes` option when deployment constraints require it.
+- Single-replica in-memory quotas bound session bootstrap, publish flush, authenticated room joins, and inbound websocket messages. HTTP keys use Railway's edge-overwritten `X-Real-IP` only in a Railway runtime and otherwise the direct socket peer; socket quotas use the authenticated user/page identity. A message overage closes that connection with code 4429.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
 - Background recovery unloads a newly durable retained document only when it still has zero connections; a client that reconnects during retry keeps the live room loaded.
 - Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.

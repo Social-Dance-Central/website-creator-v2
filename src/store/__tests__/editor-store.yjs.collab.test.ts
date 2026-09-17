@@ -226,6 +226,52 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(collab.getState().status).toBe("synced");
   });
 
+  it("ignores every stateful callback from a superseded provider", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+
+    const firstConnection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onStatus: (payload: { status: "connected" | "disconnected" }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+      onStateless: (payload: { payload: string }) => void;
+    };
+
+    const secondConnection = collab.getState().connect({
+      pageId: "page-B",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await firstConnection;
+    await waitForProviderCount(2);
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await secondConnection;
+    vi.mocked(saveOfflineUpdate).mockClear();
+
+    firstProvider.onStatus({ status: "disconnected" });
+    firstProvider.onUnsyncedChanges({ number: 7 });
+    firstProvider.onStateless({
+      payload: JSON.stringify({ type: "sync-health", ok: false, reason: "old-provider" }),
+    });
+    await Promise.resolve();
+
+    expect(collab.getState()).toMatchObject({
+      connection: "connected",
+      pendingChanges: 0,
+      saveHealth: "ok",
+      saveHealthReason: null,
+    });
+    expect(saveOfflineUpdate).not.toHaveBeenCalled();
+  });
+
   it("retries a transient live-key read failure and allows a later page switch", async () => {
     vi.mocked(loadOfflineUpdate).mockRejectedValueOnce(new Error("temporary IndexedDB failure"));
     const store = createYjsEditorStore();
@@ -250,6 +296,82 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
     const secondConnection = collab.getState().connect({ pageId: "page-B", token: "t", user });
     await waitForProviderCount(2);
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await expect(secondConnection).resolves.toBeUndefined();
+  });
+
+  it("lets a page switch retry a recovery fence after the eager retry also failed", async () => {
+    vi.mocked(loadOfflineUpdate)
+      .mockRejectedValueOnce(new Error("initial IndexedDB failure"))
+      .mockRejectedValueOnce(new Error("eager retry failure"));
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const user = { id: "user-1" };
+
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(1);
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    firstProvider.onSynced({ state: true });
+    await firstConnection;
+    await vi.waitFor(() => { expect(loadOfflineUpdate).toHaveBeenCalledTimes(2); });
+
+    store.getState().updatePage({ title: "Held behind recovery fence" });
+    firstProvider.onUnsyncedChanges({ number: 1 });
+    const secondConnection = collab.getState().connect({ pageId: "page-B", token: "t", user });
+    await waitForProviderCount(2);
+    expect(loadOfflineUpdate).toHaveBeenCalledTimes(4);
+    expect(saveOfflineUpdate).toHaveBeenCalled();
+
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await expect(secondConnection).resolves.toBeUndefined();
+  });
+
+  it("quarantines a stale draft discovered by the page-switch recovery retry", async () => {
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    mocks.snapshots.set("user-1:page-A", {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    });
+    vi.mocked(loadOfflineUpdate)
+      .mockRejectedValueOnce(new Error("initial IndexedDB failure"))
+      .mockRejectedValueOnce(new Error("eager retry failure"));
+    mocks.authorityEpoch = 2;
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const user = { id: "user-1" };
+
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(1);
+    const firstProvider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    firstProvider.document.getMap("__collab_authority").set("epoch", 2);
+    firstProvider.onSynced({ state: true });
+    await firstConnection;
+    await vi.waitFor(() => { expect(loadOfflineUpdate).toHaveBeenCalledTimes(2); });
+    store.getState().updatePage({ title: "Current generation edit" });
+    firstProvider.onUnsyncedChanges({ number: 1 });
+
+    const secondConnection = collab.getState().connect({ pageId: "page-B", token: "t", user });
+    await waitForProviderCount(2);
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+    expect([...mocks.quarantined.values()]).toEqual([
+      expect.objectContaining({ documentKey: "user-1:page-A", authorityEpoch: 1 }),
+    ]);
+
     const secondProvider = mocks.providers[1]!.configuration as {
       onSynced: (payload: { state: boolean }) => void;
     };
@@ -320,6 +442,41 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
     expect(mocks.providers[0]!.destroy).toHaveBeenCalledOnce();
     expect(collab.getState().status).toBe("idle");
+  });
+
+  it("reconnects the same page while an earlier disconnect snapshot is still pending", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const user = { id: "user-1" };
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(1);
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    firstProvider.onSynced({ state: true });
+    await firstConnection;
+    collab.setState({ pendingChanges: 1 });
+
+    let releaseSnapshot!: () => void;
+    vi.mocked(saveOfflineUpdate).mockImplementationOnce(() => new Promise<void>((resolve) => {
+      releaseSnapshot = resolve;
+    }));
+    collab.getState().disconnect();
+    expect(collab.getState().status).toBe("idle");
+
+    const reconnect = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(2);
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await reconnect;
+    releaseSnapshot();
+    await Promise.resolve();
+
+    expect(mocks.providers[0]!.destroy).toHaveBeenCalledOnce();
+    expect(mocks.providers[1]!.destroy).not.toHaveBeenCalled();
+    expect(collab.getState().status).toBe("synced");
   });
 
   it("restores unsent edits after an offline page switch", async () => {

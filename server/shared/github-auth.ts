@@ -286,7 +286,7 @@ export async function getRepositoryVisibility(
   owner: string,
   repoName: string,
 ): Promise<GitHubRepositoryVisibility> {
-  const response = await fetchWithRetry(
+  const request = () => fetchWithRetry(
     `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`,
     {
       headers: {
@@ -298,6 +298,14 @@ export async function getRepositoryVisibility(
     "repository visibility",
     15_000,
   );
+  let response = await request();
+  // A newly-added private repository can briefly return 404 while a GitHub App
+  // installation propagates. Retry that otherwise-permanent classification
+  // once, then fail closed as genuinely missing.
+  if (response.status === 404) {
+    await new Promise<void>((resolve) => { setTimeout(resolve, 1_000); });
+    response = await request();
+  }
   if (response.status === 404) return "missing";
   if (!response.ok) throw new Error("Failed to verify GitHub repository visibility");
 

@@ -10,6 +10,7 @@ import type { Connection, Document, Hocuspocus } from "@hocuspocus/server";
 import {
   extractBearerToken,
   createCollabServer,
+  createFixedWindowRateLimiter,
   createPageOperationSerializer,
   formatCollabRoomName,
   isValidPageId,
@@ -22,9 +23,11 @@ import {
   makeOnLoadDocument,
   makeOnChangeValidateAuthority,
   makeOnRequest,
+  makeRateLimitedAuthorize,
   makeOnStoreDocument,
   makeOnTokenSync,
   FLUSH_PATH,
+  SESSION_PATH,
   READINESS_PATH,
   DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
   type AuthorizePageFn,
@@ -244,6 +247,65 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
     await beforeHandleMessage({ documentName: ROOM_NAME, context });
     expect(getUser).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("closes a connection that exceeds the inbound-message quota", async () => {
+    const { client } = makeClient({});
+    const close = vi.fn();
+    const beforeHandleMessage = makeBeforeHandleMessage({
+      client,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      reauthorizeMs: 5_000,
+      now: () => 1_000,
+      rateLimiter: createFixedWindowRateLimiter({ max: 1 }),
+    });
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "validated-token",
+      authorizedAt: 1_000,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+
+    await beforeHandleMessage({ documentName: ROOM_NAME, context, connection: { close } });
+    await expect(beforeHandleMessage({
+      documentName: ROOM_NAME,
+      context,
+      connection: { close },
+    })).rejects.toThrow("Unauthorized");
+    expect(close).toHaveBeenCalledWith({ code: 4429, reason: "Rate limit exceeded" });
+  });
+});
+
+describe("collaboration rate limiting", () => {
+  it("resets a bounded fixed window", () => {
+    let now = 1_000;
+    const limiter = createFixedWindowRateLimiter({ max: 2, windowMs: 100, now: () => now });
+    expect(limiter.consume("editor").allowed).toBe(true);
+    expect(limiter.consume("editor").allowed).toBe(true);
+    expect(limiter.consume("editor").allowed).toBe(false);
+    now += 100;
+    expect(limiter.consume("editor").allowed).toBe(true);
+  });
+
+  it("limits authenticated room joins per user and page", async () => {
+    const authorize = vi.fn(async () => ({
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    }));
+    const limited = makeRateLimitedAuthorize(
+      authorize,
+      createFixedWindowRateLimiter({ max: 1 }),
+    );
+
+    await expect(limited({ token: "token", documentName: ROOM_NAME })).resolves.toBeDefined();
+    await expect(limited({ token: "token", documentName: ROOM_NAME }))
+      .rejects.toThrow("Unauthorized");
   });
 });
 
@@ -1000,6 +1062,8 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     origin?: string;
     authorization?: string;
     url?: string;
+    realIp?: string;
+    remoteAddress?: string;
   }): IncomingMessage {
     return {
       method: overrides.method ?? "POST",
@@ -1008,7 +1072,9 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
       headers: {
         ...(overrides.origin ? { origin: overrides.origin } : {}),
         ...(overrides.authorization ? { authorization: overrides.authorization } : {}),
+        ...(overrides.realIp ? { "x-real-ip": overrides.realIp } : {}),
       },
+      socket: { remoteAddress: overrides.remoteAddress ?? "127.0.0.1" },
     } as unknown as IncomingMessage;
   }
 
@@ -1117,6 +1183,74 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
       authorityEpoch: AUTHORITY_EPOCH,
       schemaVersion: 6,
     }));
+  });
+
+  it("rate-limits repeated session bootstrap before repeating authorization work", async () => {
+    const authorizePage = vi.fn(okAuthorize);
+    const limiter = createFixedWindowRateLimiter({ max: 1 });
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      authorizePage,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      rateLimiters: { session: limiter, flush: createFixedWindowRateLimiter({ max: 1 }) },
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const first = makeResponse();
+    const second = makeResponse();
+    const request = makeRequest({
+      origin: ALLOWED_ORIGIN,
+      authorization: "Bearer good",
+      url: `${SESSION_PATH}?pageId=${PAGE_ID}`,
+    });
+
+    await expect(onRequest({
+      request,
+      response: first.response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+    await expect(onRequest({
+      request,
+      response: second.response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(first.getStatus()).toBe(200);
+    expect(second.getStatus()).toBe(429);
+    expect(second.headers["Retry-After"]).toBeDefined();
+    expect(second.end).toHaveBeenCalledWith(JSON.stringify({ ok: false, reason: "rate-limited" }));
+    expect(authorizePage).toHaveBeenCalledOnce();
+  });
+
+  it("uses Railway's edge-overwritten client IP only in a trusted Railway runtime", async () => {
+    const trustedLimiter = createFixedWindowRateLimiter({ max: 1 });
+    const trusted = makeOnRequest({
+      ...requestDeps(),
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      rateLimiters: {
+        session: trustedLimiter,
+        flush: createFixedWindowRateLimiter({ max: 1 }),
+      },
+      trustRailwayProxy: true,
+      allowedOrigins: new Set(),
+    });
+    const first = makeResponse();
+    const second = makeResponse();
+
+    await expect(trusted({
+      request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp: "203.0.113.1" }),
+      response: first.response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+    await expect(trusted({
+      request: makeRequest({ url: `${SESSION_PATH}?pageId=${PAGE_ID}`, realIp: "203.0.113.2" }),
+      response: second.response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(first.getStatus()).toBe(200);
+    expect(second.getStatus()).toBe(200);
   });
 
   it("returns 503 rather than misreporting a session storage failure as unauthorized", async () => {

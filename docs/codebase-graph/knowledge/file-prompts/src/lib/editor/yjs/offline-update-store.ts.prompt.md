@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/yjs/offline-update-store.ts",
-  "purpose": "Durably store pending Y.Doc updates and immutable stale-generation recovery copies with serialized, time-bounded IndexedDB operations.",
+  "purpose": "Durably store pending Y.Doc updates and globally bounded stale-generation recovery copies with serialized, time-bounded IndexedDB operations.",
   "confidence": "verified",
-  "reviewed_hash": "be7bf15b5ff4",
+  "reviewed_hash": "000ec0e89e49",
   "symbols": {
     "available": {
       "purpose": "Report whether the current browser environment exposes IndexedDB.",
@@ -28,6 +28,14 @@
       "purpose": "Open or create the offline Y.Doc database and its page-update object store.",
       "confidence": "verified"
     },
+    "parseQuarantinedRecord": {
+      "purpose": "Validate and decode one structured quarantine value without mistaking live IndexedDB records for recovery copies.",
+      "confidence": "verified"
+    },
+    "planQuarantineRetention": {
+      "purpose": "Choose the requested page's newest recovery copy and globally prune duplicate, expired, and over-limit quarantine records.",
+      "confidence": "verified"
+    },
     "run": {
       "purpose": "Serialize IndexedDB operations so save and clear requests cannot complete out of order.",
       "confidence": "verified"
@@ -47,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="be7bf15b5ff4" review_status="verified">
+<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="000ec0e89e49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,6 +75,8 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 - [fn] quarantineOfflineUpdate (exported) — Move an obsolete-generation draft away from the live per-page key in one transaction. [docstring]
 - [fn] clearQuarantinedOfflineUpdate (exported) — Permanently remove one user-dismissed quarantine record. [docstring]
 - [fn] parseOfflineRecord — Decode both legacy raw snapshots and the current structured record shape. [docstring]
+- [fn] parseQuarantinedRecord — Validate and decode one structured quarantine value without mistaking live IndexedDB records for recovery copies. [verified]
+- [fn] planQuarantineRetention (exported) — Choose the requested page's newest recovery copy and globally prune duplicate, expired, and over-limit quarantine records. [verified]
 - [fn] loadLatestQuarantinedOfflineUpdate (exported) — Return the newest separately preserved stale-generation draft for a page. [docstring]
 - [fn] loadOfflineUpdate (exported) — Load a pending encoded Y.Doc update for replay, returning null when absent or IndexedDB is unavailable. [verified]
 <!-- AUTO:END owns -->
@@ -100,7 +110,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 - All writes/deletes are serialized through `run` so a late save cannot be erased by an earlier sync callback.
 - Quarantine uses a unique key and one read-write transaction to add the recovery record and delete the live key; later live saves cannot overwrite it.
 - Database opens and transactions have a hard deadline; a broken IndexedDB implementation must reject and release the per-key operation queue instead of hanging recovery or dismissal forever.
-- Live and quarantine reads abort and close their database handle on deadline. Quarantine lookup retains the newest recovery record per account/page and prunes older siblings left by earlier sessions.
+- Live and quarantine reads abort and close their database handle on deadline. Quarantine lookup retains one newest record per account/page, preserves the requested page's newest recovery even when old, and globally prunes duplicates, abandoned records older than 30 days, and overflow beyond 25 pages.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -113,6 +123,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/editor/yjs/__tests__/offline-update-store.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

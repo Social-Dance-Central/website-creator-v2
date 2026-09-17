@@ -130,7 +130,20 @@ describe("useEditorPublish", () => {
     }));
   });
 
-  it("reports a failed export with the existing generic toast", () => {
+  it("reports the worker's safe actionable error for a failed export", () => {
+    exportState = {
+      ...exportState,
+      status: "failed",
+      error: "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.",
+    };
+    const store = makeStore();
+    renderHook(() => useEditorPublish(store, vi.fn().mockResolvedValue(true)));
+    expect(toast.error).toHaveBeenCalledWith("Publish failed", {
+      description: "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.",
+    });
+  });
+
+  it("keeps the generic failed-export message when the worker has no detail", () => {
     exportState.status = "failed";
     const store = makeStore();
     renderHook(() => useEditorPublish(store, vi.fn().mockResolvedValue(true)));

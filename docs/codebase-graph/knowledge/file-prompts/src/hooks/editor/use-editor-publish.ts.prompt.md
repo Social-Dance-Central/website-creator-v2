@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Coordinate safe publish: persist protected admin settings, save or flush the authoritative editor state, then export only after the normalized projection is current.",
+  "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "23613bf90df6",
+  "reviewed_hash": "c505314c6b06",
   "symbols": {
     "useEditorPublish": {
-      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
+      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
       "confidence": "verified"
     }
   },
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="23613bf90df6" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="c505314c6b06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isCollabPublishReady — Verify every live collaboration predicate required at an export boundary. [docstring]
 - [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
-- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications. [verified]
+- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,6 +90,7 @@ Save before publishing and verify the current page still matches the submitted s
 <!-- SEMANTIC:BEGIN danger-zones -->
 - savePage is a callback contract. The production caller supplies usePageCrud, whose true result acknowledges only its submitted immutable snapshot. Keep the additional identity check before startExport.
 - Export result notifications follow useExport status/result transitions. Do not duplicate them in EditorLayout.
+- Failed-job errors returned by useExport have already crossed the server's user-facing error boundary; prefer that actionable text (for example, a public-repository block) and retain the generic fallback when no detail exists.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
 - Never rely on service-role projection or the Y.Doc baseline for `github_repo_name`; export validates the normalized protected column, so every collaboration publish must await the authenticated admin RPC and use only the separate normalized read for old-server compatibility.
 - Protected-setting queues are user-scoped. Always pass the authenticated user id; a page id alone can replay a failed admin draft after account switching in the same browser tab.

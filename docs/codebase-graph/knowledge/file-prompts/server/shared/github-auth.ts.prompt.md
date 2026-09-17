@@ -6,7 +6,7 @@
   "path": "server/shared/github-auth.ts",
   "purpose": "Mint/cache GitHub App credentials and verify repository visibility, while keeping credential-shaped detail out of info logs.",
   "confidence": "verified",
-  "reviewed_hash": "a5e89c8ebe19",
+  "reviewed_hash": "0d80ba5b9137",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -49,7 +49,7 @@
       "confidence": "verified"
     },
     "getRepositoryVisibility": {
-      "purpose": "Resolve whether an installation repository is private, public, or confirmed missing through the bounded GitHub transport.",
+      "purpose": "Resolve repository privacy through the bounded GitHub transport, retrying one propagation-window 404 before confirming it missing.",
       "confidence": "verified"
     },
     "pemNormalize": {
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="a5e89c8ebe19" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" blast_radius="medium" current_hash="0d80ba5b9137" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,7 +93,7 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 - [fn] fetchInstallationOwner — Uncached GitHub API call for the installation owner login; wrapped by getInstallationOwner's cache. [verified]
 - [fn] clearGitHubTokenCache (exported) — Clear installation credential caches for explicit invalidation. [verified]
 - [fn] getInstallationOwner (exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
-- [fn] getRepositoryVisibility (exported) — Resolve whether an installation repository is private, public, or confirmed missing through the bounded GitHub transport. [verified]
+- [fn] getRepositoryVisibility (exported) — Resolve repository privacy through the bounded GitHub transport, retrying one propagation-window 404 before confirming it missing. [verified]
 - [fn] getInstallationAccessToken (exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -128,7 +128,7 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 - Nothing that echoes key material — the PEM header line, JWT lifecycle chatter — may be logged above `debug`. Those lines identify the credential's format and are noise on every export.
 - Error messages thrown from this module can embed the PEM header; callers must not forward them to clients (see `/check-repo`, which returns a fixed string).
 - Installation tokens are cached per (appId, installationId, key) with a safety margin before `expires_at`, and concurrent exchanges share one in-flight promise.
-- Repository privacy is read from GitHub immediately before publication; a 404 is distinct from provider failure and malformed successful responses fail closed.
+- Repository privacy is read from GitHub immediately before publication; the first 404 gets one delayed retry for GitHub App installation propagation, a second 404 is confirmed missing, and provider or malformed-success failures fail closed.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

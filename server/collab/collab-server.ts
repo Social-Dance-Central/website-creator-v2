@@ -23,6 +23,7 @@
  * unit-tested without a running websocket server or a real database.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { isIP } from "node:net";
 
 import { Server, type Document, type Hocuspocus } from "@hocuspocus/server";
 import type { CloseEvent } from "@hocuspocus/common";
@@ -112,6 +113,74 @@ const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
 const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 const DEFAULT_OPERATION_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 5 * 1024 * 1024;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_KEYS = 10_000;
+
+export interface RateLimitDecision {
+  allowed: boolean;
+  retryAfterSeconds: number;
+}
+
+export interface CollabRateLimiter {
+  consume: (key: string) => RateLimitDecision;
+}
+
+export interface CollabRateLimiters {
+  session: CollabRateLimiter;
+  flush: CollabRateLimiter;
+  socketConnections: CollabRateLimiter;
+  socketMessages: CollabRateLimiter;
+}
+
+/** In-memory fixed-window limiter; the collab deployment is intentionally single-replica. */
+export function createFixedWindowRateLimiter(options: {
+  max: number;
+  windowMs?: number;
+  maxKeys?: number;
+  now?: () => number;
+}): CollabRateLimiter {
+  const windowMs = options.windowMs ?? RATE_LIMIT_WINDOW_MS;
+  const maxKeys = options.maxKeys ?? RATE_LIMIT_MAX_KEYS;
+  const now = options.now ?? Date.now;
+  const entries = new Map<string, { count: number; resetsAt: number }>();
+  return {
+    consume(key): RateLimitDecision {
+      const checkedAt = now();
+      let entry = entries.get(key);
+      if (entry && entry.resetsAt <= checkedAt) {
+        entries.delete(key);
+        entry = undefined;
+      }
+      if (!entry) {
+        if (entries.size >= maxKeys) {
+          for (const [candidate, value] of entries) {
+            if (value.resetsAt <= checkedAt) entries.delete(candidate);
+          }
+          while (entries.size >= maxKeys) {
+            const oldest = entries.keys().next().value;
+            if (!oldest) break;
+            entries.delete(oldest);
+          }
+        }
+        entry = { count: 0, resetsAt: checkedAt + windowMs };
+        entries.set(key, entry);
+      }
+      const retryAfterSeconds = Math.max(1, Math.ceil((entry.resetsAt - checkedAt) / 1_000));
+      if (entry.count >= options.max) return { allowed: false, retryAfterSeconds };
+      entry.count += 1;
+      return { allowed: true, retryAfterSeconds };
+    },
+  };
+}
+
+export function createCollabRateLimiters(): CollabRateLimiters {
+  return {
+    session: createFixedWindowRateLimiter({ max: 60 }),
+    flush: createFixedWindowRateLimiter({ max: 12 }),
+    socketConnections: createFixedWindowRateLimiter({ max: 30 }),
+    socketMessages: createFixedWindowRateLimiter({ max: 1_200 }),
+  };
+}
 
 type SleepFn = (delayMs: number) => Promise<void>;
 type StoreDocumentPayload = { documentName: string; document: Y.Doc };
@@ -486,6 +555,23 @@ export function makeOnAuthenticate(deps: {
   };
 }
 
+/** Bound authenticated websocket joins per user/page before a room is allocated. */
+export function makeRateLimitedAuthorize(
+  authorize: AuthorizeFn,
+  limiter: CollabRateLimiter,
+): AuthorizeFn {
+  return async (payload) => {
+    const context = await authorize(payload);
+    const decision = limiter.consume(`${context.userId}:${context.pageId}`);
+    if (decision.allowed) return context;
+    getLogger().warn(
+      { pageId: context.pageId, userId: context.userId },
+      "collab websocket connection rate limit exceeded",
+    );
+    throw new UnauthorizedError();
+  };
+}
+
 /**
  * Revalidate long-lived connections before accepting another inbound message.
  * Successful checks are cached briefly; permission removals and token
@@ -495,6 +581,7 @@ export function makeBeforeHandleMessage(deps: {
   client: SupabaseClient;
   getActiveAuthorityEpoch: GetAuthorityEpochFn;
   reauthorizeMs: number;
+  rateLimiter?: CollabRateLimiter;
   operationTimeoutMs?: number;
   now?: () => number;
 }) {
@@ -502,14 +589,27 @@ export function makeBeforeHandleMessage(deps: {
     client,
     getActiveAuthorityEpoch,
     reauthorizeMs,
+    rateLimiter,
     operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
     now = Date.now,
   } = deps;
   return async function beforeHandleMessage(payload: {
     documentName: string;
     context: CollabContext;
+    connection?: { close: (event?: CloseEvent) => void };
   }): Promise<void> {
     const { documentName, context } = payload;
+    if (rateLimiter) {
+      const decision = rateLimiter.consume(`${context.userId}:${context.pageId}`);
+      if (!decision.allowed) {
+        getLogger().warn(
+          { pageId: context.pageId, userId: context.userId },
+          "collab websocket message rate limit exceeded",
+        );
+        payload.connection?.close({ code: 4429, reason: "Rate limit exceeded" });
+        throw new UnauthorizedError();
+      }
+    }
     const checkedAt = now();
     if (checkedAt - context.authorizedAt < reauthorizeMs) return;
     try {
@@ -1059,6 +1159,8 @@ export function makeOnRequest(deps: {
   serialize?: SerializePageOperation;
   readiness?: ReadinessFn;
   operationTimeoutMs?: number;
+  rateLimiters?: Pick<CollabRateLimiters, "session" | "flush">;
+  trustRailwayProxy?: boolean;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
 }) {
@@ -1071,6 +1173,8 @@ export function makeOnRequest(deps: {
     serialize,
     readiness = async () => {},
     operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    rateLimiters = createCollabRateLimiters(),
+    trustRailwayProxy = Boolean(process.env.RAILWAY_ENVIRONMENT_ID),
     allowedOrigins,
   } = deps;
   return async function onRequest(payload: {
@@ -1129,6 +1233,31 @@ export function makeOnRequest(deps: {
 
     if (request.method !== "POST") {
       return;
+    }
+
+    // Railway overwrites X-Real-IP at its edge. Trust it only when the platform
+    // marker confirms that runtime; local/direct deployments use the socket
+    // peer and cannot spoof their way into a fresh quota.
+    const railwayIpHeader = request.headers["x-real-ip"];
+    const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
+    const clientKey = trustRailwayProxy && isIP(railwayIp)
+      ? railwayIp
+      : request.socket.remoteAddress ?? "unknown";
+    const rateLimit = (isSession ? rateLimiters.session : rateLimiters.flush)
+      .consume(clientKey);
+    if (!rateLimit.allowed) {
+      const responseHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+        "Retry-After": String(rateLimit.retryAfterSeconds),
+      };
+      if (allowOrigin) {
+        responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+        responseHeaders.Vary = "Origin";
+      }
+      response.writeHead(429, responseHeaders);
+      response.end(JSON.stringify({ ok: false, reason: "rate-limited" }));
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
     }
 
     const pageId = url.searchParams.get("pageId") ?? "";
@@ -1279,11 +1408,20 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     getActiveAuthorityEpoch,
     operationTimeoutMs,
   });
+  const rateLimiters = createCollabRateLimiters();
+  const rateLimitedAuthorize = makeRateLimitedAuthorize(authorize, rateLimiters.socketConnections);
   const reauthorizeMs = options.reauthorizeMs ?? 5_000;
   const reauthorize = makeBeforeHandleMessage({
     client,
     getActiveAuthorityEpoch,
     reauthorizeMs,
+    operationTimeoutMs,
+  });
+  const handleInboundMessage = makeBeforeHandleMessage({
+    client,
+    getActiveAuthorityEpoch,
+    reauthorizeMs,
+    rateLimiter: rateLimiters.socketMessages,
     operationTimeoutMs,
   });
   const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
@@ -1354,11 +1492,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     quiet: true,
     // index.ts owns graceful drain + durability-aware shutdown.
     stopOnSignals: false,
-    onAuthenticate: authorize,
+    onAuthenticate: rateLimitedAuthorize,
     onTokenSync: makeOnTokenSync(authorize, (socketId, context) => {
       activeReauthorization.updateContext({ socketId, context });
     }),
-    beforeHandleMessage: reauthorize,
+    beforeHandleMessage: handleInboundMessage,
     beforeHandleAwareness: makeBeforeHandleAwareness(),
     onChange: makeOnChangeValidateAuthority(),
     connected: (payload) => {
@@ -1386,6 +1524,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       project: flushProject,
       serialize,
       readiness,
+      rateLimiters,
       allowedOrigins: options.allowedOrigins,
       operationTimeoutMs,
     }),
