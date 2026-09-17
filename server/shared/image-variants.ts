@@ -22,7 +22,7 @@
  * full-size (origWidth) image. The renderer snaps requested display widths onto
  * this ladder.
  */
-export const VARIANT_WIDTHS = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840] as const;
+export const VARIANT_WIDTHS = [400, 600, 900, 1200, 1600, 2048, 2560] as const;
 
 /**
  * The small widths for which the job ALSO emits a near-lossless variant
@@ -31,7 +31,7 @@ export const VARIANT_WIDTHS = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840]
  * Intentionally NOT a subset of {@link VARIANT_WIDTHS} — this is a separate,
  * logo-only set (the renderer requests width 400 nl for logos).
  */
-export const NEAR_LOSSLESS_WIDTHS = [200, 400, 800] as const;
+export const NEAR_LOSSLESS_WIDTHS = [400, 800] as const;
 
 /**
  * Encode profile for a variant. `lossy` (default) is the photo/hero path;
@@ -162,9 +162,9 @@ export function variantUrlForUrl(
 }
 
 /**
- * The WebP quality the job encodes a lossy rung at: the large hero-only rungs
- * (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung
- * gets 85. Pure so both the job and tests agree on the ladder→quality mapping.
+ * The WebP quality the job encodes a lossy rung at: the largest hero rung (2560)
+ * gets 90 for near-original fidelity on 4K/retina; every other rung gets 85. Pure
+ * so both the job and tests agree on the ladder→quality mapping.
  */
 export function webpQualityForWidth(width: number): number {
   return width >= 2560 ? 90 : 85;
@@ -174,9 +174,9 @@ export function webpQualityForWidth(width: number): number {
  * The AVIF quality the job encodes a lossy rung at. Tuned against Cloudflare
  * Images (format=auto AVIF q85) on real photos: q70 + sharpen 0.4 measures
  * BETTER than Cloudflare (dssim) at ~Cloudflare's file size, so exported images
- * never look worse than the CF runtime transform they replace. The large
- * hero-only rungs (2560 / 3840) get 78 for 4K/retina fidelity. Pure so job +
- * tests agree. See .context/img-quality/ for the verification harness.
+ * never look worse than the CF runtime transform they replace. The largest hero
+ * rung (2560) gets 78 for 4K/retina fidelity. Pure so job + tests agree. See
+ * .context/img-quality/ for the verification harness.
  */
 export function avifQualityForWidth(width: number): number {
   return width >= 2560 ? 78 : 70;

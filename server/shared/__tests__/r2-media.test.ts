@@ -33,6 +33,10 @@ vi.hoisted(() => {
   process.env.R2_MEDIA_BUCKET = "test-bucket";
   process.env.R2_MEDIA_BUCKET_PUBLIC_URL = "https://cdn.example.com";
   delete process.env.R2_PUBLIC_URL;
+  // Small in-flight cap so the concurrency-gate tests below can saturate it
+  // deterministically. Only get/head/put go through the gate; the other exports
+  // (list/delete/migrate/presign) are ungated, so this is safe file-wide.
+  process.env.R2_MAX_INFLIGHT = "2";
 });
 
 // ── S3 / presigner mocks ──────────────────────────────────────────────────────
@@ -51,6 +55,12 @@ vi.mock("@aws-sdk/client-s3", () => {
   function PutObjectCommandMock(args: unknown) {
     return { _cmd: "PutObject", ...(args as object) };
   }
+  function GetObjectCommandMock(args: unknown) {
+    return { _cmd: "GetObject", ...(args as object) };
+  }
+  function HeadObjectCommandMock(args: unknown) {
+    return { _cmd: "HeadObject", ...(args as object) };
+  }
   function HeadBucketCommandMock(args: unknown) {
     return { _cmd: "HeadBucket", ...(args as object) };
   }
@@ -63,6 +73,8 @@ vi.mock("@aws-sdk/client-s3", () => {
   return {
     S3Client: S3ClientMock,
     PutObjectCommand: PutObjectCommandMock,
+    GetObjectCommand: GetObjectCommandMock,
+    HeadObjectCommand: HeadObjectCommandMock,
     HeadBucketCommand: HeadBucketCommandMock,
     DeleteObjectsCommand: DeleteObjectsCommandMock,
     ListObjectsV2Command: ListObjectsV2CommandMock,
@@ -85,6 +97,9 @@ import {
   listKeysByPrefix,
   deleteMediaObjects,
   checkR2Connection,
+  getMediaObject,
+  mediaObjectExists,
+  putMediaObject,
 } from "../r2-media.js";
 
 beforeEach(() => {
@@ -379,5 +394,142 @@ describe("listKeysByPrefix", () => {
     const keys = await listKeysByPrefix("pages/p3/");
 
     expect(keys).toEqual(["pages/p3/a.jpg"]);
+  });
+});
+
+// ── R2 concurrency gate (get / head / put) ────────────────────────────────────
+//
+// getMediaObject / mediaObjectExists / putMediaObject dispatch through a
+// process-wide in-flight cap (R2_MAX_INFLIGHT, forced to 2 above) held below the
+// client's socket pool, so a request is never handed to smithy while the pool is
+// saturated (which is what tripped the "did not establish a connection" timeout
+// under a bulk backfill). These tests prove the cap holds and that a slot is
+// released on EVERY exit path — success, the 404→false HEAD path, and a rejection.
+
+const BUF = Buffer.from("x");
+const OCTET = "application/octet-stream";
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason?: unknown) => void;
+}
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+/** Drain all pending microtasks so the gate has a chance to dispatch/admit. */
+function flush(): Promise<void> {
+  return new Promise((r) => setTimeout(r, 0));
+}
+
+describe("R2 concurrency gate", () => {
+  it("never dispatches more than R2_MAX_INFLIGHT sends, admitting queued ones as slots free", async () => {
+    const sends: Array<Deferred<unknown>> = [];
+    s3SendMock.mockImplementation(() => {
+      const d = deferred<unknown>();
+      sends.push(d);
+      return d.promise;
+    });
+
+    // Fire 5 uploads against a cap of 2.
+    const puts = Array.from({ length: 5 }, (_, i) =>
+      putMediaObject(`pages/p/o${String(i)}.bin`, BUF, OCTET),
+    );
+
+    await flush();
+    // Only 2 reached smithy; the other 3 are queued in the gate.
+    expect(sends.length).toBe(2);
+
+    // Drain one at a time: each resolution frees a slot and admits exactly one
+    // queued request, and the number dispatched never exceeds (resolved + cap).
+    for (let i = 0; i < 5; i += 1) {
+      await flush();
+      expect(sends.length).toBeLessThanOrEqual(Math.min(5, i + 2));
+      sends[i]?.resolve({});
+    }
+    await Promise.all(puts);
+    expect(s3SendMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("releases the slot when a send rejects, so a queued request still proceeds", async () => {
+    const sends: Array<Deferred<unknown>> = [];
+    s3SendMock.mockImplementation(() => {
+      const d = deferred<unknown>();
+      sends.push(d);
+      return d.promise;
+    });
+
+    const p0 = putMediaObject("pages/p/0.bin", BUF, OCTET);
+    const p1 = putMediaObject("pages/p/1.bin", BUF, OCTET);
+    const p2 = putMediaObject("pages/p/2.bin", BUF, OCTET); // queued (cap 2)
+
+    await flush();
+    expect(s3SendMock).toHaveBeenCalledTimes(2);
+
+    // First send fails → its slot must free even on the error path.
+    sends[0]?.reject(new Error("boom"));
+    await expect(p0).rejects.toThrow("boom");
+    await flush();
+    expect(s3SendMock).toHaveBeenCalledTimes(3); // queued p2 admitted
+
+    sends[1]?.resolve({});
+    sends[2]?.resolve({});
+    await Promise.all([p1, p2]);
+  });
+
+  it("releases the slot on the mediaObjectExists 404→false path", async () => {
+    const sends: Array<Deferred<unknown>> = [];
+    s3SendMock.mockImplementation(() => {
+      const d = deferred<unknown>();
+      sends.push(d);
+      return d.promise;
+    });
+
+    const e0 = mediaObjectExists("pages/p/a");
+    const e1 = mediaObjectExists("pages/p/b");
+    const e2 = mediaObjectExists("pages/p/c"); // queued (cap 2)
+
+    await flush();
+    expect(s3SendMock).toHaveBeenCalledTimes(2);
+
+    // A 404 resolves to false (not a throw) — the slot must still release.
+    sends[0]?.reject(
+      Object.assign(new Error("not found"), {
+        name: "NotFound",
+        $metadata: { httpStatusCode: 404 },
+      }),
+    );
+    await expect(e0).resolves.toBe(false);
+    await flush();
+    expect(s3SendMock).toHaveBeenCalledTimes(3); // queued e2 admitted
+
+    sends[1]?.resolve({});
+    sends[2]?.resolve({});
+    await Promise.all([e1, e2]);
+  });
+
+  it("holds the slot across a GET body drain and returns the decoded bytes", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+      ContentType: "image/jpeg",
+    });
+
+    const { body, contentType } = await getMediaObject("pages/p/img.jpg");
+
+    expect(Array.from(body)).toEqual([1, 2, 3]);
+    expect(contentType).toBe("image/jpeg");
+    // The GET used the gated path (GetObjectCommand against the configured bucket).
+    expect(s3SendMock).toHaveBeenCalledWith({
+      _cmd: "GetObject",
+      Bucket: "test-bucket",
+      Key: "pages/p/img.jpg",
+    });
   });
 });

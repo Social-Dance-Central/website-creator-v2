@@ -40,6 +40,13 @@ export const baseEnvSchema = z.object({
   // accepted. Both default (in code) to the SDC media domain when unset.
   R2_MEDIA_BUCKET_PUBLIC_URL: optionalString,
   R2_PUBLIC_URL: optionalString,
+  // Process-wide cap on concurrent in-flight R2 media requests (get/head/put in
+  // server/shared/r2-media.ts). Kept BELOW the client's httpsAgent maxSockets (64,
+  // see r2-client.ts) so a request is never dispatched to smithy while the socket
+  // pool is full — otherwise it queues in the agent with no socket and trips
+  // connectionTimeout. Defaults to 48 (in code) when unset, leaving headroom for
+  // the other, ungated direct R2 callers (export / push / streaming legs).
+  R2_MAX_INFLIGHT: z.coerce.number().int().min(1).max(64).optional(),
   // Cloudflare CDN cache purge (server/shared/r2-media.ts purgeMediaCdnCache).
   // Best-effort: purge is skipped (with a warning) when either is unset.
   CLOUDFLARE_API_TOKEN: z.string().optional(),

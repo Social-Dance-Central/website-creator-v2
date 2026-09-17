@@ -109,6 +109,59 @@ function getClient(): S3Client {
   return client;
 }
 
+// ── R2 request concurrency gate ──────────────────────────────────────────────
+
+/**
+ * Process-wide cap on concurrent in-flight R2 media requests, held BELOW the
+ * shared client's httpsAgent `maxSockets` (64, see r2-client.ts). smithy's
+ * `connectionTimeout` timer starts the moment a request is handed to the agent;
+ * if the socket pool is exhausted the request sits queued with no socket and the
+ * timer still fires — reported as "the request socket did not establish a
+ * connection … within the configured timeout". Gating dispatch here means smithy
+ * never sees more concurrent requests than it has sockets, so that timeout only
+ * ever measures a real dial, never queue-wait. This bounds AGGREGATE demand
+ * across all pollers/jobs in the process (the per-job IO_BATCH_SIZE in the
+ * variant job cannot), which is the actual saturation source during bulk
+ * backfills. Default 48 leaves headroom for the ungated direct R2 callers
+ * (export / push-to-github / zip / manifests / streaming legs).
+ */
+const R2_MAX_INFLIGHT = Math.min(64, Math.max(1, sharedEnv.R2_MAX_INFLIGHT ?? 48));
+
+let r2Inflight = 0;
+const r2Waiters: Array<() => void> = [];
+
+function acquireR2Slot(): Promise<void> {
+  if (r2Inflight < R2_MAX_INFLIGHT) {
+    r2Inflight += 1;
+    return Promise.resolve();
+  }
+  return new Promise<void>((resolve) => r2Waiters.push(resolve));
+}
+
+function releaseR2Slot(): void {
+  const next = r2Waiters.shift();
+  if (next) {
+    // Hand the slot straight to the next waiter — r2Inflight stays constant.
+    next();
+  } else {
+    r2Inflight -= 1;
+  }
+}
+
+/**
+ * Run `fn` while holding one R2 concurrency slot, releasing it on both success
+ * and failure. Wrap the FULL operation (e.g. a GET's body-drain, not just
+ * `send()`), so the slot is held for the socket's entire lifetime.
+ */
+async function withR2Slot<T>(fn: () => Promise<T>): Promise<T> {
+  await acquireR2Slot();
+  try {
+    return await fn();
+  } finally {
+    releaseR2Slot();
+  }
+}
+
 // ── Presigned upload URL ─────────────────────────────────────────────────────
 
 function sanitizeFilename(name: string): string {
@@ -330,18 +383,22 @@ export async function getMediaObject(
   key: string,
 ): Promise<{ body: Buffer; contentType?: string }> {
   const s3 = getClient();
-  const response = await s3.send(
-    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
-  );
-  if (!response.Body) {
-    throw new Error(`R2 object has no body: ${key}`);
-  }
-  // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
-  const bytes = await response.Body.transformToByteArray();
-  return {
-    body: Buffer.from(bytes),
-    contentType: response.ContentType,
-  };
+  // Hold the slot across BOTH send() and the body drain: the socket stays busy
+  // streaming the response until transformToByteArray() resolves.
+  return withR2Slot(async () => {
+    const response = await s3.send(
+      new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+    );
+    if (!response.Body) {
+      throw new Error(`R2 object has no body: ${key}`);
+    }
+    // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
+    const bytes = await response.Body.transformToByteArray();
+    return {
+      body: Buffer.from(bytes),
+      contentType: response.ContentType,
+    };
+  });
 }
 
 /**
@@ -379,18 +436,20 @@ export async function getMediaObjectStream(
  */
 export async function mediaObjectExists(key: string): Promise<boolean> {
   const s3 = getClient();
-  try {
-    await s3.send(new HeadObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }));
-    return true;
-  } catch (error) {
-    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata
-      ?.httpStatusCode;
-    const name = (error as { name?: string }).name;
-    if (status === 404 || name === "NotFound" || name === "NoSuchKey") {
-      return false;
+  return withR2Slot(async () => {
+    try {
+      await s3.send(new HeadObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }));
+      return true;
+    } catch (error) {
+      const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+        ?.httpStatusCode;
+      const name = (error as { name?: string }).name;
+      if (status === 404 || name === "NotFound" || name === "NoSuchKey") {
+        return false;
+      }
+      throw error;
     }
-    throw error;
-  }
+  });
 }
 
 /**
@@ -408,15 +467,17 @@ export async function putMediaObject(
     body = sanitizeSvg(body);
   }
   const s3 = getClient();
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: R2_MEDIA_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-      ContentLength: body.length,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
+  await withR2Slot(() =>
+    s3.send(
+      new PutObjectCommand({
+        Bucket: R2_MEDIA_BUCKET,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        ContentLength: body.length,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    ),
   );
 }
 

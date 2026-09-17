@@ -6,7 +6,7 @@
   "path": "server/shared/image-variants.ts",
   "purpose": "Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "6bd202ec4ed1",
+  "reviewed_hash": "2aee26f868ce",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" blast_radius="high" current_hash="6bd202ec4ed1" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" blast_radius="high" current_hash="2aee26f868ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@
 - [fn] variantSuffix — The variant filename suffix for a width + profile + format. [docstring]
 - [fn] variantKeyForKey (exported) — Derive the R2 key of the `{width}` WebP variant for an original object key. [docstring]
 - [fn] variantUrlForUrl (exported) — Pure URL transform: append the `{width}` variant suffix to a public media URL's pathname (extension retained, mirroring {@link variantKeyForKey}), preserving origin and query string. [docstring]
-- [fn] webpQualityForWidth (exported) — The WebP quality the job encodes a lossy rung at: the large hero-only rungs (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
+- [fn] webpQualityForWidth (exported) — The WebP quality the job encodes a lossy rung at: the largest hero rung (2560) gets 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
 - [fn] avifQualityForWidth (exported) — The AVIF quality the job encodes a lossy rung at. [docstring]
 - [fn] variantSrcSet (exported) — Build a `srcset` string of precomputed variant URLs at the given widths: `"{url} {w}w, …"`. [docstring]
 <!-- AUTO:END owns -->

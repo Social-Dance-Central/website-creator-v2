@@ -6,8 +6,12 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "b98c058cfa14",
+  "reviewed_hash": "53b998c96a0a",
   "symbols": {
+    "acquireR2Slot": {
+      "purpose": "Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release.",
+      "confidence": "verified"
+    },
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
       "confidence": "verified"
@@ -64,8 +68,16 @@
       "purpose": "Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics.",
       "confidence": "verified"
     },
+    "releaseR2Slot": {
+      "purpose": "Release an R2 in-flight slot, handing it straight to the next FIFO waiter if any (keeping the in-flight count constant) or decrementing it.",
+      "confidence": "verified"
+    },
     "sanitizeFilename": {
       "purpose": "Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment.",
+      "confidence": "verified"
+    },
+    "withR2Slot": {
+      "purpose": "Run an R2 operation while holding one concurrency slot, releasing it via finally on both success and failure so the socket pool is never oversubscribed.",
       "confidence": "verified"
     }
   },
@@ -75,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="b98c058cfa14" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="53b998c96a0a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,6 +101,9 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - [fn] r2MediaStatus (exported) — Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics. [verified]
 - [fn] checkR2Connection (exported) — Liveness probe for R2: issues a HEAD against the media bucket to confirm the store is reachable and the credentials are accepted. [docstring]
 - [fn] getClient — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
+- [fn] acquireR2Slot — Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release. [verified]
+- [fn] releaseR2Slot — Release an R2 in-flight slot, handing it straight to the next FIFO waiter if any (keeping the in-flight count constant) or decrementing it. [verified]
+- [fn] withR2Slot — Run an R2 operation while holding one concurrency slot, releasing it via finally on both success and failure so the socket pool is never oversubscribed. [verified]
 - [fn] sanitizeFilename — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
 - [fn] generateMediaUploadUrl (exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
 - [fn] isAllowedMigrateContentType — True for a MIME type we're willing to store. [docstring]
@@ -165,6 +180,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - Migration writes under `mediaUploadPathForPage(pageId)` from `server/shared/media-keys.ts`; keep every `pages/{pageId}/…` string derived from that module so the tenant prefix cannot drift.
 - `generateMediaUploadUrl(path, …)` takes a path WITHOUT a trailing slash and appends `/{uuid}-{filename}` itself.
 - Only `ContentType` may be bound on the presigned PutObjectCommand: every signed header must be replayed exactly by the browser PUT, which sends only `Content-Type`.
+- All object-level reads/writes (`getMediaObject`, `mediaObjectExists`, `putMediaObject`) dispatch through `withR2Slot`, a process-wide semaphore capped at `R2_MAX_INFLIGHT` (default 48) held BELOW the client's `maxSockets` (64, r2-client.ts). This must stay below the pool: smithy's `connectionTimeout` starts when a request is queued in the https.Agent, so an ungated caller that exhausts the pool trips a bogus "did not establish a connection" timeout on socket acquisition. The streaming/list/delete helpers are intentionally ungated and rely on that headroom.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
