@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "04f2ece32102",
+  "reviewed_hash": "7b49fbac8358",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -91,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="04f2ece32102" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="7b49fbac8358" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -119,7 +119,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
 - [fn] makeRateLimitedAuthorize (exported) — Apply a per-user/page room-join quota after fail-closed authentication and before room allocation. [verified]
 - [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
-- [fn] makeBeforeHandleAwareness (exported) — Replace client-supplied awareness identity with authenticated server state. [docstring]
+- [fn] makeBeforeHandleAwareness (exported) — Sanitize inbound awareness so a connection can only ever write its OWN presence — WITHOUT closing the socket. [docstring]
 - [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
 - [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
@@ -168,7 +168,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - The authenticated `/api/session` bootstrap activates/loads the page and returns both authority epoch and Y.Doc schema before a provider opens a room. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
-- Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` binds each authenticated socket to exactly one Yjs client ID, rejects multi-ID updates and IDs owned by another connection, and overwrites the remaining client-supplied `user` object with trusted identity. Server-internal awareness writes with no connection context pass through.
+- Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` SANITIZES rather than closes (a thrown awareness hook makes Hocuspocus close the socket, and because the browser Y.Doc keeps its clientID across auto-reconnect that would loop into a connect→close→reconnect storm): it strips any Yjs client ID owned by another live connection and, once the socket's own ID is bound, anything that is not its own, then overwrites the surviving state's client-supplied `user` with the trusted identity — re-stamping only an ID the frame actually carried so it can never add a meta-less key that would make `encodeAwarenessUpdate` throw. An ambiguous multi-ID first frame (own ID not yet associable) is dropped wholesale; the socket rebinds on its next single-ID local/keep-alive frame. Deleting from the states map is honoured because Hocuspocus re-encodes the update from that map after the hook. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 5 MiB by default; callers may lower or raise the explicit `maxPayloadBytes` option when deployment constraints require it.
 - Single-replica in-memory quotas bound session bootstrap, publish flush, authenticated room joins, and inbound websocket messages. HTTP keys use Railway's edge-overwritten `X-Real-IP` only in a Railway runtime and otherwise the direct socket peer; socket quotas use the authenticated user/page identity. A message overage closes that connection with code 4429.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
