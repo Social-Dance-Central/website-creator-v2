@@ -654,7 +654,28 @@ export function makeBeforeHandleMessage(deps: {
   };
 }
 
-/** Replace client-supplied awareness identity with authenticated server state. */
+/**
+ * Sanitize inbound awareness so a connection can only ever write its OWN presence
+ * — WITHOUT closing the socket.
+ *
+ * A HocuspocusProvider legitimately re-broadcasts its cached view of the room (its
+ * own state PLUS every peer it has already seen) as a single multi-client awareness
+ * update, most notably right after a reconnect. The previous implementation threw
+ * `UnauthorizedError` on any such multi-state update (and on a same-clientID
+ * reconnect that briefly overlapped a still-lingering previous connection), and
+ * Hocuspocus turns a thrown awareness hook into a socket CLOSE. Because the browser
+ * Y.Doc keeps its clientID across the provider's auto-reconnect, that close
+ * re-triggered the identical rejection on the very next connect — an unrecoverable
+ * connect → close → reconnect storm (which also hammered Supabase with a re-auth on
+ * every cycle). Two tabs that had seen each other could never converge.
+ *
+ * We now DROP the states a connection may not write instead of rejecting. Deleting
+ * from the states map is honoured: Hocuspocus re-encodes the awareness update from
+ * this exact (scratch) map AFTER the hook runs, so stripped client IDs are never
+ * applied or relayed (see hocuspocus-server.esm.js MessageType.Awareness). The
+ * security invariant — a client cannot overwrite another live connection's presence
+ * — is preserved by stripping those IDs; it just no longer tears down the socket.
+ */
 export function makeBeforeHandleAwareness() {
   return function beforeHandleAwareness(payload: {
     context: CollabContext | undefined;
@@ -664,34 +685,70 @@ export function makeBeforeHandleAwareness() {
   }): Promise<void> {
     // Direct/server-internal awareness writes have no client context.
     if (!payload.context) return Promise.resolve();
-    const clientIds = [...payload.states.keys()];
-    // A provider owns exactly one Y.Doc client ID. Accepting an arbitrary set
-    // lets one authenticated editor overwrite another peer's presence or leave
-    // unbounded ghost states behind.
-    if (clientIds.length > 1) return Promise.reject(new UnauthorizedError());
-    const clientId = clientIds[0];
-    if (clientId === undefined) return Promise.resolve();
+    const { document, connection } = payload;
 
+    // Client IDs owned by OTHER live connections on this document. A connection may
+    // never write another live connection's presence, so these are always stripped
+    // from the update — but stripping (not closing) keeps a benign multi-state
+    // broadcast from tearing the socket down.
+    const ownedElsewhere = new Set<number>();
+    if (document && connection) {
+      for (const other of document.getConnections()) {
+        if (other === connection) continue;
+        for (const id of document.getClients(other) as Set<unknown>) {
+          if (typeof id === "number") ownedElsewhere.add(id);
+        }
+      }
+    }
+
+    // This connection's own, stable awareness client ID — from the context once
+    // bound, else whatever Yjs has already associated with the socket.
     let boundClientId = payload.context.awarenessClientId;
-    if (boundClientId === undefined && payload.document && payload.connection) {
-      const ownedIds = [...(payload.document.getClients(payload.connection) as Set<unknown>)];
-      if (ownedIds.length > 1) return Promise.reject(new UnauthorizedError());
-      const ownedId = ownedIds[0];
-      if (typeof ownedId === "number") boundClientId = ownedId;
+    if (boundClientId === undefined && document && connection) {
+      for (const id of document.getClients(connection) as Set<unknown>) {
+        if (typeof id === "number") { boundClientId = id; break; }
+      }
     }
-    if (boundClientId !== undefined && clientId !== boundClientId) {
-      return Promise.reject(new UnauthorizedError());
+
+    // Strip every state this connection is not allowed to write: any state owned by
+    // another live connection, and — once our own ID is known — anything not ours.
+    for (const id of [...payload.states.keys()]) {
+      if (ownedElsewhere.has(id) || (boundClientId !== undefined && id !== boundClientId)) {
+        payload.states.delete(id);
+      }
     }
-    if (boundClientId === undefined && payload.document && payload.connection) {
-      const { document, connection: currentConnection } = payload;
-      const ownedByAnotherConnection = document.getConnections().some((connection) =>
-        connection !== currentConnection
-        && document.getClients(connection).has(clientId));
-      if (ownedByAnotherConnection) return Promise.reject(new UnauthorizedError());
+
+    // First message on a brand-new socket, our own id not yet known (Yjs associates
+    // a client id with the connection only AFTER this hook applies the frame). If
+    // exactly one candidate remains, adopt it. If several remain — a crafted frame
+    // carrying multiple ids, or a reconnect that cached now-defunct peers — we cannot
+    // attribute any single id to THIS socket, so we DROP them all rather than relay a
+    // client-supplied `user` we did not stamp (presence spoofing) or bind to the wrong
+    // id. The connection's next single-id local frame binds cleanly; its own presence
+    // is delayed by at most one frame. Dropping keeps the hook storm-safe: an emptied
+    // states map re-encodes to a harmless no-op update, never a throw.
+    if (boundClientId === undefined) {
+      const remaining = [...payload.states.keys()];
+      if (remaining.length === 1) {
+        const only = remaining[0];
+        if (only !== undefined) boundClientId = only;
+      } else if (remaining.length > 1) {
+        for (const id of remaining) payload.states.delete(id);
+      }
     }
-    payload.context.awarenessClientId = clientId;
-    const state = payload.states.get(clientId) ?? {};
-    payload.states.set(clientId, { ...state, user: { ...payload.context.presence } });
+
+    if (boundClientId !== undefined) {
+      payload.context.awarenessClientId = boundClientId;
+      // Only re-stamp the server-owned identity onto a state the update actually
+      // carried. Adding a client id the update did not include would make
+      // Hocuspocus's post-hook `encodeAwarenessUpdate` read a missing meta clock
+      // and throw — which Hocuspocus turns into a socket close (the very failure
+      // this function exists to avoid).
+      if (payload.states.has(boundClientId)) {
+        const state = payload.states.get(boundClientId) ?? {};
+        payload.states.set(boundClientId, { ...state, user: { ...payload.context.presence } });
+      }
+    }
     return Promise.resolve();
   };
 }

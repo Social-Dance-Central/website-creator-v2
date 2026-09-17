@@ -329,7 +329,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     expect(states.get(7)).toEqual({ user: PRESENCE, cursor: 3 });
   });
 
-  it("binds one awareness client id and rejects a later id change", async () => {
+  it("binds one awareness client id and strips a later foreign id WITHOUT closing", async () => {
     const context: CollabContext = {
       userId: USER_ID,
       accessToken: "token",
@@ -340,13 +340,23 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     };
     const handle = makeBeforeHandleAwareness();
     await handle({ context, states: new Map([[7, { cursor: 1 }]]) });
-
     expect(context.awarenessClientId).toBe(7);
-    await expect(handle({ context, states: new Map([[8, { cursor: 2 }]]) }))
-      .rejects.toThrow("Unauthorized");
+
+    // A later update carrying a DIFFERENT id is sanitized (the id is dropped), not
+    // rejected. Rejecting here is exactly what closed the socket and drove the
+    // connect → close → reconnect storm; the bound identity must survive.
+    const states = new Map<number, Record<string, unknown>>([[8, { cursor: 2 }]]);
+    await expect(handle({ context, states })).resolves.toBeUndefined();
+    expect(states.has(8)).toBe(false);
+    expect(context.awarenessClientId).toBe(7);
   });
 
-  it("rejects multi-id updates and another connection's client id", async () => {
+  it("strips a peer's live id from a self+peer rebroadcast WITHOUT closing (storm regression)", async () => {
+    // The exact two-tabs-same-account failure: a HocuspocusProvider re-broadcasts
+    // its own state (9) PLUS a cached peer it has seen (7, owned by another live
+    // connection) as ONE multi-state update — most often right after a reconnect.
+    // The old hook threw here, Hocuspocus closed the socket, and because the Y.Doc
+    // keeps its clientID the next connect rebroadcast the same pair → endless storm.
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
@@ -356,11 +366,39 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
       authorityEpoch: AUTHORITY_EPOCH,
       presence: PRESENCE,
     };
-    await expect(handle({
-      context,
-      states: new Map([[7, {}], [8, {}]]),
-    })).rejects.toThrow("Unauthorized");
+    const self = {} as Connection<CollabContext>;
+    const peer = {} as Connection<CollabContext>;
+    const clients = new Map<Connection<CollabContext>, Set<number>>([
+      [peer, new Set([7])],
+      [self, new Set([9])],
+    ]);
+    const document = {
+      getClients: (connection: Connection<CollabContext>) => clients.get(connection) ?? new Set(),
+      getConnections: () => [peer, self],
+    } as unknown as Document;
 
+    const states = new Map<number, Record<string, unknown>>([
+      [9, { cursor: 1 }],
+      [7, { user: { id: "victim" }, cursor: 99 }],
+    ]);
+    await expect(
+      handle({ context, document, connection: self, states }),
+    ).resolves.toBeUndefined();
+    expect(states.has(7)).toBe(false); // peer's presence cannot be overwritten
+    expect(states.get(9)).toEqual({ user: PRESENCE, cursor: 1 }); // self kept, re-stamped
+    expect(context.awarenessClientId).toBe(9);
+  });
+
+  it("strips a foreign id an unbound connection does not own, WITHOUT closing", async () => {
+    const handle = makeBeforeHandleAwareness();
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
     const owner = {} as Connection<CollabContext>;
     const attacker = {} as Connection<CollabContext>;
     const clients = new Map<Connection<CollabContext>, Set<number>>([
@@ -372,12 +410,43 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
       getConnections: () => [owner, attacker],
     } as unknown as Document;
 
-    await expect(handle({
-      context,
-      document,
-      connection: attacker,
-      states: new Map([[7, { cursor: 3 }]]),
-    })).rejects.toThrow("Unauthorized");
+    const states = new Map<number, Record<string, unknown>>([[7, { cursor: 3 }]]);
+    await expect(
+      handle({ context, document, connection: attacker, states }),
+    ).resolves.toBeUndefined();
+    expect(states.has(7)).toBe(false); // attacker cannot write the owner's id
+    expect(context.awarenessClientId).toBeUndefined(); // nothing legitimate to bind
+  });
+
+  it("drops an ambiguous multi-id first frame instead of relaying forged identities", async () => {
+    // Anti-spoof: an authenticated client's FIRST awareness frame (before Yjs has
+    // associated any client id with the socket) carrying several fabricated ids with
+    // forged `user` fields must NOT be relayed — we cannot tell which id is this
+    // connection's, so none may pass through unstamped, and none may be bound.
+    const handle = makeBeforeHandleAwareness();
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+    const attacker = {} as Connection<CollabContext>;
+    const document = {
+      getClients: () => new Set<number>(), // socket not yet associated with any id
+      getConnections: () => [attacker],
+    } as unknown as Document;
+
+    const states = new Map<number, Record<string, unknown>>([
+      [900001, { user: { id: "owner", name: "Rodrigo (Owner)", color: "#000000" }, cursor: 5 }],
+      [900002, { user: { id: "spoof2", name: "Admin" } }],
+    ]);
+    await expect(
+      handle({ context, document, connection: attacker, states }),
+    ).resolves.toBeUndefined();
+    expect(states.size).toBe(0); // both forged identities dropped, nothing relayed
+    expect(context.awarenessClientId).toBeUndefined(); // no binding to a foreign id
   });
 });
 
