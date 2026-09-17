@@ -314,6 +314,11 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     const states = new Map<number, Record<string, unknown>>([
       [7, { user: { id: "victim", name: "Owner", color: "#000000" }, cursor: 3 }],
     ]);
+    const self = {} as Connection<CollabContext>;
+    const document = {
+      getClients: () => new Set<number>(),
+      getConnections: () => [self],
+    } as unknown as Document;
     await makeBeforeHandleAwareness()({
       context: {
         userId: USER_ID,
@@ -323,13 +328,43 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
         authorityEpoch: AUTHORITY_EPOCH,
         presence: PRESENCE,
       },
+      document,
+      connection: self,
       states,
     });
 
     expect(states.get(7)).toEqual({ user: PRESENCE, cursor: 3 });
   });
 
-  it("binds one awareness client id and strips a later foreign id WITHOUT closing", async () => {
+  it("stamps nothing (fails safe) when the connection cannot be identified", async () => {
+    // Impossible via the real Hocuspocus wrapper (no context ⇒ returns at the top;
+    // a socket write always carries a connection), but if context arrives without a
+    // connection we cannot tell self from peer — so we must NOT stamp (which would
+    // hijack a peer's id) and must NOT throw (which would close the socket).
+    const states = new Map<number, Record<string, unknown>>([
+      [7, { user: { id: "victim" }, cursor: 3 }],
+    ]);
+    await expect(makeBeforeHandleAwareness()({
+      context: {
+        userId: USER_ID,
+        accessToken: "token",
+        authorizedAt: 0,
+        pageId: PAGE_ID,
+        authorityEpoch: AUTHORITY_EPOCH,
+        presence: PRESENCE,
+      },
+      states,
+    })).resolves.toBeUndefined();
+    expect(states.get(7)).toEqual({ user: { id: "victim" }, cursor: 3 }); // untouched
+  });
+
+  it("KEEPS a multi-id frame and stamps every id (presence regression — empty banner)", async () => {
+    // Clients here send MULTI-ID awareness frames as the steady state (a stable id
+    // plus a rotating one). Any "ambiguous ⇒ drop" heuristic drops every frame, so
+    // the room never accumulates presence (roomStateCount stays 0) and no banner
+    // ever appears. The hook must KEEP each non-foreign id and stamp it with the
+    // authenticated identity.
+    const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
       accessToken: "token",
@@ -338,25 +373,28 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
       authorityEpoch: AUTHORITY_EPOCH,
       presence: PRESENCE,
     };
-    const handle = makeBeforeHandleAwareness();
-    await handle({ context, states: new Map([[7, { cursor: 1 }]]) });
-    expect(context.awarenessClientId).toBe(7);
+    const self = {} as Connection<CollabContext>;
+    const document = {
+      getClients: () => new Set<number>(), // socket not yet associated with any id
+      getConnections: () => [self],
+    } as unknown as Document;
 
-    // A later update carrying a DIFFERENT id is sanitized (the id is dropped), not
-    // rejected. Rejecting here is exactly what closed the socket and drove the
-    // connect → close → reconnect storm; the bound identity must survive.
-    const states = new Map<number, Record<string, unknown>>([[8, { cursor: 2 }]]);
-    await expect(handle({ context, states })).resolves.toBeUndefined();
-    expect(states.has(8)).toBe(false);
-    expect(context.awarenessClientId).toBe(7);
+    const states = new Map<number, Record<string, unknown>>([
+      [111, { cursor: 1 }],
+      [222, { cursor: 2 }],
+    ]);
+    await expect(
+      handle({ context, document, connection: self, states }),
+    ).resolves.toBeUndefined();
+    expect([...states.keys()]).toEqual([111, 222]); // nothing dropped
+    expect(states.get(111)).toEqual({ user: PRESENCE, cursor: 1 });
+    expect(states.get(222)).toEqual({ user: PRESENCE, cursor: 2 });
   });
 
-  it("strips a peer's live id from a self+peer rebroadcast WITHOUT closing (storm regression)", async () => {
-    // The exact two-tabs-same-account failure: a HocuspocusProvider re-broadcasts
-    // its own state (9) PLUS a cached peer it has seen (7, owned by another live
-    // connection) as ONE multi-state update — most often right after a reconnect.
-    // The old hook threw here, Hocuspocus closed the socket, and because the Y.Doc
-    // keeps its clientID the next connect rebroadcast the same pair → endless storm.
+  it("strips a peer's live id but keeps + stamps this connection's own state", async () => {
+    // A frame carrying this connection's own state (9) PLUS a live peer's id (7,
+    // owned by another connection). The peer id is stripped (a client may not write
+    // a peer's presence); the connection's own state is kept and re-stamped. No throw.
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
@@ -386,10 +424,41 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     ).resolves.toBeUndefined();
     expect(states.has(7)).toBe(false); // peer's presence cannot be overwritten
     expect(states.get(9)).toEqual({ user: PRESENCE, cursor: 1 }); // self kept, re-stamped
-    expect(context.awarenessClientId).toBe(9);
   });
 
-  it("strips a foreign id an unbound connection does not own, WITHOUT closing", async () => {
+  it("neutralizes forged identities by overwriting every user with the authenticated one", async () => {
+    // Anti-spoof: a frame with fabricated ids and forged `user` fields is KEPT (so a
+    // legitimate multi-id frame is never dropped), but every `user` is overwritten
+    // with THIS connection's authenticated identity — so nothing presents as another
+    // user. On the client, derivePresenceList dedupes by user id, collapsing these to
+    // one avatar for this connection.
+    const handle = makeBeforeHandleAwareness();
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+    const self = {} as Connection<CollabContext>;
+    const document = {
+      getClients: () => new Set<number>(),
+      getConnections: () => [self],
+    } as unknown as Document;
+
+    const states = new Map<number, Record<string, unknown>>([
+      [900001, { user: { id: "owner", name: "Rodrigo (Owner)", color: "#000000" }, cursor: 5 }],
+      [900002, { user: { id: "spoof2", name: "Admin" } }],
+    ]);
+    await expect(
+      handle({ context, document, connection: self, states }),
+    ).resolves.toBeUndefined();
+    expect(states.get(900001)).toEqual({ user: PRESENCE, cursor: 5 }); // forged owner overwritten
+    expect(states.get(900002)).toEqual({ user: PRESENCE }); // forged admin overwritten
+  });
+
+  it("strips a foreign live id an attacker tries to write", async () => {
     const handle = makeBeforeHandleAwareness();
     const context: CollabContext = {
       userId: USER_ID,
@@ -414,39 +483,7 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     await expect(
       handle({ context, document, connection: attacker, states }),
     ).resolves.toBeUndefined();
-    expect(states.has(7)).toBe(false); // attacker cannot write the owner's id
-    expect(context.awarenessClientId).toBeUndefined(); // nothing legitimate to bind
-  });
-
-  it("drops an ambiguous multi-id first frame instead of relaying forged identities", async () => {
-    // Anti-spoof: an authenticated client's FIRST awareness frame (before Yjs has
-    // associated any client id with the socket) carrying several fabricated ids with
-    // forged `user` fields must NOT be relayed — we cannot tell which id is this
-    // connection's, so none may pass through unstamped, and none may be bound.
-    const handle = makeBeforeHandleAwareness();
-    const context: CollabContext = {
-      userId: USER_ID,
-      accessToken: "token",
-      authorizedAt: 0,
-      pageId: PAGE_ID,
-      authorityEpoch: AUTHORITY_EPOCH,
-      presence: PRESENCE,
-    };
-    const attacker = {} as Connection<CollabContext>;
-    const document = {
-      getClients: () => new Set<number>(), // socket not yet associated with any id
-      getConnections: () => [attacker],
-    } as unknown as Document;
-
-    const states = new Map<number, Record<string, unknown>>([
-      [900001, { user: { id: "owner", name: "Rodrigo (Owner)", color: "#000000" }, cursor: 5 }],
-      [900002, { user: { id: "spoof2", name: "Admin" } }],
-    ]);
-    await expect(
-      handle({ context, document, connection: attacker, states }),
-    ).resolves.toBeUndefined();
-    expect(states.size).toBe(0); // both forged identities dropped, nothing relayed
-    expect(context.awarenessClientId).toBeUndefined(); // no binding to a foreign id
+    expect(states.has(7)).toBe(false); // attacker cannot write the owner's live id
   });
 });
 
