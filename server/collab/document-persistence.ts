@@ -26,6 +26,7 @@ import * as Y from "yjs";
 
 import { rpcResponseToAppPage, type RpcFullPage } from "../shared/page-adapter.js";
 import {
+  COLLAB_YDOC_SCHEMA_VERSION,
   normalizePageForYDoc,
   pageToYDoc,
   yDocToPage,
@@ -71,7 +72,8 @@ interface PageYDocRow {
 const AUTHORITY_MAP = "__collab_authority";
 const AUTHORITY_EPOCH_KEY = "epoch";
 const AUTHORITY_SCHEMA_KEY = "schema_version";
-const CURRENT_YDOC_SCHEMA_VERSION = 5;
+/** Wire/storage schema understood by this collaboration server build. */
+export const CURRENT_YDOC_SCHEMA_VERSION = COLLAB_YDOC_SCHEMA_VERSION;
 
 /** Read the persisted authority epoch carried alongside page content in the Y.Doc. */
 export function getYDocAuthorityEpoch(doc: Y.Doc): number {

@@ -79,6 +79,7 @@ const SECTIONS_KEY = "sections" as const;
 const AUTHORITY_MAP = "__collab_authority" as const;
 const AUTHORITY_EPOCH_KEY = "epoch" as const;
 export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
+const COLLAB_OFFLINE_SAVE_TIMEOUT_MS = 3_000;
 
 /** Bound one phase of initial collaboration setup by the remaining shared deadline. */
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -700,7 +701,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     connection: "connecting",
     pendingChanges: 0,
 
-    connect: ({ pageId, token, url, user }) => {
+    connect: ({ pageId, token, url, user, timeoutMs }) => {
       // Idempotent: an already-synced binding for this page (e.g. a StrictMode
       // double-mount or a redundant load) needs no reconnect.
       if (collabPageId === pageId && getCollab().status === "synced") {
@@ -714,7 +715,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const pageBeingLeft = collabPageId ?? requestedPageId;
       requestedPageId = pageId;
       const previousOfflineSave = getCollab().pendingChanges > 0
-        ? persistCurrentDocOffline()
+        ? withTimeout(persistCurrentDocOffline(), COLLAB_OFFLINE_SAVE_TIMEOUT_MS)
         : Promise.resolve();
 
       return (async () => {
@@ -736,7 +737,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           throw new Error(message);
         }
         if (generation !== connectGeneration) return;
-        const connectDeadline = Date.now() + COLLAB_INITIAL_CONNECT_TIMEOUT_MS;
+        const connectDeadline = Date.now()
+          + Math.max(1, timeoutMs ?? COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
         const remainingConnectMs = (): number => Math.max(1, connectDeadline - Date.now());
         let session: { authorityEpoch: number };
         try {
@@ -767,7 +769,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             && collabAuthorityEpoch !== session.authorityEpoch)) {
           recreateDoc();
         }
-        doc.getMap(AUTHORITY_MAP).set(AUTHORITY_EPOCH_KEY, session.authorityEpoch);
         collabPageId = pageId;
         collabAuthorityEpoch = session.authorityEpoch;
         const nextOfflineKey = offlineDocumentKey(user?.id, pageId);
@@ -984,7 +985,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // runs on editor unmount, so the provider/socket must be released even if
         // the offline write fails (leaking it is worse than losing an offline
         // buffer). `persistCurrentDocOffline` no-ops when IndexedDB is absent.
-        void persistCurrentDocOffline().catch(() => undefined).then(finishDisconnect);
+        void withTimeout(persistCurrentDocOffline(), COLLAB_OFFLINE_SAVE_TIMEOUT_MS)
+          .catch(() => undefined)
+          .then(finishDisconnect);
         return;
       }
       finishDisconnect();

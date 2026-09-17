@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/editor/use-export";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { awaitWithSignal } from "@/lib/operation-timeout";
 import {
   flushPageGithubRepository,
   getPageGithubRepository,
@@ -10,6 +11,7 @@ import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
+import { useAuthStore } from "@/store/auth-store";
 
 const COLLAB_PUBLISH_TIMEOUT_MS = 15_000;
 
@@ -21,9 +23,17 @@ const COLLAB_PUBLISH_TIMEOUT_MS = 15_000;
  * missing token, network error, or non-2xx (auth/abort/projection-failure) ⇒
  * `false`, so the caller ABORTS publish and never exports stale/partial data.
  */
-async function flushCollabProjection(pageId: string, authorityEpoch: number): Promise<boolean> {
+async function flushCollabProjection(
+  pageId: string,
+  authorityEpoch: number,
+  signal: AbortSignal,
+): Promise<boolean> {
   try {
-    const { data } = await getSupabaseClient().auth.getSession();
+    const { data } = await awaitWithSignal(
+      getSupabaseClient().auth.getSession(),
+      signal,
+      "Collaboration authentication timed out",
+    );
     const token = data.session?.access_token;
     if (!token) return false;
     // Path mirrors server/collab `FLUSH_PATH`; the client can't import server code.
@@ -34,7 +44,7 @@ async function flushCollabProjection(pageId: string, authorityEpoch: number): Pr
     const res = await fetch(`${resolveCollabHttpUrl()}/api/flush?${params.toString()}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS),
+      signal,
     });
     return res.ok;
   } catch {
@@ -58,6 +68,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     setIsSavingForPublish(true);
     try {
       if (collab) {
+        const signal = AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS);
         // C4b barrier: (1) block until fully synced, (2) force-flush+project on
         // the server, (3) export only after the projection commits.
         //
@@ -74,15 +85,17 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         }
         let targetRepo: string | undefined;
         try {
-          await flushPageGithubRepository(page.id);
-          targetRepo = (await getPageGithubRepository(page.id)).trim() || undefined;
+          const userId = useAuthStore.getState().user?.id;
+          if (!userId) throw new Error("Not authenticated");
+          await flushPageGithubRepository(userId, page.id, signal);
+          targetRepo = (await getPageGithubRepository(userId, page.id, signal)).trim() || undefined;
         } catch (error) {
           toast.error("Couldn't save the repository setting", {
             description: error instanceof Error ? error.message : "Please try again.",
           });
           return;
         }
-        if (!await flushCollabProjection(page.id, c.authorityEpoch)) {
+        if (!await flushCollabProjection(page.id, c.authorityEpoch, signal)) {
           toast.error("Couldn't sync before publishing");
           return;
         }

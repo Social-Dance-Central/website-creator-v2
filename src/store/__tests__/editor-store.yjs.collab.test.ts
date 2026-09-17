@@ -79,7 +79,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     mocks.authorityEpoch = 1;
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authorityEpoch: mocks.authorityEpoch }),
+      json: async () => ({ authorityEpoch: mocks.authorityEpoch, schemaVersion: 5 }),
     }));
     mocks.providers.length = 0;
     mocks.snapshots.clear();
@@ -147,7 +147,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       document: Y.Doc;
       name: string;
     };
-    expect(secondProvider.name).toBe("page-A:2");
+    expect(secondProvider.name).toBe("page-A:2:v5");
     expect(secondProvider.document.getArray("sections")).toHaveLength(0);
     expect(store.getState().page?.sections).toEqual([]);
   });
@@ -174,6 +174,47 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().page?.sections?.[0]?.label).toBe("Must survive");
     expect(mocks.providers[0]!.destroy).not.toHaveBeenCalled();
     expect(collab.getState().status).toBe("error");
+  });
+
+  it("bounds a page switch when browser storage never settles", async () => {
+    vi.useFakeTimers();
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+
+    void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
+    await waitForProviderCount(1);
+    store.getState().setPage(pageWith("page-A", ["a1"]));
+    collab.setState({ pendingChanges: 1 });
+    vi.mocked(saveOfflineUpdate).mockImplementationOnce(() => new Promise(() => undefined));
+
+    const switching = collab.getState().connect({
+      pageId: "page-B",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    const rejected = expect(switching).rejects.toThrow("could not be saved");
+    await vi.advanceTimersByTimeAsync(3_001);
+    await rejected;
+
+    expect(mocks.providers[0]!.destroy).not.toHaveBeenCalled();
+    expect(store.getState().page?.id).toBe("page-A");
+  });
+
+  it("always tears down on disconnect when browser storage never settles", async () => {
+    vi.useFakeTimers();
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+
+    void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
+    await waitForProviderCount(1);
+    collab.setState({ pendingChanges: 1 });
+    vi.mocked(saveOfflineUpdate).mockImplementationOnce(() => new Promise(() => undefined));
+
+    collab.getState().disconnect();
+    await vi.advanceTimersByTimeAsync(3_001);
+
+    expect(mocks.providers[0]!.destroy).toHaveBeenCalledOnce();
+    expect(collab.getState().status).toBe("idle");
   });
 
   it("restores unsent edits after an offline page switch", async () => {

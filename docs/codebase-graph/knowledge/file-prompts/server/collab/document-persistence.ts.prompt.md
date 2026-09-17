@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
   "confidence": "verified",
-  "reviewed_hash": "79688aa9500d",
+  "reviewed_hash": "2be80b573292",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="79688aa9500d" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="2be80b573292" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,7 +83,6 @@ A page's active authoritative CRDT state lives in `page_ydoc` with an authority 
 - <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
 - <- server/collab/collab-server.ts::makeOnLoadDocument (calls, medium)
 - <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
-- <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)

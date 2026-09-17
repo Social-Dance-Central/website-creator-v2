@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/yjs/collab-provider.ts",
-  "purpose": "Client-side HocuspocusProvider factory (C3c) binding a flag-ON editor's Y.Doc to the C3b collab service over websockets: resolves the collab URL, wires the auth token, writes the local presence identity once, and surfaces sync/connection/presence state via plain callbacks.",
+  "purpose": "Client collaboration bootstrap/provider factory with one token+HTTP deadline, shared schema validation, version-fenced rooms, presence, and sync-health callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "7adbe3e56cd7",
+  "reviewed_hash": "c632390ff7e7",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="7adbe3e56cd7" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="c632390ff7e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - -> src/lib/editor/yjs/presence.ts::buildAwarenessIdentity (calls, medium)
 - -> src/lib/editor/yjs/presence.ts::derivePresenceList (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
+- -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - -> src/lib/editor/yjs/presence.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -86,7 +87,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - The local identity write (`provider.setAwarenessField("user", buildAwarenessIdentity(...))`) happens exactly ONCE per `createCollabProvider` call, not on a "session changed" listener — a reconnect goes through a fresh `createCollabProvider()` call (the `.collab` slice tears down + rebuilds on page switch), so this naturally re-fires.
 - `resolveCollabHttpUrl` swaps ONLY the leading `ws`/`wss` scheme (regex-anchored) — it does not otherwise touch the URL, so a `VITE_COLLAB_URL` with a path/query still resolves correctly for both the websocket and the flush HTTP call.
 - Sync-health parsing carries an optional base64 Yjs state vector for the exact server snapshot that became durable; malformed or unrelated stateless messages remain ignored.
-- `fetchCollabSession` resolves a fresh token and obtains the active authority epoch before provider construction, with one abortable 15-second default deadline covering both token acquisition and the HTTP request. Providers join `<pageId>:<authorityEpoch>` rooms so stale and rebuilt CRDT generations never exchange structs. Provider close reasons are surfaced separately so a server authorization close cannot look like a healthy synchronized session.
+- `fetchCollabSession` resolves a fresh token and obtains the active authority epoch plus schema before provider construction, with one abortable 15-second default deadline covering both token acquisition and HTTP. It rejects absent/mismatched schema versions. Providers join `<pageId>:<authorityEpoch>:v<schema>` rooms so stale generations and incompatible CRDT models never exchange structs. The schema constant is re-exported from the shared materializer, not duplicated here. Provider close reasons are surfaced separately so an authorization close cannot look healthy.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

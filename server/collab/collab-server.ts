@@ -24,7 +24,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { Server, type Hocuspocus } from "@hocuspocus/server";
+import { Server, type Document, type Hocuspocus } from "@hocuspocus/server";
 import type { CloseEvent } from "@hocuspocus/common";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as Y from "yjs";
@@ -32,6 +32,7 @@ import { z } from "zod";
 
 import {
   createServiceRoleClient,
+  CURRENT_YDOC_SCHEMA_VERSION,
   getActiveYDocAuthorityEpoch,
   getYDocAuthorityEpoch,
   loadOrHydrateYDoc,
@@ -85,20 +86,101 @@ export type AuthorizePageFn = (payload: {
 }) => Promise<AuthorizedPageContext>;
 export type GetAuthorityEpochFn = (pageId: string) => Promise<number | null>;
 export type SerializePageOperation = <T>(pageId: string, operation: () => Promise<T>) => Promise<T>;
+export type ReadinessFn = () => Promise<void>;
 
 /** Bounded persistence retries before Hocuspocus is told the store failed. */
 const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
+const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 
 type SleepFn = (delayMs: number) => Promise<void>;
+type StoreDocumentPayload = { documentName: string; document: Y.Doc };
 
 const sleep: SleepFn = async (delayMs) => {
   await new Promise<void>((resolve) => { setTimeout(resolve, delayMs); });
 };
 
+/** Bound server-side probes without leaving a ref'ed timer behind on success. */
+async function withServerTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => { reject(new Error("operation timeout")); }, timeoutMs);
+    timer.unref();
+  });
+  try {
+    return await Promise.race([operation, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/** Retry failed retained documents until their latest state becomes durable. */
+export function makePersistenceRecoveryScheduler(deps: {
+  retry: (payload: StoreDocumentPayload) => Promise<void>;
+  onRecovered: (payload: StoreDocumentPayload) => Promise<void> | void;
+  retryDelaysMs?: readonly number[];
+}) {
+  const retryDelaysMs = deps.retryDelaysMs?.length
+    ? deps.retryDelaysMs
+    : DEFAULT_RECOVERY_RETRY_DELAYS_MS;
+  const attempts = new Map<string, number>();
+  const pending = new Map<string, {
+    timer: ReturnType<typeof setTimeout>;
+    payload: StoreDocumentPayload;
+  }>();
+
+  const cancel = (documentName: string): void => {
+    const entry = pending.get(documentName);
+    if (entry) clearTimeout(entry.timer);
+    pending.delete(documentName);
+    attempts.delete(documentName);
+  };
+
+  const schedule = (payload: StoreDocumentPayload): void => {
+    const current = pending.get(payload.documentName);
+    if (current) {
+      current.payload = payload;
+      return;
+    }
+    const attempt = attempts.get(payload.documentName) ?? 0;
+    const delay = retryDelaysMs[Math.min(attempt, retryDelaysMs.length - 1)] ?? 30_000;
+    attempts.set(payload.documentName, attempt + 1);
+    const entry = {
+      payload,
+      timer: null as unknown as ReturnType<typeof setTimeout>,
+    };
+    entry.timer = setTimeout(() => {
+      pending.delete(payload.documentName);
+      void deps.retry(entry.payload).then(async () => {
+        cancel(payload.documentName);
+        await deps.onRecovered(entry.payload);
+      }).catch((err: unknown) => {
+        getLogger().error(
+          { documentName: payload.documentName, attempt: attempt + 1, err },
+          "collab background persistence recovery failed — retry remains scheduled",
+        );
+        if (!pending.has(payload.documentName)) schedule(entry.payload);
+      });
+    }, Math.max(0, delay));
+    entry.timer.unref();
+    pending.set(payload.documentName, entry);
+  };
+
+  return {
+    schedule,
+    cancel,
+    hasPending: (documentName: string): boolean => attempts.has(documentName),
+  };
+}
+
 /** HTTP path of the C4b force-flush+project endpoint (POST). */
 export const FLUSH_PATH = "/api/flush";
 export const SESSION_PATH = "/api/session";
+export const READINESS_PATH = "/health/ready";
 const ROOM_SEPARATOR = ":";
+const ROOM_SCHEMA_PREFIX = "v";
+const AUTHORITY_MAP = "__collab_authority";
+const AUTHORITY_EPOCH_KEY = "epoch";
+const AUTHORITY_SCHEMA_KEY = "schema_version";
 
 /**
  * A room name (documentName) MUST be a strict page UUID. Anything else is
@@ -115,21 +197,70 @@ export function formatCollabRoomName(pageId: string, authorityEpoch: number): st
   if (!isValidPageId(pageId) || !Number.isSafeInteger(authorityEpoch) || authorityEpoch < 1) {
     throw new Error("Invalid collaboration room generation");
   }
-  return `${pageId}${ROOM_SEPARATOR}${String(authorityEpoch)}`;
+  return [
+    pageId,
+    String(authorityEpoch),
+    `${ROOM_SCHEMA_PREFIX}${String(CURRENT_YDOC_SCHEMA_VERSION)}`,
+  ].join(ROOM_SEPARATOR);
 }
 
 export function parseCollabRoomName(documentName: string): {
   pageId: string;
   authorityEpoch: number;
+  schemaVersion: number;
 } | null {
-  const separator = documentName.lastIndexOf(ROOM_SEPARATOR);
-  if (separator < 1) return null;
-  const pageId = documentName.slice(0, separator);
-  const authorityEpoch = Number(documentName.slice(separator + 1));
-  if (!isValidPageId(pageId) || !Number.isSafeInteger(authorityEpoch) || authorityEpoch < 1) {
+  const parts = documentName.split(ROOM_SEPARATOR);
+  if (parts.length !== 3) return null;
+  const [pageId = "", encodedEpoch = "", encodedSchema = ""] = parts;
+  const authorityEpoch = Number(encodedEpoch);
+  const schemaVersion = encodedSchema.startsWith(ROOM_SCHEMA_PREFIX)
+    ? Number(encodedSchema.slice(ROOM_SCHEMA_PREFIX.length))
+    : Number.NaN;
+  if (!isValidPageId(pageId)
+    || !Number.isSafeInteger(authorityEpoch)
+    || authorityEpoch < 1
+    || schemaVersion !== CURRENT_YDOC_SCHEMA_VERSION) {
     return null;
   }
-  return { pageId, authorityEpoch };
+  return { pageId, authorityEpoch, schemaVersion };
+}
+
+type AuthorityRepair = "initialized" | "repaired" | false;
+
+/** Keep server-owned generation/schema metadata out of client control. */
+function repairAuthorityMetadata(
+  document: Y.Doc,
+  room: { authorityEpoch: number },
+): AuthorityRepair {
+  const authority = document.getMap(AUTHORITY_MAP);
+  const epoch = authority.get(AUTHORITY_EPOCH_KEY);
+  const schema = authority.get(AUTHORITY_SCHEMA_KEY);
+  if (epoch === room.authorityEpoch && schema === CURRENT_YDOC_SCHEMA_VERSION) return false;
+  const initialized = epoch === undefined && schema === undefined;
+  document.transact(() => {
+    authority.set(AUTHORITY_EPOCH_KEY, room.authorityEpoch);
+    authority.set(AUTHORITY_SCHEMA_KEY, CURRENT_YDOC_SCHEMA_VERSION);
+  }, "server-authority-repair");
+  return initialized ? "initialized" : "repaired";
+}
+
+/** Close a client that attempted to mutate server-owned Y.Doc metadata. */
+export function makeOnChangeValidateAuthority() {
+  return function onChange(payload: {
+    documentName: string;
+    document: Y.Doc;
+    connection?: { close: (event?: CloseEvent) => void };
+  }): Promise<void> {
+    const room = parseCollabRoomName(payload.documentName);
+    if (!room) throw new UnauthorizedError();
+    if (repairAuthorityMetadata(payload.document, room) !== "repaired") return Promise.resolve();
+    getLogger().warn(
+      { documentName: payload.documentName, pageId: room.pageId },
+      "collab client attempted to modify protected document metadata",
+    );
+    payload.connection?.close({ code: 4400, reason: "Invalid collaboration metadata" });
+    return Promise.resolve();
+  };
 }
 
 /**
@@ -433,6 +564,8 @@ export function makeOnStoreDocument(deps: {
   serialize?: SerializePageOperation;
   retryDelaysMs?: readonly number[];
   sleep?: SleepFn;
+  onPersistenceExhausted?: (payload: StoreDocumentPayload) => void;
+  onPersisted?: (payload: StoreDocumentPayload) => void;
 }) {
   const {
     persist,
@@ -440,6 +573,8 @@ export function makeOnStoreDocument(deps: {
     retryDelaysMs = DEFAULT_PERSIST_RETRY_DELAYS_MS,
     sleep: wait = sleep,
     serialize = async (_pageId, operation) => operation(),
+    onPersistenceExhausted,
+    onPersisted,
   } = deps;
   return async function onStoreDocument(payload: {
     documentName: string;
@@ -455,10 +590,14 @@ export function makeOnStoreDocument(deps: {
     // Durability FIRST. If the Y.Doc binary itself fails to persist, the edits
     // are NOT safe — warn every client (this is the truly dangerous silent
     // failure) and stop; there is nothing consistent to project.
+    const repair = repairAuthorityMetadata(document, room);
+    if (repair === "repaired") {
+      broadcastSyncHealth(document, { ok: false, reason: "invalid-authority-metadata" });
+    }
     const update = Y.encodeStateAsUpdate(document);
     const snapshot = new Y.Doc();
     Y.applyUpdate(snapshot, update);
-    const authorityEpoch = getYDocAuthorityEpoch(snapshot);
+    const authorityEpoch = room.authorityEpoch;
     const durableStateVector = Buffer.from(Y.encodeStateVector(snapshot)).toString("base64");
     for (let attempt = 0; ; attempt += 1) {
       try {
@@ -472,6 +611,7 @@ export function makeOnStoreDocument(deps: {
             "collab persist FAILED — Y.Doc binary not durably stored; warning clients",
           );
           broadcastSyncHealth(document, { ok: false, reason: "persist-failed" });
+          onPersistenceExhausted?.(payload);
           // Hocuspocus retains a last-client document when its store hook rejects,
           // leaving the in-memory state recoverable for a later store attempt.
           throw err;
@@ -483,6 +623,7 @@ export function makeOnStoreDocument(deps: {
         await wait(retryDelayMs);
       }
     }
+    onPersisted?.(payload);
 
     // C4a: project the authoritative Y.Doc back into the normalized
     // pages_v2/sections/translations rows so get_full_page_service (publish /
@@ -709,6 +850,7 @@ export function makeOnRequest(deps: {
   persist: PersistDocumentFn;
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
+  readiness?: ReadinessFn;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
 }) {
@@ -719,6 +861,7 @@ export function makeOnRequest(deps: {
     persist,
     project,
     serialize,
+    readiness = async () => {},
     allowedOrigins,
   } = deps;
   return async function onRequest(payload: {
@@ -728,6 +871,22 @@ export function makeOnRequest(deps: {
   }): Promise<void> {
     const { request, response, instance } = payload;
     const url = new URL(request.url ?? "/", "http://collab.local");
+
+    if (url.pathname === READINESS_PATH) {
+      let status = 200;
+      let body = JSON.stringify({ ok: true });
+      try {
+        await withServerTimeout(readiness(), 5_000);
+      } catch (err) {
+        status = 503;
+        body = JSON.stringify({ ok: false, reason: "database-unavailable" });
+        getLogger().warn({ err }, "collab readiness check failed");
+      }
+      response.writeHead(status, { "Content-Type": "application/json" });
+      response.end(body);
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
+    }
 
     const isFlush = url.pathname === FLUSH_PATH;
     const isSession = url.pathname === SESSION_PATH;
@@ -786,7 +945,11 @@ export function makeOnRequest(deps: {
         const snapshot = new Y.Doc();
         Y.applyUpdate(snapshot, bytes);
         const authorityEpoch = getYDocAuthorityEpoch(snapshot);
-        body = JSON.stringify({ ok: true, authorityEpoch });
+        body = JSON.stringify({
+          ok: true,
+          authorityEpoch,
+          schemaVersion: CURRENT_YDOC_SCHEMA_VERSION,
+        });
       } catch (err) {
         getLogger().error({ pageId, err }, "collab session bootstrap failed");
         httpStatus = 503;
@@ -853,12 +1016,16 @@ export interface CreateCollabServerOptions {
   persist?: PersistDocumentFn;
   /** Bounded retry delays for transient Y.Doc persistence failures. */
   persistRetryDelaysMs?: readonly number[];
+  /** Background retry cadence after the bounded store-hook attempts are exhausted. */
+  persistRecoveryDelaysMs?: readonly number[];
   /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
   project?: FlushProjectFn;
   /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
   flushProject?: FlushProjectFn;
   /** CORS allow-list (editor origin(s)) for POST /api/flush. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
+  /** Database-aware readiness probe used by deployment health checks. */
+  readiness?: ReadinessFn;
 }
 
 /**
@@ -889,8 +1056,50 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   const reauthorize = makeBeforeHandleMessage({ client, getActiveAuthorityEpoch, reauthorizeMs });
   const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
   const serialize = createPageOperationSerializer();
+  const readiness = options.readiness ?? (async () => {
+    const { error } = await client
+      .from("page_ydoc")
+      .select("page_id", { head: true, count: "exact" })
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(5_000));
+    if (error) throw new Error(error.message);
+  });
 
-  return new Server<CollabContext>({
+  // Assigned after the mutually-referential recovery callbacks are constructed.
+  // eslint-disable-next-line prefer-const
+  let server!: Server<CollabContext>;
+  // eslint-disable-next-line prefer-const
+  let storeDocument!: ReturnType<typeof makeOnStoreDocument>;
+  const recovery = makePersistenceRecoveryScheduler({
+    retryDelaysMs: options.persistRecoveryDelaysMs,
+    retry: async (payload) => {
+      const room = parseCollabRoomName(payload.documentName);
+      if (!room) throw new UnauthorizedError();
+      const activeEpoch = await getActiveAuthorityEpoch(room.pageId);
+      if (activeEpoch !== room.authorityEpoch) {
+        getLogger().warn(
+          { pageId: room.pageId, roomEpoch: room.authorityEpoch, activeEpoch },
+          "collab persistence recovery abandoned for a stale generation",
+        );
+        return;
+      }
+      await storeDocument(payload);
+    },
+    onRecovered: async ({ document }) => {
+      await server.hocuspocus.unloadDocument(document as Document);
+    },
+  });
+
+  storeDocument = makeOnStoreDocument({
+    persist,
+    project,
+    serialize,
+    retryDelaysMs: options.persistRetryDelaysMs,
+    onPersistenceExhausted: recovery.schedule,
+    onPersisted: ({ documentName }) => { recovery.cancel(documentName); },
+  });
+
+  server = new Server<CollabContext>({
     name: "collab",
     port: options.port,
     // Persist on settle, not per keystroke.
@@ -902,6 +1111,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       activeReauthorization.updateContext({ socketId, context });
     }),
     beforeHandleMessage: reauthorize,
+    onChange: makeOnChangeValidateAuthority(),
     connected: (payload) => {
       activeReauthorization.connected(payload);
       return Promise.resolve();
@@ -911,12 +1121,13 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       return Promise.resolve();
     },
     onLoadDocument: makeOnLoadDocument({ load }),
-    onStoreDocument: makeOnStoreDocument({
-      persist,
-      project,
-      serialize,
-      retryDelaysMs: options.persistRetryDelaysMs,
-    }),
+    onStoreDocument: storeDocument,
+    beforeUnloadDocument: ({ documentName }) => {
+      if (recovery.hasPending(documentName)) {
+        throw new Error("Document still has non-durable collaboration updates");
+      }
+      return Promise.resolve();
+    },
     // C4b: the publish force-flush+project endpoint, on the same port.
     onRequest: makeOnRequest({
       authorizePage,
@@ -925,7 +1136,9 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       persist,
       project: flushProject,
       serialize,
+      readiness,
       allowedOrigins: options.allowedOrigins,
     }),
   });
+  return server;
 }

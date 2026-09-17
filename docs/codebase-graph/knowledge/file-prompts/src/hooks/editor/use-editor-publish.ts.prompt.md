@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish: persist protected admin settings, save or flush the authoritative editor state, then export only after the normalized projection is current.",
   "confidence": "verified",
-  "reviewed_hash": "d59defecdbbc",
+  "reviewed_hash": "a8e76293b118",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="d59defecdbbc" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="a8e76293b118" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::useExport (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
+- -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
@@ -52,8 +53,10 @@
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/editor/yjs/flag.ts (imports, medium)
+- -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/auth-store.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -77,7 +80,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
-- In collaboration mode, require a connected/synced provider with zero pending changes and a known authority epoch, drain the authenticated protected-repository queue, re-read that protected value, then flush that exact generation before export. The flush has a 15-second deadline. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
+- In collaboration mode, require a connected/synced provider with zero pending changes and a known authority epoch, then under one 15-second signal drain the current user's protected-repository queue, re-read that protected value, obtain auth, and flush that exact generation before export. Protected queries receive that signal directly; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
 - In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -88,6 +91,7 @@ Save before publishing and verify the current page still matches the submitted s
 - Export result notifications follow useExport status/result transitions. Do not duplicate them in EditorLayout.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
 - Never rely on service-role projection or the Y.Doc baseline for `github_repo_name`; export validates the normalized protected column, so every collaboration publish must await the authenticated admin RPC and use only the separate normalized read for old-server compatibility.
+- Protected-setting queues are user-scoped. Always pass the authenticated user id; a page id alone can replay a failed admin draft after account switching in the same browser tab.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -97,7 +101,7 @@ Save before publishing and verify the current page still matches the submitted s
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Covers save ordering, real usePageCrud supersession, optional repository normalization, duplicate attempts, export busy state, thrown errors and terminal notification behavior.
+Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-editor-publish.collab.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

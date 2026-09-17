@@ -272,44 +272,59 @@ interface GithubRepositoryWriteState {
 
 const githubRepositoryWrites = new Map<string, GithubRepositoryWriteState>();
 
-/** Resolve the in-memory protected-setting queue for one page. */
-function githubRepositoryState(pageId: string): GithubRepositoryWriteState {
-  let state = githubRepositoryWrites.get(pageId);
+function githubRepositoryKey(userId: string, pageId: string): string {
+  if (!userId) throw new Error("Not authenticated");
+  return `${userId}:${pageId}`;
+}
+
+/** Resolve the protected-setting queue for one authenticated user and page. */
+function githubRepositoryState(userId: string, pageId: string): GithubRepositoryWriteState {
+  const key = githubRepositoryKey(userId, pageId);
+  let state = githubRepositoryWrites.get(key);
   if (!state) {
     state = { desired: "", persisted: "", initialized: false, dirty: false, inFlight: null };
-    githubRepositoryWrites.set(pageId, state);
+    githubRepositoryWrites.set(key, state);
   }
   return state;
 }
 
 /** Execute one authenticated admin-only protected-setting write. */
-async function writePageGithubRepository(pageId: string, repoName: string): Promise<void> {
-  const { error } = await getSupabaseClient().rpc("set_page_github_repo_name", {
+async function writePageGithubRepository(
+  pageId: string,
+  repoName: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  const query = getSupabaseClient().rpc("set_page_github_repo_name", {
     p_page_id: pageId,
     p_repo_name: repoName,
   });
+  const { error } = await query.abortSignal(signal ?? AbortSignal.timeout(15_000));
   if (error) throw new Error(error.message || "Couldn't save the repository setting.");
 }
 
 /** Stage the protected setting synchronously so Publish can observe keystrokes before blur. */
-export function stagePageGithubRepository(pageId: string, repoName: string): void {
-  const state = githubRepositoryState(pageId);
+export function stagePageGithubRepository(userId: string, pageId: string, repoName: string): void {
+  const state = githubRepositoryState(userId, pageId);
   state.desired = repoName;
   state.dirty = !state.initialized || repoName !== state.persisted;
 }
 
 /** Drain every staged repository change through the authenticated admin RPC. */
-export function flushPageGithubRepository(pageId: string): Promise<void> {
-  const state = githubRepositoryState(pageId);
+export function flushPageGithubRepository(
+  userId: string,
+  pageId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  const state = githubRepositoryState(userId, pageId);
   if (state.inFlight) return state.inFlight;
   if (state.initialized && !state.dirty) return Promise.resolve();
 
   const write = (async () => {
-    if (!state.initialized) await readPageGithubRepository(pageId, state);
+    if (!state.initialized) await readPageGithubRepository(pageId, state, signal);
     while (state.dirty) {
       const next = state.desired;
       if (next !== state.persisted) {
-        await writePageGithubRepository(pageId, next);
+        await writePageGithubRepository(pageId, next, signal);
         state.persisted = next;
       }
       if (state.desired === next) state.dirty = false;
@@ -325,12 +340,14 @@ export function flushPageGithubRepository(pageId: string): Promise<void> {
 async function readPageGithubRepository(
   pageId: string,
   state: GithubRepositoryWriteState,
+  signal?: AbortSignal,
 ): Promise<string> {
-  const { data, error } = await getSupabaseClient()
+  let query = getSupabaseClient()
     .from("pages_v2")
     .select("github_repo_name")
-    .eq("id", pageId)
-    .single();
+    .eq("id", pageId);
+  query = query.abortSignal(signal ?? AbortSignal.timeout(15_000));
+  const { data, error } = await query.single();
   if (error) throw new Error(error.message || "Couldn't load the repository setting.");
   const persisted = typeof data.github_repo_name === "string" ? data.github_repo_name : "";
   state.persisted = persisted;
@@ -341,24 +358,29 @@ async function readPageGithubRepository(
 
 /** Persist the admin-only GitHub target with the caller's authenticated identity. */
 export async function setPageGithubRepository(pageId: string, repoName: string): Promise<void> {
-  stagePageGithubRepository(pageId, repoName);
-  await flushPageGithubRepository(pageId);
+  await writePageGithubRepository(pageId, repoName);
 }
 
 /** Load the protected GitHub target outside the collaboration Y.Doc. */
-export async function getPageGithubRepository(pageId: string): Promise<string> {
-  const state = githubRepositoryState(pageId);
-  await readPageGithubRepository(pageId, state);
+export async function getPageGithubRepository(
+  userId: string,
+  pageId: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const state = githubRepositoryState(userId, pageId);
+  await readPageGithubRepository(pageId, state, signal);
   return state.desired;
 }
 
 /** Re-read the server value after a failed blur, without erasing newer typing. */
 export async function reloadPageGithubRepository(
+  userId: string,
   pageId: string,
   failedValue: string,
+  signal?: AbortSignal,
 ): Promise<string> {
-  const state = githubRepositoryState(pageId);
-  const persisted = await readPageGithubRepository(pageId, state);
+  const state = githubRepositoryState(userId, pageId);
+  const persisted = await readPageGithubRepository(pageId, state, signal);
   if (state.desired === failedValue) {
     state.desired = persisted;
     state.dirty = false;

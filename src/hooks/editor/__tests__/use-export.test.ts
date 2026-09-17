@@ -249,6 +249,23 @@ describe("useExport — failure paths", () => {
     expect(result.current.status).toBe("failed");
     expect(result.current.error).toMatch(/not authenticated/i);
   });
+
+  it("sets status to failed when authentication never settles", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    mockGetSession.mockImplementationOnce(() => new Promise(() => undefined));
+    const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+
+    let exporting!: Promise<void>;
+    act(() => { exporting = result.current.startExport("page-1"); });
+    deadline.abort();
+    await act(async () => { await exporting; });
+
+    expect(result.current.status).toBe("failed");
+    expect(result.current.error).toMatch(/authentication timed out/i);
+    expect(mockFetch).not.toHaveBeenCalled();
+    timeout.mockRestore();
+  });
 });
 
 describe("useExport — bounded monitoring", () => {

@@ -48,6 +48,8 @@ export { normalizePageForYDoc } from "./page-normalization.js";
 export type PageLike = Record<string, unknown>;
 /** A `Section`, loosely typed for the `server/`-rooted build (see file note). */
 export type SectionLike = Record<string, unknown>;
+/** Wire/storage schema shared by the browser and collaboration service. */
+export const COLLAB_YDOC_SCHEMA_VERSION = 5;
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
@@ -224,14 +226,28 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
     const unused = new Set(existing.map((_, index) => index));
     const assignments = new Map<number, number>();
 
-    // Preserve identity for unchanged values first. Remaining pairs represent
-    // edits at the same logical slots (rather than delete+insert), so a
-    // concurrent deletion/reorder can still target the same CRDT item.
+    // Match values that are unique on BOTH sides first. This recognizes true
+    // reorders without letting an equal duplicate steal another duplicate's
+    // identity. Duplicate values are then anchored to the same logical slot,
+    // which is the only observable identity available to the plain Page model.
+    // Remaining pairs represent edits at those slots.
+    const existingCount = (candidate: unknown): number => existing
+      .filter(({ value: current }) => valuesEqual(current, candidate)).length;
+    const desiredCount = (candidate: unknown): number => value
+      .filter((current) => valuesEqual(current, candidate)).length;
     value.forEach((next, desiredIndex) => {
+      if (existingCount(next) !== 1 || desiredCount(next) !== 1) return;
       const match = [...unused].find((index) => valuesEqual(existing[index]?.value, next));
       if (match !== undefined) {
         assignments.set(desiredIndex, match);
         unused.delete(match);
+      }
+    });
+    value.forEach((next, desiredIndex) => {
+      if (assignments.has(desiredIndex) || !unused.has(desiredIndex)) return;
+      if (valuesEqual(existing[desiredIndex]?.value, next)) {
+        assignments.set(desiredIndex, desiredIndex);
+        unused.delete(desiredIndex);
       }
     });
     const unmatchedDesired = value.map((_, index) => index)

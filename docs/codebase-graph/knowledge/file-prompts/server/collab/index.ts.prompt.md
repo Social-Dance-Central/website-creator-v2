@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/index.ts",
-  "purpose": "Entrypoint for the collab service: starts Hocuspocus with configured persistence debounce and reauthorization interval, wires structured logging, and handles graceful shutdown.",
+  "purpose": "Entrypoint for the collab service: starts Hocuspocus, wires structured logging, and performs durability-bounded graceful shutdown with failure telemetry.",
   "confidence": "verified",
-  "reviewed_hash": "0bd2f7954777",
+  "reviewed_hash": "f09dd55c55df",
   "symbols": {
     "main": {
       "purpose": "Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="0bd2f7954777" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="f09dd55c55df" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `import "./instrument.js"` MUST stay the first import (before `@sentry/node` and every other module) — Sentry v9 auto-instrumentation needs to patch Node internals before the rest of the ESM graph loads. Startup commands ALSO preload it with `node --import` because a static import alone cannot instrument the ESM graph in time.
-- Shutdown order: `server.destroy()` (best-effort, warns on failure but doesn't block), then `Sentry.flush(2000)`, then `process.exit(0)` — both SIGTERM and SIGINT share the same `shutdown` fn.
+- Shutdown races `server.destroy()` against a ref'ed 25-second durability deadline. Successful unload exits 0; a timeout/failure is fatal, captured in Sentry, and exits 1 so orchestration does not mistake possible data loss for a clean stop. Both SIGTERM and SIGINT share the same path.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,6 +69,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Do not reorder the top imports — moving `./instrument.js` after `@sentry/node` or any route/express-style import defeats Sentry auto-instrumentation for this process.
 - `main().catch(...)` is the ONLY thing standing between an invalid env (thrown at `env.ts` import) and a silent crash — keep the `Sentry.captureException` + `fatal` log there so a misconfigured deploy is visible.
+- Do not `unref()` the shutdown deadline: after the HTTP listener closes it may be the only ref keeping Node alive while background document persistence recovers.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

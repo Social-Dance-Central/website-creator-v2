@@ -38,6 +38,7 @@ import {
   resolveCollabUrl,
   resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
+  COLLAB_YDOC_SCHEMA_VERSION,
 } from "@/lib/editor/yjs/collab-provider";
 import { colorForUserId } from "@/lib/editor/yjs/presence";
 
@@ -95,7 +96,7 @@ describe("fetchCollabSession", () => {
   it("opens the authenticated HTTP session and validates its authority generation", async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authorityEpoch: 9 }),
+      json: async () => ({ authorityEpoch: 9, schemaVersion: COLLAB_YDOC_SCHEMA_VERSION }),
     });
 
     await expect(fetchCollabSession({
@@ -103,7 +104,7 @@ describe("fetchCollabSession", () => {
       token: async () => "fresh-token",
       url: "wss://collab.example.com",
       fetchImpl,
-    })).resolves.toEqual({ authorityEpoch: 9 });
+    })).resolves.toEqual({ authorityEpoch: 9, schemaVersion: COLLAB_YDOC_SCHEMA_VERSION });
     expect(fetchImpl).toHaveBeenCalledWith(
       "https://collab.example.com/api/session?pageId=page%20id",
       expect.objectContaining({
@@ -117,10 +118,26 @@ describe("fetchCollabSession", () => {
   it("rejects an invalid or failed session response", async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authorityEpoch: 0 }),
+      json: async () => ({ authorityEpoch: 0, schemaVersion: COLLAB_YDOC_SCHEMA_VERSION }),
     });
     await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
       .rejects.toThrow("invalid generation");
+  });
+
+  it("rejects a server with an incompatible or absent Y.Doc schema", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ authorityEpoch: 9, schemaVersion: 4 }),
+    });
+    await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
+      .rejects.toThrow("incompatible");
+
+    fetchImpl.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ authorityEpoch: 9 }),
+    });
+    await expect(fetchCollabSession({ pageId: "p", token: "t", fetchImpl }))
+      .rejects.toThrow("incompatible");
   });
 
   it("surfaces a temporary bootstrap outage separately from authorization failure", async () => {
@@ -167,7 +184,7 @@ describe("createCollabProvider", () => {
 
     expect(instances).toHaveLength(1);
     const cfg = instances[0]!.configuration;
-    expect(cfg.name).toBe("page-uuid:7");
+    expect(cfg.name).toBe(`page-uuid:7:v${String(COLLAB_YDOC_SCHEMA_VERSION)}`);
     expect(cfg.document).toBe(doc);
     expect(cfg.token).toBe(token);
     expect(cfg.url).toBe("wss://collab.example.com");

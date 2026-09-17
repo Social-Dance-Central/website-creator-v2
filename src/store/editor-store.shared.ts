@@ -223,6 +223,8 @@ export interface CollabState {
     pageId: string;
     token: CollabToken;
     url?: string;
+    /** Remaining end-to-end bootstrap budget after caller-side authentication. */
+    timeoutMs?: number;
     user?: { id: string; email?: string | null; name?: string | null };
   }) => Promise<void>;
   /** Tear down the active provider and reset to `idle` (clears `presence`). */

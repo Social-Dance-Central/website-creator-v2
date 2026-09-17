@@ -399,6 +399,28 @@ describe("page-ydoc concurrent convergence", () => {
       .toEqual(["TWO"]);
   });
 
+  it("merges independent edits to equal primitive-list values by logical slot", () => {
+    const page = {
+      ...minimalPage,
+      sections: [makeSection({
+        id: "pricing",
+        content: { features: ["same", "same"] },
+      })],
+    } as Page;
+    const [left, right, leftVector, rightVector] = peers(page);
+    const getContent = (doc: Y.Doc) => doc.getArray<Y.Map<unknown>>("sections")
+      .get(0).get("content") as Y.Map<unknown>;
+    syncStructuredMap(getContent(left), { features: ["LEFT", "same"] });
+    syncStructuredMap(getContent(right), { features: ["same", "RIGHT"] });
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect((yDocToPage(left).sections?.[0]?.content as { features: string[] }).features)
+      .toEqual(["LEFT", "RIGHT"]);
+  });
+
   it("merges edits to different fields in top-level array items", () => {
     const page = {
       ...minimalPage,

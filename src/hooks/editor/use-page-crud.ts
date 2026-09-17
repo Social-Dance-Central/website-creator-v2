@@ -3,12 +3,15 @@ import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state
 import { toast } from "sonner";
 import { savePage as savePageQuery, SaveConflictError } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { awaitWithSignal } from "@/lib/operation-timeout";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore } from "@/store/editor-store.shared";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { Page } from "@/types";
+
+const COLLAB_LOAD_TIMEOUT_MS = 15_000;
 
 export interface UsePageCrudResult {
   isLoading: boolean;
@@ -79,7 +82,13 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       if (!collab) return;
 
       const supabase = getSupabaseClient();
-      const { data: { session } } = await supabase.auth.getSession();
+      const deadline = Date.now() + COLLAB_LOAD_TIMEOUT_MS;
+      const signal = AbortSignal.timeout(COLLAB_LOAD_TIMEOUT_MS);
+      const { data: { session } } = await awaitWithSignal(
+        supabase.auth.getSession(),
+        signal,
+        "The collaboration service did not respond. Check your connection and try again.",
+      );
       if (requestId !== loadRequestRef.current) return;
       if (!session?.access_token) {
         setError("You're signed out. Please sign in again to edit.");
@@ -109,7 +118,12 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
               : undefined,
       };
 
-      await collab.getState().connect({ pageId, token: tokenProvider, user });
+      await collab.getState().connect({
+        pageId,
+        token: tokenProvider,
+        timeoutMs: Math.max(1, deadline - Date.now()),
+        user,
+      });
       if (requestId !== loadRequestRef.current) return;
       // Fresh baseline + reset preview, mirroring loadPageIntoStore's non-content
       // side effects (the doc itself was hydrated by the server, not setPage).

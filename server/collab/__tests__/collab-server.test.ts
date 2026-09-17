@@ -11,6 +11,7 @@ import {
   extractBearerToken,
   createCollabServer,
   createPageOperationSerializer,
+  formatCollabRoomName,
   isValidPageId,
   makeFlushHandler,
   makeActiveConnectionReauthorization,
@@ -18,10 +19,12 @@ import {
   makeAuthorizePage,
   makeOnAuthenticate,
   makeOnLoadDocument,
+  makeOnChangeValidateAuthority,
   makeOnRequest,
   makeOnStoreDocument,
   makeOnTokenSync,
   FLUSH_PATH,
+  READINESS_PATH,
   type AuthorizePageFn,
   type CollabContext,
   type FlushProjectFn,
@@ -32,7 +35,7 @@ import type { ProjectionResult } from "../projection.js";
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 const AUTHORITY_EPOCH = 1;
-const ROOM_NAME = `${PAGE_ID}:${String(AUTHORITY_EPOCH)}`;
+const ROOM_NAME = formatCollabRoomName(PAGE_ID, AUTHORITY_EPOCH);
 const USER_ID = "22222222-2222-2222-2222-222222222222";
 
 // ---------------------------------------------------------------------------
@@ -69,6 +72,23 @@ describe("isValidPageId", () => {
     // Path-traversal / injection shaped room names must not pass.
     expect(isValidPageId("../../etc/passwd")).toBe(false);
     expect(isValidPageId(`${PAGE_ID}; drop table pages`)).toBe(false);
+  });
+});
+
+describe("versioned collaboration rooms", () => {
+  it("rejects pre-v5 and future wire formats before authentication", async () => {
+    const { client, getUser } = makeClient({});
+    const authenticate = makeAuthenticator(client);
+
+    await expect(authenticate({
+      token: "good-token",
+      documentName: `${PAGE_ID}:${String(AUTHORITY_EPOCH)}`,
+    })).rejects.toThrow("Unauthorized");
+    await expect(authenticate({
+      token: "good-token",
+      documentName: `${PAGE_ID}:${String(AUTHORITY_EPOCH)}:v999`,
+    })).rejects.toThrow("Unauthorized");
+    expect(getUser).not.toHaveBeenCalled();
   });
 });
 
@@ -247,7 +267,7 @@ describe("makeOnLoadDocument", () => {
     });
 
     await expect(
-      onLoadDocument({ documentName: `${PAGE_ID}:2`, document }),
+      onLoadDocument({ documentName: formatCollabRoomName(PAGE_ID, 2), document }),
     ).rejects.toThrow("Unauthorized");
     expect(document.getMap("page").get("title")).toBeUndefined();
   });
@@ -285,6 +305,25 @@ describe("makeOnStoreDocument", () => {
     const roundTrip = new Y.Doc();
     Y.applyUpdate(roundTrip, update);
     expect(roundTrip.getMap("page").get("title")).toBe("Stored Home");
+  });
+
+  it("repairs client-written authority metadata before persistence", async () => {
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const document = new Y.Doc();
+    document.getMap("__collab_authority").set("epoch", 999);
+    document.getMap("__collab_authority").set("schema_version", 999);
+
+    await makeOnStoreDocument({ persist, project: vi.fn<FlushProjectFn>(written) })({
+      documentName: ROOM_NAME,
+      document,
+    });
+
+    const [, update, epoch] = persist.mock.calls[0]!;
+    const durable = new Y.Doc();
+    Y.applyUpdate(durable, update);
+    expect(epoch).toBe(AUTHORITY_EPOCH);
+    expect(durable.getMap("__collab_authority").get("epoch")).toBe(AUTHORITY_EPOCH);
+    expect(durable.getMap("__collab_authority").get("schema_version")).toBe(5);
   });
 
   it("projects the doc into the normalized rows AFTER persisting the binary (C4a)", async () => {
@@ -416,8 +455,27 @@ describe("makeOnStoreDocument", () => {
   });
 });
 
+describe("protected Y.Doc authority metadata", () => {
+  it("repairs the document and closes the client that changed it", async () => {
+    const document = new Y.Doc();
+    document.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    document.getMap("__collab_authority").set("schema_version", 5);
+    document.getMap("__collab_authority").set("epoch", 999);
+    const close = vi.fn();
+
+    await makeOnChangeValidateAuthority()({
+      documentName: ROOM_NAME,
+      document,
+      connection: { close },
+    });
+
+    expect(document.getMap("__collab_authority").get("epoch")).toBe(AUTHORITY_EPOCH);
+    expect(close).toHaveBeenCalledWith({ code: 4400, reason: "Invalid collaboration metadata" });
+  });
+});
+
 describe("persistence failure lifecycle", () => {
-  it("keeps the last disconnected document in memory when persistence fails", async () => {
+  it("recovers and unloads the last disconnected document without a reconnect", async () => {
     const source = new Y.Doc();
     source.getMap("meta").set("id", PAGE_ID);
     let failPersistence = true;
@@ -428,11 +486,13 @@ describe("persistence failure lifecycle", () => {
       debounceMs: 0,
       client,
       load: async () => Y.encodeStateAsUpdate(source),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
       persist: async () => {
         persistAttempts += 1;
         if (failPersistence) throw new Error("database unavailable");
       },
       persistRetryDelaysMs: [0, 0],
+      persistRecoveryDelaysMs: [20],
       project: async () => ({ status: "written", version: 1 }),
       allowedOrigins: new Set(),
     });
@@ -458,11 +518,11 @@ describe("persistence failure lifecycle", () => {
     expect(server.hocuspocus.documents.get(ROOM_NAME)?.getMap("meta").get("title"))
       .toBe("Unpersisted edit");
 
-    // Make cleanup durable so this test does not intentionally leave a retained
-    // document/timer alive after proving the failure behavior.
     failPersistence = false;
-    const cleanup = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
-    await cleanup.disconnect();
+    await vi.waitFor(() => {
+      expect(server.hocuspocus.documents.has(ROOM_NAME)).toBe(false);
+    }, { timeout: 1_000 });
+    expect(persistAttempts).toBeGreaterThanOrEqual(4);
     await server.destroy();
   });
 });
@@ -775,6 +835,51 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     },
   });
 
+  it("reports database-aware readiness independently of websocket liveness", async () => {
+    const readiness = vi.fn().mockResolvedValue(undefined);
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      readiness,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set(),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({ method: "GET", url: READINESS_PATH }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(readiness).toHaveBeenCalledOnce();
+    expect(getStatus()).toBe(200);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true }));
+  });
+
+  it("returns 503 when the readiness dependency is unavailable", async () => {
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      readiness: async () => { throw new Error("database unavailable"); },
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set(),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({ method: "GET", url: READINESS_PATH }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(503);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({
+      ok: false,
+      reason: "database-unavailable",
+    }));
+  });
+
   it("bootstraps an authorized session with the persisted authority generation", async () => {
     const dependencies = requestDeps();
     const onRequest = makeOnRequest({
@@ -796,7 +901,11 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     })).rejects.toBeUndefined();
 
     expect(getStatus()).toBe(200);
-    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, authorityEpoch: AUTHORITY_EPOCH }));
+    expect(end).toHaveBeenCalledWith(JSON.stringify({
+      ok: true,
+      authorityEpoch: AUTHORITY_EPOCH,
+      schemaVersion: 5,
+    }));
   });
 
   it("returns 503 rather than misreporting a session storage failure as unauthorized", async () => {

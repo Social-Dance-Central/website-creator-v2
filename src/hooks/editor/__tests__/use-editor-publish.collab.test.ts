@@ -41,6 +41,7 @@ import { useEditorPublish } from "../use-editor-publish";
 import { createYjsEditorStore } from "@/store/editor-store.yjs";
 import { getCollabStore } from "@/store/editor-store.shared";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { useAuthStore } from "@/store/auth-store";
 import type { UseExportResult } from "../use-export";
 import type { CollabStatus } from "@/store/editor-store.shared";
 import type { Page } from "@/types";
@@ -51,7 +52,7 @@ function mockSession(accessToken: string | null) {
   vi.mocked(getSupabaseClient).mockReturnValue({
     auth: {
       getSession: vi.fn().mockResolvedValue({
-        data: { session: accessToken ? { access_token: accessToken } : null },
+        data: { session: accessToken ? { access_token: accessToken, user: { id: "user-1" } } : null },
       }),
     },
   } as never);
@@ -79,6 +80,7 @@ beforeEach(() => {
   mockFlushRepository.mockResolvedValue(undefined);
   mockGetRepository.mockResolvedValue("server-site");
   mockSession("token-abc");
+  useAuthStore.setState({ user: { id: "user-1" } as never });
   globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, version: 3 }) }) as never;
 });
 
@@ -102,8 +104,8 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(mockFlushRepository).toHaveBeenCalledWith("p");
-    expect(mockGetRepository).toHaveBeenCalledWith("p");
+    expect(mockFlushRepository).toHaveBeenCalledWith("user-1", "p", expect.any(AbortSignal));
+    expect(mockGetRepository).toHaveBeenCalledWith("user-1", "p", expect.any(AbortSignal));
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
   });
@@ -137,7 +139,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
 
     await act(async () => { await result.current.handlePublish(); });
 
-    expect(mockFlushRepository).toHaveBeenCalledWith("p");
+    expect(mockFlushRepository).toHaveBeenCalledWith("user-1", "p", expect.any(AbortSignal));
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:1234/api/flush?pageId=p&authorityEpoch=1",
       expect.objectContaining({
@@ -173,6 +175,33 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "Couldn't save the repository setting",
       { description: "admin RPC failed" },
+    );
+  });
+
+  it("stops publishing when the protected repository queue never settles", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    mockFlushRepository.mockImplementationOnce((_userId, _pageId, signal: AbortSignal) => (
+      new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => { reject(new Error("Saving the repository setting timed out")); });
+      })
+    ));
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    let publishing!: Promise<void>;
+    act(() => { publishing = result.current.handlePublish(); });
+    await vi.waitFor(() => { expect(mockFlushRepository).toHaveBeenCalledOnce(); });
+    deadline.abort();
+    await act(async () => { await publishing; });
+    timeout.mockRestore();
+
+    expect(result.current.isPublishing).toBe(false);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      "Couldn't save the repository setting",
+      { description: "Saving the repository setting timed out" },
     );
   });
 

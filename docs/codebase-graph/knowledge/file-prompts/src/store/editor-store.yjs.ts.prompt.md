@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "9c22a3607189",
+  "reviewed_hash": "7010793e1636",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="9c22a3607189" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="7010793e1636" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -127,8 +127,8 @@
 - `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
-- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation-specific provider. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches, otherwise the stale draft stays quarantined.
-- If that durable snapshot fails or IndexedDB is unavailable, page switching rejects with a visible error and retains the prior provider/document. Route disconnect makes a best-effort snapshot and always destroys the provider so unmount cannot leak a socket; the dirty-state navigation guard is the protection before unmount.
+- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches, otherwise the stale draft stays quarantined.
+- If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on timeout, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
 - Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
 - Reorder changes only each existing section map's `sort_order`; whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.

@@ -7,6 +7,8 @@ import { setRootLogger, getLogger } from "../shared/logger.js";
 import { env } from "./config/env.js";
 import { createCollabServer } from "./collab-server.js";
 
+const SHUTDOWN_DURABILITY_TIMEOUT_MS = 25_000;
+
 setRootLogger("collab");
 getLogger().info("starting collab service");
 
@@ -35,13 +37,23 @@ async function main(): Promise<void> {
 
   const shutdown = async (signal: string): Promise<void> => {
     getLogger().info({ signal }, "shutting down collab service");
+    let exitCode = 0;
     try {
-      await server.destroy();
+      await Promise.race([
+        server.destroy(),
+        new Promise<never>((_resolve, reject) => {
+          setTimeout(() => {
+            reject(new Error("Timed out waiting for collaboration documents to become durable"));
+          }, SHUTDOWN_DURABILITY_TIMEOUT_MS);
+        }),
+      ]);
     } catch (err) {
-      getLogger().warn({ err }, "collab server destroy failed during shutdown");
+      exitCode = 1;
+      getLogger().fatal({ err }, "collab shutdown could not make every document durable");
+      Sentry.captureException(err, { tags: { source: "collab-shutdown" } });
     }
     await Sentry.flush(2000);
-    process.exit(0);
+    process.exit(exitCode);
   };
   process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
   process.on("SIGINT", () => { void shutdown("SIGINT"); });

@@ -29,6 +29,7 @@ import {
 
 import type { Page, Section } from "@/types";
 
+export { COLLAB_YDOC_SCHEMA_VERSION } from "@shared/page-ydoc";
 export { normalizePageForYDoc } from "./page-normalization";
 
 /** Build a fresh `Y.Doc` from a `Page`. */

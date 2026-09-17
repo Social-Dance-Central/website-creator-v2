@@ -23,6 +23,7 @@ import {
   type PresenceUser,
 } from "@/lib/editor/yjs/presence";
 import { resolveCollabHttpUrl, resolveCollabUrl } from "@/lib/editor/yjs/collab-url";
+import { COLLAB_YDOC_SCHEMA_VERSION } from "@/lib/editor/yjs/page-ydoc";
 export {
   DEFAULT_COLLAB_URL,
   resolveCollabHttpUrl,
@@ -37,6 +38,7 @@ export {
  */
 export type CollabToken = string | (() => string) | (() => Promise<string>);
 export const COLLAB_HTTP_TIMEOUT_MS = 15_000;
+export { COLLAB_YDOC_SCHEMA_VERSION };
 
 export async function resolveCollabToken(token: CollabToken): Promise<string> {
   return typeof token === "string" ? token : await token();
@@ -72,7 +74,7 @@ export async function fetchCollabSession(options: {
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
   timeoutMs?: number;
-}): Promise<{ authorityEpoch: number }> {
+}): Promise<{ authorityEpoch: number; schemaVersion: number }> {
   const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? COLLAB_HTTP_TIMEOUT_MS);
   const signal = options.signal
     ? AbortSignal.any([options.signal, timeoutSignal])
@@ -103,13 +105,16 @@ export async function fetchCollabSession(options: {
     if (response.status === 503) throw new Error("Collaboration service is temporarily unavailable");
     throw new Error("Collaboration authentication failed");
   }
-  const body = await response.json() as { authorityEpoch?: unknown };
+  const body = await response.json() as { authorityEpoch?: unknown; schemaVersion?: unknown };
   if (typeof body.authorityEpoch !== "number"
     || !Number.isSafeInteger(body.authorityEpoch)
     || body.authorityEpoch < 1) {
     throw new Error("Collaboration service returned an invalid generation");
   }
-  return { authorityEpoch: body.authorityEpoch };
+  if (body.schemaVersion !== COLLAB_YDOC_SCHEMA_VERSION) {
+    throw new Error("This editor version is incompatible with the collaboration service. Reload to update.");
+  }
+  return { authorityEpoch: body.authorityEpoch, schemaVersion: body.schemaVersion };
 }
 
 /** Websocket connection status, mirrors Hocuspocus's `WebSocketStatus` values. */
@@ -226,7 +231,9 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
   const url = resolveCollabUrl(options.url);
   const provider = new HocuspocusProvider({
     url,
-    name: `${options.pageId}:${String(options.authorityEpoch)}`,
+    // Versioning the room name is the socket-level compatibility fence: an old
+    // client cannot enter a v5 room, and a v5 client cannot enter an old room.
+    name: `${options.pageId}:${String(options.authorityEpoch)}:v${String(COLLAB_YDOC_SCHEMA_VERSION)}`,
     document: options.doc,
     token: options.token,
     onSynced: ({ state }) => options.onSynced?.(state),

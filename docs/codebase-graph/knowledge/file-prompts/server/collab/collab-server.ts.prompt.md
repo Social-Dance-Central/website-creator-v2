@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/collab-server.ts",
-  "purpose": "Construct the Hocuspocus server with fail-closed connection and periodic message authorization, authority-epoch-aware load/store hooks, durable-first projection, and the authenticated C4b flush endpoint.",
+  "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "376efed8e341",
+  "reviewed_hash": "0ec00b109d83",
   "symbols": {
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="376efed8e341" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="0ec00b109d83" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -86,9 +86,13 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
+- [fn] withServerTimeout — Bound server-side probes without leaving a ref'ed timer behind on success. [docstring]
+- [fn] makePersistenceRecoveryScheduler (exported) — Retry failed retained documents until their latest state becomes durable. [docstring]
 - [fn] isValidPageId (exported) — True iff documentName is a strict UUID (the only valid page/room id) — checked BEFORE any DB/network call in onAuthenticate. [verified]
 - [fn] formatCollabRoomName (exported) — Format a validated page UUID and positive authority epoch as the generation-specific Hocuspocus room name. [verified]
 - [fn] parseCollabRoomName (exported) — Parse and validate a generation-specific room name into its page UUID and positive authority epoch. [verified]
+- [fn] repairAuthorityMetadata — Keep server-owned generation/schema metadata out of client control. [docstring]
+- [fn] makeOnChangeValidateAuthority (exported) — Close a client that attempted to mutate server-owned Y.Doc metadata. [docstring]
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
@@ -138,12 +142,14 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The authenticated `/api/session` bootstrap activates/loads the page and returns its authority epoch before a provider opens a room. Room names are `<page UUID>:<epoch>`; authentication verifies both edit access and the active database epoch before any Yjs sync.
+- The authenticated `/api/session` bootstrap activates/loads the page and returns both authority epoch and Y.Doc schema before a provider opens a room. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
-- onStoreDocument order is load-bearing: capture one immutable snapshot, persist those exact bytes with its authority epoch FIRST, THEN project that same snapshot. Persistence uses two bounded backoff delays and logs each failed attempt; exhausted errors must propagate so Hocuspocus keeps the document resident. A successful persist broadcasts the snapshot's state vector so clients clear offline recovery only when that durable state covers their document.
+- onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
+- `onChange` treats `__collab_authority.epoch/schema_version` as server-owned: it repairs attempted client changes and closes that connection. Store never trusts a client-provided epoch.
 - Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
+- `/health/ready` performs a bounded database query and returns 503 when durable storage is unavailable; deployment health checks use it instead of the websocket process liveness page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -151,7 +157,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <!-- SEMANTIC:BEGIN danger-zones -->
 - `onRequest`'s "handled" signal to Hocuspocus is an EMPTY `Promise.reject()` (no Error value) — a thrown Error would be truthy, get logged AND rethrown as an unhandled rejection. Preserve the empty-reject convention on both the OPTIONS and POST paths.
 - Never swallow a persistence failure inside `makeOnStoreDocument`: resolving the hook would permit the last-client disconnect to unload the server's only copy. Projection failures remain caught only because the binary is already durable.
-- Retry the same encoded update and authority epoch, and keep the delay list bounded. An unbounded retry inside the store hook would prevent shutdown/unload progress during a prolonged outage.
+- Retry the latest retained document under the trusted room epoch. Keep each store-hook retry batch bounded; the separate capped background cadence may continue while the service is live and is fenced against a deactivated/newer authority generation.
 - `resolveLiveDoc`'s direct-connection fallback (used when no client is currently connected) MUST `disconnect()` in a `finally` so the doc unloads normally; leaking it holds the room open.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -161,7 +167,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - server/collab/__tests__/collab-server.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-The real Hocuspocus lifecycle test injects repeated persistence failure, asserts bounded retries occur, and verifies the last disconnected document remains in memory and recoverable. Unit coverage also mutates the live document during persistence to prove projection uses the immutable persisted snapshot, and verifies idle revocation closes a socket.
+The real Hocuspocus lifecycle test injects repeated persistence failure, verifies the last disconnected document remains resident, then recovers and unloads it without any reconnect. Unit coverage also exercises version rejection, authority-metadata repair, database readiness, immutable persisted snapshots, and idle revocation.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

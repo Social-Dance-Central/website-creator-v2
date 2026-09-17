@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/page-ydoc.ts",
   "purpose": "Typed editor-facing wrappers for the shared Page<->Y.Doc transform, including stable section-map creation and nested reconciliation used by the Yjs store.",
   "confidence": "verified",
-  "reviewed_hash": "11465b02d28d",
+  "reviewed_hash": "75fad731b752",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Typed wrapper over the shared applyPageToYDoc: apply a Page INTO an existing doc in one transaction (clear meta map + sections array, then repopulate). Used by editor-store.yjs.ts's setPage/replacePage/updatePage.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="11465b02d28d" review_status="verified">
+<file_context path="src/lib/editor/yjs/page-ydoc.ts" language="ts" blast_radius="medium" current_hash="75fad731b752" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Thin Page/Section-typed adapters over the isomorphic shared materializer. Load-time normalization is re-exported from the separate dependency-free adapter; the default store imports that adapter directly so it does not pull Yjs into flag-off bundles.
+Thin Page/Section-typed adapters over the isomorphic shared materializer. It also re-exports the single browser/server Y.Doc schema-version constant. Load-time normalization remains separate so the default store does not pull Yjs into flag-off bundles.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -81,6 +81,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. Load-t
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - <- src/lib/editor/yjs/materialize.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

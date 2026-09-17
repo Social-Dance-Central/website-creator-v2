@@ -42,6 +42,7 @@ import {
 } from "@/lib/supabase/queries";
 import { toast } from "sonner";
 import { isCollabEditor } from "@/store/editor-store.shared";
+import { useAuthStore } from "@/store/auth-store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -53,12 +54,13 @@ interface AdvancedPanelProps {
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   const collabMode = isCollabEditor(storeApi);
+  const userId = useAuthStore((state) => state.user?.id ?? "");
   const [protectedRepository, setProtectedRepository] = useState("");
   useEffect(() => {
-    if (!collabMode) return;
+    if (!collabMode || !userId) return;
     let active = true;
     setProtectedRepository("");
-    void getPageGithubRepository(page.id)
+    void getPageGithubRepository(userId, page.id)
       .then((name) => {
         if (!active) return;
         setProtectedRepository(name);
@@ -70,7 +72,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         });
       });
     return () => { active = false; };
-  }, [collabMode, page.id]);
+  }, [collabMode, page.id, userId]);
   const githubPage = collabMode
     ? { ...page, github_repo_name: protectedRepository }
     : page;
@@ -96,20 +98,23 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             ? (updates) => {
               const name = updates.github_repo_name ?? "";
               setProtectedRepository(name);
-              stagePageGithubRepository(page.id, name);
+              if (userId) stagePageGithubRepository(userId, page.id, name);
             }
             : updatePage,
           repoStatus,
           (name) => {
             const save = collabMode
-              ? flushPageGithubRepository(page.id)
+              ? userId
+                ? flushPageGithubRepository(userId, page.id)
+                : Promise.reject(new Error("Not authenticated"))
               : setPageGithubRepository(page.id, name);
             void save.catch(async (error: unknown) => {
               toast.error("Couldn't save the repository setting", {
                 description: error instanceof Error ? error.message : "Please try again.",
               });
               try {
-                const current = await reloadPageGithubRepository(page.id, name);
+                if (!userId) return;
+                const current = await reloadPageGithubRepository(userId, page.id, name);
                 setProtectedRepository(current);
               } catch {
                 // Keep the draft visible when even the authoritative reload fails.

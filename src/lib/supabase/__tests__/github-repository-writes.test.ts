@@ -9,10 +9,13 @@ const { rpc, single } = vi.hoisted(() => ({ rpc: vi.fn(), single: vi.fn() }));
 
 vi.mock("../client", () => ({
   getSupabaseClient: () => ({
-    rpc,
+    rpc: (...args: unknown[]) => {
+      const result = rpc(...args) as Promise<unknown>;
+      return { abortSignal: () => result };
+    },
     from: () => ({
       select: () => ({
-        eq: () => ({ single }),
+        eq: () => ({ abortSignal: () => ({ single }) }),
       }),
     }),
   }),
@@ -24,6 +27,7 @@ import {
 } from "../queries";
 
 describe("protected GitHub repository write queue", () => {
+  const userId = "user-a";
   beforeEach(() => {
     vi.clearAllMocks();
     single.mockResolvedValue({ data: { github_repo_name: "" }, error: null });
@@ -38,10 +42,10 @@ describe("protected GitHub repository write queue", () => {
       .mockResolvedValue({ error: null });
     const pageId = "write-race";
 
-    stagePageGithubRepository(pageId, "first/repo");
-    const flush = flushPageGithubRepository(pageId);
+    stagePageGithubRepository(userId, pageId, "first/repo");
+    const flush = flushPageGithubRepository(userId, pageId);
     await vi.waitFor(() => { expect(rpc).toHaveBeenCalledTimes(1); });
-    stagePageGithubRepository(pageId, "latest/repo");
+    stagePageGithubRepository(userId, pageId, "latest/repo");
     releaseFirst();
     await flush;
 
@@ -60,10 +64,10 @@ describe("protected GitHub repository write queue", () => {
     rpc
       .mockResolvedValueOnce({ error: { message: "temporary failure" } })
       .mockResolvedValueOnce({ error: null });
-    stagePageGithubRepository(pageId, "owner/repo");
+    stagePageGithubRepository(userId, pageId, "owner/repo");
 
-    await expect(flushPageGithubRepository(pageId)).rejects.toThrow("temporary failure");
-    await expect(flushPageGithubRepository(pageId)).resolves.toBeUndefined();
+    await expect(flushPageGithubRepository(userId, pageId)).rejects.toThrow("temporary failure");
+    await expect(flushPageGithubRepository(userId, pageId)).resolves.toBeUndefined();
 
     expect(rpc).toHaveBeenCalledTimes(2);
   });
@@ -76,12 +80,22 @@ describe("protected GitHub repository write queue", () => {
     });
     rpc.mockResolvedValue({ error: null });
 
-    stagePageGithubRepository(pageId, "");
-    await flushPageGithubRepository(pageId);
+    stagePageGithubRepository(userId, pageId, "");
+    await flushPageGithubRepository(userId, pageId);
 
     expect(rpc).toHaveBeenCalledWith("set_page_github_repo_name", {
       p_page_id: pageId,
       p_repo_name: "",
     });
+  });
+
+  it("does not replay one account's failed draft under another account", async () => {
+    const pageId = "shared-browser-page";
+    rpc.mockResolvedValueOnce({ error: { message: "temporary failure" } });
+    stagePageGithubRepository("admin-a", pageId, "admin-a/private-draft");
+    await expect(flushPageGithubRepository("admin-a", pageId)).rejects.toThrow();
+
+    await expect(flushPageGithubRepository("admin-b", pageId)).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

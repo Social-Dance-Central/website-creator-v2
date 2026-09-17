@@ -80,7 +80,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
     ok: true,
-    json: async () => ({ authorityEpoch: 1 }),
+    json: async () => ({ authorityEpoch: 1, schemaVersion: 5 }),
   }));
   providerState.instances.length = 0;
   providerState.autoSync = true;
@@ -99,7 +99,7 @@ describe("usePageCrud — provider mode (flag ON)", () => {
 
     expect(fetchEditorPage).not.toHaveBeenCalled();
     expect(providerState.instances).toHaveLength(1);
-    expect(providerState.instances[0]!.config.name).toBe(`${PAGE_ID}:1`);
+    expect(providerState.instances[0]!.config.name).toBe(`${PAGE_ID}:1:v5`);
     // Token is passed as a function so reconnects fetch a fresh token.
     expect(typeof providerState.instances[0]!.config.token).toBe("function");
     expect(getCollabStore(store)!.getState().status).toBe("synced");
@@ -134,5 +134,25 @@ describe("usePageCrud — provider mode (flag ON)", () => {
     expect(fetchEditorPage).not.toHaveBeenCalled();
     expect(result.current.error).toMatch(/signed out/i);
     expect(getCollabStore(store)!.getState().status).toBe("idle");
+  });
+
+  it("stops loading when the authentication lookup never settles", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    vi.mocked(getSupabaseClient).mockReturnValue({
+      auth: { getSession: vi.fn(() => new Promise(() => undefined)) },
+    } as never);
+    const store = createYjsEditorStore();
+    const { result } = renderHook(() => usePageCrud(store));
+
+    let loading!: Promise<void>;
+    act(() => { loading = result.current.loadPageById(PAGE_ID); });
+    deadline.abort();
+    await act(async () => { await loading; });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.error).toMatch(/failed to load/i);
+    expect(providerState.instances).toHaveLength(0);
+    timeout.mockRestore();
   });
 });

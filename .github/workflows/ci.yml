@@ -56,10 +56,14 @@ jobs:
         run: npm run typecheck
       - name: Codebase graph freshness
         run: npm run graph:check
-      - name: Build
-        run: npm run build
-      - name: Size limit
+      - name: Build (collaboration disabled)
+        run: VITE_YJS_EDITOR=false npm run build
+      - name: Size limit (collaboration disabled)
         run: npm run size
+      - name: Build (collaboration enabled)
+        run: VITE_YJS_EDITOR=true npm run build
+      - name: Size limit (collaboration enabled)
+        run: npm run size:collab
 
   # Audit runs on its own, in parallel with `checks`. It depends on the state of
   # the public advisory database, not on this PR: a freshly published advisory
