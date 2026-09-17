@@ -1,9 +1,9 @@
 /**
  * @file canonical-origin.ts
  * @description Resolves the editor's canonical origin so the magic-link auth flow
- * always completes on ONE host. The editor is reachable on multiple hostnames
- * (a legacy `websitecreator-v2.*` host that Cloudflare 301-redirects to the
- * canonical `websitecreator.*` host). Supabase persists the session in per-origin
+ * always completes on ONE host. The editor may be reachable on more than one
+ * hostname (e.g. a retired legacy host that Cloudflare 301-redirects to the
+ * canonical one). Supabase persists the session in per-origin
  * `localStorage`; if login starts on one host and a 301 hops the browser to
  * another, the session is lost and the user is bounced to sign-in. Pinning the
  * magic-link redirect (and an on-load host guard) to this canonical origin keeps
