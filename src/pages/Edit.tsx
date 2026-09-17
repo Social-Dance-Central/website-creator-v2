@@ -53,6 +53,21 @@ export default function Edit() {
     loadPageById,
   } = usePageCrud(storeApiRef.current);
 
+  // Latch once the FIRST page load completes so subsequent page switches don't
+  // blank the whole editor behind a full-screen loader — they keep the chrome
+  // mounted and show an in-content switching overlay instead. Latching on the
+  // loading true→false transition (not on `store.page`) is deliberate: in collab
+  // mode the materialized page is transiently emptied mid-switch, which must not
+  // reset "has ever loaded".
+  const [hasEverLoaded, setHasEverLoaded] = useState(false);
+  const wasPageLoadingRef = useRef(false);
+  useEffect(() => {
+    if (wasPageLoadingRef.current && !isPageLoading && !pageError) {
+      setHasEverLoaded(true);
+    }
+    wasPageLoadingRef.current = isPageLoading;
+  }, [isPageLoading, pageError]);
+
   const refreshPages = useCallback(async () => {
     try { setPages(await fetchEditorPages(true)); }
     catch { toast.error("Could not load the page list. Please try again."); }
@@ -143,7 +158,9 @@ export default function Edit() {
     }
   }, [navigate, refreshPages]);
 
-  if (!isAuthChecked || isPageLoading) {
+  // Full-screen loader only for the INITIAL load. Once a page has loaded, a
+  // switch keeps the editor mounted (see `isSwitchingPage` below).
+  if (!isAuthChecked || (isPageLoading && !hasEverLoaded)) {
     return <LoadingScreen message="Loading editor..." />;
   }
 
@@ -187,6 +204,7 @@ export default function Edit() {
           pages={pages}
           onSelectPage={handleSelectPage}
           onCreatePage={() => { void handleCreatePage(); }}
+          isSwitchingPage={isPageLoading}
           skipBackupRecovery={skipBackupRecovery}
           onBackupRecoveryResolved={onBackupRecoveryResolved}
         />

@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
 import { pageToYDoc, yDocToPage } from "../../shared/page-ydoc.js";
 
-import { loadOrHydrateYDoc, persistYDoc } from "../document-persistence.js";
+import { loadOrHydrateYDoc, persistYDoc, resolveSessionAuthority } from "../document-persistence.js";
 
 // ---------------------------------------------------------------------------
 // Stateful Supabase service-role mock
@@ -274,6 +274,63 @@ describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)"
       p_expected_authority_epoch: null,
       p_schema_version: 6,
     });
+  });
+});
+
+describe("resolveSessionAuthority", () => {
+  it("returns the column generation on the warm path without loading/decoding the doc", async () => {
+    const { client, rpc, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      // Deliberately NOT a decodable Y.Doc: the warm path must never decode it.
+      ydoc: "\\xdeadbeef",
+      active: true,
+      authority_epoch: 3,
+      schema_version: 6,
+    });
+
+    const result = await resolveSessionAuthority(PAGE_ID, client);
+
+    expect(result).toEqual({ authorityEpoch: 3, schemaVersion: 6 });
+    // No hydration/migration RPCs — a single indexed column read.
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("hydrates + activates a cold page, then reports its fresh generation", async () => {
+    const fixture = makeRpcFullPage();
+    const { client, rpc } = makeStatefulClient({
+      rpcResult: { data: fixture, error: null },
+    });
+
+    const result = await resolveSessionAuthority(PAGE_ID, client);
+
+    expect(result).toEqual({ authorityEpoch: 1, schemaVersion: 6 });
+    expect(rpc).toHaveBeenCalledWith("get_full_page_service", { p_page_id: PAGE_ID });
+    expect(rpc).toHaveBeenCalledWith("activate_page_collaboration", expect.objectContaining({
+      p_page_id: PAGE_ID,
+    }));
+  });
+
+  it("migrates a stale-schema active row and returns the bumped generation", async () => {
+    const fixture = makeRpcFullPage();
+    const appPage = rpcResponseToAppPage({ ...fixture, blog_posts: [] });
+    const legacyDoc = pageToYDoc(appPage);
+    legacyDoc.getMap("__collab_authority").set("schema_version", 5);
+    const legacyUpdate = Y.encodeStateAsUpdate(legacyDoc);
+    const { client, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: `\\x${Buffer.from(legacyUpdate).toString("hex")}`,
+      active: true,
+      authority_epoch: 1,
+      schema_version: 5,
+    });
+
+    const result = await resolveSessionAuthority(PAGE_ID, client);
+
+    expect(result).toEqual({ authorityEpoch: 2, schemaVersion: 6 });
+    expect(rows.get(PAGE_ID)?.schema_version).toBe(6);
+    expect(rows.get(PAGE_ID)?.authority_epoch).toBe(2);
   });
 });
 

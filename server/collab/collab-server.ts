@@ -38,6 +38,7 @@ import {
   getYDocAuthorityEpoch,
   loadOrHydrateYDoc,
   persistYDoc,
+  resolveSessionAuthority,
 } from "./document-persistence.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
 import { getLogger } from "../shared/logger.js";
@@ -68,6 +69,15 @@ export interface AuthenticatedPresence {
 
 /** Signature of the C3a hydrate/load fn — injectable for tests. */
 export type LoadDocumentFn = (pageId: string, signal?: AbortSignal) => Promise<Uint8Array>;
+/**
+ * Signature of the lightweight `/api/session` authority resolver — returns the
+ * room generation without loading/decoding the whole Y.Doc on the warm path.
+ * Injectable for tests.
+ */
+export type ResolveSessionAuthorityFn = (
+  pageId: string,
+  signal?: AbortSignal,
+) => Promise<{ authorityEpoch: number; schemaVersion: number }>;
 /** Signature of the C3a persist fn — injectable for tests. */
 export type PersistDocumentFn = (
   pageId: string,
@@ -1179,6 +1189,7 @@ export function makeOnRequest(deps: {
   authorizePage: AuthorizePageFn;
   getActiveAuthorityEpoch: GetAuthorityEpochFn;
   load: LoadDocumentFn;
+  resolveSessionAuthority: ResolveSessionAuthorityFn;
   persist: PersistDocumentFn;
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
@@ -1193,6 +1204,7 @@ export function makeOnRequest(deps: {
     authorizePage,
     getActiveAuthorityEpoch,
     load,
+    resolveSessionAuthority,
     persist,
     project,
     serialize,
@@ -1304,18 +1316,20 @@ export function makeOnRequest(deps: {
       let httpStatus = 200;
       let body: string;
       try {
-        const bytes = await withServerDeadline(
-          (signal) => load(pageId, signal),
+        // Resolve the room generation WITHOUT loading + decoding the whole Y.Doc
+        // on the warm path: the epoch is an indexed column and is the same value
+        // the WS onAuthenticate/onLoadDocument checks already trust. A cold or
+        // stale-schema page still falls through to a full hydrate/migrate inside
+        // resolveSessionAuthority.
+        const { authorityEpoch, schemaVersion } = await withServerDeadline(
+          (signal) => resolveSessionAuthority(pageId, signal),
           operationTimeoutMs,
-          "session document load",
+          "session authority resolve",
         );
-        const snapshot = new Y.Doc();
-        Y.applyUpdate(snapshot, bytes);
-        const authorityEpoch = getYDocAuthorityEpoch(snapshot);
         body = JSON.stringify({
           ok: true,
           authorityEpoch,
-          schemaVersion: CURRENT_YDOC_SCHEMA_VERSION,
+          schemaVersion,
         });
       } catch (err) {
         getLogger().error({ pageId, err }, "collab session bootstrap failed");
@@ -1384,6 +1398,11 @@ export interface CreateCollabServerOptions {
   load?: LoadDocumentFn;
   /** Read the active authority generation without activating an inactive page. */
   getActiveAuthorityEpoch?: GetAuthorityEpochFn;
+  /**
+   * Resolve the `/api/session` room generation without decoding the whole Y.Doc
+   * on the warm path. Defaults to {@link resolveSessionAuthority}.
+   */
+  resolveSessionAuthority?: ResolveSessionAuthorityFn;
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
   /** Bounded retry delays for transient Y.Doc persistence failures. */
@@ -1445,6 +1464,9 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   const getActiveAuthorityEpoch = options.getActiveAuthorityEpoch
     ?? ((pageId: string, signal?: AbortSignal) =>
       getActiveYDocAuthorityEpoch(pageId, client, signal));
+  const resolveSessionAuthorityFn = options.resolveSessionAuthority
+    ?? ((pageId: string, signal?: AbortSignal) =>
+      resolveSessionAuthority(pageId, client, signal));
   const persist = options.persist
     ?? ((pageId: string, update: Uint8Array, authorityEpoch: number, signal?: AbortSignal) =>
       persistYDoc(pageId, update, authorityEpoch, client, signal));
@@ -1576,6 +1598,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       authorizePage,
       getActiveAuthorityEpoch,
       load,
+      resolveSessionAuthority: resolveSessionAuthorityFn,
       persist,
       project: flushProject,
       serialize,

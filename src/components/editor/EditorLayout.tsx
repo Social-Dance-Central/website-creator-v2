@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Loader2, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
 import { useAutosave } from "@/hooks/editor/use-autosave";
@@ -96,9 +96,15 @@ interface EditorLayoutProps {
   skipBackupRecovery?: boolean;
   /** No candidate needs recovery, or the user has restored/discarded it. */
   onBackupRecoveryResolved?: () => void;
+  /**
+   * A page switch is in flight (a page has already loaded once). Keeps the chrome
+   * mounted and overlays the content area with a loading state instead of the
+   * full-screen loader — so switching pages feels instant rather than a reload.
+   */
+  isSwitchingPage?: boolean;
 }
 
-export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skipBackupRecovery = false, onBackupRecoveryResolved }: EditorLayoutProps) {
+export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSwitchingPage = false, skipBackupRecovery = false, onBackupRecoveryResolved }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
   // Chrome light/dark theme (§3.4D). Read synchronously from the persisted store so
@@ -425,7 +431,19 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
       </div>
 
       {/* Main content area */}
-      <div className="flex flex-1 overflow-hidden min-h-0">
+      <div className="relative flex flex-1 overflow-hidden min-h-0">
+        {isSwitchingPage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute inset-0 z-40 flex items-center justify-center bg-background/70 backdrop-blur-sm"
+          >
+            <div className="flex items-center gap-3 text-sm text-chrome-ink-3">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span>Loading page…</span>
+            </div>
+          </div>
+        )}
         {/* Desktop: resizable panels */}
         <div className="hidden lg:flex h-full w-full">
           <ResizablePanelGroup
