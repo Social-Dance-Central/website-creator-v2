@@ -292,6 +292,44 @@ describe("handleGenerateImageVariants", () => {
     metadataSpy.mockRestore();
   });
 
+  // The per-image plan is up to 21 writes; firing them all at once saturated the
+  // R2 socket pool and produced the "@smithy/node-http-handler … did not establish
+  // a connection" TimeoutError under a bulk backfill. Uploads are now batched to
+  // IO_BATCH_SIZE (6) so the concurrent PutObject fan-out is bounded.
+  it("bounds the concurrent upload fan-out (never more than 6 in flight)", async () => {
+    const body = await makeImage(4000, 2600); // full ladder → 21 writes
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    let inFlight = 0;
+    let maxInFlight = 0;
+    putMediaObjectMock.mockImplementation(async () => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight -= 1;
+    });
+
+    await handleGenerateImageVariants("pages/abc/hero.jpg");
+
+    // All 21 rungs were uploaded, but never more than a batch's worth at once.
+    expect(putMediaObjectMock.mock.calls.length).toBe(21);
+    expect(maxInFlight).toBeLessThanOrEqual(6);
+  }, 30000);
+
+  it("propagates a mid-batch upload rejection so pg-boss retries the job", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+    putMediaObjectMock.mockImplementation((key: string) =>
+      key.endsWith("__w900.v2.avif")
+        ? Promise.reject(new Error("R2 write failed"))
+        : Promise.resolve(undefined),
+    );
+
+    await expect(
+      handleGenerateImageVariants("pages/abc/DSC05094.jpg"),
+    ).rejects.toThrow("R2 write failed");
+  });
+
   it("skips (does NOT retry) when the source object is missing (NoSuchKey)", async () => {
     const err = Object.assign(new Error("The specified key does not exist."), {
       name: "NoSuchKey",

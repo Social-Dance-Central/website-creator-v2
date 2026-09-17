@@ -204,8 +204,21 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
     });
   }
 
-  // Idempotent: skip rungs already present (checks run in parallel).
-  const present = await Promise.all(plan.map((w) => mediaObjectExists(w.variantKey)));
+  // Cap simultaneous R2 round-trips per image. A single image plans up to 21
+  // writes; firing all their existence checks / uploads at once (unbounded
+  // Promise.all) — multiplied by VARIANT_WORKER_CONCURRENCY pollers × replicas —
+  // saturates the S3 client's socket pool, so new connections can't be dialed
+  // inside connectionTimeout ("@smithy/node-http-handler ... did not establish a
+  // connection"). 6 keeps the fan-out socket-pool-friendly (same chunked-batch
+  // idiom as ENCODE_BATCH_SIZE below and generate-export.ts's uploads).
+  const IO_BATCH_SIZE = 6;
+
+  // Idempotent: skip rungs already present (checks batched to bound fan-out).
+  const present: boolean[] = [];
+  for (let i = 0; i < plan.length; i += IO_BATCH_SIZE) {
+    const batch = plan.slice(i, i + IO_BATCH_SIZE);
+    present.push(...(await Promise.all(batch.map((w) => mediaObjectExists(w.variantKey)))));
+  }
   const todo = plan.filter((_, i) => !present[i]);
   const skipped = plan.length - todo.length;
 
@@ -227,14 +240,20 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
     );
   }
 
-  // Upload every planned write (each reuses its shared encoded buffer), parallel.
-  await Promise.all(
-    todo.map(async (w) => {
-      const buf = encoded.get(w.encodeKey);
-      if (!buf) throw new Error(`[generate-image-variants] missing encode ${w.encodeKey}`);
-      await putMediaObject(w.variantKey, buf, w.contentType);
-    }),
-  );
+  // Upload every planned write (each reuses its shared encoded buffer), batched
+  // to IO_BATCH_SIZE so the per-image PutObject fan-out stays within the R2
+  // socket pool. A rejected upload still fails the whole job → pg-boss retries;
+  // already-uploaded rungs are skipped on the next attempt (idempotent).
+  for (let i = 0; i < todo.length; i += IO_BATCH_SIZE) {
+    const batch = todo.slice(i, i + IO_BATCH_SIZE);
+    await Promise.all(
+      batch.map(async (w) => {
+        const buf = encoded.get(w.encodeKey);
+        if (!buf) throw new Error(`[generate-image-variants] missing encode ${w.encodeKey}`);
+        await putMediaObject(w.variantKey, buf, w.contentType);
+      }),
+    );
+  }
 
   getLogger().info(
     { key, origWidth, wrote: todo.length, skipped },
