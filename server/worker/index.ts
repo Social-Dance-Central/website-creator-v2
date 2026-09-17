@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, QUEUES, queuePolicy, queueRowPolicy, type QueueName } from "../shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queueRowPolicy, type QueueName } from "../shared/queue-policy.js";
 import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
 // Keep the import for direct callers; a static import alone cannot instrument ESM.
@@ -284,28 +284,19 @@ if (!envResult.success) {
       // Register job handlers
       await boss.work(
         QUEUES.generateExport,
+        // Poll faster than pg-boss's 2s default. Publish is user-initiated and
+        // low-volume, so a tighter interval cuts enqueue→start latency with no
+        // meaningful extra pooler load. Push now runs INLINE inside this job (see
+        // generate-export.ts) rather than as a second queued hand-off, so this is
+        // the only publish poll on the critical path.
+        { pollingIntervalSeconds: 1 },
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { jobId: string };
             await runWithLogger({ jobId: data.jobId, queue: QUEUES.generateExport }, async () => {
               getLogger().info("processing generate-export job");
               try {
-                // Reuse THIS worker's already-open pg-boss pool to enqueue the
-                // push-to-github hand-off, instead of the job opening a second pool
-                // (of up to 10 connections) mid-run. The "push-to-github" queue is
-                // already created above.
-                //
-                // singletonKey + the queue's `short` policy dedupe the hand-off:
-                // if this generate-export job is retried (or expires mid-run and
-                // is re-activated), the second send collides with the still-queued
-                // push and is dropped instead of racing it. NEVER send this queue
-                // without a singletonKey — see queueRowPolicy's gotcha.
-                await handleGenerateExport(data.jobId, (payload) =>
-                  boss.send(QUEUES.pushToGitHub, payload, {
-                    ...queuePolicy(QUEUES.pushToGitHub),
-                    singletonKey: data.jobId,
-                  }),
-                );
+                await handleGenerateExport(data.jobId);
               } catch (err) {
                 getLogger().error({ err }, "generate-export job failed");
                 Sentry.captureException(err, { tags: { job: QUEUES.generateExport, jobId: data.jobId } });
@@ -321,6 +312,11 @@ if (!envResult.success) {
         },
       );
 
+      // DRAIN-ONLY: generate-export now pushes inline, so nothing enqueues this
+      // queue anymore. The worker keeps consuming it so any push-to-github jobs
+      // still queued across a deploy (enqueued by the previous generate-export)
+      // finish via the old R2-artifact path. Safe to remove once no such jobs
+      // can remain in the queue.
       await boss.work(
         QUEUES.pushToGitHub,
         async (jobs) => {
