@@ -243,38 +243,40 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     const toOrder = (raw: unknown, physicalIndex: number): number =>
       typeof raw === "number" && Number.isFinite(raw) ? raw : physicalIndex;
     /**
-     * Densify `sort_order` to 0..n-1 while PRESERVING the current logical order
-     * (sort by the existing `sort_order`, not by physical position). Called after
-     * a structural insert/delete so a fractional insert-slot collapses back to
-     * dense integers WITHOUT reverting a prior drag-reorder — the bug that a
-     * physical-index reindex reintroduced.
+     * Allocate stable fractional slots AFTER `afterSectionId`. Structural edits
+     * must only write the new maps: renumbering survivors races a peer's reorder
+     * registers and can silently discard that peer's ordering intent.
      */
-    const reindex = (): void => {
+    const ordersAfter = (afterSectionId: string | undefined, count: number): number[] => {
+      if (count <= 0) return [];
       const ordered = ysections
         .toArray()
-        .map((sy, i) => ({ sy, order: toOrder(sy.get("sort_order"), i) }))
-        .sort((a, b) => a.order - b.order);
-      ordered.forEach(({ sy }, i) => {
-        if (sy.get("sort_order") !== i) sy.set("sort_order", i);
-      });
-    };
-    /**
-     * The `sort_order` for a section inserted AFTER `afterSectionId` (or appended
-     * when absent/not found): a fractional slot right after the target's current
-     * order, so the following {@link reindex} places it correctly regardless of
-     * physical position.
-     */
-    const orderAfter = (afterSectionId?: string): number => {
-      if (afterSectionId !== undefined) {
-        const idx = findIndex(afterSectionId);
-        if (idx !== -1) return toOrder(ysections.get(idx).get("sort_order"), idx) + 0.5;
+        .map((sy, physicalIndex) => ({
+          id: String(sy.get("id")),
+          order: toOrder(sy.get("sort_order"), physicalIndex),
+          physicalIndex,
+        }))
+        .sort((left, right) => left.order - right.order
+          || left.physicalIndex - right.physicalIndex);
+      const targetIndex = afterSectionId === undefined
+        ? -1
+        : ordered.findIndex(({ id }) => id === afterSectionId);
+      const target = targetIndex === -1 ? undefined : ordered[targetIndex];
+      if (target) {
+        const lower = target.order;
+        const upper = ordered[targetIndex + 1]?.order;
+        if (upper !== undefined && upper > lower) {
+          return Array.from({ length: count }, (_, index) => {
+            const candidate = lower + ((upper - lower) * (index + 1)) / (count + 1);
+            // After extreme repeated insertion IEEE-754 may have no value in the
+            // gap. Equal ranks still converge via the physical Y.Array tiebreak.
+            return candidate > lower && candidate < upper ? candidate : lower;
+          });
+        }
+        return Array.from({ length: count }, (_, index) => lower + index + 1);
       }
-      let max = -1;
-      for (let i = 0; i < ysections.length; i++) {
-        const o = toOrder(ysections.get(i).get("sort_order"), i);
-        if (o > max) max = o;
-      }
-      return max + 1;
+      const max = ordered.at(-1)?.order ?? -1;
+      return Array.from({ length: count }, (_, index) => max + index + 1);
     };
     /** After a local edit: split the undo item, cap history, sync façade, dirty. */
     const commitLocalEdit = (): void => {
@@ -332,12 +334,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         doc.transact(() => {
           // Placement is LOGICAL via sort_order (physical position is irrelevant
           // — the materializer orders by sort_order). Slot right after the target.
-          const order = orderAfter(afterSectionId);
+          const [order = 0] = ordersAfter(afterSectionId, 1);
           const newSection = createNewSection(type, Math.floor(order), overrides);
           const ymap = sectionToYMap(newSection);
           ymap.set("sort_order", order);
           ysections.push([ymap]);
-          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -347,7 +348,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         doc.transact(() => {
           const idx = findIndex(sectionId);
           if (idx !== -1) ysections.delete(idx, 1);
-          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -363,11 +363,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           copy.id = crypto.randomUUID();
           copy.label = `${original.label} (copy)`;
           newId = copy.id;
-          // Slot the copy right AFTER the original in LOGICAL order (sort_order),
-          // independent of physical position; reindex densifies afterward.
-          copy.sort_order = toOrder(ysections.get(idx).get("sort_order"), idx) + 0.5;
+          // Slot the copy after the original without rewriting any survivor.
+          const [copyOrder = toOrder(ysections.get(idx).get("sort_order"), idx) + 1] =
+            ordersAfter(sectionId, 1);
+          copy.sort_order = copyOrder;
           ysections.push([sectionToYMap(copy)]);
-          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
         return newId;
@@ -494,7 +494,6 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             .map(({ index }) => index)
             .sort((a, b) => b - a);
           for (const index of deleteIndexes) ysections.delete(index, 1);
-          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -531,15 +530,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             return copy;
           });
 
-          // Slot the copies right AFTER the original node in LOGICAL order
-          // (sort_order), grouped together; physical position is irrelevant and
-          // reindex densifies afterward.
-          const baseOrder =
-            typeof original.sort_order === "number" ? original.sort_order : idx;
-          nodeCopy.sort_order = baseOrder + 0.5;
-          childCopies.forEach((c, k) => { c.sort_order = baseOrder + 0.5 + (k + 1) * 0.001; });
+          // Slot the copies after the original node without renumbering any
+          // existing map, which would race a concurrent reorder.
+          const orders = ordersAfter(nodeId, childCopies.length + 1);
+          nodeCopy.sort_order = orders[0] ?? original.sort_order;
+          childCopies.forEach((copy, index) => {
+            copy.sort_order = orders[index + 1] ?? nodeCopy.sort_order;
+          });
           ysections.push([nodeCopy, ...childCopies].map(sectionToYMap));
-          reindex();
         }, LOCAL_ORIGIN);
         commitLocalEdit();
         return newNodeId;

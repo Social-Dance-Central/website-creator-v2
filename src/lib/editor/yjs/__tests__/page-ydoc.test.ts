@@ -247,6 +247,21 @@ describe("applyPageToYDoc replaces prior contents", () => {
     expect((content.get("items") as Y.Array<unknown>).get(0)).toBe(firstItem);
     expect((firstItem as Y.Map<unknown>).get("text")).toBe("Edited");
   });
+
+  it("densifies fractional collaboration ranks before returning a database-facing page", () => {
+    const doc = pageToYDoc({
+      ...minimalPage,
+      sections: [
+        makeSection({ id: "a", sort_order: 0 }),
+        makeSection({ id: "inserted", sort_order: 0.5 }),
+        makeSection({ id: "b", sort_order: 1 }),
+      ],
+    } as Page);
+
+    const page = yDocToPage(doc);
+    expect(page.sections?.map((section) => section.id)).toEqual(["a", "inserted", "b"]);
+    expect(page.sections?.map((section) => section.sort_order)).toEqual([0, 1, 2]);
+  });
 });
 
 describe("page-ydoc concurrent convergence", () => {
@@ -317,6 +332,46 @@ describe("page-ydoc concurrent convergence", () => {
     expect(yDocToPage(left)).toEqual(yDocToPage(right));
     expect(yDocToPage(left).translations?.es?.sections?.s1?.content?.heading).toBe("Edit one");
     expect(yDocToPage(left).translations?.es?.sections?.s2?.content?.heading).toBe("Edit two");
+  });
+
+  it("preserves a translated item edit concurrent with reordering a legacy id-less list", () => {
+    const normalized = normalizePageForYDoc({
+      ...minimalPage,
+      translations: {
+        es: {
+          sections: {
+            s1: { content: { items: [{ title: "one" }, { title: "two" }] } },
+          },
+        },
+      },
+      sections: [makeSection({ id: "s1" })],
+    } as Page);
+    const [left, right, leftVector, rightVector] = peers(normalized);
+    const getTranslatedItems = (doc: Y.Doc) => {
+      const translations = doc.getMap("meta").get("translations") as Y.Map<unknown>;
+      const locale = translations.get("es") as Y.Map<unknown>;
+      const sections = locale.get("sections") as Y.Map<unknown>;
+      const section = sections.get("s1") as Y.Map<unknown>;
+      const content = section.get("content") as Y.Map<unknown>;
+      return content.get("items") as Y.Array<Y.Map<unknown>>;
+    };
+    getTranslatedItems(left).toArray().find((item) => item.get("title") === "two")!
+      .set("title", "TWO");
+
+    const reordered = JSON.parse(JSON.stringify(yDocToPage(right).translations)) as {
+      es: { sections: { s1: { content: { items: unknown[] } } } };
+    };
+    reordered.es.sections.s1.content.items.reverse();
+    syncStructuredMap(right.getMap("meta").get("translations") as Y.Map<unknown>, reordered);
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    const items = yDocToPage(left).translations?.es?.sections?.s1?.content?.items as
+      Array<{ id: string; title: string }>;
+    expect(items.map((item) => item.title)).toEqual(["TWO", "one"]);
+    expect(items.every((item) => typeof item.id === "string")).toBe(true);
   });
 
   it("merges edits to different stable-id content array items", () => {
@@ -520,6 +575,13 @@ describe("pre-hydration normalization", () => {
       owner_id: "owner-1",
       social_links: [{ platform: "instagram", url: "https://instagram.com/x" }],
       footer_links: [{ label: "Terms", type: "url", target: "/terms" }],
+      translations: {
+        es: {
+          sections: {
+            translated: { content: { items: [{ title: "Translated item" }] } },
+          },
+        },
+      },
       sections: [makeSection({
         content: {
           enhancedGalleryImages: [{ url: "image.jpg" }],
@@ -533,6 +595,9 @@ describe("pre-hydration normalization", () => {
     const content = normalized.sections?.[0]?.content as Record<string, Array<{ id?: string }>>;
     expect(content.enhancedGalleryImages?.[0]?.id).toEqual(expect.any(String));
     expect(content.files?.[0]?.id).toEqual(expect.any(String));
+    const translatedItems = normalized.translations?.es?.sections?.translated?.content?.items as
+      Array<{ id?: string }>;
+    expect(translatedItems[0]?.id).toEqual(expect.any(String));
   });
 
   it("keeps the protected GitHub repository outside the shared Y.Doc", () => {

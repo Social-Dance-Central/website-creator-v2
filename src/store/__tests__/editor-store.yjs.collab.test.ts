@@ -361,6 +361,58 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(leftImages.find((image) => image.id === "image-a")?.caption).toBe("edited-a");
   });
 
+  it("preserves a section reorder concurrent with deleting another section", async () => {
+    const leftStore = createYjsEditorStore();
+    const rightStore = createYjsEditorStore();
+    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(2);
+    const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
+    const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
+    const seed = Y.encodeStateAsUpdate(pageToYDoc(pageWith("page-A", ["a", "b", "c"])));
+    Y.applyUpdate(leftDoc, seed);
+    Y.applyUpdate(rightDoc, seed);
+
+    leftStore.getState().reorderSections(["c", "a", "b"]);
+    rightStore.getState().removeSection("b");
+    const leftDelta = Y.encodeStateAsUpdate(leftDoc);
+    const rightDelta = Y.encodeStateAsUpdate(rightDoc);
+    Y.applyUpdate(leftDoc, rightDelta);
+    Y.applyUpdate(rightDoc, leftDelta);
+
+    expect(leftStore.getState().page?.sections?.map((section) => section.id)).toEqual(["c", "a"]);
+    expect(rightStore.getState().page?.sections?.map((section) => section.id)).toEqual(["c", "a"]);
+  });
+
+  it("does not let a concurrent insertion rewrite the reordered survivors", async () => {
+    const leftStore = createYjsEditorStore();
+    const rightStore = createYjsEditorStore();
+    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(2);
+    const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
+    const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
+    const seed = Y.encodeStateAsUpdate(pageToYDoc(pageWith("page-A", ["a", "b", "c"])));
+    Y.applyUpdate(leftDoc, seed);
+    Y.applyUpdate(rightDoc, seed);
+
+    leftStore.getState().reorderSections(["c", "a", "b"]);
+    rightStore.getState().addSection("about", "a");
+    const insertedId = rightStore.getState().page?.sections
+      ?.find((section) => !["a", "b", "c"].includes(section.id))?.id;
+    expect(insertedId).toBeTruthy();
+    const leftDelta = Y.encodeStateAsUpdate(leftDoc);
+    const rightDelta = Y.encodeStateAsUpdate(rightDoc);
+    Y.applyUpdate(leftDoc, rightDelta);
+    Y.applyUpdate(rightDoc, leftDelta);
+
+    const leftOrder = leftStore.getState().page?.sections?.map((section) => section.id) ?? [];
+    const rightOrder = rightStore.getState().page?.sections?.map((section) => section.id) ?? [];
+    expect(leftOrder).toEqual(rightOrder);
+    expect(leftOrder).toContain(insertedId);
+    expect(leftOrder.filter((id) => id !== insertedId)).toEqual(["c", "a", "b"]);
+  });
+
   it("rejects an initial connection that never syncs instead of loading forever", async () => {
     vi.useFakeTimers();
     const store = createYjsEditorStore();

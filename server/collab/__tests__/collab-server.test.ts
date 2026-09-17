@@ -5,7 +5,7 @@ import { describe, it, expect, vi } from "vitest";
 import * as Y from "yjs";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Hocuspocus } from "@hocuspocus/server";
+import type { Connection, Document, Hocuspocus } from "@hocuspocus/server";
 
 import {
   extractBearerToken,
@@ -26,6 +26,7 @@ import {
   makeOnTokenSync,
   FLUSH_PATH,
   READINESS_PATH,
+  DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
   type AuthorizePageFn,
   type CollabContext,
   type FlushProjectFn,
@@ -264,6 +265,76 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
     });
 
     expect(states.get(7)).toEqual({ user: PRESENCE, cursor: 3 });
+  });
+
+  it("binds one awareness client id and rejects a later id change", async () => {
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+    const handle = makeBeforeHandleAwareness();
+    await handle({ context, states: new Map([[7, { cursor: 1 }]]) });
+
+    expect(context.awarenessClientId).toBe(7);
+    await expect(handle({ context, states: new Map([[8, { cursor: 2 }]]) }))
+      .rejects.toThrow("Unauthorized");
+  });
+
+  it("rejects multi-id updates and another connection's client id", async () => {
+    const handle = makeBeforeHandleAwareness();
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: 0,
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+    await expect(handle({
+      context,
+      states: new Map([[7, {}], [8, {}]]),
+    })).rejects.toThrow("Unauthorized");
+
+    const owner = {} as Connection<CollabContext>;
+    const attacker = {} as Connection<CollabContext>;
+    const clients = new Map<Connection<CollabContext>, Set<number>>([
+      [owner, new Set([7])],
+      [attacker, new Set()],
+    ]);
+    const document = {
+      getClients: (connection: Connection<CollabContext>) => clients.get(connection) ?? new Set(),
+      getConnections: () => [owner, attacker],
+    } as unknown as Document;
+
+    await expect(handle({
+      context,
+      document,
+      connection: attacker,
+      states: new Map([[7, { cursor: 3 }]]),
+    })).rejects.toThrow("Unauthorized");
+  });
+});
+
+describe("createCollabServer websocket limits", () => {
+  it("sets a bounded websocket payload instead of inheriting the 100 MB default", () => {
+    const { client } = makeClient({});
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      client,
+      load: async () => new Uint8Array(),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      persist: async () => undefined,
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+
+    expect(server.configuration.websocketOptions?.maxPayload)
+      .toBe(DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES);
   });
 });
 

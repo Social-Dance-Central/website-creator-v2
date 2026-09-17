@@ -85,6 +85,29 @@ function stablePageItemIds(page: NormalizedPageLike): NormalizedPageLike {
   return next;
 }
 
+/** Backfill the same stable list-item identities inside locale section overrides. */
+function stableTranslationItemIds(page: NormalizedPageLike): NormalizedPageLike {
+  const translations = page.translations;
+  if (!isRecord(translations)) return page;
+  let nextTranslations = translations;
+  for (const [locale, translation] of Object.entries(translations)) {
+    if (!isRecord(translation) || !isRecord(translation.sections)) continue;
+    const sections = translation.sections;
+    let nextSections = sections;
+    for (const [sectionId, section] of Object.entries(sections)) {
+      if (!isRecord(section) || !isRecord(section.content)) continue;
+      const content = stableItemIds(section.content);
+      if (content === section.content) continue;
+      if (nextSections === sections) nextSections = { ...sections };
+      nextSections[sectionId] = { ...section, content };
+    }
+    if (nextSections === sections) continue;
+    if (nextTranslations === translations) nextTranslations = { ...translations };
+    nextTranslations[locale] = { ...translation, sections: nextSections };
+  }
+  return nextTranslations === translations ? page : { ...page, translations: nextTranslations };
+}
+
 function quarantineSection(raw: unknown, index: number): NormalizedSectionLike {
   const obj = isRecord(raw) ? raw : {};
   const content = isRecord(obj.content) ? obj.content : {};
@@ -192,9 +215,12 @@ function normalizeSections(rawSections: unknown[]): NormalizedSectionLike[] {
 /** Normalize legacy nodes/item ids and losslessly quarantine unusable sections. */
 export function normalizePageForYDoc(page: NormalizedPageLike): NormalizedPageLike {
   const withPageItemIds = stablePageItemIds(page);
-  if (!Array.isArray(withPageItemIds.sections)) return { ...withPageItemIds, sections: [] };
-  const sections = normalizeSections(withPageItemIds.sections);
-  return sections === withPageItemIds.sections
-    ? withPageItemIds
-    : { ...withPageItemIds, sections };
+  const withTranslationItemIds = stableTranslationItemIds(withPageItemIds);
+  if (!Array.isArray(withTranslationItemIds.sections)) {
+    return { ...withTranslationItemIds, sections: [] };
+  }
+  const sections = normalizeSections(withTranslationItemIds.sections);
+  return sections === withTranslationItemIds.sections
+    ? withTranslationItemIds
+    : { ...withTranslationItemIds, sections };
 }

@@ -517,14 +517,19 @@ export function yDocToPage(doc: Y.Doc): PageLike {
   // `sections` is always emitted as an array: the store's setPage always receives
   // one (rpcResponseToAppPage never omits it), and an absent-vs-empty sections
   // list is digest-identical under appPageToDbWrites (`appPage.sections ?? []`).
-  page[SECTIONS_KEY] = sections
+  const orderedSections = sections
     .map((sy, index) => ({ section: yMapToSection(sy), index }))
     .sort((a, b) => {
       const aOrder = typeof a.section.sort_order === "number" ? a.section.sort_order : a.index;
       const bOrder = typeof b.section.sort_order === "number" ? b.section.sort_order : b.index;
       return aOrder - bOrder || a.index - b.index;
-    })
-    .map(({ section }) => section);
+    });
+  const needsIntegerRanks = orderedSections.some(({ section }) =>
+    typeof section.sort_order !== "number" || !Number.isInteger(section.sort_order));
+  // Fractional collaboration ranks never cross the persistence boundary. Keep
+  // already-integral legacy ranks byte-for-byte stable for digest parity.
+  page[SECTIONS_KEY] = orderedSections.map(({ section }, sortOrder) =>
+    needsIntegerRanks ? { ...section, sort_order: sortOrder } : section);
 
   // Rule 5: reconstruct the plain shape setPage receives; not re-validated.
   return page;

@@ -6,7 +6,7 @@
   "path": "src/App.tsx",
   "purpose": "Provide the shared query cache and data-router routes supporting unsaved-navigation guards.",
   "confidence": "verified",
-  "reviewed_hash": "21ec882dbfa2",
+  "reviewed_hash": "668730fd88c0",
   "symbols": {
     "App": {
       "purpose": "Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="21ec882dbfa2" review_status="verified">
+<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="668730fd88c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,6 @@
 - -> src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
 - -> src/pages/Blog.tsx::Blog (calls, medium)
 - -> src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- -> src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - -> src/pages/Edit.tsx::Edit (calls, medium)
 - -> src/pages/Index.tsx::Index (calls, medium)
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
@@ -50,7 +49,6 @@
 - -> src/pages/AuthCallback.tsx (imports, medium)
 - -> src/pages/Blog.tsx (imports, medium)
 - -> src/pages/BlogPost.tsx (imports, medium)
-- -> src/pages/DevEditorPreview.tsx (imports, medium)
 - -> src/pages/Edit.tsx (imports, medium)
 - -> src/pages/Index.tsx (imports, medium)
 - -> src/pages/NotFound.tsx (imports, medium)
@@ -76,7 +74,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-One query client is shared across routes. Data-router context permits useBlocker; preserve named routes before generic slugs and DEV-only editor preview gating.
+One query client is shared across routes. Data-router context permits useBlocker; preserve named routes before generic slugs and DEV-only editor preview gating. The preview is imported only through a compile-time `import.meta.env.DEV` lazy branch so its sample-page fixture is absent from production bundles.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

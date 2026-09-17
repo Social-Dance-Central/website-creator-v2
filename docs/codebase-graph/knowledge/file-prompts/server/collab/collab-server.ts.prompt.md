@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "c8e3213ecb49",
+  "reviewed_hash": "c922fedd4d40",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c8e3213ecb49" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c922fedd4d40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -153,7 +153,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - The authenticated `/api/session` bootstrap activates/loads the page and returns both authority epoch and Y.Doc schema before a provider opens a room. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
-- Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` overwrites every client-supplied `user` object with that trusted identity before peers see it, while server-internal awareness writes with no connection context pass through.
+- Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` binds each authenticated socket to exactly one Yjs client ID, rejects multi-ID updates and IDs owned by another connection, and overwrites the remaining client-supplied `user` object with trusted identity. Server-internal awareness writes with no connection context pass through.
+- The websocket server caps one inbound frame at 5 MiB by default; callers may lower or raise the explicit `maxPayloadBytes` option when deployment constraints require it.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
 - Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.
 - `onChange` treats `__collab_authority.epoch/schema_version` as server-owned: it repairs attempted client changes and closes that connection. Store never trusts a client-provided epoch.

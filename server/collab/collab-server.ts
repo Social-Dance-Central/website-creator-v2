@@ -49,6 +49,8 @@ export interface CollabContext {
   pageId: string;
   authorityEpoch: number;
   presence: AuthenticatedPresence;
+  /** The one Yjs awareness client ID bound to this authenticated socket. */
+  awarenessClientId?: number;
 }
 
 export interface AuthorizedPageContext {
@@ -105,6 +107,7 @@ export type ReadinessFn = () => Promise<void>;
 const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
 const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 const DEFAULT_OPERATION_TIMEOUT_MS = 10_000;
+export const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 5 * 1024 * 1024;
 
 type SleepFn = (delayMs: number) => Promise<void>;
 type StoreDocumentPayload = { documentName: string; document: Y.Doc };
@@ -547,12 +550,39 @@ export function makeBeforeHandleAwareness() {
   return function beforeHandleAwareness(payload: {
     context: CollabContext | undefined;
     states: Map<number, Record<string, unknown>>;
+    document?: Document;
+    connection?: Parameters<Document["getClients"]>[0];
   }): Promise<void> {
     // Direct/server-internal awareness writes have no client context.
     if (!payload.context) return Promise.resolve();
-    for (const [clientId, state] of payload.states) {
-      payload.states.set(clientId, { ...state, user: { ...payload.context.presence } });
+    const clientIds = [...payload.states.keys()];
+    // A provider owns exactly one Y.Doc client ID. Accepting an arbitrary set
+    // lets one authenticated editor overwrite another peer's presence or leave
+    // unbounded ghost states behind.
+    if (clientIds.length > 1) return Promise.reject(new UnauthorizedError());
+    const clientId = clientIds[0];
+    if (clientId === undefined) return Promise.resolve();
+
+    let boundClientId = payload.context.awarenessClientId;
+    if (boundClientId === undefined && payload.document && payload.connection) {
+      const ownedIds = [...(payload.document.getClients(payload.connection) as Set<unknown>)];
+      if (ownedIds.length > 1) return Promise.reject(new UnauthorizedError());
+      const ownedId = ownedIds[0];
+      if (typeof ownedId === "number") boundClientId = ownedId;
     }
+    if (boundClientId !== undefined && clientId !== boundClientId) {
+      return Promise.reject(new UnauthorizedError());
+    }
+    if (boundClientId === undefined && payload.document && payload.connection) {
+      const { document, connection: currentConnection } = payload;
+      const ownedByAnotherConnection = document.getConnections().some((connection) =>
+        connection !== currentConnection
+        && document.getClients(connection).has(clientId));
+      if (ownedByAnotherConnection) return Promise.reject(new UnauthorizedError());
+    }
+    payload.context.awarenessClientId = clientId;
+    const state = payload.states.get(clientId) ?? {};
+    payload.states.set(clientId, { ...state, user: { ...payload.context.presence } });
     return Promise.resolve();
   };
 }
@@ -1190,6 +1220,8 @@ export interface CreateCollabServerOptions {
   reauthorizeMs?: number;
   /** Deadline for one auth/load/store/project data-plane operation. */
   operationTimeoutMs?: number;
+  /** Maximum accepted websocket frame payload in bytes. */
+  maxPayloadBytes?: number;
   /** Service-role Supabase client (auth + authz). Defaults to the real factory. */
   client?: SupabaseClient;
   /** Hydrate/load fn. Defaults to the C3a {@link loadOrHydrateYDoc}. */
@@ -1305,6 +1337,9 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   server = new Server<CollabContext>({
     name: "collab",
     port: options.port,
+    websocketOptions: {
+      maxPayload: options.maxPayloadBytes ?? DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
+    },
     // Persist on settle, not per keystroke.
     debounce: options.debounceMs,
     // No ASCII start screen — we log our own structured listen line.

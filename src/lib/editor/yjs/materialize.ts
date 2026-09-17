@@ -83,16 +83,29 @@ export function createMaterializer(doc: Y.Doc): Materializer {
         page[key] = yValueToJson(value);
       }
       // Sections: reuse the cached Section for any untouched Y.Map.
-      const sections: Section[] = ysections.map((sy) => {
+      const sections: Section[] = ysections.map((sy, physicalIndex) => {
         const cached = sectionCache.get(sy);
-        if (cached) return cached;
-        const built = yMapToSection(sy);
-        sectionCache.set(sy, built);
-        return built;
-      }).map((section, index) => ({ section, index })).sort((a, b) => {
-        const order = a.section.sort_order - b.section.sort_order;
-        return order || a.index - b.index;
-      }).map(({ section }) => section);
+        const section = cached ?? yMapToSection(sy);
+        if (!cached) sectionCache.set(sy, section);
+        const rawOrder = sy.get("sort_order");
+        return {
+          sy,
+          section,
+          physicalIndex,
+          order: typeof rawOrder === "number" && Number.isFinite(rawOrder)
+            ? rawOrder
+            : physicalIndex,
+        };
+      }).sort((left, right) => left.order - right.order
+        || left.physicalIndex - right.physicalIndex)
+        .map(({ sy, section }, sortOrder) => {
+          if (section.sort_order === sortOrder) return section;
+          const normalized = { ...section, sort_order: sortOrder };
+          // Cache the normalized public shape. Logical sorting always reads the
+          // raw Y.Map register above, so this does not erase fractional ranks.
+          sectionCache.set(sy, normalized);
+          return normalized;
+        });
       page[SECTIONS_KEY] = sections;
       return page as unknown as Page;
     },

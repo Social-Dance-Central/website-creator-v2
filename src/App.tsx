@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route } from "react-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
@@ -10,10 +11,20 @@ import BlogPost from "./pages/BlogPost";
 import PagePreview from "./pages/PagePreview";
 import SectionPage from "./pages/SectionPage";
 import NotFound from "./pages/NotFound";
-import DevEditorPreview from "./pages/DevEditorPreview";
 import { ScrollManager } from "./components/public/ScrollManager";
 
 import { queryClient } from "./lib/query-client";
+
+// Keep the sizeable sample-page harness completely out of production builds.
+// The compile-time DEV branch is removed before Rollup discovers the import.
+const DEV_EDITOR_PREVIEW_PATH = "/src/pages/DevEditorPreview.tsx";
+const devEditorPreviewRoute = import.meta.env.DEV
+  ? <Route
+      path="/dev/editor"
+      lazy={() => import(/* @vite-ignore */ DEV_EDITOR_PREVIEW_PATH)
+        .then((module: { default: ComponentType }) => ({ Component: module.default }))}
+    />
+  : null;
 
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<><Toaster /><ScrollManager /><Outlet /></>}>
@@ -22,9 +33,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/edit" element={<Edit />} />
         <Route path="/edit/:pageId" element={<Edit />} />
-        {import.meta.env.DEV && (
-          <Route path="/dev/editor" element={<DevEditorPreview />} />
-        )}
+        {devEditorPreviewRoute}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/p/:slug" element={<PagePreview />} />

@@ -604,8 +604,6 @@
   {"source": "src/App.tsx", "target": "src/pages/Blog.tsx::Blog", "relationship": "calls", "criticality": "medium"},
   {"source": "src/App.tsx", "target": "src/pages/BlogPost.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/App.tsx", "target": "src/pages/BlogPost.tsx::BlogPost", "relationship": "calls", "criticality": "medium"},
-  {"source": "src/App.tsx", "target": "src/pages/DevEditorPreview.tsx", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/App.tsx", "target": "src/pages/DevEditorPreview.tsx::DevEditorPreview", "relationship": "calls", "criticality": "medium"},
   {"source": "src/App.tsx", "target": "src/pages/Edit.tsx", "relationship": "imports", "criticality": "medium"},
   {"source": "src/App.tsx", "target": "src/pages/Edit.tsx::Edit", "relationship": "calls", "criticality": "medium"},
   {"source": "src/App.tsx", "target": "src/pages/Index.tsx", "relationship": "imports", "criticality": "medium"},

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "7010793e1636",
+  "reviewed_hash": "1132f0102be9",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="7010793e1636" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1132f0102be9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -130,7 +130,7 @@
 - `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches, otherwise the stale draft stays quarantined.
 - If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on timeout, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
 - Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
-- Reorder changes only each existing section map's `sort_order`; whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
+- Reorder changes only each existing section map's `sort_order`; structural insert/delete/duplicate operations never renumber surviving maps. Inserts allocate fractional ranks between logical neighbours, while materialization and projection expose dense integer `sort_order` values. Whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 <!-- SEMANTIC:END invariants -->
@@ -139,6 +139,7 @@
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Never mutate `ysections`/`ymeta` outside a `doc.transact` call — an out-of-transaction write still applies but is not batched into one `Y.UndoManager` history entry, breaking the "one local edit = one undo step" contract `commitLocalEdit` assumes.
+- Do not densify section order registers after a structural edit: writing every survivor races a peer's concurrent reorder and can converge after silently losing that reorder.
 - In the `observeDeep` handler (`handleChange`), always call `materializer.invalidate(events)` BEFORE `materializer.materialize()` — reversing the order re-materializes from a stale cache.
 - Never destroy a provider with pending edits before awaiting the IndexedDB snapshot. Route/page teardown may be the only chance to preserve an offline update.
 - This factory is selected through Vite's compile-time alias to `editor-store-runtime.yjs.ts`; do not reintroduce a static import from the default runtime facade or the flag-off bundle will contain Yjs.

@@ -11,22 +11,12 @@
 > carry no `reviewed_hash`, never go stale, and are excluded from the counts below. `--stamp` on a test path is
 > a no-op. Their purposes are still gated by the empty-purpose ratchet.
 
-**475** verified · **11** stale (allowed 0) · **0** unreviewed (allowed 0) · 486 tracked files (+ 355 untracked test files = 841 total)
+**486** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 486 tracked files (+ 355 untracked test files = 841 total)
 **Semantic debt:** 0 empty purposes (allowed 0) · 0 import cycles (allowed 0)
 
 ## Stale
 
-- src/components/editor/panels/AdvancedPanel.tsx (reviewed 75e7f337922c ≠ current e429aeb5165f)
-- src/components/editor/section-editors/DownloadsEditor.tsx (reviewed 2572b51e7dd4 ≠ current a546cb410ffc)
-- src/components/editor/section-editors/HighlightsEditor.tsx (reviewed a5b9ba884998 ≠ current 1953284d0ea6)
-- src/components/editor/section-editors/InfoEditor.tsx (reviewed e4d2d198ef75 ≠ current 250d6be77409)
-- src/components/editor/section-editors/PricingEditor.tsx (reviewed edab624fc64a ≠ current e13e45f319e8)
-- src/components/editor/section-editors/TestimonialsEditor.tsx (reviewed 5bf218eb65a7 ≠ current 22c3c513529f)
-- src/components/editor/shared/RichTextEditor.tsx (reviewed 949d930ff14d ≠ current 28ec2c274472)
-- src/hooks/editor/use-auto-backup.ts (reviewed f443124fdef6 ≠ current 72ea91033ce7)
-- src/hooks/editor/use-page-crud.ts (reviewed aecef12889c7 ≠ current 2e85fe025f90)
-- src/pages/Edit.tsx (reviewed bbd4d8414899 ≠ current 6edacca13550)
-- src/schemas/page.ts (reviewed 58f5034c4396 ≠ current 91155a1c4515)
+(none)
 
 ## Unreviewed
 

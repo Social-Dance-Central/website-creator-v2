@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Advanced admin panel wiring import, ownership, collaborators, GitHub, tracking, media, and colour controls; protected GitHub changes are persisted through the authenticated admin RPC.",
   "confidence": "verified",
-  "reviewed_hash": "75e7f337922c",
+  "reviewed_hash": "e429aeb5165f",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="e429aeb5165f" review_status="stale">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="e429aeb5165f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -102,7 +102,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - Blog-post import reports per-post outcomes: `saveBlogPost` resolves `false` on failure and NEVER rejects, so the outcome has to be counted off the results array. Success toasts only when `ok > 0`; failures get their own error toast. A bare `.catch` here is dead code and "Imported 0 blog posts." would toast as a success (C9).
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
-- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
+- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. It always receives `page.id` so the server can enforce page-scoped repository authorization.
 - In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode still mirrors the field into the editor snapshot and persists on blur.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

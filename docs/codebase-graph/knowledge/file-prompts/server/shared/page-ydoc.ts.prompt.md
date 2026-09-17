@@ -6,7 +6,7 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for the Y.Doc schema version and Page<->Y.Doc materialization, including duplicate-safe nested CRDT reconciliation and stable identities/order.",
   "confidence": "verified",
-  "reviewed_hash": "cb1210621af6",
+  "reviewed_hash": "e31528d23b35",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="cb1210621af6" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="e31528d23b35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -162,6 +162,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - The digest-parity invariant is the real contract: `appPageToDbWrites(yDocToPage(pageToYDoc(p)))` must deep-equal `appPageToDbWrites(p)`. Breaking determinism here silently churns `save_full_page`'s md5 no-op guard (spurious version bumps) for every page that round-trips through the collab path.
 - Do NOT import `@/`-aliased client code here — this file must compile under the server's `server/`-rooted tsc build with no path alias. Keep it Record<string, unknown>-typed; the typed Page/Section contract belongs only in the client-side re-export (src/lib/editor/yjs/page-ydoc.ts).
 - Do not replace existing section maps or stable-id array-item maps during reorder or whole-page reconciliation. Their CRDT identities are required for concurrent edits and the client materializer cache.
+- Section maps may carry fractional `sort_order` ranks between structural edits. `yDocToPage` must densify those ranks before projection so database-facing snapshots retain integral order values, while preserving already-integral legacy ranks for digest parity.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -171,7 +172,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - server/collab/__tests__/projection.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Two-peer tests cover edit-plus-reorder, different translation fields, different stable-id content items, primitive-list edit-plus-delete, independent edits to equal primitive values, deletion of the first equal duplicate concurrent with editing the second, normalized id-less gallery reorder, and different fields in top-level array items.
+Two-peer tests cover edit-plus-reorder, different translation fields, translated legacy-list reorder plus edit, different stable-id content items, primitive-list edit-plus-delete, independent edits to equal primitive values, deletion of the first equal duplicate concurrent with editing the second, normalized id-less gallery reorder, and different fields in top-level array items.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

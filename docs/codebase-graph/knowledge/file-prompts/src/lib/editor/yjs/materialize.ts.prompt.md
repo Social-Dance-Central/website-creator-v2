@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/materialize.ts",
   "purpose": "Incremental Y.Doc -> Page materializer for the Y.Doc-backed editor store (C1b). Load-bearing for C1b's identity contract: reproduces Immer's structural-sharing behavior over a CRDT by caching each materialized Section keyed by its own Y.Map (a WeakMap), so an observeDeep batch invalidates only the sections that actually changed and untouched sections re-emit the same object reference — which markSaved and the save-race guards depend on.",
   "confidence": "verified",
-  "reviewed_hash": "e0276b949bb3",
+  "reviewed_hash": "67320ae7559a",
   "symbols": {
     "createMaterializer": {
       "purpose": "Build an incremental materializer bound to one Y.Doc's meta/sections roots: returns `invalidate(events)` (drop the cache entry for every changed section Y.Map from an observeDeep batch) and `materialize()` (rebuild the Page, reusing cached Section references for untouched Y.Maps).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/materialize.ts" language="ts" blast_radius="medium" current_hash="e0276b949bb3" review_status="verified">
+<file_context path="src/lib/editor/yjs/materialize.ts" language="ts" blast_radius="medium" current_hash="67320ae7559a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,7 +58,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Granularity line is the SECTION boundary: each section is cached by its Y.Map instance. Events from nested content maps/arrays walk their parent chain to invalidate the owning section before materialization.
-- Materialization converts nested Y values back to plain JSON and sorts section maps by `sort_order`, using physical array position only to break ties. Unchanged section maps reuse their cached Section object.
+- Materialization sorts with the raw Y.Map `sort_order` register, using physical array position only to break ties, then exposes dense integer `sort_order` values. A cached section is replaced only when its visible dense order changes; otherwise unchanged section maps reuse their cached Section object.
 - A naive full re-materialize per keystroke would be data-correct but would rewrite every section's identity on every edit — breaking the zundo-equivalent change detection (`markSaved`'s `state.page === snapshot` check) and the save-race guards in `use-page-crud.ts`/`use-editor-publish.ts`. The incremental cache exists specifically to avoid that.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
