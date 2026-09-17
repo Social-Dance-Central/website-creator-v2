@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "5b492c5d22cc",
+  "reviewed_hash": "2f55dc55cfd8",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -91,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="5b492c5d22cc" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="2f55dc55cfd8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -130,6 +130,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
 - [fn] resolveLiveDoc — Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection. [verified]
 - [fn] makeOnRequest (exported) — Build the onRequest hook serving POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. [verified]
+- [fn] sweepCollabKeepalive (exported) — One keepalive sweep: broadcast the no-op payload to every live room, never letting a room mid-teardown abort the rest of the sweep. [docstring]
 - [fn] createCollabServer (exported) — Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -170,6 +171,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` SANITIZES rather than closes, and NEVER drops a legitimate frame — both failure modes were shipped and reverted. A thrown awareness hook makes Hocuspocus close the socket, and because the browser Y.Doc keeps its clientID across auto-reconnect a close loops into a connect→close→reconnect storm; and clients here emit MULTI-ID awareness frames as the steady state (a stable client ID plus a rotating one), so any "ambiguous ⇒ drop" heuristic drops every frame and the room never accumulates presence (empty collaborator banner). The hook therefore only strips client IDs owned by ANOTHER live connection (anti-hijack — a client can't overwrite a peer's presence) and OVERWRITES the client-supplied `user` on every remaining state with this connection's authenticated identity (anti-forge — a client can't present as a different user); it never throws and never drops a non-foreign state. It only delete()s or set()s keys already in the frame, so it can't add a meta-less key that would make `encodeAwarenessUpdate` throw. `derivePresenceList` dedupes by user id on the client, so the several client IDs one connection carries collapse to a single avatar. Deleting/replacing in the states map is honoured because Hocuspocus re-encodes the update from that map after the hook. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 5 MiB by default; callers may lower or raise the explicit `maxPayloadBytes` option when deployment constraints require it.
+- Keepalive: an `unref()`'d interval broadcasts a no-op stateless payload (`COLLAB_KEEPALIVE_PAYLOAD`, `{type:"keepalive"}` — deliberately NOT `sync-health`, so the client ignores it) to every live room every `COLLAB_KEEPALIVE_INTERVAL_MS` (20s). Hocuspocus sends no application ping, and a HocuspocusProvider force-reconnects after 30s of receiving nothing; the sub-30s keepalive keeps an idle/solo editor's socket from idle-reconnecting (a sync-status flicker + a fresh Y.Doc clientID each reconnect). `sweepCollabKeepalive` is a pure exported helper; a room throwing mid-teardown never aborts the sweep. (Independent: the server still reaps a client that has SENT nothing for `timeout`=60s.)
 - Single-replica in-memory quotas bound session bootstrap, publish flush, authenticated room joins, and inbound websocket messages. HTTP keys use Railway's edge-overwritten `X-Real-IP` only in a Railway runtime and otherwise the direct socket peer; socket quotas use the authenticated user/page identity. A message overage closes that connection with code 4429.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
 - Background recovery unloads a newly durable retained document only when it still has zero connections; a client that reconnects during retry keeps the live room loaded.

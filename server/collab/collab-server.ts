@@ -1406,6 +1406,37 @@ export interface CreateCollabServerOptions {
  * replaced with the authenticated server context before broadcast. Importing
  * this module has no side effects, which keeps the hooks unit-testable.
  */
+/**
+ * Server→client keepalive cadence. A {@link HocuspocusProvider} force-reconnects
+ * after `messageReconnectTimeout` (30s) of receiving NO message, and Hocuspocus
+ * sends no periodic application ping — so a solo or idle editor's socket would drop
+ * and reconnect every ~30s (a visible sync-status flicker, plus a fresh Y.Doc
+ * clientID each reconnect). We broadcast a tiny stateless payload to every live room
+ * WELL BELOW that 30s window; the client ignores the payload but any inbound message
+ * resets its reconnect timer. Must stay < 30s with margin for jitter/one miss.
+ */
+const COLLAB_KEEPALIVE_INTERVAL_MS = 20_000;
+/**
+ * The keepalive payload. Deliberately NOT a `sync-health` message, so the client's
+ * `parseSyncHealthMessage` returns null and it is ignored (the reconnect-timer reset
+ * is the only effect). Shape mirrors other stateless traffic (a `type` tag).
+ */
+export const COLLAB_KEEPALIVE_PAYLOAD = JSON.stringify({ type: "keepalive" });
+
+/** One keepalive sweep: broadcast the no-op payload to every live room, never
+ * letting a room mid-teardown abort the rest of the sweep. Exported for testing. */
+export function sweepCollabKeepalive(
+  documents: Iterable<{ broadcastStateless?: (payload: string) => void }>,
+): void {
+  for (const document of documents) {
+    try {
+      document.broadcastStateless?.(COLLAB_KEEPALIVE_PAYLOAD);
+    } catch {
+      // Ignore — a room mid-teardown must not abort the rest of the sweep.
+    }
+  }
+}
+
 export function createCollabServer(options: CreateCollabServerOptions): Server<CollabContext> {
   const operationTimeoutMs = options.operationTimeoutMs ?? DEFAULT_OPERATION_TIMEOUT_MS;
   const client = options.client ?? createServiceRoleClient();
@@ -1554,5 +1585,20 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       operationTimeoutMs,
     }),
   });
+
+  // Keepalive sweep: broadcast a no-op stateless message to every live room every
+  // COLLAB_KEEPALIVE_INTERVAL_MS so an otherwise-idle/solo editor's socket keeps
+  // receiving traffic and never trips the client's 30s reconnect timer (see the
+  // constant's doc). Unref'd so it never keeps the process alive; index.ts owns the
+  // graceful drain + shutdown. A document tearing down mid-sweep must not crash it.
+  const keepaliveTimer = setInterval(() => {
+    sweepCollabKeepalive(
+      server.hocuspocus.documents.values() as Iterable<{
+        broadcastStateless?: (payload: string) => void;
+      }>,
+    );
+  }, COLLAB_KEEPALIVE_INTERVAL_MS);
+  keepaliveTimer.unref();
+
   return server;
 }

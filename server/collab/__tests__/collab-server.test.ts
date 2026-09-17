@@ -30,6 +30,8 @@ import {
   SESSION_PATH,
   READINESS_PATH,
   DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
+  sweepCollabKeepalive,
+  COLLAB_KEEPALIVE_PAYLOAD,
   type AuthorizePageFn,
   type CollabContext,
   type FlushProjectFn,
@@ -487,6 +489,32 @@ describe("makeBeforeHandleAwareness — authenticated presence", () => {
   });
 });
 
+describe("sweepCollabKeepalive", () => {
+  it("broadcasts the keepalive payload to every live room", () => {
+    const a = { broadcastStateless: vi.fn() };
+    const b = { broadcastStateless: vi.fn() };
+    sweepCollabKeepalive([a, b]);
+    expect(a.broadcastStateless).toHaveBeenCalledWith(COLLAB_KEEPALIVE_PAYLOAD);
+    expect(b.broadcastStateless).toHaveBeenCalledWith(COLLAB_KEEPALIVE_PAYLOAD);
+  });
+
+  it("keeps sweeping when one room throws mid-teardown", () => {
+    const failing = { broadcastStateless: vi.fn(() => { throw new Error("destroyed"); }) };
+    const healthy = { broadcastStateless: vi.fn() };
+    expect(() => { sweepCollabKeepalive([failing, healthy]); }).not.toThrow();
+    expect(healthy.broadcastStateless).toHaveBeenCalledWith(COLLAB_KEEPALIVE_PAYLOAD);
+  });
+
+  it("is NOT a sync-health message, so the client ignores it (only the reconnect timer resets)", () => {
+    // The client's parseSyncHealthMessage keys on `type === "sync-health"`; the
+    // keepalive must not collide with that, or it would surface a false durability
+    // signal in the editor's sync indicator.
+    const parsed = JSON.parse(COLLAB_KEEPALIVE_PAYLOAD) as { type: string };
+    expect(parsed.type).toBe("keepalive");
+    expect(parsed.type).not.toBe("sync-health");
+  });
+});
+
 describe("createCollabServer websocket limits", () => {
   it("sets a bounded websocket payload instead of inheriting the 100 MB default", () => {
     const { client } = makeClient({});
@@ -503,6 +531,34 @@ describe("createCollabServer websocket limits", () => {
 
     expect(server.configuration.websocketOptions?.maxPayload)
       .toBe(DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES);
+  });
+
+  it("starts an unref'd keepalive interval that sweeps live rooms", () => {
+    vi.useFakeTimers();
+    try {
+      const { client } = makeClient({});
+      const server = createCollabServer({
+        port: 0,
+        debounceMs: 0,
+        client,
+        load: async () => new Uint8Array(),
+        getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+        persist: async () => undefined,
+        project: async () => ({ status: "written", version: 1 }),
+        allowedOrigins: new Set(),
+      });
+      const doc = { broadcastStateless: vi.fn() };
+      (server.hocuspocus.documents as unknown as Map<string, typeof doc>).set("room", doc);
+
+      // Nothing before the first 20s tick…
+      vi.advanceTimersByTime(19_000);
+      expect(doc.broadcastStateless).not.toHaveBeenCalled();
+      // …then the keepalive fires and sweeps the live room.
+      vi.advanceTimersByTime(2_000);
+      expect(doc.broadcastStateless).toHaveBeenCalledWith(COLLAB_KEEPALIVE_PAYLOAD);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
