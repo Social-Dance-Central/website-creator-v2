@@ -20,7 +20,6 @@ const { envMock } = vi.hoisted(() => ({
 const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
 const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
 const { generateWebappMock } = vi.hoisted(() => ({ generateWebappMock: vi.fn() }));
-const { createZipFromFilesMock } = vi.hoisted(() => ({ createZipFromFilesMock: vi.fn() }));
 const { createExportArtifactMock } = vi.hoisted(() => ({
   createExportArtifactMock: vi.fn().mockResolvedValue("exports/job-1/manifest.json"),
 }));
@@ -58,9 +57,6 @@ vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatu
 vi.mock("../../services/webapp-generator.js", () => ({
   generateWebapp: generateWebappMock,
   isR2Configured: () => !!(envMock.R2_ENDPOINT && envMock.R2_ACCESS_KEY && envMock.R2_SECRET_KEY),
-}));
-vi.mock("../../services/zip-generator.js", () => ({
-  createZipFromFiles: createZipFromFilesMock,
 }));
 vi.mock("../../services/export-artifact.js", () => ({
   createExportArtifact: createExportArtifactMock,
@@ -173,7 +169,6 @@ beforeEach(() => {
   envMock.R2_SECRET_KEY = "secret";
   updateJobStatusMock.mockResolvedValue(undefined);
   S3SendMock.mockResolvedValue({});
-  createZipFromFilesMock.mockResolvedValue("exports/job-1/site.zip");
   createExportArtifactMock.mockResolvedValue("exports/job-1/manifest.json");
 });
 
@@ -414,52 +409,17 @@ describe("handleGenerateExport: success without target_repo", () => {
     expect(enqueuePushMock).not.toHaveBeenCalled();
   });
 
-  it("includes downloadUrl in the manifest when createZipFromFiles returns a key", async () => {
+  it("never emits a downloadUrl in the manifest", async () => {
     createClientMock.mockReturnValue(makeDefaultSupabase());
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    createZipFromFilesMock.mockResolvedValue("exports/job-zip/site.zip");
-
-    await handleGenerateExport("job-zip");
-
-    const calls = updateJobStatusMock.mock.calls;
-    const generatedCall = calls.find((c) => c[1] === "generated");
-    expect(generatedCall).toBeDefined();
-    const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string } })?.result;
-    expect(manifest?.downloadUrl).toMatch(/exports\/job-zip\/site\.zip/);
-  });
-
-  it("omits downloadUrl from manifest when createZipFromFiles returns null", async () => {
-    createClientMock.mockReturnValue(makeDefaultSupabase());
-    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    createZipFromFilesMock.mockResolvedValue(null);
 
     await handleGenerateExport("job-no-zip");
 
     const calls = updateJobStatusMock.mock.calls;
     const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
     const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string } })?.result;
     expect(manifest?.downloadUrl).toBeUndefined();
-  });
-
-  // R4 (nice-to-have): createZipFromFiles throwing used to be swallowed —
-  // the job still succeeded (correctly, since the site itself already
-  // uploaded), but the missing download link went unexplained. It must now
-  // surface in the manifest's errors instead of vanishing silently.
-  it("records a zip failure in manifest errors instead of swallowing it, without failing the job", async () => {
-    createClientMock.mockReturnValue(makeDefaultSupabase());
-    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    createZipFromFilesMock.mockRejectedValue(new Error("R2 upload failed"));
-
-    await expect(handleGenerateExport("job-zip-fail")).resolves.toBeUndefined();
-
-    const calls = updateJobStatusMock.mock.calls;
-    const generatedCall = calls.find((c) => c[1] === "generated");
-    expect(generatedCall).toBeDefined();
-    const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string; errors?: string[] } })?.result;
-    expect(manifest?.downloadUrl).toBeUndefined();
-    expect(manifest?.errors).toEqual(
-      expect.arrayContaining([expect.stringContaining("Failed to create downloadable site.zip: R2 upload failed")]),
-    );
   });
 });
 

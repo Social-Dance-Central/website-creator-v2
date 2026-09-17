@@ -40,11 +40,9 @@
 - <- server/worker/jobs/generate-export.ts::uploadDiskFileToR2 (calls, medium)
 - <- server/worker/jobs/generate-export.ts::uploadFileToR2 (calls, medium)
 - <- server/worker/services/export-artifact.ts::client (calls, medium)
-- <- server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - <- server/shared/r2-media.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/services/export-artifact.ts (imports, medium)
-- <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

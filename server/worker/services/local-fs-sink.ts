@@ -48,7 +48,7 @@ function writeOne(destDir: string, relPath: string, content: string, base64: boo
 
 /**
  * Write a generated webapp (in-memory text files + disk-backed media) to `destDir`.
- * Mirrors what zip-generator packs into the R2 zip. Returns the file count written.
+ * Mirrors the file set uploaded to R2 by the export job. Returns the file count written.
  */
 export function writeGeneratedFilesToLocalDir(
   destDir: string,
