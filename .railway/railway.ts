@@ -36,6 +36,11 @@ export default defineRailway(() => {
       VITE_SENTRY_DSN: preserve(),
       VITE_SUPABASE_PUBLISHABLE_KEY: preserve(),
       VITE_SUPABASE_URL: preserve(),
+      // Real-time collaboration (Yjs/Hocuspocus) — build-time Vite vars baked into
+      // the editor bundle. Point the client at the self-hosted collab service and
+      // activate the Y.Doc store (default-OFF flag flipped to ship the feature).
+      VITE_COLLAB_URL: "wss://collab.socialdancecentral.com",
+      VITE_YJS_EDITOR: "true",
     },
   });
 
