@@ -187,6 +187,40 @@ describe("handlePushToGitHub: push returns success=false", () => {
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("queued");
   });
+
+  it("dead-letters to failed (no retry) when the push is denied by permissions", async () => {
+    pushToGitHubMock.mockResolvedValue({
+      success: false,
+      error: "remote: Permission to Social-Dance-Central/repo.git denied to app/foo.",
+    });
+
+    await expect(
+      handlePushToGitHub("job-denied", "my-repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    // Permanent authz failure → `failed`, not a retry-storm.
+    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[2]?.error).toBe(userFacingJobError(true));
+    // Raw GitHub text never reaches the site owner.
+    expect(String(lastCall?.[2]?.error)).not.toMatch(/denied|Permission/i);
+  });
+
+  it("stays queued for retry on a non-fast-forward rejection", async () => {
+    pushToGitHubMock.mockResolvedValue({
+      success: false,
+      error: " ! [rejected]        HEAD -> main (fetch first)\nerror: failed to push some refs",
+    });
+
+    await expect(
+      handlePushToGitHub("job-nonff", "my-repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("queued");
+  });
 });
 
 describe("handlePushToGitHub: getInstallationAccessToken throws", () => {

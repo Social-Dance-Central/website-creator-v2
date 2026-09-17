@@ -6,7 +6,7 @@
   "path": "server/worker/services/github-push.ts",
   "purpose": "Publish an exported site to its GitHub repo with one git smart-HTTP packfile push (git CLI), authing via GIT_ASKPASS.",
   "confidence": "verified",
-  "reviewed_hash": "b6c5c8d1b86c",
+  "reviewed_hash": "2d43122fb81f",
   "symbols": {
     "ExportFile": {
       "purpose": "Re-export of the shared export-file contract (path, content, encoding); canonical definition in ./export-file.ts",
@@ -27,6 +27,10 @@
     "redactToken": {
       "purpose": "Replace every occurrence of the secret token in a string with '***' before logging",
       "confidence": "verified"
+    },
+    "summarizeGitError": {
+      "purpose": "Distill git's real reason (remote:/fatal:/error:/hint:/! [rejected]) from a failed subprocess's stderr/stdout — dropping GIT_CURL_VERBOSE trace noise — or fall back to the message TAIL; prefix the exit code and cap at 2KB so the reason survives Sentry's exception-value truncation.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="b6c5c8d1b86c" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="2d43122fb81f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +49,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] redactToken — Replace every occurrence of the secret token in a string with '***' before logging [verified]
+- [fn] summarizeGitError (exported) — Distill git's real reason (remote:/fatal:/error:/hint:/! [rejected]) from a failed subprocess's stderr/stdout — dropping GIT_CURL_VERBOSE trace noise — or fall back to the message TAIL; prefix the exit code and cap at 2KB so the reason survives Sentry's exception-value truncation. [verified]
 - [fn] pushToGitHub (exported) — Orchestrator: shallow-clone the branch, wipe the worktree (except .git), write files, git add -A, commit, git push — one packfile, token via GIT_ASKPASS [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -88,6 +93,7 @@ Publishing is a single git smart-HTTP packfile push via the `git` CLI, not per-f
 - Non-fast-forward push: if the remote branch advanced between the shallow clone and the push, `git push` is rejected. This surfaces as a failure and is retried by the job (a fresh clone re-bases on the new tip) — do NOT add `--force`, which would clobber concurrent writes.
 - Empty/absent branch: `git clone --branch <b>` fails if the branch/repo doesn't exist; this is a (retryable) failure, not an empty-repo signal. Repos are never auto-created.
 - The whole worktree is wiped (except .git) before writing; `writeExportFilesToLocalDir` (shared with the local sink) applies the path-traversal guard, so keep using it rather than writing files ad hoc.
+- Error surfacing: the catch returns `summarizeGitError(error)` (token-redacted), NOT the raw `error.message`. Under `GITHUB_PUSH_TRACE` the message is flooded with GIT_CURL_VERBOSE handshake and git's real reason (at the END of stderr) is dropped by Sentry's ~8KB value cap — the summarizer keeps the meaningful lines / tail so failures stay diagnosable (Sentry 146298076). Keep `redactToken` wrapping whatever is surfaced.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

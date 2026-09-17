@@ -80,6 +80,58 @@ function redactToken(text: string, token: string): string {
   return token ? text.split(token).join("***") : text;
 }
 
+/**
+ * Build a compact, high-signal reason string from a failed git subprocess.
+ *
+ * Why this exists: a failed `git push` run under GITHUB_PUSH_TRACE floods stderr
+ * with the GIT_CURL_VERBOSE handshake, and git's ACTUAL reason (`remote:` /
+ * `fatal:` / `! [rejected]`) is at the very END. Node folds that whole stderr
+ * into `error.message`; Sentry then truncates the message HEAD-first (~8 KB
+ * exception-value cap) and drops the real reason — every push failure reads as an
+ * opaque handshake dump (see Sentry 146298076). So: pull git's human-facing
+ * diagnostic lines out (or, failing that, keep the message TAIL, not the head),
+ * prefix the exit code, and cap the result so the reason survives truncation.
+ *
+ * Exported for unit testing.
+ */
+export function summarizeGitError(error: unknown): string {
+  const err = error as { message?: unknown; stderr?: unknown; stdout?: unknown; code?: unknown };
+  const stderr = typeof err.stderr === "string" ? err.stderr : "";
+  const stdout = typeof err.stdout === "string" ? err.stdout : "";
+
+  // Keep only git's human-facing diagnostic lines; drop the curl/trace noise
+  // (`== Info:`, `=> Send`, `<= Recv`, and the `HH:MM:SS.uuuuuu file.c:NN` trace
+  // prefixes are all excluded because they don't start with a git keyword). These
+  // patterns cover permission (`remote:` / `403`), non-fast-forward (`! [rejected]`,
+  // `error:`, `hint:`) and auth (`fatal:`) failures.
+  const meaningful = `${stderr}\n${stdout}`
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .filter(
+      (l) =>
+        /^(remote:|fatal:|error:|hint:|warning:|To )/i.test(l.trimStart()) ||
+        /^\s*!\s*\[/.test(l) ||
+        /denied|rejected|returned error|authentication failed|repository not found/i.test(l),
+    )
+    .filter((l, i, a) => l !== a[i - 1]) // collapse consecutive duplicates
+    .slice(-20);
+
+  let reason: string;
+  if (meaningful.length > 0) {
+    reason = meaningful.join("\n");
+  } else {
+    // No recognizable git diagnostic (unusual): keep the message TAIL so we keep
+    // the end (where the reason lives), not the head Sentry would otherwise show.
+    const raw = typeof err.message === "string" ? err.message : String(error);
+    reason = raw.length > 1500 ? `…${raw.slice(-1500)}` : raw;
+  }
+
+  const code = err.code;
+  const prefix =
+    typeof code === "number" || typeof code === "string" ? `git exited with code ${String(code)}\n` : "";
+  return `${prefix}${reason}`.slice(-2000);
+}
+
 // =============================================================================
 // Main Push Orchestrator
 // =============================================================================
@@ -207,10 +259,12 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     );
     return { success: true, commitSha: sha, commitUrl: `${repoUrl}/commit/${sha}`, repoUrl, fileCount: files.length };
   } catch (error) {
-    // Redact the token defensively; git never puts it in argv/URL, but stderr is
-    // attacker-influenced text and this keeps the secret out of the logs for sure.
-    const raw = error instanceof Error ? error.message : String(error);
-    const safe = redactToken(raw, token);
+    // Distill git's real reason (remote:/fatal:/! [rejected]) from the — possibly
+    // trace-flooded — subprocess output, tail-biased so it survives Sentry's
+    // message truncation. Redact the token defensively; git never puts it in
+    // argv/URL, but stderr is attacker-influenced text and this keeps the secret
+    // out of the logs for sure.
+    const safe = redactToken(summarizeGitError(error), token);
     getLogger().error({ err: safe }, "push failed");
     return { success: false, fileCount: files.length, error: safe };
   } finally {

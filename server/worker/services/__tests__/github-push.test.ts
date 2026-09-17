@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { pushToGitHub, type ExportFile } from "../github-push.js";
+import { pushToGitHub, summarizeGitError, type ExportFile } from "../github-push.js";
 
 // These tests drive the REAL git binary against a local `file://` bare repo —
 // no network, no mocks — so they exercise the actual clone→replace→commit→push
@@ -153,5 +153,53 @@ describe("pushToGitHub (git packfile push)", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error ?? "").not.toContain(secret);
+  });
+
+  it("surfaces git's real fatal: reason (not just 'Command failed') on failure", async () => {
+    const result = await pushToGitHub({
+      files: makeFiles({ "index.html": "hi" }),
+      // A realistic multi-char token so redaction doesn't nuke every "t" in the message.
+      repoName: "repo", owner: "owner", token: "ghs_realistictoken", remoteUrl: bareUrl, branch: "does-not-exist",
+    });
+    expect(result.success).toBe(false);
+    // The distilled error carries git's own diagnostic, not the opaque wrapper.
+    expect(result.error ?? "").toMatch(/fatal:/i);
+    expect(result.error ?? "").toMatch(/does-not-exist/);
+  });
+});
+
+describe("summarizeGitError", () => {
+  it("extracts git's remote:/fatal: reason buried under GIT_CURL_VERBOSE trace", () => {
+    // Mimic a real push failure: verbose curl trace, with the actual permission
+    // reason at the very end (the part Sentry would otherwise truncate away).
+    const trace = Array.from(
+      { length: 60 },
+      (_, i) => `13:25:44.${String(i).padStart(6, "0")} http.c:725  == Info: h2h3 [:method: GET]`,
+    ).join("\n");
+    const err = Object.assign(new Error("Command failed: git push origin HEAD:main\n" + trace), {
+      code: 128,
+      stderr:
+        trace +
+        "\nremote: Permission to Social-Dance-Central/repo.git denied to app/foo." +
+        "\nfatal: unable to access 'https://github.com/Social-Dance-Central/repo.git/': The requested URL returned error: 403",
+      stdout: "",
+    });
+
+    const summary = summarizeGitError(err);
+    expect(summary).toMatch(/remote: Permission to .+ denied/);
+    expect(summary).toMatch(/returned error: 403/);
+    expect(summary).toMatch(/git exited with code 128/);
+    // The verbose curl handshake is dropped.
+    expect(summary).not.toContain("== Info:");
+    // Bounded so it survives Sentry truncation.
+    expect(summary.length).toBeLessThanOrEqual(2000);
+  });
+
+  it("falls back to the message tail when there is no recognizable git diagnostic", () => {
+    const err = Object.assign(new Error("boom"), { code: 1, stderr: "some noise with no keywords", stdout: "" });
+    const summary = summarizeGitError(err);
+    // No remote:/fatal: line to extract → keep the raw message (with exit code).
+    expect(summary).toMatch(/git exited with code 1/);
+    expect(summary).toContain("boom");
   });
 });
