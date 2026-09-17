@@ -414,6 +414,35 @@ router.post(
         );
       }
 
+      // Enqueue precomputed variant generation for the freshly migrated raster
+      // images, mirroring the editor upload path (client `enqueueImageVariants`
+      // → /generate-image-variants). Without this, migrated gallery images have
+      // no variant `srcset` and the public renderer degrades to a single
+      // Cloudflare runtime transform (soft on high-DPI screens / browsers with a
+      // weaker upscaler like Firefox). Best-effort and non-fatal: a queue failure
+      // must never fail the migration itself (the renderer still has its
+      // Cloudflare fallback).
+      const variantKeys = Array.from(
+        new Set(
+          Object.values(urlMapping)
+            .map((r2Url) => keyFromUrl(r2Url))
+            .filter((key): key is string => key !== null && isRasterKey(key)),
+        ),
+      );
+      if (variantKeys.length > 0 && isQueueConfigured()) {
+        try {
+          await enqueueMany(
+            QUEUES.generateImageVariants,
+            variantKeys.map((key) => ({ key, pageId, userId: req.user?.id })),
+          );
+        } catch (error) {
+          getLogger().error(
+            { err: error, keyCount: variantKeys.length },
+            "migrate-media-to-r2: failed to enqueue image variants (non-fatal)",
+          );
+        }
+      }
+
       res.json({
         configured: true,
         urlMapping,
