@@ -110,10 +110,12 @@ export function LivePreview({
 
   const scrollToSection = useCallback(() => {
     if (!activeSectionId) return;
+    // The previewed page lives inside the iframe's own document — the parent
+    // `document` never has a `section-*` element, so a fallback lookup there was
+    // dead code. Guarded with `?.` throughout so a not-yet-loaded/absent iframe
+    // document is a no-op rather than a throw.
     const doc = iframeRef.current?.contentDocument;
-    const target =
-      doc?.getElementById(`section-${activeSectionId}`) ??
-      document.getElementById(`section-${activeSectionId}`);
+    const target = doc?.getElementById(`section-${activeSectionId}`);
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeSectionId]);
 

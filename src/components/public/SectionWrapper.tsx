@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import {
@@ -10,7 +10,7 @@ import {
   type SpacingToNext,
   type FullWidthInset,
 } from "@/lib/public/section-spacing";
-import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
+import { responsiveBgMediaCss, blackOverlayGradient, sanitizeCssUrl } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -65,6 +65,11 @@ interface SectionWrapperProps {
   cardEffectStyle?: string;
   /** Card chrome style: default (bordered) or borderless */
   cardStyle?: "default" | "borderless";
+  /** True when this card hosts a live third-party embed (cross-origin iframe /
+   *  injected script). Suppresses the GPU-compositing card chrome
+   *  (`backdrop-blur`, transform "lift") that flickers over a constantly-
+   *  repainting iframe on some GPUs, while keeping border/fill/glow/radius. */
+  hostsEmbed?: boolean;
   /** Max-width class for the `card` layout's inner container (default "max-w-4xl").
    *  Widened for content that needs more room, e.g. 4-up pricing on wide screens. */
   cardMaxWidthClass?: string;
@@ -114,10 +119,11 @@ export function getBackgroundStyle(
       return { background: `linear-gradient(135deg, ${start}, ${end})` };
     }
     case "image": {
+      const safeImage = backgroundImage ? sanitizeCssUrl(backgroundImage) : null;
       const imgOpacity = String((overlayOpacity ?? 50) / 100);
-      return backgroundImage
+      return safeImage
         ? {
-            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url(${backgroundImage})`,
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url("${safeImage}")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }
@@ -135,8 +141,9 @@ export function getBackgroundStyle(
  * independent of the section/line background. Mirrors the old inline logic:
  *   - borderless / transparent / video → transparent (video is drawn behind content)
  *   - solid / gradient / image → the corresponding background style
- *   - default / unset → the theme card fill (`${cardColor}f0` ≈ 94%, else a
- *     color-mix of `--card`), preserving the historical look exactly.
+ *   - default / unset → the theme card fill (`withAlpha(cardColor, 94)`,
+ *     i.e. ≈ 94% opaque via `color-mix`; else a color-mix of `--card`),
+ *     preserving the historical look exactly.
  */
 export function getCardFillStyle(opts: {
   cardStyle?: "default" | "borderless";
@@ -168,7 +175,7 @@ export function getCardFillStyle(opts: {
     default:
       return {
         backgroundColor: opts.cardColor
-          ? `${toCSS(opts.cardColor)}f0`
+          ? withAlpha(opts.cardColor, 94)
           : "color-mix(in srgb, var(--card) 95%, transparent)",
       };
   }
@@ -222,6 +229,7 @@ export function SectionWrapper({
   cardEffectStyle,
   cardStyle = "default",
   cardMaxWidthClass = "max-w-4xl",
+  hostsEmbed = false,
   gridSpanClass,
   gridOverlay,
   isPreview = false,
@@ -243,6 +251,10 @@ export function SectionWrapper({
   const entranceAnim = `${entranceClass} ${speedClass}`.trim();
 
   const isBorderless = cardStyle === "borderless";
+  // Embed-hosting cards keep their frame (border/fill/glow/radius) but drop the
+  // GPU-compositing chrome (backdrop-blur + transform "lift") that flickers when
+  // layered over a live, constantly-repainting cross-origin iframe on some GPUs.
+  const embedSafe = hostsEmbed && !isBorderless;
   const effectStyle = cardEffectStyle ?? "shadow-medium";
   const isGlow = effectStyle.startsWith("glow-");
   const glowIntensity = isGlow ? effectStyle.replace("glow-", "") : "";
@@ -356,7 +368,7 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 md:p-6 hover-lift-effect`
+              : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 md:p-6${embedSafe ? "" : " hover-lift-effect"}`
           } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
           style={
             {
@@ -404,7 +416,7 @@ export function SectionWrapper({
               className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
-                  : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8 hover-lift-effect`
+                  : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
               } ${entranceAnim} scroll-mt-24 ${suppressCardEffect ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {

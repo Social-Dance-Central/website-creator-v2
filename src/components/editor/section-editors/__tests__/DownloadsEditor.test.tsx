@@ -200,4 +200,30 @@ describe("DownloadsEditor", () => {
       expect(onContentChange).not.toHaveBeenCalled();
     });
   });
+
+  describe("upload path (regression: section id was used as page id → 404)", () => {
+    it("uploads under the PAGE id, never the section id", async () => {
+      mockUploadFile.mockClear();
+      render(
+        <DownloadsEditor
+          sectionId="section-9"
+          pageId="page-1"
+          content={{ files: [] }}
+          onContentChange={vi.fn()}
+        />,
+      );
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      await userEvent.upload(
+        fileInput,
+        new File(["x"], "brochure.pdf", { type: "application/pdf" }),
+      );
+
+      expect(mockUploadFile).toHaveBeenCalledTimes(1);
+      const path = mockUploadFile.mock.calls[0]?.[1] as string;
+      expect(path).toBe("pages/page-1/downloads");
+      expect(path).not.toContain("section-9");
+    });
+  });
 });

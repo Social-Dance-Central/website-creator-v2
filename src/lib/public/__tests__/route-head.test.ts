@@ -139,6 +139,18 @@ describe("buildRouteHead — blog post (/blog/<slug>)", () => {
     });
   });
 
+  it("uses the post's seo_title verbatim (no site-title suffix) when set", () => {
+    const model = buildRouteHead("/blog/hello-world", basePage(),
+      [post({ seo_title: "Suelo pélvico posparto: guía completa" })]);
+    expect(model.title).toBe("Suelo pélvico posparto: guía completa");
+  });
+
+  it("appends the short business_name instead of the long site title when seo_title is unset", () => {
+    const model = buildRouteHead("/blog/hello-world",
+      basePage({ business_name: "Clínica Ando" }), [post()]);
+    expect(model.title).toBe("Hello World | Clínica Ando");
+  });
+
   it("leaves fields undefined when the slug matches no published post", () => {
     const model = buildRouteHead("/blog/missing", basePage(), [post()]);
     expect(model.title).toBeUndefined();

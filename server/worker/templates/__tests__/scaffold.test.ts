@@ -42,6 +42,9 @@ import {
   generateServerJs,
   canonicalHostFromUrl,
   generateLlmsTxt,
+  toCssColor,
+  resolveRawFavicon,
+  normalizeFaviconPath,
 } from "../scaffold.js";
 
 describe("JSON-LD HTML boundary", () => {
@@ -73,6 +76,40 @@ describe("JSON-LD HTML boundary", () => {
     const document = new JSDOM(generateIndexHtml({ title, sections: [] })).window.document;
     const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "") as { name: string }[];
     expect(schemas[0]?.name).toBe(title);
+  });
+});
+
+// ── toCssColor ───────────────────────────────────────────────────────────────
+
+describe("toCssColor", () => {
+  const fallback = "hsl(25 33% 95%)";
+
+  it.each([
+    "#fff", "#ffff", "#100e25", "#100e25ff",
+    "rgb(16, 14, 37)", "rgba(16, 14, 37, 0.5)",
+    "hsl(25 33% 95%)", "hsl(25deg, 33%, 95%)", "hsla(25, 33%, 95%, 0.5)",
+    "red", "rebeccapurple",
+  ])("passes a valid value through unchanged: %s", (value) => {
+    expect(toCssColor(value, fallback)).toBe(value);
+  });
+
+  it("wraps a legacy bare HSL triplet", () => {
+    expect(toCssColor("25 33% 95%", fallback)).toBe("hsl(25 33% 95%)");
+  });
+
+  it("falls back for an empty value", () => {
+    expect(toCssColor("", fallback)).toBe(fallback);
+  });
+
+  it.each([
+    '#fff;}body{background:url(https://evil/?x)}',
+    "red;}*{}",
+    "hsl(1);}x{",
+    "rgb(0,0,0);}body{background:url(evil)}",
+    "url(evil.css)",
+    "expression(alert(1))",
+  ])("rejects a CSS-injection payload and returns the fallback: %s", (value) => {
+    expect(toCssColor(value, fallback)).toBe(fallback);
   });
 });
 
@@ -160,7 +197,9 @@ describe("generatePackageJson", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
     };
-    // These are in EDITOR_ONLY_DEPENDENCIES — must not appear
+    // These must not appear — server/worker/export-package/package.json is the
+    // explicit, reviewed export manifest (generatePackageJson() above reads it
+    // verbatim); editor-only deps are simply never listed in it.
     expect(pkg.dependencies["@supabase/supabase-js"]).toBeUndefined();
     expect(pkg.dependencies["@tiptap/react"]).toBeUndefined();
     expect(pkg.dependencies["pg-boss"]).toBeUndefined();
@@ -697,8 +736,11 @@ describe("generateIndexHtml", () => {
   });
 
   it("normalizes favicon path with leading slash when not absolute", () => {
-    const html = generateIndexHtml({ favicon: "images/favicon.ico" });
-    expect(html).toContain('href="/images/favicon.ico"');
+    // An allowlisted asset tree (/media) exercised without a leading slash — the
+    // normalizer adds the slash; non-allowlisted rooted paths fall back to the default
+    // (covered by the traversal/allowlist test below).
+    const html = generateIndexHtml({ favicon: "media/favicon.ico" });
+    expect(html).toContain('href="/media/favicon.ico"');
   });
 
   it("passes through absolute favicon URLs unchanged", () => {
@@ -706,7 +748,9 @@ describe("generateIndexHtml", () => {
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
   });
 
-  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+  it("points <link rel=icon> at the resolved favicon source, never at the root /favicon.ico", () => {
+    // /favicon.ico IS emitted (per-site, by buildFaviconIcoFile) but the <link> must
+    // reference the real favicon source directly, not the root probe path.
     const html = generateIndexHtml({});
     expect(html).not.toContain('href="/favicon.ico"');
   });
@@ -715,6 +759,13 @@ describe("generateIndexHtml", () => {
     const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
     expect(html).toContain('rel="icon"');
     expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("resolveRawFavicon honours siteConfig.favicon → page.favicon → page.logo → empty", () => {
+    expect(resolveRawFavicon({ favicon: "p.png", logo: "l.png" }, { favicon: "cfg.png" })).toBe("cfg.png");
+    expect(resolveRawFavicon({ favicon: "p.png", logo: "l.png" })).toBe("p.png");
+    expect(resolveRawFavicon({ logo: "l.png" })).toBe("l.png");
+    expect(resolveRawFavicon({})).toBe("");
   });
 
   it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {
@@ -732,11 +783,11 @@ describe("generateIndexHtml", () => {
   });
 
   it("emits an icon type matching the favicon extension", () => {
-    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
-      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    expect(generateIndexHtml({ favicon: "/media/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/media/icon.svg" />',
     );
-    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
-      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    expect(generateIndexHtml({ favicon: "/media/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/media/icon.ico" />',
     );
     // Default (png) for the bundled fallback.
     expect(generateIndexHtml({})).toContain(
@@ -752,6 +803,29 @@ describe("generateIndexHtml", () => {
     expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
       'type="image/svg+xml"',
     );
+  });
+
+  it("normalizeFaviconPath rejects traversal + non-allowlisted rooted paths, passing safe forms through", () => {
+    const DEFAULT = "/branding/sdc-favicon.png";
+    // Empty → SDC default.
+    expect(normalizeFaviconPath("")).toBe(DEFAULT);
+    // `favicon`/`logo` are owner-controlled and reach a readFileSync sink: any `..`
+    // segment (path traversal → arbitrary worker file read → secret exfiltration) or a
+    // rooted path outside the export-shipped asset trees falls back to the safe default.
+    expect(normalizeFaviconPath("../../../../etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/../../proc/self/environ")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/media/../../etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/etc/passwd")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("/brand/icon.png")).toBe(DEFAULT);
+    // Allowlisted asset trees and remote/data forms pass through unchanged.
+    expect(normalizeFaviconPath("/media/x.png")).toBe("/media/x.png");
+    expect(normalizeFaviconPath("/branding/sdc-favicon.png")).toBe(DEFAULT);
+    expect(normalizeFaviconPath("https://cdn.example.com/fav.png")).toBe(
+      "https://cdn.example.com/fav.png",
+    );
+    expect(normalizeFaviconPath("data:image/png;base64,AAAA")).toBe("data:image/png;base64,AAAA");
+    // Relative (no leading slash) allowlisted path gets the leading slash added.
+    expect(normalizeFaviconPath("media/x.png")).toBe("/media/x.png");
   });
 
   it("embeds the lang attribute from default_language", () => {
@@ -782,20 +856,25 @@ describe("generateIndexHtml", () => {
     expect(html).toContain("Acme Dance Co.");
   });
 
-  it("generates JSON-LD DanceEvent schema when start_date is set", () => {
-    const html = generateIndexHtml({ title: "Bachata Congress", start_date: "2026-09-01" });
+  it("generates JSON-LD DanceEvent schema for an event business type with a start_date", () => {
+    const html = generateIndexHtml({ title: "Bachata Congress", business_type: "dance_event", start_date: "2026-09-01" });
     expect(html).toContain('"@type":"DanceEvent"');
   });
 
-  it("generates JSON-LD DanceSchool schema when a location section is present", () => {
-    const pageData = {
+  it("does not emit a DanceEvent for a non-event business type that carries a start_date", () => {
+    // Mirrors src/lib/public/schema-org.ts: the event block gates on an event
+    // business type, not merely the presence of a start date.
+    const html = generateIndexHtml({ title: "Studio", business_type: "dance_school", start_date: "2026-09-01" });
+    expect(html).not.toContain('"@type":"DanceEvent"');
+  });
+
+  it("does not derive a DanceSchool from a location section (mirrors the canonical builder)", () => {
+    const html = generateIndexHtml({
       sections: [
         { type: "location", show: true, content: { venueName: "The Studio", address: "123 Main St" } },
       ],
-    };
-    const html = generateIndexHtml(pageData);
-    expect(html).toContain('"@type":"DanceSchool"');
-    expect(html).toContain("The Studio");
+    });
+    expect(html).not.toContain('"@type":"DanceSchool"');
   });
 
   describe("TicketTailor CDN head hints", () => {
@@ -1195,6 +1274,28 @@ describe("generateServerJs", () => {
     const js = generateServerJs('evil".attack');
     // JSON.stringify keeps it a single safe string literal
     expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+
+  it("does not let one marker's substituted value hijack a later marker (single-pass defense-in-depth)", () => {
+    // canonicalHost is baked FIRST (earliest marker in the template) and, if the four
+    // substitutions were done as sequential re-scanning .replace() calls, this literal
+    // marker text landing inside the CANONICAL_HOST string would be picked up by the
+    // later FORM_CONFIGS .replace() call instead of the real FORM_CONFIGS marker —
+    // corrupting the baked host AND leaving the real marker unsubstituted. A single
+    // pass over the ORIGINAL template (matches located before any substitution is
+    // inserted) must not exhibit this.
+    const injectedHost = '/*SCAFFOLD:FORM_CONFIGS*/ {}';
+    const formConfigs = { foo: { notificationEmail: "owner@example.com" } };
+    const js = generateServerJs(injectedHost, [], [], formConfigs);
+
+    // The injected marker-lookalike text is baked verbatim (just JSON-escaped) as the
+    // CANONICAL_HOST value — untouched by the FORM_CONFIGS substitution.
+    expect(js).toContain(
+      `process.env.CANONICAL_HOST || ${JSON.stringify(injectedHost)};`,
+    );
+    // The REAL FORM_CONFIGS marker still gets the real, correctly-substituted value —
+    // not corrupted or left unsubstituted by the injected marker-lookalike text above.
+    expect(js).toContain(`const FORM_CONFIGS = ${JSON.stringify(formConfigs)};`);
   });
 
   it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {

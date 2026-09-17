@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="edab624fc64a" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="e13e45f319e8" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

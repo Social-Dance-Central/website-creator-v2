@@ -9,6 +9,9 @@ const { envMock } = vi.hoisted(() => ({
     PORT: 0,
     APP_ORIGIN: "https://editor.example.com",
     CLOUDFLARE_ORIGIN_SECRET: "test-cloudflare-origin-secret-123456789",
+    // Small ceiling so the quota-exhaustion test below stays fast and
+    // deterministic (production default is 1500).
+    GLOBAL_RATE_LIMIT_MAX: 5,
   },
 }));
 
@@ -20,14 +23,14 @@ import { resetRateLimiters } from "../middleware/rate-limit.js";
 describe("editor server middleware ordering", () => {
   // One listening server per test, driven by supertest. Handing supertest an
   // *already listening* server matters here: given a bare app it opens and
-  // closes an ephemeral server per request, and the 500-request quota test
-  // below then churns 500 of them — which is what made this file flake with
-  // `socket hang up` when the whole suite runs in parallel.
+  // closes an ephemeral server per request, and the quota-exhaustion test
+  // below churns a request per slot — which is what made this file flake with
+  // `socket hang up` when the whole suite ran in parallel with a large ceiling.
   let app: Server;
 
   beforeEach(async () => {
     // The rate limiters are module-scoped singletons shared by every app built
-    // from this factory. Without a reset, the 500-request test below poisons the
+    // from this factory. Without a reset, the exhaustion test below poisons the
     // quota for whatever runs next and the observed boundary wanders (this file
     // was intermittently red on `404 to be 401` / `429 to be 401`).
     resetRateLimiters();
@@ -49,11 +52,11 @@ describe("editor server middleware ordering", () => {
       .send({ repoName: "test" });
 
     expect(res.status).toBe(401);
-    expect(res.headers["ratelimit-remaining"]).toBe("499");
+    expect(res.headers["ratelimit-remaining"]).toBe(String(envMock.GLOBAL_RATE_LIMIT_MAX - 1));
   });
 
   it("keeps health available after the visitor exhausts the API quota", async () => {
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < envMock.GLOBAL_RATE_LIMIT_MAX; i++) {
       const res = await request(app)
         .post("/api/v1/check-repo")
         .set("x-sdc-origin-verify", envMock.CLOUDFLARE_ORIGIN_SECRET)

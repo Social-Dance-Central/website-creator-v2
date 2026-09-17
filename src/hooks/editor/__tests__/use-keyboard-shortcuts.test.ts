@@ -82,6 +82,28 @@ describe("useKeyboardShortcuts", () => {
       fireKey("z", { ctrlKey: true, shiftKey: true });
       expect(undo).not.toHaveBeenCalled();
     });
+
+    it("does not call undo when the event target is an <input>", () => {
+      const undo = vi.fn();
+      const store = makeStore({ undo });
+      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      const input = document.createElement("input");
+      document.body.appendChild(input);
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
+      expect(undo).not.toHaveBeenCalled();
+      input.remove();
+    });
+
+    it("does not call undo when the event target is a <textarea>", () => {
+      const undo = vi.fn();
+      const store = makeStore({ undo });
+      renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
+      const textarea = document.createElement("textarea");
+      document.body.appendChild(textarea);
+      textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
+      expect(undo).not.toHaveBeenCalled();
+      textarea.remove();
+    });
   });
 
   describe("Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y — redo", () => {
@@ -99,6 +121,20 @@ describe("useKeyboardShortcuts", () => {
       renderHook(() => { useKeyboardShortcuts(store, { onSave: vi.fn() }); });
       fireKey("y", { ctrlKey: true });
       expect(redo).toHaveBeenCalledOnce();
+    });
+
+  });
+
+  describe("Ctrl/Cmd+S from within an editable field (M-1: save must still work)", () => {
+    it("still calls onSave when Ctrl+S targets an <input>", () => {
+      const onSave = vi.fn();
+      const store = makeStore();
+      renderHook(() => { useKeyboardShortcuts(store, { onSave }); });
+      const input = document.createElement("input");
+      document.body.appendChild(input);
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true }));
+      expect(onSave).toHaveBeenCalledOnce();
+      input.remove();
     });
   });
 

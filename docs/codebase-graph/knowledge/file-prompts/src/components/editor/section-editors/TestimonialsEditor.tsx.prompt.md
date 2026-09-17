@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="5bf218eb65a7" review_status="verified">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="22c3c513529f" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,6 +80,7 @@ Each testimonial now carries a stable `id?: string` (Slice 2): `addTestimonial` 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx
+- src/components/editor/section-editors/__tests__/upload-page-id.regression.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx`

@@ -8,15 +8,16 @@
  * (`@sentry/node`, via the per-service instrument.ts modules + server/shared/sentry.ts)
  * initialize it (via the server instrument.ts modules + server/shared/sentry.ts),
  * but a generated customer site has none of that runtime and must ship no Sentry
- * code or dependency. `@sentry/{node,react}` are already in the
- * export scaffold's EDITOR_ONLY_DEPENDENCIES; this test proves the *collected
- * source* is clean too, mirroring chrome-export-safety.test.ts.
+ * code or dependency. `@sentry/{node,react}` are simply never listed in the export
+ * scaffold's committed manifest (server/worker/export-package/package.json — see
+ * generatePackageJson() in scaffold.ts); this test proves the *collected source*
+ * is clean too, mirroring chrome-export-safety.test.ts.
  *
  * It runs the REAL generator and asserts no exported file imports `@sentry/*`
  * and that the Sentry init modules were not collected.
  *
  * See: src/sentry.client.ts, server/shared/sentry.ts,
- *      server/worker/templates/scaffold.ts (EDITOR_ONLY_DEPENDENCIES).
+ *      server/worker/export-package/package.json (committed export manifest).
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";

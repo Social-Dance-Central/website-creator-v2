@@ -24,41 +24,73 @@ beforeAll(() => {
 
 const PAGE = { hero_background_type: "image" } as unknown as Page;
 
+const MEDIA_HERO =
+  "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg";
+
+function renderHero(props: Partial<Parameters<typeof HeroBackground>[0]> = {}) {
+  return render(
+    <HeroBackground
+      page={PAGE}
+      effectiveHeroImage="https://cdn.example/desktop.jpg"
+      effectiveColorHeroOverlay="rgba(0,0,0,0.5)"
+      effectiveColorPrimary="#000"
+      effectiveColorGradientEnd="#111"
+      getGradientStyle={(a, b) => `linear-gradient(${a}, ${b})`}
+      {...props}
+    />,
+  );
+}
+
 describe("HeroBackground — mobile image", () => {
-  it("emits a scoped media query overriding #hero-bg-image below 768px", () => {
-    const { container } = render(
-      <HeroBackground
-        page={PAGE}
-        effectiveHeroImage="https://cdn.example/desktop.jpg"
-        effectiveHeroImageMobile="https://cdn.example/mobile.jpg"
-        effectiveColorHeroOverlay="rgba(0,0,0,0.5)"
-        effectiveColorPrimary="#000"
-        effectiveColorGradientEnd="#111"
-        getGradientStyle={(a, b) => `linear-gradient(${a}, ${b})`}
-      />,
+  it("swaps in the mobile image via a <picture> <source media> below 768px", () => {
+    const { container } = renderHero({
+      effectiveHeroImageMobile: "https://cdn.example/mobile.jpg",
+    });
+    // Desktop image is the <picture> <img> fallback.
+    expect(container.querySelector("picture > img")?.getAttribute("src")).toBe(
+      "https://cdn.example/desktop.jpg",
     );
-    // Desktop image is inline on the bg div.
-    const bgDiv = container.querySelector("#hero-bg-image");
-    expect(bgDiv?.getAttribute("style")).toContain("https://cdn.example/desktop.jpg");
-    // Mobile override lives in a scoped <style>.
-    const style = container.querySelector("style");
-    expect(style?.textContent).toContain("@media (max-width: 767.98px)");
-    expect(style?.textContent).toContain("#hero-bg-image{");
-    expect(style?.textContent).toContain("url(https://cdn.example/mobile.jpg)");
+    // Mobile override is a scoped <source media> (no JS, no <style>).
+    const source = container.querySelector("picture > source");
+    expect(source?.getAttribute("media")).toBe("(max-width: 767.98px)");
+    expect(source?.getAttribute("srcset")).toBe("https://cdn.example/mobile.jpg");
+    expect(container.querySelector("style")).toBeNull();
   });
 
-  it("emits no <style> when no mobile image is set", () => {
-    const { container } = render(
-      <HeroBackground
-        page={PAGE}
-        effectiveHeroImage="https://cdn.example/desktop.jpg"
-        effectiveColorHeroOverlay="rgba(0,0,0,0.5)"
-        effectiveColorPrimary="#000"
-        effectiveColorGradientEnd="#111"
-        getGradientStyle={(a, b) => `linear-gradient(${a}, ${b})`}
-      />,
+  it("renders a bare <picture> (no <source>) when no mobile image is set", () => {
+    const { container } = renderHero();
+    expect(container.querySelector("picture > source")).toBeNull();
+    expect(container.querySelector("picture > img")?.getAttribute("src")).toBe(
+      "https://cdn.example/desktop.jpg",
     );
     expect(container.querySelector("style")).toBeNull();
+  });
+});
+
+describe("HeroBackground — media-CDN variants", () => {
+  it("serves precomputed AVIF/WebP variants, never a /cdn-cgi/image/ transform", () => {
+    const { container } = renderHero({ effectiveHeroImage: MEDIA_HERO });
+    const html = container.innerHTML;
+    // AVIF-first precomputed variant sources, snapped onto the ladder.
+    const avif = container.querySelector('picture > source[type="image/avif"]');
+    expect(avif?.getAttribute("srcset")).toContain(".v2.avif");
+    // The <img> fallback is a precomputed variant, not the raw original.
+    expect(container.querySelector("picture > img")?.getAttribute("src")).toContain(
+      ".v2.webp",
+    );
+    // Regression guard: the hero must not depend on the Cloudflare runtime transform.
+    expect(html).not.toContain("/cdn-cgi/image/");
+  });
+
+  it("keeps the blur/scale wrapper around the image", () => {
+    const { container } = renderHero({
+      effectiveHeroImage: MEDIA_HERO,
+      page: { hero_background_type: "image", hero_blur: 4 } as unknown as Page,
+    });
+    const wrapper = container.querySelector("picture")?.parentElement;
+    const style = wrapper?.getAttribute("style") ?? "";
+    expect(style).toContain("scale(1.1)");
+    expect(style).toContain("blur(4px)");
   });
 });
 

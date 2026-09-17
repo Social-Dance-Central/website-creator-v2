@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="e4d2d198ef75" review_status="verified">
+<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="250d6be77409" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

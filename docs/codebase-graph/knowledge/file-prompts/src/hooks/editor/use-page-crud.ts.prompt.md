@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="aecef12889c7" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="2e85fe025f90" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

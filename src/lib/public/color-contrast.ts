@@ -6,6 +6,7 @@
  * text-color precedence in one place stops these renderers from drifting — they
  * must resolve identical colors so each surface matches the footer it extends.
  */
+import { withAlpha } from "@/lib/colors";
 
 /**
  * Whether a resolved CSS color (hex `#rgb`/`#rrggbb` or `hsl(h s% l%)`, as
@@ -70,6 +71,12 @@ export function resolveFooterTextColors({
     body: explicit || (isDark ? "rgba(255,255,255,0.82)" : secondaryText),
     link: explicit || (isDark ? "#ffffff" : link),
     icon: explicit || (isDark ? "#ffffff" : primary),
-    iconBg: explicit ? `${explicit}26` : isDark ? "rgba(255,255,255,0.14)" : `${primary}26`,
+    // `withAlpha` (color-mix, not a hex-alpha suffix) accepts any valid CSS
+    // color — hex or `hsl()` — so this stays valid even when `primary`/`explicit`
+    // is an uncustomized bare-HSL SDC default wrapped by `toCSS` (M-1: the old
+    // `${x}26` suffix produced invalid CSS like `hsl(222 90% 53%)26`, silently
+    // dropping the social-icon background pill). 26/0xff ≈ 15%. Precedence matches
+    // the other fields: an explicit override wins first (even on a dark footer).
+    iconBg: explicit ? withAlpha(explicit, 15) : isDark ? "rgba(255,255,255,0.14)" : withAlpha(primary, 15),
   };
 }

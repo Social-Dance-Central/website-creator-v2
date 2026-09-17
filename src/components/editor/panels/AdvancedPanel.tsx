@@ -77,7 +77,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     ? { ...page, github_repo_name: protectedRepository }
     : page;
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
-  const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "");
+  const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "", page.id);
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);

@@ -18,13 +18,6 @@ interface GitHubInstallationToken {
   expires_at: string;
 }
 
-interface GitHubRepository {
-  owner: { login: string };
-}
-
-interface GitHubInstallationRepos {
-  repositories: GitHubRepository[];
-}
 
 interface GitHubErrorResponse {
   message?: string;
@@ -123,9 +116,11 @@ export async function generateGitHubAppJWT(
   const header = (lines[0] ?? "").trim();
 
   // debug, not info: these identify the key format and are pure noise on every
-  // export in production logs — and `header` is a fragment of the credential.
+  // export in production logs. `header` itself is a fragment of the credential
+  // (the PEM `-----BEGIN ... -----` line), so it is never interpolated into a
+  // log — only its length, which is enough to spot a truncated/mangled value.
   getLogger().debug("importing private key for GitHub App JWT");
-  getLogger().debug({ header }, "private key header");
+  getLogger().debug({ headerLength: header.length }, "private key header");
 
   if (header.includes("BEGIN OPENSSH PRIVATE KEY")) {
     throw new Error(
@@ -168,8 +163,9 @@ export async function generateGitHubAppJWT(
     return jwt;
   } catch (err) {
     getLogger().error({ err }, "failed to import private key");
+    // Never interpolate `header` here — it's a fragment of the PEM credential.
     throw new Error(
-      `GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8. Header was: ${header}`
+      "GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8."
     );
   }
 }
@@ -221,10 +217,20 @@ async function fetchInstallationOwner(token: string): Promise<string> {
     throw new Error("Failed to get installation info");
   }
 
-  const data = await response.json() as GitHubInstallationRepos;
-  const firstRepo = data.repositories[0];
-  if (firstRepo) {
-    return firstRepo.owner.login;
+  // A 200 response with an unexpected shape (error page behind a proxy, API
+  // version drift) must not throw a raw TypeError from an unguarded index/
+  // property access here — that would bubble past the check-repo route's
+  // generic catch as an unhandled shape instead of the clean 503 it expects.
+  // Parse as `unknown` so the runtime shape guards below are load-bearing.
+  const data = await response.json() as unknown;
+  const repositories = (data as { repositories?: unknown }).repositories;
+  if (!Array.isArray(repositories)) {
+    throw new Error("unexpected GitHub response: repositories is not an array");
+  }
+  const firstRepo = repositories[0] as { owner?: { login?: unknown } } | undefined;
+  const login = firstRepo?.owner?.login;
+  if (typeof login === "string") {
+    return login;
   }
 
   throw new Error("No repositories found for this installation");

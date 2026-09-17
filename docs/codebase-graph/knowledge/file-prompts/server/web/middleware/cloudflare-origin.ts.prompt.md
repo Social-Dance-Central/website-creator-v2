@@ -6,7 +6,7 @@
   "path": "server/web/middleware/cloudflare-origin.ts",
   "purpose": "Verify Cloudflare-to-Railway origin requests and expose their authenticated visitor IP for editor rate limiting.",
   "confidence": "verified",
-  "reviewed_hash": "c2855c1d5a88",
+  "reviewed_hash": "24c43d64de77",
   "symbols": {
     "enforceCloudflareOrigin": {
       "purpose": "Reject requests that bypass Cloudflare once origin protection is enabled, except Railway health checks.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" blast_radius="medium" current_hash="c2855c1d5a88" review_status="verified">
+<file_context path="server/web/middleware/cloudflare-origin.ts" language="ts" blast_radius="medium" current_hash="24c43d64de77" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

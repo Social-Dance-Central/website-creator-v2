@@ -5,11 +5,11 @@ implementation belongs in Git history. The [production audit](history/2026-09-pr
 and [remediation report](remediation-progress.md) are historical evidence, not current task lists.
 Generated graph counts live in `codebase-graph/knowledge/graph.index.json` and `STALENESS.md`.
 
-Last verified against `74d9889c0b8e7cbc2a4c7f1e127bf19b890a8670` on 2026-09-10: every remaining row
-below was re-checked against that commit's source (not just trusted from a prior pass).
+Last verified against `349dd16f3fc1cfbcaa64f59e364a6e69fd2c48ad` (#440) on 2026-09-10: every remaining
+row below was re-checked against that commit's source (not just trusted from a prior pass).
 
-Freshness note (2026-09-10): this pin now trails `origin/main` by ~18 commits (through #431); the
-rows below have not been re-reconciled against them. One thing worth flagging so a reader doesn't
+Freshness note (2026-09-10): this pin is now verified through `origin/main` #440 / `349dd16f`; the
+rows below have not been re-reconciled against commits after that. One thing worth flagging so a reader doesn't
 chase a stale scare: PR #421/#426 added a collaborators feature that broke all 67 `AdvancedPanel`
 tests (missing `listCollaborators` mock, slipped past PR CI, only caught on push-to-main); that was
 already fixed same-day by #431 (mocks extended) — the suite is green again as of current `main`, not
@@ -69,7 +69,7 @@ items remain open until release records supply evidence:
 
 | ID | Remaining change | Evidence and acceptance criteria |
 |---|---|---|
-| C3 | Split export template responsibilities. | `server/worker/templates/scaffold.ts` still owns generated server, metadata and page templates (1,527 lines). #409 extracted only the Express server template into `express-server.mjs`; the metadata and page template generators remain in `scaffold.ts`. Extract along the remaining boundaries; retain the existing export-package allowlist/lockfile and standalone prerender program. Generated-project build, route parity and form/security tests must pass. |
+| C3 | Split export template responsibilities. | `server/worker/templates/scaffold.ts` still owns generated server, metadata and page templates (see `docs/codebase-graph` for current line count). #409 extracted only the Express server template into `express-server.mjs`; the metadata and page template generators remain in `scaffold.ts`. Extract along the remaining boundaries; retain the existing export-package allowlist/lockfile and standalone prerender program. Generated-project build, route parity and form/security tests must pass. |
 | C5 / deep/P2 | Finish narrowing editor subscriptions where useful. | `EditorLayout` already selects page/save/history state, but it and `EditorSidebar` still call `useUIStore()` without selectors. Narrow those subscriptions and profile the dirty-state calculation over full/temporal stores; preserve dirty/save semantics. Keep intentional autosave/unload effect subscriptions. |
 | DX4 | Quiet the test environment. | `src/test/setup.ts` probes Node's localStorage global and lacks a shared `scrollTo` shim. Install controlled DOM shims and remove the stale Node-version commentary; successful DOM tests should produce no localStorage/scrollTo environment warnings without suppressing real failures. |
 | DIR1 | Make public/editor directory ownership clearer. | The export manifest still lists safe root lib/schema exceptions; `src/pages/` mixes editor and public routes. Move only verified safe modules into explicit public domains, then update callers and collectors. Preserve route URLs, public context lifecycles and export parity; dead constants/schema barrels already removed on main must stay removed. |
@@ -95,7 +95,10 @@ items remain open until release records supply evidence:
 - **A-40 / A-41:** authorized authors can embed trusted scripts and arbitrary HTTP(S) iframe hosts.
   This is an explicit product policy, documented in the recovery runbook, not a pending sandbox
   migration. Viewer write restrictions and non-script/SVG sanitization must remain enforced.
-- **A-48:** deprecated database fields remain for recovery and do not imply supported password,
-  domain-provisioning or head-injection features. Any future removal needs a data migration.
+- **A-48:** `custom_domain` and `custom_head_html` remain deprecated database fields for recovery and
+  do not imply supported domain-provisioning or head-injection features; any future removal needs a
+  data migration. `password_hash` was the same kind of deprecated field but was already dropped
+  outright in `20260916000000_security_hardening_followup.sql` (unused, never written or read by app
+  code), so it no longer applies here.
 - Similar-looking UI is not sufficient reason to extract an abstraction; share behavior expected
   to evolve together. Larger refactors above are follow-ups to the current tooling branch.

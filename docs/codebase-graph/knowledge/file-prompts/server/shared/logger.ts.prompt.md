@@ -59,6 +59,7 @@
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
 - <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
+- <- server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
@@ -70,6 +71,7 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
@@ -78,13 +80,11 @@
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
+- <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
-- <- server/worker/services/media-embedder.ts::embedMedia (calls, medium)
-- <- server/worker/services/media-job-access.ts::authorizeMediaJob (calls, medium)
-- …and 32 more — query the graph parts for the full list
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

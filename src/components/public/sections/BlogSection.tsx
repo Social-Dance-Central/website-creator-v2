@@ -23,10 +23,14 @@ interface BlogSectionProps {
 
 function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return "";
+  // Pin to UTC: export prerenders in the build host's timezone while the visitor's browser
+  // hydrates in its own, so a date-only/near-midnight published_at must format identically
+  // in both places or React 19 flags a hydration text mismatch.
   return new Date(dateString).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 

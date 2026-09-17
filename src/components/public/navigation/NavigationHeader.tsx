@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { Link } from "react-router";
 import { Menu, X, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toCSS } from "@/lib/colors";
+import { toCSS, withAlpha } from "@/lib/colors";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
@@ -84,8 +84,8 @@ function NavFlyoutGroup({
         <div
           className="min-w-[180px] rounded-lg shadow-lg border backdrop-blur-md py-1"
           style={{
-            backgroundColor: `${toCSS(backgroundColor)}f0`,
-            borderColor: `${toCSS(textColor)}22`,
+            backgroundColor: withAlpha(backgroundColor, 94),
+            borderColor: withAlpha(textColor, 13),
           }}
         >
           {children}
@@ -441,9 +441,9 @@ export function NavigationHeader({
         // Near-opaque background instead of a live `backdrop-filter` blur: the blur
         // forced the browser to re-composite everything behind the sticky header on
         // every scroll frame (measured worst frame ~424ms → ~245ms once removed).
-        backgroundColor: `${toCSS(backgroundColor)}E6`,
+        backgroundColor: withAlpha(backgroundColor, 90),
         color: toCSS(textColor),
-        borderBottomColor: `${toCSS(textColor)}22`,
+        borderBottomColor: withAlpha(textColor, 13),
       }}
     >
       <div className="container mx-auto px-4">

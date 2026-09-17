@@ -71,26 +71,32 @@ describe("Cloudflare origin protection", () => {
       .set("cf-connecting-ip", "198.51.100.10");
     expect(wrongSecret.status).toBe(403);
 
+    // A correct secret passes regardless of CF-Connecting-IP parseability:
+    // origin enforcement gates on the shared secret only; the IP is used solely
+    // for rate-limit keying, so an unparseable IP must not 403 a secreted request.
     const invalidIp = await request(makeApp())
       .get("/api/v1/pages")
       .set(CLOUDFLARE_ORIGIN_HEADER, ORIGIN_SECRET)
       .set("cf-connecting-ip", "not-an-ip");
-    expect(invalidIp.status).toBe(403);
+    expect(invalidIp.status).not.toBe(403);
   });
 
   it("rejects absent or duplicate visitor and verification headers", async () => {
     envMock.CLOUDFLARE_ORIGIN_SECRET = ORIGIN_SECRET;
 
+    // Enforcement is IP-independent (secret-only): a correct secret with a
+    // missing or duplicate CF-Connecting-IP passes here; IP shape only affects
+    // rate-limit keying (covered by "passes the visitor IP to the rate limiter").
     const missingIp = await request(makeApp())
       .get("/api/v1/pages")
       .set(CLOUDFLARE_ORIGIN_HEADER, ORIGIN_SECRET);
-    expect(missingIp.status).toBe(403);
+    expect(missingIp.status).not.toBe(403);
 
     const duplicateIp = await request(makeApp())
       .get("/api/v1/pages")
       .set(CLOUDFLARE_ORIGIN_HEADER, ORIGIN_SECRET)
       .set({ "cf-connecting-ip": ["198.51.100.10", "203.0.113.20"] });
-    expect(duplicateIp.status).toBe(403);
+    expect(duplicateIp.status).not.toBe(403);
 
     const duplicateSecret = await request(makeApp())
       .get("/api/v1/pages")

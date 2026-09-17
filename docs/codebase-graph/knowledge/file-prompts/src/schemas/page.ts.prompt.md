@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="58f5034c4396" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="91155a1c4515" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

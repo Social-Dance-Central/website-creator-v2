@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260917040000_atomic_collab_activation.sql` (37 migrations).
+Current as of migration `20260917040000_atomic_collab_activation.sql` (41 migrations).
 
 ---
 
@@ -34,10 +34,14 @@ precedence over its function and RLS rows:
 | `20260910030000_section_page_identity.sql` | Rejects moving existing section IDs between pages. |
 | `20260910040000_navigation_modes.sql` | Constrains optional navigation and hidden-location values. |
 | `20260911010000_allow_blog_landing_page.sql` | Replaces `validate_page_navigation`: allows the editable `/blog` landing alongside `/blog/:slug` articles, preserving all other route/tree constraints and existing content. |
-| `20260911020001_page_route_rules.sql` | **Owns `validate_page_navigation`.** A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260911020001_page_route_rules.sql` | A route-owning section may have no slug (a draft page that renders nowhere); a slug that is present must match `^[a-z0-9]+(-[a-z0-9]+)*$`, avoid the reserved routes (`api`, `assets`, `media`, `edit`, `sign-in`, `auth`, `p`) and be unique on the page — empty slugs never collide. Messages name the slug and the page. Same-page parents, cycles and the five-level depth limit are unchanged. |
+| `20260911030000_navigation_trigger_perf.sql` | **Owns `validate_page_navigation`.** Later than `20260911020001` in filename order; re-declares the function (performance-motivated trigger changes) while preserving the route-rule behavior above. |
+| `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC, anon, authenticated`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
+| `20260916000000_security_hardening_followup.sql` | Pins `search_path = public, pg_temp` on `has_role`/`is_admin` (logic unchanged) and drops the deprecated, unused `page_settings.password_hash` column. Re-declares `has_role`/`is_admin` via `CREATE OR REPLACE`, which preserves the EXECUTE grants set by `20260915130000`. |
+| `20260917000000_pin_search_path_authz_predicates.sql` | Completes the `search_path = public, pg_temp` sweep: re-declares `user_can_edit_page`, `add_collaborator`, `transfer_page_ownership`, `get_page_owner_email` (bodies unchanged) so the write-authz predicate and its siblings match the `has_role`/`is_admin` hardening. `CREATE OR REPLACE` preserves the grants set by `20260915130000`. |
 | `20260917010000_page_ydoc.sql` | Adds the service-only durable Y.Doc table; client roles have no table privileges or policies. |
 | `20260917020000_save_full_page_service.sql` | Adds the service-role projection RPC used after a Y.Doc binary is durable. |
-| `20260917030000_collab_authority_safety.sql` | **Owns `save_full_page_v2`.** Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
+| `20260917030000_collab_authority_safety.sql` | Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
 | `20260917040000_atomic_collab_activation.sql` | **Owns `save_full_page_v2`.** Serializes activation with legacy saves and adds the service-only atomic activation RPC. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
@@ -54,22 +58,24 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-45 `CREATE [OR REPLACE] FUNCTION` statements define 25 distinct functions. The **owning** migration
+55 `CREATE [OR REPLACE] FUNCTION` statements define 28 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
 | `activate_page_collaboration` | `20260917040000_atomic_collab_activation.sql` | — |
-| `add_collaborator` | `20260911040000_add_collaborator_allow_admin.sql` | `20260530000000` |
+| `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
+| `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
+| `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `deactivate_page_collaboration` | `20260917030000_collab_authority_safety.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
-| `get_page_owner_email` | `20260611000000_transfer_page_ownership.sql` | — |
-| `has_role` | `20260602000000_admin_role_layer.sql` | — |
+| `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
+| `has_role` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
-| `is_admin` | `20260602000000_admin_role_layer.sql` | — |
+| `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
@@ -81,9 +87,9 @@ is the last one in filename order; earlier ones are superseded.
 | `set_page_github_repo_name` | `20260917030000_collab_authority_safety.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
-| `transfer_page_ownership` | `20260611000000_transfer_page_ownership.sql` | — |
+| `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `user_can_access_page` | `20260910000002_tenant_write_permissions.sql` | `20260524000000` |
-| `user_can_edit_page` | `20260609000000_admin_full_page_access.sql` | `20260530000000` |
+| `user_can_edit_page` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260609000000` |
 | `validate_page_navigation` | `20260911030000_navigation_trigger_perf.sql` | `20260910020000`, `20260911010000`, `20260911020001` |
 
 Notes:
@@ -94,9 +100,35 @@ Notes:
 - Execute grants are narrowed in `20260910000001_restrict_service_page_rpcs.sql`:
   `_build_full_page` and `get_full_page_service` are `REVOKE ALL` from `PUBLIC` and granted to
   `service_role` only.
+- `20260915130000_authz_definer_execute_hardening.sql` audits every remaining definer grant. Because
+  Supabase grants `EXECUTE` on public functions **directly** to `anon`/`authenticated`/`service_role`
+  (via `ALTER DEFAULT PRIVILEGES`), `REVOKE ... FROM PUBLIC` alone is a no-op — revokes name the
+  client roles explicitly. Summary at head:
+  - `has_role`, `user_can_access_page(uuid,uuid)` — `REVOKE ... FROM PUBLIC, anon, authenticated`, no
+    grant (internal SECURITY DEFINER callers reach them as the owner).
+  - `user_can_edit_page(uuid,uuid)` — `REVOKE ... FROM PUBLIC, anon, authenticated` + `GRANT ... TO
+    service_role` (the export worker calls it with an arbitrary uid).
+  - `current_user_can_access_page(uuid)`, `current_user_can_edit_page(uuid)` — `GRANT ... TO
+    authenticated, anon` (self-scoped; safe to expose).
+  - `is_admin()` — kept callable by `authenticated, anon` (the no-`TO` admin policies evaluate it for
+    anon; returns false for anon).
+  - `get_full_page`, `add_collaborator`, `get_page_owner_email`, `transfer_page_ownership` —
+    `REVOKE ... FROM PUBLIC, anon` + `GRANT ... TO authenticated`.
+  - trigger functions (`protect_advanced_fields`, `touch_parent_page_revision`,
+    `validate_page_navigation`) — `REVOKE ... FROM PUBLIC, anon, authenticated` (hygiene; not directly
+    callable — triggers run as the owner).
 - `user_can_access_page` is the **read** predicate and `user_can_edit_page` is the **write**
-  predicate. They are not interchangeable; the collaborator RLS policies below still use the read
-  predicate for writes (tracked as A-19 in `docs/improvement-plan.md`).
+  predicate. They are not interchangeable. RLS policies now call the self-scoped
+  `current_user_can_*_page(page_id)` wrappers (bound to `auth.uid()`), which delegate to these
+  two-arg forms. Reads use the access wrapper; writes are additionally gated by RESTRICTIVE editor
+  policies using the edit wrapper (`20260910000002`), so the read predicate no longer governs writes
+  on its own (was A-19 in `docs/improvement-plan.md`).
+- `20260916000000_security_hardening_followup.sql` re-declares `has_role`/`is_admin` to add
+  `pg_temp` to their `search_path` (defensive hardening; logic unchanged from `20260602000000`) and
+  drops `page_settings.password_hash` (deprecated, unused, previously readable by a viewer
+  collaborator via direct PostgREST). Its `CREATE OR REPLACE` preserves the EXECUTE grants that
+  `20260915130000` set, so the oracle narrowing done there stays in force (that migration's comment
+  predates the split and describes the pre-split state).
 
 ---
 
@@ -121,7 +153,7 @@ migration. RLS is enabled on all eleven tables.
 | Users can view own pages | SELECT | `auth.uid() = owner_id` | `20260419000000` |
 | Users can update own pages | UPDATE | `auth.uid() = owner_id` | `20260419000000` |
 | Users can delete own pages | DELETE | `auth.uid() = owner_id` | `20260419000000` |
-| Collaborators can view pages | SELECT | `user_can_access_page(id, auth.uid())` | `20260524000000` |
+| Collaborators can view pages | SELECT | `current_user_can_access_page(id)` (expr swapped in `20260915130000`) | `20260524000000` |
 | Admins can view all pages | SELECT | `is_admin()` | `20260602000000` |
 | Admins can update all pages | UPDATE | `is_admin()` | `20260602000000` |
 | Admins can insert pages | INSERT | `auth.uid() = owner_id AND (is_admin() OR is_bootstrap_admin())` | `20260617000000` |
@@ -133,10 +165,14 @@ page creation is admin-only).
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage page settings | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage sections | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage page translations | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
-| Users can manage blog posts | ALL | `user_can_access_page(page_id, auth.uid())` | `20260524000000` |
+| Users can manage page settings | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage sections | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage page translations | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+| Users can manage blog posts | ALL | `current_user_can_access_page(page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
+
+The RESTRICTIVE "Editors insert/update/delete" write policies on these four tables (plus
+`section_translations`) from `20260910000002` now gate on `current_user_can_edit_page(page_id)` (expr
+swapped in `20260915130000`).
 
 `blog_posts` additionally has:
 
@@ -156,7 +192,7 @@ in `20260524000000`, which routed collaborator access through the SECURITY DEFIN
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage section translations | ALL | `EXISTS (SELECT 1 FROM sections s …)` joined to the page predicate | `20260524000000` |
+| Users can manage section translations | ALL | `EXISTS (SELECT 1 FROM sections s …)` joined to `current_user_can_access_page(s.page_id)` (expr swapped in `20260915130000`) | `20260524000000` |
 
 ### `page_collaborators`
 
@@ -190,9 +226,16 @@ overwriting a document after rollback.
 
 | Policy | Command | Predicate | Owning migration |
 |---|---|---|---|
-| Users can manage own export jobs | ALL | `user_id = auth.uid()` | `20260419000000` |
+| Users can manage own export jobs | ALL | `USING user_id = auth.uid()`; `WITH CHECK user_id = auth.uid() AND user_can_edit_page(page_id, auth.uid())` | `20260915000000` |
 | System themes visible to all | SELECT | `is_system = true OR owner_id = auth.uid()` | `20260419000000` |
-| Users can manage own themes | ALL | `owner_id = auth.uid()` | `20260419000000` |
+| Users manage own non-system themes | ALL | `USING owner_id = auth.uid()`; `WITH CHECK owner_id = auth.uid() AND is_system = false` | `20260915000000` |
+| Admins manage system themes | ALL | `is_admin()` | `20260915000000` |
+
+Retired (both dropped and replaced in `20260915000000_tenant_policy_hardening.sql`, defense-in-depth
+so a bypass at the route layer doesn't inherit a wider grant than the app ever exercises): the
+original "Users can manage own export jobs" (no page-edit check in its `WITH CHECK`) and "Users can
+manage own themes" (no `is_system` check, so an owner-matched system theme could theoretically be
+written) policies from `20260419000000`.
 
 ---
 
@@ -241,7 +284,7 @@ imports it yet.
 ## Related
 
 - `AGENTS.md` → "Change the database" — the runbook for making a schema change land end to end.
-- `docs/improvement-plan.md` → "Production readiness" — open database findings (A-19 collaborator
-  write policies, A-21 full-replace guard, A-22 `import_full_page`, A-29/A-30 migration application
-  and rollback, A-33 bootstrap admin).
+- `docs/improvement-plan.md` → "Deployment checks requiring operator evidence" — open database
+  findings still needing hosted-environment confirmation (A-29/A-30 migration application and
+  rollback, A-33 bootstrap-admin removal rollout).
 - `supabase/tests/` — the assertions run by `npm run test:db:security`.

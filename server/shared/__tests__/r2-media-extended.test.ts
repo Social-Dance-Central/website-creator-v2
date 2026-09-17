@@ -59,12 +59,15 @@ vi.stubGlobal("fetch", mockFetch);
 
 import {
   getMediaObject,
+  getMediaObjectStream,
   putMediaObject,
+  putMediaObjectStream,
   mediaPublicUrlForKey,
   mediaKeyFromPublicUrl,
   purgeMediaCdnCache,
   migrateUrlsToR2,
 } from "../r2-media.js";
+import { Readable } from "node:stream";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -158,6 +161,64 @@ describe("putMediaObject", () => {
     expect(cmd.Key).toBe("pages/pg-1/out.mp4");
     expect(cmd.ContentType).toBe("video/mp4");
     expect(cmd.ContentLength).toBe(buf.length);
+  });
+});
+
+// ── getMediaObjectStream ──────────────────────────────────────────────────────
+
+describe("getMediaObjectStream", () => {
+  it("returns the body as a Node Readable plus content-type and length", async () => {
+    const webStream = Readable.toWeb(Readable.from([Buffer.from("abc")]));
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToWebStream: () => webStream },
+      ContentType: "video/mp4",
+      ContentLength: 3,
+    });
+
+    const { body, contentType, contentLength } =
+      await getMediaObjectStream("pages/pg-1/vid.mp4");
+
+    expect(body).toBeInstanceOf(Readable);
+    expect(contentType).toBe("video/mp4");
+    expect(contentLength).toBe(3);
+    const cmd = s3SendMock.mock.calls[0]?.[0] as { Bucket?: string; Key?: string };
+    expect(cmd.Bucket).toBe("test-bucket");
+    expect(cmd.Key).toBe("pages/pg-1/vid.mp4");
+  });
+
+  it("throws when the response Body is absent", async () => {
+    s3SendMock.mockResolvedValueOnce({ Body: null });
+
+    await expect(
+      getMediaObjectStream("pages/pg-1/missing.mp4"),
+    ).rejects.toThrow("R2 object has no body");
+  });
+});
+
+// ── putMediaObjectStream ──────────────────────────────────────────────────────
+
+describe("putMediaObjectStream", () => {
+  it("sends a PutObjectCommand with the stream body and explicit content length", async () => {
+    s3SendMock.mockResolvedValueOnce({});
+
+    const stream = Readable.from([Buffer.from("video-data")]);
+    await putMediaObjectStream("pages/pg-1/out.mp4", stream, "video/mp4", 4242);
+
+    expect(s3SendMock).toHaveBeenCalledOnce();
+    const cmd = s3SendMock.mock.calls[0]?.[0] as {
+      Bucket?: string;
+      Key?: string;
+      Body?: unknown;
+      ContentType?: string;
+      ContentLength?: number;
+      CacheControl?: string;
+    };
+    expect(cmd.Bucket).toBe("test-bucket");
+    expect(cmd.Key).toBe("pages/pg-1/out.mp4");
+    expect(cmd.Body).toBe(stream);
+    expect(cmd.ContentType).toBe("video/mp4");
+    expect(cmd.ContentLength).toBe(4242);
+    expect(cmd.CacheControl).toBe("public, max-age=31536000, immutable");
   });
 });
 

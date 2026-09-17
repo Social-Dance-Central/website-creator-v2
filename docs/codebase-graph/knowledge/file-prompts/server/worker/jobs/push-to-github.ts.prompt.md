@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
   "confidence": "verified",
-  "reviewed_hash": "cdee4f1644ee",
+  "reviewed_hash": "edb832bcebcc",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="cdee4f1644ee" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="edb832bcebcc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

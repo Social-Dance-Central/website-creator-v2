@@ -3,9 +3,11 @@
  * @description Footer component with business info, social links, and legal links.
  */
 
+import { useEffect, useState } from "react";
 import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
 import { toPlainText } from "@/lib/public/rich-text";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page, SocialLink, FooterLink } from "@/types";
 
 interface FooterSectionProps {
@@ -103,6 +105,23 @@ export function FooterSection({
     primary: effectiveColorPrimary,
   });
 
+  // Make the footer phone a WhatsApp click-to-chat link, reusing the CTA anchor
+  // so it inherits the exact Meta Pixel ("Contact") + Google (cta_click / Ads
+  // conversion) tracking that CTA buttons fire. Returns null when the number has
+  // no digits (falls back to plain text below); tracking is consent-gated and a
+  // no-op in the editor preview.
+  const whatsappAnchor = useCtaAnchorProps("whatsapp", page.business_phone);
+
+  // Copyright year: seed from `new Date()` at render (matches build/prerender
+  // time, so SSR output and the first client paint agree — no hydration
+  // mismatch), then self-correct post-hydration via an effect so a long-lived
+  // exported/cached page doesn't show a stale year forever without a republish
+  // (M-4).
+  const [copyrightYear, setCopyrightYear] = useState(() => new Date().getFullYear());
+  useEffect(() => {
+    setCopyrightYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer
       className="border-t py-12"
@@ -130,7 +149,18 @@ export function FooterSection({
           <div className="space-y-2 text-sm" style={{ color: footerBodyColor}}>
             {page.business_address && <p>{page.business_address}</p>}
             {page.business_email && <p>{page.business_email}</p>}
-            {page.business_phone && <p>{page.business_phone}</p>}
+            {page.business_phone &&
+              (whatsappAnchor ? (
+                <a
+                  {...whatsappAnchor}
+                  className="hover:underline"
+                  style={{ color: footerLinkColor }}
+                >
+                  {page.business_phone}
+                </a>
+              ) : (
+                <p>{page.business_phone}</p>
+              ))}
             {page.business_website && (
               <a
                 href={page.business_website.startsWith("http") ? page.business_website : `https://${page.business_website}`}
@@ -224,7 +254,7 @@ export function FooterSection({
           className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t text-sm"
           style={{ borderColor: effectiveColorBorder, color: footerBodyColor}}
         >
-          <p>© {new Date().getFullYear()} {page.business_name ?? toPlainText(page.title)}</p>
+          <p>© {copyrightYear} {page.business_name ?? toPlainText(page.title)}</p>
           {page.show_footer_branding !== false && (
             <a
               href="https://socialdancecentral.com/"

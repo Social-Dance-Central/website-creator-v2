@@ -256,16 +256,29 @@ export function generateServerJs(
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
   );
-  // Function replacers below are load-bearing: String.prototype.replace() interprets
-  // $$, $&, $`, $', $n as substitution patterns in a REPLACEMENT STRING (even for a
-  // plain-string search), so a JSON.stringify'd value containing one of those sequences
-  // (e.g. a user-editable form field label like "Price in $'s") would otherwise corrupt
-  // the generated server.js. A function replacer's return value is inserted literally,
-  // with no pattern interpretation.
-  return EXPRESS_SERVER_TEMPLATE.replace('/*SCAFFOLD:CANONICAL_HOST*/ ""', () => JSON.stringify(canonicalHost))
-    .replace("/*SCAFFOLD:CANONICAL_HOST_EXCLUDE*/ []", () => JSON.stringify(excludePaths))
-    .replace("/*SCAFFOLD:ALLOWED_RECIPIENTS*/ []", () => JSON.stringify(normalizedRecipients))
-    .replace("/*SCAFFOLD:FORM_CONFIGS*/ {}", () => JSON.stringify(formConfigs));
+  // Single pass over the template with one regex matching all four markers, substituted
+  // from a lookup table — defense-in-depth against marker re-scanning: four SEQUENTIAL
+  // .replace() calls would each re-scan the growing string, so an earlier substituted
+  // value that happens to contain a later marker's literal text (e.g. `/*SCAFFOLD:FORM_CONFIGS*/
+  // {}`) would get hijacked and substituted again. Not reachable today (page_slug is
+  // charset-constrained by the validate_page_navigation trigger, and these values are
+  // JSON-stringified), but a single pass makes it structurally impossible regardless.
+  // The replacer is still a FUNCTION (not a string) for the same reason as before:
+  // String.prototype.replace() interprets $$, $&, $`, $', $n as substitution patterns in a
+  // REPLACEMENT STRING (even for a plain-string/regex search), so a JSON.stringify'd value
+  // containing one of those sequences (e.g. a user-editable form field label like "Price in
+  // $'s") would otherwise corrupt the generated server.js. A function replacer's return
+  // value is inserted literally, with no pattern interpretation.
+  const VALUES: Record<string, string> = {
+    CANONICAL_HOST: JSON.stringify(canonicalHost),
+    CANONICAL_HOST_EXCLUDE: JSON.stringify(excludePaths),
+    ALLOWED_RECIPIENTS: JSON.stringify(normalizedRecipients),
+    FORM_CONFIGS: JSON.stringify(formConfigs),
+  };
+  return EXPRESS_SERVER_TEMPLATE.replace(
+    /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
+    (matched, key: string) => VALUES[key] ?? matched,
+  );
 }
 
 // Client entry. The site is prerendered to static HTML at build time (see
@@ -569,15 +582,52 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
     <script>${markers}</script>`;
 }
 
-function normalizeFaviconPath(faviconPath: string): string {
+/**
+ * Resolve the raw favicon reference for a page, in priority order:
+ * explicit siteConfig.favicon → the page's own favicon → the page's logo.
+ * Empty string means "no favicon set" (callers fall through to the SDC default).
+ *
+ * Shared so the exported `<link rel="icon">` (generateIndexHtml) and the root
+ * `/favicon.ico` bytes (server/worker/services/favicon-asset.ts) always resolve to
+ * the SAME source and cannot drift apart.
+ */
+export function resolveRawFavicon(
+  pageData: Record<string, unknown>,
+  siteConfig: { favicon?: string } = {},
+): string {
+  return siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
+}
+
+/** Last-resort default favicon shipped by collectStaticAssets (public/branding/sdc-favicon.png). */
+const SDC_DEFAULT_FAVICON_PATH = "/branding/sdc-favicon.png";
+
+/**
+ * Rooted favicon paths may ONLY point at these export-shipped asset trees:
+ * `/media/...` (owner uploads localized in the no-R2 fallback) and `/branding/...`
+ * (the bundled SDC default). Any other rooted path is rejected — see below.
+ */
+const ALLOWED_FAVICON_PREFIXES = ["/media/", "/branding/"];
+
+export function normalizeFaviconPath(faviconPath: string): string {
   // The bundled SDC favicon (collectStaticAssets ships public/branding/sdc-favicon.png)
-  // is the last-resort default — NEVER "/favicon.ico", which the export doesn't emit
-  // (a 404 there is why Google shows a broken/default globe for unbranded sites).
-  if (!faviconPath) return "/branding/sdc-favicon.png";
+  // is the last-resort default. The root "/favicon.ico" is emitted per-site from the
+  // page's real favicon by buildFaviconIcoFile — the <link rel="icon"> still points at
+  // the resolved favicon source (URL / logo / this default), never at "/favicon.ico".
+  if (!faviconPath) return SDC_DEFAULT_FAVICON_PATH;
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
   if (faviconPath.startsWith("data:")) return faviconPath;
-  if (!faviconPath.startsWith("/")) return "/" + faviconPath;
-  return faviconPath;
+  const rooted = faviconPath.startsWith("/") ? faviconPath : "/" + faviconPath;
+  // `favicon`/`logo` are unvalidated owner-controlled strings (src/schemas/page.ts)
+  // that round-trip through hero_content, and this rooted value feeds a readFileSync
+  // sink in favicon-asset.ts. Constrain the shape so it cannot escape the export root:
+  // reject any `..` path segment (path traversal) or any path outside the two
+  // export-shipped asset trees, falling back to the safe SDC default. Defense-in-depth
+  // with readContained() at the read site.
+  if (rooted.split("/").includes("..")) return SDC_DEFAULT_FAVICON_PATH;
+  if (!ALLOWED_FAVICON_PREFIXES.some((prefix) => rooted.startsWith(prefix))) {
+    return SDC_DEFAULT_FAVICON_PATH;
+  }
+  return rooted;
 }
 
 // ── Site base URL normalizer ──────────────────────────────────────────────────
@@ -713,10 +763,16 @@ export function generateRobotsTxt(
  * blockquote summary, and Markdown link lists for the home page, indexable child
  * pages, and published blog posts. URLs mirror generateSitemapXml exactly (same
  * canonical domain, same noindex/published filtering) so the two never drift.
+ *
+ * `siteConfig` is optional/defaulted (rather than required) because the sole
+ * caller (webapp-generator.ts) doesn't thread it through here yet the way it
+ * does for the sibling generators below — that caller wiring is a follow-up;
+ * this signature just makes it possible without a breaking change.
  */
 export function generateLlmsTxt(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
+  siteConfig: { canonicalUrl?: string } = {},
 ): string {
   // Collapse whitespace/newlines so a value can't break Markdown line structure.
   const clean = (v: unknown): string => {
@@ -724,16 +780,24 @@ export function generateLlmsTxt(
     return s.replace(/\s+/g, " ").trim();
   };
 
+  // Markdown-escape a cleaned label so it can't close the `]` early and splice
+  // in an attacker-controlled URL/markup via the trailing `(url)` that follows
+  // (e.g. a title of `Foo](https://evil.com) x` resolving as its own link).
+  const escapeMarkdownLabel = (s: string): string => s.replace(/([[\]()\\])/g, "\\$1");
+
   const title = clean(pageData.seo_title ?? pageData.title) || "Website";
   const description = clean(pageData.seo_description ?? pageData.tagline);
-  const canonicalUrl = typeof pageData.canonical_url === "string" ? pageData.canonical_url : "";
-  const domain = canonicalUrl.replace(/\/+$/, "");
+  // Route through normalizeSiteBaseUrl (same normalizer as sitemap/robots/index) so
+  // llms.txt links are absolute + consistent with the other emitters, not just
+  // trailing-slash-stripped. Mirrors generateSitemapXml/generateRobotsTxt/
+  // generateIndexHtml's siteConfig.canonicalUrl ?? pageData.canonical_url precedence.
+  const domain = normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined));
   const home = domain || "/";
 
   const lines: string[] = [`# ${title}`, ""];
   if (description) lines.push(`> ${description}`, "");
 
-  lines.push("## Pages", `- [${title}](${home})`);
+  lines.push("## Pages", `- [${escapeMarkdownLabel(title)}](${home})`);
 
   const childPages = (pageData.child_pages ?? []) as Array<{
     slug?: string;
@@ -744,7 +808,7 @@ export function generateLlmsTxt(
   for (const child of childPages) {
     if (child.slug && child.noindex !== true) {
       const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
-      const label = clean(child.title ?? child.label) || child.slug;
+      const label = escapeMarkdownLabel(clean(child.title ?? child.label) || child.slug);
       lines.push(`- [${label}](${loc})`);
     }
   }
@@ -756,7 +820,7 @@ export function generateLlmsTxt(
     for (const post of publishedPosts) {
       const slug = post.slug as string;
       const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
-      const label = clean(post.title) || slug;
+      const label = escapeMarkdownLabel(clean(post.title) || slug);
       lines.push(`- [${label}](${loc})`);
     }
   }
@@ -765,6 +829,33 @@ export function generateLlmsTxt(
 }
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────
+
+// Business-type selector value → schema.org @type. Duplicated from
+// BUSINESS_TYPE_TO_SCHEMA in src/lib/public/schema-org.ts because the worker tsc
+// can't import from src/; the copy is guarded against drift by
+// server/worker/templates/__tests__/business-type-parity.test.ts. generateJsonLdSchemas
+// below mirrors that module's buildSchemaOrgSchemas (org url/logo/sameAs + address,
+// event gating on isEvent). This CSR-shell fallback only renders when a route fails
+// to prerender; useSchemaOrg corrects it in place on hydration.
+export const BUSINESS_TYPE_TO_SCHEMA: Record<string, string> = {
+  organization: "Organization",
+  local_business: "LocalBusiness",
+  medical: "MedicalBusiness",
+  physiotherapy: "Physiotherapy",
+  dance_school: "DanceSchool",
+  restaurant: "Restaurant",
+  cafe: "CafeOrCoffeeShop",
+  store: "Store",
+  health_club: "HealthClub",
+  beauty_salon: "BeautySalon",
+  professional_service: "ProfessionalService",
+  // Event type: NOT a business — the org block keeps @type "Organization" and the
+  // DanceEvent block below (driven by start_date) carries the event data.
+  dance_event: "DanceEvent",
+};
+
+/** Selector values that represent an Event, not a business. */
+export const EVENT_BUSINESS_TYPES = new Set(["dance_event"]);
 
 function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   const schemas: Array<Record<string, unknown>> = [];
@@ -776,65 +867,83 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     description: pageData.seo_description ?? pageData.tagline ?? "",
   });
 
+  const businessType = pageData.business_type as string | undefined;
+  const isEvent = businessType ? EVENT_BUSINESS_TYPES.has(businessType) : false;
+
+  // PostalAddress shared by the org block and the event location — mirrors the
+  // canonical builder in src/lib/public/schema-org.ts (the worker can't import it).
+  const postalAddress = ((): Record<string, unknown> | null => {
+    const hasStructured = Boolean(
+      pageData.business_locality ||
+        pageData.business_region ||
+        pageData.business_postal_code ||
+        pageData.business_country,
+    );
+    if (!pageData.business_address && !hasStructured) return null;
+    const address: Record<string, unknown> = { "@type": "PostalAddress" };
+    if (pageData.business_address) address.streetAddress = pageData.business_address;
+    if (pageData.business_locality) address.addressLocality = pageData.business_locality;
+    if (pageData.business_region) address.addressRegion = pageData.business_region;
+    if (pageData.business_postal_code) address.postalCode = pageData.business_postal_code;
+    if (pageData.business_country) address.addressCountry = pageData.business_country;
+    return address;
+  })();
+
+  // Only emit an absolute logo URL — a relative `/media/...` value is not a valid
+  // schema.org image reference.
+  const logo = typeof pageData.logo === "string" && /^https?:\/\//i.test(pageData.logo)
+    ? pageData.logo
+    : undefined;
+
   if (pageData.business_name) {
     const orgSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": businessType && !isEvent
+        ? BUSINESS_TYPE_TO_SCHEMA[businessType] ?? "Organization"
+        : "Organization",
       name: pageData.business_name,
     };
     if (pageData.business_description ?? pageData.seo_description) {
       orgSchema.description = pageData.business_description ?? pageData.seo_description;
     }
+    if (pageData.business_website) orgSchema.url = pageData.business_website;
+    if (logo) orgSchema.logo = logo;
     if (pageData.business_email) orgSchema.email = pageData.business_email;
     if (pageData.business_phone) orgSchema.telephone = pageData.business_phone;
-    if (pageData.business_address) {
-      orgSchema.address = {
-        "@type": "PostalAddress",
-        streetAddress: pageData.business_address,
-      };
-    }
+    if (postalAddress) orgSchema.address = postalAddress;
+    // Tolerant social_links → sameAs (mirrors schema-org.ts): exported page JSON is
+    // never Zod-parsed, so drop non-array / non-object / url-less entries.
+    const rawSocialLinks: unknown = pageData.social_links;
+    const socialUrls = (Array.isArray(rawSocialLinks) ? rawSocialLinks : [])
+      .map((link) => (typeof link === "object" && link !== null ? (link as { url?: unknown }).url : undefined))
+      .filter((url): url is string => typeof url === "string" && url.length > 0);
+    if (socialUrls.length > 0) orgSchema.sameAs = socialUrls;
     schemas.push(orgSchema);
   }
 
-  const sections = (pageData.sections ?? []) as Array<Record<string, unknown>>;
-  for (const section of sections) {
-    if (section.show !== false && section.type === "location") {
-      const content = (section.content ?? {}) as Record<string, unknown>;
-      if (content.address ?? content.venueName) {
-        const danceSchoolSchema: Record<string, unknown> = {
-          "@context": "https://schema.org",
-          "@type": "DanceSchool",
-          name: content.venueName ?? pageData.business_name ?? pageData.title,
-        };
-        if (content.address) {
-          danceSchoolSchema.address = {
-            "@type": "PostalAddress",
-            streetAddress: content.address,
-            ...(content.city ? { addressLocality: content.city } : {}),
-            ...(content.country ? { addressCountry: content.country } : {}),
-          };
-        }
-        schemas.push(danceSchoolSchema);
-        break;
-      }
-    }
-  }
-
-  if (pageData.start_date) {
+  // DanceEvent — only when an event business type is chosen AND a start date is
+  // set (mirrors schema-org.ts). Previously this fired on `start_date` alone, so a
+  // non-event page that happened to carry a start date emitted a spurious event.
+  if (isEvent && pageData.start_date) {
     const eventSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "DanceEvent",
-      name: pageData.title,
+      "@type": businessType ? BUSINESS_TYPE_TO_SCHEMA[businessType] ?? "DanceEvent" : "DanceEvent",
+      name: pageData.business_name ?? pageData.seo_title ?? pageData.title,
       startDate: pageData.start_date,
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     };
     if (pageData.end_date) eventSchema.endDate = pageData.end_date;
-    if (pageData.seo_description ?? pageData.tagline) {
-      eventSchema.description = pageData.seo_description ?? pageData.tagline;
+    if (pageData.business_description ?? pageData.seo_description ?? pageData.tagline) {
+      eventSchema.description = pageData.business_description ?? pageData.seo_description ?? pageData.tagline;
     }
-    if (pageData.location_text) {
-      eventSchema.location = { "@type": "Place", name: pageData.location_text };
+    if (pageData.business_website) eventSchema.url = pageData.business_website;
+    if (logo) eventSchema.image = logo;
+    if (pageData.location_text || postalAddress) {
+      const place: Record<string, unknown> = { "@type": "Place" };
+      if (pageData.location_text) place.name = pageData.location_text;
+      if (postalAddress) place.address = postalAddress;
+      eventSchema.location = place;
     }
     schemas.push(eventSchema);
   }
@@ -882,16 +991,55 @@ function generateCrawlerFallback(pageData: Record<string, unknown>): string {
 
 // ── index.html generator ──────────────────────────────────────────────────────
 
+/** Strict hex color: 3/4/6/8 hex digits after `#`. */
+const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/** Named CSS color: letters only — this shape already excludes `;{}()`. */
+const NAMED_COLOR_PATTERN = /^[a-z]+$/i;
+
+/** Legacy bare HSL triplet like `25 33% 95%`: digits, spaces, `.`, `%` only. */
+const HSL_TRIPLET_PATTERN = /^[0-9.\s%]+$/;
+
 /**
- * Coerce a stored background color into a valid CSS color. `color_background` is
- * either a ready CSS value (hex `#100e25`, `rgb(...)`, `hsl(...)`, or a named
- * color) or a legacy bare HSL triplet like `25 33% 95%` that needs wrapping.
+ * Interior of a `rgb()/rgba()/hsl()/hsla()` call: digits, separators, and an
+ * optional angle unit (`deg`/`turn`/`rad`) only — no other letters, so `url(`,
+ * `expression(`, and anything else that could break out of the value are
+ * rejected by construction.
  */
-function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string {
+const CSS_FUNCTION_INTERIOR_PATTERN = /^[0-9.,%/\s]*(?:deg|turn|rad)?[0-9.,%/\s]*$/i;
+
+/**
+ * True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of
+ * those keywords, contains exactly one `(` and one `)` (rules out nested calls
+ * like `url(...)`), ends with `)`, and the interior is digits/separators only.
+ */
+function isSafeCssFunction(v: string): boolean {
+  if (!/^(rgb|rgba|hsl|hsla)\(/i.test(v)) return false;
+  if (!v.endsWith(")")) return false;
+  if ((v.match(/\(/g) ?? []).length !== 1 || (v.match(/\)/g) ?? []).length !== 1) return false;
+  const interior = v.slice(v.indexOf("(") + 1, -1);
+  return CSS_FUNCTION_INTERIOR_PATTERN.test(interior);
+}
+
+/**
+ * Coerce a stored background color into a valid, SAFE CSS color. `color_background`
+ * is either a ready CSS value (hex `#100e25`, `rgb(...)`, `hsl(...)`, or a named
+ * color) or a legacy bare HSL triplet like `25 33% 95%` that needs wrapping.
+ *
+ * The result is interpolated directly into a `<style>` block via `escapeHtml`,
+ * which does NOT escape `; { } ( )` — so this validates the SHAPE of the value
+ * (not just its prefix) and falls back to `fallback` for anything that could
+ * break out of the declaration (e.g. `"#fff;}body{background:url(evil)}"`).
+ */
+export function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string {
   const v = value.trim();
   if (!v) return fallback;
-  if (/^(#|rgb|hsl|[a-z]+$)/i.test(v)) return v;
-  return `hsl(${v})`;
+  if (v.includes(";") || v.includes("{") || v.includes("}")) return fallback;
+  if (HEX_COLOR_PATTERN.test(v)) return v;
+  if (isSafeCssFunction(v)) return v;
+  if (NAMED_COLOR_PATTERN.test(v)) return v;
+  if (HSL_TRIPLET_PATTERN.test(v)) return `hsl(${v})`;
+  return fallback;
 }
 
 export function generateIndexHtml(
@@ -906,9 +1054,8 @@ export function generateIndexHtml(
   // Favicon fallback chain so the exported <head> always points at a real, shipped
   // asset: an explicit favicon → the site's own logo → the bundled SDC favicon.
   // (Empty falls through normalizeFaviconPath's /branding/sdc-favicon.png default.)
-  const rawFavicon =
-    siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
-  const favicon = normalizeFaviconPath(rawFavicon);
+  // Shared with buildFaviconIcoFile so /favicon.ico matches this <link>.
+  const favicon = normalizeFaviconPath(resolveRawFavicon(pageData, siteConfig));
   const faviconType = faviconMimeType(favicon);
   const lang = toStr(pageData.default_language, "en");
   const bgColor = toStr(pageData.color_background, "25 33% 95%");
@@ -1322,6 +1469,8 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
+import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
+import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import NotFound from "./NotFound";
 
 export default function BlogPost() {
@@ -1334,7 +1483,8 @@ export default function BlogPost() {
 
   const canonicalBase = (pageData as any).canonical_url?.replace(/\\/+$/, '');
   useDocumentHead({
-    title: post ? (post.seo_title || post.title) + ' | ' + ((pageData as any).title || '') : undefined,
+    // Shared with the baked export head (route-head.ts) — see buildBlogPostTitle.
+    title: post ? buildBlogPostTitle(post, pageData as any) : undefined,
     description: post?.seo_description || post?.excerpt,
     canonicalUrl: (canonicalBase && post) ? canonicalBase + '/blog/' + post.slug : undefined,
     fontHeading: styles.fontHeading,
@@ -1350,25 +1500,8 @@ export default function BlogPost() {
 
   useEffect(() => {
     if (!post) return;
-    const baseUrl = getSiteBaseUrl();
-    const blogPostingSchema = {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: post.seo_title || post.title,
-      description: post.seo_description || post.excerpt || "",
-      author: post.author ? { "@type": "Person", name: post.author } : undefined,
-      datePublished: post.published_at || post.created_at,
-      dateModified: post.updated_at,
-      image: post.featured_image ? (
-        post.featured_image.startsWith("http")
-          ? post.featured_image
-          : baseUrl + (post.featured_image.startsWith("/") ? post.featured_image : "/" + post.featured_image)
-      ) : undefined,
-      url: baseUrl + "/blog/" + post.slug,
-      mainEntityOfPage: { "@type": "WebPage", "@id": baseUrl + "/blog/" + post.slug },
-      ...(post.tags && post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {})
-    };
-    const cleanSchema = JSON.parse(JSON.stringify(blogPostingSchema));
+    // Shared with the baked export head (route-head.ts) — see buildBlogPostSchema.
+    const cleanSchema = buildBlogPostSchema(post, getSiteBaseUrl());
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.id = "blog-post-jsonld";

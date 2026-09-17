@@ -17,11 +17,12 @@ interface Testimonial {
 
 interface TestimonialsEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-export default function TestimonialsEditor({ sectionId, content, onContentChange }: TestimonialsEditorProps) {
+export default function TestimonialsEditor({ pageId, content, onContentChange }: TestimonialsEditorProps) {
   const testimonials: Testimonial[] = Array.isArray(content.testimonials)
     ? (content.testimonials as Testimonial[])
     : [];
@@ -74,6 +75,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
                 content={testimonial.quote}
                 onChange={(v) => { updateTestimonial(index, "quote", v); }}
                 minHeight="100px"
+                pageId={pageId}
               />
             </FieldRow>
 
@@ -105,7 +107,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
               label="Author photo"
               value={testimonial.authorImage ?? ""}
               onChange={(url) => { updateTestimonial(index, "authorImage", url); }}
-              pageId={sectionId}
+              pageId={pageId}
             />
           </div>
         ),

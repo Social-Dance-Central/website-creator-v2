@@ -58,13 +58,14 @@ const HERO_DISPLAY_CHIPS: { key: string; label: string; def: boolean }[] = [
 ];
 
 export default function HeroSectionEditor({
-  sectionId,
   content,
   onContentChange,
   pageId,
   sections = [],
 }: HeroSectionEditorProps) {
-  const uploadPageId = pageId ?? sectionId;
+  // Uploads must be scoped to the PAGE, never the section — a section id is not a
+  // pages_v2 row, so it fails user_can_edit_page and 404s for non-admin owners.
+  const uploadPageId = pageId;
   const str = (k: string): string => toStr(content[k]);
   const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? content[k] : d);
 

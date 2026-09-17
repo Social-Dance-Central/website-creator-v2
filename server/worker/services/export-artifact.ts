@@ -10,8 +10,10 @@ import type { ExportFile } from "./github-push.js";
 
 const entrySchema = z.object({ path: z.string().min(1).max(1024), encoding: z.enum(["utf-8","base64"]) });
 const manifestSchema = z.array(entrySchema).max(10000);
+// Exported so sibling writers (e.g. zip-generator.ts) that also place
+// caller-provided paths into an archive share this one path-traversal guard.
 // eslint-disable-next-line no-control-regex -- Reject null bytes in artifact paths.
-function safePath(path: string): boolean { return !path.startsWith("/") && !/[\\\u0000]/.test(path) && path.split("/").every(p => p && p !== "." && p !== ".."); }
+export function safePath(path: string): boolean { return !path.startsWith("/") && !/[\\\u0000]/.test(path) && path.split("/").every(p => p && p !== "." && p !== ".."); }
 function artifactKey(jobId: string): string {
   if (!/^[a-zA-Z0-9_-]+$/.test(jobId)) throw new Error("Invalid artifact identity");
   return `exports/${jobId}/manifest.json`;
@@ -57,8 +59,11 @@ export async function loadExportArtifact(jobId: string, key: string): Promise<Ex
   // time (~200 files × one R2 round-trip ≈ 30s — the whole slow-publish stall);
   // BATCH_SIZE mirrors the concurrency the upload side already uses in
   // generate-export.ts. Batches run in order and Promise.all preserves order, so
-  // the returned file list and the cumulative byte-budget accounting are
-  // unchanged from the old serial loop.
+  // the returned file list is unchanged from the old serial loop. The 256MB
+  // total accumulates and is checked as each body resolves (inside the mapper
+  // below), not after the whole batch settles — JS's single-threaded execution
+  // makes `total` updates between awaits atomic, so a batch of concurrent
+  // ≤50MB-capped reads can't run the peak past the guard before it fires.
   const READ_BATCH_SIZE = 10;
   const files: ExportFile[] = []; let total = 0;
   for (let i = 0; i < entries.length; i += READ_BATCH_SIZE) {
@@ -66,12 +71,12 @@ export async function loadExportArtifact(jobId: string, key: string): Promise<Ex
       entries.slice(i, i + READ_BATCH_SIZE).map(async (entry) => {
         if (!safePath(entry.path)) throw new Error("Unsafe artifact path");
         const body = local ? await readFile(join(local, jobId, "site", entry.path)) : await readObject(`exports/${jobId}/${entry.path}`, 50 * 1024 * 1024);
+        total += body.length;
+        if (total > 256 * 1024 * 1024) throw new Error("GitHub artifact exceeds the worker memory budget");
         return { entry, body };
       }),
     );
     for (const { entry, body } of loaded) {
-      total += body.length;
-      if (total > 256 * 1024 * 1024) throw new Error("GitHub artifact exceeds the worker memory budget");
       files.push({ path: entry.path, encoding: entry.encoding, content: body.toString(entry.encoding === "base64" ? "base64" : "utf8") });
     }
   }

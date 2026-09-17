@@ -115,15 +115,24 @@ describe("POST /submit-form", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { data: null, error: { message: "database unavailable" } },
-    { data: { content: { notificationEmail: "invalid" } }, error: null },
-  ])("fails closed on lookup errors or invalid stored configuration", async (result) => {
+  it("fails closed on lookup errors", async () => {
     envMock.RESEND_API_KEY = "re_key";
-    formQuery.maybeSingle.mockResolvedValue(result);
+    formQuery.maybeSingle.mockResolvedValue({ data: null, error: { message: "database unavailable" } });
     const response = await request(makeApp()).post("/api/v1/submit-form")
       .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
     expect(response.status).toBe(500);
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  // L-2a: a malformed stored config (e.g. a legacy non-email notificationEmail)
+  // must degrade like a missing form (404), not 500 the whole endpoint — see
+  // loadPublishedFormConfig's safeParse in services/form-config.ts.
+  it("treats invalid stored configuration as an unavailable form, not a 500", async () => {
+    envMock.RESEND_API_KEY = "re_key";
+    formQuery.maybeSingle.mockResolvedValue({ data: { content: { notificationEmail: "invalid" } }, error: null });
+    const response = await request(makeApp()).post("/api/v1/submit-form")
+      .send({ pageId: PAGE_ID, sectionId: SECTION_ID, formData: {} });
+    expect(response.status).toBe(404);
     expect(sendMock).not.toHaveBeenCalled();
   });
 

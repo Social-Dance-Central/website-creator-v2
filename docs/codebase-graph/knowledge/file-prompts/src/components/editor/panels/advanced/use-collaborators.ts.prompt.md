@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/use-collaborators.ts",
   "purpose": "List/add/change-role/remove page collaborators (owner-only) hook for AdvancedPanel's Collaborators group.",
   "confidence": "verified",
-  "reviewed_hash": "350c5c2afdb0",
+  "reviewed_hash": "165780b123e5",
   "symbols": {
     "useCollaborators": {
       "purpose": "Hook: loads collaborators and owns add-by-email (viewer/editor), optimistic role-change and remove, mapping add_collaborator statuses to toasts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-collaborators.ts" language="ts" blast_radius="medium" current_hash="350c5c2afdb0" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-collaborators.ts" language="ts" blast_radius="medium" current_hash="165780b123e5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,10 +34,12 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/queries.ts::addCollaborator (calls, medium)
 - -> src/lib/supabase/queries.ts::listCollaborators (calls, medium)
 - -> src/lib/supabase/queries.ts::removeCollaborator (calls, medium)
 - -> src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
+- -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -46,7 +46,6 @@ interface EditorErrorBoundaryProps {
 
 interface EditorErrorBoundaryState {
   error: Error | null;
-  backupFailed: boolean;
 }
 
 export class EditorErrorBoundary extends React.Component<
@@ -56,7 +55,7 @@ export class EditorErrorBoundary extends React.Component<
   static contextType = BackupRecoveryContext;
   declare context: React.ContextType<typeof BackupRecoveryContext>;
 
-  state: EditorErrorBoundaryState = { error: null, backupFailed: false };
+  state: EditorErrorBoundaryState = { error: null };
   private ownRecoverySession: BackupRecoverySession = {
     initialPage: this.props.storeApi.getState().page,
     resolved: false,
@@ -71,7 +70,7 @@ export class EditorErrorBoundary extends React.Component<
   };
 
   static getDerivedStateFromError(error: Error): Partial<EditorErrorBoundaryState> {
-    return { error, backupFailed: false };
+    return { error };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
@@ -85,7 +84,7 @@ export class EditorErrorBoundary extends React.Component<
     // Clear the error so children re-mount. For the editor-wide boundary the
     // store lives above this component, so a successful retry restores unsaved
     // edits; for the preview region it re-renders the canvas.
-    this.setState({ error: null, backupFailed: false });
+    this.setState({ error: null });
   };
 
   private handleReload = (): void => {
@@ -101,9 +100,10 @@ export class EditorErrorBoundary extends React.Component<
     const preserveBackup = pendingBackup && isBackupNewer(pendingBackup, page?.updated_at ?? null);
     // Undo/redo only restores page, so saveStatus can remain clean despite
     // unsaved changes. Snapshot regardless of status before leaving this tab.
-    if (page && !preserveBackup && !saveBackup(page.id, page)) {
-      this.setState({ backupFailed: true });
-      return;
+    // The backup is best-effort: if localStorage is full it must NOT trap the
+    // user on a crashed screen — reload is the only escape, so always proceed.
+    if (page && !preserveBackup) {
+      saveBackup(page.id, page);
     }
     window.location.reload();
   };
@@ -117,7 +117,6 @@ export class EditorErrorBoundary extends React.Component<
           error={this.state.error}
           onRetry={this.handleRetry}
           onReload={this.handleReload}
-          backupFailed={this.state.backupFailed}
         />
       );
     }
@@ -137,14 +136,14 @@ interface EditorErrorFallbackProps {
   error: Error;
   onRetry: () => void;
   onReload: () => void;
-  backupFailed: boolean;
 }
 
 /**
  * Functional fallback so it can read the chrome theme store and use chrome
  * tokens (a class component cannot use hooks). Reload is the hard fallback:
- * the boundary backs up unsaved edits before reloading, then the recovery
- * dialog offers that snapshot on load. Failed backups keep this tab open.
+ * the boundary makes a best-effort backup of unsaved edits, then always
+ * reloads (a full localStorage must never trap the user on a crashed screen),
+ * and the recovery dialog offers that snapshot on load.
  */
 function EditorErrorFallback({
   variant,
@@ -152,7 +151,6 @@ function EditorErrorFallback({
   error,
   onRetry,
   onReload,
-  backupFailed,
 }: EditorErrorFallbackProps): React.ReactElement {
   const isDark = useChromeThemeStore((s) => s.chromeTheme) === "dark";
   const where = label ? `the ${label}` : "the editor";
@@ -203,13 +201,6 @@ function EditorErrorFallback({
       {error.message && (
         <p className="mt-2 break-words text-xs text-chrome-danger">
           {error.message}
-        </p>
-      )}
-      {backupFailed && (
-        <p className="mt-2 text-sm text-chrome-danger">
-          Couldn&apos;t back up your changes. This tab is still open and your edits
-          are still here. Try again to keep editing, or free up browser storage
-          before reloading.
         </p>
       )}
       <div className="mt-4">{actions}</div>

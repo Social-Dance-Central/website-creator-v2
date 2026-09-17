@@ -6,7 +6,7 @@
   "path": "src/lib/public/responsive-image-css.ts",
   "purpose": "Build scoped <style> CSS that swaps a background-image to an optional mobile variant below 768px, with no JS (export-safe).",
   "confidence": "heuristic",
-  "reviewed_hash": "f49289c66d69",
+  "reviewed_hash": "ac75a196ac6c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/responsive-image-css.ts" language="ts" blast_radius="high" current_hash="f49289c66d69" review_status="verified">
+<file_context path="src/lib/public/responsive-image-css.ts" language="ts" blast_radius="high" current_hash="ac75a196ac6c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,6 +23,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] sanitizeCssUrl (exported) — Reject a stored image URL (`z.string()`, not otherwise validated) before it's spliced verbatim into a hand-built `url("…")` or `<style>` block — unlike JSX text, React SSR does not escape this. [docstring]
 - [fn] responsiveBgMediaCss (exported) — Build the CSS for a scoped `<style>` tag that swaps `background-image` to `mobileImage` below {@link MOBILE_MAX} for the given selector. [docstring]
 - [fn] blackOverlayGradient (exported) — The black overlay `linear-gradient(...)` layer that `getBackgroundStyle` stacks ahead of an image background, for a given 0–100 overlay-darkness value. [docstring]
 <!-- AUTO:END owns -->
@@ -38,7 +39,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
+- <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)

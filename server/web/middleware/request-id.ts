@@ -10,7 +10,11 @@ import type { Request, Response, NextFunction } from "express";
 const MAX_CLIENT_REQUEST_ID_LENGTH = 128;
 
 export function requestId(req: Request, res: Response, next: NextFunction): void {
-  const clientId = req.headers["x-request-id"] as string | undefined;
+  // A doubled header parses as string[], not string — Express doesn't collapse
+  // it. Treat that case as absent rather than lying about the type, so the
+  // length check below always runs against a single string.
+  const rawClientId = req.headers["x-request-id"];
+  const clientId = typeof rawClientId === "string" ? rawClientId : undefined;
   const id = clientId && clientId.length <= MAX_CLIENT_REQUEST_ID_LENGTH ? clientId : randomUUID();
   req.requestId = id;
   res.setHeader("x-request-id", id);

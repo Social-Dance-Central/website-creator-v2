@@ -6,7 +6,7 @@
   "path": "src/lib/section-layout-matrix.ts",
   "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
   "confidence": "verified",
-  "reviewed_hash": "eea09189a807",
+  "reviewed_hash": "77aa1099ab3d",
   "symbols": {
     "ALL_LAYOUTS": {
       "purpose": "Ordered array of all possible SectionLayout values.",
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="eea09189a807" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="77aa1099ab3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,6 +77,7 @@
 - [fn] getCardSpan (exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
 - [fn] supportsCardSpan (exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
 - [fn] isSpacerSection (exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
+- [fn] isEmbedSection (exported) — True for sections that render a live third-party embed (iframe/script). [docstring]
 - [fn] getLineSectionIds (exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
 - [fn] isKnownSectionType — Narrow an arbitrary string to SectionType by checking the exhaustive layout map. [verified]
 - [fn] isLayoutAllowed (exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
@@ -87,6 +88,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/constants/section-types.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -102,6 +104,7 @@
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- <- src/lib/public/page-h1.ts::standardTitleIsVisibleH1 (calls, medium)
 - <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
@@ -114,6 +117,7 @@
 - <- src/components/public/SectionDivider.tsx (imports, medium)
 - <- src/components/public/SectionWrapper.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
+- <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -132,6 +136,7 @@
 - getCardSpan clamps span to the column count; span-2 is a no-op in 2-up rows (col < 3 always returns 1).
 - isLayoutAllowed returns true for unknown section types (future-proof permissive behaviour); this is intentional.
 - getDefaultLayout prefers "card" and falls back to the first allowed layout, never returns a value outside the allowed set.
+- isEmbedSection is the single source of truth for which section types render a live third-party embed (html_block/script/shortcode/ticket_tailor); consumers (SectionBlock/CardGridRow) use it to set SectionWrapper's `hostsEmbed` so embed cards drop flicker-prone GPU chrome. Keep its set sourced from SECTION_TYPE constants, not hard-coded strings.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

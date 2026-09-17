@@ -87,7 +87,7 @@
 - <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 18 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -30,8 +30,13 @@ const IMAGE_EXTENSIONS = new Set([
   ".ico", ".bmp", ".tiff", ".avif",
 ]);
 
-const EXTERNAL_IMAGE_URL_PATTERN =
-  /https:\/\/[^"'\s)]+\.(?:jpg|jpeg|png|gif|webp|svg|ico|bmp|tiff|avif)/gi;
+// Source shared by both the `g`-flagged extractor (needs `g` for `.match()` to
+// return every URL in a blob) and the single-URL `.test()` check below (which
+// instead builds its own non-global regex per call — sharing one stateful `g`
+// regex across call sites is a classic `lastIndex` footgun).
+const EXTERNAL_IMAGE_URL_PATTERN_SOURCE =
+  "https:\\/\\/[^\"'\\s)]+\\.(?:jpg|jpeg|png|gif|webp|svg|ico|bmp|tiff|avif)";
+const EXTERNAL_IMAGE_URL_PATTERN = new RegExp(EXTERNAL_IMAGE_URL_PATTERN_SOURCE, "gi");
 
 const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 30_000;
@@ -393,13 +398,23 @@ export async function downloadMediaFiles(
               { err: thumbErr, filename: mapping.filename },
               "thumbnail download failed",
             );
+            // Mirror the main-image rejection handling below (reason?.message ??
+            // fallback) so a swallowed thumbnail failure still surfaces in manifest.errors.
+            errors.push(
+              thumbErr instanceof Error ? thumbErr.message : "Unknown download error",
+            );
           }
         }
 
         const headResponse = await safeFetch(mapping.originalUrl, { method: "HEAD", maxBytes: MAX_DOWNLOAD_BYTES, timeoutMs: DOWNLOAD_TIMEOUT_MS }).catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
-        const hasImageExtension = EXTERNAL_IMAGE_URL_PATTERN.test(mapping.originalUrl);
-        EXTERNAL_IMAGE_URL_PATTERN.lastIndex = 0;
+        // Fresh, non-global regex per call: the shared EXTERNAL_IMAGE_URL_PATTERN
+        // is `g`-flagged (needed for `.match()` elsewhere), and a `g` regex's
+        // `.test()` is stateful (advances `lastIndex`) — reusing it here would
+        // silently skip matches on alternating calls without a manual reset.
+        const hasImageExtension = new RegExp(EXTERNAL_IMAGE_URL_PATTERN_SOURCE, "i").test(
+          mapping.originalUrl,
+        );
 
         if (!hasImageExtension && contentType && !contentType.startsWith("image/")) {
           throw new Error(`Not an image (content-type: ${contentType})`);

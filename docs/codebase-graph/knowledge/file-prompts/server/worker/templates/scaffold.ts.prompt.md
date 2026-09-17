@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "77e9a736e22b",
+  "reviewed_hash": "591ee747af5f",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="77e9a736e22b" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="591ee747af5f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -170,7 +170,8 @@
 - [fn] sanitizeGoogleAdsId — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
 - [fn] sanitizeConversionLabel — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
 - [fn] generateGoogleTagsSnippet — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] resolveRawFavicon (exported) — Resolve the raw favicon reference for a page, in priority order: explicit siteConfig.favicon → the page's own favicon → the page's logo. [docstring]
+- [fn] normalizeFaviconPath (exported) — Ensures favicon path starts with '/' or is absolute. [verified]
 - [fn] normalizeSiteBaseUrl — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
 - [fn] faviconMimeType — Infer the favicon MIME type from its URL extension. [verified]
 - [fn] generateSitemapXml (exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. [verified]
@@ -179,7 +180,8 @@
 - [fn] generateJsonLdSchemas — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] toCssColor — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
+- [fn] isSafeCssFunction — True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of those keywords, contains exactly one `(` and one `)` (rules out nested calls like `url(...)`), ends with `)`, and the interior is digits/sep… [docstring]
+- [fn] toCssColor (exported) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
 - [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
 - [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
@@ -195,7 +197,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/services/favicon-asset.ts::resolveFaviconBytes (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -251,6 +255,7 @@ Static/public template changes require republishing existing customer sites. Kee
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/templates/__tests__/business-type-parity.test.ts
 - server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts

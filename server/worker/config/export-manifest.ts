@@ -33,11 +33,16 @@ export interface HookSwap {
 }
 
 export const EXPORT_MANIFEST = {
+  // NOTE: the root `/favicon.ico` is NOT listed here. It used to be a verbatim copy
+  // of the non-square sdc-favicon.png for every site, which mismatched the per-site
+  // `<link rel="icon">`. It is now built per-site from the page's actual favicon by
+  // buildFaviconIcoFile (server/worker/services/favicon-asset.ts), which falls back to
+  // sdc-favicon.png below. Keep sdc-favicon.png here — it is that last-resort source
+  // and the default `<link rel="icon">` target for unbranded sites.
   staticAssets: [
     { source: "public/branding/sdc-symbol.png", output: "public/branding/sdc-symbol.png" },
     { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
     { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
-    { source: "public/branding/sdc-favicon.png", output: "public/favicon.ico" },
   ] as readonly { source: string; output: string }[],
   /** Components outside src/components/public that must still be exported. */
   rootComponentFiles: [] as readonly string[],
@@ -64,6 +69,8 @@ export const EXPORT_MANIFEST = {
     "src/lib/google-tags.ts",
     "src/lib/sanitize.ts",
     "src/lib/section-layout-matrix.ts",
+    // Imported by the exported section-loaders.ts (React.lazy chunk-reload wrapper).
+    "src/lib/lazy-with-reload.ts",
   ] as readonly string[],
   rootSchemaFiles: ["src/schemas/button.ts"] as readonly string[],
   sharedRegistryFiles: ["color-tokens.ts", "image-variants.ts"] as readonly string[],

@@ -1,15 +1,17 @@
-import { useEffect } from "react";
 import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
-import { MOBILE_MAX, responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
-import { cdnHeroUrl } from "@/lib/public/image-cdn";
+import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
+import { cdnPictureSources, handleImgVariantError } from "@/lib/public/image-cdn";
+
+/** Candidate widths for the full-bleed hero, snapped onto the variant ladder. */
+const HERO_WIDTHS = [1200, 1600, 2048, 2560, 3840];
 
 interface HeroBackgroundProps {
   page: Page;
   effectiveHeroImage: string;
-  /** Optional mobile hero image — swaps in below 768px via a scoped media query. */
+  /** Optional mobile hero image — swaps in below 768px via a <picture> <source media>. */
   effectiveHeroImageMobile?: string;
   effectiveColorHeroOverlay: string;
   effectiveColorPrimary: string;
@@ -27,76 +29,93 @@ export function HeroBackground({
   getGradientStyle,
 }: HeroBackgroundProps) {
   const bgType = page.hero_background_type ?? "image";
-  // Serve a resized hero via Cloudflare's runtime transform (NOT a precomputed
-  // variant). A CSS background-image has no <img> onError, so a maybe-missing
-  // precomputed key would blank the hero until it's generated / the CDN 404
-  // cache expires; the CF transform always resolves on first request (and
-  // fit=scale-down never upscales). See cdnHeroUrl.
-  const heroImageUrl = effectiveHeroImage
-    ? cdnHeroUrl(effectiveHeroImage, 2560)
-    : effectiveHeroImage;
-  // Optional mobile variant, given the same Cloudflare transform as the desktop
-  // image so it's equally optimized (fit=scale-down never upscales).
-  const heroImageMobileUrl = effectiveHeroImageMobile
-    ? cdnHeroUrl(effectiveHeroImageMobile, 2560)
-    : undefined;
+  // Serve the hero from the same precomputed AVIF/WebP variants + onError
+  // fallback chain (`handleImgVariantError`: variant → CF transform → raw
+  // original) that every other <img> uses, by rendering the hero as a real
+  // <picture>/<img> instead of a CSS background-image. This drops the hero's
+  // sole dependency on the Cloudflare runtime transform: a missing variant now
+  // degrades gracefully via onError rather than blanking the banner.
+  const heroSources = effectiveHeroImage
+    ? cdnPictureSources(effectiveHeroImage, {
+        widths: HERO_WIDTHS,
+        displayWidth: 2560,
+        sizes: "100vw",
+      })
+    : null;
+  // Optional mobile variant, swapped in below 768px via a <source media> (no JS).
+  const heroMobileSources = effectiveHeroImageMobile
+    ? cdnPictureSources(effectiveHeroImageMobile, {
+        widths: HERO_WIDTHS,
+        displayWidth: 2560,
+        sizes: "100vw",
+      })
+    : null;
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
   // non-faststart file on iOS), fall back to the gradient background. The latch
   // is per-URL, so replacing the video retries without a reload.
   const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
 
-  const hasMobileImage = bgType === "image" && !!heroImageUrl && !!heroImageMobileUrl;
-
-  // Preload hero image for faster first paint. When a mobile variant exists,
-  // scope each preload to its viewport range so only the image that will render
-  // is fetched.
-  useEffect(() => {
-    if (bgType !== "image" || !heroImageUrl) return;
-    const links: HTMLLinkElement[] = [];
-    const addPreload = (href: string, media?: string) => {
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.href = href;
-      if (media) link.media = media;
-      document.head.appendChild(link);
-      links.push(link);
-    };
-    addPreload(heroImageUrl, hasMobileImage ? "(min-width: 768px)" : undefined);
-    if (hasMobileImage && heroImageMobileUrl) {
-      addPreload(heroImageMobileUrl, `(max-width: ${MOBILE_MAX})`);
-    }
-    return () => {
-      for (const link of links) link.remove();
-    };
-  }, [heroImageUrl, heroImageMobileUrl, hasMobileImage, bgType]);
-
   const overlayOpacity = (page.hero_overlay_opacity ?? 50) / 100;
 
   return (
     <>
-      {/* Image background. When a mobile variant is set, a scoped media query
-          (below) overrides the inline desktop image below 768px — no JS, no
-          flash. `#hero-bg-image` is unique: only the page hero renders this. */}
-      {bgType === "image" && effectiveHeroImage && (
-        <>
-          <div
-            id="hero-bg-image"
-            className="absolute inset-0"
-            style={{
-              backgroundColor: "#1a0a2e",
-              backgroundImage: `url(${heroImageUrl})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-              transform: "scale(1.1)",
-              filter: `blur(${String(page.hero_blur ?? 0)}px)`,
-            }}
-          />
-          {hasMobileImage && heroImageMobileUrl && (
-            <style>{responsiveBgMediaCss("#hero-bg-image", heroImageMobileUrl)}</style>
-          )}
-        </>
+      {/* Image background. A real <picture>/<img> (not a CSS background-image)
+          so it reuses the precomputed-variant srcset + onError fallback and is
+          discoverable by the browser's preload scanner. When a mobile variant
+          is set, its <source media> wins below 768px — no JS, no flash. */}
+      {bgType === "image" && effectiveHeroImage && heroSources && (
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            backgroundColor: "#1a0a2e",
+            transform: "scale(1.1)",
+            filter: `blur(${String(page.hero_blur ?? 0)}px)`,
+          }}
+        >
+          <picture>
+            {heroMobileSources?.avif && (
+              <source
+                media={`(max-width: ${MOBILE_MAX})`}
+                type="image/avif"
+                srcSet={heroMobileSources.avif}
+                sizes="100vw"
+              />
+            )}
+            {heroMobileSources?.webp && (
+              <source
+                media={`(max-width: ${MOBILE_MAX})`}
+                type="image/webp"
+                srcSet={heroMobileSources.webp}
+                sizes="100vw"
+              />
+            )}
+            {/* Plain mobile source (no type) guarantees the swap even for
+                non-media / non-raster URLs that have no AVIF/WebP variants. */}
+            {heroMobileSources && (
+              <source
+                media={`(max-width: ${MOBILE_MAX})`}
+                srcSet={heroMobileSources.imgSrc}
+                sizes="100vw"
+              />
+            )}
+            {heroSources.avif && (
+              <source type="image/avif" srcSet={heroSources.avif} sizes="100vw" />
+            )}
+            {heroSources.webp && (
+              <source type="image/webp" srcSet={heroSources.webp} sizes="100vw" />
+            )}
+            <img
+              src={heroSources.imgSrc}
+              sizes="100vw"
+              alt=""
+              aria-hidden="true"
+              onError={handleImgVariantError(effectiveHeroImage)}
+              className="absolute inset-0 w-full h-full object-cover"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </picture>
+        </div>
       )}
 
       {/* Image overlay */}

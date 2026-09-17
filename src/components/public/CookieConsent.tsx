@@ -21,6 +21,7 @@ import { applyGoogleTagsConsent } from "@/lib/google-tags";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
+import { withAlpha } from "@/lib/colors";
 import {
   Dialog,
   DialogContent,
@@ -174,7 +175,7 @@ export function CookieConsent({
               key={cat.id}
               className="rounded-lg p-4 border-l-4"
               style={{
-                backgroundColor: `${effectiveColorBorder}20`,
+                backgroundColor: withAlpha(effectiveColorBorder, 13),
                 borderLeftColor: effectiveColorPrimary,
               }}
             >

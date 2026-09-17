@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "b4220afc5232",
+  "reviewed_hash": "dfc589a8e68b",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="b4220afc5232" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" blast_radius="high" current_hash="dfc589a8e68b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isSafeCssFunction — True when `v` is a safe `rgb()/rgba()/hsl()/hsla()` call: starts with one of those keywords, contains exactly one `(` and one `)` (rules out nested calls like `url(...)`), ends with `)`, and the interior is digits/sep… [docstring]
 - [fn] toCSS (exported) — Render a stored color (hex string or HSL triple) as a usable CSS color value, defaulting to transparent. [verified]
 - [fn] hslToHex (exported) — Convert an `H S% L%` triple to a lowercase #rrggbb hex string. [verified]
 - [fn] hexToHSLValues (exported) — Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars. [verified]
@@ -59,6 +60,7 @@
 - [fn] sanitizeHex (exported) — Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one. [verified]
 - [fn] normalizeToHSL (exported) — Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty. [verified]
 - [fn] toHSLValues (exported) — Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty. [verified]
+- [fn] withAlpha (exported) — Blend `color` toward transparent, expressed as a `color-mix()` call. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,8 +80,12 @@
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
+- <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
@@ -93,25 +99,21 @@
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
+- <- src/components/public/sections/CountdownSection.tsx::CountdownSection (calls, medium)
+- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- <- src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - <- src/lib/public/cta-props.ts::buttonProps (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
-- <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- <- src/components/editor/shared/ColorField.tsx (imports, medium)
-- <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
-- <- src/components/public/build-section-blocks.tsx (imports, medium)
-- <- src/components/public/CardGridRow.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

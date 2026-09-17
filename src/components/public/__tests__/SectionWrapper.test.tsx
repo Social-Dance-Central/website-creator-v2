@@ -114,7 +114,7 @@ describe("SectionWrapper — background styles", () => {
     const style = container.querySelector("style");
     expect(style?.textContent).toContain("@media (max-width: 767.98px)");
     expect(style?.textContent).toContain("#section-mob{");
-    expect(style?.textContent).toContain("url(https://example.com/mobile.jpg)");
+    expect(style?.textContent).toContain('url("https://example.com/mobile.jpg")');
     // Overlay opacity matches the desktop layer (40% → 0.4).
     expect(style?.textContent).toContain("rgba(0, 0, 0, 0.4)");
   });
@@ -259,6 +259,43 @@ describe("SectionWrapper — card background", () => {
       />,
     );
     expect(cardBox(container)?.getAttribute("style")).toContain("color-mix");
+  });
+});
+
+describe("SectionWrapper — hostsEmbed (flicker-safe embed cards)", () => {
+  // The card box always sets border-radius inline in both card branches, so it
+  // is selectable whether or not the blur/lift chrome is present.
+  const cardBox = (container: HTMLElement) =>
+    container.querySelector('[style*="border-radius"]');
+
+  it("drops backdrop-blur + hover-lift on an embed-hosting card, keeping border + fill", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="card" hostsEmbed />,
+    );
+    const box = cardBox(container);
+    expect(box).not.toBeNull();
+    expect(box?.className).not.toContain("backdrop-blur-sm");
+    expect(box?.className).not.toContain("hover-lift-effect");
+    expect(box?.className.split(/\s+/)).toContain("border"); // frame retained
+    expect(box?.getAttribute("style")).toContain("color-mix"); // theme fill retained
+  });
+
+  it("drops the chrome on an embed-hosting card-grid card too", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="card-half" hostsEmbed />,
+    );
+    const box = cardBox(container);
+    expect(box?.className).not.toContain("backdrop-blur-sm");
+    expect(box?.className).not.toContain("hover-lift-effect");
+  });
+
+  it("keeps backdrop-blur + hover-lift on a normal (non-embed) card", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="card" />,
+    );
+    const box = cardBox(container);
+    expect(box?.className).toContain("backdrop-blur-sm");
+    expect(box?.className).toContain("hover-lift-effect");
   });
 });
 

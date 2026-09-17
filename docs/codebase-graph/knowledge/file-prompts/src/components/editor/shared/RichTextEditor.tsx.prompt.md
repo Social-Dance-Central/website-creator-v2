@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="949d930ff14d" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="28ec2c274472" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

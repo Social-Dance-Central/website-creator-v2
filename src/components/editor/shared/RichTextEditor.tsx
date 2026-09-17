@@ -86,6 +86,19 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         class: "rte-neutral-color rich-text prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
         style: `min-height: ${minHeight}`,
       },
+      // ProseMirror's own keymap (StarterKit's history extension) preventDefaults
+      // Mod-Z/Mod-Y so it can own undo/redo, but doesn't stopPropagation — the
+      // event still bubbles to the window-level useKeyboardShortcuts handler,
+      // which ALSO runs the page-level undo/redo, cancelling out + resetting the
+      // cursor. Stop propagation for just these keys so Tiptap owns undo/redo
+      // while focused; other keys (e.g. Cmd+S) still bubble so save keeps working.
+      handleKeyDown: (_view, event) => {
+        const mod = event.metaKey || event.ctrlKey;
+        if (mod && (event.key === "z" || event.key === "y")) {
+          event.stopPropagation();
+        }
+        return false;
+      },
     },
   });
 

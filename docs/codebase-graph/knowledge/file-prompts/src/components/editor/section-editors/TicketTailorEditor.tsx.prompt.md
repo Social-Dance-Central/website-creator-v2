@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketTailorEditor.tsx",
   "purpose": "Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.",
   "confidence": "verified",
-  "reviewed_hash": "eb03523c8ba1",
+  "reviewed_hash": "ce3e0572dc45",
   "symbols": {
     "TicketTailorEditor": {
       "purpose": "Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" blast_radius="medium" current_hash="eb03523c8ba1" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" blast_radius="medium" current_hash="ce3e0572dc45" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

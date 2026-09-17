@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 113 more — query the graph parts for the full list
+- …and 114 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -152,8 +152,10 @@
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
+- src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
+- src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
@@ -194,8 +196,10 @@
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
+- src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/page-h1.test.ts
 - src/lib/public/__tests__/route-head.test.ts
 - src/lib/public/__tests__/schema-org.test.ts
 - src/lib/public/__tests__/section-navigation.test.ts

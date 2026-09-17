@@ -48,6 +48,9 @@ export function formatFieldValue(value: unknown, type: string): string {
     }
   }
 
+  // Unreachable via the live API: submitFormSchema.formData (server/web/routes/forms.ts)
+  // constrains values to string|boolean|number|string[]|null, so an object can never
+  // survive validation to reach here. Kept for v1 test parity (html-utils.test.ts).
   if (
     type === "file" &&
     typeof value === "object" &&

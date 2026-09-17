@@ -219,20 +219,6 @@ export function cdnFallbackUrl(url: string, width: number): string {
 }
 
 /**
- * URL for a HERO background image. A hero is a CSS `background-image` with NO
- * `<img>` `onError` fallback, so it must NEVER point at a maybe-missing
- * precomputed variant — a not-yet-generated (or CDN-404-cached) variant key
- * would leave the hero blank. Always use the Cloudflare runtime transform
- * instead: `fit=scale-down` never upscales, `format=auto` serves AVIF/WebP, and
- * it resolves for any media-CDN image on the first request (no generation lag).
- * Falls back to the original URL when CF is disabled or the URL isn't media-CDN.
- */
-export function cdnHeroUrl(url: string, width: number, quality = 88): string {
-  if (!url) return url;
-  return cfTransformUrl(url, width, quality);
-}
-
-/**
  * React `onError` handler factory for `<img>` elements pointing at precomputed
  * variants. Recovers when a variant is missing (async job pending, backfill not
  * run, or a just-uploaded image whose variants don't exist yet).

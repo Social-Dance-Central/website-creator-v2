@@ -78,9 +78,9 @@ file for the authoritative detail.
   `reviewed_hash` (over the normalised source) after its source changes; required before
   `graph:check` passes. Test files are untracked and need no stamp.
 - **Surface A** — the editor SaaS itself: the React SPA, Express `/api/v1` web service, and pg-boss
-  worker, all deployed and controlled by this team. See Part 0 of
-  `docs/history/2026-09-production-readiness-audit.md`.
+  worker, all deployed and controlled by this team. See "Read this first: the
+  two production surfaces" in `docs/history/2026-09-production-readiness-audit.md`.
 - **Surface B** — a generated customer site, produced by `server/worker/services/webapp-generator.ts`
   + `templates/scaffold.ts` and deployed as its own Railway service per customer, with none of
-  Surface A's middleware protections. See Part 0 of
-  `docs/history/2026-09-production-readiness-audit.md`.
+  Surface A's middleware protections. See "Read this first: the
+  two production surfaces" in `docs/history/2026-09-production-readiness-audit.md`.

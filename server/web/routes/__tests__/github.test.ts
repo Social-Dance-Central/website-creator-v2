@@ -31,6 +31,15 @@ vi.mock("../../middleware/rate-limit.js", () => ({
   globalLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 
+// The page-scoping gate is exercised by the shared authorize tests; here it is a
+// pass-through so these cases stay focused on the check-repo handler itself.
+const { authorizeOwnershipMock } = vi.hoisted(() => ({
+  authorizeOwnershipMock: vi.fn((_req: any, _res: any, next: any) => next()),
+}));
+vi.mock("../../middleware/authorize.js", () => ({
+  authorizeOwnership: authorizeOwnershipMock,
+}));
+
 vi.mock("../../../shared/github-auth.js", () => ({
   getInstallationAccessToken: vi.fn(),
   getInstallationOwner: vi.fn(),
@@ -62,19 +71,41 @@ function setGithubEnv() {
   envMock.GITHUB_APP_INSTALLATION_ID = "inst";
 }
 
+const PAGE_ID = "11111111-1111-4111-8111-111111111111";
+
 describe("POST /check-repo", () => {
   it("400s when repoName is an empty string", async () => {
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
-      .send({ repoName: "" });
+      .send({ repoName: "", pageId: PAGE_ID });
 
     expect(res.status).toBe(400);
+  });
+
+  it("400s when pageId is missing", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/check-repo")
+      .send({ repoName: "myrepo" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("returns the authorization status when the caller cannot edit the page", async () => {
+    authorizeOwnershipMock.mockImplementationOnce((_req: any, res: any) =>
+      res.status(404).json({ error: "Page not found" }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/check-repo")
+      .send({ repoName: "myrepo", pageId: PAGE_ID });
+
+    expect(res.status).toBe(404);
   });
 
   it("returns not-configured when GitHub env vars are missing", async () => {
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
-      .send({ repoName: "myrepo" });
+      .send({ repoName: "myrepo", pageId: PAGE_ID });
 
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ error: "GitHub not configured" });
@@ -88,10 +119,10 @@ describe("POST /check-repo", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
-      .send({ repoName: "myrepo" });
+      .send({ repoName: "myrepo", pageId: PAGE_ID });
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: true, owner: "acme" });
+    expect(res.body).toEqual({ exists: true });
   });
 
   it("returns exists:false when the repo fetch is not ok", async () => {
@@ -102,10 +133,10 @@ describe("POST /check-repo", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
-      .send({ repoName: "myrepo" });
+      .send({ repoName: "myrepo", pageId: PAGE_ID });
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ exists: false, owner: "acme" });
+    expect(res.body).toEqual({ exists: false });
   });
 
   it("returns exists:false with the error message when github-auth throws", async () => {
@@ -114,7 +145,7 @@ describe("POST /check-repo", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/check-repo")
-      .send({ repoName: "myrepo" });
+      .send({ repoName: "myrepo", pageId: PAGE_ID });
 
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ error: "Repository check unavailable. Please try again." });

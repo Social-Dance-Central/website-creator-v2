@@ -15,11 +15,12 @@ interface InfoItem {
 
 interface InfoEditorProps {
   sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-export default function InfoEditor({ content, onContentChange }: InfoEditorProps) {
+export default function InfoEditor({ content, onContentChange, pageId }: InfoEditorProps) {
   const items: InfoItem[] = Array.isArray(content.items) ? (content.items as InfoItem[]) : [];
 
   const update = (updated: InfoItem[]) => { onContentChange({ items: updated }); };
@@ -71,6 +72,7 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
                   content={item.content}
                   onChange={(v) => { updateItem(index, "content", v); }}
                   minHeight="120px"
+                  pageId={pageId}
                 />
               </FieldRow>
 

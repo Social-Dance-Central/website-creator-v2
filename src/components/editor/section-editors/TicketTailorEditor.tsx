@@ -22,10 +22,16 @@ const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
 
 export default function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
   const shortcodeFromContent = typeof content.ticketTailorShortcode === "string" ? content.ticketTailorShortcode : "";
-  const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
+  const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "center" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
 
   const [localShortcode, setLocalShortcode] = useState(shortcodeFromContent);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Mirrors localShortcode so the unmount cleanup (a stale closure over the render
+  // that scheduled the timeout) can still flush the LATEST typed value instead of
+  // whatever was current when the timeout was set up.
+  const pendingValueRef = useRef<string | null>(null);
+  const onContentChangeRef = useRef(onContentChange);
+  onContentChangeRef.current = onContentChange;
 
   useEffect(() => {
     setLocalShortcode(shortcodeFromContent);
@@ -33,17 +39,40 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
 
   useEffect(() => {
     return () => {
-      if (debounceRef.current !== null) clearTimeout(debounceRef.current);
+      // Unmounting (e.g. switching sections) mid-debounce would otherwise drop the
+      // pending edit entirely — clearTimeout cancels the write with nothing to
+      // replace it. Flush the latest value once instead.
+      if (debounceRef.current !== null) {
+        clearTimeout(debounceRef.current);
+        if (pendingValueRef.current !== null) {
+          onContentChangeRef.current({ ticketTailorShortcode: pendingValueRef.current });
+          pendingValueRef.current = null;
+        }
+      }
     };
   }, []);
 
   const handleChange = (value: string) => {
     setLocalShortcode(value);
+    pendingValueRef.current = value;
     if (debounceRef.current !== null) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       onContentChange({ ticketTailorShortcode: value });
+      pendingValueRef.current = null;
       debounceRef.current = null;
     }, 500);
+  };
+
+  // Flush immediately on blur so a quick tab-away (not just an unmount) doesn't
+  // sit on an unsaved edit for the rest of the 500ms window.
+  const handleBlur = () => {
+    if (debounceRef.current === null) return;
+    clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+    if (pendingValueRef.current !== null) {
+      onContentChange({ ticketTailorShortcode: pendingValueRef.current });
+      pendingValueRef.current = null;
+    }
   };
 
   return (
@@ -64,6 +93,7 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
           id="tt-shortcode"
           value={localShortcode}
           onChange={(e) => { handleChange(e.target.value); }}
+          onBlur={handleBlur}
           placeholder="Paste your TicketTailor shortcode or HTML embed here"
           className="font-mono text-sm min-h-[120px]"
           onKeyDown={(e) => { e.stopPropagation(); }}

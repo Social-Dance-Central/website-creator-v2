@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="f443124fdef6" review_status="verified">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="72ea91033ce7" review_status="stale">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -86,6 +86,7 @@
 - Debounce contract: the timer is reset on every store change; a backup only writes after `debounceMs` (default `BACKUP_DEBOUNCE_MS` from src/constants/limits.ts) of silence.
 - Page-switch invariant: when pageId changes, currentPageIdRef and previousPageRef are reset and NO backup is written for the newly loaded page — this prevents a spurious recovery dialog on every open.
 - The hook backs up the WHOLE page (palette/hero/SEO + sections), not just sections. triggerBackup() flushes immediately, cancels any pending debounce, and is intended for pre-save use.
+- The debounced writer advances `previousPageRef` EVEN WHEN `saveBackup` returns null (a failed write, e.g. localStorage quota exceeded). Otherwise every later edit would re-attempt the same failing setItem, re-log, and re-toggle isBackingUp — a per-edit re-render storm implicated in editor crashes. A genuine new edit still produces a fresh page object and gets its own attempt. Only the debounced path swallows failures this way; triggerBackup advances the ref on success only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

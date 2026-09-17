@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { withAlpha } from "@/lib/colors";
 
 interface CountdownSectionProps {
   targetDate?: string;
@@ -14,10 +15,17 @@ function resolveTargetMoment(date: string, time: string, timezone?: string): Dat
   if (!timezone) return new Date(`${date}T${time}:00`);
   const asUtc = new Date(`${date}T${time}:00Z`);
   if (Number.isNaN(asUtc.getTime())) return asUtc;
-  const tzWall = new Date(asUtc.toLocaleString("en-US", { timeZone: timezone }));
-  const utcWall = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
-  const offset = tzWall.getTime() - utcWall.getTime();
-  return new Date(asUtc.getTime() - offset);
+  try {
+    const tzWall = new Date(asUtc.toLocaleString("en-US", { timeZone: timezone }));
+    const utcWall = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
+    const offset = tzWall.getTime() - utcWall.getTime();
+    return new Date(asUtc.getTime() - offset);
+  } catch {
+    // `timezone` isn't a valid IANA zone (e.g. stale/malformed stored value) —
+    // `toLocaleString` throws a RangeError for those. Fall back to local-time
+    // interpretation, same as the no-timezone branch above.
+    return new Date(`${date}T${time}:00`);
+  }
 }
 
 interface TimeLeft {
@@ -139,7 +147,7 @@ export default function CountdownSection({
                         className="relative bg-card rounded-lg overflow-hidden shadow-lg"
                         style={{
                           boxShadow: glowColor
-                            ? `0 4px 20px ${glowColor}30`
+                            ? `0 4px 20px ${withAlpha(glowColor, 19)}`
                             : "0 4px 20px color-mix(in srgb, var(--primary) 20%, transparent)",
                         }}
                       >
@@ -280,7 +288,7 @@ export default function CountdownSection({
                 className="absolute -inset-0.5 rounded-xl blur-sm opacity-75 group-hover:opacity-100 transition-opacity"
                 style={{
                   background: glowColor
-                    ? `linear-gradient(to bottom right, ${glowColor}80, ${glowColor}40)`
+                    ? `linear-gradient(to bottom right, ${withAlpha(glowColor, 50)}, ${withAlpha(glowColor, 25)})`
                     : "linear-gradient(to bottom right, color-mix(in srgb, var(--primary) 50%, transparent), color-mix(in srgb, var(--accent) 50%, transparent))",
                 }}
               />

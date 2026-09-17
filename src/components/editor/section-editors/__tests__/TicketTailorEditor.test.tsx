@@ -9,6 +9,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act, fireEvent } from "@testing-library/react";
 import TicketTailorEditor from "../TicketTailorEditor";
 
+function renderEditor(content: Record<string, unknown> = {}) {
+  const onContentChange = vi.fn();
+  const utils = render(
+    <TicketTailorEditor sectionId="s1" content={content} onContentChange={onContentChange} />,
+  );
+  return { onContentChange, ...utils };
+}
+
 function setup(content: Record<string, unknown> = {}) {
   const onContentChange = vi.fn();
   render(
@@ -53,10 +61,16 @@ describe("TicketTailorEditor", () => {
     it("selects the Left alignment radio when content specifies left", () => {
       setup({ ticketTailorAlignment: "left" });
       // base-ui RadioGroupItem uses aria-checked on the span role="radio".
-      // "center" is not a valid BlockAlignment so it coerces to "none";
-      // use "left" which is explicitly allowed.
       const leftRadio = screen.getByRole("radio", { name: /Left/i });
       expect(leftRadio).toHaveAttribute("aria-checked", "true");
+    });
+
+    it("selects the Center alignment radio when content specifies center", () => {
+      // Regression guard (C-2): the read-back guard used to omit "center",
+      // desyncing the control even though "center" is a valid saved value.
+      setup({ ticketTailorAlignment: "center" });
+      const centerRadio = screen.getByRole("radio", { name: /Center/i });
+      expect(centerRadio).toHaveAttribute("aria-checked", "true");
     });
   });
 
@@ -102,6 +116,40 @@ describe("TicketTailorEditor", () => {
       expect(onContentChange).not.toHaveBeenCalledWith({ ticketTailorShortcode: "abc" });
       act(() => { vi.advanceTimersByTime(500); });
       expect(onContentChange).toHaveBeenCalledWith({ ticketTailorShortcode: "abc" });
+    });
+
+    it("flushes the latest pending edit on unmount instead of dropping it", () => {
+      const { onContentChange, unmount } = renderEditor({ ticketTailorShortcode: "" });
+      const textarea = screen.getByPlaceholderText(/Paste your TicketTailor shortcode/i);
+      fireEvent.change(textarea, { target: { value: "unsaved" } });
+      // Unmount before the 500ms debounce fires (e.g. switching sections) — the
+      // pending edit must still reach onContentChange exactly once.
+      unmount();
+      expect(onContentChange).toHaveBeenCalledTimes(1);
+      expect(onContentChange).toHaveBeenCalledWith({ ticketTailorShortcode: "unsaved" });
+    });
+
+    it("does not double-write when the debounce already fired before unmount", () => {
+      const { onContentChange, unmount } = renderEditor({ ticketTailorShortcode: "" });
+      const textarea = screen.getByPlaceholderText(/Paste your TicketTailor shortcode/i);
+      fireEvent.change(textarea, { target: { value: "saved" } });
+      act(() => { vi.advanceTimersByTime(500); });
+      expect(onContentChange).toHaveBeenCalledTimes(1);
+      unmount();
+      expect(onContentChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("flushes the pending edit immediately on blur", () => {
+      const { onContentChange } = renderEditor({ ticketTailorShortcode: "" });
+      const textarea = screen.getByPlaceholderText(/Paste your TicketTailor shortcode/i);
+      fireEvent.change(textarea, { target: { value: "blurred" } });
+      fireEvent.blur(textarea);
+      expect(onContentChange).toHaveBeenCalledTimes(1);
+      expect(onContentChange).toHaveBeenCalledWith({ ticketTailorShortcode: "blurred" });
+      // The debounce timer was cancelled by the blur flush, so advancing past it
+      // must not produce a second write.
+      act(() => { vi.advanceTimersByTime(500); });
+      expect(onContentChange).toHaveBeenCalledTimes(1);
     });
   });
 });
