@@ -29,6 +29,32 @@ export function isNonRetryableJobError(err: unknown): err is NonRetryableJobErro
 }
 
 /**
+ * Whether a git-push failure message describes a PERMANENT authorization/identity
+ * problem — the installation token cannot write this repo and retrying will never
+ * help (the GitHub App's `contents: write` is not granted/approved, the repo is
+ * not in the installation's selection, or the credentials are rejected). These
+ * should dead-letter to `failed` instead of retry-storming the queue and flipping
+ * `export_jobs` status on every attempt.
+ *
+ * Deliberately NARROW: transient failures stay retryable and are NOT matched —
+ * a non-fast-forward (`! [rejected]` / "fetch first"), a 5xx, a timeout, or a
+ * missing branch (which a re-clone or a just-created branch resolves). In
+ * particular a bare "not found" is not permanent; only an explicit
+ * "repository not found" is.
+ */
+export function isPermanentGitPushError(message: string): boolean {
+  return (
+    /permission to .+ denied/i.test(message) ||
+    /requested url returned error:\s*403\b/i.test(message) ||
+    /\b403 forbidden\b/i.test(message) ||
+    /remote:\s*repository not found/i.test(message) ||
+    /fatal:\s*repository .+ not found/i.test(message) ||
+    /authentication failed/i.test(message) ||
+    /invalid username or password/i.test(message)
+  );
+}
+
+/**
  * The ONLY publish-failure text allowed to reach the site owner: it is persisted
  * to `export_jobs.error_message`, returned by GET /exports/:id, and shown in the
  * editor. It must never carry GitHub API text, rate-limit details, tokens, repo

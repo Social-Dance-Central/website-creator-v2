@@ -5,7 +5,12 @@ import { getInstallationAccessToken, getInstallationOwner } from "../../shared/g
 import { pushToGitHub } from "../services/github-push.js";
 import { loadExportArtifact } from "../services/export-artifact.js";
 import { updateJobStatus } from "../services/job-status.js";
-import { isNonRetryableJobError, userFacingJobError } from "../../shared/job-errors.js";
+import {
+  isNonRetryableJobError,
+  isPermanentGitPushError,
+  NonRetryableJobError,
+  userFacingJobError,
+} from "../../shared/job-errors.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
 
@@ -81,7 +86,15 @@ export async function handlePushToGitHub(
     });
 
     if (!result.success) {
-      throw new Error(result.error ?? "Push failed with no error message");
+      const message = result.error ?? "Push failed with no error message";
+      // A permanent authz failure (App lacks contents:write, repo not in the
+      // installation, rejected credentials) will fail identically on every retry,
+      // so dead-letter it to `failed` rather than letting pg-boss replay the whole
+      // clone→commit→push. Transient failures (non-fast-forward, 5xx, timeout,
+      // missing branch) stay a plain Error and remain retryable.
+      throw isPermanentGitPushError(message)
+        ? new NonRetryableJobError(message)
+        : new Error(message);
     }
 
     const commitUrl = result.commitUrl ?? `https://github.com/${owner}/${targetRepo}`;
