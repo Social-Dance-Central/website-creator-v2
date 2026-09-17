@@ -23,9 +23,10 @@ describe("VARIANT_WIDTHS", () => {
     expect([...VARIANT_WIDTHS]).toEqual(sorted);
   });
 
-  it("includes the 2560 and 3840 retina/hero rungs", () => {
+  it("keeps the 2560 retina/hero rung and drops the trimmed 200/3840 rungs", () => {
     expect([...VARIANT_WIDTHS]).toContain(2560);
-    expect([...VARIANT_WIDTHS]).toContain(3840);
+    expect([...VARIANT_WIDTHS]).not.toContain(3840);
+    expect([...VARIANT_WIDTHS]).not.toContain(200);
   });
 });
 
@@ -220,8 +221,8 @@ describe("variantUrlForUrl", () => {
 });
 
 describe("NEAR_LOSSLESS_WIDTHS", () => {
-  it("is the small logo-only set [200, 400, 800]", () => {
-    expect([...NEAR_LOSSLESS_WIDTHS]).toEqual([200, 400, 800]);
+  it("is the small logo-only set [400, 800]", () => {
+    expect([...NEAR_LOSSLESS_WIDTHS]).toEqual([400, 800]);
   });
 });
 

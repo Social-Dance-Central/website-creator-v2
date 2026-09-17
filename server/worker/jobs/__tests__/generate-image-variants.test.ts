@@ -28,8 +28,8 @@ async function makeImage(width: number, height: number): Promise<Buffer> {
     .toBuffer();
 }
 
-const FULL_LADDER = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840];
-const NL_WIDTHS = [200, 400, 800];
+const FULL_LADDER = [400, 600, 900, 1200, 1600, 2048, 2560];
+const NL_WIDTHS = [400, 800];
 
 /** The lossy `__w{n}.v2.webp` rung widths passed to putMediaObject, ascending. */
 function writtenWidths(): number[] {
@@ -136,7 +136,7 @@ describe("handleGenerateImageVariants", () => {
     }
   });
 
-  it("writes the 2560 and 3840 hero rungs (never 404 for a large hero)", async () => {
+  it("writes the 2560 hero rung (never 404 for a large hero)", async () => {
     const body = await makeImage(4000, 2600);
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
 
@@ -144,11 +144,9 @@ describe("handleGenerateImageVariants", () => {
 
     const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
     expect(keys).toContain("pages/abc/hero.jpg__w2560.v2.webp");
-    expect(keys).toContain("pages/abc/hero.jpg__w3840.v2.webp");
     expect(keys).toContain("pages/abc/hero.jpg__w2560.v2.avif");
-    expect(keys).toContain("pages/abc/hero.jpg__w3840.v2.avif");
     expect(writtenWidths()).toEqual(FULL_LADDER);
-    // The only 4000×2600 case: encoding the 2560/3840 AVIF rungs is single-threaded
+    // The only 4000×2600 case: encoding the 2560 AVIF rung is single-threaded
     // (sharp.concurrency(1), see generate-image-variants.ts) and CPU-starved under
     // the full parallel suite, so it can exceed the default 5s. ~2.6s solo; 30s of
     // headroom keeps it green under load while still catching a genuine hang.
@@ -218,7 +216,7 @@ describe("handleGenerateImageVariants", () => {
 
     await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
 
-    expect(writtenWidths()).toEqual([200, 400, 900, 1200, 1600, 2048, 2560, 3840]);
+    expect(writtenWidths()).toEqual([400, 900, 1200, 1600, 2048, 2560]);
     expect(writtenAvifWidths()).toEqual(FULL_LADDER);
   });
 
@@ -292,12 +290,14 @@ describe("handleGenerateImageVariants", () => {
     metadataSpy.mockRestore();
   });
 
-  // The per-image plan is up to 21 writes; firing them all at once saturated the
-  // R2 socket pool and produced the "@smithy/node-http-handler … did not establish
-  // a connection" TimeoutError under a bulk backfill. Uploads are now batched to
-  // IO_BATCH_SIZE (6) so the concurrent PutObject fan-out is bounded.
+  // The per-image plan is up to 16 writes (7 lossy widths × webp+avif + 2
+  // near-lossless); firing them all at once saturated the R2 socket pool and
+  // produced the "@smithy/node-http-handler … did not establish a connection"
+  // TimeoutError under a bulk backfill. Uploads are now batched to IO_BATCH_SIZE
+  // (6) so the concurrent PutObject fan-out is bounded (and r2-media adds a
+  // process-wide gate beneath that for cross-poller aggregate demand).
   it("bounds the concurrent upload fan-out (never more than 6 in flight)", async () => {
-    const body = await makeImage(4000, 2600); // full ladder → 21 writes
+    const body = await makeImage(4000, 2600); // full ladder → 16 writes
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
 
     let inFlight = 0;
@@ -311,8 +311,8 @@ describe("handleGenerateImageVariants", () => {
 
     await handleGenerateImageVariants("pages/abc/hero.jpg");
 
-    // All 21 rungs were uploaded, but never more than a batch's worth at once.
-    expect(putMediaObjectMock.mock.calls.length).toBe(21);
+    // All 16 rungs were uploaded, but never more than a batch's worth at once.
+    expect(putMediaObjectMock.mock.calls.length).toBe(16);
     expect(maxInFlight).toBeLessThanOrEqual(6);
   }, 30000);
 

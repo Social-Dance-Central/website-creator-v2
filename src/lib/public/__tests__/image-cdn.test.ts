@@ -44,17 +44,19 @@ describe("cdnImage (precomputed variants — default path)", () => {
   });
 
   it("clamps widths beyond the ladder max to the largest rung", () => {
+    // Ladder now tops out at 2560 (the 3840 rung was trimmed).
     expect(cdnImage(MEDIA, { width: 5000 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.v2.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.v2.webp",
     );
   });
 
-  it("resolves the hero widths (2560 / 3840) to their own rungs", () => {
+  it("resolves 2560 to its own rung and clamps a 4K (3840) request down to 2560", () => {
     expect(cdnImage(MEDIA, { width: 2560 })).toBe(
       "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.v2.webp",
     );
+    // 3840 is no longer a rung → snaps up to the largest surviving rung, 2560.
     expect(cdnImage(MEDIA, { width: 3840 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.v2.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.v2.webp",
     );
   });
 

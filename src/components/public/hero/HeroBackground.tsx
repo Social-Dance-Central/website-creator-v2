@@ -6,7 +6,7 @@ import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
 import { cdnPictureSources, handleImgVariantError } from "@/lib/public/image-cdn";
 
 /** Candidate widths for the full-bleed hero, snapped onto the variant ladder. */
-const HERO_WIDTHS = [1200, 1600, 2048, 2560, 3840];
+const HERO_WIDTHS = [1200, 1600, 2048, 2560];
 
 interface HeroBackgroundProps {
   page: Page;
