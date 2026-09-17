@@ -155,16 +155,9 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
 
   useEffect(() => {
     if (status === "done") {
-      const downloadUrl = result?.downloadUrl;
       toast.success("Published successfully", {
         className: "chrome-publish-toast",
         description: "May take up to 2 min to go live.",
-        ...(downloadUrl ? {
-          action: {
-            label: "Download .zip",
-            onClick: () => { window.open(downloadUrl, "_blank", "noopener,noreferrer"); },
-          },
-        } : {}),
       });
     } else if (status === "failed") {
       toast.error("Publish failed", {

@@ -117,17 +117,18 @@ describe("useEditorPublish", () => {
     });
   });
 
-  it("preserves the success toast and optional download action", () => {
+  it("shows the success toast with no download action", () => {
     const store = makeStore();
     const savePage = vi.fn().mockResolvedValue(true);
     const { rerender } = renderHook(() => useEditorPublish(store, savePage));
-    exportState = { ...exportState, status: "done", result: { downloadUrl: "https://example.com/site.zip" } };
+    exportState = { ...exportState, status: "done", result: {} };
     rerender();
-    expect(toast.success).toHaveBeenCalledWith("Published successfully", expect.objectContaining({
+    expect(toast.success).toHaveBeenCalledWith("Published successfully", {
       className: "chrome-publish-toast",
       description: "May take up to 2 min to go live.",
-      action: expect.objectContaining({ label: "Download .zip", onClick: expect.any(Function) }),
-    }));
+    });
+    const [, options] = (toast.success as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
+    expect(options).not.toHaveProperty("action");
   });
 
   it("reports the worker's safe actionable error for a failed export", () => {

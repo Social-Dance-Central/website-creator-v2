@@ -48,7 +48,6 @@
 - <- server/worker/services/local-fs-sink.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
-- <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -79,11 +78,10 @@
 - server/worker/services/__tests__/favicon-asset.test.ts
 - server/worker/services/__tests__/media-embedder.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts
-- server/worker/services/__tests__/zip-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run server/worker/services/__tests__/export-import-resolution.test.ts server/worker/services/__tests__/media-embedder.test.ts server/worker/services/__tests__/zip-generator.test.ts`
-Types are exercised transitively; `isDiskFile` is specifically validated in zip-generator and media-embedder tests which import `DiskFile` / `InMemoryFile` directly.
+`npx vitest run server/worker/services/__tests__/export-import-resolution.test.ts server/worker/services/__tests__/media-embedder.test.ts`
+Types are exercised transitively; `isDiskFile` is specifically validated in the media-embedder tests which import `DiskFile` / `InMemoryFile` directly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

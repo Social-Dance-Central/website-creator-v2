@@ -10,7 +10,6 @@ import { updateJobStatus } from "../services/job-status.js";
 import { NonRetryableJobError, isNonRetryableJobError, userFacingJobError } from "../../shared/job-errors.js";
 import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
 import { createExportArtifact } from "../services/export-artifact.js";
-import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import {
   rpcResponseToAppPage,
@@ -49,19 +48,6 @@ function getSupabaseServiceClient() {
 // there can never disagree: when R2 is configured the generator does NOT embed
 // media and the exported site keeps pointing at R2 URLs, so the upload below is
 // the only thing that makes those URLs resolve.
-
-/**
- * Public base URL for download links. Mirrors the resolution in
- * server/shared/r2-media.ts (canonical R2_MEDIA_BUCKET_PUBLIC_URL, legacy
- * R2_PUBLIC_URL fallback, then the SDC media domain default).
- */
-function getR2PublicUrl(): string {
-  return (
-    env.R2_MEDIA_BUCKET_PUBLIC_URL ??
-    env.R2_PUBLIC_URL ??
-    "https://media.socialdancecentral.com"
-  );
-}
 
 // ── File streaming ────────────────────────────────────────────────────────────
 
@@ -355,42 +341,12 @@ export async function handleGenerateExport(
       throw new Error("Export storage is not configured");
     }
 
-    // 7b. Bundle the generated files into a downloadable site.zip on R2.
-    //     Skipped silently when R2 is not configured (no public URL to serve).
-    //     A zip failure does NOT fail the job (the site itself already uploaded
-    //     successfully) but must not be swallowed either — record it in the
-    //     manifest's errors so the missing download link is explainable instead
-    //     of silently absent.
-    let downloadUrl: string | undefined;
-    const zipErrors: string[] = [];
-    if (isR2Configured() && result.files.length > 0) {
-      try {
-        const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
-        if (zipKey) {
-          downloadUrl = `${getR2PublicUrl()}/${zipKey}`;
-          getLogger().info({ zipKey }, "created downloadable zip");
-        } else {
-          getLogger().info("skipped site.zip (inputs too large)");
-          // Not a failure (the site itself already uploaded), but a silent skip here
-          // leaves the owner with no download link and no explanation — record it.
-          zipErrors.push(
-            "Downloadable site.zip was skipped: export exceeds the in-memory zip size cap",
-          );
-        }
-      } catch (err) {
-        const zipErrMsg = err instanceof Error ? err.message : String(err);
-        getLogger().error({ err }, "failed to create site.zip");
-        zipErrors.push(`Failed to create downloadable site.zip: ${zipErrMsg}`);
-      }
-    }
-
     // 8. Update status → generated with manifest
     const manifest: Record<string, unknown> = {
       fileCount: result.files.length,
       mediaFileCount: result.mediaFiles.length,
       uploadedKeys,
-      errors: [...(result.errors ?? []), ...zipErrors],
-      ...(downloadUrl ? { downloadUrl } : {}),
+      errors: result.errors ?? [],
       ...(localSiteDir ? { localSiteDir } : {}),
     };
 

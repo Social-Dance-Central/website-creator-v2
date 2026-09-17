@@ -51,7 +51,6 @@
 - <- server/worker/services/job-status.ts (imports, medium)
 - <- server/worker/services/media-job-access.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
-- <- server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -65,7 +64,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - loadEnv() is called at module-load time (line 16: `export const env = loadEnv()`); the worker process fails fast at startup if required vars are missing rather than failing at first use.
 - Delegates schema definition to server/shared/env.ts (workerEnvSchema + WorkerEnv type) — this file contains no schema logic, only the parse-or-throw bootstrap.
-- All four consumer files (generate-export, push-to-github, job-status, zip-generator) import `env` from here; changing the export name or signature breaks all of them.
+- The consumer files (generate-export, push-to-github, job-status, export-artifact) import `env` from here; changing the export name or signature breaks all of them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

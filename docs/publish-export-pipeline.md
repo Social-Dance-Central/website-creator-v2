@@ -38,7 +38,7 @@ Status lifecycle: `queued → generating → generated → pushing → done` (or
 - `useEditorPublish` saves before requesting an export. `usePageCrud` serializes saves per
   editor store and only acknowledges the submitted page snapshot. Edits made while a save
   is pending remain unsaved and stop that publish attempt. Blank repository fields produce
-  a download-only request.
+  a generate-only request that terminates at `generated` (no GitHub push).
 - The export route and generation worker both authorize the caller's page-edit access and
   compare a requested bare repository name against **`pages_v2.github_repo_name`**. The
   worker repeats the check because queued job rows are client-writable. Writable settings

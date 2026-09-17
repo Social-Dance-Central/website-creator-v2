@@ -14,7 +14,6 @@ interface ExportJobResult {
   repoUrl?: string;
   commitSha?: string;
   fileCount?: number;
-  downloadUrl?: string;
 }
 
 interface ExportJobResponse {

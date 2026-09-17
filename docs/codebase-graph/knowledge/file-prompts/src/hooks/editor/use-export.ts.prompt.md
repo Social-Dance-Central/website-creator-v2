@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-export.ts",
   "purpose": "Start exports and monitor bounded status polling with one request deadline spanning authentication and fetch, plus resumable checks.",
   "confidence": "verified",
-  "reviewed_hash": "679fbde0393c",
+  "reviewed_hash": "a8b2c35caf0c",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="679fbde0393c" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="a8b2c35caf0c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

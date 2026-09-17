@@ -10,8 +10,8 @@ import type { ExportFile } from "./github-push.js";
 
 const entrySchema = z.object({ path: z.string().min(1).max(1024), encoding: z.enum(["utf-8","base64"]) });
 const manifestSchema = z.array(entrySchema).max(10000);
-// Exported so sibling writers (e.g. zip-generator.ts) that also place
-// caller-provided paths into an archive share this one path-traversal guard.
+// Exported so sibling writers that also place caller-provided paths into an
+// archive share this one path-traversal guard.
 // eslint-disable-next-line no-control-regex -- Reject null bytes in artifact paths.
 export function safePath(path: string): boolean { return !path.startsWith("/") && !/[\\\u0000]/.test(path) && path.split("/").every(p => p && p !== "." && p !== ".."); }
 function artifactKey(jobId: string): string {

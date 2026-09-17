@@ -42,7 +42,7 @@ const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
 const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
 
 // Mock ONLY the external boundaries. Everything else (page-adapter,
-// webapp-generator, file-collector, zip-generator, the sink, node:fs) runs REAL.
+// webapp-generator, file-collector, the sink, node:fs) runs REAL.
 vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));

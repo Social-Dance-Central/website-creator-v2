@@ -119,7 +119,7 @@ describe("useExport — startExport success path", () => {
     mockFetchGet({
       id: "job-2",
       status: "generated",
-      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      result: { fileCount: 5 },
       error: null,
       updated_at: new Date().toISOString(),
     });
@@ -132,7 +132,7 @@ describe("useExport — startExport success path", () => {
     });
 
     await waitFor(() => { expect(result.current.status).toBe("done"); });
-    expect(result.current.result).toMatchObject({ downloadUrl: "https://cdn.example.com/export.zip" });
+    expect(result.current.result).toMatchObject({ fileCount: 5 });
   });
 
   it("keeps monitoring at generated when the server selected a protected repository", async () => {
@@ -140,7 +140,7 @@ describe("useExport — startExport success path", () => {
     mockFetchGet({
       id: "job-protected",
       status: "generated",
-      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      result: { fileCount: 5 },
       error: null,
       updated_at: new Date().toISOString(),
     });
@@ -160,7 +160,7 @@ describe("useExport — startExport success path", () => {
     mockFetchGet({
       id: "job-legacy",
       status: "generated",
-      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      result: { fileCount: 5 },
       error: null,
       updated_at: new Date().toISOString(),
     });
