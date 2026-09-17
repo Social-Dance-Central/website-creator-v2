@@ -48,7 +48,8 @@ BEGIN
       '20000000-0000-4000-8000-000000000002',
       decode('00', 'hex'),
       (SELECT version FROM stale_activation_version),
-      NULL
+      NULL,
+      6
     );
     RAISE EXCEPTION 'Stale collaboration hydration was accepted';
   EXCEPTION WHEN SQLSTATE '40001' THEN NULL;
@@ -68,10 +69,34 @@ SELECT test_support.assert_true(
     decode('01', 'hex'),
     (SELECT version FROM public.pages_v2
      WHERE id = '20000000-0000-4000-8000-000000000002'),
-    NULL
+    NULL,
+    6
   ) = 1,
   'fresh activation succeeds after the winning legacy save'
 );
+SELECT test_support.assert_true(
+  public.persist_page_ydoc(
+    '20000000-0000-4000-8000-000000000002', decode('02', 'hex'), 1, 6
+  ),
+  'current-schema persistence succeeds through the fenced RPC'
+);
+SELECT test_support.assert_true(
+  NOT public.migrate_page_ydoc_schema(
+    '20000000-0000-4000-8000-000000000002',
+    decode('01', 'hex'),
+    1,
+    6,
+    decode('03', 'hex'),
+    2,
+    7
+  ),
+  'schema migration CAS compares the complete source bytes'
+);
+SELECT test_support.assert_denied($q$
+  UPDATE public.page_ydoc
+  SET ydoc = decode('04', 'hex')
+  WHERE page_id = '20000000-0000-4000-8000-000000000002'
+$q$);
 RESET ROLE;
 
 SET ROLE service_role;

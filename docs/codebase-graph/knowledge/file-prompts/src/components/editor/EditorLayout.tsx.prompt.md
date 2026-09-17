@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
   "confidence": "verified",
-  "reviewed_hash": "dbffb0f3439b",
+  "reviewed_hash": "18fa95a2ebaf",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="dbffb0f3439b" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="18fa95a2ebaf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,6 +111,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check. The options object handed to `useKeyboardShortcuts` is memoized on `handleSave`, because the hook depends on `onSave` and a fresh inline callback would re-register the window keydown listener on every render of the whole editor.
 Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
+- In collaboration mode, a quarantined obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions; the footer cannot be its only recovery surface.
 - COLLAB MODE (C4c/C4d): `collabStatus`/`presence` are read from `getCollabStore(storeApi)` via a plain `useState` + `collabStore.subscribe` pair (NOT `useStore`, because the collab store's presence/existence itself varies by build — `getCollabStore` returns `null` on the Immer store). Both effects bail out early when `!inCollab || !collabStore`, so the collab store is stable per mount and this never toggles across renders (no conditional-hook hazard). `collabStatus`/`presence` stay `undefined` on the flag-off path, and `EditorToolbar`/`EditorStatusBar` key their collab UI off that `undefined`-ness to stay byte-identical there. `handleSave` no-ops when `inCollab` — the doc persists continuously via the provider/server, so the retired explicit-save path (`savePage`/`SaveConflictError`) is never reachable in collab mode.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

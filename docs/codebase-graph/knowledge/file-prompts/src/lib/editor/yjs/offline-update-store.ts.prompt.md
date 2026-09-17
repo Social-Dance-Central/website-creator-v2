@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/yjs/offline-update-store.ts",
-  "purpose": "Durably store a full pending Y.Doc update in IndexedDB per authenticated user and page so offline edits survive route changes, page switches, and reloads.",
+  "purpose": "Durably store live pending Y.Doc updates and separately keyed immutable stale-generation recovery copies in IndexedDB per user and page.",
   "confidence": "verified",
-  "reviewed_hash": "bd126c7ea2d1",
+  "reviewed_hash": "cdb76079d18d",
   "symbols": {
     "available": {
       "purpose": "Report whether the current browser environment exposes IndexedDB.",
@@ -47,11 +47,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="bd126c7ea2d1" review_status="verified">
+<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="cdb76079d18d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This browser-only adapter serializes IndexedDB transactions behind one promise chain so rapid Y.Doc update callbacks cannot reorder a save and later clear. The Yjs editor store owns replay and deciding when a server sync makes a record safe to delete.
+This browser-only adapter serializes IndexedDB transactions behind one promise chain so rapid Y.Doc update callbacks cannot reorder a save and later clear. A stale-generation record is atomically moved away from the live page key before new edits can reuse that key, and the newest quarantine remains discoverable after reload. The Yjs editor store owns replay, recovery UI, and deciding when a server sync makes a live record safe to delete.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -64,6 +64,10 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 - [fn] offlineDocumentKey (exported) — Build the account-and-page-scoped storage key used for pending collaboration state. [verified]
 - [fn] saveOfflineUpdate (exported) — Durably replace a page's pending local record with the latest full encoded Y.Doc update. [verified]
 - [fn] clearOfflineUpdate (exported) — Delete a pending local update only after server synchronization has made it redundant. [verified]
+- [fn] quarantineOfflineUpdate (exported) — Move an obsolete-generation draft away from the live per-page key in one transaction. [docstring]
+- [fn] clearQuarantinedOfflineUpdate (exported) — Permanently remove one user-dismissed quarantine record. [docstring]
+- [fn] parseOfflineRecord — Decode both legacy raw snapshots and the current structured record shape. [docstring]
+- [fn] loadLatestQuarantinedOfflineUpdate (exported) — Return the newest separately preserved stale-generation draft for a page. [docstring]
 - [fn] loadOfflineUpdate (exported) — Load a pending encoded Y.Doc update for replay, returning null when absent or IndexedDB is unavailable. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -94,6 +98,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 - Stored data is a full `Y.encodeStateAsUpdate` snapshot plus its authority epoch, not an incremental queue, making repeated saves idempotent while preventing a pre-rollback CRDT generation from being replayed into a later one. Legacy raw-update records remain readable and derive their epoch from the document metadata.
 - Reads degrade to null when IndexedDB is unavailable, but a requested save rejects: callers must never interpret absent storage as durable success before destroying a live document.
 - All writes/deletes are serialized through `run` so a late save cannot be erased by an earlier sync callback.
+- Quarantine uses a unique key and one read-write transaction to add the recovery record and delete the live key; later live saves cannot overwrite it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

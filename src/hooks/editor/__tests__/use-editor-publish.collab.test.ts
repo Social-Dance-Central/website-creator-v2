@@ -133,6 +133,47 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(exportState.startExport).not.toHaveBeenCalled();
   });
 
+  it("blocks publish during reconnect before the provider has resynced", async () => {
+    const store = makeStore("synced");
+    getCollabStore(store)!.setState({ synced: false, connection: "connected" });
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(mockFlushRepository).not.toHaveBeenCalled();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+  });
+
+  it("aborts when the page changes while protected settings are flushing", async () => {
+    const store = makeStore("synced");
+    mockFlushRepository.mockImplementationOnce(async () => {
+      store.getState().updatePage({ title: "Edited during publish" });
+    });
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+  });
+
+  it("aborts when the page changes while the server flush is in flight", async () => {
+    const store = makeStore("synced");
+    globalThis.fetch = vi.fn().mockImplementationOnce(async () => {
+      store.getState().updatePage({ title: "Edited during server flush" });
+      return { ok: true };
+    }) as never;
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handlePublish(); });
+
+    expect(globalThis.fetch).toHaveBeenCalledOnce();
+    expect(exportState.startExport).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+  });
+
   it("flushes then exports: POSTs the token to /api/flush, then startExport", async () => {
     const store = makeStore("synced");
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));

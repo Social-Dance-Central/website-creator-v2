@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260917040000_atomic_collab_activation.sql` (41 migrations).
+Current as of migration `20260917050000_collab_schema_write_fence.sql` (42 migrations).
 
 ---
 
@@ -43,6 +43,7 @@ precedence over its function and RLS rows:
 | `20260917020000_save_full_page_service.sql` | Adds the service-role projection RPC used after a Y.Doc binary is durable. |
 | `20260917030000_collab_authority_safety.sql` | Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
 | `20260917040000_atomic_collab_activation.sql` | **Owns `save_full_page_v2`.** Serializes activation with legacy saves and adds the service-only atomic activation RPC. |
+| `20260917050000_collab_schema_write_fence.sql` | **Owns collaboration Y.Doc writes.** Records the opaque document schema, moves activation/persist/migration behind service-only RPCs, compares exact source bytes during migration, and revokes direct service-role writes so older binaries fail closed. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -58,13 +59,13 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-55 `CREATE [OR REPLACE] FUNCTION` statements define 28 distinct functions. The **owning** migration
+58 `CREATE [OR REPLACE] FUNCTION` statements define 30 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
-| `activate_page_collaboration` | `20260917040000_atomic_collab_activation.sql` | — |
+| `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
@@ -78,8 +79,10 @@ is the last one in filename order; earlier ones are superseded.
 | `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
+| `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
+| `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260917020000_save_full_page_service.sql` | — |
@@ -217,10 +220,11 @@ collaborators".
 
 ### `page_ydoc`
 
-The collaboration service owns this table through the service role. RLS is enabled with no client
-policies, and `anon`/`authenticated` have no table privileges. `active` selects the authoritative
-writer mode; `authority_epoch` prevents a stale collaboration process from recreating or
-overwriting a document after rollback.
+The collaboration service reads this table through the service role, but all writes use narrowly
+granted SECURITY DEFINER RPCs. RLS is enabled with no client policies, and
+`anon`/`authenticated` have no table privileges. `active` selects the authoritative writer mode;
+`authority_epoch` fences rollback generations; `schema_version` and the RPC-only write boundary
+prevent an older service binary from downgrading a newer document.
 
 ### `export_jobs` and `themes`
 

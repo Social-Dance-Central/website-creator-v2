@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/document-persistence.ts",
-  "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
+  "purpose": "Server-side Y.Doc durability and normalized-row hydration with monotonic schema upgrades, exact-byte migration CAS, and database-enforced epoch/schema write fences.",
   "confidence": "verified",
-  "reviewed_hash": "1533b8f6fba4",
+  "reviewed_hash": "4b1276798476",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,11 +43,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="1533b8f6fba4" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="4b1276798476" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch. Full encoded state is overwritten only when the row is still active and its epoch matches the document, so an old service process cannot write after coordinated rollback. First hydration normalizes legacy nodes, missing item IDs, and malformed sections, then establishes authority through a version-fenced database RPC that serializes against legacy saves. Stored documents from an older schema are rebuilt into a fresh CRDT lineage on load.
+A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch and schema version. All writes use service-only RPCs; direct service-role DML is revoked so an older binary fails closed. Persistence matches both fences, and migration compares the complete source bytes before replacing them. First hydration normalizes legacy nodes, missing item IDs, and malformed sections, then establishes authority through a version-fenced database RPC that serializes against legacy saves. Stored documents from an older schema are rebuilt into a fresh CRDT lineage on load; a future schema is rejected without rewriting it.
 Every Supabase query/RPC accepts one caller-supplied abort signal for the complete load/persist operation; standalone callers receive a ten-second default. This keeps timed-out writes from continuing after the collab server releases its per-page operation queue.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
@@ -100,9 +100,9 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. `activate_page_collaboration` locks the same page row as `save_full_page_v2` and compares the hydrated page revision before establishing a fresh epoch; the final re-select is authoritative under concurrent first opens.
-- `persistYDoc` is an UPDATE constrained by `page_id`, `active=true`, and `authority_epoch`; it must never upsert, because upsert would resurrect a document deactivated for rollback.
+- `persistYDoc` uses `persist_page_ydoc`, constrained by `page_id`, `active=true`, authority epoch, and schema version; it must never upsert, because upsert would resurrect a document deactivated for rollback.
 - Load, authority lookup, activation/migration, and persistence requests all use the same operation abort signal. Do not create an independent timeout for each query in a multi-query load, which would multiply the caller's deadline.
-- Internal Y.Doc metadata carries both schema version and authority epoch. Schema v6 rebuilds older lineages so primitive nested lists and translated record-list items gain stable internal CRDT identities; every schema rebuild increments the epoch and updates bytes+epoch with an old-epoch compare-and-swap, fencing old rooms out of the rebuilt lineage. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
+- Internal Y.Doc metadata carries both schema version and authority epoch and must match the database fence. Schema v6 rebuilds only older lineages; newer schemas fail closed. Every schema rebuild increments the epoch and atomically compares old bytes+epoch+schema before replacing them, so a same-epoch persist cannot be lost. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
 <!-- SEMANTIC:END invariants -->

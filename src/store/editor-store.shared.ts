@@ -173,6 +173,14 @@ export type SaveHealth = "ok" | "error";
  */
 export type CollabConnection = "connecting" | "connected" | "disconnected";
 
+export interface StaleDraftRecovery {
+  quarantinedAt: number;
+  /** Download the quarantined page snapshot as importable JSON. */
+  download: () => void;
+  /** Permanently remove the quarantined copy after the user has recovered it. */
+  discard: () => void;
+}
+
 export interface CollabState {
   status: CollabStatus;
   /** Active database-fenced generation used in the websocket room identity. */
@@ -200,6 +208,8 @@ export interface CollabState {
   /** Coarse reason for a `saveHealth === "error"` (e.g. `"save-failed"`,
    *  `"persist-failed"`); never raw internal error detail. `null` when healthy. */
   saveHealthReason: string | null;
+  /** Separately keyed obsolete-generation draft; never replaced by live edits. */
+  staleDraft: StaleDraftRecovery | null;
   /**
    * Page-level presence (C4d): the OTHER collaborators currently connected to
    * this page — self excluded, deduped by user id. Empty when solo or before

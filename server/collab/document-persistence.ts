@@ -82,6 +82,7 @@ interface PageYDocRow {
   ydoc: unknown;
   active: boolean;
   authority_epoch: number;
+  schema_version: number;
 }
 
 const AUTHORITY_MAP = "__collab_authority";
@@ -106,11 +107,33 @@ export function getYDocAuthorityEpoch(doc: Y.Doc): number {
 function prepareStoredUpdate(
   update: Uint8Array,
   epoch: number,
+  persistedSchemaVersion: number,
 ): { update: Uint8Array; migrated: boolean; authorityEpoch: number } {
+  if (!Number.isSafeInteger(persistedSchemaVersion) || persistedSchemaVersion < 1) {
+    throw new Error("page_ydoc has an invalid schema version");
+  }
   const doc = new Y.Doc();
   Y.applyUpdate(doc, update);
   const authority = doc.getMap(AUTHORITY_MAP);
-  if (authority.get(AUTHORITY_SCHEMA_KEY) !== CURRENT_YDOC_SCHEMA_VERSION) {
+  const embeddedSchema = authority.get(AUTHORITY_SCHEMA_KEY);
+  if (embeddedSchema !== undefined
+      && (typeof embeddedSchema !== "number"
+        || !Number.isSafeInteger(embeddedSchema)
+        || embeddedSchema < 1)) {
+    throw new Error("Y.Doc has an invalid collaboration schema version");
+  }
+  if (embeddedSchema !== undefined && embeddedSchema !== persistedSchemaVersion) {
+    throw new Error("Y.Doc schema metadata does not match its database write fence");
+  }
+  const storedSchema = embeddedSchema === undefined
+    ? persistedSchemaVersion
+    : embeddedSchema;
+  if (storedSchema > CURRENT_YDOC_SCHEMA_VERSION) {
+    throw new Error(
+      `Y.Doc schema ${String(storedSchema)} is newer than this server supports`,
+    );
+  }
+  if (storedSchema < CURRENT_YDOC_SCHEMA_VERSION) {
     // Earlier documents used whole JSON translation/content values, positional
     // primitive lists, or record arrays without stable IDs (including translated
     // section content in v5). Rebuild once while the room is unloaded so every
@@ -129,8 +152,10 @@ function prepareStoredUpdate(
       authorityEpoch: migratedEpoch,
     };
   }
-  if (authority.get(AUTHORITY_EPOCH_KEY) !== epoch) authority.set(AUTHORITY_EPOCH_KEY, epoch);
-  return { update: Y.encodeStateAsUpdate(doc), migrated: false, authorityEpoch: epoch };
+  if (authority.get(AUTHORITY_EPOCH_KEY) !== epoch) {
+    throw new Error("Y.Doc authority metadata does not match its database write fence");
+  }
+  return { update, migrated: false, authorityEpoch: epoch };
 }
 
 /** Read the currently active collaboration generation without activating an inactive page. */
@@ -195,45 +220,47 @@ export async function loadOrHydrateYDoc(
 ): Promise<Uint8Array> {
   assertValidPageId(pageId);
   // 1. Fast path: an existing row is authoritative — return it, never re-hydrate.
-  const existing = await client
-    .from(PAGE_YDOC_TABLE)
-    .select("ydoc, active, authority_epoch")
-    .eq("page_id", pageId)
-    .abortSignal(signal)
-    .maybeSingle();
-  if (existing.error) {
-    throw new Error(`Failed to load page_ydoc for ${pageId}: ${existing.error.message}`);
-  }
-  const existingRow = existing.data as PageYDocRow | null;
-  if (existingRow?.active) {
-    const prepared = prepareStoredUpdate(
-      decodeBytea(existingRow.ydoc),
-      existingRow.authority_epoch,
-    );
-    if (prepared.migrated) {
-      const migrationWrite = await client
-        .from(PAGE_YDOC_TABLE)
-        .update({
-          ydoc: encodeBytea(prepared.update),
-          authority_epoch: prepared.authorityEpoch,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("page_id", pageId)
-        .eq("active", true)
-        .eq("authority_epoch", existingRow.authority_epoch)
-        .select("page_id")
-        .abortSignal(signal)
-        .maybeSingle();
-      if (migrationWrite.error) {
-        throw new Error(`Failed to migrate page_ydoc for ${pageId}: ${migrationWrite.error.message}`);
-      }
-      if (!migrationWrite.data) {
-        throw new Error(
-          `Collaboration authority changed for ${pageId}; refusing stale Y.Doc migration`,
-        );
-      }
+  let existingRow: PageYDocRow | null = null;
+  for (let migrationAttempt = 0; migrationAttempt < 3; migrationAttempt += 1) {
+    const existing = await client
+      .from(PAGE_YDOC_TABLE)
+      .select("ydoc, active, authority_epoch, schema_version")
+      .eq("page_id", pageId)
+      .abortSignal(signal)
+      .maybeSingle();
+    if (existing.error) {
+      throw new Error(`Failed to load page_ydoc for ${pageId}: ${existing.error.message}`);
     }
-    return prepared.update;
+    existingRow = existing.data as PageYDocRow | null;
+    if (!existingRow?.active) break;
+    const sourceUpdate = decodeBytea(existingRow.ydoc);
+    const prepared = prepareStoredUpdate(
+      sourceUpdate,
+      existingRow.authority_epoch,
+      existingRow.schema_version,
+    );
+    if (!prepared.migrated) return prepared.update;
+
+    const migrationWrite = await executeRpc(client.rpc("migrate_page_ydoc_schema", {
+      p_page_id: pageId,
+      p_expected_ydoc: encodeBytea(sourceUpdate),
+      p_expected_authority_epoch: existingRow.authority_epoch,
+      p_expected_schema_version: existingRow.schema_version,
+      p_migrated_ydoc: encodeBytea(prepared.update),
+      p_next_authority_epoch: prepared.authorityEpoch,
+      p_next_schema_version: CURRENT_YDOC_SCHEMA_VERSION,
+    }), signal);
+    if (migrationWrite.error) {
+      throw new Error(`Failed to migrate page_ydoc for ${pageId}: ${migrationWrite.error.message}`);
+    }
+    if (migrationWrite.data === true) return prepared.update;
+    // A same-epoch persist or another migration won after our read. Re-read its
+    // exact bytes and migrate that state instead of overwriting it.
+    if (migrationAttempt === 2) {
+      throw new Error(
+        `Collaboration state kept changing for ${pageId}; refusing stale Y.Doc migration`,
+      );
+    }
   }
 
   // 2. Hydrate from the normalized data via the ungated service-role RPC (the
@@ -270,6 +297,7 @@ export async function loadOrHydrateYDoc(
     p_ydoc: encodeBytea(update),
     p_expected_page_version: appPage.version,
     p_expected_authority_epoch: existingRow?.authority_epoch ?? null,
+    p_schema_version: CURRENT_YDOC_SCHEMA_VERSION,
   }), signal);
   if (activation.error) {
     throw new Error(`Failed to activate page_ydoc for ${pageId}: ${activation.error.message}`);
@@ -279,7 +307,7 @@ export async function loadOrHydrateYDoc(
   //    concurrent hydrations converge on ONE doc state.
   const authoritative = await client
     .from(PAGE_YDOC_TABLE)
-    .select("ydoc, active, authority_epoch")
+    .select("ydoc, active, authority_epoch, schema_version")
     .eq("page_id", pageId)
     .abortSignal(signal)
     .single();
@@ -295,6 +323,7 @@ export async function loadOrHydrateYDoc(
   return prepareStoredUpdate(
     decodeBytea(authoritativeRow.ydoc),
     authoritativeRow.authority_epoch,
+    authoritativeRow.schema_version,
   ).update;
 }
 
@@ -311,15 +340,21 @@ export async function persistYDoc(
   signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
 ): Promise<void> {
   assertValidPageId(pageId);
-  const { data, error } = await client
-    .from(PAGE_YDOC_TABLE)
-    .update({ ydoc: encodeBytea(update), updated_at: new Date().toISOString() })
-    .eq("page_id", pageId)
-    .eq("active", true)
-    .eq("authority_epoch", authorityEpoch)
-    .select("page_id")
-    .abortSignal(signal)
-    .maybeSingle();
+  const checked = prepareStoredUpdate(
+    update,
+    authorityEpoch,
+    CURRENT_YDOC_SCHEMA_VERSION,
+  );
+  if (checked.migrated) {
+    throw new Error(`Refusing to persist an old Y.Doc schema for ${pageId}`);
+  }
+  const persistResult = await executeRpc(client.rpc("persist_page_ydoc", {
+    p_page_id: pageId,
+    p_ydoc: encodeBytea(update),
+    p_expected_authority_epoch: authorityEpoch,
+    p_schema_version: CURRENT_YDOC_SCHEMA_VERSION,
+  }), signal) as { data: boolean | null; error: { message: string } | null };
+  const { data, error } = persistResult;
   if (error) {
     throw new Error(`Failed to persist page_ydoc for ${pageId}: ${error.message}`);
   }

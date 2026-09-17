@@ -28,14 +28,17 @@ interface YDocRow {
   ydoc: unknown;
   active: boolean;
   authority_epoch: number;
+  schema_version: number;
   updated_at?: string;
 }
 
 function makeStatefulClient(opts: {
   rpcResult?: { data: unknown; error: { message: string } | null };
-  dropRowsBeforeUpdate?: boolean;
+  beforeFirstSchemaMigration?: (rows: Map<string, YDocRow>) => void;
+  rejectSchemaMigrations?: boolean;
 }): { client: SupabaseClient; rpc: ReturnType<typeof vi.fn>; rows: Map<string, YDocRow> } {
   const rows = new Map<string, YDocRow>();
+  let schemaMigrationCalls = 0;
 
   const rpc = vi.fn(async (name: string, args?: Record<string, unknown>) => {
     if (name === "activate_page_collaboration") {
@@ -48,8 +51,33 @@ function makeStatefulClient(opts: {
         ydoc: args?.p_ydoc,
         active: true,
         authority_epoch: nextEpoch,
+        schema_version: Number(args?.p_schema_version),
       });
       return { data: nextEpoch, error: null };
+    }
+    if (name === "persist_page_ydoc") {
+      const row = rows.get(String(args?.p_page_id));
+      const matches = row?.active
+        && row.authority_epoch === args?.p_expected_authority_epoch
+        && row.schema_version === args?.p_schema_version;
+      if (matches && row) row.ydoc = args?.p_ydoc;
+      return { data: Boolean(matches), error: null };
+    }
+    if (name === "migrate_page_ydoc_schema") {
+      schemaMigrationCalls += 1;
+      if (schemaMigrationCalls === 1) opts.beforeFirstSchemaMigration?.(rows);
+      if (opts.rejectSchemaMigrations) return { data: false, error: null };
+      const row = rows.get(String(args?.p_page_id));
+      const matches = row?.active
+        && row.ydoc === args?.p_expected_ydoc
+        && row.authority_epoch === args?.p_expected_authority_epoch
+        && row.schema_version === args?.p_expected_schema_version;
+      if (matches && row) {
+        row.ydoc = args?.p_migrated_ydoc;
+        row.authority_epoch = Number(args?.p_next_authority_epoch);
+        row.schema_version = Number(args?.p_next_schema_version);
+      }
+      return { data: Boolean(matches), error: null };
     }
     return opts.rpcResult ?? { data: null, error: null };
   });
@@ -92,7 +120,6 @@ function makeStatefulClient(opts: {
         return builder;
       },
       update: (value: Partial<YDocRow>) => {
-        if (opts.dropRowsBeforeUpdate) rows.clear();
         pendingUpdate = value;
         return builder;
       },
@@ -245,6 +272,7 @@ describe("loadOrHydrateYDoc: hydration path (digest parity through persistence)"
       p_ydoc: expect.stringMatching(/^\\x/),
       p_expected_page_version: 4,
       p_expected_authority_epoch: null,
+      p_schema_version: 6,
     });
   });
 });
@@ -271,12 +299,13 @@ describe("loadOrHydrateYDoc: idempotence", () => {
     const legacyDoc = pageToYDoc(appPage);
     legacyDoc.getMap("__collab_authority").delete("schema_version");
     const legacyUpdate = Y.encodeStateAsUpdate(legacyDoc);
-    const { client, rows } = makeStatefulClient({ dropRowsBeforeUpdate: true });
+    const { client, rows } = makeStatefulClient({ rejectSchemaMigrations: true });
     rows.set(PAGE_ID, {
       page_id: PAGE_ID,
       ydoc: `\\x${Buffer.from(legacyUpdate).toString("hex")}`,
       active: true,
       authority_epoch: 1,
+      schema_version: 5,
     });
 
     await expect(loadOrHydrateYDoc(PAGE_ID, client)).rejects.toThrow(
@@ -296,6 +325,7 @@ describe("loadOrHydrateYDoc: idempotence", () => {
       ydoc: `\\x${Buffer.from(Y.encodeStateAsUpdate(legacyDoc)).toString("hex")}`,
       active: true,
       authority_epoch: 3,
+      schema_version: 4,
     });
 
     const migratedBytes = await loadOrHydrateYDoc(PAGE_ID, client);
@@ -328,6 +358,7 @@ describe("loadOrHydrateYDoc: idempotence", () => {
       ydoc: `\\x${Buffer.from(Y.encodeStateAsUpdate(v5Doc)).toString("hex")}`,
       active: true,
       authority_epoch: 7,
+      schema_version: 5,
     });
 
     const migratedBytes = await loadOrHydrateYDoc(PAGE_ID, client);
@@ -345,10 +376,73 @@ describe("loadOrHydrateYDoc: idempotence", () => {
     expect(migrated.getMap("__collab_authority").get("epoch")).toBe(8);
     expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(6);
     expect(rows.get(PAGE_ID)?.authority_epoch).toBe(8);
+    expect(rows.get(PAGE_ID)?.schema_version).toBe(6);
     // A second load proves the repaired bytes were durably written and are no
     // longer migrated again.
     expect(await loadOrHydrateYDoc(PAGE_ID, client)).toEqual(migratedBytes);
     expect(rows.get(PAGE_ID)?.authority_epoch).toBe(8);
+  });
+
+  it("fails closed without rewriting a document from a newer schema", async () => {
+    const futureDoc = pageToYDoc(
+      rpcResponseToAppPage({ ...makeRpcFullPage(), blog_posts: [] }),
+    );
+    futureDoc.getMap("__collab_authority").set("epoch", 9);
+    futureDoc.getMap("__collab_authority").set("schema_version", 7);
+    const futureBytes = `\\x${Buffer.from(Y.encodeStateAsUpdate(futureDoc)).toString("hex")}`;
+    const { client, rpc, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: futureBytes,
+      active: true,
+      authority_epoch: 9,
+      schema_version: 7,
+    });
+
+    await expect(loadOrHydrateYDoc(PAGE_ID, client)).rejects.toThrow(
+      "newer than this server supports",
+    );
+
+    expect(rows.get(PAGE_ID)).toMatchObject({
+      ydoc: futureBytes,
+      authority_epoch: 9,
+      schema_version: 7,
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("re-reads after a same-epoch persist wins the migration CAS", async () => {
+    const appPage = rpcResponseToAppPage({ ...makeRpcFullPage(), blog_posts: [] });
+    const staleDoc = pageToYDoc(appPage);
+    staleDoc.getMap("__collab_authority").set("epoch", 7);
+    staleDoc.getMap("__collab_authority").set("schema_version", 5);
+    const newerDoc = pageToYDoc({ ...appPage, title: "Same-epoch edit won" });
+    newerDoc.getMap("__collab_authority").set("epoch", 7);
+    newerDoc.getMap("__collab_authority").set("schema_version", 5);
+    const { client, rows } = makeStatefulClient({
+      beforeFirstSchemaMigration: (liveRows) => {
+        liveRows.get(PAGE_ID)!.ydoc = `\\x${Buffer.from(
+          Y.encodeStateAsUpdate(newerDoc),
+        ).toString("hex")}`;
+      },
+    });
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: `\\x${Buffer.from(Y.encodeStateAsUpdate(staleDoc)).toString("hex")}`,
+      active: true,
+      authority_epoch: 7,
+      schema_version: 5,
+    });
+
+    const migratedBytes = await loadOrHydrateYDoc(PAGE_ID, client);
+    const migrated = new Y.Doc();
+    Y.applyUpdate(migrated, migratedBytes);
+
+    expect(yDocToPage(migrated).title).toBe("Same-epoch edit won");
+    expect(rows.get(PAGE_ID)).toMatchObject({
+      authority_epoch: 8,
+      schema_version: 6,
+    });
   });
 });
 
@@ -359,10 +453,10 @@ describe("persistYDoc → loadOrHydrateYDoc", () => {
       rpcResult: { data: null, error: null },
     });
 
-    // Persist an arbitrary full doc-state.
-    const doc = new Y.Doc();
-    doc.getMap("meta").set("id", PAGE_ID);
+    const doc = pageToYDoc(rpcResponseToAppPage({ ...makeRpcFullPage(), blog_posts: [] }));
     doc.getMap("meta").set("title", "Persisted");
+    doc.getMap("__collab_authority").set("epoch", 1);
+    doc.getMap("__collab_authority").set("schema_version", 6);
     const update = Y.encodeStateAsUpdate(doc);
 
     rows.set(PAGE_ID, {
@@ -370,6 +464,7 @@ describe("persistYDoc → loadOrHydrateYDoc", () => {
       ydoc: "\\x",
       active: true,
       authority_epoch: 1,
+      schema_version: 6,
     });
     await persistYDoc(PAGE_ID, update, 1, client);
     const loaded = await loadOrHydrateYDoc(PAGE_ID, client);
@@ -377,7 +472,12 @@ describe("persistYDoc → loadOrHydrateYDoc", () => {
     const loadedDoc = new Y.Doc();
     Y.applyUpdate(loadedDoc, loaded);
     expect(loadedDoc.getMap("meta").get("title")).toBe("Persisted");
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledOnce();
+    expect(rpc).toHaveBeenCalledWith("persist_page_ydoc", expect.objectContaining({
+      p_page_id: PAGE_ID,
+      p_expected_authority_epoch: 1,
+      p_schema_version: 6,
+    }));
   });
 
   it("refuses a stale process after the page authority epoch changes", async () => {
@@ -387,9 +487,12 @@ describe("persistYDoc → loadOrHydrateYDoc", () => {
       ydoc: "\\x",
       active: true,
       authority_epoch: 2,
+      schema_version: 6,
     });
     const doc = new Y.Doc();
     doc.getMap("meta").set("id", PAGE_ID);
+    doc.getMap("__collab_authority").set("epoch", 1);
+    doc.getMap("__collab_authority").set("schema_version", 6);
 
     await expect(
       persistYDoc(PAGE_ID, Y.encodeStateAsUpdate(doc), 1, client),

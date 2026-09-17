@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.yjs.collab.test.ts",
-  "purpose": "Regression suite for per-page Y.Doc rebuilding, durable offline page switches, authority-epoch replay fencing, exact durable-vector cleanup, and bounded initial connection failure.",
+  "purpose": "Regression suite for per-page Y.Doc rebuilding, durable offline switches, immutable stale-draft quarantine, authority-epoch replay fencing, durable-vector cleanup, and bounded connection failure.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

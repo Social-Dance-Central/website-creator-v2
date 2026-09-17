@@ -17,6 +17,13 @@ import * as Y from "yjs";
 const mocks = vi.hoisted(() => ({
   providers: [] as Array<{ configuration: Record<string, unknown>; destroy: ReturnType<typeof vi.fn> }>,
   snapshots: new Map<string, { update: Uint8Array; authorityEpoch: number | null }>(),
+  quarantined: new Map<string, {
+    update: Uint8Array;
+    authorityEpoch: number | null;
+    quarantineKey: string;
+    documentKey: string;
+    quarantinedAt: number;
+  }>(),
   authorityEpoch: 1,
 }));
 
@@ -41,6 +48,28 @@ vi.mock("@/lib/editor/yjs/offline-update-store", () => ({
   }),
   loadOfflineUpdate: vi.fn(async (key: string) => mocks.snapshots.get(key) ?? null),
   clearOfflineUpdate: vi.fn(async (key: string) => { mocks.snapshots.delete(key); }),
+  quarantineOfflineUpdate: vi.fn(async (
+    key: string,
+    record: { update: Uint8Array; authorityEpoch: number | null },
+  ) => {
+    const quarantineKey = `quarantine:${key}:test`;
+    const quarantined = {
+      ...record,
+      update: record.update.slice(),
+      quarantineKey,
+      documentKey: key,
+      quarantinedAt: 1,
+    };
+    mocks.quarantined.set(quarantineKey, quarantined);
+    mocks.snapshots.delete(key);
+    return quarantined;
+  }),
+  loadLatestQuarantinedOfflineUpdate: vi.fn(async (key: string) => (
+    [...mocks.quarantined.values()].find((record) => record.documentKey === key) ?? null
+  )),
+  clearQuarantinedOfflineUpdate: vi.fn(async (key: string) => {
+    mocks.quarantined.delete(key);
+  }),
 }));
 
 import {
@@ -86,6 +115,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     }));
     mocks.providers.length = 0;
     mocks.snapshots.clear();
+    mocks.quarantined.clear();
   });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -249,7 +279,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().page?.sections?.[0]?.label).toBe("Offline edit");
   });
 
-  it("keeps and refuses to merge a draft from an older authority epoch", async () => {
+  it("quarantines and refuses to merge a draft from an older authority epoch", async () => {
     const staleDoc = new Y.Doc();
     staleDoc.getMap("meta").set("id", "page-A");
     staleDoc.getMap("meta").set("title", "Stale title");
@@ -270,6 +300,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     const provider = mocks.providers[0]!.configuration as {
       document: Y.Doc;
       onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
     };
     provider.document.getMap("meta").set("id", "page-A");
     provider.document.getMap("meta").set("title", "Current title");
@@ -279,7 +310,17 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
 
     expect(store.getState().page?.title).toBe("Current title");
     expect(collab.getState().saveHealthReason).toBe("stale-offline-draft");
+    await vi.waitFor(() => { expect(mocks.quarantined.size).toBe(1); });
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(false);
+    expect(collab.getState().staleDraft).not.toBeNull();
+
+    // A later live edit reuses the normal key without replacing the immutable
+    // quarantine record.
+    store.getState().updatePage({ title: "New live edit" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
     expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+    expect(mocks.quarantined.size).toBe(1);
   });
 
   it("clears a local draft only after a durable server vector covers it", async () => {

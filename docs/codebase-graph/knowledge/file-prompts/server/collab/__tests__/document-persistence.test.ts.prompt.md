@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/document-persistence.test.ts",
-  "purpose": "Verify normalized hydration and version-fenced atomic activation, idempotent active-row reuse, and authority-epoch-fenced Y.Doc persistence round-trips.",
+  "purpose": "Verify normalized hydration, monotonic schema handling, exact-byte migration CAS retries, version-fenced activation, and schema/epoch-fenced persistence round-trips.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

@@ -40,6 +40,7 @@ import type {
   CollabStatus,
   PresenceUser,
   SaveHealth,
+  StaleDraftRecovery,
 } from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
@@ -184,6 +185,9 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const [pendingChanges, setPendingChanges] = useState<number | undefined>(() =>
     inCollab && collabStore ? collabStore.getState().pendingChanges : undefined,
   );
+  const [staleDraft, setStaleDraft] = useState<StaleDraftRecovery | null>(() =>
+    inCollab && collabStore ? collabStore.getState().staleDraft : null,
+  );
   useEffect(() => {
     if (!inCollab || !collabStore) return;
     const s0 = collabStore.getState();
@@ -191,11 +195,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     setSaveHealth(s0.saveHealth);
     setConnection(s0.connection);
     setPendingChanges(s0.pendingChanges);
+    setStaleDraft(s0.staleDraft);
     return collabStore.subscribe((s) => {
       setCollabStatus(s.status);
       setSaveHealth(s.saveHealth);
       setConnection(s.connection);
       setPendingChanges(s.pendingChanges);
+      setStaleDraft(s.staleDraft);
     });
   }, [inCollab, collabStore]);
 
@@ -365,6 +371,17 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         <div role="status" className="flex items-center gap-3 border-b bg-muted px-4 py-2 text-sm">
           <span>{exportError ?? "Publish monitoring paused."}</span>
           <Button variant="outline" size="sm" onClick={checkAgain}>Check again</Button>
+        </div>
+      )}
+      {staleDraft && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-warn bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-ink-2">
+          <span>An offline draft from an older editing session was preserved separately.</span>
+          <Button variant="outline" size="sm" onClick={staleDraft.download}>
+            Download draft
+          </Button>
+          <Button variant="ghost" size="sm" onClick={staleDraft.discard}>
+            Dismiss
+          </Button>
         </div>
       )}
       <SaveRecovery store={storeApi} />

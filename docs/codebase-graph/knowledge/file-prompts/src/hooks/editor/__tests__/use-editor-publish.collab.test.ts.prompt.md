@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-editor-publish.collab.test.ts",
-  "purpose": "Verify the flag-on publish barrier: fully-synced gating, unconditional authenticated protected-repository persistence, token-authenticated flush, failure aborts, and export only after projection succeeds.",
+  "purpose": "Verify the flag-on publish barrier: live resync gating, immutable-snapshot revalidation across async work, protected-repository persistence, authenticated flush, and export only after projection succeeds.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

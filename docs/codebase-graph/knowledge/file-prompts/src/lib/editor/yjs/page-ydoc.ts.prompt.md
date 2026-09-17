@@ -81,6 +81,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. It als
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- src/store/editor-store.yjs.ts::downloadOfflineDraft (calls, medium)
 - <- src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - <- src/lib/editor/yjs/materialize.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)

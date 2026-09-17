@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable nested CRDT mutations, IndexedDB recovery for pending offline edits, bounded initial connection, undo facade, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "1132f0102be9",
+  "reviewed_hash": "c56e892f764f",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1132f0102be9" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="c56e892f764f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,6 +56,7 @@
 - [fn] isRecord — Type guard narrowing an unknown value to Record<string, unknown>; lets updateSectionContent safely spread a section's existing `content` blob before merging the caller's patch. [verified]
 - [fn] authorityEpoch — Read and validate the current collaboration authority generation carried inside a Y.Doc. [verified]
 - [fn] offlineRecordEpoch — Resolve an offline record's authority epoch, including backward-compatible extraction from legacy raw Y.Doc records. [verified]
+- [fn] downloadOfflineDraft — Materialize a quarantined Y.Doc snapshot into user-recoverable page JSON. [docstring]
 - [fn] decodeBase64 — Decode a server-provided base64 Yjs state vector into bytes in the browser. [verified]
 - [fn] durableVectorCoversDoc — Return true only when a server-durable state vector covers every client clock in the current local Y.Doc. [verified]
 - [fn] applyPatchToYMap — Apply a partial patch INTO a section map: `undefined` deletes, else sets. [docstring]
@@ -76,13 +77,17 @@
 - -> src/lib/editor/yjs/materialize.ts (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts::clearOfflineUpdate (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::clearQuarantinedOfflineUpdate (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::loadLatestQuarantinedOfflineUpdate (calls, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts::loadOfflineUpdate (calls, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts::offlineDocumentKey (calls, medium)
+- -> src/lib/editor/yjs/offline-update-store.ts::quarantineOfflineUpdate (calls, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts::saveOfflineUpdate (calls, medium)
 - -> src/lib/editor/yjs/page-normalization.ts::normalizePageForYDoc (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::sectionToYMap (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::syncSectionYMap (calls, medium)
+- -> src/lib/editor/yjs/page-ydoc.ts::yDocToPage (calls, medium)
 - -> src/lib/editor/yjs/page-ydoc.ts::yMapToSection (calls, medium)
 - -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
@@ -103,7 +108,7 @@
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -127,7 +132,7 @@
 - `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
-- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches, otherwise the stale draft stays quarantined.
+- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches. A stale draft is atomically moved to an immutable quarantine key, rediscovered after reload, and exposed as downloadable page JSON until dismissed.
 - If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on timeout, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
 - Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
 - Reorder changes only each existing section map's `sort_order`; structural insert/delete/duplicate operations never renumber surviving maps. Inserts allocate fractional ranks between logical neighbours, while materialization and projection expose dense integer `sort_order` values. Whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.

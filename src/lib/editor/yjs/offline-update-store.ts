@@ -9,6 +9,12 @@ export interface OfflineDocumentRecord {
   authorityEpoch: number | null;
 }
 
+export interface QuarantinedOfflineDocumentRecord extends OfflineDocumentRecord {
+  quarantineKey: string;
+  documentKey: string;
+  quarantinedAt: number;
+}
+
 const operations = new Map<string, Promise<void>>();
 
 function available(): boolean {
@@ -71,6 +77,104 @@ export function clearOfflineUpdate(key: string): Promise<void> {
   return run(key, () => transact("readwrite", (store) => { store.delete(key); }));
 }
 
+/**
+ * Move an obsolete-generation draft away from the live per-page key in one
+ * transaction. Later edits can safely reuse the live key without overwriting
+ * the recovery copy.
+ */
+export function quarantineOfflineUpdate(
+  key: string,
+  record: OfflineDocumentRecord,
+): Promise<QuarantinedOfflineDocumentRecord> {
+  if (!available()) {
+    return Promise.reject(new Error("Offline storage is unavailable in this browser"));
+  }
+  const quarantinedAt = Date.now();
+  const suffix = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2);
+  const quarantineKey = `quarantine:${key}:${String(quarantinedAt)}:${suffix}`;
+  const quarantined: QuarantinedOfflineDocumentRecord = {
+    update: record.update.slice(),
+    authorityEpoch: record.authorityEpoch,
+    quarantineKey,
+    documentKey: key,
+    quarantinedAt,
+  };
+  return run(key, () => transact("readwrite", (store) => {
+    store.add(quarantined, quarantineKey);
+    store.delete(key);
+  })).then(() => quarantined);
+}
+
+/** Permanently remove one user-dismissed quarantine record. */
+export function clearQuarantinedOfflineUpdate(quarantineKey: string): Promise<void> {
+  if (!available()) return Promise.resolve();
+  return run(quarantineKey, () => transact("readwrite", (store) => {
+    store.delete(quarantineKey);
+  }));
+}
+
+/** Decode both legacy raw snapshots and the current structured record shape. */
+function parseOfflineRecord(value: unknown): OfflineDocumentRecord | null {
+  if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
+    return {
+      update: value instanceof Uint8Array ? value : new Uint8Array(value),
+      authorityEpoch: null,
+    };
+  }
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const update = record.update instanceof Uint8Array
+      ? record.update
+      : record.update instanceof ArrayBuffer
+        ? new Uint8Array(record.update)
+        : null;
+    const authorityEpoch = typeof record.authorityEpoch === "number"
+      ? record.authorityEpoch
+      : null;
+    return update ? { update, authorityEpoch } : null;
+  }
+  return null;
+}
+
+/** Return the newest separately preserved stale-generation draft for a page. */
+export async function loadLatestQuarantinedOfflineUpdate(
+  key: string,
+): Promise<QuarantinedOfflineDocumentRecord | null> {
+  if (!available()) return null;
+  await (operations.get(key) ?? Promise.resolve()).catch(() => undefined);
+  const database = await openDatabase();
+  return new Promise<QuarantinedOfflineDocumentRecord | null>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readonly");
+    const request = transaction.objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => {
+      const matches = (request.result as unknown[]).flatMap((value) => {
+        if (value === null || typeof value !== "object") return [];
+        const raw = value as Record<string, unknown>;
+        if (raw.documentKey !== key
+            || typeof raw.quarantineKey !== "string"
+            || typeof raw.quarantinedAt !== "number") return [];
+        const parsed = parseOfflineRecord(value);
+        return parsed ? [{
+          ...parsed,
+          quarantineKey: raw.quarantineKey,
+          documentKey: key,
+          quarantinedAt: raw.quarantinedAt,
+        }] : [];
+      });
+      matches.sort((left, right) => right.quarantinedAt - left.quarantinedAt);
+      resolve(matches[0] ?? null);
+    };
+    request.onerror = () => {
+      database.close();
+      reject(request.error ?? new Error("Offline quarantine read failed"));
+    };
+    transaction.oncomplete = () => { database.close(); };
+    transaction.onabort = () => { database.close(); };
+  });
+}
+
 export async function loadOfflineUpdate(key: string): Promise<OfflineDocumentRecord | null> {
   if (!available()) return null;
   await (operations.get(key) ?? Promise.resolve()).catch(() => undefined);
@@ -79,28 +183,7 @@ export async function loadOfflineUpdate(key: string): Promise<OfflineDocumentRec
     const transaction = database.transaction(STORE_NAME, "readonly");
     const request = transaction.objectStore(STORE_NAME).get(key);
     request.onsuccess = () => {
-      const value: unknown = request.result;
-      if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
-        resolve({
-          update: value instanceof Uint8Array ? value : new Uint8Array(value),
-          authorityEpoch: null,
-        });
-        return;
-      }
-      if (value !== null && typeof value === "object") {
-        const record = value as Record<string, unknown>;
-        const update = record.update instanceof Uint8Array
-          ? record.update
-          : record.update instanceof ArrayBuffer
-            ? new Uint8Array(record.update)
-            : null;
-        const authorityEpoch = typeof record.authorityEpoch === "number"
-          ? record.authorityEpoch
-          : null;
-        resolve(update ? { update, authorityEpoch } : null);
-        return;
-      }
-      resolve(null);
+      resolve(parseOfflineRecord(request.result));
     };
     request.onerror = () => {
       database.close();

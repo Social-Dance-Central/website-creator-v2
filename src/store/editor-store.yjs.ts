@@ -61,10 +61,14 @@ import {
 } from "@/lib/editor/yjs/collab-provider";
 import {
   clearOfflineUpdate,
+  clearQuarantinedOfflineUpdate,
+  loadLatestQuarantinedOfflineUpdate,
   loadOfflineUpdate,
   offlineDocumentKey,
+  quarantineOfflineUpdate,
   saveOfflineUpdate,
   type OfflineDocumentRecord,
+  type QuarantinedOfflineDocumentRecord,
 } from "@/lib/editor/yjs/offline-update-store";
 
 import type {
@@ -111,6 +115,20 @@ function offlineRecordEpoch(record: OfflineDocumentRecord): number {
   const snapshot = new Y.Doc();
   Y.applyUpdate(snapshot, record.update);
   return authorityEpoch(snapshot);
+}
+
+/** Materialize a quarantined Y.Doc snapshot into user-recoverable page JSON. */
+function downloadOfflineDraft(record: OfflineDocumentRecord, pageId: string): void {
+  const recoveryDoc = new Y.Doc();
+  Y.applyUpdate(recoveryDoc, record.update);
+  const page = yDocToPage(recoveryDoc);
+  const blob = new Blob([JSON.stringify(page, null, 2)], { type: "application/json" });
+  const href = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = href;
+  anchor.download = `offline-draft-${pageId}.json`;
+  anchor.click();
+  URL.revokeObjectURL(href);
 }
 
 function decodeBase64(value: string): Uint8Array {
@@ -696,6 +714,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     presence: [],
     saveHealth: "ok",
     saveHealthReason: null,
+    staleDraft: null,
     connection: "connecting",
     pendingChanges: 0,
 
@@ -779,6 +798,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           presence: [],
           saveHealth: "ok",
           saveHealthReason: null,
+          staleDraft: null,
           connection: "connecting",
           pendingChanges: 0,
         });
@@ -788,9 +808,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // to a different CRDT generation and merging it would union stale structs
         // into the fresh page before the epoch conflict can be observed.
         let pendingOffline: OfflineDocumentRecord | null = null;
+        let quarantinedOffline: QuarantinedOfflineDocumentRecord | null = null;
         try {
-          pendingOffline = await withTimeout(
-            loadOfflineUpdate(nextOfflineKey),
+          [pendingOffline, quarantinedOffline] = await withTimeout(
+            Promise.all([
+              loadOfflineUpdate(nextOfflineKey),
+              loadLatestQuarantinedOfflineUpdate(nextOfflineKey),
+            ]),
             remainingConnectMs(),
           );
           if (generation !== connectGeneration) return;
@@ -798,6 +822,37 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           // IndexedDB availability must never prevent the online editor loading.
         }
         if (generation !== connectGeneration) return;
+
+        const exposeQuarantinedDraft = (
+          record: QuarantinedOfflineDocumentRecord,
+        ): void => {
+          if (generation !== connectGeneration) return;
+          setCollab({
+            saveHealth: "error",
+            saveHealthReason: "stale-offline-draft",
+            error: "An offline draft belongs to an older collaboration session and is available to download.",
+            staleDraft: {
+              quarantinedAt: record.quarantinedAt,
+              download: () => { downloadOfflineDraft(record, pageId); },
+              discard: () => {
+                void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
+                  if (generation !== connectGeneration) return;
+                  setCollab({
+                    staleDraft: null,
+                    saveHealth: "ok",
+                    saveHealthReason: null,
+                    error: null,
+                  });
+                }).catch(() => {
+                  setCollab({
+                    error: "The recovered offline draft could not be removed from this browser.",
+                  });
+                });
+              },
+            },
+          });
+        };
+        if (quarantinedOffline) exposeQuarantinedDraft(quarantinedOffline);
 
         return new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -900,12 +955,21 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   Y.applyUpdate(doc, update, LOCAL_ORIGIN);
                   replayedOffline = true;
                 } else {
+                  const staleRecord = pendingOffline;
                   pendingOffline = null;
                   staleOfflineDraft = true;
                   setCollab({
                     saveHealth: "error",
                     saveHealthReason: "stale-offline-draft",
-                    error: "An offline draft belongs to an older collaboration session and was kept for recovery.",
+                    error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
+                  });
+                  void quarantineOfflineUpdate(nextOfflineKey, staleRecord).then((record) => {
+                    exposeQuarantinedDraft(record);
+                  }).catch(() => {
+                    if (generation !== connectGeneration) return;
+                    setCollab({
+                      error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
+                    });
                   });
                 }
               }
@@ -930,7 +994,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 status: "synced",
                 synced: true,
                 error: staleOfflineDraft
-                  ? "An offline draft belongs to an older collaboration session and was kept for recovery."
+                  ? "An offline draft belongs to an older collaboration session and is being preserved for recovery."
                   : null,
                 connection: "connected",
                 ...(replayedOffline ? {} : { pendingChanges: 0 }),
@@ -974,6 +1038,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           presence: [],
           saveHealth: "ok",
           saveHealthReason: null,
+          staleDraft: null,
           connection: "disconnected",
           pendingChanges: 0,
         });

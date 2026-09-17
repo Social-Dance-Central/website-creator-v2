@@ -10,10 +10,20 @@ import {
 import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore } from "@/store/editor-store.shared";
+import { getCollabStore, type CollabState } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
 
 const COLLAB_PUBLISH_TIMEOUT_MS = 15_000;
+
+/** Verify every live collaboration predicate required at an export boundary. */
+function isCollabPublishReady(state: CollabState, authorityEpoch: number): boolean {
+  return state.status === "synced"
+    && state.synced
+    && state.connection === "connected"
+    && state.pendingChanges === 0
+    && state.saveHealth === "ok"
+    && state.authorityEpoch === authorityEpoch;
+}
 
 /**
  * C4b publish barrier (flag-ON): force the collab SERVER to flush the live
@@ -78,11 +88,15 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         // flush would project its OWN in-memory doc, which lacks the client's
         // un-transmitted edits → a stale/partial export while offline.
         const c = collab.getState();
-        if (c.status !== "synced" || c.connection !== "connected"
-          || c.pendingChanges > 0 || c.authorityEpoch === null) {
+        if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
           toast.error("Still syncing — try again in a moment");
           return;
         }
+        const authorityEpoch = c.authorityEpoch;
+        const stillPublishingSameSnapshot = (): boolean => (
+          store.getState().page === page
+          && isCollabPublishReady(collab.getState(), authorityEpoch)
+        );
         let targetRepo: string | undefined;
         try {
           const userId = useAuthStore.getState().user?.id;
@@ -95,8 +109,20 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
           });
           return;
         }
-        if (!await flushCollabProjection(page.id, c.authorityEpoch, signal)) {
+        // Repository RPCs are asynchronous. Re-check the exact immutable page
+        // snapshot and live sync state before asking the server to project it.
+        if (!stillPublishingSameSnapshot()) {
+          toast.error("Still syncing — try again in a moment");
+          return;
+        }
+        if (!await flushCollabProjection(page.id, authorityEpoch, signal)) {
           toast.error("Couldn't sync before publishing");
+          return;
+        }
+        // A local/remote edit or reconnect can race the flush itself. Export
+        // only if the same snapshot and authority generation are still current.
+        if (!stillPublishingSameSnapshot()) {
+          toast.error("Still syncing — try again in a moment");
           return;
         }
         // Current servers resolve and revalidate the protected target themselves.

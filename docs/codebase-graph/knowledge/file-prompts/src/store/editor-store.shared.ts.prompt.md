@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi), the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor), and the `ensureItemIds` load-time helper — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types/helper from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "1ff63f7d49fc",
+  "reviewed_hash": "4e1769d31fbb",
   "symbols": {
     "isRecord": {
       "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/write `id` on section content and nested content-array items without an unsafe cast.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="1ff63f7d49fc" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="4e1769d31fbb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@
 - `ensureItemIds` is idempotent-by-reference, mirroring `ensurePageNodes`'s contract: it returns the exact same `sections` array when no item needed an id, and only clones the sections/content/arrays it actually touches. Preserve this when editing — both store factories' `setPage` rely on it to decide whether a load is dirty (migration happened) or clean.
 - `getCollabStore`/`isCollabEditor` are the ONE gate every collab-aware consumer (hooks, EditorLayout/EditorToolbar/EditorStatusBar, Edit.tsx's unmount teardown) uses to branch flag-off vs collab-mode: `getCollabStore` duck-types a `.collab` slice off the passed `EditorStoreApi` and returns `null` when absent (the Immer store never attaches one), so callers never need to import `editor-store.yjs.ts` directly. `isCollabEditor` additionally requires `YJS_EDITOR_ENABLED`, so a stray `.collab` slice can never flip flag-off behavior.
 - `CollabState.authorityEpoch` is null until authenticated session bootstrap succeeds; publish and room construction must use the resolved value rather than infer a generation locally.
+- `CollabState.staleDraft` exposes download/discard actions only for an immutable quarantined offline snapshot; current live edits use a separate key.
 - `CollabState.connect` accepts an optional remaining `timeoutMs`; callers that spend part of a larger load deadline on authentication pass only the remaining budget so phases cannot each consume a full timeout.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -19,7 +19,8 @@ SELECT public.activate_page_collaboration(
   '20000000-0000-4000-8000-000000000001',
   decode('010203', 'hex'),
   (SELECT page_version FROM test_support.collab_activation_observed),
-  2
+  2,
+  6
 );
 RESET ROLE;
 DO $$
