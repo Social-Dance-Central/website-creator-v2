@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/push-to-github.ts",
-  "purpose": "Publish a durable export artifact or legacy inline files and propagate retryable failures.",
+  "purpose": "Publish durable export artifacts only to verified-private GitHub repositories and classify retryable versus permanent failures.",
   "confidence": "verified",
-  "reviewed_hash": "a33bb562f491",
+  "reviewed_hash": "cf489a2b6cf9",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="a33bb562f491" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="cf489a2b6cf9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- -> server/shared/github-auth.ts::getRepositoryVisibility (calls, medium)
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/job-errors.ts::isPermanentGitPushError (calls, medium)
 - -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
@@ -82,13 +83,14 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Load artifact manifests inside the retryable handler; legacy ExportFile arrays remain supported during rollout. Update pushing/done metadata. Failure returns to queued and rethrows; exhausted jobs are finalized by failed-jobs.
+- Before invoking git, verify the configured repository through the installation token. Public and confirmed-missing repositories are permanent failures; public-repository rejection persists a safe actionable message because full-page.json contains Admin recovery data.
 - The catch writes `failed` only for `NonRetryableJobError`; every other failure, including missing GitHub App env, writes `queued` and rethrows so queuePolicy retries. A `pushToGitHub` `success:false` whose error `isPermanentGitPushError` (permission/403/repository-not-found/auth-failed) is rethrown as `NonRetryableJobError` → dead-letters to `failed` instead of retry-storming; all other push failures (non-ff/5xx/timeout/missing-branch) stay a plain `Error` → `queued`. KNOWN GAP: a retry after the commit already landed (e.g. the `done` status write failed) pushes the same tree again and creates a duplicate commit — bounded by retryLimit; follow-up.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Do not swallow provider failures or mark a retryable attempt as permanently failed.
+Do not swallow provider failures or mark a retryable attempt as permanently failed. Never push the Admin recovery artifact unless GitHub explicitly reports the repository as private.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

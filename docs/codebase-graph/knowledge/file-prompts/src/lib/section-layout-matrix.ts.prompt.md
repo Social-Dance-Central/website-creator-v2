@@ -105,7 +105,8 @@
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/lib/public/page-h1.ts::standardTitleIsVisibleH1 (calls, medium)
-- <- src/store/editor-store.ts::createEditorStore (calls, medium)
+- <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
+- <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
 - <- src/components/editor/panels/sections/use-line-background.ts (imports, medium)
@@ -118,6 +119,7 @@
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
 - <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
+- <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

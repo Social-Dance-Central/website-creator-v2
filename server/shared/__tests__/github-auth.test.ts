@@ -18,6 +18,7 @@ import {
   generateGitHubAppJWT,
   getInstallationAccessToken,
   getInstallationOwner,
+  getRepositoryVisibility,
 } from "../github-auth.js";
 
 // ── Key fixtures (generated once for the entire suite) ────────────────────────
@@ -32,6 +33,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
   clearGitHubTokenCache();
 });
@@ -244,5 +246,76 @@ describe("getInstallationOwner: error paths", () => {
     } as unknown as Response);
 
     await expect(getInstallationOwner("ghs_token")).rejects.toThrow(/No repositories found/);
+  });
+});
+
+describe("getRepositoryVisibility", () => {
+  it.each([
+    [true, "private"],
+    [false, "public"],
+  ] as const)("maps private=%s to %s", async (isPrivate, expected) => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ private: isPrivate }),
+    } as unknown as Response);
+
+    await expect(getRepositoryVisibility("token", "owner", "repo name"))
+      .resolves.toBe(expected);
+    const [url, options] = mockFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.github.com/repos/owner/repo%20name");
+    expect((options.headers as Record<string, string>).Authorization).toBe("Bearer token");
+  });
+
+  it("returns missing only for a confirmed 404", async () => {
+    vi.useFakeTimers();
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: () => Promise.resolve({ message: "Not Found" }),
+    } as unknown as Response);
+
+    const visibility = getRepositoryVisibility("token", "owner", "missing");
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(visibility).resolves.toBe("missing");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries one installation-propagation 404 before classifying the repository", async () => {
+    vi.useFakeTimers();
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        json: () => Promise.resolve({ message: "Not Found" }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ private: true }),
+      } as unknown as Response);
+
+    const visibility = getRepositoryVisibility("token", "owner", "new-private-repo");
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(visibility).resolves.toBe("private");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects provider failures and malformed success responses", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({}),
+    } as unknown as Response);
+    await expect(getRepositoryVisibility("token", "owner", "repo"))
+      .rejects.toThrow(/verify.*visibility/i);
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ visibility: "private" }),
+    } as unknown as Response);
+    await expect(getRepositoryVisibility("token", "owner", "repo"))
+      .rejects.toThrow(/unexpected.*visibility/i);
   });
 });

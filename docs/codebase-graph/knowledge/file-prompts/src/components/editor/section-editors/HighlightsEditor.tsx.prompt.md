@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HighlightsEditor.tsx",
   "purpose": "Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "dd09ea8a8aae",
+  "reviewed_hash": "1953284d0ea6",
   "symbols": {
     "HighlightsEditor": {
       "purpose": "Default-exported editor component for the highlights section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" blast_radius="medium" current_hash="dd09ea8a8aae" review_status="verified">
+<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" blast_radius="medium" current_hash="1953284d0ea6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,7 +70,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `highlights` ({text: string (rich-text HTML), icon?: string}[]), `highlightsDisplayMode` (grid|lines, default "grid"), `highlightsAlignment` (left|center|right, default "left"). New highlights default to icon "sparkles". Icon picker uses `AVAILABLE_ICONS` and `getIconComponent` from iconUtils. RichTextEditor used per-item for text. Paired public renderer: `HighlightsSection` (src/components/public/sections/HighlightsSection.tsx).
+Writes content fields: `highlights` ({id?: string, text: string (rich-text HTML), icon?: string}[]), `highlightsDisplayMode` (grid|lines, default "grid"), `highlightsAlignment` (left|center|right, default "left"). New highlights default to icon "sparkles". Icon picker uses `AVAILABLE_ICONS` and `getIconComponent` from iconUtils. RichTextEditor used per-item for text. Paired public renderer: `HighlightsSection` (src/components/public/sections/HighlightsSection.tsx).
+
+Each highlight now carries a stable `id` (Slice 2): `addHighlight` stamps `crypto.randomUUID()` on the new item, and `ChromeItemList`'s `getKey={(highlight, i) => highlight.id ?? String(i)}` prefers it over the array index for React list identity. Legacy items with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

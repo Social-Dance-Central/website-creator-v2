@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/sentry.ts",
-  "purpose": "Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.",
+  "purpose": "Initialize Node Sentry for web, worker, or collab, removing the editor origin secret from web telemetry and no-opping without a DSN.",
   "confidence": "verified",
-  "reviewed_hash": "b2d405dcf614",
+  "reviewed_hash": "bb87fbc2c63c",
   "symbols": {
     "stripEditorOriginSecret": {
       "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="b2d405dcf614" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="bb87fbc2c63c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,8 +42,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/collab/instrument.ts (calls, medium)
 - <- server/web/instrument.ts (calls, medium)
 - <- server/worker/instrument.ts (calls, medium)
+- <- server/collab/instrument.ts (imports, medium)
 - <- server/web/instrument.ts (imports, medium)
 - <- server/worker/instrument.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -57,9 +59,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Read process.env directly: this initializer runs before Express and before validated service config; it must still report boot errors.
-- No DSN means no Sentry initialization. Only web config installs origin-secret redaction hooks; worker event processing is unchanged.
+- Read process.env directly: this initializer runs before Express/Hocuspocus and before validated service config; it must still report boot errors.
+- No DSN means no Sentry initialization. Only web config installs origin-secret redaction hooks; worker and collab event processing is unchanged.
 - Both beforeSend and beforeSendTransaction remove every case variant of `x-sdc-origin-verify` while preserving unrelated request headers.
+- `component` is one of "web" | "worker" | "collab" — server/collab/instrument.ts calls `initSentry("collab")` the same way server/web and server/worker do, so the collab service's boot/env-validation crash still reports.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

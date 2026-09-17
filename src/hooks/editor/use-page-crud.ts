@@ -3,10 +3,15 @@ import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state
 import { toast } from "sonner";
 import { savePage as savePageQuery, SaveConflictError } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { awaitWithSignal } from "@/lib/operation-timeout";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
+import { getCollabStore } from "@/store/editor-store.shared";
+import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { Page } from "@/types";
+
+const COLLAB_LOAD_TIMEOUT_MS = 15_000;
 
 export interface UsePageCrudResult {
   isLoading: boolean;
@@ -68,6 +73,93 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     [store],
   );
 
+  // FLAG-ON provider mode: bind the store's Y.Doc to the collab service and wait
+  // for the server to hydrate it (onLoadDocument) instead of fetching + setPage.
+  // The materializer renders `page` once the doc syncs; content is never seeded
+  // client-side here (the server owns hydration). Blog posts still load
+  // separately (LivePreview's fetchBlogPosts), unchanged.
+  const connectViaCollab = useCallback(
+    async (pageId: string, requestId: number): Promise<void> => {
+      const collab = getCollabStore(store);
+      // Defensive: only reachable when the flag is on AND the Y.Doc store is
+      // mounted; the Immer store has no `.collab`.
+      if (!collab) return;
+
+      const supabase = getSupabaseClient();
+      const deadline = Date.now() + COLLAB_LOAD_TIMEOUT_MS;
+      const signal = AbortSignal.timeout(COLLAB_LOAD_TIMEOUT_MS);
+      const { data: { session } } = await awaitWithSignal(
+        supabase.auth.getSession(),
+        signal,
+        "The collaboration service did not respond. Check your connection and try again.",
+      );
+      if (requestId !== loadRequestRef.current) return;
+      if (!session?.access_token) {
+        setError("You're signed out. Please sign in again to edit.");
+        return;
+      }
+
+      // Pass the token as a function so each (re)connect fetches a FRESH Supabase
+      // access token — a background token refresh is picked up on reconnect with
+      // no explicit re-wiring (see collab-provider CollabToken).
+      const tokenProvider = async (): Promise<string> => {
+        const { data } = await awaitWithSignal(
+          getSupabaseClient().auth.getSession(),
+          AbortSignal.timeout(COLLAB_LOAD_TIMEOUT_MS),
+          "The session refresh timed out. Check your connection and try again.",
+        );
+        return data.session?.access_token ?? "";
+      };
+
+      // Presence (C4d): seed the local Awareness identity from the SAME session
+      // already fetched above — no extra network round-trip. `user_metadata` is
+      // an untyped bag, so its `name`/`full_name` fields are read defensively.
+      const metadata = session.user.user_metadata;
+      const user = {
+        id: session.user.id,
+        email: session.user.email,
+        name:
+          typeof metadata.name === "string"
+            ? metadata.name
+            : typeof metadata.full_name === "string"
+              ? metadata.full_name
+              : undefined,
+      };
+
+      await collab.getState().connect({
+        pageId,
+        token: tokenProvider,
+        timeoutMs: Math.max(1, deadline - Date.now()),
+        user,
+      });
+      if (requestId !== loadRequestRef.current) return;
+      // Fresh baseline + reset preview, mirroring loadPageIntoStore's non-content
+      // side effects (the doc itself was hydrated by the server, not setPage).
+      store.temporal.getState().clear();
+      useUIStore.getState().setPreviewSlug(null);
+    },
+    [store],
+  );
+
+  // Hydrate an already-resolved page id: provider mode when the flag is on and
+  // the Y.Doc store is mounted, else the default fetch + setPage path (unchanged).
+  const hydrateResolvedPage = useCallback(
+    async (pageId: string, requestId: number): Promise<void> => {
+      if (YJS_EDITOR_ENABLED && getCollabStore(store)) {
+        await connectViaCollab(pageId, requestId);
+        return;
+      }
+      const page = await fetchEditorPage(pageId);
+      if (requestId !== loadRequestRef.current) return;
+      if (page) {
+        loadPageIntoStore(page);
+      } else {
+        setError("Failed to load page data. Please try refreshing.");
+      }
+    },
+    [store, connectViaCollab, loadPageIntoStore],
+  );
+
   const loadPage = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setIsLoading(true);
@@ -90,13 +182,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
 
       if (rowsError) throw rowsError;
       if (rows[0]) {
-        const page = await fetchEditorPage(String(rows[0].id));
-        if (requestId !== loadRequestRef.current) return;
-        if (page) {
-          loadPageIntoStore(page);
-        } else {
-          setError("Failed to load page data. Please try refreshing.");
-        }
+        await hydrateResolvedPage(String(rows[0].id), requestId);
         return;
       }
 
@@ -137,13 +223,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
-      const page = await fetchEditorPage(String(randomRow.id));
-      if (requestId !== loadRequestRef.current) return;
-      if (page) {
-        loadPageIntoStore(page);
-      } else {
-        setError("Failed to load page data. Please try refreshing.");
-      }
+      await hydrateResolvedPage(String(randomRow.id), requestId);
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
@@ -153,7 +233,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     } finally {
       if (requestId === loadRequestRef.current) setIsLoading(false);
     }
-  }, [loadPageIntoStore]);
+  }, [hydrateResolvedPage]);
 
   const loadPageById = useCallback(async (pageId: string) => {
     const requestId = ++loadRequestRef.current;
@@ -161,13 +241,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     setError(null);
     setRecoveryData(null);
     try {
-      const page = await fetchEditorPage(pageId);
-      if (requestId !== loadRequestRef.current) return;
-      if (page) {
-        loadPageIntoStore(page);
-      } else {
-        setError("Failed to load page data. Please try refreshing.");
-      }
+      await hydrateResolvedPage(pageId, requestId);
     } catch (err) {
       if (requestId !== loadRequestRef.current) return;
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
@@ -177,9 +251,15 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     } finally {
       if (requestId === loadRequestRef.current) setIsLoading(false);
     }
-  }, [loadPageIntoStore]);
+  }, [hydrateResolvedPage]);
 
   const savePage = useCallback((): Promise<boolean> => {
+    // COLLAB MODE owns persistence via the server-side projection (Y.Doc →
+    // save_full_page_service). The explicit-save affordances (Cmd+S / onSaveNow)
+    // must NOT also write via the authenticated save_full_page_v2 — that is a
+    // second, racing write path (optimistic-version churn / cross-writer
+    // conflicts against the service-role projection). No-op, report success.
+    if (YJS_EDITOR_ENABLED && getCollabStore(store)) return Promise.resolve(true);
     const active = activeSaves.get(store);
     if (active) return active;
     const { page, persistedPage, saveConflict, markSaving, markSaved, markError } = store.getState();

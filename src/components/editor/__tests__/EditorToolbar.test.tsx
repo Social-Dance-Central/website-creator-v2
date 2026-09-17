@@ -22,6 +22,12 @@ vi.mock("../PageSelector", () => ({
   ),
 }));
 
+vi.mock("../PresenceStack", () => ({
+  PresenceStack: ({ users }: { users: { id: string; name: string }[] }) => (
+    <div data-testid="presence-stack">{users.map((u) => u.name).join(",")}</div>
+  ),
+}));
+
 vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: () => ({
     auth: {
@@ -103,6 +109,74 @@ describe("EditorToolbar", () => {
     it("renders the BackupIndicator stub", () => {
       renderToolbar();
       expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
+    });
+  });
+
+  // COLLAB MODE (C4c): passing `collabStatus` retires the explicit Save button +
+  // backup indicator in favour of a passive sync-status indicator.
+  describe("collab mode (sync indicator replaces Save)", () => {
+    it("renders 'Autosaved' and no Save button when collab is synced", () => {
+      renderToolbar({ collabStatus: "synced" });
+      expect(screen.getByText("Autosaved")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
+      renderToolbar({ collabStatus: "synced", connection: "disconnected" });
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("renders 'Saving…' while local edits are unsynced", () => {
+      renderToolbar({ collabStatus: "synced", pendingChanges: 4 });
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
+    });
+
+    it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (collabStatus) => {
+      renderToolbar({ collabStatus });
+      expect(screen.getByText("Saving…")).toBeInTheDocument();
+    });
+
+    it("renders 'Offline — reconnecting' on error", () => {
+      renderToolbar({ collabStatus: "error" });
+      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+    });
+
+    it("hides the backup indicator and drops the dirty flag in collab mode", () => {
+      renderToolbar({ collabStatus: "synced", saveStatus: "dirty" });
+      expect(screen.queryByTestId("backup-indicator")).not.toBeInTheDocument();
+      expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
+    });
+
+    it("keeps the Publish button as the one explicit action", () => {
+      renderToolbar({ collabStatus: "synced" });
+      expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();
+    });
+
+    it("still renders the Save button on the default (flag-off) path", () => {
+      renderToolbar();
+      expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
+      expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
+    });
+  });
+
+  // Collaborator presence (C4d): an avatar stack in collab mode only.
+  describe("collaborator presence", () => {
+    it("renders no presence UI on the default (flag-off) path", () => {
+      renderToolbar();
+      expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
+    });
+
+    it("renders no presence UI in collab mode when solo (no other collaborators)", () => {
+      renderToolbar({ collabStatus: "synced", presence: [] });
+      expect(screen.queryByTestId("presence-stack")).not.toBeInTheDocument();
+    });
+
+    it("renders the presence stack in collab mode with other collaborators", () => {
+      renderToolbar({
+        collabStatus: "synced",
+        presence: [{ clientId: 1, id: "u1", name: "Alice", color: "#111111" }],
+      });
+      expect(screen.getByTestId("presence-stack")).toHaveTextContent("Alice");
     });
   });
 

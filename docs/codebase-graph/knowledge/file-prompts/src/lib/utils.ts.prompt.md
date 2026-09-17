@@ -59,6 +59,7 @@
 - <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
+- <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItem (calls, medium)
 - <- src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/ui/accordion.tsx::Accordion (calls, medium)
-- <- src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- …and 138 more — query the graph parts for the full list
+- …and 140 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

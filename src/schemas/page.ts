@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sectionSchema, unknownSectionSchema } from "./section";
+import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from "./section";
 import { socialLinkSchema, footerLinkSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
@@ -16,8 +16,6 @@ export const pageSchema = z.object({
   id: z.string(),
   owner_id: z.string(),
   version: z.number().int().nonnegative().optional(),
-  loadWarning: z.string().optional(),
-  recoveryData: z.unknown().optional(),
   slug: z.string().optional(),
   title: z.string().optional(),
   tagline: z.string().optional(),
@@ -248,10 +246,20 @@ export const pageSchema = z.object({
  * Lenient variant of {@link pageSchema} used only by the editor's load-time
  * recovery path (see `fetchPage`): a section whose `content` no longer matches
  * its strict content schema is carried through as an {@link unknownSectionSchema}
- * shape instead of nulling the entire page. Everything else is identical to
- * `pageSchema`. The renderer/editor read section content defensively, so a
- * degraded section still renders; on the next save it round-trips unchanged.
+ * shape, and a section that fails even that is preserved verbatim as a
+ * {@link quarantinedSectionSchema} blob — instead of nulling the entire page.
+ * `translations` are likewise loosened to a passthrough record so a single
+ * malformed translation override (invalid under the strict `translationSchema`)
+ * can never null the page; it is kept verbatim and round-trips on the next save.
+ *
+ * The quarantined shape is listed FIRST in the union so a section carrying the
+ * `__quarantined` flag keeps its flag + raw payload (a later member could
+ * otherwise match and strip them). The renderer/editor read section content
+ * defensively, so every degraded section still renders.
  */
 export const lenientPageSchema = pageSchema.extend({
-  sections: z.array(sectionSchema.or(unknownSectionSchema)).optional(),
+  sections: z
+    .array(quarantinedSectionSchema.or(sectionSchema).or(unknownSectionSchema))
+    .optional(),
+  translations: z.record(z.unknown()).optional(),
 });

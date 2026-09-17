@@ -8,6 +8,11 @@ import type { Page, Section } from "@/types";
 import type { BackupEntry } from "@/lib/backup";
 import type * as BackupModule from "@/lib/backup";
 
+// FLAG-OFF (Immer) suite: startup backup-recovery only runs off the collab path.
+// Pin the flag off so `createEditorStore` is the Immer store under either test
+// run; the collab no-op is covered by use-backup-recovery.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
 const { mockGetLatestBackup, mockClearBackups } = vi.hoisted(() => ({

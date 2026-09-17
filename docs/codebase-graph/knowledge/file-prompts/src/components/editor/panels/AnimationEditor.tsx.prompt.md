@@ -44,7 +44,7 @@ Floating and bottom CTA animation selectors fall back to the main CTA animation 
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
@@ -65,7 +65,7 @@ Floating and bottom CTA animation selectors fall back to the main CTA animation 
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

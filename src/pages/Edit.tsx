@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
+import { getCollabStore } from "@/store/editor-store.shared";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { checkIsAdmin, createPage } from "@/lib/supabase/queries";
 import { fetchEditorPages } from "@/lib/editor/server-state";
@@ -33,6 +34,16 @@ export default function Edit() {
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
   }
+
+  // Tear down the collab provider (flag-ON only) when the editor route unmounts,
+  // releasing the websocket + doc listeners. A no-op on the default Immer store
+  // (no `.collab` slice), so the flag-OFF path is unaffected.
+  useEffect(() => {
+    const store = storeApiRef.current;
+    return () => {
+      if (store) getCollabStore(store)?.getState().disconnect();
+    };
+  }, []);
 
   const {
     isLoading: isPageLoading,

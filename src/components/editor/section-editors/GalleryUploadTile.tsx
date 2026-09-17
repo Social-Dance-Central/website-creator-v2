@@ -89,7 +89,12 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
             retryRateLimit: true,
           });
           if (!mountedRef.current) return;
-          const image: GalleryImage = { url: result.url, altText: "", caption: "" };
+          const image: GalleryImage = {
+            id: crypto.randomUUID(),
+            url: result.url,
+            altText: "",
+            caption: "",
+          };
           // Insert ahead of the next completed selection, including on retry.
           // Keep the current objects so captions/reorders/removals aren't reset.
           const following = itemsRef.current.slice(itemsRef.current.indexOf(item) + 1);

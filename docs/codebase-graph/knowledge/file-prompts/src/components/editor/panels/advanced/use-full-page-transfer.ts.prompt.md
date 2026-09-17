@@ -38,7 +38,7 @@
 - -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/full-page-transfer.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -59,7 +59,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

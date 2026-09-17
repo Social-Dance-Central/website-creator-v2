@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/SaveRecovery.tsx",
-  "purpose": "Expose draft download, reload recovery, and unsaved in-app navigation protection.",
+  "purpose": "Show a hard save-error banner or a passive, non-blocking advisory for quarantined sections, plus draft download and unsaved in-app navigation protection.",
   "confidence": "verified",
-  "reviewed_hash": "704ddabcbb26",
+  "reviewed_hash": "2de77aaf0e0e",
   "symbols": {
     "downloadDraft": {
-      "purpose": "Download the current draft and recovery data as JSON.",
+      "purpose": "Download the current page and blog posts as a JSON file for backup/support.",
       "confidence": "verified"
     },
     "NavigationGuard": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="704ddabcbb26" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="2de77aaf0e0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] downloadDraft — Download the current draft and recovery data as JSON. [verified]
+- [fn] downloadDraft — Download the current page and blog posts as a JSON file for backup/support. [verified]
 - [fn] NavigationGuard — Block unsaved in-app navigation pending user confirmation. [verified]
 - [fn] SaveRecovery (exported) — Keep save/load failures visible and make the untouched draft downloadable. [docstring]
 <!-- AUTO:END owns -->
@@ -62,7 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Show persistent save/load failures, download the draft including raw recovery data, and offer explicit reload. Use the data-router blocker only when available; guard dirty/error/saving states.
+A hard `saveError` renders the alert banner with Download/Reload actions. Absent a save error, a non-zero `loadDiagnostics.quarantinedSectionIds.length` (from the store, set by `setPage`) renders the SAME banner shape but as a passive advisory (D4): it never blocks saving/publishing, and the quarantined sections stay editable — they render read-only and are preserved as-is on save. Use the data-router blocker only when available; guard dirty/error/saving states.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

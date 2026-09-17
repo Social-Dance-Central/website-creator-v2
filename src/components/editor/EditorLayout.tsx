@@ -33,7 +33,15 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
+import type {
+  CollabConnection,
+  CollabStatus,
+  PresenceUser,
+  SaveHealth,
+  StaleDraftRecovery,
+} from "@/store/editor-store.shared";
 import type { Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
@@ -152,6 +160,63 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const saveStatus = useStore(storeApi, selectSaveStatus);
   const lastSavedAt = useStore(storeApi, selectLastSavedAt);
 
+  // COLLAB MODE (C4c): drive a passive sync indicator from the `.collab` slice
+  // instead of the retired Save/dirty chrome. `collabStatus` stays `undefined` on
+  // the default (flag-off / Immer) path, so the toolbar + status bar render the
+  // byte-identical Save button and save-state strip there. The collab store is
+  // stable per mount, so this subscription's presence never toggles across
+  // renders (no conditional-hook hazard).
+  const collabStore = getCollabStore(storeApi);
+  const inCollab = isCollabEditor(storeApi);
+  const [collabStatus, setCollabStatus] = useState<CollabStatus | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().status : undefined,
+  );
+  // Server-side durability health (C4e): "error" when the collab server's last
+  // persist/projection to Supabase failed, so the indicator warns instead of
+  // showing a false "Synced". `undefined` on the flag-off path (no `.collab`).
+  const [saveHealth, setSaveHealth] = useState<SaveHealth | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().saveHealth : undefined,
+  );
+  // Live socket state + unsynced-edit count (C4f): drive the mid-session
+  // "Offline — reconnecting" / "Saving…" cues. `undefined` on the flag-off path.
+  const [connection, setConnection] = useState<CollabConnection | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().connection : undefined,
+  );
+  const [pendingChanges, setPendingChanges] = useState<number | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().pendingChanges : undefined,
+  );
+  const [staleDraft, setStaleDraft] = useState<StaleDraftRecovery | null>(() =>
+    inCollab && collabStore ? collabStore.getState().staleDraft : null,
+  );
+  useEffect(() => {
+    if (!inCollab || !collabStore) return;
+    const s0 = collabStore.getState();
+    setCollabStatus(s0.status);
+    setSaveHealth(s0.saveHealth);
+    setConnection(s0.connection);
+    setPendingChanges(s0.pendingChanges);
+    setStaleDraft(s0.staleDraft);
+    return collabStore.subscribe((s) => {
+      setCollabStatus(s.status);
+      setSaveHealth(s.saveHealth);
+      setConnection(s.connection);
+      setPendingChanges(s.pendingChanges);
+      setStaleDraft(s.staleDraft);
+    });
+  }, [inCollab, collabStore]);
+
+  // Collaborator presence (C4d): the OTHER users on this page, driven by the
+  // same `.collab` slice. `undefined` on the default (flag-off) path, matching
+  // `collabStatus`'s optionality — the toolbar renders no presence UI there.
+  const [presence, setPresence] = useState<PresenceUser[] | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().presence : undefined,
+  );
+  useEffect(() => {
+    if (!inCollab || !collabStore) return;
+    setPresence(collabStore.getState().presence);
+    return collabStore.subscribe((s) => { setPresence(s.presence); });
+  }, [inCollab, collabStore]);
+
   // Reflect the page being edited in the browser tab title. Falls back to the
   // branded default when no page is loaded yet. Restores the default on unmount
   // (e.g. when navigating away from the editor).
@@ -257,8 +322,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   );
 
   const handleSave = useCallback(async () => {
+    // COLLAB MODE (C4c): explicit save is retired — the doc persists continuously
+    // via the provider/server, so the ⌘S shortcut is inert (Publish is the one
+    // explicit action). Never fires the client `savePage`/`SaveConflictError` path.
+    if (inCollab) return;
     await savePage();
-  }, [savePage]);
+  }, [savePage, inCollab]);
 
   // Prevent tab close when there are unsaved changes
   useBeforeUnload(storeApi);
@@ -304,6 +373,17 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
           <Button variant="outline" size="sm" onClick={checkAgain}>Check again</Button>
         </div>
       )}
+      {staleDraft && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-warn bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-ink-2">
+          <span>An offline draft from an older editing session is available for recovery.</span>
+          <Button variant="outline" size="sm" onClick={staleDraft.download}>
+            Download draft
+          </Button>
+          <Button variant="ghost" size="sm" onClick={staleDraft.discard}>
+            Dismiss
+          </Button>
+        </div>
+      )}
       <SaveRecovery store={storeApi} />
       <EditorToolbar
         pageTitle={page?.title ?? ""}
@@ -314,6 +394,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveStatus={saveStatus}
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
+        collabStatus={collabStatus}
+        saveHealth={saveHealth}
+        connection={connection}
+        pendingChanges={pendingChanges}
+        presence={presence}
         isPublishing={isPublishing}
         canUndo={canUndo}
         canRedo={canRedo}
@@ -396,6 +481,10 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveStatus={saveStatus}
         unsavedCount={unsavedChanges}
         historyCount={historyCount}
+        syncStatus={collabStatus}
+        saveHealth={saveHealth}
+        connection={connection}
+        pendingChanges={pendingChanges}
         onUndo={handleUndo}
         onSaveNow={() => { void savePage(); }}
       />

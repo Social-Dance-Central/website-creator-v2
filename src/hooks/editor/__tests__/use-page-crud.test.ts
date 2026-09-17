@@ -7,6 +7,12 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore, useUIStore } from "@/store";
 import type { Page } from "@/types";
 
+// This suite exercises the FLAG-OFF (Immer) fetch-mode load/save path. Pin the
+// flag off so `createEditorStore` resolves to the Immer store even under the
+// flag-on test run — the FLAG-ON provider path is covered by
+// use-page-crud.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
 const { mockSavePageQuery, mockToast } = vi.hoisted(() => ({

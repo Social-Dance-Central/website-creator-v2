@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "Load cached pages and serialize revision-aware saves while preserving dirty drafts and recovery data.",
+  "purpose": "Load pages through legacy or collaboration paths under generation guards and shared deadlines, and serialize revision-aware legacy saves without replacing dirty drafts.",
   "confidence": "verified",
-  "reviewed_hash": "9d4394de0d6a",
+  "reviewed_hash": "2e85fe025f90",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="9d4394de0d6a" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="2e85fe025f90" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,13 +44,18 @@
 - -> src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/lib/editor/server-state.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
+- -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -72,7 +77,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -81,6 +85,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Share one active save promise per store, persist against expected revision and acknowledge only the submitted snapshot; return false if edits/navigation superseded it. Both default and explicit loads share a generation guard invalidated on unmount. Cached reads never replace dirty same-page drafts; malformed data stays recoverable.
 - The query THROWS on failure instead of resolving `false`, and this hook is the layer that tells the user: it marks error, records `saveError`, and toasts "Couldn't save" with the underlying message (A-27). Never swallow that catch — a failed explicit save must never be silent.
+- Collaboration load uses one 15-second budget across the initial Supabase session lookup and store/provider bootstrap. The initial otherwise-unabortable auth promise is signal-bounded and only the remaining time is passed into `.collab.connect`; every later websocket reconnect asks Supabase for the latest token through a fresh, independently signal-bounded 15-second callback.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -89,6 +94,7 @@ Share one active save promise per store, persist against expected revision and a
 Expected revisions come from the persisted baseline, never undo history. A save conflict pauses autosave until explicit recovery.
 - The hook's own boolean return is intentionally lossy: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. The *reason* is only ever conveyed by the toast and `saveError`, so removing either makes failures invisible again. useEditorPublish shows its existing save-failure toast and aborts export.
 - Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
+- Do not split collaboration authentication and provider setup into independent full-duration timeouts; that doubles the user-visible loading ceiling.
 - The admin random fallback samples only the first 100 available rows.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -96,6 +102,7 @@ Expected revisions come from the persisted baseline, never undo history. A save 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
+- src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

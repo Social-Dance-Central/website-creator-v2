@@ -7,14 +7,7 @@
  * wiring Tiptap directly — see docs/editor-chrome-design-system.md.
  */
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import TextAlign from "@tiptap/extension-text-align";
-import Link from "@tiptap/extension-link";
-import Underline from "@tiptap/extension-underline";
-import { TextStyle } from "@tiptap/extension-text-style";
-import { Color } from "@tiptap/extension-color";
-import Image from "@tiptap/extension-image";
-import { Extension, mergeAttributes } from "@tiptap/core";
+import { createRichTextExtensions } from "@/components/editor/shared/richtext-extensions";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MAX_IMAGE_UPLOAD_SIZE } from "@/constants/limits";
@@ -33,131 +26,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { SWATCH_PRESET_COLORS } from "@/lib/editor/color-presets";
-
-declare module "@tiptap/core" {
-  interface Commands<ReturnType> {
-    fontSize: {
-      setFontSize: (size: string) => ReturnType;
-      unsetFontSize: () => ReturnType;
-    };
-  }
-}
-
-// Custom font-size extension built on top of the textStyle mark.
-const FontSize = Extension.create({
-  name: "fontSize",
-
-  addOptions() {
-    return { types: ["textStyle"] };
-  },
-
-  addGlobalAttributes() {
-    return [
-      {
-        types: this.options.types,
-        attributes: {
-          fontSize: {
-            default: null,
-            parseHTML: (element: HTMLElement) => element.style.fontSize.replace(/['"]+/g, "") || null,
-            renderHTML: (attributes: { fontSize?: string | null }) => {
-              if (!attributes.fontSize) return {};
-              return { style: `font-size: ${attributes.fontSize}` };
-            },
-          },
-        },
-      },
-    ];
-  },
-
-  addCommands() {
-    return {
-      setFontSize: (fontSize: string) => ({ chain }) => {
-        return chain().setMark("textStyle", { fontSize }).run();
-      },
-      unsetFontSize: () => ({ chain }) => {
-        return chain().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run();
-      },
-    };
-  },
-});
-
-// Map an image size keyword to a max-width. Switch (not object indexing) avoids
-// the eslint security/detect-object-injection sink on DOM-derived keys.
-function sizeToMaxWidth(size: string): string {
-  switch (size) {
-    case "small":
-      return "25%";
-    case "large":
-      return "75%";
-    case "full":
-      return "100%";
-    default:
-      return "50%";
-  }
-}
-
-// Self-contained inline image: sizing is rendered as an inline style so the
-// markup renders identically in the editor and on public pages (via
-// dangerouslySetInnerHTML) with no external CSS and no DOM syncing.
-const InlineImage = Image.extend({
-  name: "image",
-  inline: true,
-  group: "inline",
-
-  addAttributes() {
-    return {
-      src: { default: null },
-      alt: { default: null },
-      title: { default: null },
-      size: {
-        default: "medium",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-size") ?? "medium",
-        renderHTML: (attributes: { size?: string | null }) => ({
-          "data-size": attributes.size ?? "medium",
-        }),
-      },
-      href: {
-        default: null,
-        parseHTML: (element: HTMLElement) => {
-          const parent = element.parentElement;
-          if (parent?.tagName === "A") return parent.getAttribute("href");
-          return null;
-        },
-      },
-    };
-  },
-
-  renderHTML({ HTMLAttributes }) {
-    const { href, size, ...rest } = HTMLAttributes as {
-      href?: string | null;
-      size?: string | null;
-      [key: string]: unknown;
-    };
-    const effectiveSize = size ?? "medium";
-    const imgAttrs = mergeAttributes(this.options.HTMLAttributes, rest, {
-      style: `max-width:${sizeToMaxWidth(effectiveSize)};height:auto;`,
-      "data-size": effectiveSize,
-    });
-
-    if (typeof href === "string" && href) {
-      return ["a", { href, target: "_blank", rel: "noopener noreferrer" }, ["img", imgAttrs]];
-    }
-    return ["img", imgAttrs];
-  },
-
-  parseHTML() {
-    return [
-      { tag: "img[src]" },
-      {
-        tag: "a img[src]",
-        getAttrs: (element) => {
-          const parent = element.parentElement;
-          return { href: parent?.getAttribute("href") ?? null };
-        },
-      },
-    ];
-  },
-});
 
 interface RichTextEditorProps {
   content: string;
@@ -197,20 +65,10 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   const [rovingIdx, setRovingIdx] = useState(0);
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent-ink underline" } }),
-      Underline,
-      TextStyle,
-      Color,
-      FontSize,
-      InlineImage.configure({
-        inline: true,
-        allowBase64: false,
-        HTMLAttributes: { class: "h-auto rounded inline align-middle" },
-      }),
-    ],
+    // Shared schema factory — the SAME extension set the Yjs round-trip harness
+    // uses (src/components/editor/shared/richtext-extensions.ts), so they cannot
+    // drift and silently drop or normalize stored markup.
+    extensions: createRichTextExtensions(),
     content,
     // Preserve runs of spaces and newlines at the ProseMirror model level.
     // Without this, HTML content is parsed with preserveWhitespace: false, so

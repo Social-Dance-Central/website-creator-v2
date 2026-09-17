@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "Advanced tab panel (admin-only): wires hooks + PanelGroup factories from ./advanced/* for full-page v1 import, ownership transfer, GitHub check, cookie/tracking settings, media migration, and colour maintenance.",
+  "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "a66e77e538c3",
+  "reviewed_hash": "f0ec942a746b",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="a66e77e538c3" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="f0ec942a746b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,13 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::reloadPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::revertPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::stagePageGithubRepository (calls, medium)
+- -> src/store/auth-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
 - -> src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
@@ -65,8 +72,10 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
-- -> src/store/index.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/auth-store.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -80,12 +89,15 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/store/auth-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- In collaboration mode, repository keystrokes stage outside the Y.Doc, blur/Retry flush through the authenticated compare-and-swap RPC, and Revert explicitly discards the draft. A failed save keeps the typed value visible.
+- Every protected-repository load/save/reload/revert result is scoped to the current user+page and request generation. Navigation or newer typing invalidates older callbacks before they can mutate local UI state.
+- If browser storage cannot durably stage a keystroke, immediately attempt the authenticated write and keep a visible error until persistence succeeds.
 Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
 - Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
 - hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
@@ -93,13 +105,15 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - Blog-post import reports per-post outcomes: `saveBlogPost` resolves `false` on failure and NEVER rejects, so the outcome has to be counted off the results array. Success toasts only when `ok > 0`; failures get their own error toast. A bare `.catch` here is dead code and "Imported 0 blog posts." would toast as a success (C9).
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
-- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. `useGithubRepoStatus` is called with `page.id` so its page-scoped `/check-repo` probe can be authorized server-side.
+- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. It always receives `page.id` so the server can enforce page-scoped repository authorization.
+- In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode only mirrors the field into the editor snapshot; its normal revision-checked full-page save persists the field, avoiding a side-write that would advance the database revision behind the editor baseline.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Repository checks are advisory; enforce authorization and valid names again at publish time.
+- Do not route `github_repo_name` through anonymous service-role projection: protected settings require the caller's authenticated admin identity.
 - lines 257-261: themeTextColor derivation — hslToHex is called for non-hex values but rgb/rgba/named colors are not handled; result would be an invalid hex string passed into inline styles.
 - lines 45-72: applyThemeColorToHtml — uses DOMParser in a browser context; will throw or behave unexpectedly in SSR/test environments without a DOM polyfill.
 - lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/github-group.tsx",
-  "purpose": "Builds AdvancedPanel's GitHub PanelGroup (repository name field + existence-check badge).",
+  "purpose": "Build the GitHub repository field with existence status plus visible Retry/Revert controls for protected-setting failures and conflicts.",
   "confidence": "verified",
-  "reviewed_hash": "068c51009681",
+  "reviewed_hash": "711b4cdef719",
   "symbols": {
     "buildGithubGroup": {
       "purpose": "Builds AdvancedPanel's GitHub PanelGroup: repository name field + existence-check badge.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="068c51009681" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/github-group.tsx" language="tsx" blast_radius="medium" current_hash="711b4cdef719" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,11 +36,13 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::githubSummary (calls, medium)
 - -> src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -63,11 +65,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `onChange` updates the editor Page so collaboration peers see the draft; `onBlur` passes the trimmed value to the authenticated persistence callback. Empty input is allowed and clears the protected database column through the RPC.
+- Repository errors are rendered through `FieldRow` and expose explicit Retry and Revert actions; conflicts must never be resolved by silently replacing the typed value.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- The blur callback must remain separate from the Y.Doc update: the service-role projector has no authenticated admin identity and cannot safely persist this protected field.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

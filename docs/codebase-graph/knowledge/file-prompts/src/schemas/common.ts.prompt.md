@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "2425b6a0e0b5",
+  "reviewed_hash": "5036fda665d7",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="2425b6a0e0b5" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="5036fda665d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -118,6 +118,8 @@ EVERY item object schema in this file is `.passthrough()` and must stay that way
 `linkItemSchema.animate` and `pricingTierSchema.ctaAnimate` are the tri-state per-button animation override ("on" / "off" / absent = follow the page's `button_animation_default`); they are written and read by src/schemas/button.ts (`linkItemFromButtonConfig` / `buttonConfigFromLinkItem`, `pricingTierFromButtonConfig` / `buttonConfigFromPricingTier`). Declaring them explicitly (rather than leaning on passthrough) keeps them discoverable and typed. The Button section's equivalent is `buttonContentSchema.buttonAnimate` in section-content.ts.
 
 pricingTierSchema uses z.coerce.number() on price — preserve this or numeric strings from the DB will fail validation. galleryContentSchema in section-content.ts has a preprocess migration that converts legacy string items to galleryImageSchema objects; the shape of galleryImageSchema must stay compatible.
+
+Stable item identity: repeatable object schemas, including social/footer links, gallery images, downloads, and custom details, declare `id: z.string().optional()`. It MUST stay optional because stored content predates the field. Normalization backfills missing UUIDs, and editors stamp new items at creation so nested Yjs reconciliation never relies on array position.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -60,8 +60,10 @@
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
+- <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
 - <- src/components/editor/BackupIndicator.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
+- <- src/components/editor/PresenceStack.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

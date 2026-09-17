@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
   "purpose": "Upload large gallery selections with four workers, immediate ordered commits, failed-file retries, and batched image processing.",
   "confidence": "verified",
-  "reviewed_hash": "401b84775e1b",
+  "reviewed_hash": "57b0b8bc54b4",
   "symbols": {
     "GalleryUploadTile": {
       "purpose": "Upload selections with bounded parallelism, stable order and failed-file retry.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="401b84775e1b" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="57b0b8bc54b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,7 +67,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 
-The gallery accepts 1,000 files in one selection. Upload four originals concurrently, commit each success through apply, retain original selection order across retries, and release successful File references. Fresh UUID-prefixed storage names prevent same-name overwrites and remain stable on retry. Read current gallery props before each commit to preserve concurrent edits. Unmount aborts in-flight work; key the tile by page and section. Processing failures can be retried without reuploading originals.
+The gallery accepts 1,000 files in one selection. Upload four originals concurrently, commit each success through apply with a stable image UUID, retain original selection order across retries, and release successful File references. Fresh UUID-prefixed storage names prevent same-name overwrites and remain stable on retry. Read current gallery props before each commit to preserve concurrent edits. Unmount aborts in-flight work; key the tile by page and section. Processing failures can be retried without reuploading originals.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

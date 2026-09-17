@@ -78,6 +78,7 @@
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
+- <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

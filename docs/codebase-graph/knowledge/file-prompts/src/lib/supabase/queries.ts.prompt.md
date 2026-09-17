@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/queries.ts",
-  "purpose": "Read pages with loss-aware recovery and save transactional revision-checked explicit changes.",
+  "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "7460d4ed6456",
+  "reviewed_hash": "7ac5a14dc8e7",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -29,11 +29,19 @@
       "confidence": "verified"
     },
     "fetchPage": {
-      "purpose": "Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure.",
+      "purpose": "Fetch a page by id via the get_full_page RPC with three-pass Zod recovery (strict, lenient parseSection, quarantineSection never-drop fallback), returning null on RPC failure/not-found.",
       "confidence": "verified"
     },
     "getPageOwnerEmail": {
       "purpose": "Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC.",
+      "confidence": "verified"
+    },
+    "GithubRepositoryConflictError": {
+      "purpose": "Identify a protected repository draft whose expected server value no longer matches, requiring explicit administrator resolution.",
+      "confidence": "verified"
+    },
+    "githubRepositoryKey": {
+      "purpose": "Build the authenticated-user plus page key that isolates the in-memory protected repository write queue across account switches.",
       "confidence": "verified"
     },
     "IncompletePageError": {
@@ -65,7 +73,11 @@
       "confidence": "verified"
     },
     "savePage": {
-      "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success.",
+      "purpose": "Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success.",
+      "confidence": "verified"
+    },
+    "setPageGithubRepository": {
+      "purpose": "Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor.",
       "confidence": "verified"
     },
     "transferPageOwnership": {
@@ -79,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7460d4ed6456" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7ac5a14dc8e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,9 +105,24 @@
 - [fn] listMyPages (exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
 - [fn] createPage (exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
 - [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
-- [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with three-pass Zod recovery (strict, lenient parseSection, quarantineSection never-drop fallback), returning null on RPC failure/not-found. [verified]
 - [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
-- [fn] savePage (exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [class] GithubRepositoryConflictError (exported) — Identify a protected repository draft whose expected server value no longer matches, requiring explicit administrator resolution. [verified]
+- [fn] githubRepositoryKey — Build the authenticated-user plus page key that isolates the in-memory protected repository write queue across account switches. [verified]
+- [fn] githubRepositoryDraftKey — Build the browser-storage key for one account-and-page protected draft. [docstring]
+- [fn] loadGithubRepositoryDraft — Read a crash-safe protected-setting draft. [docstring]
+- [fn] saveGithubRepositoryDraft — Persist one crash-safe protected-setting draft when browser storage allows it. [docstring]
+- [fn] clearGithubRepositoryDraft — Remove a protected-setting draft only after persistence or explicit revert. [docstring]
+- [fn] githubRepositoryState — Resolve the protected-setting queue for one authenticated user and page. [docstring]
+- [fn] writePageGithubRepository — Execute one authenticated admin-only protected-setting write. [docstring]
+- [fn] stagePageGithubRepository (exported) — Stage the protected setting synchronously and in browser storage so Publish or a later page load can recover keystrokes captured before blur. [docstring]
+- [fn] flushPageGithubRepository (exported) — Drain every staged repository change through the authenticated admin RPC. [docstring]
+- [fn] readPageGithubRepository — Refresh the persisted protected value while preserving a newer dirty draft. [docstring]
+- [fn] setPageGithubRepository (exported) — Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor. [verified]
+- [fn] getPageGithubRepository (exported) — Load the protected GitHub target outside the collaboration Y.Doc. [docstring]
+- [fn] reloadPageGithubRepository (exported) — Re-read the server value after a failed blur, without erasing newer typing. [docstring]
+- [fn] revertPageGithubRepository (exported) — Explicitly discard a protected-setting draft and return the current server value. [docstring]
+- [fn] savePage (exported) — Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success. [verified]
 - [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
 - [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
 - [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
@@ -112,6 +139,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/save-full-page-payload.ts::buildSaveFullPagePayload (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
@@ -119,6 +147,8 @@
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> src/schemas/section.ts::quarantineSection (calls, medium)
+- -> server/shared/save-full-page-payload.ts (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
@@ -139,8 +169,10 @@
 - <- src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts::useOwnershipTransfer (calls, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPages (calls, medium)
 - <- src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
@@ -156,7 +188,9 @@
 - <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
@@ -174,11 +208,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error. Incomplete loads retain raw RPC data and block saves. Page/blog request failures are distinct from empty results; malformed blog records reject.
-- A section that fails BOTH parse passes is dropped from the loaded page. Because the save deletes every baseline section absent from the payload, a dropped section would be DELETED by the next save — so the drop is logged at error level WITH the section ids, and the load returns a `loadWarning`, which raises the SaveRecovery banner and makes `savePage` refuse outright. Never downgrade that back to a silent `logger.warn`, and never let a `loadWarning` page reach the RPC.
-- `loadWarning` is set ONLY when a section was actually dropped (`droppedSectionIds.length > 0`). A page that merely misses the STRICT `pageSchema` but survives the lenient reparse with EVERY section intact loads silently (no banner) and saves normally — this is the pre-#393 behavior; #393 had stamped `loadWarning` on any strict miss, which hard-locked editors (banner + save refusal + autosave off + silent Publish no-op) out of otherwise-fine pages. Keep the block scoped to genuine data loss; do not re-broaden it to every strict-parse failure.
+- Protected repository drafts are account-and-page scoped and persist `{desired, expectedPersisted}`. Every RPC write compares the expected value in PostgreSQL; recovered drafts never overwrite a newer administrator value automatically.
+- A failed repository write or baseline refresh keeps the desired draft dirty and durable. Only a successful write or explicit revert clears browser storage.
+- A recovered desired value that already equals the current server value is resolved as successful (not conflicting), resets its baseline, and removes the redundant durable draft without issuing an RPC.
+- If browser storage rejects a draft write, `stagePageGithubRepository` returns false so the panel can immediately attempt authenticated persistence and visibly warn the administrator.
+save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error (`SaveConflictError`, on Postgres code `40001`). Page/blog request failures are distinct from empty results; malformed blog records reject.
+- Never-drop quarantine (D2): a section that fails even `parseSection`'s lenient fallback is NEVER dropped from the loaded page. `fetchPage` wraps it via `quarantineSection` into an opaque `__quarantined` blob (logged at `warn`, not `error`, with the quarantined id) and includes it in the returned page. `quarantineSection` never throws, so the per-section `try/catch` in `fetchPage`'s `rawSections.forEach` always succeeds.
+- Non-blocking load (D4): `fetchPage` no longer stamps any blocking warning on the returned Page — the old `loadWarning`/`recoveryData` fields were removed from `pageSchema` entirely. A degraded/quarantined load is surfaced ONLY as transient UI state (`loadDiagnostics`, derived in `editor-store.ts`'s `setPage` from the quarantine markers); `savePage` does not refuse and autosave does not suppress on it. This replaces the pre-#393 behavior AND the interim `loadWarning`-blocks-saving fix — `loadWarning` had hard-locked editors (banner + save refusal + autosave off + silent Publish no-op) out of otherwise-fine pages; now data is never lost (quarantined, not dropped) so there is nothing left to block on.
 - `savePage` THROWS on failure and returns the new revision on success (A-27). It used to resolve `false`, which every caller dropped on the floor, so a failed explicit save was invisible. Callers surface `error.message`.
-- `savePage` enforces the A-21 floor: if the in-memory page has sections but `appPageToDbWrites` produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row.
+- `savePage` translates SQLSTATE `55000` into a reload-required error: once an active `page_ydoc` exists, normalized legacy writers are rejected rather than allowed to race and later be overwritten.
+- `setPageGithubRepository` is intentionally authenticated and admin-only. It is the only collaboration-safe write path for that protected column; the service-role projection leaves it unchanged. Collaboration UI stages each keystroke in both an in-memory queue and localStorage keyed by authenticated user id plus page id. Blur and Publish drain the queue, successful persistence removes the durable draft, and failed or crash-interrupted values remain retryable without crossing account switches.
+- `getPageGithubRepository` reads the protected column separately for collaboration UI. It preserves a newer staged draft across a slower initial read; `reloadPageGithubRepository` reverts only the exact failed draft and never newer typing. A caller signal reaches both PostgREST reads and RPC writes; otherwise each query gets a default 15-second signal so an existing queue cannot remain pending forever. Do not copy either value into the shared Y.Doc.
+- `savePage` enforces the A-21 floor: if the in-memory page has sections but the serializer produced none, it throws BEFORE the RPC instead of sending a payload whose deletion tombstones would wipe every section row. Quarantined sections don't count toward `liveSectionCount` (they're intentionally excluded from serialization).
+- Enum-safety hold-out is now single-sourced: `save_full_page_v2` hard-casts each section's `type`/`layout`/`bg_type` to Postgres enums; a value outside those sets raises `22P02` and rolls back the WHOLE save. The enum-safety filter itself (`isEnumSafeDbSection`) moved into `@shared/save-full-page-payload` (`buildSaveFullPagePayload`) — the SAME function the server collab projection (`server/collab/projection.ts`) uses — so this file no longer defines or imports it directly; `savePage` just reads `payload.enumHeldOutSections` (for logging) off the builder's result. Both quarantined ids (from `page` AND `baseline`, for defense in depth) and enum-unsafe ids are collected into `payload.heldOutIds` by the shared builder, which is also subtracted from `p_deletions.sections` so a held-out section is never tombstoned — its server row survives untouched (tombstone-only semantics: absence from the payload ≠ deletion, only explicit `p_deletions` ids are removed).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -187,6 +229,10 @@ save_full_page_v2 requires a persisted expected revision and explicit deletion t
 Missing payload entries must not imply deletion. Never silently discard malformed saved content or automatically overwrite a conflicting revision.
 - The empty-sections case is guarded by the A-21 floor; a *partially* short sections array is NOT (nothing can distinguish it from a real user deletion).
 - Read functions (fetchPage, listCollaborators) still return null on a not-found/unauthorized read; every write path (savePage, addCollaborator, transferPageOwnership) throws a user-friendly Error so callers can surface a toast.
+- Do not reintroduce a "drop the section" path in `fetchPage`'s per-section catch — every raw section must end up either parsed or quarantined; a silent drop reopens the tombstone-deletion hazard the next `savePage` call would inflict.
+- Never key the in-memory protected-setting queue by page id alone; the module survives account changes, so doing so can replay one admin's unsaved repository under another admin's authenticated session.
+- Keep the durable protected-setting draft account-and-page scoped, and remove it only once the desired value equals the successfully persisted value. Clearing on request start would reopen the close-before-response loss window.
+- `heldOutIds` is seeded (inside `buildSaveFullPagePayload`, not here) from BOTH `page.sections` and `baseline.sections`; seeding from only one side can let a quarantined section fall out of the hold-out set and be tombstoned if the baseline's provenance differs from the live page. `savePage` passes both through unchanged — do not narrow either argument.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -198,6 +244,7 @@ Missing payload entries must not imply deletion. Never silently discard malforme
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/supabase/__tests__/collaborators.test.ts
+- src/lib/supabase/__tests__/github-repository-writes.test.ts
 - src/lib/supabase/__tests__/ownership.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
 <!-- AUTO:END test-files -->

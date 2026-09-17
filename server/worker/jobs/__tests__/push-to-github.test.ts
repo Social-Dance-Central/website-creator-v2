@@ -18,6 +18,9 @@ const { getInstallationAccessTokenMock } = vi.hoisted(() => ({
 const { getInstallationOwnerMock } = vi.hoisted(() => ({
   getInstallationOwnerMock: vi.fn(),
 }));
+const { getRepositoryVisibilityMock } = vi.hoisted(() => ({
+  getRepositoryVisibilityMock: vi.fn(),
+}));
 const { pushToGitHubMock } = vi.hoisted(() => ({ pushToGitHubMock: vi.fn() }));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
@@ -25,6 +28,7 @@ vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatu
 vi.mock("../../../shared/github-auth.js", () => ({
   getInstallationAccessToken: getInstallationAccessTokenMock,
   getInstallationOwner: getInstallationOwnerMock,
+  getRepositoryVisibility: getRepositoryVisibilityMock,
 }));
 vi.mock("../../services/github-push.js", () => ({
   pushToGitHub: pushToGitHubMock,
@@ -69,6 +73,7 @@ beforeEach(() => {
   updateJobStatusMock.mockResolvedValue(undefined);
   getInstallationAccessTokenMock.mockResolvedValue("gh-token");
   getInstallationOwnerMock.mockResolvedValue("test-owner");
+  getRepositoryVisibilityMock.mockResolvedValue("private");
   envMock.GITHUB_APP_ID = "app-id";
   envMock.GITHUB_APP_PRIVATE_KEY = "app-key";
   envMock.GITHUB_APP_INSTALLATION_ID = "inst-id";
@@ -157,6 +162,40 @@ describe("handlePushToGitHub: successful push", () => {
 
     // Falls back to https://github.com/{owner}/{targetRepo}
     expect(url).toMatch(/github\.com/);
+  });
+});
+
+describe("handlePushToGitHub: repository privacy", () => {
+  it("blocks a public repository before any git push", async () => {
+    getRepositoryVisibilityMock.mockResolvedValue("public");
+
+    await expect(handlePushToGitHub("job-public", "my-repo", makeFiles()))
+      .rejects.toThrow(/repository is public/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    const lastCall = updateJobStatusMock.mock.calls.at(-1);
+    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[2]?.error).toMatch(/repository is public/i);
+  });
+
+  it("dead-letters a missing repository before any git push", async () => {
+    getRepositoryVisibilityMock.mockResolvedValue("missing");
+
+    await expect(handlePushToGitHub("job-missing", "my-repo", makeFiles()))
+      .rejects.toThrow(/not found/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock.mock.calls.at(-1)?.[1]).toBe("failed");
+  });
+
+  it("retries when GitHub cannot verify repository privacy", async () => {
+    getRepositoryVisibilityMock.mockRejectedValue(new Error("GitHub unavailable"));
+
+    await expect(handlePushToGitHub("job-privacy-down", "my-repo", makeFiles()))
+      .rejects.toThrow(/unavailable/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock.mock.calls.at(-1)?.[1]).toBe("queued");
   });
 });
 

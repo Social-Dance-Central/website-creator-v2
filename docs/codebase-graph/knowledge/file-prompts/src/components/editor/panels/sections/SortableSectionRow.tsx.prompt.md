@@ -41,7 +41,7 @@
 - -> src/components/editor/panels/sectionVisual.ts::getSectionTileClass (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/panels/sections/section-order.ts (imports, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - -> src/components/editor/panels/sectionVisual.ts (imports, medium)
@@ -62,7 +62,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

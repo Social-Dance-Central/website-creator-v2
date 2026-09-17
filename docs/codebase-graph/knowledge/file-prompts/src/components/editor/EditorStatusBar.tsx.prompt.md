@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorStatusBar.tsx",
-  "purpose": "Render a slim footer bar showing live save status (dot + text) and hardwired keyboard shortcut hints.",
+  "purpose": "Render a slim footer bar showing live save status (dot + text) — or, in COLLAB MODE (C4c), a passive sync-status strip — plus hardwired keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "561a4dc32bee",
+  "reviewed_hash": "3b3644ebb631",
   "symbols": {
     "EditorStatusBar": {
-      "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
+      "purpose": "Footer bar component; when `syncStatus` is provided (COLLAB MODE, C4c) renders the passive sync-based strip via `syncStatusView`, else the four-state dirty/saving/error save strip driven by `saveStatus`/`unsavedCount`/`historyCount`.",
       "confidence": "verified"
     },
     "plural": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="561a4dc32bee" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="3b3644ebb631" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,13 +38,15 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] plural — Format a count with its singular or plural status label. [verified]
 - [fn] StripAction — Render an accessible text button for save, retry or undo in the status strip. [verified]
-- [fn] EditorStatusBar (exported) — Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys [verified]
+- [fn] EditorStatusBar (exported) — Footer bar component; when `syncStatus` is provided (COLLAB MODE, C4c) renders the passive sync-based strip via `syncStatusView`, else the four-state dirty/saving/error save strip driven by `saveStatus`/`unsavedCount`/`historyCount`. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/editor/sync-status.ts::syncStatusView (calls, medium)
+- -> src/lib/editor/sync-status.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -67,6 +69,7 @@
 - The four saveStatus values ("clean" | "dirty" | "saving" | "error") map 1-to-1 to dot colours (green / amber / amber / destructive) and status text; adding a fifth state requires updating both.
 - SHORTCUTS is a static constant — it documents keyboard shortcuts wired in use-keyboard-shortcuts, not registered here; it must stay in sync with that hook.
 - The bar is intentionally hidden on small viewports (`hidden lg:flex`); it must never be the sole place save feedback appears.
+- `syncStatus?: CollabStatus` follows the same optionality convention as `EditorToolbar`'s `collabStatus`: `undefined` (flag-off path) renders the byte-identical four-state save strip below; only when provided does `syncStatusView(syncStatus)` (src/lib/editor/sync-status.ts) drive the passive collab strip instead. The collab branch never reports `unsavedCount`/`historyCount` — the doc persists continuously, so there is no dirty count to show.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

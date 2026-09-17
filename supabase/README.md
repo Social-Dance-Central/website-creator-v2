@@ -9,16 +9,19 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260917000000_pin_search_path_authz_predicates.sql` (the latest by filename order), including the remediation additions below.
+Current as of migration `20260917050000_collab_schema_write_fence.sql` (42 migrations).
 
 ---
 
 ## Versioned saves and remediation overrides
 
-The editor calls `save_full_page_v2` with an expected revision and explicit deletion tombstones.
-Missing sections/translations are preserved; stale revisions and foreign section IDs abort the
-transaction, including concurrent foreign inserts. Settings still replace their complete row.
-The legacy `save_full_page` raises a reload-required error; `import_full_page` is removed.
+The non-collaboration editor calls `save_full_page_v2` with an expected revision and explicit
+deletion tombstones. Missing sections/translations are preserved; stale revisions and foreign
+section IDs abort the transaction, including concurrent foreign inserts. Once an active
+`page_ydoc` exists, that RPC rejects normalized-table writes with SQLSTATE `55000`; the Y.Doc is
+then the page's authority until an operator drains projection and calls
+`deactivate_page_collaboration`. Settings still replace their complete row. The legacy
+`save_full_page` raises a reload-required error; `import_full_page` is removed.
 
 The generated inventory below predates the remediation migrations; these later definitions take
 precedence over its function and RLS rows:
@@ -36,6 +39,11 @@ precedence over its function and RLS rows:
 | `20260915130000_authz_definer_execute_hardening.sql` | Closes the SECURITY DEFINER "boolean oracle": revokes the arbitrary-uid predicates (`has_role`, `user_can_access_page`, `user_can_edit_page`) from `PUBLIC, anon, authenticated`; adds self-scoped `current_user_can_access_page(uuid)` / `current_user_can_edit_page(uuid)` wrappers (bound to `auth.uid()`) and repoints every RLS policy at them; grants the write predicate to `service_role` (worker) and re-grants each remaining definer RPC to only the role that calls it (`authenticated` for the editor RPCs, `service_role` for the export path). |
 | `20260916000000_security_hardening_followup.sql` | Pins `search_path = public, pg_temp` on `has_role`/`is_admin` (logic unchanged) and drops the deprecated, unused `page_settings.password_hash` column. Re-declares `has_role`/`is_admin` via `CREATE OR REPLACE`, which preserves the EXECUTE grants set by `20260915130000`. |
 | `20260917000000_pin_search_path_authz_predicates.sql` | Completes the `search_path = public, pg_temp` sweep: re-declares `user_can_edit_page`, `add_collaborator`, `transfer_page_ownership`, `get_page_owner_email` (bodies unchanged) so the write-authz predicate and its siblings match the `has_role`/`is_admin` hardening. `CREATE OR REPLACE` preserves the grants set by `20260915130000`. |
+| `20260917010000_page_ydoc.sql` | Adds the service-only durable Y.Doc table; client roles have no table privileges or policies. |
+| `20260917020000_save_full_page_service.sql` | Adds the service-role projection RPC used after a Y.Doc binary is durable. |
+| `20260917030000_collab_authority_safety.sql` | Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
+| `20260917040000_atomic_collab_activation.sql` | **Owns `save_full_page_v2`.** Serializes activation with legacy saves and adds the service-only atomic activation RPC. |
+| `20260917050000_collab_schema_write_fence.sql` | **Owns collaboration Y.Doc writes.** Records the opaque document schema, moves activation/persist/migration behind service-only RPCs, compares exact source bytes during migration, and revokes direct service-role writes so older binaries fail closed. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -51,16 +59,18 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-49 `CREATE [OR REPLACE] FUNCTION` statements define 24 distinct functions. The **owning** migration
+58 `CREATE [OR REPLACE] FUNCTION` statements define 30 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
+| `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
+| `deactivate_page_collaboration` | `20260917070000_deactivate_collab_require_match.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
@@ -69,11 +79,15 @@ is the last one in filename order; earlier ones are superseded.
 | `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
+| `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
+| `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
-| `save_full_page` | `20260910010000_versioned_page_saves.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000`, `20260910000000` |
-| `save_full_page_v2` | `20260911070000_noop_save_shortcircuit.sql` | `20260910010000`, `20260911050000`, `20260911060000` |
+| `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
+| `save_full_page_service` | `20260917020000_save_full_page_service.sql` | — |
+| `save_full_page_v2` | `20260917040000_atomic_collab_activation.sql` | `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
+| `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
 | `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
@@ -133,7 +147,7 @@ rg -n --no-heading -o 'DROP POLICY (?:IF EXISTS )?"([^"]+)"\s+ON\s+(?:public\.)?
 ```
 
 A policy is current when its latest `CREATE POLICY` is not followed by a `DROP POLICY` in a later
-migration. RLS is enabled on all ten tables.
+migration. RLS is enabled on all eleven tables.
 
 ### `pages_v2`
 
@@ -204,6 +218,14 @@ collaborators".
 | Admins can update roles | UPDATE | `is_admin()` | `20260602000000` |
 | Admins can delete roles | DELETE | `is_admin()` | `20260602000000` |
 
+### `page_ydoc`
+
+The collaboration service reads this table through the service role, but all writes use narrowly
+granted SECURITY DEFINER RPCs. RLS is enabled with no client policies, and
+`anon`/`authenticated` have no table privileges. `active` selects the authoritative writer mode;
+`authority_epoch` fences rollback generations; `schema_version` and the RPC-only write boundary
+prevent an older service binary from downgrading a newer document.
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -252,9 +274,10 @@ text, with no database required.
 
 ## Tables
 
-All ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
+The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
 `page_settings`, `sections`, `section_translations`, `page_translations`, `blog_posts`,
-`page_collaborators`, `user_roles`, `export_jobs`.
+`page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
+`20260917010000_page_ydoc.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

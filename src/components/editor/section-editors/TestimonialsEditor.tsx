@@ -7,6 +7,7 @@ import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface Testimonial {
+  id?: string;
   quote: string;
   authorName: string;
   authorTitle?: string;
@@ -28,7 +29,7 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
 
   const save = (updated: Testimonial[]) => { onContentChange({ testimonials: updated }); };
 
-  const addTestimonial = () => { save([...testimonials, { quote: "", authorName: "" }]); };
+  const addTestimonial = () => { save([...testimonials, { id: crypto.randomUUID(), quote: "", authorName: "" }]); };
 
   const updateTestimonial = <K extends keyof Testimonial>(index: number, field: K, value: Testimonial[K]) => {
     const existing = testimonials[index];
@@ -50,7 +51,7 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
   return (
     <ChromeItemList
       items={testimonials}
-      getKey={(_, i) => String(i)}
+      getKey={(testimonial, i) => testimonial.id ?? String(i)}
       onReorder={reorder}
       onAdd={addTestimonial}
       addLabel="Add testimonial"

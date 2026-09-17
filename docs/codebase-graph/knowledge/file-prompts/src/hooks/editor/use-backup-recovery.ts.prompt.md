@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-backup-recovery.ts",
   "purpose": "Own live editor backup eligibility, restore/discard actions, and startup-recovery completion across page loads and shell retries.",
   "confidence": "verified",
-  "reviewed_hash": "3cf6a6931af6",
+  "reviewed_hash": "e4905862015c",
   "symbols": {
     "useBackupRecovery": {
       "purpose": "Check loaded pages for recoverable local snapshots and expose guarded restore/discard actions to EditorLayout.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="3cf6a6931af6" review_status="verified">
+<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" blast_radius="high" current_hash="e4905862015c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +49,9 @@
 - -> src/lib/backup.ts::clearBackups (calls, medium)
 - -> src/lib/backup.ts::getLatestBackup (calls, medium)
 - -> src/lib/backup.ts::isBackupNewer (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/lib/backup.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -89,6 +91,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

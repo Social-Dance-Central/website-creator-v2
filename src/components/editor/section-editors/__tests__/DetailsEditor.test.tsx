@@ -143,7 +143,7 @@ describe("DetailsEditor", () => {
       await user.click(screen.getByRole("button", { name: /Add Detail/i }));
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({
-          customDetails: [{ title: "", description: "" }],
+          customDetails: [{ id: expect.any(String), title: "", description: "" }],
         }),
       );
     });

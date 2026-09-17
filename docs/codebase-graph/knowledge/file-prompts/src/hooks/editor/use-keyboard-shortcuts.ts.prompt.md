@@ -39,6 +39,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->

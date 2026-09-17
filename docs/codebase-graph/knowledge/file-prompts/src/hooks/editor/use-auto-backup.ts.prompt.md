@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-auto-backup.ts",
   "purpose": "Debounce-and-save full page snapshots to localStorage on every store change, detecting changes by page identity and serializing only inside the debounced write.",
   "confidence": "verified",
-  "reviewed_hash": "211e5a46a9c3",
+  "reviewed_hash": "72ea91033ce7",
   "symbols": {
     "useAutoBackup": {
       "purpose": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts.",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="211e5a46a9c3" review_status="verified">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" blast_radius="high" current_hash="72ea91033ce7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,8 +53,10 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/backup.ts::getLatestBackup (calls, medium)
 - -> src/lib/backup.ts::saveBackup (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/backup.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -98,6 +100,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 <!-- AUTO:END test-files -->

@@ -70,7 +70,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeUpload.tsx (imports, medium)
@@ -102,7 +102,6 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

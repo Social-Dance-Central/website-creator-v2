@@ -25,6 +25,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
+  AlertTriangle,
+  Check,
+  CloudOff,
   Globe,
   Loader2,
   LogOut,
@@ -39,8 +42,16 @@ import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
+import { PresenceStack } from "./PresenceStack";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
+import type {
+  CollabConnection,
+  CollabStatus,
+  PresenceUser,
+  SaveHealth,
+} from "@/store/editor-store.shared";
+import { syncStatusView } from "@/lib/editor/sync-status";
 
 interface EditorToolbarProps {
   pageTitle: string;
@@ -51,6 +62,31 @@ interface EditorToolbarProps {
   saveStatus: "clean" | "dirty" | "saving" | "error";
   lastSavedAt: Date | null;
   lastBackupTime: Date | null;
+  /**
+   * COLLAB MODE (C4c): when provided, the explicit Save button + backup
+   * indicator are retired in favour of a passive sync-status indicator driven by
+   * the collab `.collab` slice. `undefined` (the default/flag-off path) keeps the
+   * Save button + backup indicator byte-identical.
+   */
+  collabStatus?: CollabStatus;
+  /**
+   * COLLAB MODE server durability (C4e): `"error"` when the collab server's last
+   * persist/projection to Supabase failed, turning the indicator into a "Not
+   * saved — retrying" warning instead of "Synced". `undefined`/`"ok"` shows the
+   * normal synced state; `undefined` on the flag-off path.
+   */
+  saveHealth?: SaveHealth;
+  /** COLLAB MODE live socket state (C4f): a drop after first sync → "Offline —
+   *  reconnecting". `undefined` on the flag-off path. */
+  connection?: CollabConnection;
+  /** COLLAB MODE unsynced local-edit count (C4f): >0 → transient "Saving…". */
+  pendingChanges?: number;
+  /**
+   * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
+   * (self excluded). `undefined` on the default (flag-off) path — same
+   * optionality convention as `collabStatus` — renders no presence UI there.
+   */
+  presence?: PresenceUser[];
   isPublishing: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -104,6 +140,11 @@ export function EditorToolbar({
   onCreatePage,
   saveStatus,
   lastBackupTime,
+  collabStatus,
+  saveHealth,
+  connection,
+  pendingChanges,
+  presence,
   isPublishing,
   canUndo,
   canRedo,
@@ -119,6 +160,13 @@ export function EditorToolbar({
   const toggleChromeTheme = useChromeThemeStore((s) => s.toggleChromeTheme);
   const isDarkChrome = chromeTheme === "dark";
   const isSaving = saveStatus === "saving";
+  // COLLAB MODE (C4c): the doc syncs continuously, so the passive sync indicator
+  // replaces Save + the dirty-based cues. `undefined` ⇒ default (flag-off) chrome.
+  const isCollab = collabStatus !== undefined;
+  const sync =
+    collabStatus !== undefined
+      ? syncStatusView({ status: collabStatus, saveHealth, connection, pendingChanges })
+      : null;
 
   // Reflect the selected page's role; fall back to global admin/owner status
   // when no current page is resolved (e.g. during the initial load).
@@ -158,7 +206,7 @@ export function EditorToolbar({
             currentTitle={pageTitle}
             onSelectPage={onSelectPage}
             onCreatePage={onCreatePage}
-            hasUnsavedChanges={saveStatus !== "clean"}
+            hasUnsavedChanges={isCollab ? false : saveStatus !== "clean"}
             canCreatePage={isAdmin}
           />
           <RoleBadge role={currentRole} isSelf />
@@ -206,27 +254,68 @@ export function EditorToolbar({
 
         <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* Backup status */}
-        <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
+        {/* Backup status — retired in collab mode (the server persists continuously). */}
+        {!isCollab && (
+          <>
+            <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
+            <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
+          </>
+        )}
 
-        <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
+        {/* Collaborator presence (C4d) — collab mode only; solo renders nothing. */}
+        {isCollab && presence && presence.length > 0 && (
+          <>
+            <PresenceStack users={presence} />
+            <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
+          </>
+        )}
 
-        {/* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */}
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onSave}
-          disabled={isSaving}
-          aria-label="Save"
-          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
-        >
-          {isSaving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          <span className="ml-1 sm:ml-2 hidden sm:inline">Save</span>
-        </Button>
+        {sync ? (
+          /* COLLAB MODE (C4c): passive sync-status indicator replaces Save. The
+             doc syncs continuously; Publish stays the one explicit action. */
+          <div
+            role="status"
+            aria-live="polite"
+            aria-label={`Sync status: ${sync.label}`}
+            className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
+          >
+            {sync.tone === "syncing" ? (
+              <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
+            ) : sync.tone === "offline" ? (
+              <CloudOff className="h-4 w-4 text-chrome-danger" />
+            ) : sync.tone === "error" ? (
+              <AlertTriangle className="h-4 w-4 text-chrome-danger" />
+            ) : (
+              <Check className="h-4 w-4 text-chrome-confirm" />
+            )}
+            <span
+              className={
+                sync.tone === "error"
+                  ? "hidden sm:inline text-chrome-danger"
+                  : "hidden sm:inline"
+              }
+            >
+              {sync.label}
+            </span>
+          </div>
+        ) : (
+          /* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onSave}
+            disabled={isSaving}
+            aria-label="Save"
+            className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
+          >
+            {isSaving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            <span className="ml-1 sm:ml-2 hidden sm:inline">Save</span>
+          </Button>
+        )}
 
         {/* Fullscreen preview */}
         <TipButton

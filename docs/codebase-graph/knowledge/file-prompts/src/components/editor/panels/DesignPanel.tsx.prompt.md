@@ -57,7 +57,7 @@
 - -> src/lib/editor/panel-summaries.ts::presetSummary (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::typographySummary (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - -> src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
 - -> src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
@@ -85,7 +85,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

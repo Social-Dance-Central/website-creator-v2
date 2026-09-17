@@ -46,7 +46,7 @@
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/lib/page-nodes.ts::routeSlugsOf (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
@@ -75,7 +75,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

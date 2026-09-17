@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
   "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
   "confidence": "verified",
-  "reviewed_hash": "085b23c40d02",
+  "reviewed_hash": "0f3802c39ffb",
   "symbols": {
     "DetailsEditor": {
       "purpose": "Default-exported editor component for the details section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="085b23c40d02" review_status="verified">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" blast_radius="medium" current_hash="0f3802c39ffb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,12 +45,16 @@
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::appendPrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::removePrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::replacePrimitiveArrayItem (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/editor/primitive-array-identity.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -70,7 +74,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` (array of {title, description}). Paired public renderer: `DetailsSection` (src/components/public/sections/DetailsSection.tsx). All arrays default to [] and strings to "" when missing so the editor is safe to mount on an empty content object.
+Writes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` (array of stable `{id, title, description}` records). Primitive string-list operations use the dependency-free identity helpers so equal values retain distinct CRDT identities across edits and deletes. New custom details receive UUIDs so collaboration can preserve item identity across concurrent edits and reorders. Paired public renderer: `DetailsSection` (src/components/public/sections/DetailsSection.tsx). All arrays default to [] and strings to "" when missing so the editor is safe to mount on an empty content object.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -1,7 +1,11 @@
 import { join } from "node:path";
 import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
-import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
+import {
+  getInstallationAccessToken,
+  getInstallationOwner,
+  getRepositoryVisibility,
+} from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
 import { loadExportArtifact } from "../services/export-artifact.js";
 import { updateJobStatus } from "../services/job-status.js";
@@ -13,6 +17,9 @@ import {
 } from "../../shared/job-errors.js";
 import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
+
+const PUBLIC_REPOSITORY_MESSAGE =
+  "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.";
 
 export async function handlePushToGitHub(
   jobId: string,
@@ -76,6 +83,17 @@ export async function handlePushToGitHub(
     const ownerStartedAt = Date.now();
     const owner = await getInstallationOwner(token);
     getLogger().info({ durationMs: Date.now() - ownerStartedAt }, "installation owner resolved");
+
+    // full-page.json is an Admin recovery artifact and intentionally includes
+    // unpublished blog drafts. The product contract requires repository targets
+    // to be private, so verify that invariant immediately before every push.
+    const visibility = await getRepositoryVisibility(token, owner, targetRepo);
+    if (visibility === "missing") {
+      throw new NonRetryableJobError("Configured GitHub repository was not found");
+    }
+    if (visibility === "public") {
+      throw new NonRetryableJobError(PUBLIC_REPOSITORY_MESSAGE);
+    }
 
     // Push files to GitHub
     const result = await pushToGitHub({
@@ -143,7 +161,10 @@ export async function handlePushToGitHub(
     // A retry can still duplicate the commit if the process crashes between
     // pushToGitHub() returning success and the `done` write actually landing
     // (a much smaller window) — bounded by retryLimit; unresolved follow-up.
-    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: userFacingJobError(permanent) }).catch(
+    const safeError = isNonRetryableJobError(error) && error.message === PUBLIC_REPOSITORY_MESSAGE
+      ? PUBLIC_REPOSITORY_MESSAGE
+      : userFacingJobError(permanent);
+    await updateJobStatus(jobId, permanent ? "failed" : "queued", { error: safeError }).catch(
       (statusErr: unknown) => {
         getLogger().error({ err: statusErr }, "failed to record push failure");
       },

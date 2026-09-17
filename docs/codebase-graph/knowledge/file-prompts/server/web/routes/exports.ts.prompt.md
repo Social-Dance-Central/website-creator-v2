@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "cabca90c8c73",
+  "reviewed_hash": "616ec8b66fa6",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="cabca90c8c73" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="616ec8b66fa6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -100,8 +100,8 @@
 - `authorizeOwnership` must be listed BEFORE `validated(...)`: `validated` runs in the handler position, so anything mounted after it never executes.
 - `GET /exports/:id` must stay filtered by `user_id` as well as `id`, and must reject non-uuid ids before touching PostgREST.
 - The inserted `status` comes from `INITIAL_JOB_STATUS`, typed as the worker's `JobStatus` union, so the web and worker sides of `export_jobs` cannot drift.
-- `targetRepo` must still match the page's `github_repo_name` column; a mismatch is 403 and no job row is written.
-- Success shapes are fixed: 202 `{ jobId }` and the `id/status/result/error/updated_at` polling body.
+- The protected `pages_v2.github_repo_name` is always loaded server-side. An optional client `targetRepo` must match it, while an omitted target uses the configured value so authorized collaborators can publish without mutating admin settings.
+- Success shapes are fixed: 202 `{ jobId, hasTargetRepo }` and the `id/status/result/error/updated_at` polling body. `hasTargetRepo` tells the client whether `generated` is intermediate or terminal.
 - Enqueues via `QUEUES.generateExport` (server/shared/queue-policy.ts), not the `"generate-export"` string literal — import `QUEUES` rather than re-declaring queue name strings.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { awaitWithSignal } from "@/lib/operation-timeout";
 
 // =============================================================================
 // Types
@@ -26,6 +27,8 @@ interface ExportJobResponse {
 
 interface CreateExportResponse {
   jobId: string;
+  /** Added by the current server; absent during old/new rolling overlap. */
+  hasTargetRepo?: boolean;
 }
 
 // =============================================================================
@@ -40,9 +43,13 @@ function isInProgress(status: ExportStatus): boolean {
   return IN_PROGRESS_STATUSES.includes(status);
 }
 
-async function getAuthHeader(): Promise<string> {
+async function getAuthHeader(signal: AbortSignal): Promise<string> {
   const supabase = getSupabaseClient();
-  const { data } = await supabase.auth.getSession();
+  const { data } = await awaitWithSignal(
+    supabase.auth.getSession(),
+    signal,
+    "Authentication timed out. Please try again.",
+  );
   const token = data.session?.access_token;
   if (!token) throw new Error("Not authenticated");
   return `Bearer ${token}`;
@@ -79,10 +86,11 @@ export function useExport(): UseExportResult {
     queryKey: ["export-job", jobId],
     queryFn: async ({ signal }): Promise<ExportJobResponse> => {
       if (!jobId) throw new Error("No job ID");
-      const authHeader = await getAuthHeader();
+      const deadline = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
+      const authHeader = await getAuthHeader(deadline);
       const res = await fetch(`/api/v1/exports/${jobId}`, {
         headers: { Authorization: authHeader },
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+        signal: deadline,
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({})) as { error?: string };
@@ -150,10 +158,11 @@ export function useExport(): UseExportResult {
     setJobId(null);
 
     try {
-      const authHeader = await getAuthHeader();
+      const signal = AbortSignal.timeout(15_000);
+      const authHeader = await getAuthHeader(signal);
       const res = await fetch("/api/v1/exports", {
         method: "POST",
-        signal: AbortSignal.timeout(15_000),
+        signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: authHeader,
@@ -167,6 +176,9 @@ export function useExport(): UseExportResult {
       }
 
       const data = await res.json() as CreateExportResponse;
+      if (typeof data.hasTargetRepo === "boolean") {
+        hasTargetRepo.current = data.hasTargetRepo;
+      }
       setJobId(data.jobId);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

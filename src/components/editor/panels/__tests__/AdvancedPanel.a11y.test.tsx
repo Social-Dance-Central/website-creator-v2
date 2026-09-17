@@ -24,6 +24,11 @@ vi.mock("@/lib/supabase/queries", () => ({
   addCollaborator: vi.fn().mockResolvedValue({ status: "ok" }),
   removeCollaborator: vi.fn().mockResolvedValue(true),
   updateCollaboratorRole: vi.fn().mockResolvedValue(true),
+  getPageGithubRepository: vi.fn().mockResolvedValue(""),
+  stagePageGithubRepository: vi.fn().mockReturnValue(true),
+  flushPageGithubRepository: vi.fn().mockResolvedValue(undefined),
+  reloadPageGithubRepository: vi.fn().mockResolvedValue(""),
+  revertPageGithubRepository: vi.fn().mockResolvedValue(""),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({

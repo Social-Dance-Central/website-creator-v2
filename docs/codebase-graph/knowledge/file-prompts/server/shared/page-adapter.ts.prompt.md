@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/page-adapter.ts",
-  "purpose": "Adapt database page snapshots including optimistic-concurrency revisions.",
+  "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-  "reviewed_hash": "4fb6cf17b1b2",
+  "reviewed_hash": "486f86ddb80e",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,6 +51,10 @@
     "SectionBackgroundSlots": {
       "purpose": "The line-background + card-background field group that migrateCardGridBackground takes and returns.",
       "confidence": "verified"
+    },
+    "serializeFullPageExport": {
+      "purpose": "Serialize page data and blog posts into the canonical versioned full-page-v2 envelope used by Admin download/import and GitHub publishing.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -59,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="4fb6cf17b1b2" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="486f86ddb80e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +73,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] serializeFullPageExport (exported) — Serialize page data and blog posts into the canonical versioned full-page-v2 envelope used by Admin download/import and GitHub publishing. [verified]
 - [fn] migrateCardGridBackground (exported) — Pure, idempotent, read-time migration moving a legacy card-grid section's line background onto the card slot; NOT persisted, so removing it restyles legacy card-grids. [verified]
 - [fn] dbSectionToApp (exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
 - [fn] rpcResponseToAppPage (exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
@@ -85,9 +90,16 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, high)
+- <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
+- <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - <- src/lib/supabase/adapters.ts::dbSectionToApp (calls, medium)
 - <- src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
+- <- server/collab/document-persistence.ts (imports, medium)
+- <- server/collab/projection.ts (imports, medium)
+- <- server/shared/save-full-page-payload.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -101,6 +113,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Preserve every gallery entry and pass the database version into the application page. Legacy optional fields remain readable without implying feature support.
+- `serializeFullPageExport` is the single browser/server implementation of the `full-page-v2` JSON envelope. Changing its discriminator or shape requires importer and worker-publish parity tests.
 - Single implementation rule: there must be exactly one `dbSectionToApp` and one `rpcResponseToAppPage` in the repo. The editor's `src/lib/supabase/adapters.ts` re-exports them with typed wrappers; it must not reimplement the mapping logic.
 - `dbSectionToApp` resolves `bg_type`/`bg_value` into typed `background_color`/`background_image`/`background_video` fields. `bg_type === "default"` maps `background_type` to `undefined` (omitted from output). Both `"solid"` and `"gradient"` set `background_color` from `bg_value`.
 - Card-background migration lives in the named, exported, separately unit-tested pure function `migrateCardGridBackground(layout, slots)` (it used to be an unlabelled `if` block inline in `dbSectionToApp`). For card-grid layouts (`CARD_GRID_LAYOUTS`) that still have a real `background_*` and no `card_background_type`, the section (line) background is MOVED into the `card_background_*` slot and the line background is reset to default. This preserves the historical look (in-line backgrounds used to paint the card) with zero manual editing. Card background lives entirely in the `design` jsonb (`card_background_type/color`, `card_gradient_start/end`, `card_background_image/video`, `card_overlay_opacity`); the line background stays in `bg_type`/`bg_value` + `gradient_start/end`/`overlay_opacity`. Single-`card` and `full-width` layouts are never migrated.
@@ -127,6 +140,8 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/collab/__tests__/document-persistence.test.ts
+- server/collab/__tests__/projection.test.ts
 - server/shared/__tests__/page-adapter.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx

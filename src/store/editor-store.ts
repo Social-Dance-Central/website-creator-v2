@@ -18,7 +18,7 @@ import { original } from "immer";
 import { createStore } from "zustand/vanilla";
 import { immer } from "zustand/middleware/immer";
 import { temporal } from "zundo";
-import type { Page, Section, BlogPost, SectionType } from "@/types";
+import type { Page, Section, SectionType } from "@/types";
 import { MAX_HISTORY } from "@/constants/limits";
 import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
 import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
@@ -26,87 +26,26 @@ import {
   MAIN_PAGE_ID,
   assignToMainPatch,
   assignToPageNodePatch,
-  ensurePageNodes,
   isPageNodeSection,
   makeUniquePageSlug,
 } from "@/lib/page-nodes";
+import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
+import { isQuarantinedSection } from "@/schemas/section";
+import type { EditorState, EditorStore, EditorStoreApi, SaveStatus } from "./editor-store.shared";
 
-type SaveStatus = "clean" | "dirty" | "saving" | "error";
-
-export interface EditorState {
-  page: Page | null;
-  blogPosts: BlogPost[];
-  persistedPage: Page | null;
-  saveError: string | null;
-  saveConflict: boolean;
-  saveStatus: SaveStatus;
-  lastSavedAt: Date | null;
-}
-
-/**
- * A page update: either a literal patch, or — when the new values are derived
- * from the current page — a recipe that receives the LIVE page. Always use the
- * recipe form for read-modify-write, never a `page` captured during render.
- */
-export type PageUpdate = Partial<Page> | ((page: Page) => Partial<Page>);
-
-/** The `updatePage` action, as passed down to panels that don't take a store. */
-export type UpdatePage = (updates: PageUpdate) => void;
-
-export interface EditorActions {
-  setPage: (page: Page) => void;
-  /**
-   * Swap in a wholesale-rewritten page (e.g. a media-URL migration) and mark it
-   * dirty. Unlike {@link EditorActions.setPage} this is an edit, not a load, so
-   * it must not reset `saveStatus` to "clean".
-   */
-  replacePage: (page: Page) => void;
-  setBlogPosts: (posts: BlogPost[]) => void;
-
-  // Section CRUD
-  addSection: (
-    type: SectionType,
-    afterSectionId?: string,
-    overrides?: Partial<Omit<Section, "type" | "id">>,
-  ) => void;
-  removeSection: (sectionId: string) => void;
-  updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => void;
-  changeSectionType: (sectionId: string, newType: SectionType) => void;
-  updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
-  reorderSections: (sectionIds: string[]) => void;
-  toggleSectionVisibility: (sectionId: string) => void;
-  /** Duplicate a section in place; returns the new section's id (or null if not found). */
-  duplicateSection: (sectionId: string) => string | null;
-
-  // Pages tab: page-node structure (see @/lib/page-nodes)
-  /** Attach a content section to the Main page or a page node (writes nav fields). */
-  assignSectionToPage: (sectionId: string, target: string, inNav?: boolean) => void;
-  /** Delete a page node; its content sections are reassigned to Main or deleted. */
-  deletePageNode: (nodeId: string, deleteChildren?: boolean) => void;
-  /**
-   * Duplicate a page node together with the content sections assigned to it. The copy
-   * gets a unique slug (URL-owning pages) and a "… (copy)" label. Nested child page
-   * nodes are not deep-copied. Returns the new node's id (or null if not found).
-   */
-  duplicatePageNode: (nodeId: string) => string | null;
-
-  // Page updates
-  /**
-   * Merge a patch into the page. Pass a function to read-modify-write against
-   * the live page: `updatePage((live) => ({ sections: recolor(live.sections) }))`.
-   * Passing a value derived from a rendered `page` prop silently reverts every
-   * edit another handler made since that render.
-   */
-  updatePage: UpdatePage;
-
-  // Save lifecycle
-  markDirty: () => void;
-  markSaving: () => void;
-  markSaved: (snapshot?: Page, version?: number) => void;
-  markError: () => void;
-}
-
-export type EditorStore = EditorState & EditorActions;
+// Re-exported so existing import paths (`@/store/editor-store`, `@/store`) keep
+// resolving these names unchanged — the types/helper now live in
+// `editor-store.shared.ts`, the cycle-free module both this file and
+// `editor-store.yjs.ts` import from.
+export type {
+  EditorState,
+  EditorActions,
+  EditorStore,
+  EditorStoreApi,
+  PageUpdate,
+  UpdatePage,
+} from "./editor-store.shared";
+export { ensureItemIds } from "./editor-store.shared";
 
 function createNewSection(
   type: SectionType,
@@ -124,7 +63,7 @@ function createNewSection(
   return { ...baseSection, ...overrides, type } as Section;
 }
 
-export function createEditorStore(initialState?: Partial<EditorState>) {
+export function createImmerEditorStore(initialState?: Partial<EditorState>) {
   const store = createStore<EditorStore>()(
     temporal(
       immer((set, get) => ({
@@ -135,6 +74,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
         saveConflict: false,
         saveStatus: "clean" as SaveStatus,
         lastSavedAt: null,
+        loadDiagnostics: null,
         ...initialState,
 
         setPage: (page) => {
@@ -145,11 +85,19 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             state.persistedPage = page;
             state.saveError = null;
             state.saveConflict = false;
-            const existingSections = page.sections ?? [];
-            const migrated = ensurePageNodes(existingSections);
-            state.page = migrated === existingSections ? page : { ...page, sections: migrated };
-            // If we normalised anything, mark dirty so a Save persists the migration.
-            state.saveStatus = migrated === existingSections ? "clean" : "dirty";
+            // Load-time diagnostics (D4): surface which sections loaded degraded
+            // (quarantined), read off the page's quarantine markers. Transient —
+            // stored on the store slice, never written back onto the Page.
+            const quarantinedSectionIds = (page.sections ?? [])
+              .filter((s) => isQuarantinedSection(s))
+              .map((s) => s.id);
+            state.loadDiagnostics =
+              quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null;
+            const normalizedPage = normalizePageForYDoc(page);
+            const anyMigration = normalizedPage !== page;
+            state.page = normalizedPage;
+            // If either migration normalised anything, mark dirty so a Save persists it.
+            state.saveStatus = anyMigration ? "dirty" : "clean";
           });
         },
 
@@ -497,4 +445,12 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
   return store;
 }
 
-export type EditorStoreApi = ReturnType<typeof createEditorStore>;
+/**
+ * The per-mount editor store factory. Behind the default-OFF `VITE_YJS_EDITOR`
+ * flag this IS {@link createImmerEditorStore} — byte-identical to today. Flipped
+ * ON, it swaps in the Y.Doc-backed store (`editor-store.yjs.ts`) with the same
+ * `EditorStoreApi` surface. The choice is a build-time constant, resolved once.
+ */
+export const createEditorStore: (
+  initialState?: Partial<EditorState>,
+) => EditorStoreApi = createImmerEditorStore;

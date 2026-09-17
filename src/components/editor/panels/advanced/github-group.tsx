@@ -5,6 +5,7 @@
  * element for the same reason as `import-group.tsx` (see its header comment).
  */
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GitBranch } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
@@ -16,6 +17,10 @@ export function buildGithubGroup(
   page: Page,
   updatePage: (updates: Partial<Page>) => void,
   repoStatus: GithubRepoStatus,
+  persistRepository?: (name: string) => void,
+  repositoryError?: string | null,
+  retryRepository?: () => void,
+  revertRepository?: () => void,
 ) {
   return (
     <PanelGroup
@@ -34,6 +39,13 @@ export function buildGithubGroup(
       <FieldRow
         label="Repository name"
         htmlFor="github-repo"
+        error={repositoryError ?? undefined}
+        action={repositoryError ? (
+          <div className="flex items-center gap-1">
+            <Button type="button" variant="ghost" size="xs" onClick={retryRepository}>Retry</Button>
+            <Button type="button" variant="ghost" size="xs" onClick={revertRepository}>Revert</Button>
+          </div>
+        ) : undefined}
         help={
           repoStatus === "unavailable"
             ? "Repository check is unavailable. Try again shortly; this does not mean the repository is missing."
@@ -46,6 +58,8 @@ export function buildGithubGroup(
           id="github-repo"
           value={page.github_repo_name ?? ""}
           onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
+          onBlur={(e) => { persistRepository?.(e.target.value.trim()); }}
+          aria-invalid={repositoryError ? true : undefined}
           placeholder="my-dance-website"
         />
       </FieldRow>

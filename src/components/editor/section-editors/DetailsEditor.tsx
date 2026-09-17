@@ -6,6 +6,11 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { Music, Users, Disc3, FileText, type LucideIcon } from "lucide-react";
+import {
+  appendPrimitiveArrayItem,
+  removePrimitiveArrayItem,
+  replacePrimitiveArrayItem,
+} from "@/lib/editor/primitive-array-identity";
 
 interface DetailsEditorProps {
   sectionId: string;
@@ -39,20 +44,18 @@ function StringList({
         items={items}
         getKey={(_, i) => String(i)}
         reorderable={false}
-        onAdd={() => { onChange([...items, ""]); }}
+        onAdd={() => { onChange(appendPrimitiveArrayItem(items, "")); }}
         addLabel={addLabel}
         emptyLabel={emptyLabel}
         renderItem={(item, index) => ({
           icon: <Icon />,
           label: item || `${itemNoun} ${String(index + 1)}`,
-          onDelete: () => { onChange(items.filter((_, i) => i !== index)); },
+          onDelete: () => { onChange(removePrimitiveArrayItem(items, index)); },
           name: (
             <InlineTitleInput
               value={item}
               onChange={(e) => {
-                const updated = [...items];
-                updated[index] = e.target.value;
-                onChange(updated);
+                onChange(replacePrimitiveArrayItem(items, index, e.target.value));
               }}
               placeholder={placeholder}
               aria-label={`${itemNoun} ${String(index + 1)}`}
@@ -121,7 +124,14 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
           items={customDetails}
           getKey={(_, i) => String(i)}
           reorderable={false}
-          onAdd={() => { onContentChange({ customDetails: [...customDetails, { title: "", description: "" }] }); }}
+          onAdd={() => {
+            onContentChange({
+              customDetails: [
+                ...customDetails,
+                { id: crypto.randomUUID(), title: "", description: "" },
+              ],
+            });
+          }}
           addLabel="Add detail"
           emptyLabel="No custom details added yet."
           renderItem={(detail, index) => ({

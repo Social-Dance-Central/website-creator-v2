@@ -90,7 +90,7 @@
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/PanelErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
@@ -119,7 +119,6 @@
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/store/auth-store.ts (medium)
-- shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

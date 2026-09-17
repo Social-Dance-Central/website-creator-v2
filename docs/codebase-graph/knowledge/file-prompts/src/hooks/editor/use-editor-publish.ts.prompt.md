@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Save the current editor snapshot before exporting and surface generic publishing outcomes with optional ZIP download.",
+  "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "4c0fd500ce11",
+  "reviewed_hash": "c505314c6b06",
   "symbols": {
     "useEditorPublish": {
-      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
+      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
       "confidence": "verified"
     }
   },
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="4c0fd500ce11" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="c505314c6b06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,14 +36,29 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications. [verified]
+- [fn] isCollabPublishReady — Verify every live collaboration predicate required at an export boundary. [docstring]
+- [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
+- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::useExport (calls, medium)
+- -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
+- -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
+- -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
+- -> src/lib/editor/yjs/collab-url.ts (imports, medium)
+- -> src/lib/editor/yjs/flag.ts (imports, medium)
+- -> src/lib/operation-timeout.ts (imports, medium)
+- -> src/lib/supabase/client.ts (imports, medium)
+- -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/store/auth-store.ts (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -58,6 +73,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/editor-store.ts (high) — Reads the current immutable Page before saving and again before exporting; uses the caller’s snapshot-safe save operation.
 <!-- AUTO:END shared_state -->
 </shared_state>
@@ -65,6 +81,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
+- In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected queries share one 15-second signal; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
+- In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -72,16 +90,20 @@ Save before publishing and verify the current page still matches the submitted s
 <!-- SEMANTIC:BEGIN danger-zones -->
 - savePage is a callback contract. The production caller supplies usePageCrud, whose true result acknowledges only its submitted immutable snapshot. Keep the additional identity check before startExport.
 - Export result notifications follow useExport status/result transitions. Do not duplicate them in EditorLayout.
+- Failed-job errors returned by useExport have already crossed the server's user-facing error boundary; prefer that actionable text (for example, a public-repository block) and retain the generic fallback when no detail exists.
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
+- Never rely on service-role projection or the Y.Doc baseline for `github_repo_name`; export validates the normalized protected column, so every collaboration publish must await the authenticated admin RPC and use only the separate normalized read for old-server compatibility.
+- Protected-setting queues are user-scoped. Always pass the authenticated user id; a page id alone can replay a failed admin draft after account switching in the same browser tab.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Covers save ordering, real usePageCrud supersession, optional repository normalization, duplicate attempts, export busy state, thrown errors and terminal notification behavior.
+Run: `npx vitest run src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-editor-publish.collab.test.ts src/components/editor/__tests__/EditorLayout.test.tsx`. Collaboration coverage includes an indefinitely pending protected-setting write and verifies the deadline releases publishing state without flushing/exporting.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

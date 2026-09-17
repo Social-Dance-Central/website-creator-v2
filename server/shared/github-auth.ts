@@ -23,6 +23,8 @@ interface GitHubErrorResponse {
   message?: string;
 }
 
+export type GitHubRepositoryVisibility = "private" | "public" | "missing";
+
 // =============================================================================
 // PEM Utilities
 // =============================================================================
@@ -272,6 +274,47 @@ export async function getInstallationOwner(token: string): Promise<string> {
   }).finally(() => ownerRequests.delete(key));
   ownerRequests.set(key, request);
   return request;
+}
+
+/**
+ * Resolve the configured repository's visibility through the installation
+ * token. Recovery exports contain unpublished Admin data, so callers must not
+ * infer privacy from installation membership or a successful git clone.
+ */
+export async function getRepositoryVisibility(
+  token: string,
+  owner: string,
+  repoName: string,
+): Promise<GitHubRepositoryVisibility> {
+  const request = () => fetchWithRetry(
+    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github.v3+json",
+        "User-Agent": "SocialDanceCentral-Export",
+      },
+    },
+    "repository visibility",
+    15_000,
+  );
+  let response = await request();
+  // A newly-added private repository can briefly return 404 while a GitHub App
+  // installation propagates. Retry that otherwise-permanent classification
+  // once, then fail closed as genuinely missing.
+  if (response.status === 404) {
+    await new Promise<void>((resolve) => { setTimeout(resolve, 1_000); });
+    response = await request();
+  }
+  if (response.status === 404) return "missing";
+  if (!response.ok) throw new Error("Failed to verify GitHub repository visibility");
+
+  const data = await response.json() as unknown;
+  const isPrivate = (data as { private?: unknown }).private;
+  if (typeof isPrivate !== "boolean") {
+    throw new Error("Unexpected GitHub repository visibility response");
+  }
+  return isPrivate ? "private" : "public";
 }
 
 /** Share concurrent token exchanges and reuse only tokens with a minute of life left. */

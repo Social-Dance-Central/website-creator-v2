@@ -1,0 +1,86 @@
+# One-command local container stack: web editor + export/publish worker, wired to
+# the Supabase CLI stack running on the host (`supabase start`). Bring it up with
+# `npm run stack:up` (scripts/stack-up.sh exports the vars this file substitutes).
+#
+# Networking note (the critical gotcha): VITE_SUPABASE_URL is used in TWO places.
+#   - The BROWSER bundle (baked at build) must reach Supabase on the host loopback:
+#     http://127.0.0.1:54321  → passed as a build ARG.
+#   - The Node SERVER (reads process.env at runtime, inside the container) must reach
+#     the host: http://host.docker.internal:54321 → set as a runtime environment var.
+# Same split for the worker. DATABASE_URL likewise targets host.docker.internal.
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Baked into the client JS for the browser (host loopback).
+        VITE_SUPABASE_URL: http://127.0.0.1:54321
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+        # Turn the Yjs editor store ON for this local stack.
+        VITE_YJS_EDITOR: "true"
+        VITE_COLLAB_URL: ws://localhost:1234
+    image: sdc-app:local
+    ports:
+      - "8095:8080"
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      # Runtime (server-side) value: reach Supabase/Postgres on the host from inside
+      # the container. Overrides the build-time ARG for the Node process only.
+      VITE_SUPABASE_URL: http://host.docker.internal:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # Pure liveness probe (constant-cost, unauthenticated, in front of the quota).
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  collab:
+    image: sdc-app:local
+    command: npm run start:collab
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "1234:1234"
+    environment:
+      NODE_ENV: production
+      COLLAB_PORT: "1234"
+      COLLAB_ALLOWED_ORIGINS: http://localhost:8095
+      COLLAB_REAUTHORIZE_MS: "5000"
+      COLLAB_OPERATION_TIMEOUT_MS: "10000"
+      VITE_SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1234/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  worker:
+    # Reuse the exact image the web service built — no second build.
+    image: sdc-app:local
+    command: npm run start:worker
+    depends_on:
+      - web
+    environment:
+      NODE_ENV: production
+      VITE_SUPABASE_URL: http://host.docker.internal:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+      # Offline publish/export sink: write generated sites + "pushed" repo to disk
+      # instead of calling Cloudflare R2 / GitHub (server/worker/services/local-fs-sink.ts).
+      EXPORT_LOCAL_DIR: /exports
+    volumes:
+      - ./.local-exports:/exports
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

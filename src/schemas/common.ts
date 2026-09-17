@@ -14,17 +14,20 @@ import { z } from "zod";
  */
 
 export const socialLinkSchema = z.object({
+  id: z.string().optional(),
   platform: z.string(),
   url: z.string(),
 }).passthrough();
 
 export const footerLinkSchema = z.object({
+  id: z.string().optional(),
   label: z.string(),
   type: z.enum(["url", "internal"]),
   target: z.string(),
 }).passthrough();
 
 export const galleryImageSchema = z.object({
+  id: z.string().optional(),
   url: z.string(),
   altText: z.string().optional(),
   caption: z.string().optional(),
@@ -33,6 +36,7 @@ export const galleryImageSchema = z.object({
 }).passthrough();
 
 export const downloadFileSchema = z.object({
+  id: z.string().optional(),
   url: z.string(),
   name: z.string(),
   fileName: z.string(),
@@ -58,23 +62,35 @@ export const spamProtectionSchema = z.object({
 }).passthrough();
 
 export const highlightItemSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   text: z.string(),
   icon: z.string().optional(),
 }).passthrough();
 
 export const faqItemSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   title: z.string(),
   content: z.string(),
   openByDefault: z.boolean().optional(),
 }).passthrough();
 
 export const attributeItemSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   label: z.string(),
   icon: z.string().optional(),
   url: z.string().optional(),
 }).passthrough();
 
 export const linkItemSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   label: z.string(),
   target: z.string(),
   type: z.string(),
@@ -92,6 +108,9 @@ export const linkItemSchema = z.object({
 }).passthrough();
 
 export const testimonialItemSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   quote: z.string(),
   author: z.string().optional(),
   authorName: z.string().optional(),
@@ -102,6 +121,9 @@ export const testimonialItemSchema = z.object({
 }).passthrough();
 
 export const pricingTierSchema = z.object({
+  /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
+   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+  id: z.string().optional(),
   name: z.string(),
   price: z.coerce.number(),
   currency: z.string().optional(),
@@ -126,6 +148,7 @@ export const pricingTierSchema = z.object({
 }).passthrough();
 
 export const customDetailSchema = z.object({
+  id: z.string().optional(),
   label: z.string().optional(),
   value: z.string().optional(),
   title: z.string().optional(),

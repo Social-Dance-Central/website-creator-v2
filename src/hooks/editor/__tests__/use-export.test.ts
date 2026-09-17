@@ -82,7 +82,7 @@ describe("useExport — startExport success path", () => {
   });
 
   it("sets status to queued immediately when startExport is called", async () => {
-    mockFetchPost({ jobId: "job-1" });
+    mockFetchPost({ jobId: "job-1", hasTargetRepo: false });
     const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
 
     act(() => {
@@ -93,7 +93,7 @@ describe("useExport — startExport success path", () => {
   });
 
   it("transitions to done when the poll returns done status with a repo", async () => {
-    mockFetchPost({ jobId: "job-1" });
+    mockFetchPost({ jobId: "job-1", hasTargetRepo: true });
     mockFetchGet({
       id: "job-1",
       status: "done",
@@ -115,7 +115,7 @@ describe("useExport — startExport success path", () => {
   });
 
   it("transitions to done when the poll returns generated and there is no target repo", async () => {
-    mockFetchPost({ jobId: "job-2" });
+    mockFetchPost({ jobId: "job-2", hasTargetRepo: false });
     mockFetchGet({
       id: "job-2",
       status: "generated",
@@ -135,8 +135,47 @@ describe("useExport — startExport success path", () => {
     expect(result.current.result).toMatchObject({ downloadUrl: "https://cdn.example.com/export.zip" });
   });
 
+  it("keeps monitoring at generated when the server selected a protected repository", async () => {
+    mockFetchPost({ jobId: "job-protected", hasTargetRepo: true });
+    mockFetchGet({
+      id: "job-protected",
+      status: "generated",
+      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      error: null,
+      updated_at: new Date().toISOString(),
+    });
+
+    const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+    await act(async () => {
+      // The client omits targetRepo; the server resolves it from protected storage.
+      await result.current.startExport("page-1");
+    });
+
+    await waitFor(() => { expect(result.current.status).toBe("generated"); });
+    expect(result.current.isExporting).toBe(true);
+  });
+
+  it("keeps monitoring a legacy-server job when the request included a repository", async () => {
+    mockFetchPost({ jobId: "job-legacy" });
+    mockFetchGet({
+      id: "job-legacy",
+      status: "generated",
+      result: { downloadUrl: "https://cdn.example.com/export.zip" },
+      error: null,
+      updated_at: new Date().toISOString(),
+    });
+
+    const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+    await act(async () => {
+      await result.current.startExport("page-1", "owner/repository");
+    });
+
+    await waitFor(() => { expect(result.current.status).toBe("generated"); });
+    expect(result.current.isExporting).toBe(true);
+  });
+
   it("marks isExporting true while a job is in-progress", async () => {
-    mockFetchPost({ jobId: "job-3" });
+    mockFetchPost({ jobId: "job-3", hasTargetRepo: false });
     mockFetchGet({
       id: "job-3",
       status: "generating",
@@ -179,7 +218,7 @@ describe("useExport — failure paths", () => {
   });
 
   it("sets status to failed when the poll returns a failed job", async () => {
-    mockFetchPost({ jobId: "job-fail" });
+    mockFetchPost({ jobId: "job-fail", hasTargetRepo: false });
     mockFetchGet({
       id: "job-fail",
       status: "failed",
@@ -210,13 +249,30 @@ describe("useExport — failure paths", () => {
     expect(result.current.status).toBe("failed");
     expect(result.current.error).toMatch(/not authenticated/i);
   });
+
+  it("sets status to failed when authentication never settles", async () => {
+    const deadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    mockGetSession.mockImplementationOnce(() => new Promise(() => undefined));
+    const { result } = renderHook(() => useExport(), { wrapper: makeWrapper() });
+
+    let exporting!: Promise<void>;
+    act(() => { exporting = result.current.startExport("page-1"); });
+    deadline.abort();
+    await act(async () => { await exporting; });
+
+    expect(result.current.status).toBe("failed");
+    expect(result.current.error).toMatch(/authentication timed out/i);
+    expect(mockFetch).not.toHaveBeenCalled();
+    timeout.mockRestore();
+  });
 });
 
 describe("useExport — bounded monitoring", () => {
   beforeEach(() => { vi.useFakeTimers(); mockFetch.mockReset(); mockSession(); });
   afterEach(() => { vi.useRealTimers(); });
   it("retains the job and checks again after the monitoring deadline", async () => {
-    mockFetchPost({ jobId: "long-job" });
+    mockFetchPost({ jobId: "long-job", hasTargetRepo: false });
     mockFetchGet({ id: "long-job", status: "generating", result: null, error: null });
     const { result, unmount } = renderHook(() => useExport(), { wrapper: makeWrapper() });
     await act(async () => { await result.current.startExport("page-1"); });
@@ -231,7 +287,7 @@ describe("useExport — bounded monitoring", () => {
     unmount();
   });
   it("pauses on repeated polling errors without falsely failing the server job", async () => {
-    mockFetchPost({ jobId: "network-job" });
+    mockFetchPost({ jobId: "network-job", hasTargetRepo: false });
     mockFetchGet({ error: "Unavailable" }, false);
     const { result, unmount } = renderHook(() => useExport(), { wrapper: makeWrapper() });
     await act(async () => { await result.current.startExport("page-1"); });

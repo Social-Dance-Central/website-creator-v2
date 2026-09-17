@@ -5,6 +5,9 @@ import {
   faqItemSchema,
   formFieldSchema,
   testimonialItemSchema,
+  highlightItemSchema,
+  attributeItemSchema,
+  linkItemSchema,
 } from "../common";
 
 describe("pricingTierSchema", () => {
@@ -61,5 +64,29 @@ describe("item schema smoke tests", () => {
   it("testimonialItemSchema accepts a minimal valid input and rejects a missing required field", () => {
     expect(testimonialItemSchema.safeParse({ quote: "Great!" }).success).toBe(true);
     expect(testimonialItemSchema.safeParse({ author: "Someone" }).success).toBe(false);
+  });
+});
+
+describe("item schema `id` field (Slice 2 — stable ids)", () => {
+  it("is optional: every item schema still accepts id-less legacy input", () => {
+    expect(highlightItemSchema.safeParse({ text: "Fast" }).success).toBe(true);
+    expect(faqItemSchema.safeParse({ title: "Q", content: "A" }).success).toBe(true);
+    expect(attributeItemSchema.safeParse({ label: "Accessible" }).success).toBe(true);
+    expect(linkItemSchema.safeParse({ label: "Buy", type: "url", target: "/x" }).success).toBe(true);
+    expect(testimonialItemSchema.safeParse({ quote: "Great!" }).success).toBe(true);
+    expect(pricingTierSchema.safeParse({ name: "Basic", price: 0, features: [] }).success).toBe(true);
+  });
+
+  it("preserves a supplied id, round-tripped through parse", () => {
+    expect(highlightItemSchema.parse({ id: "h1", text: "Fast" }).id).toBe("h1");
+    expect(faqItemSchema.parse({ id: "f1", title: "Q", content: "A" }).id).toBe("f1");
+    expect(attributeItemSchema.parse({ id: "a1", label: "Accessible" }).id).toBe("a1");
+    expect(linkItemSchema.parse({ id: "l1", label: "Buy", type: "url", target: "/x" }).id).toBe("l1");
+    expect(testimonialItemSchema.parse({ id: "t1", quote: "Great!" }).id).toBe("t1");
+    expect(pricingTierSchema.parse({ id: "p1", name: "Basic", price: 0, features: [] }).id).toBe("p1");
+  });
+
+  it("rejects a non-string id (still typed, just optional)", () => {
+    expect(highlightItemSchema.safeParse({ id: 123, text: "Fast" }).success).toBe(false);
   });
 });

@@ -12,7 +12,11 @@ import { generateWebapp, isR2Configured } from "../services/webapp-generator.js"
 import { createExportArtifact } from "../services/export-artifact.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
-import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
+import {
+  rpcResponseToAppPage,
+  serializeFullPageExport,
+  type RpcFullPage,
+} from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 
 /** Payload handed to the push-to-github queue when a target repo is set. */
@@ -252,10 +256,14 @@ export async function handleGenerateExport(
     getLogger().info({ sectionCount }, "assembled page");
 
     // A failed blog read must not publish a site with missing customer content.
+    // Load every post once: the generated public site receives published rows,
+    // while the GitHub recovery JSON includes drafts too, matching the Admin
+    // tab's full-page download/import contract.
     const { data: blogRows, error: blogError } = await supabase.from("blog_posts")
-      .select("*").eq("page_id", pageId).eq("published", true);
-    if (blogError) throw new Error("Could not load published blog posts");
-    const blogData = blogRows as Array<Record<string, unknown>>;
+      .select("*").eq("page_id", pageId);
+    if (blogError) throw new Error("Could not load blog posts");
+    const allBlogData = blogRows as Array<Record<string, unknown>>;
+    const blogData = allBlogData.filter((post) => post.published === true);
 
     // 5. Create a temp export directory for media files
     mkdirSync(exportDir, { recursive: true });
@@ -279,6 +287,17 @@ export async function handleGenerateExport(
       throw new NonRetryableJobError(errMsg);
     }
 
+    const repositoryFiles = targetRepo
+      ? [
+          ...result.files,
+          {
+            path: "full-page.json",
+            content: serializeFullPageExport(pageData, allBlogData),
+            encoding: "utf8" as const,
+          },
+        ]
+      : result.files;
+
     getLogger().info(
       { fileCount: result.files.length, mediaFileCount: result.mediaFiles.length },
       "generated files",
@@ -293,18 +312,18 @@ export async function handleGenerateExport(
     if (localSinkDir) {
       // Local sink: mock R2 by writing the whole site to disk for inspection.
       localSiteDir = join(localSinkDir, jobId, "site");
-      const written = writeGeneratedFilesToLocalDir(localSiteDir, result.files, result.mediaFiles);
-      uploadedKeys.push(...result.files.map((f) => f.path));
+      const written = writeGeneratedFilesToLocalDir(localSiteDir, repositoryFiles, result.mediaFiles);
+      uploadedKeys.push(...repositoryFiles.map((f) => f.path));
       getLogger().info(
         { fileCount: written, dir: localSiteDir },
         "local sink: wrote files",
       );
     } else if (isR2Configured()) {
-      getLogger().info({ fileCount: result.files.length }, "uploading files to R2");
+      getLogger().info({ fileCount: repositoryFiles.length }, "uploading files to R2");
 
       const BATCH_SIZE = 10;
-      for (let i = 0; i < result.files.length; i += BATCH_SIZE) {
-        const batch = result.files.slice(i, i + BATCH_SIZE);
+      for (let i = 0; i < repositoryFiles.length; i += BATCH_SIZE) {
+        const batch = repositoryFiles.slice(i, i + BATCH_SIZE);
         await Promise.all(
           batch.map(async (file) => {
             try {
@@ -381,7 +400,11 @@ export async function handleGenerateExport(
     // 9. If a target repo is set, hand off to the push-to-github job.
     //    Otherwise `generated` is the terminal success state.
     if (targetRepo) {
-      const artifactKey = await createExportArtifact(jobId, result.files, result.mediaFiles);
+      const artifactKey = await createExportArtifact(
+        jobId,
+        repositoryFiles,
+        result.mediaFiles,
+      );
       if (enqueuePushToGitHub) {
         // Reuse the worker's shared pg-boss pool (no per-job connection).
         await enqueuePushToGitHub({ jobId, targetRepo, artifactKey });

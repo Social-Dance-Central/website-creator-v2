@@ -286,6 +286,17 @@ it("publishes a complete 1,000-image gallery through the real generator and loca
     await handleGenerateExport(jobId, ({ jobId: id, targetRepo, artifactKey }) => handlePushToGitHub(id, targetRepo, artifactKey));
     expect(updateJobStatusMock.mock.lastCall?.[1]).toBe("done");
     const repoDir = join(sinkDir, jobId, "github", "gallery-site");
+    const fullPagePath = join(repoDir, "full-page.json");
+    expect(existsSync(fullPagePath)).toBe(true);
+    const fullPagePayload = JSON.parse(readFileSync(fullPagePath, "utf8")) as {
+      kind: string;
+      version: number;
+      page: { sections: unknown[] };
+      blogPosts: unknown[];
+    };
+    expect(fullPagePayload).toMatchObject({ kind: "full-page-v2", version: 1 });
+    expect(fullPagePayload.page.sections).toHaveLength(1);
+    expect(fullPagePayload.blogPosts).toEqual([]);
     const dataPath = findFile(repoDir, "pageData.ts");
     expect(dataPath).not.toBeNull();
     const dataText = readFileSync(dataPath!, "utf8");

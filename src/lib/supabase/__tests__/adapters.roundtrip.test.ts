@@ -284,6 +284,19 @@ describe("item schemas survive the strict page parse", () => {
     expect((section.content as Record<string, unknown>).buttonAnimate).toBe("on");
   });
 
+  it("keeps a highlight item's id (Slice 2 — stable ids) through the strict page parse", () => {
+    const section = parseSingleSection({
+      ...SECTION_BASE,
+      type: "highlights",
+      content: {
+        highlights: [{ id: "highlight-1", text: "Fast", icon: "sparkles" }],
+      },
+    });
+
+    const highlight = (section.content as Record<string, unknown[]>).highlights![0] as Record<string, unknown>;
+    expect(highlight.id).toBe("highlight-1");
+  });
+
   it.each([
     ["socialLinkSchema", socialLinkSchema, { platform: "instagram", url: "https://x.test" }],
     ["footerLinkSchema", footerLinkSchema, { label: "Legal", type: "url", target: "/legal" }],

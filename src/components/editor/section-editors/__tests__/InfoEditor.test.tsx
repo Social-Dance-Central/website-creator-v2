@@ -84,7 +84,7 @@ describe("InfoEditor", () => {
       const { onContentChange } = setup({ items: [] });
       await user.click(screen.getByRole("button", { name: /Add Item/i }));
       expect(onContentChange).toHaveBeenCalledWith({
-        items: [{ title: "", content: "" }],
+        items: [{ id: expect.any(String), title: "", content: "" }],
       });
     });
 

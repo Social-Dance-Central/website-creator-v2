@@ -58,30 +58,29 @@ router.post(
     try {
       const supabase = getServiceRoleClient();
 
-      if (targetRepo) {
-        const { data: page, error: pageError } = await supabase
-          .from("pages_v2")
-          .select("github_repo_name")
-          .eq("id", pageId)
-          .single();
-        if (pageError) {
-          getLogger().error({ err: pageError }, "repository authorization check failed");
-          res.status(500).json({ error: "Failed to create export job" });
-          return;
-        }
-        const configuredRepo = githubRepositoryNameSchema.safeParse(page.github_repo_name);
-        if (!configuredRepo.success || configuredRepo.data !== targetRepo) {
-          res.status(403).json({ error: "Repository is not configured for this page" });
-          return;
-        }
+      const { data: page, error: pageError } = await supabase
+        .from("pages_v2")
+        .select("github_repo_name")
+        .eq("id", pageId)
+        .single();
+      if (pageError) {
+        getLogger().error({ err: pageError }, "repository authorization check failed");
+        res.status(500).json({ error: "Failed to create export job" });
+        return;
       }
+      const configuredRepo = githubRepositoryNameSchema.safeParse(page.github_repo_name);
+      if (targetRepo && (!configuredRepo.success || configuredRepo.data !== targetRepo)) {
+        res.status(403).json({ error: "Repository is not configured for this page" });
+        return;
+      }
+      const effectiveTargetRepo = configuredRepo.success ? configuredRepo.data : null;
 
       // Insert job row
       const { error: insertError } = await supabase.from("export_jobs").insert({
         id: jobId,
         user_id: userId,
         page_id: pageId,
-        target_repo: targetRepo ?? null,
+        target_repo: effectiveTargetRepo,
         status: INITIAL_JOB_STATUS,
       });
 
@@ -100,7 +99,7 @@ router.post(
       }
 
       getLogger().info({ jobId, pageId, userId }, "export job created");
-      res.status(202).json({ jobId });
+      res.status(202).json({ jobId, hasTargetRepo: effectiveTargetRepo !== null });
     } catch (error) {
       getLogger().error({ err: error }, "error creating export job");
       res.status(500).json({ error: "Failed to create export job" });

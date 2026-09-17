@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-export.ts",
-  "purpose": "Generate complete authorized site artifacts and hand off durable references for publishing.",
+  "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "34367cf033eb",
+  "reviewed_hash": "6e617dc7b55a",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
@@ -58,7 +58,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="34367cf033eb" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="6e617dc7b55a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,6 +80,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
+- -> server/shared/page-adapter.ts::serializeFullPageExport (calls, high)
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
@@ -131,7 +132,8 @@ Reauthorize the queued page/user pair before reading. Failed blog reads and requ
 - R2 key format: `exports/{jobId}/{file.path}` for both InMemoryFiles and DiskFiles; zip key: `exports/{jobId}/site.zip`.
 - Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
 - `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
-- Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) to apply the published-only export policy even though the service RPC includes all blog posts.
+- Blog posts are fetched once after the RPC. Only published rows feed the public webapp, while a repository publish writes all rows, including drafts, into root `full-page.json` using the same serializer as the Admin download/import flow.
+- `full-page.json` is added only to repository-bound durable files and the GitHub artifact. Download-only site ZIPs retain the public-site file set and do not acquire draft blog content.
 - ANY upload failure fails the whole job (it rethrows out of the batch): a `generated` status with an incomplete uploadedKeys manifest would advertise a half-published site as a success. The row is returned to `queued` and the error rethrown so pg-boss retries; only the dead-letter handler writes a terminal `failed`.
 - Content-Type for every uploaded object comes from the single `contentTypeForPath` table — never from a per-call-site ternary ladder (the old in-memory ladder emitted the invalid `image/jpg`).
 - R2 configuration is read through `isR2Configured()` from webapp-generator, so the sink decision here and the media-embedding decision there cannot disagree.

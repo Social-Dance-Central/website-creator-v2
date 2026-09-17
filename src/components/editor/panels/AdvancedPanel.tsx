@@ -16,6 +16,7 @@
  *   rendered as a PanelList sibling exactly as before.
  */
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { buildTrackingSettingsGroups } from "./advanced/tracking-settings-groups";
@@ -32,6 +33,16 @@ import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildCollaboratorsGroup } from "./advanced/collaborators-group";
 import { buildGithubGroup } from "./advanced/github-group";
 import { buildColorMaintenanceGroup } from "./advanced/color-maintenance-group";
+import {
+  flushPageGithubRepository,
+  getPageGithubRepository,
+  reloadPageGithubRepository,
+  revertPageGithubRepository,
+  stagePageGithubRepository,
+} from "@/lib/supabase/queries";
+import { toast } from "sonner";
+import { isCollabEditor } from "@/store/editor-store.shared";
+import { useAuthStore } from "@/store/auth-store";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -42,11 +53,92 @@ interface AdvancedPanelProps {
 }
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
+  const collabMode = isCollabEditor(storeApi);
+  const userId = useAuthStore((state) => state.user?.id ?? "");
+  const [protectedRepository, setProtectedRepository] = useState("");
+  const [repositoryError, setRepositoryError] = useState<string | null>(null);
+  const repositoryScope = `${userId}:${page.id}`;
+  const repositoryScopeRef = useRef(repositoryScope);
+  const repositoryRequestRef = useRef(0);
+  // Update during render so an old page's promise cannot win in the gap before
+  // the new page's effect cleanup runs.
+  repositoryScopeRef.current = repositoryScope;
+  const beginRepositoryRequest = useCallback((): { scope: string; request: number } => ({
+    scope: repositoryScope,
+    request: ++repositoryRequestRef.current,
+  }), [repositoryScope]);
+  const isCurrentRepositoryRequest = useCallback((operation: { scope: string; request: number }): boolean => (
+    repositoryScopeRef.current === operation.scope
+    && repositoryRequestRef.current === operation.request
+  ), []);
+  useEffect(() => {
+    if (!collabMode || !userId) return;
+    let active = true;
+    const operation = beginRepositoryRequest();
+    setProtectedRepository("");
+    setRepositoryError(null);
+    void getPageGithubRepository(userId, page.id)
+      .then((name) => {
+        if (!active || !isCurrentRepositoryRequest(operation)) return;
+        setProtectedRepository(name);
+      })
+      .catch((error: unknown) => {
+        if (!active || !isCurrentRepositoryRequest(operation)) return;
+        toast.error("Couldn't load the repository setting", {
+          description: error instanceof Error ? error.message : "Please try again.",
+        });
+      });
+    return () => { active = false; };
+  }, [beginRepositoryRequest, collabMode, isCurrentRepositoryRequest, page.id, userId]);
+  const githubPage = collabMode
+    ? { ...page, github_repo_name: protectedRepository }
+    : page;
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
-  const repoStatus = useGithubRepoStatus(page.github_repo_name ?? "", page.id);
+  const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "", page.id);
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);
+  const persistProtectedRepository = (name: string): void => {
+    const operation = beginRepositoryRequest();
+    const operationUserId = userId;
+    const operationPageId = page.id;
+    const save = userId
+      ? flushPageGithubRepository(operationUserId, operationPageId)
+      : Promise.reject(new Error("Not authenticated"));
+    void save.then(() => {
+      if (!isCurrentRepositoryRequest(operation)) return;
+      setRepositoryError(null);
+    }).catch(async (error: unknown) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
+      const message = error instanceof Error ? error.message : "Please try again.";
+      setRepositoryError(message);
+      toast.error("Couldn't save the repository setting", { description: message });
+      try {
+        if (!operationUserId) return;
+        const current = await reloadPageGithubRepository(operationUserId, operationPageId, name);
+        if (!isCurrentRepositoryRequest(operation)) return;
+        setProtectedRepository(current);
+      } catch {
+        // Keep the durable draft visible when the baseline refresh also fails.
+      }
+    });
+  };
+  const revertProtectedRepository = (): void => {
+    if (!userId) return;
+    const operation = beginRepositoryRequest();
+    const operationUserId = userId;
+    const operationPageId = page.id;
+    void revertPageGithubRepository(operationUserId, operationPageId).then((persisted) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
+      setProtectedRepository(persisted);
+      setRepositoryError(null);
+    }).catch((error: unknown) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
+      const message = error instanceof Error ? error.message : "Please try again.";
+      setRepositoryError(message);
+      toast.error("Couldn't reload the repository setting", { description: message });
+    });
+  };
 
   return (
     <>
@@ -58,7 +150,26 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {buildCollaboratorsGroup(collaborators)}
 
-        {buildGithubGroup(page, updatePage, repoStatus)}
+        {buildGithubGroup(
+          githubPage,
+          collabMode
+            ? (updates) => {
+              const name = updates.github_repo_name ?? "";
+              repositoryRequestRef.current += 1;
+              setProtectedRepository(name);
+              setRepositoryError(null);
+              if (userId && !stagePageGithubRepository(userId, page.id, name)) {
+                setRepositoryError("This draft could not be stored in the browser. Saving it now…");
+                persistProtectedRepository(name);
+              }
+            }
+            : updatePage,
+          repoStatus,
+          collabMode ? persistProtectedRepository : undefined,
+          collabMode ? repositoryError : null,
+          collabMode ? () => { persistProtectedRepository(protectedRepository); } : undefined,
+          collabMode ? revertProtectedRepository : undefined,
+        )}
 
         {buildTrackingSettingsGroups(page, updatePage)}
 

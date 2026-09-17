@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { createEditorStore } from "@/store/editor-store";
 import { useAutosave } from "../use-autosave";
+
+// FLAG-OFF (Immer) suite: client autosave only runs off the collab path. Pin the
+// flag off so `createEditorStore` is the Immer store under either test run; the
+// collab no-op is covered by use-autosave.collab.test.ts. (C4c)
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
+
 afterEach(() => vi.useRealTimers());
 function setup() {
   vi.useFakeTimers();
@@ -26,15 +32,20 @@ describe("server autosave scheduling", () => {
     }
     expect(save).toHaveBeenCalledOnce();
   });
-  it("pauses for conflicts, incomplete loads and unmount", async () => {
+  it("pauses for conflicts and unmount, but still autosaves a degraded load", async () => {
     const { store, save, unmount } = setup();
     act(() => { store.setState({ saveConflict: true }); store.getState().markDirty(); });
     await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
-    act(() => { store.setState({ saveConflict: false }); store.getState().updatePage({ loadWarning: "Incomplete" }); });
-    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
+    // A degraded/quarantined load no longer blocks autosave (D4): once the conflict
+    // clears, an edit on a page carrying loadDiagnostics schedules a save as normal.
+    act(() => {
+      store.setState({ saveConflict: false, loadDiagnostics: { quarantinedSectionIds: ["s1"] } });
+      store.getState().updatePage({ title: "Edit on a degraded load" });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).toHaveBeenCalledOnce();
     unmount();
-    act(() => { store.getState().updatePage({ loadWarning: undefined }); });
-    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).not.toHaveBeenCalled();
+    act(() => { store.getState().updatePage({ title: "after unmount" }); });
+    await act(() => vi.advanceTimersByTimeAsync(60000)); expect(save).toHaveBeenCalledOnce();
   });
   it("does not mark edits made during a save clean", () => {
     const { store } = setup();

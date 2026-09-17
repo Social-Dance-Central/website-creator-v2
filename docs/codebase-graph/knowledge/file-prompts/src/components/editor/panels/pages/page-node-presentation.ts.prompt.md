@@ -42,7 +42,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/editor/page-tree.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
@@ -65,7 +65,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/editor-store.ts (high)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

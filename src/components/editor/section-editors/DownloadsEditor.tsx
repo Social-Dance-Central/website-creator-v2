@@ -58,6 +58,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
       const path = pageId ? `pages/${pageId}/downloads` : "downloads";
       const result = await uploadFile(file, path);
       save([...files, {
+        id: crypto.randomUUID(),
         name: file.name,
         url: result.url,
         fileName: file.name,
@@ -78,7 +79,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
     const url = urlInput.trim();
     if (!url) return;
     const name = urlName.trim() || (url.split("/").pop() ?? "File");
-    save([...files, { name, url, fileName: name, fileSize: 0, fileType: "", description: "" }]);
+    save([...files, { id: crypto.randomUUID(), name, url, fileName: name, fileSize: 0, fileType: "", description: "" }]);
     setUrlInput("");
     setUrlName("");
   };

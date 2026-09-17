@@ -17,7 +17,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
 
   const save = (updated: LinkItem[]) => { onContentChange({ links: updated }); };
 
-  const addLink = () => { save([...links, { label: "", type: "url", target: "" }]); };
+  const addLink = () => { save([...links, { id: crypto.randomUUID(), label: "", type: "url", target: "" }]); };
 
   // Merge a partial patch (from the shared button config adapter) into one link.
   // Key-presence semantics: an explicit `undefined` clears that field.
@@ -32,7 +32,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
       <PanelFieldLabel>Links</PanelFieldLabel>
       <ChromeItemList
         items={links}
-        getKey={(_, i) => String(i)}
+        getKey={(link, i) => link.id ?? String(i)}
         reorderable={false}
         onAdd={addLink}
         addLabel="Add link"

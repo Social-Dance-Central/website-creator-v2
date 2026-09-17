@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 109 more — query the graph parts for the full list
+- …and 114 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -179,6 +179,7 @@
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
+- src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
@@ -193,6 +194,7 @@
 - src/lib/__tests__/section-layout-matrix.test.ts
 - src/lib/editor/__tests__/history.test.ts
 - src/lib/editor/__tests__/panel-summaries.test.ts
+- src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
@@ -213,6 +215,8 @@
 - src/pages/__tests__/SectionPage.test.tsx
 - src/pages/section-page/__tests__/use-section-page-data.test.ts
 - src/store/__tests__/editor-store.test.ts
+- src/store/__tests__/editor-store.yjs.collab.test.ts
+- src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct tests; the types are validated indirectly by every test that constructs Page/Section/etc. objects.

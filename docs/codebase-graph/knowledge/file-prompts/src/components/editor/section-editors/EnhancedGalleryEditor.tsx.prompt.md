@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Edit enhanced-gallery content and display settings with a paginated image list and bulk uploads.",
   "confidence": "verified",
-  "reviewed_hash": "983cb88e019c",
+  "reviewed_hash": "8e3b30132d2e",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="983cb88e019c" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="8e3b30132d2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -78,7 +78,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `enhancedGalleryImages` ({url, altText?, caption?, width?, height?}[]), `enhancedGalleryLayout` (strip|masonry|grid|justified), `enhancedGalleryColumns` (number, only for grid/masonry), `enhancedGalleryGap` (tight|normal|wide), `enhancedGalleryHoverEffect` (zoom|lift|glow|overlay), `enhancedGalleryRoundness` (none|sm|md|lg|full), `enhancedGalleryImageFit` (cover|contain), `enhancedGalleryShowCaptions` (boolean), `enhancedGalleryBorderEnabled` (boolean), `enhancedGalleryBorderColor` (hex), `enhancedGalleryGlowEnabled` (boolean), `enhancedGalleryGlowColor` (hex), `enhancedGalleryOverlayText` (string). Upload path is `pages/${pageId}` or "uploads". `normalizeImages` handles legacy plain-string-URL arrays. Paired public renderer: `EnhancedGallerySection` (src/components/public/sections/EnhancedGallerySection.tsx).
+Writes content fields: `enhancedGalleryImages` ({id?, url, altText?, caption?, width?, height?}[]; new images receive stable UUIDs for per-item Yjs reconciliation), `enhancedGalleryLayout` (strip|masonry|grid|justified), `enhancedGalleryColumns` (number, only for grid/masonry), `enhancedGalleryGap` (tight|normal|wide), `enhancedGalleryHoverEffect` (zoom|lift|glow|overlay), `enhancedGalleryRoundness` (none|sm|md|lg|full), `enhancedGalleryImageFit` (cover|contain), `enhancedGalleryShowCaptions` (boolean), `enhancedGalleryBorderEnabled` (boolean), `enhancedGalleryBorderColor` (hex), `enhancedGalleryGlowEnabled` (boolean), `enhancedGalleryGlowColor` (hex), `enhancedGalleryOverlayText` (string). Upload path is `pages/${pageId}` or "uploads". `normalizeImages` handles legacy plain-string-URL arrays. Paired public renderer: `EnhancedGallerySection` (src/components/public/sections/EnhancedGallerySection.tsx).
 
 Memoize normalization and render at most 50 image editor rows at once. Pagination changes only the view; mutations use global indices and retain the complete persisted array. Lazy-load thumbnails. Key GalleryUploadTile by page and section so leaving a gallery aborts its uploads without writing into a different gallery.
 <!-- SEMANTIC:END invariants -->
