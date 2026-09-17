@@ -49,7 +49,7 @@ import {
 } from "@/store/editor-store.yjs";
 import { loadOfflineUpdate, saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
 import { getCollabStore } from "@/store/editor-store.shared";
-import { pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
+import { COLLAB_YDOC_SCHEMA_VERSION, pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
 import type { Page } from "@/types";
 
 function pageWith(id: string, sectionIds: string[]): Page {
@@ -79,7 +79,10 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     mocks.authorityEpoch = 1;
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authorityEpoch: mocks.authorityEpoch, schemaVersion: 5 }),
+      json: async () => ({
+        authorityEpoch: mocks.authorityEpoch,
+        schemaVersion: COLLAB_YDOC_SCHEMA_VERSION,
+      }),
     }));
     mocks.providers.length = 0;
     mocks.snapshots.clear();
@@ -147,7 +150,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       document: Y.Doc;
       name: string;
     };
-    expect(secondProvider.name).toBe("page-A:2:v5");
+    expect(secondProvider.name).toBe("page-A:2:v6");
     expect(secondProvider.document.getArray("sections")).toHaveLength(0);
     expect(store.getState().page?.sections).toEqual([]);
   });

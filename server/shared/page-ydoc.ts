@@ -49,7 +49,7 @@ export type PageLike = Record<string, unknown>;
 /** A `Section`, loosely typed for the `server/`-rooted build (see file note). */
 export type SectionLike = Record<string, unknown>;
 /** Wire/storage schema shared by the browser and collaboration service. */
-export const COLLAB_YDOC_SCHEMA_VERSION = 5;
+export const COLLAB_YDOC_SCHEMA_VERSION = 6;
 
 const META_KEY = "meta" as const;
 const SECTIONS_KEY = "sections" as const;
@@ -220,7 +220,7 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
 
   const primitives = value.every((child) => !isRecord(child) && !Array.isArray(child));
   if (primitives) {
-    // Schema-v5 documents store primitive list entries in identity-bearing maps.
+    // Schema-v5+ documents store primitive list entries in identity-bearing maps.
     // Upgrade any legacy raw values in-place before reconciling this edit.
     for (let index = array.length - 1; index >= 0; index -= 1) {
       const current = array.get(index);

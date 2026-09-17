@@ -232,7 +232,7 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
   const provider = new HocuspocusProvider({
     url,
     // Versioning the room name is the socket-level compatibility fence: an old
-    // client cannot enter a v5 room, and a v5 client cannot enter an old room.
+    // client cannot enter a v6 room, and a v6 client cannot enter an old room.
     name: `${options.pageId}:${String(options.authorityEpoch)}:v${String(COLLAB_YDOC_SCHEMA_VERSION)}`,
     document: options.doc,
     token: options.token,

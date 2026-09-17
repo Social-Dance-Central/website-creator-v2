@@ -80,7 +80,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
     ok: true,
-    json: async () => ({ authorityEpoch: 1, schemaVersion: 5 }),
+    json: async () => ({ authorityEpoch: 1, schemaVersion: 6 }),
   }));
   providerState.instances.length = 0;
   providerState.autoSync = true;
@@ -99,7 +99,7 @@ describe("usePageCrud — provider mode (flag ON)", () => {
 
     expect(fetchEditorPage).not.toHaveBeenCalled();
     expect(providerState.instances).toHaveLength(1);
-    expect(providerState.instances[0]!.config.name).toBe(`${PAGE_ID}:1:v5`);
+    expect(providerState.instances[0]!.config.name).toBe(`${PAGE_ID}:1:v6`);
     // Token is passed as a function so reconnects fetch a fresh token.
     expect(typeof providerState.instances[0]!.config.token).toBe("function");
     expect(getCollabStore(store)!.getState().status).toBe("synced");

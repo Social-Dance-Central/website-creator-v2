@@ -112,9 +112,9 @@ function prepareStoredUpdate(
   const authority = doc.getMap(AUTHORITY_MAP);
   if (authority.get(AUTHORITY_SCHEMA_KEY) !== CURRENT_YDOC_SCHEMA_VERSION) {
     // Earlier documents used whole JSON translation/content values, positional
-    // primitive lists, or record arrays without stable IDs. Rebuild once while
-    // the room is unloaded so every independently editable array item has a
-    // durable CRDT identity.
+    // primitive lists, or record arrays without stable IDs (including translated
+    // section content in v5). Rebuild once while the room is unloaded so every
+    // independently editable array item has a durable CRDT identity.
     const migrated = pageToYDoc(normalizePageForYDoc(yDocToPage(doc)));
     const migratedAuthority = migrated.getMap(AUTHORITY_MAP);
     const migratedEpoch = epoch + 1;

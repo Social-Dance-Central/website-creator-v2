@@ -6,7 +6,7 @@
   "path": "server/shared/page-ydoc.ts",
   "purpose": "Single source of truth for the Y.Doc schema version and Page<->Y.Doc materialization, including duplicate-safe nested CRDT reconciliation and stable identities/order.",
   "confidence": "verified",
-  "reviewed_hash": "e31528d23b35",
+  "reviewed_hash": "85b6930168b3",
   "symbols": {
     "applyPageToYDoc": {
       "purpose": "Reconcile a Page into an existing doc in one transaction while retaining stable section and nested CRDT identities.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="e31528d23b35" review_status="verified">
+<file_context path="server/shared/page-ydoc.ts" language="ts" blast_radius="high" current_hash="85b6930168b3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -149,7 +149,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - Schema: `meta` contains page fields other than sections; structured records are recursive Y.Maps and arrays are Y.Arrays whose record items retain independent CRDT identity. `sections` contains one stable Y.Map per section; each section's `content` record is nested rather than opaque.
 - Logical section order is ascending `sort_order` with physical Y.Array position only as a tie-breaker. Reorders update ordering registers and preserve each section Y.Map identity, allowing concurrent field edits to survive.
 - Stable-id nested record arrays reconcile each item Y.Map in place and store logical order in internal `__collab_order` registers. Primitive lists use identity-bearing internal wrapper maps whose IDs and values are hidden during materialization. Materialized primitive arrays carry those IDs on a non-enumerable global-symbol sidecar; dependency-free editor list helpers preserve it through index-based edits/deletes/splices, so deleting one equal duplicate cannot delete a concurrently edited sibling. Value/slot matching remains the fallback for callers without identity hints. Field reconciliation preserves ordering registers so an ordinary item edit does not race with a concurrent reorder.
-- `COLLAB_YDOC_SCHEMA_VERSION` is the browser/server compatibility constant. Change it together with room/session protocol and stored-document migration; do not duplicate the numeric version in client code.
+- `COLLAB_YDOC_SCHEMA_VERSION` is the browser/server compatibility constant. Schema v6 forces the stored-document rebuild that backfills stable IDs inside translated section lists. Change it together with room/session protocol and stored-document migration; do not duplicate the numeric version in client code.
 - `github_repo_name` is protected state and is excluded/removed from shared metadata; authenticated normalized-storage paths own it.
 - Determinism: undefined keys are omitted, null is preserved, nested arrays retain order, and `yDocToPage` reconstructs the plain Page shape without Zod coercion. All bulk writes occur in one transaction.
 - Quarantined sections (__quarantined + __rawSection) are NOT special-cased: iterating every own-enumerable key verbatim carries their extra keys through losslessly, keeping the save-layer hold-out symmetric.

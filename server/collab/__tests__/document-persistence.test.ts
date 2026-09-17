@@ -304,7 +304,51 @@ describe("loadOrHydrateYDoc: idempotence", () => {
 
     expect(rows.get(PAGE_ID)?.authority_epoch).toBe(4);
     expect(migrated.getMap("__collab_authority").get("epoch")).toBe(4);
-    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(5);
+    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(6);
+  });
+
+  it("rewrites a stored v5 document with stable translated-item IDs", async () => {
+    const fixture = makeRpcFullPage();
+    const appPage = rpcResponseToAppPage({ ...fixture, blog_posts: [] });
+    appPage.translations = {
+      es: {
+        sections: {
+          "sec-1": {
+            content: { items: [{ title: "Elemento traducido" }] },
+          },
+        },
+      },
+    };
+    const v5Doc = pageToYDoc(appPage);
+    v5Doc.getMap("__collab_authority").set("epoch", 7);
+    v5Doc.getMap("__collab_authority").set("schema_version", 5);
+    const { client, rows } = makeStatefulClient({});
+    rows.set(PAGE_ID, {
+      page_id: PAGE_ID,
+      ydoc: `\\x${Buffer.from(Y.encodeStateAsUpdate(v5Doc)).toString("hex")}`,
+      active: true,
+      authority_epoch: 7,
+    });
+
+    const migratedBytes = await loadOrHydrateYDoc(PAGE_ID, client);
+    const migrated = new Y.Doc();
+    Y.applyUpdate(migrated, migratedBytes);
+    const translatedItems = (
+      yDocToPage(migrated).translations as Record<string, {
+        sections: Record<string, { content: { items: Array<Record<string, unknown>> } }>;
+      }>
+    ).es?.sections["sec-1"]?.content.items;
+
+    expect(translatedItems).toEqual([
+      { id: expect.any(String), title: "Elemento traducido" },
+    ]);
+    expect(migrated.getMap("__collab_authority").get("epoch")).toBe(8);
+    expect(migrated.getMap("__collab_authority").get("schema_version")).toBe(6);
+    expect(rows.get(PAGE_ID)?.authority_epoch).toBe(8);
+    // A second load proves the repaired bytes were durably written and are no
+    // longer migrated again.
+    expect(await loadOrHydrateYDoc(PAGE_ID, client)).toEqual(migratedBytes);
+    expect(rows.get(PAGE_ID)?.authority_epoch).toBe(8);
   });
 });
 

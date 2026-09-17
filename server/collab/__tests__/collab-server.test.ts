@@ -82,7 +82,7 @@ describe("isValidPageId", () => {
 });
 
 describe("versioned collaboration rooms", () => {
-  it("rejects pre-v5 and future wire formats before authentication", async () => {
+  it("rejects pre-v6 and future wire formats before authentication", async () => {
     const { client, getUser } = makeClient({});
     const authenticate = makeAuthenticator(client);
 
@@ -423,7 +423,7 @@ describe("makeOnStoreDocument", () => {
     Y.applyUpdate(durable, update);
     expect(epoch).toBe(AUTHORITY_EPOCH);
     expect(durable.getMap("__collab_authority").get("epoch")).toBe(AUTHORITY_EPOCH);
-    expect(durable.getMap("__collab_authority").get("schema_version")).toBe(5);
+    expect(durable.getMap("__collab_authority").get("schema_version")).toBe(6);
   });
 
   it("projects the doc into the normalized rows AFTER persisting the binary (C4a)", async () => {
@@ -610,7 +610,7 @@ describe("protected Y.Doc authority metadata", () => {
   it("repairs the document and closes the client that changed it", async () => {
     const document = new Y.Doc();
     document.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
-    document.getMap("__collab_authority").set("schema_version", 5);
+    document.getMap("__collab_authority").set("schema_version", 6);
     document.getMap("__collab_authority").set("epoch", 999);
     const close = vi.fn();
 
@@ -1060,7 +1060,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(end).toHaveBeenCalledWith(JSON.stringify({
       ok: true,
       authorityEpoch: AUTHORITY_EPOCH,
-      schemaVersion: 5,
+      schemaVersion: 6,
     }));
   });
 
