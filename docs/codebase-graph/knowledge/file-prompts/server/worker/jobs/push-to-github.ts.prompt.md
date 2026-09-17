@@ -69,7 +69,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/index.ts (calls, medium)
+- <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/index.ts (imports, medium)
+- <- server/worker/jobs/generate-export.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -96,7 +98,6 @@ Do not swallow provider failures or mark a retryable attempt as permanently fail
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/push-to-github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Load authorized editor pages and cached lists while exposing original-data recovery for malformed loads.",
   "confidence": "verified",
-  "reviewed_hash": "6edacca13550",
+  "reviewed_hash": "a9595c706cac",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="6edacca13550" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" blast_radius="medium" current_hash="a9595c706cac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,7 +81,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Keep one editor store per mounted route. Auth gates data loading; list refresh errors surface visibly. Failed malformed loads offer original JSON download before retry.
-- Pass the surviving store to EditorErrorBoundary. Forward both render-function arguments (skipBackupRecovery and onBackupRecoveryResolved) to EditorLayout so recovery is skipped only after startup recovery is resolved, not merely after a retry. The loading branch unmounts the boundary during page loads, resetting recovery for the next page.
+- Pass the surviving store to EditorErrorBoundary. Forward both render-function arguments (skipBackupRecovery and onBackupRecoveryResolved) to EditorLayout so recovery is skipped only after startup recovery is resolved, not merely after a retry. The full-screen loading branch unmounts the boundary only on the INITIAL load, resetting recovery for the first page.
+- The full-screen `LoadingScreen` shows only for the initial load (`!isAuthChecked || (isPageLoading && !hasEverLoaded)`); once a page has loaded, subsequent switches keep EditorLayout mounted and pass `isSwitchingPage={isPageLoading}` so switching shows an in-content overlay instead of blanking the editor. `hasEverLoaded` latches on the `isPageLoading` true→false transition (via `wasPageLoadingRef`), NOT on `store.page`, because collab transiently empties the materialized page mid-switch — latching on `page` would reset and re-blank the editor.
 - `createEditorStore()` is called once per mount via `useRef` guard — this is THE store-lifetime contract. The store must NOT be re-created on re-render; all editor state lives in this single instance for the duration of the page visit.
 - Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
 - The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.

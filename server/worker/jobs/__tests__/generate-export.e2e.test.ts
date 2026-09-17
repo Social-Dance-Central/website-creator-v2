@@ -48,7 +48,6 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
 
 import { handleGenerateExport } from "../generate-export.js";
-import { handlePushToGitHub } from "../push-to-github.js";
 
 // ── Fixture: a realistic RpcFullPage with several populated sections ──────────
 
@@ -283,7 +282,10 @@ it("publishes a complete 1,000-image gallery through the real generator and loca
     new Response(init?.method === "HEAD" ? null : new Uint8Array([255, 216, 255, 217]), { headers: { "content-type": "image/jpeg" } }),
   );
   try {
-    await handleGenerateExport(jobId, ({ jobId: id, targetRepo, artifactKey }) => handlePushToGitHub(id, targetRepo, artifactKey));
+    // generate-export now pushes in-process (no R2 round-trip): the real
+    // handlePushToGitHub runs inline and, with EXPORT_LOCAL_DIR set, writes the
+    // repo to disk. The single job drives the status all the way to "done".
+    await handleGenerateExport(jobId);
     expect(updateJobStatusMock.mock.lastCall?.[1]).toBe("done");
     const repoDir = join(sinkDir, jobId, "github", "gallery-site");
     const fullPagePath = join(repoDir, "full-page.json");

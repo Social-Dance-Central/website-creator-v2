@@ -6,10 +6,10 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "c74301b3c4a3",
+  "reviewed_hash": "d883db1dda96",
   "symbols": {
     "job:generate-export": {
-      "purpose": "Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.",
+      "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
       "confidence": "verified"
     },
     "job:generate-image-variants": {
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "job:push-to-github": {
-      "purpose": "Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.",
+      "purpose": "DRAIN-ONLY queue (generate-export now pushes inline): finish any in-flight push jobs enqueued before deploy via the R2-artifact path; acknowledge permanent failures and rethrow retryable ones.",
       "confidence": "verified"
     },
     "job:transcode-video": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="c74301b3c4a3" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="d883db1dda96" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,7 +56,6 @@
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
-- -> server/shared/queue-policy.ts::queuePolicy (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
@@ -96,8 +95,8 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export — Generate exports, enqueue singleton artifact handoffs, acknowledge permanent failures, and rethrow retryable failures.
-- job:push-to-github — Publish artifact references or legacy inline files, acknowledge permanent failures, and rethrow retryable failures.
+- job:generate-export — Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.
+- job:push-to-github — DRAIN-ONLY queue (generate-export now pushes inline): finish any in-flight push jobs enqueued before deploy via the R2-artifact path; acknowledge permanent failures and rethrow retryable ones.
 - job:transcode-video — pg-boss worker for the 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss applies the queue's retry policy.
 - job:generate-image-variants — Process authorized image variants with explicit queue retry handling.
 <!-- AUTO:END endpoints -->
@@ -134,7 +133,7 @@ Old inline export payloads remain readable; old media jobs without authorization
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run `npx vitest run server/worker/__tests__/index.test.ts server/worker/__tests__/index.coverage.test.ts server/shared/__tests__/pg-boss-lifecycle.test.ts`.
 
-Cover stub mode, queue creation and policy updates, singleton push handoffs, retryable error propagation, permanent failure acknowledgement, dead-letter status persistence, readiness, startup connection retries and pool release, and graceful shutdown. Restore process signal listeners after each test so worker shutdown handlers do not leak into the test runner.
+Cover stub mode, queue creation and policy updates, the inline generate-export path (invoked with only the jobId, 1s poll interval, no push hand-off) plus the drain-only push-to-github handler, retryable error propagation, permanent failure acknowledgement, dead-letter status persistence, readiness, startup connection retries and pool release, and graceful shutdown. Restore process signal listeners after each test so worker shutdown handlers do not leak into the test runner.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -41,7 +41,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/services/export-artifact.ts (imports, medium)
 - <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/file-collector.ts (imports, medium)

@@ -64,9 +64,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
-- <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

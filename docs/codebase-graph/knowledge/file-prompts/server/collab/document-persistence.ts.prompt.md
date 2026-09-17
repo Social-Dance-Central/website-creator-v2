@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with monotonic schema upgrades, exact-byte migration CAS, and database-enforced epoch/schema write fences.",
   "confidence": "verified",
-  "reviewed_hash": "4b1276798476",
+  "reviewed_hash": "98f0ffe8385b",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="4b1276798476" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="98f0ffe8385b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - [fn] getYDocAuthorityEpoch (exported) — Read the persisted authority epoch carried alongside page content in the Y.Doc. [docstring]
 - [fn] prepareStoredUpdate — Decode a stored update, migrate schema-v1 opaque content/translations into nested CRDT maps when needed, attach the authority epoch, and return the ready full-state update. [verified]
 - [fn] getActiveYDocAuthorityEpoch (exported) — Read the currently active collaboration generation without activating an inactive page. [docstring]
+- [fn] resolveSessionAuthority (exported) — Resolve the room generation for the `/api/session` bootstrap WITHOUT loading and decoding the whole Y.Doc when it can be avoided. [docstring]
 - [fn] encodeBytea — Encode raw doc-state bytes to the PostgREST bytea input format (\x-prefixed hex) so supabase-js writes them as a real bytea value. [verified]
 - [fn] decodeBytea — Decode a bytea value read back from PostgREST (\x-prefixed hex string, or a Buffer/Uint8Array defensively) into raw bytes. [verified]
 - [fn] loadOrHydrateYDoc (exported) — Load an active stored Y.Doc, upgrading old schema versions, or normalize and hydrate from normalized rows before atomically establishing a new active authority epoch. [verified]
@@ -84,7 +85,6 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - <- server/collab/collab-server.ts::createCollabServer (calls, medium)
 - <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
 - <- server/collab/collab-server.ts::makeOnLoadDocument (calls, medium)
-- <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
@@ -102,7 +102,7 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. `activate_page_collaboration` locks the same page row as `save_full_page_v2` and compares the hydrated page revision before establishing a fresh epoch; the final re-select is authoritative under concurrent first opens.
 - `persistYDoc` uses `persist_page_ydoc`, constrained by `page_id`, `active=true`, authority epoch, and schema version; it must never upsert, because upsert would resurrect a document deactivated for rollback.
 - Load, authority lookup, activation/migration, and persistence requests all use the same operation abort signal. Do not create an independent timeout for each query in a multi-query load, which would multiply the caller's deadline.
-- Internal Y.Doc metadata carries both schema version and authority epoch and must match the database fence. Schema v6 rebuilds only older lineages; newer schemas fail closed. Every schema rebuild increments the epoch and atomically compares old bytes+epoch+schema before replacing them, so a same-epoch persist cannot be lost. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
+- Internal Y.Doc metadata carries both schema version and authority epoch and must match the database fence. Schema v6 rebuilds only older lineages; newer schemas fail closed. Every schema rebuild increments the epoch and atomically compares old bytes+epoch+schema before replacing them, so a same-epoch persist cannot be lost. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page. `resolveSessionAuthority` (the `/api/session` fast path) returns `{authorityEpoch, schemaVersion}` from the column when the row is `active` AND `schema_version === CURRENT_YDOC_SCHEMA_VERSION` — skipping the ydoc fetch/decode — and otherwise (cold or stale-schema) falls through to `loadOrHydrateYDoc` and reads the resulting epoch back from the authoritative bytes; the `active` gate is load-bearing because a deactivated row bumps its column epoch without touching the doc.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
 <!-- SEMANTIC:END invariants -->

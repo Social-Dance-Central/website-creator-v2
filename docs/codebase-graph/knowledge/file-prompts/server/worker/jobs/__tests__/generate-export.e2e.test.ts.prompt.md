@@ -20,7 +20,6 @@
 - server/shared/page-adapter.ts
 - server/test/supabase-mock.ts
 - server/worker/jobs/generate-export.ts
-- server/worker/jobs/push-to-github.ts
 <!-- AUTO:END covers -->
 </covers>
 
