@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "2f55dc55cfd8",
+  "reviewed_hash": "8fc4033218ed",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -91,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="2f55dc55cfd8" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="8fc4033218ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -142,6 +142,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - -> server/collab/document-persistence.ts::getYDocAuthorityEpoch (calls, medium)
 - -> server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - -> server/collab/document-persistence.ts::persistYDoc (calls, medium)
+- -> server/collab/document-persistence.ts::resolveSessionAuthority (calls, medium)
 - -> server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/collab/document-persistence.ts (imports, medium)
@@ -166,7 +167,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The authenticated `/api/session` bootstrap activates/loads the page and returns both authority epoch and Y.Doc schema before a provider opens a room. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
+- The authenticated `/api/session` bootstrap resolves the authority epoch + Y.Doc schema (via the injected `resolveSessionAuthority`, defaulting to the same-named `document-persistence` fn) before a provider opens a room. The warm path reads the epoch from the indexed `authority_epoch` column WITHOUT loading/decoding the whole Y.Doc; a cold or stale-schema page still falls through to a full hydrate/activate/migrate. This shape must be preserved — a stale-schema page MUST take the fallthrough or the client would receive a pre-migration epoch and loop reconnecting. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` SANITIZES rather than closes, and NEVER drops a legitimate frame — both failure modes were shipped and reverted. A thrown awareness hook makes Hocuspocus close the socket, and because the browser Y.Doc keeps its clientID across auto-reconnect a close loops into a connect→close→reconnect storm; and clients here emit MULTI-ID awareness frames as the steady state (a stable client ID plus a rotating one), so any "ambiguous ⇒ drop" heuristic drops every frame and the room never accumulates presence (empty collaborator banner). The hook therefore only strips client IDs owned by ANOTHER live connection (anti-hijack — a client can't overwrite a peer's presence) and OVERWRITES the client-supplied `user` on every remaining state with this connection's authenticated identity (anti-forge — a client can't present as a different user); it never throws and never drops a non-foreign state. It only delete()s or set()s keys already in the frame, so it can't add a meta-less key that would make `encodeAwarenessUpdate` throw. `derivePresenceList` dedupes by user id on the client, so the several client IDs one connection carries collapse to a single avatar. Deleting/replacing in the states map is honoured because Hocuspocus re-encodes the update from that map after the hook. Server-internal awareness writes with no connection context pass through.

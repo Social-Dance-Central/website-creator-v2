@@ -183,6 +183,58 @@ export async function getActiveYDocAuthorityEpoch(
 }
 
 /**
+ * Resolve the room generation for the `/api/session` bootstrap WITHOUT loading and
+ * decoding the whole Y.Doc when it can be avoided. The epoch the client needs to
+ * name its room (`pageId:epoch:vSCHEMA`) lives in the indexed `authority_epoch`
+ * column and is the same value the security-critical WS `onAuthenticate`/
+ * `onLoadDocument` checks already trust.
+ *
+ * Fast path (the common warm switch): an `active` row whose `schema_version` is
+ * current returns the column value directly — no `ydoc` bytea fetch, no decode.
+ *
+ * Slow path (cold page, or an active row on an OLDER schema): fall through to
+ * {@link loadOrHydrateYDoc}, which hydrates+activates a cold page and migrates a
+ * stale one (bumping the epoch). We MUST take this path for a stale-schema row —
+ * skipping it would hand the client a pre-migration epoch, and the post-migration
+ * generation would then be rejected by `onLoadDocument`, looping the reconnect.
+ * The epoch is read back from the authoritative bytes (a single decode, only on
+ * this rare path). `schemaVersion` is always current once this returns.
+ */
+export async function resolveSessionAuthority(
+  pageId: string,
+  client: SupabaseClient = createServiceRoleClient(),
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
+): Promise<{ authorityEpoch: number; schemaVersion: number }> {
+  assertValidPageId(pageId);
+  const result = await client
+    .from(PAGE_YDOC_TABLE)
+    .select("active, authority_epoch, schema_version")
+    .eq("page_id", pageId)
+    .abortSignal(signal)
+    .maybeSingle();
+  if (result.error) {
+    throw new Error(`Failed to read page_ydoc authority for ${pageId}: ${result.error.message}`);
+  }
+  const row = result.data as Pick<
+    PageYDocRow,
+    "active" | "authority_epoch" | "schema_version"
+  > | null;
+  if (row?.active && row.schema_version === CURRENT_YDOC_SCHEMA_VERSION) {
+    if (!Number.isSafeInteger(row.authority_epoch) || row.authority_epoch < 1) {
+      throw new Error(`Invalid page_ydoc authority epoch for ${pageId}`);
+    }
+    return { authorityEpoch: row.authority_epoch, schemaVersion: CURRENT_YDOC_SCHEMA_VERSION };
+  }
+  const bytes = await loadOrHydrateYDoc(pageId, client, signal);
+  const snapshot = new Y.Doc();
+  Y.applyUpdate(snapshot, bytes);
+  return {
+    authorityEpoch: getYDocAuthorityEpoch(snapshot),
+    schemaVersion: CURRENT_YDOC_SCHEMA_VERSION,
+  };
+}
+
+/**
  * Encode raw doc-state bytes to the PostgREST `bytea` input format (`\x`-prefixed
  * hex), so `@supabase/supabase-js` writes them as a real bytea value.
  */

@@ -1267,6 +1267,10 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
   const requestDeps = () => ({
     authorizePage: okAuthorize,
     getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+    resolveSessionAuthority: async () => ({
+      authorityEpoch: AUTHORITY_EPOCH,
+      schemaVersion: 6,
+    }),
     load: async () => {
       const doc = new Y.Doc();
       doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
@@ -1347,6 +1351,44 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     }));
   });
 
+  it("resolves the session generation without loading the whole Y.Doc on the warm path", async () => {
+    const load = vi.fn(async () => {
+      throw new Error("session must not decode the full Y.Doc on the warm path");
+    });
+    const resolveSessionAuthority = vi.fn(async () => ({
+      authorityEpoch: AUTHORITY_EPOCH,
+      schemaVersion: 6,
+    }));
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      load,
+      resolveSessionAuthority,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer good",
+        url: `${SESSION_PATH}?pageId=${PAGE_ID}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(resolveSessionAuthority).toHaveBeenCalledWith(PAGE_ID, expect.anything());
+    expect(load).not.toHaveBeenCalled();
+    expect(getStatus()).toBe(200);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({
+      ok: true,
+      authorityEpoch: AUTHORITY_EPOCH,
+      schemaVersion: 6,
+    }));
+  });
+
   it("rate-limits repeated session bootstrap before repeating authorization work", async () => {
     const authorizePage = vi.fn(okAuthorize);
     const limiter = createFixedWindowRateLimiter({ max: 1 });
@@ -1419,7 +1461,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     const dependencies = requestDeps();
     const onRequest = makeOnRequest({
       ...dependencies,
-      load: async () => { throw new Error("database unavailable"); },
+      resolveSessionAuthority: async () => { throw new Error("database unavailable"); },
       persist: vi.fn<PersistDocumentFn>(async () => {}),
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
       allowedOrigins: new Set([ALLOWED_ORIGIN]),
