@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "2a68b1be7759",
+  "reviewed_hash": "b54eb06c9aac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="2a68b1be7759" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="b54eb06c9aac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,9 +71,14 @@
   single-image time ~1.7× with BYTE-IDENTICAL output. A raw-buffer decode would
   be faster still but drops colour management and shifts the result (dssim ≈ 1e-3,
   same order as the CF-vs-ours delta) — DELIBERATELY avoided, do not "optimize"
-  into it. `mediaObjectExists` checks and `putMediaObject` writes are also batched
-  via `Promise.all`. (Per-image parallelism raises core/RAM pressure — hold each
-  full-res decode in memory; balance against `VARIANT_WORKER_CONCURRENCY`.)
+  into it. `mediaObjectExists` checks and `putMediaObject` writes run in chunked
+  batches of `IO_BATCH_SIZE` (6), NOT one unbounded `Promise.all`: a single image
+  plans up to 21 writes, and firing them all at once (× `VARIANT_WORKER_CONCURRENCY`
+  pollers × replicas) saturated the R2 client's socket pool so new connections
+  couldn't be dialed inside the connect timeout (smithy "did not establish a
+  connection" TimeoutError). Keep the fan-out bounded. (Per-image parallelism raises
+  core/RAM pressure — hold each full-res decode in memory; balance against
+  `VARIANT_WORKER_CONCURRENCY`.)
 - Writes EVERY lossy ladder rung key in BOTH formats — a tuned WebP
   (`.webp({ quality: webpQualityForWidth(w), smartSubsample: true, effort: 5 })`)
   AND an AVIF (`.avif({ quality: avifQualityForWidth(w), effort: AVIF_EFFORT (3),

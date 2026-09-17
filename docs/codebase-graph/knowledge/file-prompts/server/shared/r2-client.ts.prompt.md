@@ -6,7 +6,7 @@
   "path": "server/shared/r2-client.ts",
   "purpose": "Reuse S3 clients with bounded connection and request timeouts for media and exports.",
   "confidence": "verified",
-  "reviewed_hash": "70627e7e050a",
+  "reviewed_hash": "c52bb04d9fd4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-client.ts" language="ts" blast_radius="medium" current_hash="70627e7e050a" review_status="verified">
+<file_context path="server/shared/r2-client.ts" language="ts" blast_radius="medium" current_hash="c52bb04d9fd4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,7 +56,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Memoize by endpoint and credentials. Use path-style S3, three SDK attempts, five-second connect timeout and 30-second request timeout.
+Memoize by endpoint and credentials. Use path-style S3, three SDK attempts, and an explicit NodeHttpHandler whose keep-alive HTTPS agent (maxSockets 64) reuses warm connections across upload bursts. Ten-second connect timeout and 30-second request timeout (throwOnRequestTimeout).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
