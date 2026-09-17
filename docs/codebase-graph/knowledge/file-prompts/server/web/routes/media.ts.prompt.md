@@ -6,7 +6,7 @@
   "path": "server/web/routes/media.ts",
   "purpose": "Authorize page-scoped media uploads, sanitized SVG uploads, deletion, processing, and maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "11326172dc57",
+  "reviewed_hash": "6da757061d48",
   "symbols": {
     "deriveMigrationFilename": {
       "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "POST /api/v1/migrate-media-to-r2": {
-      "purpose": "Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal",
+      "purpose": "Fetch-and-copy external URLs into the page prefix, then best-effort enqueue generate-image-variants for the migrated raster keys (mirrors the upload path so migrated images get precomputed variants, never fatal): requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal",
       "confidence": "verified"
     },
     "POST /api/v1/transcode-video": {
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="11326172dc57" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" blast_radius="high" current_hash="6da757061d48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -128,7 +128,7 @@ R2 is the sole upload store. Missing configuration returns configured:false for 
 - POST /api/v1/transcode-video — Enqueue an in-place transcode: requireAuth → uploadLimiter → authorizeOwnership → validated(transcodeVideoSchema); the resolved key must belong to the page (404) and look like a video (400)
 - POST /api/v1/generate-image-variants — Enqueue a generate-image-variants job for every raster key owned by the page, in one batched enqueueMany() round-trip: requireAuth → uploadLimiter → authorizeOwnership → validated(generateVariantsSchema); non-R2/non-raster URLs dropped
 - POST /api/v1/cleanup-page-media — Bulk-delete the page's whole R2 subtree: requireAuth → requireAdmin → authorizeOwnership → validated(cleanupPageMediaSchema)
-- POST /api/v1/migrate-media-to-r2 — Fetch-and-copy external URLs into the page prefix: requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
+- POST /api/v1/migrate-media-to-r2 — Fetch-and-copy external URLs into the page prefix, then best-effort enqueue generate-image-variants for the migrated raster keys (mirrors the upload path so migrated images get precomputed variants, never fatal): requireAuth → requireAdmin → uploadLimiter → authorizeOwnership → validated(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
