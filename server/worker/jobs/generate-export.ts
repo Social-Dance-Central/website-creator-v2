@@ -1,37 +1,21 @@
 import { createClient } from "@supabase/supabase-js";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { getR2Client } from "../../shared/r2-client.js";
 import { getLogger } from "../../shared/logger.js";
 import { exportPageRepositorySchema, githubRepositoryNameSchema } from "../../shared/github-repository.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { NonRetryableJobError, isNonRetryableJobError, userFacingJobError } from "../../shared/job-errors.js";
-import { generateWebapp, isR2Configured } from "../services/webapp-generator.js";
-import { createExportArtifact } from "../services/export-artifact.js";
+import { generateWebapp } from "../services/webapp-generator.js";
 import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
+import { handlePushToGitHub } from "./push-to-github.js";
+import type { ExportFile } from "../services/export-file.js";
 import {
   rpcResponseToAppPage,
   serializeFullPageExport,
   type RpcFullPage,
 } from "../../shared/page-adapter.js";
-import type { InMemoryFile, DiskFile } from "../../shared/types.js";
-
-/** Payload handed to the push-to-github queue when a target repo is set. */
-export interface PushToGitHubPayload {
-  jobId: string;
-  targetRepo: string;
-  artifactKey: string;
-}
-
-/**
- * Enqueue callback injected by the worker so this job reuses the worker's
- * already-open pg-boss pool rather than opening its own (which would stack a
- * second pool of Postgres connections on top of the worker's, against a small
- * session pooler — see server/worker/index.ts).
- */
-export type EnqueuePushToGitHub = (payload: PushToGitHubPayload) => Promise<unknown>;
 
 // ── Supabase service client ───────────────────────────────────────────────────
 
@@ -42,109 +26,17 @@ function getSupabaseServiceClient() {
   return createClient(url, key);
 }
 
-// ── R2 availability check ─────────────────────────────────────────────────────
-// The single source of truth lives in webapp-generator.ts (isR2Configured /
-// shouldEmbedMedia) so the sink decision here and the media-embedding decision
-// there can never disagree: when R2 is configured the generator does NOT embed
-// media and the exported site keeps pointing at R2 URLs, so the upload below is
-// the only thing that makes those URLs resolve.
-
-// ── File streaming ────────────────────────────────────────────────────────────
-
-/**
- * Content-Type for an exported object, keyed off its extension.
- *
- * ONE table for both the in-memory text files and the on-disk media files —
- * they used to have separate inline ladders that disagreed (the text ladder
- * emitted the invalid `image/jpg` for `.jpg`, which some CDNs pass through
- * verbatim). Anything unrecognized falls back to `application/octet-stream`.
- */
-export function contentTypeForPath(path: string): string {
-  const ext = path.toLowerCase().split(".").pop() ?? "";
-  switch (ext) {
-    case "html": return "text/html";
-    case "css": return "text/css";
-    case "js":
-    case "mjs": return "application/javascript";
-    case "json": return "application/json";
-    case "xml": return "application/xml";
-    case "ts":
-    case "tsx":
-    case "txt": return "text/plain";
-    case "jpg":
-    case "jpeg": return "image/jpeg";
-    case "png": return "image/png";
-    case "webp": return "image/webp";
-    case "gif": return "image/gif";
-    case "svg": return "image/svg+xml";
-    case "ico": return "image/x-icon";
-    case "mp4": return "video/mp4";
-    case "webm": return "video/webm";
-    default: return "application/octet-stream";
-  }
-}
-
-/**
- * Stream a single InMemoryFile to R2 (or log path if R2 unavailable).
- * Returns the R2 key on success.
- */
-async function uploadFileToR2(
-  jobId: string,
-  file: InMemoryFile,
-): Promise<string> {
-  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
-
-  const client = getR2Client(env.R2_ENDPOINT, env.R2_ACCESS_KEY, env.R2_SECRET_KEY);
-
-  const key = `exports/${jobId}/${file.path}`;
-  const body =
-    file.encoding === "base64"
-      ? Buffer.from(file.content, "base64")
-      : Buffer.from(file.content, "utf8");
-
-  await client.send(
-    new PutObjectCommand({
-      Bucket: env.R2_EXPORTS_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentTypeForPath(file.path),
-    }),
-  );
-
-  return key;
-}
-
-/**
- * Upload a DiskFile (binary media) to R2.
- */
-async function uploadDiskFileToR2(
-  jobId: string,
-  file: DiskFile,
-): Promise<string> {
-  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
-  const { readFileSync } = await import("node:fs");
-
-  const client = getR2Client(env.R2_ENDPOINT, env.R2_ACCESS_KEY, env.R2_SECRET_KEY);
-
-  const key = `exports/${jobId}/${file.path}`;
-  const body = readFileSync(file.diskPath);
-  await client.send(
-    new PutObjectCommand({
-      Bucket: env.R2_EXPORTS_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentTypeForPath(file.path),
-    }),
-  );
-
-  return key;
-}
+// ── Media handling ────────────────────────────────────────────────────────────
+// The R2/media single source of truth lives in webapp-generator.ts
+// (isR2Configured / shouldEmbedMedia): when R2 is configured the generator does
+// NOT embed media and the exported site keeps pointing at existing R2/CDN URLs,
+// so `result.mediaFiles` is empty in production and only non-R2/local runs embed
+// binary media into the pushed repo.
 
 // ── Main handler ──────────────────────────────────────────────────────────────
 
 export async function handleGenerateExport(
   jobId: string,
-  enqueuePushToGitHub?: EnqueuePushToGitHub,
 ): Promise<void> {
   getLogger().info("starting generate-export job");
 
@@ -152,6 +44,13 @@ export async function handleGenerateExport(
 
   // 1. Update status → generating
   await updateJobStatus(jobId, "generating");
+
+  // Hoisted so the inline push (below, after the temp dir is cleaned) can see the
+  // generation result. `pushFiles` is fully materialised in memory INSIDE the try
+  // — including media bytes read off disk — so cleaning `exportDir` in `finally`
+  // never races the push.
+  let targetRepo: string | null = null;
+  let pushFiles: ExportFile[] | null = null;
 
   try {
     const supabase = getSupabaseServiceClient();
@@ -189,7 +88,7 @@ export async function handleGenerateExport(
         `Export job ${jobId} has an invalid target repository: ${parsedTargetRepo.error.message}`,
       );
     }
-    const targetRepo = parsedTargetRepo ? parsedTargetRepo.data : null;
+    targetRepo = parsedTargetRepo ? parsedTargetRepo.data : null;
     if (!userId) {
       throw new NonRetryableJobError(`Export job ${jobId} is missing user_id`);
     }
@@ -289,95 +188,45 @@ export async function handleGenerateExport(
       "generated files",
     );
 
-    // 7. Sink the generated files.
-    //    Precedence: local filesystem mock (EXPORT_LOCAL_DIR) → R2. Missing durable storage is an error.
-    const uploadedKeys: string[] = [];
+    // 7. Optional local sink (EXPORT_LOCAL_DIR) writes the whole site to disk for
+    //    dev inspection. Production keeps the files in memory and hands them
+    //    straight to the inline push below — no R2 staging round-trip.
     const localSinkDir = getLocalSinkDir();
     let localSiteDir: string | undefined;
-
     if (localSinkDir) {
-      // Local sink: mock R2 by writing the whole site to disk for inspection.
       localSiteDir = join(localSinkDir, jobId, "site");
       const written = writeGeneratedFilesToLocalDir(localSiteDir, repositoryFiles, result.mediaFiles);
-      uploadedKeys.push(...repositoryFiles.map((f) => f.path));
-      getLogger().info(
-        { fileCount: written, dir: localSiteDir },
-        "local sink: wrote files",
-      );
-    } else if (isR2Configured()) {
-      getLogger().info({ fileCount: repositoryFiles.length }, "uploading files to R2");
-
-      const BATCH_SIZE = 10;
-      for (let i = 0; i < repositoryFiles.length; i += BATCH_SIZE) {
-        const batch = repositoryFiles.slice(i, i + BATCH_SIZE);
-        await Promise.all(
-          batch.map(async (file) => {
-            try {
-              const key = await uploadFileToR2(jobId, file);
-              uploadedKeys.push(key);
-            } catch (err) {
-              getLogger().error({ err, path: file.path }, "failed to upload file");
-              throw err;
-            }
-          }),
-        );
-      }
-
-      if (result.mediaFiles.length > 0) {
-        getLogger().info(
-          { fileCount: result.mediaFiles.length },
-          "uploading media files to R2",
-        );
-        for (let offset = 0; offset < result.mediaFiles.length; offset += BATCH_SIZE) {
-          await Promise.all(result.mediaFiles.slice(offset, offset + BATCH_SIZE).map(async file => {
-            const key = await uploadDiskFileToR2(jobId, file);
-            uploadedKeys.push(key);
-          }));
-        }
-      }
-
-      getLogger().info({ fileCount: uploadedKeys.length }, "uploaded files to R2");
-    } else {
-      throw new Error("Export storage is not configured");
+      getLogger().info({ fileCount: written, dir: localSiteDir }, "local sink: wrote files");
     }
 
-    // 8. Update status → generated with manifest
-    const manifest: Record<string, unknown> = {
-      fileCount: result.files.length,
-      mediaFileCount: result.mediaFiles.length,
-      uploadedKeys,
-      errors: result.errors ?? [],
-      ...(localSiteDir ? { localSiteDir } : {}),
-    };
-
-    await updateJobStatus(jobId, "generated", { result: manifest });
-    getLogger().info("job generated successfully");
-
-    // 9. If a target repo is set, hand off to the push-to-github job.
-    //    Otherwise `generated` is the terminal success state.
     if (targetRepo) {
-      const artifactKey = await createExportArtifact(
-        jobId,
-        repositoryFiles,
-        result.mediaFiles,
-      );
-      if (enqueuePushToGitHub) {
-        // Reuse the worker's shared pg-boss pool (no per-job connection).
-        await enqueuePushToGitHub({ jobId, targetRepo, artifactKey });
-        getLogger().info(
-          { targetRepo, artifactKey },
-          "enqueued push-to-github",
-        );
-      } else {
-        // No enqueue function injected (shouldn't happen in the worker runtime).
-        // Fail loudly rather than silently dropping the repo hand-off.
-        getLogger().error(
-          { targetRepo },
-          "job has target repo but no enqueue function was provided — push-to-github not enqueued",
-        );
-        throw new Error("Publish queue handoff is unavailable");
-      }
+      // Materialise the full push payload in memory NOW, while exportDir still
+      // exists: text files (mapping InMemoryFile's "utf8" tag to ExportFile's
+      // "utf-8") plus any embedded media read off disk as base64. In production
+      // mediaFiles is empty (R2 keeps the URLs); it is only non-empty for
+      // local/no-R2 runs that embed binary media into the repo.
+      pushFiles = [
+        ...repositoryFiles.map((f): ExportFile => ({
+          path: f.path,
+          content: f.content,
+          encoding: f.encoding === "base64" ? "base64" : "utf-8",
+        })),
+        ...result.mediaFiles.map((m): ExportFile => ({
+          path: m.path,
+          content: readFileSync(m.diskPath).toString("base64"),
+          encoding: "base64",
+        })),
+      ];
+      getLogger().info({ fileCount: pushFiles.length }, "generated files ready for push");
     } else {
+      // No target repo → `generated` is the terminal success state.
+      const manifest: Record<string, unknown> = {
+        fileCount: result.files.length,
+        mediaFileCount: result.mediaFiles.length,
+        errors: result.errors ?? [],
+        ...(localSiteDir ? { localSiteDir } : {}),
+      };
+      await updateJobStatus(jobId, "generated", { result: manifest });
       getLogger().info("job has no target repo — done at generated");
     }
   } catch (error) {
@@ -402,5 +251,15 @@ export async function handleGenerateExport(
     throw error;
   } finally {
     rmSync(exportDir, { recursive: true, force: true });
+  }
+
+  // 8. Generation succeeded. When a repo is targeted, push in-process — the files
+  //    never round-trip through R2. handlePushToGitHub owns the pushing→done and
+  //    failure status transitions plus its own user-safe error messages (e.g. the
+  //    public-repo block), so it runs OUTSIDE the try above to avoid the
+  //    generation catch clobbering them. A push failure propagates so pg-boss
+  //    retries the whole job — regenerating from the DB is cheap and idempotent.
+  if (targetRepo && pushFiles) {
+    await handlePushToGitHub(jobId, targetRepo, pushFiles);
   }
 }

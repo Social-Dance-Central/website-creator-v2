@@ -15,7 +15,7 @@ vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().m
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NonRetryableJobError } from "../../shared/job-errors.js";
-import { queuePolicy, queueRowPolicy } from "../../shared/queue-policy.js";
+import { queueRowPolicy } from "../../shared/queue-policy.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -276,26 +276,25 @@ describe("worker/index: full mode (valid env)", () => {
     expect(queueRowPolicy("generate-export").policy).toBe("standard");
   });
 
-  // The `short` queue policy is inert without a singletonKey — worse, its unique
-  // index keys on COALESCE(singleton_key, ''), so a keyless send would collapse
-  // every queued push onto one slot.
-  it("hands off to push-to-github with the shared policy and a per-job singletonKey", async () => {
+  // generate-export now pushes INLINE (see generate-export.ts) — it no longer
+  // enqueues a separate push-to-github hand-off — and polls faster than the 2s
+  // default to cut enqueue→start latency.
+  it("runs generate-export inline (no push hand-off) and polls at 1s", async () => {
     await import("../index.js");
     await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
     const call = pgBossWorkMock.mock.calls.find((c) => c[0] === "generate-export");
-    const handler = call?.[1] as (jobs: { data: unknown }[]) => Promise<void>;
-    handleGenerateExportMock.mockImplementationOnce(
-      async (_jobId: string, enqueue: (payload: unknown) => Promise<unknown>) => {
-        await enqueue({ jobId: "job-1", targetRepo: "repo", artifactKey: "k" });
-      },
-    );
+    expect(call?.[1]).toMatchObject({ pollingIntervalSeconds: 1 });
+    const handler = call?.[call.length - 1] as (jobs: { data: unknown }[]) => Promise<void>;
     await handler([{ data: { jobId: "job-1" } }]);
 
-    expect(pgBossSendMock).toHaveBeenCalledWith(
+    // Invoked with only the jobId — no injected enqueue callback anymore.
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("job-1");
+    // Nothing is sent to the push-to-github queue from the generate path.
+    expect(pgBossSendMock).not.toHaveBeenCalledWith(
       "push-to-github",
-      { jobId: "job-1", targetRepo: "repo", artifactKey: "k" },
-      { ...queuePolicy("push-to-github"), singletonKey: "job-1" },
+      expect.anything(),
+      expect.anything(),
     );
   });
 
@@ -321,9 +320,10 @@ describe("worker/index: full mode (valid env)", () => {
     await import("../index.js");
     await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
     handleGenerateExportMock.mockRejectedValue(new Error("generate failed"));
-    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
+    const call = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export");
+    const handler = call?.[call.length - 1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "test-job-id" } }])).rejects.toThrow("generate failed");
-    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id", expect.any(Function));
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id");
   });
 
   it("propagates push failures to pg-boss for retry", async () => {
@@ -339,7 +339,8 @@ describe("worker/index: full mode (valid env)", () => {
     await import("../index.js");
     await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
     handleGenerateExportMock.mockRejectedValue(new NonRetryableJobError("Export authorization denied"));
-    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export")?.[1] as (jobs: unknown[]) => Promise<void>;
+    const call = pgBossWorkMock.mock.calls.find(c => c[0] === "generate-export");
+    const handler = call?.[call.length - 1] as (jobs: unknown[]) => Promise<void>;
     await expect(handler([{ data: { jobId: "test-job-id" } }])).resolves.toBeUndefined();
     expect(handleGenerateExportMock).toHaveBeenCalledTimes(1);
   });
