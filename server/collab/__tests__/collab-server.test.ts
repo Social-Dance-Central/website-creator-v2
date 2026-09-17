@@ -1159,6 +1159,39 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, version: 5 }));
   });
 
+  it("flushes the durable document when no collaboration socket is active", async () => {
+    const durable = new Y.Doc();
+    durable.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    durable.getMap("page").set("title", "Durable inactive page");
+    const load = vi.fn(async () => Y.encodeStateAsUpdate(durable));
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const project = vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 6 }));
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      load,
+      persist,
+      project,
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+    const inactiveInstance = {
+      documents: new Map(),
+    } as unknown as Hocuspocus<CollabContext>;
+
+    await expect(onRequest({
+      request: makeRequest({ origin: ALLOWED_ORIGIN, authorization: "Bearer good" }),
+      response,
+      instance: inactiveInstance,
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(200);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, version: 6 }));
+    expect(load).toHaveBeenCalledWith(PAGE_ID, expect.any(AbortSignal));
+    expect(persist).toHaveBeenCalledOnce();
+    expect(project.mock.calls[0]![1].getMap("page").get("title"))
+      .toBe("Durable inactive page");
+  });
+
   it("POST from a disallowed origin gets NO Access-Control-Allow-Origin header, response still written (fail closed)", async () => {
     const onRequest = makeOnRequest({
       ...requestDeps(),

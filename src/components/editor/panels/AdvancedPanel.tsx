@@ -37,7 +37,7 @@ import {
   flushPageGithubRepository,
   getPageGithubRepository,
   reloadPageGithubRepository,
-  setPageGithubRepository,
+  revertPageGithubRepository,
   stagePageGithubRepository,
 } from "@/lib/supabase/queries";
 import { toast } from "sonner";
@@ -56,10 +56,12 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const collabMode = isCollabEditor(storeApi);
   const userId = useAuthStore((state) => state.user?.id ?? "");
   const [protectedRepository, setProtectedRepository] = useState("");
+  const [repositoryError, setRepositoryError] = useState<string | null>(null);
   useEffect(() => {
     if (!collabMode || !userId) return;
     let active = true;
     setProtectedRepository("");
+    setRepositoryError(null);
     void getPageGithubRepository(userId, page.id)
       .then((name) => {
         if (!active) return;
@@ -81,6 +83,36 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);
+  const persistProtectedRepository = (name: string): void => {
+    const save = userId
+      ? flushPageGithubRepository(userId, page.id)
+      : Promise.reject(new Error("Not authenticated"));
+    void save.then(() => {
+      setRepositoryError(null);
+    }).catch(async (error: unknown) => {
+      const message = error instanceof Error ? error.message : "Please try again.";
+      setRepositoryError(message);
+      toast.error("Couldn't save the repository setting", { description: message });
+      try {
+        if (!userId) return;
+        const current = await reloadPageGithubRepository(userId, page.id, name);
+        setProtectedRepository(current);
+      } catch {
+        // Keep the durable draft visible when the baseline refresh also fails.
+      }
+    });
+  };
+  const revertProtectedRepository = (): void => {
+    if (!userId) return;
+    void revertPageGithubRepository(userId, page.id).then((persisted) => {
+      setProtectedRepository(persisted);
+      setRepositoryError(null);
+    }).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : "Please try again.";
+      setRepositoryError(message);
+      toast.error("Couldn't reload the repository setting", { description: message });
+    });
+  };
 
   return (
     <>
@@ -98,29 +130,18 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             ? (updates) => {
               const name = updates.github_repo_name ?? "";
               setProtectedRepository(name);
-              if (userId) stagePageGithubRepository(userId, page.id, name);
+              setRepositoryError(null);
+              if (userId && !stagePageGithubRepository(userId, page.id, name)) {
+                setRepositoryError("This draft could not be stored in the browser. Saving it now…");
+                persistProtectedRepository(name);
+              }
             }
             : updatePage,
           repoStatus,
-          (name) => {
-            const save = collabMode
-              ? userId
-                ? flushPageGithubRepository(userId, page.id)
-                : Promise.reject(new Error("Not authenticated"))
-              : setPageGithubRepository(page.id, name);
-            void save.catch(async (error: unknown) => {
-              toast.error("Couldn't save the repository setting", {
-                description: error instanceof Error ? error.message : "Please try again.",
-              });
-              try {
-                if (!userId) return;
-                const current = await reloadPageGithubRepository(userId, page.id, name);
-                setProtectedRepository(current);
-              } catch {
-                // Keep the draft visible when even the authoritative reload fails.
-              }
-            });
-          },
+          collabMode ? persistProtectedRepository : undefined,
+          collabMode ? repositoryError : null,
+          collabMode ? () => { persistProtectedRepository(protectedRepository); } : undefined,
+          collabMode ? revertProtectedRepository : undefined,
         )}
 
         {buildTrackingSettingsGroups(page, updatePage)}

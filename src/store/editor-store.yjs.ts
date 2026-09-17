@@ -64,6 +64,7 @@ import {
   clearQuarantinedOfflineUpdate,
   loadLatestQuarantinedOfflineUpdate,
   loadOfflineUpdate,
+  OFFLINE_STORAGE_TIMEOUT_MS,
   offlineDocumentKey,
   quarantineOfflineUpdate,
   saveOfflineUpdate,
@@ -575,13 +576,58 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 ysections.toArray().map((sy, index) => [String(sy.get("id")), { sy, index }]),
               );
               const desiredIds = new Set(arr.map((section) => section.id));
+              const liveSurvivorIds = (live.sections ?? [])
+                .map((section) => section.id)
+                .filter((id) => desiredIds.has(id));
+              const desiredSurvivorIds = arr
+                .map((section) => section.id)
+                .filter((id) => existing.has(id));
+              const preservesSurvivorOrder = liveSurvivorIds.length === desiredSurvivorIds.length
+                && liveSurvivorIds.every((id, index) => id === desiredSurvivorIds[index]);
+              const desiredOrders = arr.map((section, index) => {
+                const entry = existing.get(section.id);
+                return entry && preservesSurvivorOrder
+                  ? toOrder(entry.sy.get("sort_order"), entry.index)
+                  : entry
+                    ? index
+                    : undefined;
+              });
+              if (preservesSurvivorOrder) {
+                // Whole-page maintenance operations often clone every section.
+                // Allocate ranks only for genuinely new maps and leave survivor
+                // registers untouched so an unrelated concurrent reorder wins.
+                for (let start = 0; start < desiredOrders.length;) {
+                  if (desiredOrders[start] !== undefined) {
+                    start += 1;
+                    continue;
+                  }
+                  let end = start;
+                  while (end < desiredOrders.length && desiredOrders[end] === undefined) end += 1;
+                  const count = end - start;
+                  const lower = start > 0 ? desiredOrders[start - 1] : undefined;
+                  const upper = end < desiredOrders.length ? desiredOrders[end] : undefined;
+                  for (let offset = 0; offset < count; offset += 1) {
+                    desiredOrders[start + offset] = lower !== undefined && upper !== undefined && upper > lower
+                      ? lower + ((upper - lower) * (offset + 1)) / (count + 1)
+                      : lower !== undefined
+                        ? lower + offset + 1
+                        : upper !== undefined
+                          ? upper - count + offset
+                          : offset;
+                  }
+                  start = end;
+                }
+              }
               const deleteIndexes = [...existing.entries()]
                 .filter(([id]) => !desiredIds.has(id))
                 .map(([, entry]) => entry.index)
                 .sort((a, b) => b - a);
               for (const index of deleteIndexes) ysections.delete(index, 1);
               for (const [index, nextSection] of arr.entries()) {
-                const section = { ...nextSection, sort_order: index } as Section;
+                const section = {
+                  ...nextSection,
+                  sort_order: desiredOrders[index] ?? index,
+                } as Section;
                 const current = existing.get(section.id)?.sy;
                 if (current) syncSectionYMap(current, section);
                 else ysections.push([sectionToYMap(section)]);
@@ -635,11 +681,21 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   ymeta.observeDeep(handleChange);
 
   let offlineKey: string | null = null;
+  let offlineWritesBlocked = false;
+  let offlineWriteDeferred = false;
   const persistCurrentDocOffline = (): Promise<void> =>
-    offlineKey
+    offlineWritesBlocked
+      ? Promise.reject(new Error("Offline recovery must be resolved before this draft can be replaced"))
+      : offlineKey
       ? saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc), authorityEpoch(doc))
       : Promise.resolve();
   const handleDocUpdate = (_update: Uint8Array, origin: unknown): void => {
+    if (origin === LOCAL_ORIGIN || origin === undoManager) {
+      if (offlineWritesBlocked) {
+        offlineWriteDeferred = true;
+        return;
+      }
+    }
     if (offlineKey && (origin === LOCAL_ORIGIN || origin === undoManager)) {
       void persistCurrentDocOffline().catch(() => undefined);
     }
@@ -789,7 +845,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabPageId = pageId;
         collabAuthorityEpoch = session.authorityEpoch;
         const nextOfflineKey = offlineDocumentKey(user?.id, pageId);
-        offlineKey = nextOfflineKey;
+        offlineKey = null;
+        // Do not reuse the live key until its existing record has been checked
+        // against the server generation. Otherwise one edit during initial sync
+        // can overwrite the only recoverable stale-generation snapshot.
+        offlineWritesBlocked = true;
+        offlineWriteDeferred = false;
         setCollab({
           status: "connecting",
           authorityEpoch: session.authorityEpoch,
@@ -809,22 +870,24 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // into the fresh page before the epoch conflict can be observed.
         let pendingOffline: OfflineDocumentRecord | null = null;
         let quarantinedOffline: QuarantinedOfflineDocumentRecord | null = null;
-        try {
-          [pendingOffline, quarantinedOffline] = await withTimeout(
-            Promise.all([
-              loadOfflineUpdate(nextOfflineKey),
-              loadLatestQuarantinedOfflineUpdate(nextOfflineKey),
-            ]),
-            remainingConnectMs(),
-          );
-          if (generation !== connectGeneration) return;
-        } catch {
-          // IndexedDB availability must never prevent the online editor loading.
+        const recoveryReadBudget = remainingConnectMs();
+        const [pendingResult, quarantineResult] = await Promise.allSettled([
+          withTimeout(loadOfflineUpdate(nextOfflineKey), recoveryReadBudget),
+          withTimeout(loadLatestQuarantinedOfflineUpdate(nextOfflineKey), recoveryReadBudget),
+        ]);
+        if (generation !== connectGeneration) return;
+        const pendingReadSucceeded = pendingResult.status === "fulfilled";
+        if (pendingReadSucceeded) pendingOffline = pendingResult.value;
+        if (quarantineResult.status === "fulfilled") {
+          quarantinedOffline = quarantineResult.value;
         }
         if (generation !== connectGeneration) return;
+        offlineKey = nextOfflineKey;
 
-        const exposeQuarantinedDraft = (
-          record: QuarantinedOfflineDocumentRecord,
+        const exposeRecoverableDraft = (
+          record: OfflineDocumentRecord,
+          quarantinedAt: number,
+          discard: () => void,
         ): void => {
           if (generation !== connectGeneration) return;
           setCollab({
@@ -832,27 +895,61 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             saveHealthReason: "stale-offline-draft",
             error: "An offline draft belongs to an older collaboration session and is available to download.",
             staleDraft: {
-              quarantinedAt: record.quarantinedAt,
+              quarantinedAt,
               download: () => { downloadOfflineDraft(record, pageId); },
-              discard: () => {
-                void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
-                  if (generation !== connectGeneration) return;
-                  setCollab({
-                    staleDraft: null,
-                    saveHealth: "ok",
-                    saveHealthReason: null,
-                    error: null,
-                  });
-                }).catch(() => {
-                  setCollab({
-                    error: "The recovered offline draft could not be removed from this browser.",
-                  });
-                });
-              },
+              discard,
             },
           });
         };
+        const resumeOfflineWrites = (): void => {
+          if (generation !== connectGeneration) return;
+          offlineWritesBlocked = false;
+          if (!offlineWriteDeferred) return;
+          offlineWriteDeferred = false;
+          void persistCurrentDocOffline().catch(() => {
+            offlineWriteDeferred = true;
+            if (generation !== connectGeneration) return;
+            setCollab({
+              saveHealth: "error",
+              saveHealthReason: "offline-storage",
+              error: "Offline edits are not safely stored. Keep this page open.",
+            });
+          });
+        };
+        const exposeQuarantinedDraft = (
+          record: QuarantinedOfflineDocumentRecord,
+        ): void => {
+          exposeRecoverableDraft(record, record.quarantinedAt, () => {
+            void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
+              if (generation !== connectGeneration) return;
+              setCollab({
+                staleDraft: null,
+                saveHealth: "ok",
+                saveHealthReason: null,
+                error: null,
+              });
+            }).catch(() => {
+              if (generation !== connectGeneration) return;
+              setCollab({
+                error: "The recovered offline draft could not be removed from this browser.",
+              });
+            });
+          });
+        };
         if (quarantinedOffline) exposeQuarantinedDraft(quarantinedOffline);
+        if (!pendingReadSucceeded) {
+          setCollab({
+            saveHealth: "error",
+            saveHealthReason: "offline-storage",
+            error: "Saved offline edits could not be checked. New edits will stay in memory until you reconnect.",
+          });
+        }
+        // With no live-key draft there is nothing that can be overwritten, so
+        // edits made while the provider is still reaching first sync may be
+        // buffered immediately, but only after a successful read confirmed the
+        // key is empty. A failed read remains fenced: absence was not proven.
+        // A loaded draft stays fenced until onSynced compares its authority epoch.
+        if (pendingReadSucceeded && !pendingOffline) resumeOfflineWrites();
 
         return new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -911,6 +1008,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             onUnsyncedChanges: (pending) => {
               setCollab({ pendingChanges: pending });
               if (pending > 0) {
+                if (offlineWritesBlocked) {
+                  offlineWriteDeferred = true;
+                  return;
+                }
                 void persistCurrentDocOffline().catch(() => {
                   setCollab({
                     saveHealth: "error",
@@ -929,7 +1030,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 saveHealthReason: ok ? null : (reason ?? "unknown"),
               });
               if (durableStateVector && durableVectorCoversDoc(doc, durableStateVector)) {
-                void clearOfflineUpdate(nextOfflineKey);
+                // While stale-draft recovery is unresolved the live key still
+                // contains the only recovery copy. Current server durability
+                // must not delete that older-generation record.
+                if (!offlineWritesBlocked) void clearOfflineUpdate(nextOfflineKey);
                 const live = store.getState().page;
                 store.setState({
                   persistedPage: live,
@@ -958,13 +1062,53 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   const staleRecord = pendingOffline;
                   pendingOffline = null;
                   staleOfflineDraft = true;
+                  // Expose an in-memory download immediately. Quarantine may
+                  // fail (private mode, quota, IndexedDB abort); until it
+                  // succeeds or the user explicitly discards this draft, keep
+                  // the live key write-fenced so later edits cannot replace it.
+                  const rawQuarantineAttempt = quarantineOfflineUpdate(nextOfflineKey, staleRecord);
+                  const quarantineAttempt = withTimeout(
+                    rawQuarantineAttempt,
+                    OFFLINE_STORAGE_TIMEOUT_MS,
+                  );
+                  let discardRequested = false;
+                  // A browser may complete the raw IndexedDB request after our
+                  // deadline. If the user already dismissed the recovery, remove
+                  // that late quarantine too so it cannot reappear after reload.
+                  void rawQuarantineAttempt.then((record) => {
+                    if (discardRequested) {
+                      void clearQuarantinedOfflineUpdate(record.quarantineKey);
+                    }
+                  }).catch(() => undefined);
+                  exposeRecoverableDraft(staleRecord, Date.now(), () => {
+                    discardRequested = true;
+                    void quarantineAttempt.then(
+                      (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
+                      () => clearOfflineUpdate(nextOfflineKey),
+                    ).then(() => {
+                      if (generation !== connectGeneration) return;
+                      setCollab({
+                        staleDraft: null,
+                        saveHealth: "ok",
+                        saveHealthReason: null,
+                        error: null,
+                      });
+                      resumeOfflineWrites();
+                    }).catch(() => {
+                      if (generation !== connectGeneration) return;
+                      setCollab({
+                        error: "The recovered offline draft could not be removed from this browser.",
+                      });
+                    });
+                  });
                   setCollab({
                     saveHealth: "error",
                     saveHealthReason: "stale-offline-draft",
                     error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
                   });
-                  void quarantineOfflineUpdate(nextOfflineKey, staleRecord).then((record) => {
+                  void quarantineAttempt.then((record) => {
                     exposeQuarantinedDraft(record);
+                    resumeOfflineWrites();
                   }).catch(() => {
                     if (generation !== connectGeneration) return;
                     setCollab({
@@ -973,6 +1117,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   });
                 }
               }
+              if (!staleOfflineDraft && pendingReadSucceeded) resumeOfflineWrites();
               // The server has hydrated the doc; `observeDeep` already
               // materialized `page`. Mark a clean baseline (mirrors the
               // post-load state of `setPage`) WITHOUT re-seeding content — the
@@ -993,9 +1138,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               setCollab({
                 status: "synced",
                 synced: true,
-                error: staleOfflineDraft
-                  ? "An offline draft belongs to an older collaboration session and is being preserved for recovery."
-                  : null,
+                error: !pendingReadSucceeded
+                  ? "Saved offline edits could not be checked. New edits will stay in memory until you reconnect."
+                  : staleOfflineDraft
+                    ? "An offline draft belongs to an older collaboration session and is being preserved for recovery."
+                    : null,
                 connection: "connected",
                 ...(replayedOffline ? {} : { pendingChanges: 0 }),
               });

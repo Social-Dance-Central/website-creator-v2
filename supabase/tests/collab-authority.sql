@@ -20,7 +20,7 @@ END;
 $$;
 SELECT test_support.assert_denied($q$
   SELECT public.set_page_github_repo_name(
-    '20000000-0000-4000-8000-000000000001', 'owner-must-not-change-this'
+    '20000000-0000-4000-8000-000000000001', 'owner-must-not-change-this', NULL
   )
 $q$);
 RESET ROLE;
@@ -116,11 +116,29 @@ SELECT test_support.save(
 
 SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', false);
 SELECT public.set_page_github_repo_name(
-  '20000000-0000-4000-8000-000000000001', 'admin-repository'
+  '20000000-0000-4000-8000-000000000001', 'admin-repository', NULL
 );
 SELECT test_support.assert_true(
   (SELECT github_repo_name = 'admin-repository' FROM public.pages_v2
    WHERE id = '20000000-0000-4000-8000-000000000001'),
   'admin repository RPC persists the protected field'
+);
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.set_page_github_repo_name(
+      '20000000-0000-4000-8000-000000000001',
+      'stale-draft-must-not-win',
+      NULL
+    );
+    RAISE EXCEPTION 'Stale repository draft overwrote a newer admin value';
+  EXCEPTION WHEN SQLSTATE '40001' THEN NULL;
+  END;
+END;
+$$;
+SELECT test_support.assert_true(
+  (SELECT github_repo_name = 'admin-repository' FROM public.pages_v2
+   WHERE id = '20000000-0000-4000-8000-000000000001'),
+  'repository compare-and-swap preserves the newer admin value'
 );
 RESET ROLE;

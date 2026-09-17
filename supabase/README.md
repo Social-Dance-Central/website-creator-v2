@@ -87,7 +87,7 @@ is the last one in filename order; earlier ones are superseded.
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260917020000_save_full_page_service.sql` | — |
 | `save_full_page_v2` | `20260917040000_atomic_collab_activation.sql` | `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
-| `set_page_github_repo_name` | `20260917030000_collab_authority_safety.sql` | — |
+| `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |
 | `transfer_page_ownership` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |

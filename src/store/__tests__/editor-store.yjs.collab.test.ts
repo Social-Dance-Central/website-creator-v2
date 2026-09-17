@@ -25,6 +25,10 @@ const mocks = vi.hoisted(() => ({
     quarantinedAt: number;
   }>(),
   authorityEpoch: 1,
+  quarantineFailure: null as Error | null,
+  liveLoadFailure: null as Error | null,
+  quarantineLoadFailure: null as Error | null,
+  quarantineNeverSettles: false,
 }));
 
 vi.mock("@hocuspocus/provider", () => {
@@ -42,16 +46,22 @@ vi.mock("@hocuspocus/provider", () => {
 });
 
 vi.mock("@/lib/editor/yjs/offline-update-store", () => ({
+  OFFLINE_STORAGE_TIMEOUT_MS: 3_000,
   offlineDocumentKey: (userId: string | undefined, pageId: string) => `${userId ?? "anonymous"}:${pageId}`,
   saveOfflineUpdate: vi.fn(async (key: string, update: Uint8Array, authorityEpoch: number) => {
     mocks.snapshots.set(key, { update: update.slice(), authorityEpoch });
   }),
-  loadOfflineUpdate: vi.fn(async (key: string) => mocks.snapshots.get(key) ?? null),
+  loadOfflineUpdate: vi.fn(async (key: string) => {
+    if (mocks.liveLoadFailure) throw mocks.liveLoadFailure;
+    return mocks.snapshots.get(key) ?? null;
+  }),
   clearOfflineUpdate: vi.fn(async (key: string) => { mocks.snapshots.delete(key); }),
   quarantineOfflineUpdate: vi.fn(async (
     key: string,
     record: { update: Uint8Array; authorityEpoch: number | null },
   ) => {
+    if (mocks.quarantineNeverSettles) return new Promise(() => undefined);
+    if (mocks.quarantineFailure) throw mocks.quarantineFailure;
     const quarantineKey = `quarantine:${key}:test`;
     const quarantined = {
       ...record,
@@ -64,9 +74,10 @@ vi.mock("@/lib/editor/yjs/offline-update-store", () => ({
     mocks.snapshots.delete(key);
     return quarantined;
   }),
-  loadLatestQuarantinedOfflineUpdate: vi.fn(async (key: string) => (
-    [...mocks.quarantined.values()].find((record) => record.documentKey === key) ?? null
-  )),
+  loadLatestQuarantinedOfflineUpdate: vi.fn(async (key: string) => {
+    if (mocks.quarantineLoadFailure) throw mocks.quarantineLoadFailure;
+    return [...mocks.quarantined.values()].find((record) => record.documentKey === key) ?? null;
+  }),
   clearQuarantinedOfflineUpdate: vi.fn(async (key: string) => {
     mocks.quarantined.delete(key);
   }),
@@ -106,6 +117,10 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.authorityEpoch = 1;
+    mocks.quarantineFailure = null;
+    mocks.liveLoadFailure = null;
+    mocks.quarantineLoadFailure = null;
+    mocks.quarantineNeverSettles = false;
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -300,6 +315,7 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     const provider = mocks.providers[0]!.configuration as {
       document: Y.Doc;
       onSynced: (payload: { state: boolean }) => void;
+      onStateless: (payload: { payload: string }) => void;
       onUnsyncedChanges: (payload: { number: number }) => void;
     };
     provider.document.getMap("meta").set("id", "page-A");
@@ -318,10 +334,171 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     // quarantine record.
     store.getState().updatePage({ title: "New live edit" });
     provider.onUnsyncedChanges({ number: 1 });
-    await Promise.resolve();
-    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+    await vi.waitFor(() => {
+      expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+    });
     expect(mocks.quarantined.size).toBe(1);
   });
+
+  it("still preserves a live-key draft when the separate quarantine lookup fails", async () => {
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("meta").set("title", "Only offline copy");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    mocks.snapshots.set("user-1:page-A", {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    });
+    mocks.quarantineLoadFailure = new Error("quarantine index unavailable");
+
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 2);
+    provider.onSynced({ state: true });
+    await connection;
+
+    await vi.waitFor(() => { expect(mocks.quarantined.size).toBe(1); });
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(false);
+    expect(collab.getState().staleDraft).not.toBeNull();
+  });
+
+  it("does not reuse a live key when its recovery read fails", async () => {
+    mocks.liveLoadFailure = new Error("live key read failed");
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 1);
+    provider.onSynced({ state: true });
+    await connection;
+    store.getState().updatePage({ title: "Must remain in memory" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
+
+    expect(saveOfflineUpdate).not.toHaveBeenCalled();
+    expect(collab.getState()).toMatchObject({
+      saveHealth: "error",
+      saveHealthReason: "offline-storage",
+    });
+    expect(collab.getState().error).toContain("could not be checked");
+  });
+
+  it("keeps a failed stale-draft quarantine downloadable and write-fences its live key", async () => {
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("meta").set("title", "Recover me");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    const staleRecord = {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    };
+    mocks.snapshots.set("user-1:page-A", staleRecord);
+    mocks.quarantineFailure = new Error("IndexedDB quota exceeded");
+
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onStateless: (payload: { payload: string }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("meta").set("id", "page-A");
+    provider.document.getMap("meta").set("title", "Current title");
+    provider.document.getMap("__collab_authority").set("epoch", 2);
+    provider.onSynced({ state: true });
+    await connection;
+    await vi.waitFor(() => {
+      expect(collab.getState().error).toContain("could not be quarantined");
+    });
+
+    expect(collab.getState().staleDraft).not.toBeNull();
+    store.getState().updatePage({ title: "New current edit" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
+
+    // The stale bytes remain at the active key and the new edit is held in
+    // memory until the user explicitly resolves the recovery draft.
+    expect(mocks.snapshots.get("user-1:page-A")).toBe(staleRecord);
+    expect(saveOfflineUpdate).not.toHaveBeenCalled();
+
+    const vector = Y.encodeStateVector(provider.document);
+    provider.onStateless({
+      payload: JSON.stringify({
+        type: "sync-health",
+        ok: true,
+        durableStateVector: btoa(String.fromCharCode(...vector)),
+      }),
+    });
+    await Promise.resolve();
+    expect(mocks.snapshots.get("user-1:page-A")).toBe(staleRecord);
+
+    collab.getState().staleDraft!.discard();
+    await vi.waitFor(() => { expect(saveOfflineUpdate).toHaveBeenCalledOnce(); });
+    expect(mocks.snapshots.get("user-1:page-A")?.authorityEpoch).toBe(2);
+  });
+
+  it("bounds a hanging quarantine so Dismiss can resume durable writes", async () => {
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    mocks.snapshots.set("user-1:page-A", {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    });
+    mocks.quarantineNeverSettles = true;
+
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 2);
+    provider.onSynced({ state: true });
+    await connection;
+    store.getState().updatePage({ title: "Current generation" });
+    provider.onUnsyncedChanges({ number: 1 });
+    collab.getState().staleDraft!.discard();
+
+    await new Promise((resolve) => { setTimeout(resolve, 3_001); });
+    await Promise.resolve();
+    expect(saveOfflineUpdate).toHaveBeenCalledOnce();
+    expect(mocks.snapshots.get("user-1:page-A")?.authorityEpoch).toBe(2);
+    expect(collab.getState().staleDraft).toBeNull();
+  }, 10_000);
 
   it("clears a local draft only after a durable server vector covers it", async () => {
     const store = createYjsEditorStore();
@@ -455,6 +632,44 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(leftOrder).toEqual(rightOrder);
     expect(leftOrder).toContain(insertedId);
     expect(leftOrder.filter((id) => id !== insertedId)).toEqual(["c", "a", "b"]);
+  });
+
+  it("preserves a concurrent reorder when whole-section maintenance changes content", async () => {
+    const leftStore = createYjsEditorStore();
+    const rightStore = createYjsEditorStore();
+    void getCollabStore(leftStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    void getCollabStore(rightStore)!.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(2);
+    const leftDoc = mocks.providers[0]!.configuration.document as Y.Doc;
+    const rightDoc = mocks.providers[1]!.configuration.document as Y.Doc;
+    const baseline = pageWith("page-A", ["a", "x", "b", "c"]);
+    baseline.sections![0]!.sort_order = 0;
+    baseline.sections![1]!.sort_order = 0.5;
+    baseline.sections![2]!.sort_order = 1;
+    baseline.sections![3]!.sort_order = 2;
+    const seed = Y.encodeStateAsUpdate(pageToYDoc(baseline));
+    Y.applyUpdate(leftDoc, seed);
+    Y.applyUpdate(rightDoc, seed);
+
+    leftStore.getState().reorderSections(["c", "a", "x", "b"]);
+    rightStore.getState().updatePage((live) => ({
+      sections: (live.sections ?? []).map((section) => ({
+        ...section,
+        content: { ...section.content, text: `${section.id} recolored` },
+      })),
+    }));
+    const leftDelta = Y.encodeStateAsUpdate(leftDoc);
+    const rightDelta = Y.encodeStateAsUpdate(rightDoc);
+    Y.applyUpdate(leftDoc, rightDelta);
+    Y.applyUpdate(rightDoc, leftDelta);
+
+    expect(leftStore.getState().page?.sections?.map((section) => section.id))
+      .toEqual(["c", "a", "x", "b"]);
+    expect(rightStore.getState().page?.sections?.map((section) => section.id))
+      .toEqual(["c", "a", "x", "b"]);
+    expect(rightStore.getState().page?.sections?.every((section) => (
+      (section.content as { text?: string }).text?.endsWith("recolored")
+    ))).toBe(true);
   });
 
   it("rejects an initial connection that never syncs instead of loading forever", async () => {

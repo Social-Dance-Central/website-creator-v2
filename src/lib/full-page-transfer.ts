@@ -20,6 +20,10 @@ import { blogPostSchema } from "@/schemas/blog";
 import type { BlogPost, Page, Section } from "@/types";
 import type { RawSection } from "@/lib/v1-import";
 import { finalizeSectionsWithIdMap } from "@/lib/section-transfer";
+import {
+  FULL_PAGE_EXPORT_KIND,
+  serializeFullPageExport,
+} from "@shared/page-adapter";
 
 /**
  * Fields never copied from the imported file. Identity / system fields plus
@@ -39,8 +43,7 @@ const SKIP_FIELDS = new Set<string>([
 /** Page fields holding a section id for "scroll to section" CTAs. */
 const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta_target"] as const;
 
-/** Discriminator identifying a full-page export payload. */
-export const FULL_PAGE_EXPORT_KIND = "full-page-v2";
+export { FULL_PAGE_EXPORT_KIND };
 
 export interface FullPageExportPayload {
   version: 1;
@@ -69,13 +72,7 @@ export interface FullPageImportResult {
  * sanitization needed — the store `Page` already round-trips through `pageSchema`.
  */
 export function exportFullPageToJson(page: Page, blogPosts: BlogPost[]): string {
-  const payload: FullPageExportPayload = {
-    version: 1,
-    kind: FULL_PAGE_EXPORT_KIND,
-    page,
-    blogPosts,
-  };
-  return JSON.stringify(payload, null, 2);
+  return serializeFullPageExport(page, blogPosts);
 }
 
 /**

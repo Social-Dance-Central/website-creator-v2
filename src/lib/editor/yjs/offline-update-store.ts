@@ -2,6 +2,7 @@
 const DATABASE_NAME = "sdc-collab-offline";
 const STORE_NAME = "pending-documents";
 const DATABASE_VERSION = 1;
+export const OFFLINE_STORAGE_TIMEOUT_MS = 3_000;
 
 export interface OfflineDocumentRecord {
   update: Uint8Array;
@@ -24,13 +25,31 @@ function available(): boolean {
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+    let settled = false;
+    const timer = setTimeout(() => {
+      settled = true;
+      reject(new Error("Offline storage did not respond"));
+    }, OFFLINE_STORAGE_TIMEOUT_MS);
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE_NAME)) {
         request.result.createObjectStore(STORE_NAME);
       }
     };
-    request.onsuccess = () => { resolve(request.result); };
-    request.onerror = () => { reject(request.error ?? new Error("Could not open offline storage")); };
+    request.onsuccess = () => {
+      clearTimeout(timer);
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error("Could not open offline storage"));
+    };
   });
 }
 
@@ -47,10 +66,30 @@ async function transact(mode: IDBTransactionMode, action: (store: IDBObjectStore
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, mode);
-    action(transaction.objectStore(STORE_NAME));
-    transaction.oncomplete = () => { resolve(); };
-    transaction.onerror = () => { reject(transaction.error ?? new Error("Offline storage failed")); };
-    transaction.onabort = () => { reject(transaction.error ?? new Error("Offline storage aborted")); };
+    let settled = false;
+    const finish = (callback: () => void): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      callback();
+    };
+    const timer = setTimeout(() => {
+      try { transaction.abort(); } catch { /* already inactive */ }
+      finish(() => { reject(new Error("Offline storage did not respond")); });
+    }, OFFLINE_STORAGE_TIMEOUT_MS);
+    try {
+      action(transaction.objectStore(STORE_NAME));
+    } catch (error) {
+      finish(() => { reject(error instanceof Error ? error : new Error(String(error))); });
+      return;
+    }
+    transaction.oncomplete = () => { finish(resolve); };
+    transaction.onerror = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline storage failed")); });
+    };
+    transaction.onabort = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline storage aborted")); });
+    };
   }).finally(() => { database.close(); });
 }
 

@@ -261,20 +261,74 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 }
 
 export class SaveConflictError extends Error { override name = "SaveConflictError"; }
+export class GithubRepositoryConflictError extends Error {
+  override name = "GithubRepositoryConflictError";
+}
+
+interface GithubRepositoryDraft {
+  version: 1;
+  desired: string;
+  expectedPersisted: string | null;
+}
 
 interface GithubRepositoryWriteState {
   desired: string;
   persisted: string;
+  expectedPersisted: string | null;
   initialized: boolean;
   dirty: boolean;
+  recovered: boolean;
+  conflict: boolean;
   inFlight: Promise<void> | null;
 }
 
 const githubRepositoryWrites = new Map<string, GithubRepositoryWriteState>();
+const GITHUB_REPOSITORY_DRAFT_PREFIX = "sdc:github-repository-draft:";
 
 function githubRepositoryKey(userId: string, pageId: string): string {
   if (!userId) throw new Error("Not authenticated");
   return `${userId}:${pageId}`;
+}
+
+/** Build the browser-storage key for one account-and-page protected draft. */
+function githubRepositoryDraftKey(key: string): string {
+  return `${GITHUB_REPOSITORY_DRAFT_PREFIX}${key}`;
+}
+
+/** Read a crash-safe protected-setting draft. Storage failures degrade to the
+ * existing in-memory queue; blur/Publish can still persist it in this session. */
+function loadGithubRepositoryDraft(key: string): GithubRepositoryDraft | null {
+  try {
+    const raw = globalThis.localStorage.getItem(githubRepositoryDraftKey(key));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<GithubRepositoryDraft>;
+    return parsed.version === 1
+      && typeof parsed.desired === "string"
+      && (typeof parsed.expectedPersisted === "string" || parsed.expectedPersisted === null)
+      ? parsed as GithubRepositoryDraft
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Persist one crash-safe protected-setting draft when browser storage allows it. */
+function saveGithubRepositoryDraft(key: string, draft: GithubRepositoryDraft): boolean {
+  try {
+    globalThis.localStorage.setItem(githubRepositoryDraftKey(key), JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove a protected-setting draft only after persistence or explicit revert. */
+function clearGithubRepositoryDraft(key: string): void {
+  try {
+    globalThis.localStorage.removeItem(githubRepositoryDraftKey(key));
+  } catch {
+    // A stale equal-value draft is safe: a later flush will remove/rewrite it.
+  }
 }
 
 /** Resolve the protected-setting queue for one authenticated user and page. */
@@ -282,7 +336,17 @@ function githubRepositoryState(userId: string, pageId: string): GithubRepository
   const key = githubRepositoryKey(userId, pageId);
   let state = githubRepositoryWrites.get(key);
   if (!state) {
-    state = { desired: "", persisted: "", initialized: false, dirty: false, inFlight: null };
+    const durableDraft = loadGithubRepositoryDraft(key);
+    state = {
+      desired: durableDraft?.desired ?? "",
+      persisted: "",
+      expectedPersisted: durableDraft?.expectedPersisted ?? null,
+      initialized: false,
+      dirty: durableDraft !== null,
+      recovered: durableDraft !== null,
+      conflict: false,
+      inFlight: null,
+    };
     githubRepositoryWrites.set(key, state);
   }
   return state;
@@ -292,21 +356,50 @@ function githubRepositoryState(userId: string, pageId: string): GithubRepository
 async function writePageGithubRepository(
   pageId: string,
   repoName: string,
+  expectedRepoName: string,
   signal?: AbortSignal,
 ): Promise<void> {
   const query = getSupabaseClient().rpc("set_page_github_repo_name", {
     p_page_id: pageId,
     p_repo_name: repoName,
+    p_expected_repo_name: expectedRepoName,
   });
   const { error } = await query.abortSignal(signal ?? AbortSignal.timeout(15_000));
-  if (error) throw new Error(error.message || "Couldn't save the repository setting.");
+  if (error) {
+    if (error.code === "40001" || error.message.includes("changed by another administrator")) {
+      throw new GithubRepositoryConflictError(
+        "The repository changed in another session. Review this draft, then edit it again to overwrite or revert it.",
+      );
+    }
+    throw new Error(error.message || "Couldn't save the repository setting.");
+  }
 }
 
-/** Stage the protected setting synchronously so Publish can observe keystrokes before blur. */
-export function stagePageGithubRepository(userId: string, pageId: string, repoName: string): void {
+/** Stage the protected setting synchronously and in browser storage so Publish
+ * or a later page load can recover keystrokes captured before blur. */
+export function stagePageGithubRepository(userId: string, pageId: string, repoName: string): boolean {
+  const key = githubRepositoryKey(userId, pageId);
   const state = githubRepositoryState(userId, pageId);
+  if (state.initialized && (state.recovered || state.conflict)) {
+    // A deliberate edit after seeing a recovered/conflicting value is the
+    // administrator's explicit choice to overwrite the currently loaded base.
+    state.expectedPersisted = state.persisted;
+    state.recovered = false;
+    state.conflict = false;
+  } else if (state.initialized && state.expectedPersisted === null) {
+    state.expectedPersisted = state.persisted;
+  }
   state.desired = repoName;
   state.dirty = !state.initialized || repoName !== state.persisted;
+  if (state.dirty) {
+    return saveGithubRepositoryDraft(key, {
+      version: 1,
+      desired: repoName,
+      expectedPersisted: state.expectedPersisted,
+    });
+  }
+  clearGithubRepositoryDraft(key);
+  return true;
 }
 
 /** Drain every staged repository change through the authenticated admin RPC. */
@@ -315,20 +408,40 @@ export function flushPageGithubRepository(
   pageId: string,
   signal?: AbortSignal,
 ): Promise<void> {
+  const key = githubRepositoryKey(userId, pageId);
   const state = githubRepositoryState(userId, pageId);
   if (state.inFlight) return state.inFlight;
   if (state.initialized && !state.dirty) return Promise.resolve();
 
   const write = (async () => {
     if (!state.initialized) await readPageGithubRepository(pageId, state, signal);
+    if (state.conflict || state.expectedPersisted === null) {
+      throw new GithubRepositoryConflictError(
+        "The repository changed in another session. Review this draft, then edit it again to overwrite or revert it.",
+      );
+    }
     while (state.dirty) {
       const next = state.desired;
       if (next !== state.persisted) {
-        await writePageGithubRepository(pageId, next, signal);
+        try {
+          await writePageGithubRepository(pageId, next, state.expectedPersisted, signal);
+        } catch (error) {
+          if (error instanceof GithubRepositoryConflictError) state.conflict = true;
+          throw error;
+        }
         state.persisted = next;
+        state.expectedPersisted = next;
       }
       if (state.desired === next) state.dirty = false;
+      else {
+        saveGithubRepositoryDraft(key, {
+          version: 1,
+          desired: state.desired,
+          expectedPersisted: state.expectedPersisted,
+        });
+      }
     }
+    clearGithubRepositoryDraft(key);
   })();
   state.inFlight = write.finally(() => {
     state.inFlight = null;
@@ -352,13 +465,37 @@ async function readPageGithubRepository(
   const persisted = typeof data.github_repo_name === "string" ? data.github_repo_name : "";
   state.persisted = persisted;
   state.initialized = true;
-  if (!state.dirty) state.desired = persisted;
+  if (!state.dirty) {
+    state.desired = persisted;
+    state.expectedPersisted = persisted;
+    state.recovered = false;
+    state.conflict = false;
+  } else if (state.expectedPersisted === null) {
+    // A draft created before its first read in this module can safely adopt the
+    // freshly loaded baseline. A draft recovered from a prior module lifetime
+    // has no trustworthy baseline and must be explicitly reviewed instead.
+    if (state.recovered) state.conflict = true;
+    else state.expectedPersisted = persisted;
+  } else {
+    state.conflict = state.expectedPersisted !== persisted;
+  }
   return persisted;
 }
 
 /** Persist the admin-only GitHub target with the caller's authenticated identity. */
 export async function setPageGithubRepository(pageId: string, repoName: string): Promise<void> {
-  await writePageGithubRepository(pageId, repoName);
+  const state: GithubRepositoryWriteState = {
+    desired: repoName,
+    persisted: "",
+    expectedPersisted: null,
+    initialized: false,
+    dirty: true,
+    recovered: false,
+    conflict: false,
+    inFlight: null,
+  };
+  await readPageGithubRepository(pageId, state);
+  await writePageGithubRepository(pageId, repoName, state.persisted);
 }
 
 /** Load the protected GitHub target outside the collaboration Y.Doc. */
@@ -376,18 +513,31 @@ export async function getPageGithubRepository(
 export async function reloadPageGithubRepository(
   userId: string,
   pageId: string,
-  failedValue: string,
+  _failedValue: string,
   signal?: AbortSignal,
 ): Promise<string> {
   const state = githubRepositoryState(userId, pageId);
-  const persisted = await readPageGithubRepository(pageId, state, signal);
-  if (state.desired === failedValue) {
-    state.desired = persisted;
-    state.dirty = false;
-  } else {
-    state.dirty = state.desired !== persisted;
-  }
+  await readPageGithubRepository(pageId, state, signal);
+  state.dirty = state.desired !== state.persisted;
   return state.desired;
+}
+
+/** Explicitly discard a protected-setting draft and return the current server value. */
+export async function revertPageGithubRepository(
+  userId: string,
+  pageId: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const key = githubRepositoryKey(userId, pageId);
+  const state = githubRepositoryState(userId, pageId);
+  state.dirty = false;
+  state.recovered = false;
+  state.conflict = false;
+  clearGithubRepositoryDraft(key);
+  const persisted = await readPageGithubRepository(pageId, state, signal);
+  state.desired = persisted;
+  state.expectedPersisted = persisted;
+  return persisted;
 }
 
 /**

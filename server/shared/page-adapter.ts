@@ -22,6 +22,22 @@
 
 import { COLOR_DB_KEYS } from "./color-tokens.js";
 
+/** Stable discriminator for the Admin tab's whole-page import/export format. */
+export const FULL_PAGE_EXPORT_KIND = "full-page-v2" as const;
+
+/** Serialize the canonical Admin-import envelope in browser and worker builds. */
+export function serializeFullPageExport(
+  page: unknown,
+  blogPosts: readonly unknown[],
+): string {
+  return JSON.stringify({
+    version: 1,
+    kind: FULL_PAGE_EXPORT_KIND,
+    page,
+    blogPosts,
+  }, null, 2);
+}
+
 // Card-grid layouts (2/3/4 cards per row). Kept as a local literal set so this
 // worker-safe module needs no `@/`-aliased import of section-layout-matrix.
 const CARD_GRID_LAYOUTS = new Set(["card-half", "card-third", "card-quarter"]);

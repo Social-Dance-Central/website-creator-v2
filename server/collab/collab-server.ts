@@ -88,8 +88,12 @@ export type FlushProjectFn = (
   document: Y.Doc,
   signal?: AbortSignal,
 ) => Promise<ProjectionResult>;
-/** Resolve the LIVE authoritative doc for a page (null if none can be produced). */
-export type GetDocumentFn = (pageId: string, authorityEpoch: number) => Promise<Y.Doc | null>;
+/** Resolve the authoritative doc for a page (null if none can be produced). */
+export type GetDocumentFn = (
+  pageId: string,
+  authorityEpoch: number,
+  signal?: AbortSignal,
+) => Promise<Y.Doc | null>;
 /** The authz gate signature (the value returned by {@link makeOnAuthenticate}). */
 export type AuthorizeFn = (payload: {
   token: string;
@@ -890,9 +894,10 @@ export type FlushResult =
  *   1. AUTHN/AUTHZ — reuse the EXACT onAuthenticate gate (uuid → `getUser` →
  *      `user_can_edit_page`). Fails closed with a GENERIC reason; the specific
  *      cause is logged inside {@link makeOnAuthenticate}, never returned.
- *   2. Force-flush — resolve the LIVE in-memory authoritative doc, persist its
- *      binary, then project it → normalized rows SYNCHRONOUSLY (single
- *      transactional `save_full_page_service`), waiting for the commit.
+ *   2. Force-flush — resolve the in-memory authoritative doc when its room is
+ *      active, otherwise load the durable binary directly; persist that binary,
+ *      then project it → normalized rows SYNCHRONOUSLY (single transactional
+ *      `save_full_page_service`), waiting for the commit.
  *   3. A non-`written` projection (A-21 abort, page-not-found, load/save failure)
  *      or any unexpected throw ⇒ a NON-2xx result so the client never exports.
  */
@@ -947,10 +952,10 @@ export function makeFlushHandler(deps: {
         ) !== authorityEpoch) {
           return { ok: false, httpStatus: 409, reason: "stale-generation" };
         }
-        const doc = await withServerTimeout(
-          getDoc(pageId, authorityEpoch),
+        const doc = await withServerDeadline(
+          (signal) => getDoc(pageId, authorityEpoch, signal),
           operationTimeoutMs,
-          "live document resolution",
+          "document resolution",
         );
         if (!doc) {
           log.error({ pageId }, "collab flush: no live document could be resolved for the page");
@@ -1004,34 +1009,26 @@ export function extractBearerToken(header: string | undefined): string {
 }
 
 /**
- * Resolve the LIVE authoritative Y.Doc for `pageId` from the running Hocuspocus
- * instance. If a client is connected the doc is already in memory
- * (`instance.documents`) and reflects that client's synced edits — project THAT.
- * If none is loaded (publishing without an active socket) open a short-lived
- * direct connection to load-or-hydrate it, snapshot its state, and release so the
- * doc can unload normally.
+ * Resolve the authoritative Y.Doc for `pageId`. If a client is connected the
+ * in-memory room reflects its synced edits and wins. Otherwise load the durable
+ * binary directly. Do not open a Hocuspocus direct connection here: disconnecting
+ * it invokes onStoreDocument, which needs the same per-page serializer already
+ * held by the flush and deadlocks until the request timeout.
  */
 async function resolveLiveDoc(
   instance: Hocuspocus<CollabContext>,
   pageId: string,
   authorityEpoch: number,
+  load: LoadDocumentFn,
+  signal?: AbortSignal,
 ): Promise<Y.Doc | null> {
   const roomName = formatCollabRoomName(pageId, authorityEpoch);
   const live = instance.documents.get(roomName);
   if (live) return live;
 
-  const connection = await instance.openDirectConnection(roomName);
-  try {
-    const doc = connection.document;
-    if (!doc) return null;
-    // Detach a snapshot so the direct connection can be released immediately
-    // without the doc unloading out from under the caller.
-    const snapshot = new Y.Doc();
-    Y.applyUpdate(snapshot, Y.encodeStateAsUpdate(doc));
-    return snapshot;
-  } finally {
-    await connection.disconnect();
-  }
+  const snapshot = new Y.Doc();
+  Y.applyUpdate(snapshot, await load(pageId, signal));
+  return snapshot;
 }
 
 /**
@@ -1181,7 +1178,7 @@ export function makeOnRequest(deps: {
     const flush = makeFlushHandler({
       authorizePage,
       getActiveAuthorityEpoch,
-      getDoc: (id, epoch) => resolveLiveDoc(instance, id, epoch),
+      getDoc: (id, epoch, signal) => resolveLiveDoc(instance, id, epoch, load, signal),
       persist,
       project,
       serialize,

@@ -375,7 +375,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
       )}
       {staleDraft && (
         <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-warn bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-ink-2">
-          <span>An offline draft from an older editing session was preserved separately.</span>
+          <span>An offline draft from an older editing session is available for recovery.</span>
           <Button variant="outline" size="sm" onClick={staleDraft.download}>
             Download draft
           </Button>

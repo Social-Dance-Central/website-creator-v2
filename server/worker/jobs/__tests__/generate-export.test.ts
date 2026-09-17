@@ -21,6 +21,9 @@ const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
 const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
 const { generateWebappMock } = vi.hoisted(() => ({ generateWebappMock: vi.fn() }));
 const { createZipFromFilesMock } = vi.hoisted(() => ({ createZipFromFilesMock: vi.fn() }));
+const { createExportArtifactMock } = vi.hoisted(() => ({
+  createExportArtifactMock: vi.fn().mockResolvedValue("exports/job-1/manifest.json"),
+}));
 const { S3SendMock } = vi.hoisted(() => ({ S3SendMock: vi.fn() }));
 // The worker injects an enqueue callback (reusing its shared pg-boss pool)
 // rather than the job opening its own pg-boss connection.
@@ -59,11 +62,20 @@ vi.mock("../../services/webapp-generator.js", () => ({
 vi.mock("../../services/zip-generator.js", () => ({
   createZipFromFiles: createZipFromFilesMock,
 }));
+vi.mock("../../services/export-artifact.js", () => ({
+  createExportArtifact: createExportArtifactMock,
+}));
 // Mock the page adapter so rpcResponseToAppPage is a no-op passthrough —
 // the worker calls it after the RPC to assemble the page object; we don't
 // want to exercise that logic here, just the orchestration.
 vi.mock("../../../shared/page-adapter.js", () => ({
   rpcResponseToAppPage: (rpc: unknown) => rpc as Record<string, unknown>,
+  serializeFullPageExport: (page: unknown, blogPosts: unknown[]) => JSON.stringify({
+    version: 1,
+    kind: "full-page-v2",
+    page,
+    blogPosts,
+  }, null, 2),
 }));
 vi.mock("@aws-sdk/client-s3", () => {
   // Must use function/class syntax so `new S3Client()` works as a constructor
@@ -162,6 +174,7 @@ beforeEach(() => {
   updateJobStatusMock.mockResolvedValue(undefined);
   S3SendMock.mockResolvedValue({});
   createZipFromFilesMock.mockResolvedValue("exports/job-1/site.zip");
+  createExportArtifactMock.mockResolvedValue("exports/job-1/manifest.json");
 });
 
 describe("handleGenerateExport: job row not found", () => {
@@ -512,17 +525,37 @@ describe("handleGenerateExport: required upload failures", () => {
 });
 
 describe("handleGenerateExport: blog posts fetched and passed to webapp", () => {
-  it("passes blog rows to generateWebapp when blog_posts exist", async () => {
-    const blogPosts = [{ id: "bp-1", slug: "post-1", published: true, page_id: "page-1" }];
-    createClientMock.mockReturnValue(makeDefaultSupabase({ blogRows: blogPosts }));
+  it("publishes only public posts to the site while preserving every post in full-page.json", async () => {
+    const published = { id: "bp-1", slug: "post-1", published: true, page_id: "page-1" };
+    const draft = { id: "bp-2", slug: "draft-1", published: false, page_id: "page-1" };
+    const blogPosts = [published, draft];
+    createClientMock.mockReturnValue(makeDefaultSupabase({
+      blogRows: blogPosts,
+      jobRow: { page_id: "page-1", target_repo: "repo", user_id: "user-1" },
+    }));
     generateWebappMock.mockResolvedValue(makeWebappResult());
 
-    await handleGenerateExport("job-blog");
+    await handleGenerateExport("job-blog", enqueuePushMock);
 
     expect(generateWebappMock).toHaveBeenCalledWith(
-      expect.objectContaining({ blogData: blogPosts }),
+      expect.objectContaining({ blogData: [published] }),
       expect.any(String),
     );
+    const artifactFiles = createExportArtifactMock.mock.calls[0]?.[1] as Array<{
+      path: string;
+      content: string;
+    }>;
+    const fullPageFile = artifactFiles.find((file) => file.path === "full-page.json");
+    expect(fullPageFile).toBeDefined();
+    const payload = JSON.parse(fullPageFile!.content) as {
+      kind: string;
+      blogPosts: unknown[];
+    };
+    expect(payload.kind).toBe("full-page-v2");
+    expect(payload.blogPosts).toEqual(blogPosts);
+    const generated = updateJobStatusMock.mock.calls.find((call) => call[1] === "generated");
+    expect((generated?.[2] as { result?: { uploadedKeys?: string[] } }).result?.uploadedKeys)
+      .toContain("exports/job-blog/full-page.json");
   });
 });
 

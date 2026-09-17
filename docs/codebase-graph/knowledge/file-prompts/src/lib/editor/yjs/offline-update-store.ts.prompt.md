@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/yjs/offline-update-store.ts",
-  "purpose": "Durably store live pending Y.Doc updates and separately keyed immutable stale-generation recovery copies in IndexedDB per user and page.",
+  "purpose": "Durably store pending Y.Doc updates and immutable stale-generation recovery copies with serialized, time-bounded IndexedDB operations.",
   "confidence": "verified",
-  "reviewed_hash": "cdb76079d18d",
+  "reviewed_hash": "64759c772297",
   "symbols": {
     "available": {
       "purpose": "Report whether the current browser environment exposes IndexedDB.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="cdb76079d18d" review_status="verified">
+<file_context path="src/lib/editor/yjs/offline-update-store.ts" language="ts" blast_radius="medium" current_hash="64759c772297" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -99,6 +99,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 - Reads degrade to null when IndexedDB is unavailable, but a requested save rejects: callers must never interpret absent storage as durable success before destroying a live document.
 - All writes/deletes are serialized through `run` so a late save cannot be erased by an earlier sync callback.
 - Quarantine uses a unique key and one read-write transaction to add the recovery record and delete the live key; later live saves cannot overwrite it.
+- Database opens and transactions have a hard deadline; a broken IndexedDB implementation must reject and release the per-key operation queue instead of hanging recovery or dismissal forever.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

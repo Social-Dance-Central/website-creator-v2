@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "Advanced admin panel wiring import, ownership, collaborators, GitHub, tracking, media, and colour controls; protected GitHub changes are persisted through the authenticated admin RPC.",
+  "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "e429aeb5165f",
+  "reviewed_hash": "ab6b641444b5",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="e429aeb5165f" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="ab6b641444b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::reloadPageGithubRepository (calls, medium)
-- -> src/lib/supabase/queries.ts::setPageGithubRepository (calls, medium)
+- -> src/lib/supabase/queries.ts::revertPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::stagePageGithubRepository (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
@@ -95,6 +95,8 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- In collaboration mode, repository keystrokes stage outside the Y.Doc, blur/Retry flush through the authenticated compare-and-swap RPC, and Revert explicitly discards the draft. A failed save keeps the typed value visible.
+- If browser storage cannot durably stage a keystroke, immediately attempt the authenticated write and keep a visible error until persistence succeeds.
 Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
 - Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
 - hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
@@ -103,7 +105,7 @@ Debounce repo names and cache probes by user/name. Bound requests and distinguis
 - v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
 - Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
 - GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses. It always receives `page.id` so the server can enforce page-scoped repository authorization.
-- In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode still mirrors the field into the editor snapshot and persists on blur.
+- In collaboration mode the GitHub field loads separately from normalized storage into local component state and never enters the shared Y.Doc. Every change is synchronously staged in the protected-setting queue under the current auth user plus page, blur drains it through the authenticated admin RPC, and a failed blur reloads the authoritative value without overwriting newer typing. Missing auth never stages or synchronously throws from the input handler. Legacy mode only mirrors the field into the editor snapshot; its normal revision-checked full-page save persists the field, avoiding a side-write that would advance the database revision behind the editor baseline.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

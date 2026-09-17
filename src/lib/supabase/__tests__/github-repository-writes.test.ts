@@ -23,14 +23,41 @@ vi.mock("../client", () => ({
 
 import {
   flushPageGithubRepository,
+  getPageGithubRepository,
+  reloadPageGithubRepository,
   stagePageGithubRepository,
 } from "../queries";
+
+function storedDraftValues(): string[] {
+  return Array.from({ length: localStorage.length }, (_, index) => {
+    const key = localStorage.key(index);
+    const raw = key ? localStorage.getItem(key) : null;
+    if (!raw) return "";
+    try {
+      return (JSON.parse(raw) as { desired?: string }).desired ?? raw;
+    } catch {
+      return raw;
+    }
+  });
+}
 
 describe("protected GitHub repository write queue", () => {
   const userId = "user-a";
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     single.mockResolvedValue({ data: { github_repo_name: "" }, error: null });
+  });
+
+  it("durably stages each keystroke until the protected write commits", async () => {
+    const pageId = "durable-draft";
+    rpc.mockResolvedValue({ error: null });
+
+    stagePageGithubRepository(userId, pageId, "owner/repository");
+
+    expect(storedDraftValues()).toContain("owner/repository");
+    await flushPageGithubRepository(userId, pageId);
+    expect(storedDraftValues()).not.toContain("owner/repository");
   });
 
   it("drains a newer staged value that arrives while the first RPC is pending", async () => {
@@ -52,10 +79,12 @@ describe("protected GitHub repository write queue", () => {
     expect(rpc).toHaveBeenNthCalledWith(1, "set_page_github_repo_name", {
       p_page_id: pageId,
       p_repo_name: "first/repo",
+      p_expected_repo_name: "",
     });
     expect(rpc).toHaveBeenNthCalledWith(2, "set_page_github_repo_name", {
       p_page_id: pageId,
       p_repo_name: "latest/repo",
+      p_expected_repo_name: "first/repo",
     });
   });
 
@@ -67,9 +96,11 @@ describe("protected GitHub repository write queue", () => {
     stagePageGithubRepository(userId, pageId, "owner/repo");
 
     await expect(flushPageGithubRepository(userId, pageId)).rejects.toThrow("temporary failure");
+    expect(storedDraftValues()).toContain("owner/repo");
     await expect(flushPageGithubRepository(userId, pageId)).resolves.toBeUndefined();
 
     expect(rpc).toHaveBeenCalledTimes(2);
+    expect(storedDraftValues()).not.toContain("owner/repo");
   });
 
   it("can clear a server repository even when typing wins the initial read race", async () => {
@@ -86,6 +117,7 @@ describe("protected GitHub repository write queue", () => {
     expect(rpc).toHaveBeenCalledWith("set_page_github_repo_name", {
       p_page_id: pageId,
       p_repo_name: "",
+      p_expected_repo_name: "owner/old-repository",
     });
   });
 
@@ -97,5 +129,57 @@ describe("protected GitHub repository write queue", () => {
 
     await expect(flushPageGithubRepository("admin-b", pageId)).resolves.toBeUndefined();
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("recovers a staged draft after the module is recreated", async () => {
+    const pageId = "browser-reload";
+    stagePageGithubRepository(userId, pageId, "owner/recovered-after-reload");
+    single.mockResolvedValue({ data: { github_repo_name: "owner/old" }, error: null });
+
+    vi.resetModules();
+    const freshQueries = await import("../queries");
+    const recovered = await freshQueries.getPageGithubRepository(userId, pageId);
+
+    expect(recovered).toBe("owner/recovered-after-reload");
+  });
+
+  it("blocks a recovered draft when another admin changed the server baseline", async () => {
+    const pageId = "browser-reload-conflict";
+    single.mockResolvedValueOnce({ data: { github_repo_name: "owner/original" }, error: null });
+    await getPageGithubRepository(userId, pageId);
+    stagePageGithubRepository(userId, pageId, "owner/draft");
+
+    vi.resetModules();
+    single.mockResolvedValue({ data: { github_repo_name: "owner/newer-admin-value" }, error: null });
+    const freshQueries = await import("../queries");
+    expect(await freshQueries.getPageGithubRepository(userId, pageId)).toBe("owner/draft");
+    await expect(freshQueries.flushPageGithubRepository(userId, pageId)).rejects.toThrow(
+      "changed in another session",
+    );
+    expect(rpc).not.toHaveBeenCalled();
+    expect(storedDraftValues()).toContain("owner/draft");
+  });
+
+  it("keeps the desired draft after a failed save and baseline refresh", async () => {
+    const pageId = "failed-save-refresh";
+    single.mockResolvedValue({ data: { github_repo_name: "owner/original" }, error: null });
+    await getPageGithubRepository(userId, pageId);
+    stagePageGithubRepository(userId, pageId, "owner/draft");
+    rpc.mockResolvedValueOnce({ error: { message: "temporary failure" } });
+
+    await expect(flushPageGithubRepository(userId, pageId)).rejects.toThrow("temporary failure");
+    expect(await reloadPageGithubRepository(userId, pageId, "owner/draft")).toBe("owner/draft");
+    expect(storedDraftValues()).toContain("owner/draft");
+
+    rpc.mockResolvedValueOnce({ error: null });
+    await expect(flushPageGithubRepository(userId, pageId)).resolves.toBeUndefined();
+  });
+
+  it("reports when browser storage cannot durably stage the draft", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    expect(stagePageGithubRepository(userId, "storage-disabled", "owner/draft")).toBe(false);
+    setItem.mockRestore();
   });
 });

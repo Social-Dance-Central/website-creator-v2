@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "c922fedd4d40",
+  "reviewed_hash": "7bec93d723d9",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -61,7 +61,7 @@
       "confidence": "verified"
     },
     "resolveLiveDoc": {
-      "purpose": "Resolve the LIVE authoritative Y.Doc for pageId: reuse the in-memory instance.documents entry if a client is connected, else open a short-lived direct connection, snapshot its state, and release.",
+      "purpose": "Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection.",
       "confidence": "verified"
     },
     "sleep": {
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c922fedd4d40" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="7bec93d723d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,7 +113,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] broadcastSyncHealth — Broadcast a durability {@link https://tiptap.dev/hocuspocus | stateless} "sync-health" message to every client connected to the document, so the editor's sync indicator can warn when server-side persistence/projection… [docstring]
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
-- [fn] resolveLiveDoc — Resolve the LIVE authoritative Y.Doc for pageId: reuse the in-memory instance.documents entry if a client is connected, else open a short-lived direct connection, snapshot its state, and release. [verified]
+- [fn] resolveLiveDoc — Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection. [verified]
 - [fn] makeOnRequest (exported) — Build the onRequest hook serving POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. [verified]
 - [fn] createCollabServer (exported) — Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint. [verified]
 <!-- AUTO:END owns -->
@@ -158,7 +158,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
 - Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.
 - `onChange` treats `__collab_authority.epoch/schema_version` as server-owned: it repairs attempted client changes and closes that connection. Store never trusts a client-provided epoch.
-- Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue.
+- Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue. An inactive room is loaded directly from durable bytes while the queue is held; opening and disconnecting a nested Hocuspocus connection there would re-enter the same serializer through `onStoreDocument` and deadlock.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
 - `/health/ready` performs a bounded, one-row HEAD database query without an exact table count and returns 503 when durable storage is unavailable; deployment health checks use it instead of the websocket process liveness page.
 <!-- SEMANTIC:END invariants -->
@@ -169,7 +169,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - `onRequest`'s "handled" signal to Hocuspocus is an EMPTY `Promise.reject()` (no Error value) — a thrown Error would be truthy, get logged AND rethrown as an unhandled rejection. Preserve the empty-reject convention on both the OPTIONS and POST paths.
 - Never swallow a persistence failure inside `makeOnStoreDocument`: resolving the hook would permit the last-client disconnect to unload the server's only copy. Projection failures remain caught only because the binary is already durable.
 - Retry the latest retained document under the trusted room epoch. Keep each store-hook retry batch bounded; the separate capped background cadence may continue while the service is live and is fenced against a deactivated/newer authority generation.
-- `resolveLiveDoc`'s direct-connection fallback (used when no client is currently connected) MUST `disconnect()` in a `finally` so the doc unloads normally; leaking it holds the room open.
+- Never use `openDirectConnection` as the inactive-room flush fallback while the page serializer is held: disconnect invokes `onStoreDocument`, which needs that same lock. Load the durable binary through the abortable load dependency instead.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

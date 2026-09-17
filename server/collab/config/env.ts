@@ -19,7 +19,7 @@ const optionalUrl = z.preprocess(
  * carry the project URL (document-persistence.ts reads VITE_SUPABASE_URL); we
  * accept both and require at least one.
  */
-const envSchema = z
+const rawEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 
@@ -33,9 +33,10 @@ const envSchema = z
     // persistence layer both use the service-role client.
     SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 
-    // Websocket listen port for the collab service. Defaults to Hocuspocus's
-    // conventional 1234; set COLLAB_PORT in production.
-    COLLAB_PORT: z.coerce.number().default(1234),
+    // Websocket listen port for the collab service. Railway injects PORT, while
+    // local/explicit deployments may use COLLAB_PORT. loadEnvInput() below
+    // applies the precedence COLLAB_PORT > PORT > 1234.
+    COLLAB_PORT: z.coerce.number().int().positive().default(1234),
 
     // How long (ms) onStoreDocument is debounced so we persist on a settle,
     // not on every keystroke. See server/collab/collab-server.ts.
@@ -73,6 +74,25 @@ const envSchema = z
     message: "SUPABASE_URL or VITE_SUPABASE_URL is required",
     path: ["SUPABASE_URL"],
   });
+
+/** Map platform-standard PORT into the service-specific setting without
+ * overriding an explicit COLLAB_PORT. Empty strings behave like unset values. */
+function loadEnvInput(input: unknown): unknown {
+  if (input === null || typeof input !== "object") return input;
+  const values = input as Record<string, unknown>;
+  const collabPort = typeof values.COLLAB_PORT === "string"
+    ? values.COLLAB_PORT.trim()
+    : values.COLLAB_PORT;
+  const platformPort = typeof values.PORT === "string"
+    ? values.PORT.trim()
+    : values.PORT;
+  return {
+    ...values,
+    COLLAB_PORT: collabPort || platformPort || undefined,
+  };
+}
+
+const envSchema = z.preprocess(loadEnvInput, rawEnvSchema);
 
 export type CollabEnv = z.infer<typeof envSchema>;
 

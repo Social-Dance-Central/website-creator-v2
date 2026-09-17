@@ -61,6 +61,11 @@ vi.mock("@/lib/supabase/queries", () => ({
   removeCollaborator: vi.fn().mockResolvedValue(true),
   updateCollaboratorRole: vi.fn().mockResolvedValue(true),
   setPageGithubRepository: vi.fn().mockResolvedValue(undefined),
+  getPageGithubRepository: vi.fn().mockResolvedValue(""),
+  stagePageGithubRepository: vi.fn().mockReturnValue(true),
+  flushPageGithubRepository: vi.fn().mockResolvedValue(undefined),
+  reloadPageGithubRepository: vi.fn().mockResolvedValue(""),
+  revertPageGithubRepository: vi.fn().mockResolvedValue(""),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -435,17 +440,17 @@ describe("AdvancedPanel", () => {
       });
     });
 
-    it("persists the protected repository field through the authenticated admin RPC on blur", async () => {
+    it("leaves legacy repository persistence to the revision-checked full-page save", async () => {
       const { setPageGithubRepository } = await import("@/lib/supabase/queries");
-      renderPanel(makePage({ id: "page-1", github_repo_name: "" }));
+      const updatePage = vi.fn();
+      renderPanel(makePage({ id: "page-1", github_repo_name: "" }), updatePage);
       await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       fireEvent.change(repoInput, { target: { value: "site-repo" } });
       fireEvent.blur(repoInput, { target: { value: "site-repo" } });
 
-      await waitFor(() => {
-        expect(setPageGithubRepository).toHaveBeenCalledWith("page-1", "site-repo");
-      });
+      expect(updatePage).toHaveBeenCalledWith({ github_repo_name: "site-repo" });
+      expect(setPageGithubRepository).not.toHaveBeenCalled();
     });
   });
 
