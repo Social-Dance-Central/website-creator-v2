@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/collab-provider.ts",
   "purpose": "Client collaboration bootstrap/provider factory with one token+HTTP deadline, shared schema validation, version-fenced rooms, presence, and sync-health callbacks.",
   "confidence": "verified",
-  "reviewed_hash": "c632390ff7e7",
+  "reviewed_hash": "4e0e0ffdb2eb",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="c632390ff7e7" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="4e0e0ffdb2eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

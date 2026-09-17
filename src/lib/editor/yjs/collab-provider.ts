@@ -38,6 +38,14 @@ export {
  */
 export type CollabToken = string | (() => string) | (() => Promise<string>);
 export const COLLAB_HTTP_TIMEOUT_MS = 15_000;
+/**
+ * How long the provider tolerates receiving NO inbound message before it
+ * force-reconnects (Hocuspocus `messageReconnectTimeout`, pinned to the lib
+ * default). Load-bearing: the collab server's keepalive interval MUST stay below
+ * this (with margin) so an idle/solo editor never idle-reconnects — see
+ * `COLLAB_KEEPALIVE_INTERVAL_MS` in server/collab/collab-server.ts.
+ */
+export const COLLAB_MESSAGE_RECONNECT_TIMEOUT_MS = 30_000;
 export { COLLAB_YDOC_SCHEMA_VERSION };
 
 export async function resolveCollabToken(token: CollabToken): Promise<string> {
@@ -236,6 +244,13 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     name: `${options.pageId}:${String(options.authorityEpoch)}:v${String(COLLAB_YDOC_SCHEMA_VERSION)}`,
     document: options.doc,
     token: options.token,
+    // NB: the provider force-reconnects after Hocuspocus's default
+    // `messageReconnectTimeout` (COLLAB_MESSAGE_RECONNECT_TIMEOUT_MS, 30s) of
+    // receiving NO inbound message. That default is load-bearing: the collab
+    // server's keepalive sweep (COLLAB_KEEPALIVE_INTERVAL_MS, 20s) must stay below
+    // it so an idle/solo editor's socket never trips this timer and idle-reconnects.
+    // It is NOT a typed HocuspocusProvider option, so it can't be pinned here — if a
+    // library upgrade changes the default, re-check the keepalive margin.
     onSynced: ({ state }) => options.onSynced?.(state),
     onStatus: ({ status }) => options.onStatus?.(status as CollabConnectionStatus),
     onClose: ({ event }) => options.onClose?.(event.reason),
