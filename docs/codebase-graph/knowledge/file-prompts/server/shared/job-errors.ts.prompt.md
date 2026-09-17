@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/shared/job-errors.ts",
-  "purpose": "Define the shared job-failure contract: NonRetryableJobError for permanent failures that pg-boss handlers complete without retry.",
+  "purpose": "Define the shared job-failure contract: NonRetryableJobError for permanent failures that pg-boss handlers complete without retry, plus classifiers/text for git-push failures.",
   "confidence": "verified",
-  "reviewed_hash": "00e9bc9999f9",
+  "reviewed_hash": "7209ccc6fe48",
   "symbols": {
     "isNonRetryableJobError": {
       "purpose": "Name-based guard (survives duplicate module instances) used by worker handlers to decide complete-vs-rethrow.",
+      "confidence": "verified"
+    },
+    "isPermanentGitPushError": {
+      "purpose": "Classify a git-push failure message as PERMANENT (App lacks contents:write, repo not in installation, rejected creds → dead-letter) vs transient (non-ff/5xx/timeout/missing-branch → retry). Deliberately narrow: only explicit permission/403/repository-not-found/auth-failed match.",
       "confidence": "verified"
     },
     "NonRetryableJobError": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/job-errors.ts" language="ts" blast_radius="medium" current_hash="00e9bc9999f9" review_status="verified">
+<file_context path="server/shared/job-errors.ts" language="ts" blast_radius="medium" current_hash="7209ccc6fe48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +43,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 <!-- AUTO:BEGIN owns -->
 - [class] NonRetryableJobError (exported) — Error subclass marking a job failure that pg-boss must NOT retry (authz denied, page/job gone, repo not configured). [verified]
 - [fn] isNonRetryableJobError (exported) — Name-based guard (survives duplicate module instances) used by worker handlers to decide complete-vs-rethrow. [verified]
+- [fn] isPermanentGitPushError (exported) — Classify a git-push failure message as PERMANENT (App lacks contents:write, repo not in installation, rejected creds → dead-letter) vs transient (non-ff/5xx/timeout/missing-branch → retry). Deliberately narrow: only explicit permission/403/repository-not-found/auth-failed match. [verified]
 - [fn] userFacingJobError (exported) — Generic, user-safe publish-failure text (permanent vs transient) persisted to export_jobs.error_message; raw GitHub/internal detail stays in logs+Sentry only. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -59,6 +64,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (instantiates, medium)
+- <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (instantiates, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -72,6 +78,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 <!-- SEMANTIC:BEGIN invariants -->
 - The guard is `err.name === "NonRetryableJobError"`, not `instanceof`: worker tests `resetModules` between cases and a duplicated module instance would otherwise miss the class.
 - Throw it ONLY for failures that cannot succeed on retry. Transient RPC/R2/network errors must stay plain `Error`s.
+- `isPermanentGitPushError` is intentionally NARROW so non-fast-forward (`! [rejected]` / "fetch first"), 5xx, timeouts and a missing branch stay retryable. In particular it must NOT match a bare "not found" (only "repository not found"), or it would wrongly dead-letter the retryable "branch not found" case.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -82,6 +89,7 @@ Every handler in server/worker/index.ts rethrows plain errors so pg-boss records
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/job-errors.test.ts
 - server/worker/__tests__/index.test.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 - server/worker/jobs/__tests__/push-to-github.test.ts

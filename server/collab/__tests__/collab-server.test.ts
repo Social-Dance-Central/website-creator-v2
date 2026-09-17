@@ -677,6 +677,61 @@ describe("persistence failure lifecycle", () => {
     expect(persistAttempts).toBeGreaterThanOrEqual(4);
     await server.destroy();
   });
+
+  it("does not unload a recovered document from under a reconnected client", async () => {
+    const source = new Y.Doc();
+    source.getMap("meta").set("id", PAGE_ID);
+    let failPersistence = true;
+    let persisted = false;
+    const { client } = makeClient({});
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      client,
+      load: async () => Y.encodeStateAsUpdate(source),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      persist: async () => {
+        if (failPersistence) throw new Error("database unavailable");
+        persisted = true;
+      },
+      persistRetryDelaysMs: [0, 0],
+      persistRecoveryDelaysMs: [40],
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+    const context: CollabContext = {
+      userId: USER_ID,
+      accessToken: "token",
+      authorizedAt: Date.now(),
+      pageId: PAGE_ID,
+      authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
+    };
+
+    const first = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
+    await first.transact((document) => {
+      document.getMap("meta").set("title", "Retained edit");
+    });
+    await first.disconnect({ unloadImmediately: false });
+    await vi.waitFor(() => {
+      expect(server.hocuspocus.documents.has(ROOM_NAME)).toBe(true);
+    });
+
+    const reconnected = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
+    failPersistence = false;
+    await vi.waitFor(() => { expect(persisted).toBe(true); }, { timeout: 1_000 });
+
+    expect(server.hocuspocus.documents.has(ROOM_NAME)).toBe(true);
+    expect(server.hocuspocus.documents.get(ROOM_NAME)?.getConnectionsCount()).toBe(1);
+    expect(server.hocuspocus.documents.get(ROOM_NAME)?.getMap("meta").get("title"))
+      .toBe("Retained edit");
+
+    await reconnected.disconnect({ unloadImmediately: false });
+    await vi.waitFor(() => {
+      expect(server.hocuspocus.documents.has(ROOM_NAME)).toBe(false);
+    }, { timeout: 1_000 });
+    await server.destroy();
+  });
 });
 
 describe("idle active-session authorization", () => {

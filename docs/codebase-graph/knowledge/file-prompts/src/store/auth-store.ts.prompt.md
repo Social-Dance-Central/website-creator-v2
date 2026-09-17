@@ -92,6 +92,7 @@ Permission changes still require server authorization; client admin flags are pr
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->

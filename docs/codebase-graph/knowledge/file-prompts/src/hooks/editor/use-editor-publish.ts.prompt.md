@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish: persist protected admin settings, save or flush the authoritative editor state, then export only after the normalized projection is current.",
   "confidence": "verified",
-  "reviewed_hash": "812146875aad",
+  "reviewed_hash": "23613bf90df6",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state and generic outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="812146875aad" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="23613bf90df6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,7 +81,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
-- In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Capture the immutable page snapshot, then revalidate that snapshot and every sync predicate after protected-repository work and again after the server flush before export. Protected queries share one 15-second signal; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
+- In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected queries share one 15-second signal; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
 - In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

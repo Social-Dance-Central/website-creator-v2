@@ -16,7 +16,7 @@
  *   rendered as a PanelList sibling exactly as before.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { buildTrackingSettingsGroups } from "./advanced/tracking-settings-groups";
@@ -57,24 +57,39 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const userId = useAuthStore((state) => state.user?.id ?? "");
   const [protectedRepository, setProtectedRepository] = useState("");
   const [repositoryError, setRepositoryError] = useState<string | null>(null);
+  const repositoryScope = `${userId}:${page.id}`;
+  const repositoryScopeRef = useRef(repositoryScope);
+  const repositoryRequestRef = useRef(0);
+  // Update during render so an old page's promise cannot win in the gap before
+  // the new page's effect cleanup runs.
+  repositoryScopeRef.current = repositoryScope;
+  const beginRepositoryRequest = useCallback((): { scope: string; request: number } => ({
+    scope: repositoryScope,
+    request: ++repositoryRequestRef.current,
+  }), [repositoryScope]);
+  const isCurrentRepositoryRequest = useCallback((operation: { scope: string; request: number }): boolean => (
+    repositoryScopeRef.current === operation.scope
+    && repositoryRequestRef.current === operation.request
+  ), []);
   useEffect(() => {
     if (!collabMode || !userId) return;
     let active = true;
+    const operation = beginRepositoryRequest();
     setProtectedRepository("");
     setRepositoryError(null);
     void getPageGithubRepository(userId, page.id)
       .then((name) => {
-        if (!active) return;
+        if (!active || !isCurrentRepositoryRequest(operation)) return;
         setProtectedRepository(name);
       })
       .catch((error: unknown) => {
-        if (!active) return;
+        if (!active || !isCurrentRepositoryRequest(operation)) return;
         toast.error("Couldn't load the repository setting", {
           description: error instanceof Error ? error.message : "Please try again.",
         });
       });
     return () => { active = false; };
-  }, [collabMode, page.id, userId]);
+  }, [beginRepositoryRequest, collabMode, isCurrentRepositoryRequest, page.id, userId]);
   const githubPage = collabMode
     ? { ...page, github_repo_name: protectedRepository }
     : page;
@@ -84,18 +99,24 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);
   const persistProtectedRepository = (name: string): void => {
+    const operation = beginRepositoryRequest();
+    const operationUserId = userId;
+    const operationPageId = page.id;
     const save = userId
-      ? flushPageGithubRepository(userId, page.id)
+      ? flushPageGithubRepository(operationUserId, operationPageId)
       : Promise.reject(new Error("Not authenticated"));
     void save.then(() => {
+      if (!isCurrentRepositoryRequest(operation)) return;
       setRepositoryError(null);
     }).catch(async (error: unknown) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
       const message = error instanceof Error ? error.message : "Please try again.";
       setRepositoryError(message);
       toast.error("Couldn't save the repository setting", { description: message });
       try {
-        if (!userId) return;
-        const current = await reloadPageGithubRepository(userId, page.id, name);
+        if (!operationUserId) return;
+        const current = await reloadPageGithubRepository(operationUserId, operationPageId, name);
+        if (!isCurrentRepositoryRequest(operation)) return;
         setProtectedRepository(current);
       } catch {
         // Keep the durable draft visible when the baseline refresh also fails.
@@ -104,10 +125,15 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   };
   const revertProtectedRepository = (): void => {
     if (!userId) return;
-    void revertPageGithubRepository(userId, page.id).then((persisted) => {
+    const operation = beginRepositoryRequest();
+    const operationUserId = userId;
+    const operationPageId = page.id;
+    void revertPageGithubRepository(operationUserId, operationPageId).then((persisted) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
       setProtectedRepository(persisted);
       setRepositoryError(null);
     }).catch((error: unknown) => {
+      if (!isCurrentRepositoryRequest(operation)) return;
       const message = error instanceof Error ? error.message : "Please try again.";
       setRepositoryError(message);
       toast.error("Couldn't reload the repository setting", { description: message });
@@ -129,6 +155,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           collabMode
             ? (updates) => {
               const name = updates.github_repo_name ?? "";
+              repositoryRequestRef.current += 1;
               setProtectedRepository(name);
               setRepositoryError(null);
               if (userId && !stagePageGithubRepository(userId, page.id, name)) {

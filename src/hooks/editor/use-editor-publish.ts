@@ -94,7 +94,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         }
         const authorityEpoch = c.authorityEpoch;
         const stillPublishingSameSnapshot = (): boolean => (
-          store.getState().page === page
+          store.getState().page?.id === page.id
           && isCollabPublishReady(collab.getState(), authorityEpoch)
         );
         let targetRepo: string | undefined;
@@ -109,8 +109,9 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
           });
           return;
         }
-        // Repository RPCs are asynchronous. Re-check the exact immutable page
-        // snapshot and live sync state before asking the server to project it.
+        // Repository RPCs are asynchronous. Remote collaboration updates may
+        // legitimately re-materialize the Page object while this runs, so gate
+        // on page identity + the live sync predicates instead of object identity.
         if (!stillPublishingSameSnapshot()) {
           toast.error("Still syncing — try again in a moment");
           return;
@@ -120,7 +121,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
           return;
         }
         // A local/remote edit or reconnect can race the flush itself. Export
-        // only if the same snapshot and authority generation are still current.
+        // only if this page and authority generation are still fully synced.
         if (!stillPublishingSameSnapshot()) {
           toast.error("Still syncing — try again in a moment");
           return;

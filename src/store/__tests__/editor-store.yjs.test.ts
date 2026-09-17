@@ -336,6 +336,22 @@ describe("editor-store.yjs (flag ON parity)", () => {
       expect(order).toHaveLength(4);
     });
 
+    it("keeps repeated same-gap inserts immediately after their target past floating-point exhaustion", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const targetId = store.getState().page!.sections![0]!.id;
+
+      for (let index = 0; index < 80; index += 1) {
+        const before = new Set(store.getState().page!.sections!.map((section) => section.id));
+        store.getState().addSection("about", targetId);
+        const sections = store.getState().page!.sections!;
+        const inserted = sections.find((section) => !before.has(section.id));
+        expect(inserted).toBeDefined();
+        expect(sections[sections.findIndex((section) => section.id === targetId) + 1]?.id)
+          .toBe(inserted?.id);
+      }
+    });
+
     it("keeps the reordered order after duplicateSection (copy follows original)", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(3)); // [0,1,2]

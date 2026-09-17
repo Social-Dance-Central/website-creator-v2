@@ -518,7 +518,12 @@ export function makeBeforeHandleMessage(deps: {
         operationTimeoutMs,
         "token revalidation",
       );
-      if (userError || data.user.id !== context.userId) throw new UnauthorizedError();
+      // Keep the runtime null check at this tenant boundary even though the
+      // current supabase-js discriminated union says error implies no user.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      if (userError || !data?.user || data.user.id !== context.userId) {
+        throw new UnauthorizedError();
+      }
       const room = parseCollabRoomName(documentName);
       if (!room || room.pageId !== context.pageId || room.authorityEpoch !== context.authorityEpoch) {
         throw new UnauthorizedError();
@@ -1317,7 +1322,13 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       await storeDocument(payload);
     },
     onRecovered: async ({ document }) => {
-      await server.hocuspocus.unloadDocument(document as Document);
+      const liveDocument = document as Document;
+      // A client may reconnect while background persistence is retrying. The
+      // recovery has made the latest bytes durable, but unloading a live room
+      // would still disconnect active editors and force an unnecessary resync.
+      if (liveDocument.getConnectionsCount() === 0) {
+        await server.hocuspocus.unloadDocument(liveDocument);
+      }
     },
   });
 

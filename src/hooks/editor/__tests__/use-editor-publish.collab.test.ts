@@ -145,10 +145,10 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(exportState.startExport).not.toHaveBeenCalled();
   });
 
-  it("aborts when the page changes while protected settings are flushing", async () => {
+  it("aborts when the selected page changes while protected settings are flushing", async () => {
     const store = makeStore("synced");
     mockFlushRepository.mockImplementationOnce(async () => {
-      store.getState().updatePage({ title: "Edited during publish" });
+      store.getState().setPage({ id: "other", owner_id: "owner", title: "Other", sections: [] } satisfies Page);
     });
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
 
@@ -159,10 +159,10 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
   });
 
-  it("aborts when the page changes while the server flush is in flight", async () => {
+  it("allows a synced collaborator edit to re-materialize the page during the server flush", async () => {
     const store = makeStore("synced");
     globalThis.fetch = vi.fn().mockImplementationOnce(async () => {
-      store.getState().updatePage({ title: "Edited during server flush" });
+      store.getState().updatePage({ title: "Collaborator edit during server flush" });
       return { ok: true };
     }) as never;
     const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
@@ -170,8 +170,7 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     await act(async () => { await result.current.handlePublish(); });
 
     expect(globalThis.fetch).toHaveBeenCalledOnce();
-    expect(exportState.startExport).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+    expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
   });
 
   it("flushes then exports: POSTs the token to /api/flush, then startExport", async () => {

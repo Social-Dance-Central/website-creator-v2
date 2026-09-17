@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "68e36f83cc3a",
+  "reviewed_hash": "7ac5a14dc8e7",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -91,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="68e36f83cc3a" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7ac5a14dc8e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -210,6 +210,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Protected repository drafts are account-and-page scoped and persist `{desired, expectedPersisted}`. Every RPC write compares the expected value in PostgreSQL; recovered drafts never overwrite a newer administrator value automatically.
 - A failed repository write or baseline refresh keeps the desired draft dirty and durable. Only a successful write or explicit revert clears browser storage.
+- A recovered desired value that already equals the current server value is resolved as successful (not conflicting), resets its baseline, and removes the redundant durable draft without issuing an RPC.
 - If browser storage rejects a draft write, `stagePageGithubRepository` returns false so the panel can immediately attempt authenticated persistence and visibly warn the administrator.
 save_full_page_v2 requires a persisted expected revision and explicit deletion tombstones derived from the baseline. Conflicts throw a dedicated error (`SaveConflictError`, on Postgres code `40001`). Page/blog request failures are distinct from empty results; malformed blog records reject.
 - Never-drop quarantine (D2): a section that fails even `parseSection`'s lenient fallback is NEVER dropped from the loaded page. `fetchPage` wraps it via `quarantineSection` into an opaque `__quarantined` blob (logged at `warn`, not `error`, with the quarantined id) and includes it in the returned page. `quarantineSection` never throws, so the per-section `try/catch` in `fetchPage`'s `rawSections.forEach` always succeeds.

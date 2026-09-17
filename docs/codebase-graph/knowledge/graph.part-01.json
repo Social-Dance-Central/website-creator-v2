@@ -813,6 +813,8 @@
   {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/components/editor/panels/AdvancedPanel.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/lib/full-page-transfer.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/lib/supabase/queries.ts", "relationship": "imports", "criticality": "low"},
+  {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/store/auth-store.ts", "relationship": "imports", "criticality": "low"},
+  {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/store/editor-store.yjs.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/store/index.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/editor/panels/__tests__/AdvancedPanel.test.tsx", "target": "src/types/index.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/editor/panels/__tests__/AnimationEditor.test.tsx", "target": "src/components/editor/panels/AnimationEditor.tsx", "relationship": "imports", "criticality": "low"},

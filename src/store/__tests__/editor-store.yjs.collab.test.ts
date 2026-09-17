@@ -200,6 +200,63 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().page?.sections).toEqual([]);
   });
 
+  it("ignores a superseded provider's late synced callback", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+
+    const secondConnection = collab.getState().connect({ pageId: "page-B", token: "t" });
+    await firstConnection;
+    await waitForProviderCount(2);
+    firstProvider.onSynced({ state: true });
+
+    expect(collab.getState().status).toBe("connecting");
+    expect(collab.getState().synced).toBe(false);
+
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await secondConnection;
+    expect(collab.getState().status).toBe("synced");
+  });
+
+  it("retries a transient live-key read failure and allows a later page switch", async () => {
+    vi.mocked(loadOfflineUpdate).mockRejectedValueOnce(new Error("temporary IndexedDB failure"));
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const user = { id: "user-1" };
+
+    const firstConnection = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(1);
+    store.getState().setPage(pageWith("page-A", ["a1"]));
+    const firstProvider = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    firstProvider.onSynced({ state: true });
+    await firstConnection;
+    await vi.waitFor(() => { expect(loadOfflineUpdate).toHaveBeenCalledTimes(2); });
+    await vi.waitFor(() => { expect(collab.getState().saveHealth).toBe("ok"); });
+
+    store.getState().updateSection("a1", { label: "Durable after retry" });
+    firstProvider.onUnsyncedChanges({ number: 1 });
+    await vi.waitFor(() => { expect(saveOfflineUpdate).toHaveBeenCalled(); });
+
+    const secondConnection = collab.getState().connect({ pageId: "page-B", token: "t", user });
+    await waitForProviderCount(2);
+    const secondProvider = mocks.providers[1]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    secondProvider.onSynced({ state: true });
+    await expect(secondConnection).resolves.toBeUndefined();
+  });
+
   it("blocks a page switch when pending edits cannot be stored durably", async () => {
     const store = createYjsEditorStore();
     const collab = getCollabStore(store)!;

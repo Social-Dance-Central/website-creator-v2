@@ -18,6 +18,9 @@ const { getInstallationAccessTokenMock } = vi.hoisted(() => ({
 const { getInstallationOwnerMock } = vi.hoisted(() => ({
   getInstallationOwnerMock: vi.fn(),
 }));
+const { getRepositoryVisibilityMock } = vi.hoisted(() => ({
+  getRepositoryVisibilityMock: vi.fn(),
+}));
 const { pushToGitHubMock } = vi.hoisted(() => ({ pushToGitHubMock: vi.fn() }));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
@@ -25,6 +28,7 @@ vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatu
 vi.mock("../../../shared/github-auth.js", () => ({
   getInstallationAccessToken: getInstallationAccessTokenMock,
   getInstallationOwner: getInstallationOwnerMock,
+  getRepositoryVisibility: getRepositoryVisibilityMock,
 }));
 vi.mock("../../services/github-push.js", () => ({
   pushToGitHub: pushToGitHubMock,
@@ -69,6 +73,7 @@ beforeEach(() => {
   updateJobStatusMock.mockResolvedValue(undefined);
   getInstallationAccessTokenMock.mockResolvedValue("gh-token");
   getInstallationOwnerMock.mockResolvedValue("test-owner");
+  getRepositoryVisibilityMock.mockResolvedValue("private");
   envMock.GITHUB_APP_ID = "app-id";
   envMock.GITHUB_APP_PRIVATE_KEY = "app-key";
   envMock.GITHUB_APP_INSTALLATION_ID = "inst-id";
@@ -160,6 +165,40 @@ describe("handlePushToGitHub: successful push", () => {
   });
 });
 
+describe("handlePushToGitHub: repository privacy", () => {
+  it("blocks a public repository before any git push", async () => {
+    getRepositoryVisibilityMock.mockResolvedValue("public");
+
+    await expect(handlePushToGitHub("job-public", "my-repo", makeFiles()))
+      .rejects.toThrow(/repository is public/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    const lastCall = updateJobStatusMock.mock.calls.at(-1);
+    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[2]?.error).toMatch(/repository is public/i);
+  });
+
+  it("dead-letters a missing repository before any git push", async () => {
+    getRepositoryVisibilityMock.mockResolvedValue("missing");
+
+    await expect(handlePushToGitHub("job-missing", "my-repo", makeFiles()))
+      .rejects.toThrow(/not found/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock.mock.calls.at(-1)?.[1]).toBe("failed");
+  });
+
+  it("retries when GitHub cannot verify repository privacy", async () => {
+    getRepositoryVisibilityMock.mockRejectedValue(new Error("GitHub unavailable"));
+
+    await expect(handlePushToGitHub("job-privacy-down", "my-repo", makeFiles()))
+      .rejects.toThrow(/unavailable/i);
+
+    expect(pushToGitHubMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock.mock.calls.at(-1)?.[1]).toBe("queued");
+  });
+});
+
 describe("handlePushToGitHub: push returns success=false", () => {
   it("leaves job queued for retry when pushToGitHub returns success=false", async () => {
     pushToGitHubMock.mockResolvedValue({ success: false, error: "branch not found" });
@@ -181,6 +220,40 @@ describe("handlePushToGitHub: push returns success=false", () => {
 
     await expect(
       handlePushToGitHub("job-no-msg", "my-repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("queued");
+  });
+
+  it("dead-letters to failed (no retry) when the push is denied by permissions", async () => {
+    pushToGitHubMock.mockResolvedValue({
+      success: false,
+      error: "remote: Permission to Social-Dance-Central/repo.git denied to app/foo.",
+    });
+
+    await expect(
+      handlePushToGitHub("job-denied", "my-repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    // Permanent authz failure → `failed`, not a retry-storm.
+    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[2]?.error).toBe(userFacingJobError(true));
+    // Raw GitHub text never reaches the site owner.
+    expect(String(lastCall?.[2]?.error)).not.toMatch(/denied|Permission/i);
+  });
+
+  it("stays queued for retry on a non-fast-forward rejection", async () => {
+    pushToGitHubMock.mockResolvedValue({
+      success: false,
+      error: " ! [rejected]        HEAD -> main (fetch first)\nerror: failed to push some refs",
+    });
+
+    await expect(
+      handlePushToGitHub("job-nonff", "my-repo", makeFiles()),
     ).rejects.toThrow();
 
     const calls = updateJobStatusMock.mock.calls;

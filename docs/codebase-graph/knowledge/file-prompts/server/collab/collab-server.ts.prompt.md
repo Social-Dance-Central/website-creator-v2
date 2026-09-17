@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "7bec93d723d9",
+  "reviewed_hash": "3c2bd5774195",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="7bec93d723d9" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="3c2bd5774195" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -156,6 +156,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` binds each authenticated socket to exactly one Yjs client ID, rejects multi-ID updates and IDs owned by another connection, and overwrites the remaining client-supplied `user` object with trusted identity. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 5 MiB by default; callers may lower or raise the explicit `maxPayloadBytes` option when deployment constraints require it.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
+- Background recovery unloads a newly durable retained document only when it still has zero connections; a client that reconnects during retry keeps the live room loaded.
 - Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.
 - `onChange` treats `__collab_authority.epoch/schema_version` as server-owned: it repairs attempted client changes and closes that connection. Store never trusts a client-provided epoch.
 - Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue. An inactive room is loaded directly from durable bytes while the queue is held; opening and disconnecting a nested Hocuspocus connection there would re-enter the same serializer through `onStoreDocument` and deadlock.

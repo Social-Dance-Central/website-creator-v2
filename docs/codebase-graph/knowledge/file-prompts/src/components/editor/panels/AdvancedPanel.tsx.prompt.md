@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Wire advanced admin controls, including durable conflict-aware protected GitHub repository editing with Retry/Revert recovery.",
   "confidence": "verified",
-  "reviewed_hash": "ab6b641444b5",
+  "reviewed_hash": "f0ec942a746b",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="ab6b641444b5" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" blast_radius="medium" current_hash="f0ec942a746b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,6 +96,7 @@ Tracking and cookie-consent controls are composed by advanced/tracking-settings-
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - In collaboration mode, repository keystrokes stage outside the Y.Doc, blur/Retry flush through the authenticated compare-and-swap RPC, and Revert explicitly discards the draft. A failed save keeps the typed value visible.
+- Every protected-repository load/save/reload/revert result is scoped to the current user+page and request generation. Navigation or newer typing invalidates older callbacks before they can mutate local UI state.
 - If browser storage cannot durably stage a keystroke, immediately attempt the authenticated write and keep a visible error until persistence succeeds.
 Debounce repo names and cache probes by user/name. Bound requests and distinguish provider errors from confirmed missing repositories. Existing ownership and import controls remain unchanged.
 - Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.

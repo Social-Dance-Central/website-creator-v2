@@ -411,10 +411,13 @@ export function flushPageGithubRepository(
   const key = githubRepositoryKey(userId, pageId);
   const state = githubRepositoryState(userId, pageId);
   if (state.inFlight) return state.inFlight;
-  if (state.initialized && !state.dirty) return Promise.resolve();
+  if (state.initialized && !state.dirty) {
+    clearGithubRepositoryDraft(key);
+    return Promise.resolve();
+  }
 
   const write = (async () => {
-    if (!state.initialized) await readPageGithubRepository(pageId, state, signal);
+    if (!state.initialized) await readPageGithubRepository(pageId, state, key, signal);
     if (state.conflict || state.expectedPersisted === null) {
       throw new GithubRepositoryConflictError(
         "The repository changed in another session. Review this draft, then edit it again to overwrite or revert it.",
@@ -453,6 +456,7 @@ export function flushPageGithubRepository(
 async function readPageGithubRepository(
   pageId: string,
   state: GithubRepositoryWriteState,
+  draftKey?: string,
   signal?: AbortSignal,
 ): Promise<string> {
   let query = getSupabaseClient()
@@ -465,7 +469,16 @@ async function readPageGithubRepository(
   const persisted = typeof data.github_repo_name === "string" ? data.github_repo_name : "";
   state.persisted = persisted;
   state.initialized = true;
-  if (!state.dirty) {
+  if (state.dirty && state.desired === persisted) {
+    // The write may have committed before its response failed, or another
+    // administrator may have independently selected the same value. Either way
+    // there is no conflict and the recovered durable draft is now redundant.
+    state.dirty = false;
+    state.expectedPersisted = persisted;
+    state.recovered = false;
+    state.conflict = false;
+    if (draftKey) clearGithubRepositoryDraft(draftKey);
+  } else if (!state.dirty) {
     state.desired = persisted;
     state.expectedPersisted = persisted;
     state.recovered = false;
@@ -504,8 +517,9 @@ export async function getPageGithubRepository(
   pageId: string,
   signal?: AbortSignal,
 ): Promise<string> {
+  const key = githubRepositoryKey(userId, pageId);
   const state = githubRepositoryState(userId, pageId);
-  await readPageGithubRepository(pageId, state, signal);
+  await readPageGithubRepository(pageId, state, key, signal);
   return state.desired;
 }
 
@@ -516,8 +530,9 @@ export async function reloadPageGithubRepository(
   _failedValue: string,
   signal?: AbortSignal,
 ): Promise<string> {
+  const key = githubRepositoryKey(userId, pageId);
   const state = githubRepositoryState(userId, pageId);
-  await readPageGithubRepository(pageId, state, signal);
+  await readPageGithubRepository(pageId, state, key, signal);
   state.dirty = state.desired !== state.persisted;
   return state.desired;
 }
@@ -534,7 +549,7 @@ export async function revertPageGithubRepository(
   state.recovered = false;
   state.conflict = false;
   clearGithubRepositoryDraft(key);
-  const persisted = await readPageGithubRepository(pageId, state, signal);
+  const persisted = await readPageGithubRepository(pageId, state, key, signal);
   state.desired = persisted;
   state.expectedPersisted = persisted;
   return persisted;

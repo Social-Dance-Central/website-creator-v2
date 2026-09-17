@@ -85,6 +85,7 @@ const AUTHORITY_MAP = "__collab_authority" as const;
 const AUTHORITY_EPOCH_KEY = "epoch" as const;
 export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
 const COLLAB_OFFLINE_SAVE_TIMEOUT_MS = 3_000;
+const SECTION_ORDER_REBALANCE_SPACING = 1_024;
 
 /** Bound one phase of initial collaboration setup by the remaining shared deadline. */
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -274,6 +275,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           id: String(sy.get("id")),
           order: toOrder(sy.get("sort_order"), physicalIndex),
           physicalIndex,
+          sy,
         }))
         .sort((left, right) => left.order - right.order
           || left.physicalIndex - right.physicalIndex);
@@ -285,12 +287,27 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const lower = target.order;
         const upper = ordered[targetIndex + 1]?.order;
         if (upper !== undefined && upper > lower) {
-          return Array.from({ length: count }, (_, index) => {
+          const candidates = Array.from({ length: count }, (_, index) => {
             const candidate = lower + ((upper - lower) * (index + 1)) / (count + 1);
-            // After extreme repeated insertion IEEE-754 may have no value in the
-            // gap. Equal ranks still converge via the physical Y.Array tiebreak.
-            return candidate > lower && candidate < upper ? candidate : lower;
+            return candidate;
           });
+          if (candidates.every((candidate, index) => {
+            const previous = index === 0 ? lower : candidates[index - 1];
+            return previous !== undefined && candidate > previous && candidate < upper;
+          })) return candidates;
+
+          // IEEE-754 eventually has no representable midpoint after repeated
+          // insertion into the same gap. Re-space the current logical order
+          // only at that boundary, then allocate from the fresh wide gap.
+          ordered.forEach(({ sy }, index) => {
+            sy.set("sort_order", index * SECTION_ORDER_REBALANCE_SPACING);
+          });
+          const rebalancedLower = targetIndex * SECTION_ORDER_REBALANCE_SPACING;
+          const rebalancedUpper = (targetIndex + 1) * SECTION_ORDER_REBALANCE_SPACING;
+          return Array.from({ length: count }, (_, index) => (
+            rebalancedLower
+            + ((rebalancedUpper - rebalancedLower) * (index + 1)) / (count + 1)
+          ));
         }
         return Array.from({ length: count }, (_, index) => lower + index + 1);
       }
@@ -683,12 +700,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   let offlineKey: string | null = null;
   let offlineWritesBlocked = false;
   let offlineWriteDeferred = false;
-  const persistCurrentDocOffline = (): Promise<void> =>
-    offlineWritesBlocked
-      ? Promise.reject(new Error("Offline recovery must be resolved before this draft can be replaced"))
-      : offlineKey
-      ? saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc), authorityEpoch(doc))
-      : Promise.resolve();
+  let retryOfflineFence: (() => Promise<void>) | null = null;
+  const persistCurrentDocOffline = async (): Promise<void> => {
+    if (offlineWritesBlocked && retryOfflineFence) await retryOfflineFence();
+    if (offlineWritesBlocked) {
+      throw new Error("Offline recovery must be resolved before this draft can be replaced");
+    }
+    if (offlineKey) {
+      await saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc), authorityEpoch(doc));
+    }
+  };
   const handleDocUpdate = (_update: Uint8Array, origin: unknown): void => {
     if (origin === LOCAL_ORIGIN || origin === undoManager) {
       if (offlineWritesBlocked) {
@@ -851,6 +872,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // can overwrite the only recoverable stale-generation snapshot.
         offlineWritesBlocked = true;
         offlineWriteDeferred = false;
+        retryOfflineFence = null;
         setCollab({
           status: "connecting",
           authorityEpoch: session.authorityEpoch,
@@ -933,6 +955,54 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               setCollab({
                 error: "The recovered offline draft could not be removed from this browser.",
               });
+            });
+          });
+        };
+        const preserveStaleOfflineDraft = (staleRecord: OfflineDocumentRecord): void => {
+          // Expose an in-memory download immediately. Quarantine may fail
+          // (private mode, quota, IndexedDB abort); until it succeeds or the
+          // user explicitly discards this draft, keep the live key write-fenced.
+          const rawQuarantineAttempt = quarantineOfflineUpdate(nextOfflineKey, staleRecord);
+          const quarantineAttempt = withTimeout(rawQuarantineAttempt, OFFLINE_STORAGE_TIMEOUT_MS);
+          let discardRequested = false;
+          // A browser may complete the raw IndexedDB request after our deadline.
+          // If the user already dismissed recovery, remove that late copy too.
+          void rawQuarantineAttempt.then((record) => {
+            if (discardRequested) void clearQuarantinedOfflineUpdate(record.quarantineKey);
+          }).catch(() => undefined);
+          exposeRecoverableDraft(staleRecord, Date.now(), () => {
+            discardRequested = true;
+            void quarantineAttempt.then(
+              (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
+              () => clearOfflineUpdate(nextOfflineKey),
+            ).then(() => {
+              if (generation !== connectGeneration) return;
+              setCollab({
+                staleDraft: null,
+                saveHealth: "ok",
+                saveHealthReason: null,
+                error: null,
+              });
+              resumeOfflineWrites();
+            }).catch(() => {
+              if (generation !== connectGeneration) return;
+              setCollab({
+                error: "The recovered offline draft could not be removed from this browser.",
+              });
+            });
+          });
+          setCollab({
+            saveHealth: "error",
+            saveHealthReason: "stale-offline-draft",
+            error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
+          });
+          void quarantineAttempt.then((record) => {
+            exposeQuarantinedDraft(record);
+            resumeOfflineWrites();
+          }).catch(() => {
+            if (generation !== connectGeneration) return;
+            setCollab({
+              error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
             });
           });
         };
@@ -1044,6 +1114,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               }
             },
             onSynced: (isSynced) => {
+              if (generation !== connectGeneration) return;
               if (!isSynced) {
                 setCollab({ synced: false });
                 return;
@@ -1062,59 +1133,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   const staleRecord = pendingOffline;
                   pendingOffline = null;
                   staleOfflineDraft = true;
-                  // Expose an in-memory download immediately. Quarantine may
-                  // fail (private mode, quota, IndexedDB abort); until it
-                  // succeeds or the user explicitly discards this draft, keep
-                  // the live key write-fenced so later edits cannot replace it.
-                  const rawQuarantineAttempt = quarantineOfflineUpdate(nextOfflineKey, staleRecord);
-                  const quarantineAttempt = withTimeout(
-                    rawQuarantineAttempt,
-                    OFFLINE_STORAGE_TIMEOUT_MS,
-                  );
-                  let discardRequested = false;
-                  // A browser may complete the raw IndexedDB request after our
-                  // deadline. If the user already dismissed the recovery, remove
-                  // that late quarantine too so it cannot reappear after reload.
-                  void rawQuarantineAttempt.then((record) => {
-                    if (discardRequested) {
-                      void clearQuarantinedOfflineUpdate(record.quarantineKey);
-                    }
-                  }).catch(() => undefined);
-                  exposeRecoverableDraft(staleRecord, Date.now(), () => {
-                    discardRequested = true;
-                    void quarantineAttempt.then(
-                      (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
-                      () => clearOfflineUpdate(nextOfflineKey),
-                    ).then(() => {
-                      if (generation !== connectGeneration) return;
-                      setCollab({
-                        staleDraft: null,
-                        saveHealth: "ok",
-                        saveHealthReason: null,
-                        error: null,
-                      });
-                      resumeOfflineWrites();
-                    }).catch(() => {
-                      if (generation !== connectGeneration) return;
-                      setCollab({
-                        error: "The recovered offline draft could not be removed from this browser.",
-                      });
-                    });
-                  });
-                  setCollab({
-                    saveHealth: "error",
-                    saveHealthReason: "stale-offline-draft",
-                    error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
-                  });
-                  void quarantineAttempt.then((record) => {
-                    exposeQuarantinedDraft(record);
-                    resumeOfflineWrites();
-                  }).catch(() => {
-                    if (generation !== connectGeneration) return;
-                    setCollab({
-                      error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
-                    });
-                  });
+                  preserveStaleOfflineDraft(staleRecord);
                 }
               }
               if (!staleOfflineDraft && pendingReadSucceeded) resumeOfflineWrites();
@@ -1146,6 +1165,43 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                 connection: "connected",
                 ...(replayedOffline ? {} : { pendingChanges: 0 }),
               });
+              if (!pendingReadSucceeded && !retryOfflineFence) {
+                let retryInFlight: Promise<void> | null = null;
+                const retry = (): Promise<void> => {
+                  if (retryInFlight) return retryInFlight;
+                  retryInFlight = (async () => {
+                    const recovered = await withTimeout(
+                      loadOfflineUpdate(nextOfflineKey),
+                      OFFLINE_STORAGE_TIMEOUT_MS,
+                    );
+                    if (generation !== connectGeneration) return;
+                    retryOfflineFence = null;
+                    if (recovered) {
+                      if (offlineRecordEpoch(recovered) === authorityEpoch(doc)) {
+                        Y.applyUpdate(doc, recovered.update, LOCAL_ORIGIN);
+                        store.setState({ saveStatus: "dirty" });
+                      } else {
+                        preserveStaleOfflineDraft(recovered);
+                        return;
+                      }
+                    }
+                    resumeOfflineWrites();
+                    if (!quarantinedOffline) {
+                      setCollab({
+                        saveHealth: "ok",
+                        saveHealthReason: null,
+                        error: null,
+                      });
+                    }
+                  })().finally(() => { retryInFlight = null; });
+                  return retryInFlight;
+                };
+                retryOfflineFence = retry;
+                // Retry once immediately. If IndexedDB is still unavailable,
+                // keep the retry closure installed so the next page switch or
+                // disconnect retries instead of permanently trapping the user.
+                void retry().catch(() => undefined);
+              }
               if (!settled) {
                 settled = true;
                 finish();
@@ -1177,6 +1233,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabAuthorityEpoch = null;
         requestedPageId = null;
         offlineKey = null;
+        retryOfflineFence = null;
         setCollab({
           status: "idle",
           authorityEpoch: null,

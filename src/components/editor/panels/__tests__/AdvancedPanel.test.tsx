@@ -44,9 +44,16 @@ import userEvent from "@testing-library/user-event";
 import { AdvancedPanel } from "../AdvancedPanel";
 import type { Page } from "@/types";
 import { createEditorStore } from "@/store";
+import { createYjsEditorStore } from "@/store/editor-store.yjs";
+import { useAuthStore } from "@/store/auth-store";
 import type { EditorStoreApi } from "@/store";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
+
+// Collab detection still requires a store with a `.collab` slice, so legacy
+// store cases remain legacy while the dedicated navigation-race case can run in
+// both feature-mode test invocations.
+vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
 
 vi.mock("@/lib/supabase/queries", () => ({
   getPageOwnerEmail: vi.fn().mockResolvedValue("owner@example.com"),
@@ -451,6 +458,44 @@ describe("AdvancedPanel", () => {
 
       expect(updatePage).toHaveBeenCalledWith({ github_repo_name: "site-repo" });
       expect(setPageGithubRepository).not.toHaveBeenCalled();
+    });
+
+    it("ignores a prior page's delayed repository recovery after navigation", async () => {
+      const queries = await import("@/lib/supabase/queries");
+      const getRepository = vi.mocked(queries.getPageGithubRepository);
+      const flushRepository = vi.mocked(queries.flushPageGithubRepository);
+      const reloadRepository = vi.mocked(queries.reloadPageGithubRepository);
+      getRepository
+        .mockResolvedValueOnce("owner/page-a")
+        .mockResolvedValueOnce("owner/page-b");
+      flushRepository.mockRejectedValueOnce(new Error("temporary save failure"));
+      let resolvePageARecovery!: (value: string) => void;
+      reloadRepository.mockImplementationOnce(() => new Promise((resolve) => {
+        resolvePageARecovery = resolve;
+      }));
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
+      const storeApi = createYjsEditorStore();
+      const pageA = makePage({ id: "page-a" });
+      const pageB = makePage({ id: "page-b" });
+      const updatePage = vi.fn();
+      const view = render(
+        <AdvancedPanel page={pageA} updatePage={updatePage} storeApi={storeApi} />,
+      );
+      await openGroup("GitHub");
+      const input = await screen.findByPlaceholderText("my-dance-website");
+      await waitFor(() => { expect(input).toHaveValue("owner/page-a"); });
+      fireEvent.change(input, { target: { value: "owner/draft-a" } });
+      fireEvent.blur(input, { target: { value: "owner/draft-a" } });
+      await waitFor(() => { expect(reloadRepository).toHaveBeenCalled(); });
+
+      view.rerender(
+        <AdvancedPanel page={pageB} updatePage={updatePage} storeApi={storeApi} />,
+      );
+      await waitFor(() => { expect(input).toHaveValue("owner/page-b"); });
+      resolvePageARecovery("owner/page-a-server");
+      await act(async () => { await Promise.resolve(); });
+
+      expect(input).toHaveValue("owner/page-b");
     });
   });
 

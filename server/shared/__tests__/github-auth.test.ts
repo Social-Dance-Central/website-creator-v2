@@ -18,6 +18,7 @@ import {
   generateGitHubAppJWT,
   getInstallationAccessToken,
   getInstallationOwner,
+  getRepositoryVisibility,
 } from "../github-auth.js";
 
 // ── Key fixtures (generated once for the entire suite) ────────────────────────
@@ -244,5 +245,53 @@ describe("getInstallationOwner: error paths", () => {
     } as unknown as Response);
 
     await expect(getInstallationOwner("ghs_token")).rejects.toThrow(/No repositories found/);
+  });
+});
+
+describe("getRepositoryVisibility", () => {
+  it.each([
+    [true, "private"],
+    [false, "public"],
+  ] as const)("maps private=%s to %s", async (isPrivate, expected) => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ private: isPrivate }),
+    } as unknown as Response);
+
+    await expect(getRepositoryVisibility("token", "owner", "repo name"))
+      .resolves.toBe(expected);
+    const [url, options] = mockFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.github.com/repos/owner/repo%20name");
+    expect((options.headers as Record<string, string>).Authorization).toBe("Bearer token");
+  });
+
+  it("returns missing only for a confirmed 404", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 404,
+      json: () => Promise.resolve({ message: "Not Found" }),
+    } as unknown as Response);
+
+    await expect(getRepositoryVisibility("token", "owner", "missing"))
+      .resolves.toBe("missing");
+  });
+
+  it("rejects provider failures and malformed success responses", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({}),
+    } as unknown as Response);
+    await expect(getRepositoryVisibility("token", "owner", "repo"))
+      .rejects.toThrow(/verify.*visibility/i);
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ visibility: "private" }),
+    } as unknown as Response);
+    await expect(getRepositoryVisibility("token", "owner", "repo"))
+      .rejects.toThrow(/unexpected.*visibility/i);
   });
 });

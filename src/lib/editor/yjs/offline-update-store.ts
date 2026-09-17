@@ -185,8 +185,24 @@ export async function loadLatestQuarantinedOfflineUpdate(
   await (operations.get(key) ?? Promise.resolve()).catch(() => undefined);
   const database = await openDatabase();
   return new Promise<QuarantinedOfflineDocumentRecord | null>((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, "readonly");
-    const request = transaction.objectStore(STORE_NAME).getAll();
+    // Read-write lets this lookup prune obsolete quarantine siblings left by
+    // older builds. One recoverable copy per account/page is sufficient.
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.getAll();
+    let latest: QuarantinedOfflineDocumentRecord | null = null;
+    let settled = false;
+    const finish = (callback: () => void): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      database.close();
+      callback();
+    };
+    const timer = setTimeout(() => {
+      try { transaction.abort(); } catch { /* already inactive */ }
+      finish(() => { reject(new Error("Offline quarantine read did not respond")); });
+    }, OFFLINE_STORAGE_TIMEOUT_MS);
     request.onsuccess = () => {
       const matches = (request.result as unknown[]).flatMap((value) => {
         if (value === null || typeof value !== "object") return [];
@@ -203,14 +219,17 @@ export async function loadLatestQuarantinedOfflineUpdate(
         }] : [];
       });
       matches.sort((left, right) => right.quarantinedAt - left.quarantinedAt);
-      resolve(matches[0] ?? null);
+      latest = matches[0] ?? null;
+      for (const obsolete of matches.slice(1)) store.delete(obsolete.quarantineKey);
     };
-    request.onerror = () => {
-      database.close();
-      reject(request.error ?? new Error("Offline quarantine read failed"));
+    request.onerror = () => { /* transaction.onerror supplies the failure */ };
+    transaction.oncomplete = () => { finish(() => { resolve(latest); }); };
+    transaction.onerror = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline quarantine read failed")); });
     };
-    transaction.oncomplete = () => { database.close(); };
-    transaction.onabort = () => { database.close(); };
+    transaction.onabort = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline quarantine read aborted")); });
+    };
   });
 }
 
@@ -221,14 +240,29 @@ export async function loadOfflineUpdate(key: string): Promise<OfflineDocumentRec
   return new Promise<OfflineDocumentRecord | null>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readonly");
     const request = transaction.objectStore(STORE_NAME).get(key);
-    request.onsuccess = () => {
-      resolve(parseOfflineRecord(request.result));
-    };
-    request.onerror = () => {
+    let result: OfflineDocumentRecord | null = null;
+    let settled = false;
+    const finish = (callback: () => void): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       database.close();
-      reject(request.error ?? new Error("Offline storage read failed"));
+      callback();
     };
-    transaction.oncomplete = () => { database.close(); };
-    transaction.onabort = () => { database.close(); };
+    const timer = setTimeout(() => {
+      try { transaction.abort(); } catch { /* already inactive */ }
+      finish(() => { reject(new Error("Offline storage read did not respond")); });
+    }, OFFLINE_STORAGE_TIMEOUT_MS);
+    request.onsuccess = () => {
+      result = parseOfflineRecord(request.result);
+    };
+    request.onerror = () => { /* transaction.onerror supplies the failure */ };
+    transaction.oncomplete = () => { finish(() => { resolve(result); }); };
+    transaction.onerror = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline storage read failed")); });
+    };
+    transaction.onabort = () => {
+      finish(() => { reject(transaction.error ?? new Error("Offline storage read aborted")); });
+    };
   });
 }

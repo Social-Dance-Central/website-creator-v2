@@ -39,6 +39,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::fetchInstallationOwner (calls, medium)
+- <- server/shared/github-auth.ts::getRepositoryVisibility (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/shared/github-auth.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)

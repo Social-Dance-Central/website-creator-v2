@@ -104,6 +104,15 @@ SELECT test_support.assert_true(
   public.deactivate_page_collaboration('20000000-0000-4000-8000-000000000001') = 2,
   'deactivation increments the authority epoch'
 );
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.deactivate_page_collaboration('20000000-0000-4000-8000-000000000001');
+    RAISE EXCEPTION 'Inactive collaboration authority was reported as deactivated';
+  EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL;
+  END;
+END;
+$$;
 RESET ROLE;
 
 SET ROLE authenticated;

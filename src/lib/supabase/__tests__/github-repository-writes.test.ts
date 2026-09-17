@@ -160,6 +160,24 @@ describe("protected GitHub repository write queue", () => {
     expect(storedDraftValues()).toContain("owner/draft");
   });
 
+  it("settles and clears a recovered draft when the server already has the desired value", async () => {
+    const pageId = "browser-reload-already-committed";
+    single.mockResolvedValueOnce({ data: { github_repo_name: "owner/original" }, error: null });
+    await getPageGithubRepository(userId, pageId);
+    stagePageGithubRepository(userId, pageId, "owner/desired");
+
+    vi.resetModules();
+    single.mockResolvedValue({ data: { github_repo_name: "owner/desired" }, error: null });
+    const freshQueries = await import("../queries");
+
+    await expect(freshQueries.getPageGithubRepository(userId, pageId))
+      .resolves.toBe("owner/desired");
+    await expect(freshQueries.flushPageGithubRepository(userId, pageId))
+      .resolves.toBeUndefined();
+    expect(rpc).not.toHaveBeenCalled();
+    expect(storedDraftValues()).not.toContain("owner/desired");
+  });
+
   it("keeps the desired draft after a failed save and baseline refresh", async () => {
     const pageId = "failed-save-refresh";
     single.mockResolvedValue({ data: { github_repo_name: "owner/original" }, error: null });

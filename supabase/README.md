@@ -70,7 +70,7 @@ is the last one in filename order; earlier ones are superseded.
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
-| `deactivate_page_collaboration` | `20260917030000_collab_authority_safety.sql` | — |
+| `deactivate_page_collaboration` | `20260917070000_deactivate_collab_require_match.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
 | `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
