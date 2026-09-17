@@ -6,7 +6,7 @@
   "path": "server/collab/index.ts",
   "purpose": "Entrypoint for the collab service: starts Hocuspocus, wires structured logging, and performs durability-bounded graceful shutdown with failure telemetry.",
   "confidence": "verified",
-  "reviewed_hash": "f09dd55c55df",
+  "reviewed_hash": "8f2febb7e7c7",
   "symbols": {
     "main": {
       "purpose": "Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="f09dd55c55df" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="8f2febb7e7c7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 <!-- SEMANTIC:BEGIN invariants -->
 - `import "./instrument.js"` MUST stay the first import (before `@sentry/node` and every other module) — Sentry v9 auto-instrumentation needs to patch Node internals before the rest of the ESM graph loads. Startup commands ALSO preload it with `node --import` because a static import alone cannot instrument the ESM graph in time.
 - Shutdown races `server.destroy()` against a ref'ed 25-second durability deadline. Successful unload exits 0; a timeout/failure is fatal, captured in Sentry, and exits 1 so orchestration does not mistake possible data loss for a clean stop. Both SIGTERM and SIGINT share the same path.
+- The parsed operation deadline is passed into the server, and Hocuspocus's built-in signal handlers are disabled there so these durability-aware SIGTERM/SIGINT handlers are the sole shutdown owner.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

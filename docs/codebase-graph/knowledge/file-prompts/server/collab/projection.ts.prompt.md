@@ -6,7 +6,7 @@
   "path": "server/collab/projection.ts",
   "purpose": "C4a: project the authoritative Y.Doc BACK into the normalized pages_v2/sections/*_translations rows via the shared buildSaveFullPagePayload + service-role save_full_page_service RPC, so get_full_page_service (publish/preview/export) stays current with collaborative edits. Called by collab-server.ts's onStoreDocument (best-effort) and the C4b flush barrier (synchronous).",
   "confidence": "verified",
-  "reviewed_hash": "91be37ba8bb4",
+  "reviewed_hash": "98d7720b69e3",
   "symbols": {
     "ProjectionResult": {
       "purpose": "Discriminated outcome of a projection: {status:'written',version} | {status:'aborted',reason:'empty-sections'|'page-not-found'} | {status:'error',reason:'load-failed'|'save-failed',message} — lets the C4b flush barrier distinguish success from a retry-worthy or alarm-worthy failure.",
@@ -23,16 +23,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="91be37ba8bb4" review_status="verified">
+<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="98d7720b69e3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This is the reverse of C3a hydration (document-persistence.ts's loadOrHydrateYDoc seeds the Y.Doc from normalized data on first open; this module keeps the normalized data current FROM the Y.Doc). SINGLE SOURCE: the doc -> payload serialization + guards are single-sourced in @shared/save-full-page-payload (buildSaveFullPagePayload) — the EXACT same function the editor client's savePage uses — so this projection can never fork the client's serialization, enum/quarantine hold-outs, or deletion diff.
+Both baseline and save RPCs share one abort signal supplied by the collab operation deadline (or a ten-second standalone default), so a timed-out projection cannot later commit outside the page serializer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] executeRpc — Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. [docstring]
 - [fn] projectYDocToNormalized (exported) — Materialize the Y.Doc to an app Page, read the CURRENT normalized state as the deletion baseline via get_full_page_service, build the save payload via the shared buildSaveFullPagePayload, A-21-abort if live sections serialized to none, else write via save_full_page_service (no optimistic lock — last-projection-wins). Never throws for an expected DB failure. [verified]
 <!-- AUTO:END owns -->
 </owns>

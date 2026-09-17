@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/collab/__tests__/collab-server.test.ts",
-  "purpose": "Verify authentication and idle-session revocation, persistence-failure retention/retries, exact persisted-snapshot projection with durable state-vector health, flush ordering/outcomes, and CORS behavior.",
+  "purpose": "Verify authentication, server-sanitized awareness, idle-session revocation, persistence-failure retention/retries/deadlines, exact persisted-snapshot projection with durable state-vector health, flush ordering/outcomes, and CORS behavior.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -24,6 +24,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Includes never-settling persistence and projection reproductions that must finish on deadline, broadcast the correct health state, and release the per-page serializer for later operations.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

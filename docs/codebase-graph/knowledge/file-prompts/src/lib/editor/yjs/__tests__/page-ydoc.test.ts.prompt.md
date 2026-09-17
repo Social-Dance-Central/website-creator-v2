@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/yjs/__tests__/page-ydoc.test.ts",
-  "purpose": "Verify Page<->Y.Doc identity/digest parity, lossless quarantine normalization, identity-preserving reconciliation, and true two-peer convergence for reorder, translations, stable-id content arrays, and top-level arrays.",
+  "purpose": "Verify Page<->Y.Doc identity/digest parity, lossless quarantine normalization, identity-preserving reconciliation, and true two-peer convergence for reorder, translations, stable-id content arrays, duplicate primitive arrays, and top-level arrays.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/editor/primitive-array-identity.ts
 - src/lib/editor/yjs/page-ydoc.ts
 - src/lib/supabase/adapters.ts
 - src/schemas/section.ts
@@ -26,6 +27,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+The duplicate primitive regression deletes the first of two equal strings through the real identity helper while another peer edits the second, then exchanges updates in both directions and requires the surviving edit on both peers.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -45,6 +45,10 @@ const envSchema = z
     // already-open websocket before the next inbound message is rejected.
     COLLAB_REAUTHORIZE_MS: z.coerce.number().int().min(0).default(5000),
 
+    // Deadline for each auth/load/persist/project data-plane operation. A hung
+    // upstream must not wedge the per-page serializer or graceful shutdown.
+    COLLAB_OPERATION_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
+
     // CORS allow-list for the browser-facing POST /api/flush endpoint (C4b):
     // the editor origin(s) the publish barrier is allowed to be called from.
     // Comma-separated; defaults to the local editor dev origin. In production

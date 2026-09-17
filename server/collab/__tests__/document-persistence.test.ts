@@ -76,6 +76,7 @@ function makeStatefulClient(opts: {
         filters.set(col, val);
         return builder;
       },
+      abortSignal: () => builder,
       maybeSingle: async () => {
         const row = pendingUpdate ? applyUpdate() : filteredRow();
         return { data: row ?? null, error: null };

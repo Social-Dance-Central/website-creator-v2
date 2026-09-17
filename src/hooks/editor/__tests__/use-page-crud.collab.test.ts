@@ -108,6 +108,42 @@ describe("usePageCrud — provider mode (flag ON)", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("bounds the fresh-token lookup used by reconnects", async () => {
+    const getSession = vi.fn()
+      .mockResolvedValueOnce({
+        data: {
+          session: {
+            access_token: "initial-token",
+            user: { id: "user-1", email: "jane@example.com", user_metadata: {} },
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          session: {
+            access_token: "bootstrap-token",
+            user: { id: "user-1", email: "jane@example.com", user_metadata: {} },
+          },
+        },
+      })
+      .mockImplementation(() => new Promise(() => undefined));
+    vi.mocked(getSupabaseClient).mockReturnValue({ auth: { getSession } } as never);
+    const store = createYjsEditorStore();
+    const { result } = renderHook(() => usePageCrud(store));
+    await act(async () => { await result.current.loadPageById(PAGE_ID); });
+
+    const reconnectDeadline = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(reconnectDeadline.signal);
+    try {
+      const tokenProvider = providerState.instances[0]!.config.token as () => Promise<string>;
+      const token = tokenProvider();
+      reconnectDeadline.abort();
+      await expect(token).rejects.toThrow(/session refresh timed out/i);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+
   it("resets the preview slug once synced", async () => {
     useUIStore.getState().setPreviewSlug("stale-sub-page");
     mockSession("token-abc");

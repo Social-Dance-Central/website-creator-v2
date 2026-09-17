@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-page-crud.collab.test.ts",
-  "purpose": "Verify usePageCrud's provider-mode branch (flag ON, Y.Doc store mounted): loadPage/loadPageById connect via the collab store instead of fetch+setPage, seed the Awareness identity from the current Supabase session, and never call the fetch-based load path.",
+  "purpose": "Verify usePageCrud's provider-mode branch (flag ON, Y.Doc store mounted): loadPage/loadPageById connect via the collab store instead of fetch+setPage, seed Awareness, bound initial and reconnect token lookup, and never call the fetch-based load path.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -28,6 +28,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Captures the provider token callback after initial bootstrap and proves a later never-settling Supabase session refresh rejects when its fresh abort deadline fires.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

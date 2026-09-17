@@ -8,6 +8,10 @@ import {
   quarantineSection,
 } from "@/schemas/section";
 import type { Page, Section } from "@/types";
+import {
+  removePrimitiveArrayItem,
+  replacePrimitiveArrayItem,
+} from "@/lib/editor/primitive-array-identity";
 
 import {
   applyPageToYDoc,
@@ -419,6 +423,35 @@ describe("page-ydoc concurrent convergence", () => {
     expect(yDocToPage(left)).toEqual(yDocToPage(right));
     expect((yDocToPage(left).sections?.[0]?.content as { features: string[] }).features)
       .toEqual(["LEFT", "RIGHT"]);
+  });
+
+  it("preserves an edit to the second duplicate while a peer deletes the first", () => {
+    const page = {
+      ...minimalPage,
+      sections: [makeSection({
+        id: "pricing",
+        content: { features: ["same", "same"] },
+      })],
+    } as Page;
+    const [left, right, leftVector, rightVector] = peers(page);
+    const getContent = (doc: Y.Doc) => doc.getArray<Y.Map<unknown>>("sections")
+      .get(0).get("content") as Y.Map<unknown>;
+    const features = (doc: Y.Doc): string[] => (
+      yDocToPage(doc).sections?.[0]?.content as { features: string[] }
+    ).features;
+
+    syncStructuredMap(getContent(left), {
+      features: removePrimitiveArrayItem(features(left), 0),
+    });
+    syncStructuredMap(getContent(right), {
+      features: replacePrimitiveArrayItem(features(right), 1, "RIGHT"),
+    });
+
+    Y.applyUpdate(left, Y.encodeStateAsUpdate(right, rightVector));
+    Y.applyUpdate(right, Y.encodeStateAsUpdate(left, leftVector));
+
+    expect(yDocToPage(left)).toEqual(yDocToPage(right));
+    expect(features(left)).toEqual(["RIGHT"]);
   });
 
   it("merges edits to different fields in top-level array items", () => {

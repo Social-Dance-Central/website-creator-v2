@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "229929ed4352",
+  "reviewed_hash": "edab624fc64a",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="229929ed4352" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" blast_radius="medium" current_hash="edab624fc64a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,9 @@
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::appendPrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::removePrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::replacePrimitiveArrayItem (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromPricingTier (calls, medium)
 - -> src/schemas/button.ts::pricingTierFromButtonConfig (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
@@ -60,6 +63,7 @@
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/editor/primitive-array-identity.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -82,7 +86,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Writes two content fields: `tiers` (array of PricingTier) and `pricingColumns` (number, 2|3|4). Each PricingTier has: `id?` (string), `name`, `price` (number), `currency` ("$"|"€"|"£"|"R$"), `period` ("one-time"|"month"|"year"|"event"), `features` (string array — each feature is rich HTML from RichTextEditor), `ctaLabel`, `ctaTarget` (optional URL string), `highlighted` (boolean). `highlighted` is NOT mutually exclusive — multiple tiers can be featured simultaneously. Paired renderer: `src/components/public/sections/PricingSection.tsx`. Period labels are translated via `ui-strings.ts` in the renderer, not in this editor.
 
-Each tier now carries a stable `id` (Slice 2): the "Add pricing tier" handler spreads `{ ...DEFAULT_TIER, id: crypto.randomUUID() }`, and `ChromeItemList`'s `getKey={(tier, i) => tier.id ?? String(i)}` prefers it over the array index. Legacy tiers with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load. This is distinct from the per-tier `features` array, whose entries still key by plain array index (unaffected by Slice 2).
+Each tier now carries a stable `id` (Slice 2): the "Add pricing tier" handler spreads `{ ...DEFAULT_TIER, id: crypto.randomUUID() }`, and `ChromeItemList`'s `getKey={(tier, i) => tier.id ?? String(i)}` prefers it over the array index. Legacy tiers with no `id` still key by index until `ensureItemIds` (src/store/editor-store.ts) backfills one at the next load. Per-tier feature edits/additions/deletions use primitive-array identity helpers so duplicate feature strings remain distinct under concurrent collaboration, although React rendering still keys these controls by index.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

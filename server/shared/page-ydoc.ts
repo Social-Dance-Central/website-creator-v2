@@ -58,7 +58,15 @@ const STRUCTURED_SECTION_KEYS = new Set(["content"]);
 const ARRAY_ORDER_KEY = "__collab_order";
 const ARRAY_PRIMITIVE_ID_KEY = "__collab_primitive_id";
 const ARRAY_PRIMITIVE_VALUE_KEY = "__collab_primitive_value";
+// Kept as a global symbol so the dependency-free editor helper can preserve
+// wrapper identities without importing this Yjs module into the flag-off
+// bundle. Symbol properties are deliberately non-enumerable/JSON-invisible.
+const PRIMITIVE_ARRAY_IDENTITIES = Symbol.for("website-creator.collab-primitive-identities");
 const PROTECTED_PAGE_FIELDS = new Set(["github_repo_name"]);
+
+type PrimitiveArrayWithIdentities = unknown[] & {
+  [PRIMITIVE_ARRAY_IDENTITIES]?: readonly (string | undefined)[];
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -120,7 +128,7 @@ export function yValueToJson(value: unknown): unknown {
     );
   }
   if (value instanceof Y.Array) {
-    return (value.toArray() as unknown[])
+    const ordered = (value.toArray() as unknown[])
       .map((child, index) => {
         const storedOrder = child instanceof Y.Map
           ? child.get(ARRAY_ORDER_KEY) as unknown
@@ -131,8 +139,18 @@ export function yValueToJson(value: unknown): unknown {
           order: typeof storedOrder === "number" ? storedOrder : index,
         };
       })
-      .sort((left, right) => left.order - right.order || left.index - right.index)
-      .map(({ child }) => yValueToJson(child));
+      .sort((left, right) => left.order - right.order || left.index - right.index);
+    const materialized = ordered.map(({ child }) => yValueToJson(child));
+    if (ordered.every(({ child }) => isPrimitiveWrapper(child))) {
+      Object.defineProperty(materialized, PRIMITIVE_ARRAY_IDENTITIES, {
+        configurable: false,
+        enumerable: false,
+        writable: false,
+        value: ordered.map(({ child }) => (child as Y.Map<unknown>)
+          .get(ARRAY_PRIMITIVE_ID_KEY) as string),
+      });
+    }
+    return materialized;
   }
   return value;
 }
@@ -225,6 +243,24 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
       .sort((left, right) => left.order - right.order || left.physicalIndex - right.physicalIndex);
     const unused = new Set(existing.map((_, index) => index));
     const assignments = new Map<number, number>();
+    const desiredIdentities = (value as PrimitiveArrayWithIdentities)[PRIMITIVE_ARRAY_IDENTITIES];
+
+    // Editor list operations carry the exact surviving wrapper IDs on a hidden
+    // sidecar. Apply those first: this disambiguates deleting/editing one of two
+    // equal scalar values, which plain string[] values cannot express.
+    if (desiredIdentities?.length === value.length) {
+      const existingById = new Map(existing.map(({ map }, index) => [
+        map.get(ARRAY_PRIMITIVE_ID_KEY) as string,
+        index,
+      ]));
+      desiredIdentities.forEach((identity, desiredIndex) => {
+        if (!identity) return;
+        const existingIndex = existingById.get(identity);
+        if (existingIndex === undefined || !unused.has(existingIndex)) return;
+        assignments.set(desiredIndex, existingIndex);
+        unused.delete(existingIndex);
+      });
+    }
 
     // Match values that are unique on BOTH sides first. This recognizes true
     // reorders without letting an equal duplicate steal another duplicate's
@@ -236,6 +272,7 @@ function syncStructuredArray(array: Y.Array<unknown>, value: unknown[]): void {
     const desiredCount = (candidate: unknown): number => value
       .filter((current) => valuesEqual(current, candidate)).length;
     value.forEach((next, desiredIndex) => {
+      if (assignments.has(desiredIndex)) return;
       if (existingCount(next) !== 1 || desiredCount(next) !== 1) return;
       const match = [...unused].find((index) => valuesEqual(existing[index]?.value, next));
       if (match !== undefined) {

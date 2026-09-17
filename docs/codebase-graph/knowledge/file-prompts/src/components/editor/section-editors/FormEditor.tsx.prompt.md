@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/FormEditor.tsx",
   "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
   "confidence": "verified",
-  "reviewed_hash": "a15e516489f9",
+  "reviewed_hash": "12f71dd79b5d",
   "symbols": {
     "FormEditor": {
       "purpose": "Default-exported editor component for the form section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" blast_radius="medium" current_hash="a15e516489f9" review_status="verified">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" blast_radius="medium" current_hash="12f71dd79b5d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,10 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::appendPrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::removePrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::replacePrimitiveArrayItem (calls, medium)
+- -> src/lib/editor/primitive-array-identity.ts::splicePrimitiveArrayItems (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -61,6 +65,7 @@
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/editor/primitive-array-identity.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -80,7 +85,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields: `fields` (FormField[]: {id, label, type, required, options?, acceptedFileTypes?}), `formTitle`, `formDescription`, `submitLabel`, `successMessage`, `notificationEmail` (required for submissions to work — shown with destructive border when empty), `emailSubject`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Field IDs generated as `field_${Date.now()}`. Drag reorder via @dnd-kit/sortable. Multi-line option paste splits on newlines into separate options. Paired public renderer: `FormSection` (src/components/public/sections/FormSection.tsx).
+Writes content fields: `fields` (FormField[]: {id, label, type, required, options?, acceptedFileTypes?}), `formTitle`, `formDescription`, `submitLabel`, `successMessage`, `notificationEmail` (required for submissions to work — shown with destructive border when empty), `emailSubject`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Field IDs generated as `field_${Date.now()}`. Drag reorder via @dnd-kit/sortable. Option edits/additions/deletions and multi-line paste preserve hidden primitive CRDT identities; multi-line paste splits on newlines into separate options. Paired public renderer: `FormSection` (src/components/public/sections/FormSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

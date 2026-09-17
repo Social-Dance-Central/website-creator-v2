@@ -15,6 +15,7 @@ import {
   isValidPageId,
   makeFlushHandler,
   makeActiveConnectionReauthorization,
+  makeBeforeHandleAwareness,
   makeBeforeHandleMessage,
   makeAuthorizePage,
   makeOnAuthenticate,
@@ -37,13 +38,17 @@ const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 const AUTHORITY_EPOCH = 1;
 const ROOM_NAME = formatCollabRoomName(PAGE_ID, AUTHORITY_EPOCH);
 const USER_ID = "22222222-2222-2222-2222-222222222222";
+const PRESENCE = { id: USER_ID, name: "Editor", color: "#f97316" } as const;
 
 // ---------------------------------------------------------------------------
 // Supabase service-role mock: only the two calls onAuthenticate makes —
 // `auth.getUser(token)` and `.rpc("user_can_edit_page", …)`.
 // ---------------------------------------------------------------------------
 function makeClient(opts: {
-  getUser?: { data: { user: { id: string } } | null; error: { message: string } | null };
+  getUser?: {
+    data: { user: { id: string; email?: string; user_metadata?: Record<string, unknown> } } | null;
+    error: { message: string } | null;
+  };
   canEdit?: { data: unknown; error: { message: string } | null };
 }): { client: SupabaseClient; getUser: ReturnType<typeof vi.fn>; rpc: ReturnType<typeof vi.fn> } {
   const getUser = vi.fn(async () =>
@@ -105,6 +110,7 @@ describe("makeOnAuthenticate — the gate (fails closed)", () => {
       authorizedAt: expect.any(Number),
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     });
     expect(getUser).toHaveBeenCalledWith("good-token");
     expect(rpc).toHaveBeenCalledWith("user_can_edit_page", {
@@ -205,6 +211,7 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
       authorizedAt: 0,
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     };
 
     await expect(beforeHandleMessage({ documentName: ROOM_NAME, context })).rejects.toThrow(
@@ -230,11 +237,33 @@ describe("makeBeforeHandleMessage — active-session authorization", () => {
       authorizedAt: 9_000,
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     };
 
     await beforeHandleMessage({ documentName: ROOM_NAME, context });
     expect(getUser).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("makeBeforeHandleAwareness — authenticated presence", () => {
+  it("overwrites spoofed awareness identity with the authenticated context", async () => {
+    const states = new Map<number, Record<string, unknown>>([
+      [7, { user: { id: "victim", name: "Owner", color: "#000000" }, cursor: 3 }],
+    ]);
+    await makeBeforeHandleAwareness()({
+      context: {
+        userId: USER_ID,
+        accessToken: "token",
+        authorizedAt: 0,
+        pageId: PAGE_ID,
+        authorityEpoch: AUTHORITY_EPOCH,
+        presence: PRESENCE,
+      },
+      states,
+    });
+
+    expect(states.get(7)).toEqual({ user: PRESENCE, cursor: 3 });
   });
 });
 
@@ -252,7 +281,7 @@ describe("makeOnLoadDocument", () => {
     const document = new Y.Doc();
     const result = await onLoadDocument({ documentName: ROOM_NAME, document });
 
-    expect(load).toHaveBeenCalledWith(PAGE_ID);
+    expect(load).toHaveBeenCalledWith(PAGE_ID, expect.any(AbortSignal));
     expect(result).toBe(document);
     expect(document.getMap("page").get("title")).toBe("Hydrated Home");
   });
@@ -453,6 +482,57 @@ describe("makeOnStoreDocument", () => {
       reason: "persist-failed",
     });
   });
+
+  it("times out a hung persist, retains failure semantics, and releases the page queue", async () => {
+    const serialize = createPageOperationSerializer();
+    const persist = vi.fn<PersistDocumentFn>(() => new Promise(() => undefined));
+    const project = vi.fn<FlushProjectFn>(written);
+    const onStoreDocument = makeOnStoreDocument({
+      persist,
+      project,
+      serialize,
+      retryDelaysMs: [],
+      operationTimeoutMs: 5,
+    });
+    const { doc, broadcasts } = docWithBroadcast();
+
+    await expect(onStoreDocument({ documentName: ROOM_NAME, document: doc }))
+      .rejects.toThrow("document persistence timeout");
+    await expect(serialize(PAGE_ID, async () => "released")).resolves.toBe("released");
+    expect(persist.mock.calls[0]?.[3]).toBeInstanceOf(AbortSignal);
+    expect(persist.mock.calls[0]?.[3]?.aborted).toBe(true);
+    expect(project).not.toHaveBeenCalled();
+    expect(JSON.parse(broadcasts[0]!)).toMatchObject({
+      type: "sync-health",
+      ok: false,
+      reason: "persist-failed",
+    });
+  });
+
+  it("times out a hung projection after durability and releases the page queue", async () => {
+    const serialize = createPageOperationSerializer();
+    const persist = vi.fn<PersistDocumentFn>(async () => {});
+    const project = vi.fn<FlushProjectFn>(() => new Promise(() => undefined));
+    const onStoreDocument = makeOnStoreDocument({
+      persist,
+      project,
+      serialize,
+      operationTimeoutMs: 5,
+    });
+    const { doc, broadcasts } = docWithBroadcast();
+
+    await expect(onStoreDocument({ documentName: ROOM_NAME, document: doc }))
+      .resolves.toBeUndefined();
+    await expect(serialize(PAGE_ID, async () => "released")).resolves.toBe("released");
+    expect(persist).toHaveBeenCalledTimes(1);
+    expect(project.mock.calls[0]?.[2]).toBeInstanceOf(AbortSignal);
+    expect(project.mock.calls[0]?.[2]?.aborted).toBe(true);
+    expect(JSON.parse(broadcasts[0]!)).toMatchObject({
+      type: "sync-health",
+      ok: false,
+      reason: "projection-error",
+    });
+  });
 });
 
 describe("protected Y.Doc authority metadata", () => {
@@ -502,6 +582,7 @@ describe("persistence failure lifecycle", () => {
       authorizedAt: Date.now(),
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     };
 
     const connection = await server.hocuspocus.openDirectConnection(ROOM_NAME, context);
@@ -539,6 +620,7 @@ describe("idle active-session authorization", () => {
       authorizedAt: 0,
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     };
 
     lifecycle.connected({
@@ -570,6 +652,7 @@ describe("idle active-session authorization", () => {
       authorizedAt: 0,
       pageId: PAGE_ID,
       authorityEpoch: AUTHORITY_EPOCH,
+      presence: PRESENCE,
     };
     lifecycle.connected({
       socketId: "socket-refresh",
@@ -619,6 +702,7 @@ describe("extractBearerToken", () => {
 describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
   const okAuthorize: AuthorizePageFn = async () => ({
     userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
+    presence: PRESENCE,
   });
   const denyAuthorize: AuthorizePageFn = async () => {
     throw new Error("Unauthorized");
@@ -782,6 +866,7 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
   const DISALLOWED_ORIGIN = "http://evil.example";
   const okAuthorize: AuthorizePageFn = async () => ({
     userId: USER_ID, accessToken: "good-token", authorizedAt: Date.now(), pageId: PAGE_ID,
+    presence: PRESENCE,
   });
 
   function makeRequest(overrides: {

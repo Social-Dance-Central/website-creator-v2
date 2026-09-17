@@ -6,8 +6,12 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version-fenced rooms, fail-closed authorization, protected authority metadata, autonomous durability recovery, database readiness, and authenticated session/flush endpoints.",
   "confidence": "verified",
-  "reviewed_hash": "0ec00b109d83",
+  "reviewed_hash": "c8e3213ecb49",
   "symbols": {
+    "authenticatedPresence": {
+      "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
+      "confidence": "verified"
+    },
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
       "confidence": "verified"
@@ -75,11 +79,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="0ec00b109d83" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c8e3213ecb49" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) and serving every tenant's page Y.Docs. Initial authentication and periodic inbound-message reauthorization are therefore both tenant-isolation boundaries. Hooks are exposed as `makeOn*` factories with injected collaborators so authorization, lifecycle, and load/store behavior are testable without a real database.
+This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) and serving every tenant's page Y.Docs. Initial authentication and periodic inbound-message reauthorization are therefore both tenant-isolation boundaries. Awareness identities are rewritten from authenticated server context before broadcast. Hooks are exposed as `makeOn*` factories with injected collaborators so authorization, lifecycle, deadlines, and load/store behavior are testable without a real database.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -87,6 +91,9 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <!-- AUTO:BEGIN owns -->
 - [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
 - [fn] withServerTimeout — Bound server-side probes without leaving a ref'ed timer behind on success. [docstring]
+- [fn] withServerDeadline — Bound and actively abort one data-plane operation when its deadline expires. [docstring]
+- [fn] executeAbortableQuery — Attach the operation signal to a real Supabase builder while supporting simple test promises. [docstring]
+- [fn] authenticatedPresence — Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color. [verified]
 - [fn] makePersistenceRecoveryScheduler (exported) — Retry failed retained documents until their latest state becomes durable. [docstring]
 - [fn] isValidPageId (exported) — True iff documentName is a strict UUID (the only valid page/room id) — checked BEFORE any DB/network call in onAuthenticate. [verified]
 - [fn] formatCollabRoomName (exported) — Format a validated page UUID and positive authority epoch as the generation-specific Hocuspocus room name. [verified]
@@ -97,6 +104,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
 - [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
+- [fn] makeBeforeHandleAwareness (exported) — Replace client-supplied awareness identity with authenticated server state. [docstring]
 - [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
 - [fn] makeOnTokenSync (exported) — Validate a refreshed provider token and replace the cached connection identity and authorization timestamp. [verified]
 - [fn] makeOnLoadDocument (exported) — Build onLoadDocument: hydrate the room's Y.Doc in place via Y.applyUpdate from the injected load fn (C3a loadOrHydrateYDoc). [verified]
@@ -145,11 +153,13 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - The authenticated `/api/session` bootstrap activates/loads the page and returns both authority epoch and Y.Doc schema before a provider opens a room. Room names are `<page UUID>:<epoch>:v<schema>`; older/newer wire formats are rejected before authentication so incompatible CRDT models never exchange updates.
 - Authentication fails closed: parse the generation room, validate the token server-side, authorize through `user_can_edit_page`, then compare the active epoch. Specific failure reasons stay server-side.
 - `beforeHandleMessage` repeats token validation and `user_can_edit_page` after `COLLAB_REAUTHORIZE_MS`; an independent per-socket timer applies the same check to idle sessions so revoked users stop receiving peer updates. The lifecycle requests a fresh provider token immediately and periodically, and `onTokenSync` accepts only server-validated replacements before updating the timer's cached context.
+- Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` overwrites every client-supplied `user` object with that trusted identity before peers see it, while server-internal awareness writes with no connection context pass through.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
+- Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.
 - `onChange` treats `__collab_authority.epoch/schema_version` as server-owned: it repairs attempted client changes and closes that connection. Store never trusts a client-provided epoch.
 - Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
-- `/health/ready` performs a bounded database query and returns 503 when durable storage is unavailable; deployment health checks use it instead of the websocket process liveness page.
+- `/health/ready` performs a bounded, one-row HEAD database query without an exact table count and returns 503 when durable storage is unavailable; deployment health checks use it instead of the websocket process liveness page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -167,7 +177,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - server/collab/__tests__/collab-server.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-The real Hocuspocus lifecycle test injects repeated persistence failure, verifies the last disconnected document remains resident, then recovers and unloads it without any reconnect. Unit coverage also exercises version rejection, authority-metadata repair, database readiness, immutable persisted snapshots, and idle revocation.
+The real Hocuspocus lifecycle test injects repeated persistence failure, verifies the last disconnected document remains resident, then recovers and unloads it without any reconnect. Unit coverage also exercises never-settling persistence/projection deadlines and page-queue release, authenticated awareness sanitization, version rejection, authority-metadata repair, database readiness, immutable persisted snapshots, and idle revocation.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

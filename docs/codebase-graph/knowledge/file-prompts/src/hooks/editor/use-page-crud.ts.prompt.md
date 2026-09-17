@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load pages through legacy or collaboration paths under generation guards and shared deadlines, and serialize revision-aware legacy saves without replacing dirty drafts.",
   "confidence": "verified",
-  "reviewed_hash": "77431c8dfcd4",
+  "reviewed_hash": "aecef12889c7",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -25,7 +25,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="77431c8dfcd4" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="aecef12889c7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,7 +85,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Share one active save promise per store, persist against expected revision and acknowledge only the submitted snapshot; return false if edits/navigation superseded it. Both default and explicit loads share a generation guard invalidated on unmount. Cached reads never replace dirty same-page drafts; malformed data stays recoverable.
 - The query THROWS on failure instead of resolving `false`, and this hook is the layer that tells the user: it marks error, records `saveError`, and toasts "Couldn't save" with the underlying message (A-27). Never swallow that catch — a failed explicit save must never be silent.
-- Collaboration load uses one 15-second budget across the initial Supabase session lookup and store/provider bootstrap. The initial otherwise-unabortable auth promise is signal-bounded and only the remaining time is passed into `.collab.connect`; later websocket reconnects ask Supabase for the latest token through the provider's token callback.
+- Collaboration load uses one 15-second budget across the initial Supabase session lookup and store/provider bootstrap. The initial otherwise-unabortable auth promise is signal-bounded and only the remaining time is passed into `.collab.connect`; every later websocket reconnect asks Supabase for the latest token through a fresh, independently signal-bounded 15-second callback.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

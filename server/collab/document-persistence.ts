@@ -33,6 +33,21 @@ import {
 } from "../shared/page-ydoc.js";
 
 const PAGE_YDOC_TABLE = "page_ydoc";
+const DATA_PLANE_TIMEOUT_MS = 10_000;
+
+type AbortableQuery<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
+};
+
+/** Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. */
+async function executeRpc<T>(
+  query: AbortableQuery<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  return await (query.abortSignal
+    ? query.abortSignal(signal)
+    : query);
+}
 
 /**
  * Reject a non-UUID pageId before it reaches any service-role query. The collab
@@ -122,12 +137,14 @@ function prepareStoredUpdate(
 export async function getActiveYDocAuthorityEpoch(
   pageId: string,
   client: SupabaseClient = createServiceRoleClient(),
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
 ): Promise<number | null> {
   assertValidPageId(pageId);
   const result = await client
     .from(PAGE_YDOC_TABLE)
     .select("active, authority_epoch")
     .eq("page_id", pageId)
+    .abortSignal(signal)
     .maybeSingle();
   if (result.error) {
     throw new Error(`Failed to read page_ydoc authority for ${pageId}: ${result.error.message}`);
@@ -174,6 +191,7 @@ function decodeBytea(value: unknown): Uint8Array {
 export async function loadOrHydrateYDoc(
   pageId: string,
   client: SupabaseClient = createServiceRoleClient(),
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
 ): Promise<Uint8Array> {
   assertValidPageId(pageId);
   // 1. Fast path: an existing row is authoritative — return it, never re-hydrate.
@@ -181,6 +199,7 @@ export async function loadOrHydrateYDoc(
     .from(PAGE_YDOC_TABLE)
     .select("ydoc, active, authority_epoch")
     .eq("page_id", pageId)
+    .abortSignal(signal)
     .maybeSingle();
   if (existing.error) {
     throw new Error(`Failed to load page_ydoc for ${pageId}: ${existing.error.message}`);
@@ -203,6 +222,7 @@ export async function loadOrHydrateYDoc(
         .eq("active", true)
         .eq("authority_epoch", existingRow.authority_epoch)
         .select("page_id")
+        .abortSignal(signal)
         .maybeSingle();
       if (migrationWrite.error) {
         throw new Error(`Failed to migrate page_ydoc for ${pageId}: ${migrationWrite.error.message}`);
@@ -218,9 +238,10 @@ export async function loadOrHydrateYDoc(
 
   // 2. Hydrate from the normalized data via the ungated service-role RPC (the
   //    same assembly the export worker uses), then the shared read adapter.
-  const { data: fullPage, error: rpcError } = (await client.rpc("get_full_page_service", {
-    p_page_id: pageId,
-  })) as { data: unknown; error: { message: string } | null };
+  const { data: fullPage, error: rpcError } = await executeRpc(
+    client.rpc("get_full_page_service", { p_page_id: pageId }),
+    signal,
+  ) as { data: unknown; error: { message: string } | null };
   if (rpcError) {
     throw new Error(`get_full_page_service failed for ${pageId}: ${rpcError.message}`);
   }
@@ -244,12 +265,12 @@ export async function loadOrHydrateYDoc(
   //    pages_v2 row as save_full_page_v2. A legacy save can therefore either
   //    finish first (the version CAS rejects this stale hydrate) or observe the
   //    active row and fail — it can never pass the guard mid-activation.
-  const activation = await client.rpc("activate_page_collaboration", {
+  const activation = await executeRpc(client.rpc("activate_page_collaboration", {
     p_page_id: pageId,
     p_ydoc: encodeBytea(update),
     p_expected_page_version: appPage.version,
     p_expected_authority_epoch: existingRow?.authority_epoch ?? null,
-  });
+  }), signal);
   if (activation.error) {
     throw new Error(`Failed to activate page_ydoc for ${pageId}: ${activation.error.message}`);
   }
@@ -260,6 +281,7 @@ export async function loadOrHydrateYDoc(
     .from(PAGE_YDOC_TABLE)
     .select("ydoc, active, authority_epoch")
     .eq("page_id", pageId)
+    .abortSignal(signal)
     .single();
   if (authoritative.error) {
     throw new Error(
@@ -286,6 +308,7 @@ export async function persistYDoc(
   update: Uint8Array,
   authorityEpoch: number,
   client: SupabaseClient = createServiceRoleClient(),
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
 ): Promise<void> {
   assertValidPageId(pageId);
   const { data, error } = await client
@@ -295,6 +318,7 @@ export async function persistYDoc(
     .eq("active", true)
     .eq("authority_epoch", authorityEpoch)
     .select("page_id")
+    .abortSignal(signal)
     .maybeSingle();
   if (error) {
     throw new Error(`Failed to persist page_ydoc for ${pageId}: ${error.message}`);

@@ -35,6 +35,19 @@ import { yDocToPage } from "../shared/page-ydoc.js";
 import { createServiceRoleClient } from "./document-persistence.js";
 import { getLogger } from "../shared/logger.js";
 
+const DATA_PLANE_TIMEOUT_MS = 10_000;
+
+type AbortableQuery<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
+};
+
+/** Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. */
+async function executeRpc<T>(query: AbortableQuery<T>, signal: AbortSignal): Promise<T> {
+  return await (query.abortSignal
+    ? query.abortSignal(signal)
+    : query);
+}
+
 /**
  * Outcome of a projection — surfaced so a synchronous caller (the C4b publish
  * barrier / force-flush) can distinguish "normalized rows are current" from a
@@ -57,6 +70,7 @@ export async function projectYDocToNormalized(
   doc: Y.Doc,
   client: SupabaseClient = createServiceRoleClient(),
   serialize: SerializePageFn = appPageToDbWrites,
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
 ): Promise<ProjectionResult> {
   const log = getLogger();
 
@@ -66,9 +80,10 @@ export async function projectYDocToNormalized(
   // 2. Baseline = the CURRENT normalized state (the last-projected rows). The deletion
   //    diff is "baseline sections not in the doc", so read what is live in the tables
   //    now — via the ungated service-role RPC the export worker / hydration also use.
-  const { data: fullPage, error: rpcError } = (await client.rpc("get_full_page_service", {
-    p_page_id: pageId,
-  })) as { data: unknown; error: { message: string } | null };
+  const { data: fullPage, error: rpcError } = await executeRpc(
+    client.rpc("get_full_page_service", { p_page_id: pageId }),
+    signal,
+  ) as { data: unknown; error: { message: string } | null };
   if (rpcError) {
     log.error(
       { pageId, err: rpcError.message },
@@ -108,14 +123,14 @@ export async function projectYDocToNormalized(
   //    It skips the per-call edit check (the collab connection was already authorized at
   //    onAuthenticate) but is otherwise byte-identical to save_full_page_v2: tombstone-only
   //    deletions (only ids in p_deletions are removed) and the md5 no-op short-circuit.
-  const { data, error: saveError } = (await client.rpc("save_full_page_service", {
+  const { data, error: saveError } = await executeRpc(client.rpc("save_full_page_service", {
     p_page_id: pageId,
     p_page: payload.pagePayload,
     p_settings: payload.settings,
     p_sections: payload.sections,
     p_translations: payload.translations,
     p_deletions: payload.deletions,
-  })) as { data: unknown; error: { code?: string; message: string } | null };
+  }), signal) as { data: unknown; error: { code?: string; message: string } | null };
   if (saveError) {
     // Best-effort: the Y.Doc binary was already durably persisted before this ran,
     // so a failed continuous projection is retried on the next store or force-flushed

@@ -54,6 +54,7 @@ services:
       COLLAB_PORT: "1234"
       COLLAB_ALLOWED_ORIGINS: http://localhost:8095
       COLLAB_REAUTHORIZE_MS: "5000"
+      COLLAB_OPERATION_TIMEOUT_MS: "10000"
       VITE_SUPABASE_URL: http://host.docker.internal:54321
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
     extra_hosts:

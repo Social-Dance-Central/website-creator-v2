@@ -24,6 +24,12 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import {
+  appendPrimitiveArrayItem,
+  removePrimitiveArrayItem,
+  replacePrimitiveArrayItem,
+  splicePrimitiveArrayItems,
+} from "@/lib/editor/primitive-array-identity";
 
 type FieldType = "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
 
@@ -192,21 +198,21 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
   const removeField = (index: number) => { setFields(fields.filter((_, i) => i !== index)); };
 
   const addOption = (fi: number) => {
-    setFields(fields.map((f, i) => (i === fi ? { ...f, options: [...(f.options ?? []), ""] } : f)));
+    setFields(fields.map((f, i) => (i === fi
+      ? { ...f, options: appendPrimitiveArrayItem(f.options ?? [], "") }
+      : f)));
   };
 
   const updateOption = (fi: number, oi: number, value: string) => {
     setFields(fields.map((f, i) => {
       if (i !== fi) return f;
-      const options = [...(f.options ?? [])];
-      options[oi] = value;
-      return { ...f, options };
+      return { ...f, options: replacePrimitiveArrayItem(f.options ?? [], oi, value) };
     }));
   };
 
   const removeOption = (fi: number, oi: number) => {
     setFields(fields.map((f, i) =>
-      i === fi ? { ...f, options: (f.options ?? []).filter((_, idx) => idx !== oi) } : f,
+      i === fi ? { ...f, options: removePrimitiveArrayItem(f.options ?? [], oi) } : f,
     ));
   };
 
@@ -229,8 +235,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
     e.preventDefault();
     setFields(fields.map((f, i) => {
       if (i !== fi) return f;
-      const currentOptions = [...(f.options ?? [])];
-      currentOptions.splice(oi, 1, ...lines);
+      const currentOptions = splicePrimitiveArrayItems(f.options ?? [], oi, 1, ...lines);
       return { ...f, options: currentOptions };
     }));
   };

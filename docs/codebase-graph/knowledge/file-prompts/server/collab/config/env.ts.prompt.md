@@ -6,7 +6,7 @@
   "path": "server/collab/config/env.ts",
   "purpose": "Zod-validated boot-time environment for the Hocuspocus collab service; parsed eagerly at import (throws on invalid env) since this process holds the service-role key and gates every tenant's documents.",
   "confidence": "verified",
-  "reviewed_hash": "cd80469ef504",
+  "reviewed_hash": "689bdc370d4d",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against envSchema, throwing a formatted multi-field error on failure; on success, mirrors SUPABASE_URL onto VITE_SUPABASE_URL when only the former is set (document-persistence.ts's service-role factory reads VITE_SUPABASE_URL).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="cd80469ef504" review_status="verified">
+<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="689bdc370d4d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@ Mirrors server/web/config/env.ts's pattern. SUPABASE_SERVICE_ROLE_KEY is a HARD 
 - COLLAB_ALLOWED_ORIGINS is parsed into a `Set<string>` (comma-separated, trimmed, empty entries dropped) for O(1) membership checks in collab-server.ts's `makeOnRequest` CORS logic. Defaults to the local editor dev origin (`http://localhost:8095`); production MUST set this to the canonical editor origin.
 - COLLAB_PORT defaults to Hocuspocus's conventional 1234 (also the client default in `src/lib/editor/yjs/collab-provider.ts`'s DEFAULT_COLLAB_URL); COLLAB_STORE_DEBOUNCE_MS defaults to 2000 (persist on settle, not per-keystroke).
 - `COLLAB_REAUTHORIZE_MS` bounds how long a revoked collaborator can retain an already-open socket; it defaults to five seconds and is passed to the server's inbound-message authorization hook.
+- `COLLAB_OPERATION_TIMEOUT_MS` is a positive per-operation auth/load/persist/project deadline (default ten seconds). The server uses it both to reject hung hooks and to abort the underlying Supabase request.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -11,6 +11,11 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import {
+  appendPrimitiveArrayItem,
+  removePrimitiveArrayItem,
+  replacePrimitiveArrayItem,
+} from "@/lib/editor/primitive-array-identity";
 
 interface PricingEditorProps {
   sectionId: string;
@@ -49,22 +54,22 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
 
   const addFeature = (tierIndex: number) => {
     updateTiers(tiers.map((t, i) =>
-      i === tierIndex ? { ...t, features: [...t.features, ""] } : t,
+      i === tierIndex ? { ...t, features: appendPrimitiveArrayItem(t.features, "") } : t,
     ));
   };
 
   const updateFeature = (tierIndex: number, featureIndex: number, value: string) => {
     updateTiers(tiers.map((t, i) => {
       if (i !== tierIndex) return t;
-      const features = [...t.features];
-      features[featureIndex] = value;
-      return { ...t, features };
+      return { ...t, features: replacePrimitiveArrayItem(t.features, featureIndex, value) };
     }));
   };
 
   const removeFeature = (tierIndex: number, featureIndex: number) => {
     updateTiers(tiers.map((t, i) =>
-      i === tierIndex ? { ...t, features: t.features.filter((_, fi) => fi !== featureIndex) } : t,
+      i === tierIndex
+        ? { ...t, features: removePrimitiveArrayItem(t.features, featureIndex) }
+        : t,
     ));
   };
 

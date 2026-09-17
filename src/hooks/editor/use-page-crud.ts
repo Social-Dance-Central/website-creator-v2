@@ -99,7 +99,11 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       // access token — a background token refresh is picked up on reconnect with
       // no explicit re-wiring (see collab-provider CollabToken).
       const tokenProvider = async (): Promise<string> => {
-        const { data } = await getSupabaseClient().auth.getSession();
+        const { data } = await awaitWithSignal(
+          getSupabaseClient().auth.getSession(),
+          AbortSignal.timeout(COLLAB_LOAD_TIMEOUT_MS),
+          "The session refresh timed out. Check your connection and try again.",
+        );
         return data.session?.access_token ?? "";
       };
 

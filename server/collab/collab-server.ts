@@ -48,6 +48,7 @@ export interface CollabContext {
   authorizedAt: number;
   pageId: string;
   authorityEpoch: number;
+  presence: AuthenticatedPresence;
 }
 
 export interface AuthorizedPageContext {
@@ -55,15 +56,23 @@ export interface AuthorizedPageContext {
   accessToken: string;
   authorizedAt: number;
   pageId: string;
+  presence: AuthenticatedPresence;
+}
+
+export interface AuthenticatedPresence {
+  id: string;
+  name: string;
+  color: string;
 }
 
 /** Signature of the C3a hydrate/load fn — injectable for tests. */
-export type LoadDocumentFn = (pageId: string) => Promise<Uint8Array>;
+export type LoadDocumentFn = (pageId: string, signal?: AbortSignal) => Promise<Uint8Array>;
 /** Signature of the C3a persist fn — injectable for tests. */
 export type PersistDocumentFn = (
   pageId: string,
   update: Uint8Array,
   authorityEpoch: number,
+  signal?: AbortSignal,
 ) => Promise<void>;
 /**
  * Signature of the C4a projection fn (Y.Doc → normalized rows) — injectable for
@@ -72,7 +81,11 @@ export type PersistDocumentFn = (
  * non-2xx (client ABORTs rather than exporting stale rows), and the continuous
  * `onStoreDocument` broadcasts a sync-health warning to connected clients.
  */
-export type FlushProjectFn = (pageId: string, document: Y.Doc) => Promise<ProjectionResult>;
+export type FlushProjectFn = (
+  pageId: string,
+  document: Y.Doc,
+  signal?: AbortSignal,
+) => Promise<ProjectionResult>;
 /** Resolve the LIVE authoritative doc for a page (null if none can be produced). */
 export type GetDocumentFn = (pageId: string, authorityEpoch: number) => Promise<Y.Doc | null>;
 /** The authz gate signature (the value returned by {@link makeOnAuthenticate}). */
@@ -84,13 +97,14 @@ export type AuthorizePageFn = (payload: {
   token: string;
   pageId: string;
 }) => Promise<AuthorizedPageContext>;
-export type GetAuthorityEpochFn = (pageId: string) => Promise<number | null>;
+export type GetAuthorityEpochFn = (pageId: string, signal?: AbortSignal) => Promise<number | null>;
 export type SerializePageOperation = <T>(pageId: string, operation: () => Promise<T>) => Promise<T>;
 export type ReadinessFn = () => Promise<void>;
 
 /** Bounded persistence retries before Hocuspocus is told the store failed. */
 const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
 const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
+const DEFAULT_OPERATION_TIMEOUT_MS = 10_000;
 
 type SleepFn = (delayMs: number) => Promise<void>;
 type StoreDocumentPayload = { documentName: string; document: Y.Doc };
@@ -100,10 +114,14 @@ const sleep: SleepFn = async (delayMs) => {
 };
 
 /** Bound server-side probes without leaving a ref'ed timer behind on success. */
-async function withServerTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
+async function withServerTimeout<T>(
+  operation: PromiseLike<T>,
+  timeoutMs: number,
+  label = "operation",
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => { reject(new Error("operation timeout")); }, timeoutMs);
+    timer = setTimeout(() => { reject(new Error(`${label} timeout`)); }, timeoutMs);
     timer.unref();
   });
   try {
@@ -111,6 +129,68 @@ async function withServerTimeout<T>(operation: Promise<T>, timeoutMs: number): P
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/** Bound and actively abort one data-plane operation when its deadline expires. */
+async function withServerDeadline<T>(
+  operation: (signal: AbortSignal) => PromiseLike<T>,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(`${label} timeout`);
+      controller.abort(error);
+      reject(error);
+    }, timeoutMs);
+    timer.unref();
+  });
+  try {
+    return await Promise.race([operation(controller.signal), timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+type AbortableServerQuery<T> = PromiseLike<T> & {
+  abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
+};
+
+/** Attach the operation signal to a real Supabase builder while supporting simple test promises. */
+function executeAbortableQuery<T>(
+  query: AbortableServerQuery<T>,
+  signal: AbortSignal,
+): PromiseLike<T> {
+  return query.abortSignal ? query.abortSignal(signal) : query;
+}
+
+const PRESENCE_COLORS = [
+  "#f97316", "#22c55e", "#3b82f6", "#ec4899",
+  "#a855f7", "#14b8a6", "#eab308", "#ef4444",
+] as const;
+
+function authenticatedPresence(user: {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}): AuthenticatedPresence {
+  const metadataName = typeof user.user_metadata?.name === "string"
+    ? user.user_metadata.name
+    : typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name
+      : undefined;
+  const name = metadataName?.trim() || user.email?.split("@")[0]?.trim() || "Editor";
+  let hash = 0;
+  for (let index = 0; index < user.id.length; index += 1) {
+    hash = (hash * 31 + user.id.charCodeAt(index)) | 0;
+  }
+  return {
+    id: user.id,
+    name,
+    color: PRESENCE_COLORS[Math.abs(hash) % PRESENCE_COLORS.length] as string,
+  };
 }
 
 /** Retry failed retained documents until their latest state becomes durable. */
@@ -288,8 +368,11 @@ class UnauthorizedError extends Error {
  * On success returns `{ userId }`. On any failure throws UnauthorizedError
  * (Hocuspocus rejects the connection); the specific reason is logged, not sent.
  */
-export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePageFn {
-  const { client } = deps;
+export function makeAuthorizePage(deps: {
+  client: SupabaseClient;
+  operationTimeoutMs?: number;
+}): AuthorizePageFn {
+  const { client, operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS } = deps;
   return async function authorizePage(payload): Promise<AuthorizedPageContext> {
     const { token, pageId } = payload;
     const log = getLogger();
@@ -305,9 +388,14 @@ export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePa
       throw new UnauthorizedError();
     }
     let userId: string;
+    let presence: AuthenticatedPresence;
     try {
       // supabase-js returns a discriminated union: a non-null `error` ⟺ no user.
-      const { data, error } = await client.auth.getUser(token);
+      const { data, error } = await withServerTimeout(
+        client.auth.getUser(token),
+        operationTimeoutMs,
+        "token validation",
+      );
       // Explicit fail-closed: reject on error OR a null user. supabase-js's union
       // TYPES `error` non-null ⟺ no user, so the linter calls `!data?.user`
       // redundant — but this is the sole cross-tenant gate, and we must not rely on
@@ -322,6 +410,7 @@ export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePa
         throw new UnauthorizedError();
       }
       userId = data.user.id;
+      presence = authenticatedPresence(data.user);
     } catch (err) {
       if (err instanceof UnauthorizedError) throw err;
       log.warn({ pageId, err }, "collab auth rejected: token validation threw");
@@ -330,10 +419,14 @@ export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePa
 
     // c. Authorize this user for this page via the SECURITY DEFINER RPC.
     try {
-      const { data: canEdit, error } = (await client.rpc("user_can_edit_page", {
-        p_page_id: pageId,
-        p_user_id: userId,
-      })) as { data: unknown; error: { message: string } | null };
+      const { data: canEdit, error } = await withServerDeadline(
+        (signal) => executeAbortableQuery(client.rpc("user_can_edit_page", {
+          p_page_id: pageId,
+          p_user_id: userId,
+        }), signal),
+        operationTimeoutMs,
+        "page authorization",
+      ) as { data: unknown; error: { message: string } | null };
       if (error || canEdit !== true) {
         log.warn(
           { pageId, userId, err: error?.message },
@@ -349,15 +442,20 @@ export function makeAuthorizePage(deps: { client: SupabaseClient }): AuthorizePa
 
     // d. Success — attach the authenticated user to the connection context.
     log.info({ pageId, userId }, "collab page auth granted");
-    return { userId, accessToken: token, authorizedAt: Date.now(), pageId };
+    return { userId, accessToken: token, authorizedAt: Date.now(), pageId, presence };
   };
 }
 
 export function makeOnAuthenticate(deps: {
   authorizePage: AuthorizePageFn;
   getActiveAuthorityEpoch: GetAuthorityEpochFn;
+  operationTimeoutMs?: number;
 }) {
-  const { authorizePage, getActiveAuthorityEpoch } = deps;
+  const {
+    authorizePage,
+    getActiveAuthorityEpoch,
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+  } = deps;
   return async function onAuthenticate(payload: {
     token: string;
     documentName: string;
@@ -365,7 +463,11 @@ export function makeOnAuthenticate(deps: {
     const room = parseCollabRoomName(payload.documentName);
     if (!room) throw new UnauthorizedError();
     const pageContext = await authorizePage({ token: payload.token, pageId: room.pageId });
-    const activeEpoch = await getActiveAuthorityEpoch(room.pageId);
+    const activeEpoch = await withServerDeadline(
+      (signal) => getActiveAuthorityEpoch(room.pageId, signal),
+      operationTimeoutMs,
+      "authority lookup",
+    );
     if (activeEpoch !== room.authorityEpoch) {
       getLogger().warn(
         { pageId: room.pageId, requestedEpoch: room.authorityEpoch, activeEpoch },
@@ -386,9 +488,16 @@ export function makeBeforeHandleMessage(deps: {
   client: SupabaseClient;
   getActiveAuthorityEpoch: GetAuthorityEpochFn;
   reauthorizeMs: number;
+  operationTimeoutMs?: number;
   now?: () => number;
 }) {
-  const { client, getActiveAuthorityEpoch, reauthorizeMs, now = Date.now } = deps;
+  const {
+    client,
+    getActiveAuthorityEpoch,
+    reauthorizeMs,
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    now = Date.now,
+  } = deps;
   return async function beforeHandleMessage(payload: {
     documentName: string;
     context: CollabContext;
@@ -397,18 +506,30 @@ export function makeBeforeHandleMessage(deps: {
     const checkedAt = now();
     if (checkedAt - context.authorizedAt < reauthorizeMs) return;
     try {
-      const { data, error: userError } = await client.auth.getUser(context.accessToken);
+      const { data, error: userError } = await withServerTimeout(
+        client.auth.getUser(context.accessToken),
+        operationTimeoutMs,
+        "token revalidation",
+      );
       if (userError || data.user.id !== context.userId) throw new UnauthorizedError();
       const room = parseCollabRoomName(documentName);
       if (!room || room.pageId !== context.pageId || room.authorityEpoch !== context.authorityEpoch) {
         throw new UnauthorizedError();
       }
-      const { data: canEdit, error } = (await client.rpc("user_can_edit_page", {
-        p_page_id: context.pageId,
-        p_user_id: context.userId,
-      })) as { data: unknown; error: { message: string } | null };
+      const { data: canEdit, error } = await withServerDeadline(
+        (signal) => executeAbortableQuery(client.rpc("user_can_edit_page", {
+          p_page_id: context.pageId,
+          p_user_id: context.userId,
+        }), signal),
+        operationTimeoutMs,
+        "page reauthorization",
+      ) as { data: unknown; error: { message: string } | null };
       if (error || canEdit !== true) throw new UnauthorizedError();
-      const activeEpoch = await getActiveAuthorityEpoch(context.pageId);
+      const activeEpoch = await withServerDeadline(
+        (signal) => getActiveAuthorityEpoch(context.pageId, signal),
+        operationTimeoutMs,
+        "authority revalidation",
+      );
       if (activeEpoch !== context.authorityEpoch) throw new UnauthorizedError();
       context.authorizedAt = checkedAt;
     } catch (err) {
@@ -418,6 +539,21 @@ export function makeBeforeHandleMessage(deps: {
       );
       throw new UnauthorizedError();
     }
+  };
+}
+
+/** Replace client-supplied awareness identity with authenticated server state. */
+export function makeBeforeHandleAwareness() {
+  return function beforeHandleAwareness(payload: {
+    context: CollabContext | undefined;
+    states: Map<number, Record<string, unknown>>;
+  }): Promise<void> {
+    // Direct/server-internal awareness writes have no client context.
+    if (!payload.context) return Promise.resolve();
+    for (const [clientId, state] of payload.states) {
+      payload.states.set(clientId, { ...state, user: { ...payload.context.presence } });
+    }
+    return Promise.resolve();
   };
 }
 
@@ -507,8 +643,11 @@ export function makeOnTokenSync(
  * Hocuspocus's `document` is a Y.Doc subclass, so applying the encoded update
  * populates it in place; we return it as the loaded document.
  */
-export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
-  const { load } = deps;
+export function makeOnLoadDocument(deps: {
+  load: LoadDocumentFn;
+  operationTimeoutMs?: number;
+}) {
+  const { load, operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS } = deps;
   return async function onLoadDocument(payload: {
     documentName: string;
     document: Y.Doc;
@@ -516,7 +655,11 @@ export function makeOnLoadDocument(deps: { load: LoadDocumentFn }) {
     const { documentName, document } = payload;
     const room = parseCollabRoomName(documentName);
     if (!room) throw new UnauthorizedError();
-    const bytes = await load(room.pageId);
+    const bytes = await withServerDeadline(
+      (signal) => load(room.pageId, signal),
+      operationTimeoutMs,
+      "document load",
+    );
     const snapshot = new Y.Doc();
     Y.applyUpdate(snapshot, bytes);
     if (getYDocAuthorityEpoch(snapshot) !== room.authorityEpoch) {
@@ -566,6 +709,7 @@ export function makeOnStoreDocument(deps: {
   sleep?: SleepFn;
   onPersistenceExhausted?: (payload: StoreDocumentPayload) => void;
   onPersisted?: (payload: StoreDocumentPayload) => void;
+  operationTimeoutMs?: number;
 }) {
   const {
     persist,
@@ -575,6 +719,7 @@ export function makeOnStoreDocument(deps: {
     serialize = async (_pageId, operation) => operation(),
     onPersistenceExhausted,
     onPersisted,
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
   } = deps;
   return async function onStoreDocument(payload: {
     documentName: string;
@@ -601,7 +746,11 @@ export function makeOnStoreDocument(deps: {
     const durableStateVector = Buffer.from(Y.encodeStateVector(snapshot)).toString("base64");
     for (let attempt = 0; ; attempt += 1) {
       try {
-        await persist(pageId, update, authorityEpoch);
+        await withServerDeadline(
+          (signal) => persist(pageId, update, authorityEpoch, signal),
+          operationTimeoutMs,
+          "document persistence",
+        );
         break;
       } catch (err) {
         const retryDelayMs = retryDelaysMs[attempt];
@@ -631,7 +780,11 @@ export function makeOnStoreDocument(deps: {
     // hook — but its OUTCOME is broadcast so a silent projection failure (stale
     // rows behind a "Synced" doc) becomes visible in the editor's indicator.
     try {
-      const result = await project(pageId, snapshot);
+      const result = await withServerDeadline(
+        (signal) => project(pageId, snapshot, signal),
+        operationTimeoutMs,
+        "document projection",
+      );
       if (result.status === "written") {
         broadcastSyncHealth(document, { ok: true, durableStateVector });
       } else {
@@ -720,6 +873,7 @@ export function makeFlushHandler(deps: {
   persist: PersistDocumentFn;
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
+  operationTimeoutMs?: number;
 }) {
   const {
     authorizePage,
@@ -728,6 +882,7 @@ export function makeFlushHandler(deps: {
     persist,
     project,
     serialize = async (_pageId, operation) => operation(),
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
   } = deps;
   return async function flush(input: {
     pageId: string;
@@ -739,8 +894,12 @@ export function makeFlushHandler(deps: {
 
     // 1. AUTHN/AUTHZ — same gate as the socket. Any failure ⇒ generic 401.
     try {
-      await authorizePage({ token, pageId });
-      if (await getActiveAuthorityEpoch(pageId) !== authorityEpoch) {
+      await withServerTimeout(authorizePage({ token, pageId }), operationTimeoutMs, "flush authorization");
+      if (await withServerDeadline(
+        (signal) => getActiveAuthorityEpoch(pageId, signal),
+        operationTimeoutMs,
+        "flush authority lookup",
+      ) !== authorityEpoch) {
         return { ok: false, httpStatus: 409, reason: "stale-generation" };
       }
     } catch {
@@ -751,10 +910,18 @@ export function makeFlushHandler(deps: {
     //    never export stale/partial data.
     try {
       return await serialize(pageId, async () => {
-        if (await getActiveAuthorityEpoch(pageId) !== authorityEpoch) {
+        if (await withServerDeadline(
+          (signal) => getActiveAuthorityEpoch(pageId, signal),
+          operationTimeoutMs,
+          "queued flush authority lookup",
+        ) !== authorityEpoch) {
           return { ok: false, httpStatus: 409, reason: "stale-generation" };
         }
-        const doc = await getDoc(pageId, authorityEpoch);
+        const doc = await withServerTimeout(
+          getDoc(pageId, authorityEpoch),
+          operationTimeoutMs,
+          "live document resolution",
+        );
         if (!doc) {
           log.error({ pageId }, "collab flush: no live document could be resolved for the page");
           return { ok: false, httpStatus: 500, reason: "no-document" };
@@ -767,8 +934,16 @@ export function makeFlushHandler(deps: {
         if (getYDocAuthorityEpoch(snapshot) !== authorityEpoch) {
           return { ok: false, httpStatus: 409, reason: "stale-generation" };
         }
-        await persist(pageId, update, authorityEpoch);
-        const result = await project(pageId, snapshot);
+        await withServerDeadline(
+          (signal) => persist(pageId, update, authorityEpoch, signal),
+          operationTimeoutMs,
+          "flush persistence",
+        );
+        const result = await withServerDeadline(
+          (signal) => project(pageId, snapshot, signal),
+          operationTimeoutMs,
+          "flush projection",
+        );
         if (result.status === "written") {
           broadcastSyncHealth(doc, {
             ok: true,
@@ -851,6 +1026,7 @@ export function makeOnRequest(deps: {
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
   readiness?: ReadinessFn;
+  operationTimeoutMs?: number;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
 }) {
@@ -862,6 +1038,7 @@ export function makeOnRequest(deps: {
     project,
     serialize,
     readiness = async () => {},
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
     allowedOrigins,
   } = deps;
   return async function onRequest(payload: {
@@ -941,7 +1118,11 @@ export function makeOnRequest(deps: {
       let httpStatus = 200;
       let body: string;
       try {
-        const bytes = await load(pageId);
+        const bytes = await withServerDeadline(
+          (signal) => load(pageId, signal),
+          operationTimeoutMs,
+          "session document load",
+        );
         const snapshot = new Y.Doc();
         Y.applyUpdate(snapshot, bytes);
         const authorityEpoch = getYDocAuthorityEpoch(snapshot);
@@ -974,6 +1155,7 @@ export function makeOnRequest(deps: {
       persist,
       project,
       serialize,
+      operationTimeoutMs,
     });
     const result = await flush({ pageId, authorityEpoch, token });
 
@@ -1006,6 +1188,8 @@ export interface CreateCollabServerOptions {
   debounceMs: number;
   /** Maximum interval before an active editor is reauthorized. */
   reauthorizeMs?: number;
+  /** Deadline for one auth/load/store/project data-plane operation. */
+  operationTimeoutMs?: number;
   /** Service-role Supabase client (auth + authz). Defaults to the real factory. */
   client?: SupabaseClient;
   /** Hydrate/load fn. Defaults to the C3a {@link loadOrHydrateYDoc}. */
@@ -1030,36 +1214,50 @@ export interface CreateCollabServerOptions {
 
 /**
  * Construct (but do NOT start) the Hocuspocus collab `Server`. The caller
- * (server/collab/index.ts) invokes `.listen()`. Awareness/presence is left at
- * Hocuspocus defaults. Importing this module has no side effects, which keeps
- * the hooks unit-testable.
+ * (server/collab/index.ts) invokes `.listen()`. Inbound awareness identity is
+ * replaced with the authenticated server context before broadcast. Importing
+ * this module has no side effects, which keeps the hooks unit-testable.
  */
 export function createCollabServer(options: CreateCollabServerOptions): Server<CollabContext> {
+  const operationTimeoutMs = options.operationTimeoutMs ?? DEFAULT_OPERATION_TIMEOUT_MS;
   const client = options.client ?? createServiceRoleClient();
-  const load = options.load ?? ((pageId: string) => loadOrHydrateYDoc(pageId, client));
+  const load = options.load
+    ?? ((pageId: string, signal?: AbortSignal) => loadOrHydrateYDoc(pageId, client, signal));
   const getActiveAuthorityEpoch = options.getActiveAuthorityEpoch
-    ?? ((pageId: string) => getActiveYDocAuthorityEpoch(pageId, client));
+    ?? ((pageId: string, signal?: AbortSignal) =>
+      getActiveYDocAuthorityEpoch(pageId, client, signal));
   const persist = options.persist
-    ?? ((pageId: string, update: Uint8Array, authorityEpoch: number) =>
-      persistYDoc(pageId, update, authorityEpoch, client));
+    ?? ((pageId: string, update: Uint8Array, authorityEpoch: number, signal?: AbortSignal) =>
+      persistYDoc(pageId, update, authorityEpoch, client, signal));
   const project =
-    options.project ?? ((pageId: string, document: Y.Doc) => projectYDocToNormalized(pageId, document));
+    options.project ?? ((pageId: string, document: Y.Doc, signal?: AbortSignal) =>
+      projectYDocToNormalized(pageId, document, client, undefined, signal));
   // The flush endpoint needs the RESULT-returning projection so it can turn an
   // aborted/failed projection into a non-2xx; default to the C4a fn directly.
   const flushProject: FlushProjectFn =
-    options.flushProject ?? ((pageId, document) => projectYDocToNormalized(pageId, document));
+    options.flushProject ?? ((pageId, document, signal) =>
+      projectYDocToNormalized(pageId, document, client, undefined, signal));
   // ONE authz gate, shared by the socket (onAuthenticate) and the flush endpoint
   // (onRequest) so the two can never drift.
-  const authorizePage = makeAuthorizePage({ client });
-  const authorize = makeOnAuthenticate({ authorizePage, getActiveAuthorityEpoch });
+  const authorizePage = makeAuthorizePage({ client, operationTimeoutMs });
+  const authorize = makeOnAuthenticate({
+    authorizePage,
+    getActiveAuthorityEpoch,
+    operationTimeoutMs,
+  });
   const reauthorizeMs = options.reauthorizeMs ?? 5_000;
-  const reauthorize = makeBeforeHandleMessage({ client, getActiveAuthorityEpoch, reauthorizeMs });
+  const reauthorize = makeBeforeHandleMessage({
+    client,
+    getActiveAuthorityEpoch,
+    reauthorizeMs,
+    operationTimeoutMs,
+  });
   const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
   const serialize = createPageOperationSerializer();
   const readiness = options.readiness ?? (async () => {
     const { error } = await client
       .from("page_ydoc")
-      .select("page_id", { head: true, count: "exact" })
+      .select("page_id", { head: true })
       .limit(1)
       .abortSignal(AbortSignal.timeout(5_000));
     if (error) throw new Error(error.message);
@@ -1075,7 +1273,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     retry: async (payload) => {
       const room = parseCollabRoomName(payload.documentName);
       if (!room) throw new UnauthorizedError();
-      const activeEpoch = await getActiveAuthorityEpoch(room.pageId);
+      const activeEpoch = await withServerDeadline(
+        (signal) => getActiveAuthorityEpoch(room.pageId, signal),
+        operationTimeoutMs,
+        "recovery authority lookup",
+      );
       if (activeEpoch !== room.authorityEpoch) {
         getLogger().warn(
           { pageId: room.pageId, roomEpoch: room.authorityEpoch, activeEpoch },
@@ -1097,6 +1299,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     retryDelaysMs: options.persistRetryDelaysMs,
     onPersistenceExhausted: recovery.schedule,
     onPersisted: ({ documentName }) => { recovery.cancel(documentName); },
+    operationTimeoutMs,
   });
 
   server = new Server<CollabContext>({
@@ -1106,11 +1309,14 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     debounce: options.debounceMs,
     // No ASCII start screen — we log our own structured listen line.
     quiet: true,
+    // index.ts owns graceful drain + durability-aware shutdown.
+    stopOnSignals: false,
     onAuthenticate: authorize,
     onTokenSync: makeOnTokenSync(authorize, (socketId, context) => {
       activeReauthorization.updateContext({ socketId, context });
     }),
     beforeHandleMessage: reauthorize,
+    beforeHandleAwareness: makeBeforeHandleAwareness(),
     onChange: makeOnChangeValidateAuthority(),
     connected: (payload) => {
       activeReauthorization.connected(payload);
@@ -1120,7 +1326,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       activeReauthorization.disconnected(payload);
       return Promise.resolve();
     },
-    onLoadDocument: makeOnLoadDocument({ load }),
+    onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs }),
     onStoreDocument: storeDocument,
     beforeUnloadDocument: ({ documentName }) => {
       if (recovery.hasPending(documentName)) {
@@ -1138,6 +1344,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       serialize,
       readiness,
       allowedOrigins: options.allowedOrigins,
+      operationTimeoutMs,
     }),
   });
   return server;

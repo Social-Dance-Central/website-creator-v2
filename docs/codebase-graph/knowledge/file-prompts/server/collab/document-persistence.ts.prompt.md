@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with schema upgrades, shared normalization, and per-page authority epochs that reject stale collaboration writers after rollback.",
   "confidence": "verified",
-  "reviewed_hash": "2be80b573292",
+  "reviewed_hash": "1533b8f6fba4",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,16 +43,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="2be80b573292" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="1533b8f6fba4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 A page's active authoritative CRDT state lives in `page_ydoc` with an authority epoch. Full encoded state is overwritten only when the row is still active and its epoch matches the document, so an old service process cannot write after coordinated rollback. First hydration normalizes legacy nodes, missing item IDs, and malformed sections, then establishes authority through a version-fenced database RPC that serializes against legacy saves. Stored documents from an older schema are rebuilt into a fresh CRDT lineage on load.
+Every Supabase query/RPC accepts one caller-supplied abort signal for the complete load/persist operation; standalone callers receive a ten-second default. This keeps timed-out writes from continuing after the collab server releases its per-page operation queue.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] executeRpc — Execute a Supabase RPC with a real abort deadline; tolerate simple test doubles. [docstring]
 - [fn] assertValidPageId — Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate. [verified]
 - [fn] createServiceRoleClient (exported) — Build a service-role Supabase client from VITE_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) — the only way to read/write the locked-down page_ydoc table. [verified]
 - [fn] getYDocAuthorityEpoch (exported) — Read the persisted authority epoch carried alongside page content in the Y.Doc. [docstring]
@@ -99,6 +101,7 @@ A page's active authoritative CRDT state lives in `page_ydoc` with an authority 
 <!-- SEMANTIC:BEGIN invariants -->
 - `loadOrHydrateYDoc` reuses an active row, but treats an absent or inactive row as a normalized-table hydration. `activate_page_collaboration` locks the same page row as `save_full_page_v2` and compares the hydrated page revision before establishing a fresh epoch; the final re-select is authoritative under concurrent first opens.
 - `persistYDoc` is an UPDATE constrained by `page_id`, `active=true`, and `authority_epoch`; it must never upsert, because upsert would resurrect a document deactivated for rollback.
+- Load, authority lookup, activation/migration, and persistence requests all use the same operation abort signal. Do not create an independent timeout for each query in a multi-query load, which would multiply the caller's deadline.
 - Internal Y.Doc metadata carries both schema version and authority epoch. Schema v5 rebuilds older lineages so primitive nested lists gain stable internal CRDT identities; every schema rebuild increments the epoch and updates bytes+epoch with an old-epoch compare-and-swap, fencing old rooms out of the rebuilt lineage. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
