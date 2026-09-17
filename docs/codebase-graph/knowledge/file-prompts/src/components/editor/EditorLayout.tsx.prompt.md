@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
   "confidence": "verified",
-  "reviewed_hash": "f6d5adcade07",
+  "reviewed_hash": "16eba6dcec7a",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="f6d5adcade07" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="16eba6dcec7a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,6 +113,7 @@ Document and temporal state are read through zustand's `useStore(storeApi, selec
 Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
 - In collaboration mode, an obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions as soon as it is detected, including when durable quarantine storage fails; the footer cannot be its only recovery surface.
 - COLLAB MODE (C4c/C4d): `collabStatus`/`presence` are read from `getCollabStore(storeApi)` via a plain `useState` + `collabStore.subscribe` pair (NOT `useStore`, because the collab store's presence/existence itself varies by build — `getCollabStore` returns `null` on the Immer store). Both effects bail out early when `!inCollab || !collabStore`, so the collab store is stable per mount and this never toggles across renders (no conditional-hook hazard). `collabStatus`/`presence` stay `undefined` on the flag-off path, and `EditorToolbar`/`EditorStatusBar` key their collab UI off that `undefined`-ness to stay byte-identical there. `handleSave` no-ops when `inCollab` — the doc persists continuously via the provider/server, so the retired explicit-save path (`savePage`/`SaveConflictError`) is never reachable in collab mode.
+- `isSwitchingPage` (a page switch is in flight after the first load) overlays ONLY the main content area (`relative` wrapper around the sidebar+preview) with a `role="status"` loading layer; the toolbar/page-selector render above it and stay interactive so the user can keep navigating. The whole layout already tolerates a transient null `page` (every access is `page?.`-guarded, `key={page?.id ?? "new"}`), which is required because a collab switch transiently empties the materialized page while the overlay is shown.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
