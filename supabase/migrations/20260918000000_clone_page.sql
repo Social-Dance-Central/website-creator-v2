@@ -103,9 +103,14 @@ BEGIN
   ) VALUES (
     v_new_id, v_admin, v_src.theme_id, v_slug, v_src.status, v_src.default_locale,
     v_src.hero_layout,
-    -- Mark the copy: force the hero section title to 'cloned' (title lives in
+    -- Mark the copy: prefix the hero section title with 'CLONED-' (title lives in
     -- hero_content jsonb per HERO_CONTENT_FIELDS). Applied after the id remap.
-    jsonb_set(public.clone_page_remap_ids(v_src.hero_content, v_map), '{title}', '"cloned"'::jsonb, true),
+    jsonb_set(
+      public.clone_page_remap_ids(v_src.hero_content, v_map),
+      '{title}',
+      to_jsonb('CLONED-' || coalesce(v_src.hero_content->>'title', '')),
+      true
+    ),
     v_src.nav_mode, v_src.nav_links, v_src.social_links, v_src.custom_css,
     v_src.custom_head_html, NULL, now(), now(), NULL, 0, NULL, 0
   );
