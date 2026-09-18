@@ -52,6 +52,7 @@
 - <- src/lib/media-upload.ts::uploadToR2 (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::checkIsAdmin (calls, medium)
+- <- src/lib/supabase/queries.ts::clonePage (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/hooks/editor/use-export.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

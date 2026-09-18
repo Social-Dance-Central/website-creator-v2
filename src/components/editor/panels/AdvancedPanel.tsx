@@ -24,12 +24,14 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { useGithubRepoStatus } from "./advanced/use-github-repo-status";
 import { useOwnershipTransfer } from "./advanced/use-ownership-transfer";
+import { useClonePage } from "./advanced/use-clone-page";
 import { useCollaborators } from "./advanced/use-collaborators";
 import { useFullPageTransfer } from "./advanced/use-full-page-transfer";
 import { useThemeColorMaintenance } from "./advanced/color-maintenance";
 import { buildImportGroup } from "./advanced/import-group";
 import { ImportConfirmDialog } from "./advanced/ImportConfirmDialog";
 import { buildOwnershipGroup } from "./advanced/ownership-group";
+import { buildClonePageGroup } from "./advanced/clone-page-group";
 import { buildCollaboratorsGroup } from "./advanced/collaborators-group";
 import { buildGithubGroup } from "./advanced/github-group";
 import { buildColorMaintenanceGroup } from "./advanced/color-maintenance-group";
@@ -96,6 +98,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const fullPageTransfer = useFullPageTransfer(page, updatePage, storeApi);
   const repoStatus = useGithubRepoStatus(githubPage.github_repo_name ?? "", page.id);
   const ownershipTransfer = useOwnershipTransfer(page.id, updatePage);
+  const clonePage = useClonePage(page.id);
   const collaborators = useCollaborators(page.id);
   const colorMaintenance = useThemeColorMaintenance(page, storeApi);
   const persistProtectedRepository = (name: string): void => {
@@ -147,6 +150,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildImportGroup(fullPageTransfer)}
 
         {buildOwnershipGroup(ownershipTransfer)}
+
+        {buildClonePageGroup(clonePage)}
 
         {buildCollaboratorsGroup(collaborators)}
 
