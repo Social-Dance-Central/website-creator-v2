@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-export.ts",
   "purpose": "Start exports and monitor bounded status polling with one request deadline spanning authentication and fetch, plus resumable checks.",
   "confidence": "verified",
-  "reviewed_hash": "a8b2c35caf0c",
+  "reviewed_hash": "e39bfc243948",
   "symbols": {
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="a8b2c35caf0c" review_status="verified">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" blast_radius="medium" current_hash="e39bfc243948" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,7 +71,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Poll with backoff and request deadlines for at most ten minutes per monitoring session. Each create/poll request uses one 15-second signal for both the otherwise-unabortable Supabase `getSession()` and the fetch; authentication cannot consume an additional unbounded phase. Retain the job ID on polling timeout/provider errors and expose Check again. Only a failed server state or creation failure marks the export failed. When present, the create response's `hasTargetRepo` is authoritative for whether `generated` is terminal; during rolling overlap with an older server that omits it, retain the request-derived repository state.
+Poll with backoff and request deadlines for at most ten minutes per monitoring session. Each create/poll request uses one 15-second signal for both the otherwise-unabortable Supabase `getSession()` and the fetch; authentication cannot consume an additional unbounded phase. A transient poll error (provider error, timeout, brief 5xx) must NOT pause monitoring: React Query retries and the interval keeps polling so a job that reaches `done` moments later is still observed and the success toast still fires. Only the ten-minute cap pauses monitoring; it retains the job ID and exposes Check again to resume. Only a failed server state or creation failure marks the export failed. When present, the create response's `hasTargetRepo` is authoritative for whether `generated` is terminal; during rolling overlap with an older server that omits it, retain the request-derived repository state.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
