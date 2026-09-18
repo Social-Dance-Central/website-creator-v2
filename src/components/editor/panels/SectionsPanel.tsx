@@ -4,7 +4,7 @@
  * <ObjectRow>s grouped by page (Main page / each sub-page / hidden pages) with a type
  * tile, meta line, and a kebab menu. Selecting a row opens the DETAIL view: identity
  * header, status strip, and the shared <PanelList>/<PanelGroup> disclosure groups
- * (Content, Type & layout, Title & subtitle, Navigation, Card background, Background).
+ * (Title & subtitle, Content, Type & layout, Navigation, Card background, Background).
  *
  * Responsibility split — see `./sections/*`:
  * - `use-sections-list.ts` — store mirror + page-grouping derivation

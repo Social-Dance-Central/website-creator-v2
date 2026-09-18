@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/DetailView.tsx",
   "purpose": "Section detail view: header + PanelList assembly of the six DetailView PanelGroups.",
   "confidence": "verified",
-  "reviewed_hash": "c65b3e3cd97c",
+  "reviewed_hash": "3fbbb97caace",
   "symbols": {
     "DetailView": {
       "purpose": "Section detail view: header + PanelList assembly of the six DetailView PanelGroups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/DetailView.tsx" language="tsx" blast_radius="medium" current_hash="c65b3e3cd97c" review_status="verified">
+<file_context path="src/components/editor/panels/sections/DetailView.tsx" language="tsx" blast_radius="medium" current_hash="3fbbb97caace" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -202,7 +202,7 @@ describe("SectionsPanel — detail view", () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", type: "about", layout: "card" })]));
     await user.click(screen.getByText("About Us"));
-    // Type & layout is collapsed by default (Content opens first); open it.
+    // Type & layout is collapsed by default; open it.
     await user.click(screen.getByRole("button", { name: /Type & layout/i }));
     await user.click(screen.getByRole("button", { name: "2 Cards" }));
     await waitFor(() => {
