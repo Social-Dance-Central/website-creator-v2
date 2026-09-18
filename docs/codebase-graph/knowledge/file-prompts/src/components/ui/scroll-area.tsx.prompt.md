@@ -49,8 +49,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/shared/IconPicker.tsx::IconPicker (calls, medium)
+- <- src/components/editor/VersionHistoryDialog.tsx::VersionHistoryContent (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/shared/IconPicker.tsx (imports, medium)
+- <- src/components/editor/VersionHistoryDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

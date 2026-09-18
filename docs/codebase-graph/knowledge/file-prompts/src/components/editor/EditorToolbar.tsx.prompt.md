@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorToolbar.tsx",
-  "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status (C4c/C4d), save, publish, fullscreen, chrome theme toggle, and logout controls.",
+  "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status + explicit Save/Rollback/version-history controls, publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "9e2ab677a13b",
+  "reviewed_hash": "8e698878804f",
   "symbols": {
     "EditorToolbar": {
-      "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead.",
+      "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (collab mode), retires BackupIndicator in favour of a passive 'Synced' indicator (syncStatusView) PLUS an explicit Save button (enabled on draftDirty && fully synced) and an optional Rollback/Discard button (onRollback) and version-history button (onOpenVersionHistory); when `presence` is non-empty, also renders PresenceStack.",
       "confidence": "verified"
     },
     "handleLogout": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="9e2ab677a13b" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="8e698878804f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] handleLogout — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
 - [fn] TipButton — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
-- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead. [verified]
+- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (collab mode), retires BackupIndicator in favour of a passive 'Synced' indicator (syncStatusView) PLUS an explicit Save button (enabled on draftDirty && fully synced) and an optional Rollback/Discard button (onRollback) and version-history button (onOpenVersionHistory); when `presence` is non-empty, also renders PresenceStack. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -103,8 +103,11 @@
 - Pass saveStatus !== clean to PageSelector, retaining discard confirmation during dirty, saving, and error states.
 - The role badge uses the selected page role, falling back to global admin or owner while unresolved.
 - Logout resets the auth store and redirects even if signOut throws; its confirmation remains separate from page switching.
-- `collabStatus`/`presence` are both `undefined` on the default (flag-off) path — `isCollab = collabStatus !== undefined` gates every collab-only render branch (PresenceStack, the sync-status indicator replacing Save+BackupIndicator, `hasUnsavedChanges={isCollab ? false : ...}` to PageSelector). This optionality convention (not a separate boolean prop) is what keeps the flag-off toolbar byte-identical.
+- `collabStatus`/`presence`/`draftDirty` are all `undefined` on the default (flag-off) path — `isCollab = collabStatus !== undefined` gates every collab-only render branch (PresenceStack, the Synced indicator + Save/Rollback buttons replacing BackupIndicator, `hasUnsavedChanges={isCollab ? false : ...}` to PageSelector). This optionality convention (not a separate boolean prop) is what keeps the flag-off toolbar byte-identical.
 - PresenceStack only renders when `isCollab && presence && presence.length > 0` — solo collaborators (or the flag-off path) render no presence UI at all.
+- Phase 1: the explicit Save button in collab mode is enabled ONLY when `draftDirty && sync.tone === "synced"` — both an unsaved draft AND a fully-synced (connected, no pending edits, CRDT-durable) doc are required so the /api/flush projects a complete document. Label/icon cycle: `collabSaving` -> spinner "Saving"; else `draftDirty` -> Save icon "Save"; else Check icon "Saved". This button is ADDITIONAL to the passive "Synced" indicator, not a replacement for it — both render together.
+- Phase 2 Rollback ("Discard") uses the SAME enable predicate as Save (`draftDirty && sync.tone === "synced"`) — you can only discard an unsaved draft that the client can see completely. It is rendered only when `onRollback` is provided (collab mode).
+- Phase 3 version-history control (`onOpenVersionHistory`) is a plain icon TipButton, always enabled when present; it opens VersionHistoryDialog in the parent (EditorLayout) and carries no local state here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

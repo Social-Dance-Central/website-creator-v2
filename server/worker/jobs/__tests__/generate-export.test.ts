@@ -25,6 +25,9 @@ const { createExportArtifactMock } = vi.hoisted(() => ({
   createExportArtifactMock: vi.fn().mockResolvedValue("exports/job-1/manifest.json"),
 }));
 const { S3SendMock } = vi.hoisted(() => ({ S3SendMock: vi.fn() }));
+const { insertPageSnapshotMock } = vi.hoisted(() => ({
+  insertPageSnapshotMock: vi.fn().mockResolvedValue(undefined),
+}));
 // The worker injects an enqueue callback (reusing its shared pg-boss pool)
 // rather than the job opening its own pg-boss connection.
 const { enqueuePushMock } = vi.hoisted(() => ({
@@ -64,6 +67,9 @@ vi.mock("../../services/zip-generator.js", () => ({
 }));
 vi.mock("../../services/export-artifact.js", () => ({
   createExportArtifact: createExportArtifactMock,
+}));
+vi.mock("../../../shared/page-snapshot.js", () => ({
+  insertPageSnapshot: insertPageSnapshotMock,
 }));
 // Mock the page adapter so rpcResponseToAppPage is a no-op passthrough —
 // the worker calls it after the RPC to assemble the page object; we don't
@@ -412,6 +418,46 @@ describe("handleGenerateExport: success without target_repo", () => {
     );
     // No target repo → the injected enqueue callback is never used.
     expect(enqueuePushMock).not.toHaveBeenCalled();
+  });
+
+  it("records a published-version snapshot of the assembled page (Phase 3)", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({
+        jobRow: { page_id: "page-1", target_repo: null, user_id: "user-1" },
+        rpcData: { ...FULL_PAGE_DATA, version: 42 },
+      }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+
+    await handleGenerateExport("job-snap-no-repo");
+
+    expect(insertPageSnapshotMock).toHaveBeenCalledTimes(1);
+    const [, params] = insertPageSnapshotMock.mock.calls[0] as [unknown, Record<string, unknown>];
+    expect(params).toMatchObject({ pageId: "page-1", createdBy: "user-1", version: 42 });
+    // The snapshot content IS the assembled page fed to the generator.
+    expect(params.content).toMatchObject({ id: "page-1", version: 42 });
+  });
+
+  it("does NOT snapshot when generation fails", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult({ success: false, errors: ["nope"] }));
+
+    await expect(handleGenerateExport("job-gen-fail")).rejects.toThrow();
+
+    expect(insertPageSnapshotMock).not.toHaveBeenCalled();
+  });
+
+  it("does NOT snapshot a successful export that still has to push to a repo (deferred to push)", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({
+        jobRow: { page_id: "page-1", target_repo: "repo", user_id: "user-1" },
+      }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+
+    await handleGenerateExport("job-defer-snap", enqueuePushMock);
+
+    expect(insertPageSnapshotMock).not.toHaveBeenCalled();
   });
 
   it("includes downloadUrl in the manifest when createZipFromFiles returns a key", async () => {

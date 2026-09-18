@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "7b49fbac8358",
+  "reviewed_hash": "313fd86775a8",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -18,6 +18,10 @@
     },
     "createCollabServer": {
       "purpose": "Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint.",
+      "confidence": "verified"
+    },
+    "createDraftDirtyRegistry": {
+      "purpose": "Create the process-scoped per-page unsaved-draft flag (unknown page treated as dirty); markDirty/markClean report only the clean<->dirty transition so callers broadcast draft-dirty at most once per edge.",
       "confidence": "verified"
     },
     "createFixedWindowRateLimiter": {
@@ -68,12 +72,20 @@
       "purpose": "Apply a per-user/page room-join quota after fail-closed authentication and before room allocation.",
       "confidence": "verified"
     },
+    "makeRestoreHandler": {
+      "purpose": "Build the POST /api/restore core: reuse the flush/rollback authz+epoch gate, then under the per-page lock force-flush the live doc into pages_v2, call restorePageFromSnapshot, and deactivate (bounded retry) to re-seed clients; a failed post-write deactivate returns reseed-failed distinctly from a failed restore write.",
+      "confidence": "verified"
+    },
     "parseCollabRoomName": {
       "purpose": "Parse and validate a generation-specific room name into its page UUID and positive authority epoch.",
       "confidence": "verified"
     },
     "resolveLiveDoc": {
       "purpose": "Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection.",
+      "confidence": "verified"
+    },
+    "restoreFailureStatus": {
+      "purpose": "Map a non-restored RestoreResult to an HTTP status: snapshot/page-not-found -> 404, the A-21 empty-sections wipe guard -> 409, any load/save/snapshot failure -> 502.",
       "confidence": "verified"
     },
     "sleep": {
@@ -91,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="7b49fbac8358" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="313fd86775a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,7 +125,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] formatCollabRoomName (exported) — Format a validated page UUID and positive authority epoch as the generation-specific Hocuspocus room name. [verified]
 - [fn] parseCollabRoomName (exported) — Parse and validate a generation-specific room name into its page UUID and positive authority epoch. [verified]
 - [fn] repairAuthorityMetadata — Keep server-owned generation/schema metadata out of client control. [docstring]
-- [fn] makeOnChangeValidateAuthority (exported) — Close a client that attempted to mutate server-owned Y.Doc metadata. [docstring]
+- [fn] makeOnChangeValidateAuthority (exported) — Close a client that attempted to mutate server-owned Y.Doc metadata, and — on a legitimate edit — mark the page's draft dirty (Phase 1). [docstring]
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
@@ -126,7 +138,14 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] createPageOperationSerializer (exported) — Serialize every durable operation for a page, including store hooks and publish flushes. [docstring]
 - [fn] makeOnStoreDocument (exported) — Persist the full encoded Y.Doc first with bounded backoff; exhausted failures are broadcast and rethrown so Hocuspocus retains the document, while later projection failures remain non-fatal. [verified]
 - [fn] broadcastSyncHealth — Broadcast a durability {@link https://tiptap.dev/hocuspocus | stateless} "sync-health" message to every client connected to the document, so the editor's sync indicator can warn when server-side persistence/projection… [docstring]
+- [fn] broadcastDraftDirty — Broadcast a Phase 1 {@link DRAFT_DIRTY_MESSAGE_TYPE} message on the SAME stateless channel as sync-health, but on a DISTINCT axis: "there is an unsaved draft" (`dirty:true` on the first edit after a Save) vs "the last… [docstring]
+- [fn] createDraftDirtyRegistry (exported) — Create the process-scoped per-page unsaved-draft flag (unknown page treated as dirty); markDirty/markClean report only the clean<->dirty transition so callers broadcast draft-dirty at most once per edge. [verified]
+- [fn] stateVectorsEqual — Byte-equality of two encoded Y.Doc state vectors — did the doc advance? [docstring]
+- [fn] forceFlushLiveDoc — The shared force-flush primitive: resolve the live authoritative doc, persist its binary, and project it into `pages_v2` SYNCHRONOUSLY. [docstring]
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
+- [fn] makeRollbackHandler (exported) — Build the `POST /api/rollback` handler — the pure, unit-testable core of the Phase 2 "discard unsaved changes" action. [docstring]
+- [fn] restoreFailureStatus — Map a non-restored RestoreResult to an HTTP status: snapshot/page-not-found -> 404, the A-21 empty-sections wipe guard -> 409, any load/save/snapshot failure -> 502. [verified]
+- [fn] makeRestoreHandler (exported) — Build the POST /api/restore core: reuse the flush/rollback authz+epoch gate, then under the per-page lock force-flush the live doc into pages_v2, call restorePageFromSnapshot, and deactivate (bounded retry) to re-seed clients; a failed post-write deactivate returns reseed-failed distinctly from a failed restore write. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
 - [fn] resolveLiveDoc — Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection. [verified]
 - [fn] makeOnRequest (exported) — Build the onRequest hook serving POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. [verified]
@@ -137,14 +156,17 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/collab/document-persistence.ts::createServiceRoleClient (calls, medium)
+- -> server/collab/document-persistence.ts::deactivatePageCollaboration (calls, medium)
 - -> server/collab/document-persistence.ts::getActiveYDocAuthorityEpoch (calls, medium)
 - -> server/collab/document-persistence.ts::getYDocAuthorityEpoch (calls, medium)
 - -> server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - -> server/collab/document-persistence.ts::persistYDoc (calls, medium)
 - -> server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- -> server/collab/restore.ts::restorePageFromSnapshot (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/collab/document-persistence.ts (imports, medium)
 - -> server/collab/projection.ts (imports, medium)
+- -> server/collab/restore.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -178,6 +200,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - Store hooks and publish flushes share one FIFO serializer per page and capture snapshots only after entering it, so an older delayed store cannot commit after a newer publish snapshot. Session, socket, and flush authorization reuse the same `authorizePage` gate; flush checks its generation again inside the queue. An inactive room is loaded directly from durable bytes while the queue is held; opening and disconnecting a nested Hocuspocus connection there would re-enter the same serializer through `onStoreDocument` and deadlock.
 - CORS for POST /api/flush reflects the SPECIFIC request Origin only when it's in `allowedOrigins` (COLLAB_ALLOWED_ORIGINS); never reflects `*` (invalid with credentials per the fetch spec, and would defeat the allow-list). A non-allow-listed origin gets no `Access-Control-Allow-Origin` header at all — fail closed, the browser blocks the response/preflight itself.
 - `/health/ready` performs a bounded, one-row HEAD database query without an exact table count and returns 503 when durable storage is unavailable; deployment health checks use it instead of the websocket process liveness page.
+- Phase 3 restore (`makeRestoreHandler`) shares the flush/rollback authz+epoch gate and per-page serializer, then runs force-flush → `restorePageFromSnapshot` → `deactivatePageCollaboration` IN THAT ORDER while the lock is held: force-flush first so the restore's reversibility auto-snapshot captures live-but-unsaved edits (not just the last Save); deactivate LAST (bounded retry) so a failure there is reported as a distinct `reseed-failed` 500 — pages_v2 is already restored at that point, so clients must be forced to re-hydrate or a stale live doc could overwrite the restored rows on its next flush. `onFlushed`/`onRolledBack`/`onRestored` all feed the same `DraftDirtyRegistry` so `/api/session` always reports the correct draft-dirty bit after any of the three mutating actions.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

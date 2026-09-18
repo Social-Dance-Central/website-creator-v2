@@ -45,6 +45,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::createCollabServer (calls, medium)
+- <- server/collab/collab-server.ts::forceFlushLiveDoc (calls, medium)
 - <- server/collab/collab-server.ts::makeAuthorizePage (calls, medium)
 - <- server/collab/collab-server.ts::makeBeforeHandleMessage (calls, medium)
 - <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
@@ -54,12 +55,16 @@
 - <- server/collab/collab-server.ts::makeOnStoreDocument (calls, medium)
 - <- server/collab/collab-server.ts::makePersistenceRecoveryScheduler (calls, medium)
 - <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
+- <- server/collab/collab-server.ts::makeRestoreHandler (calls, medium)
+- <- server/collab/collab-server.ts::makeRollbackHandler (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- server/collab/restore.ts::restorePageFromSnapshot (calls, medium)
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
 - <- server/shared/github-auth.ts::generateGitHubAppJWT (calls, medium)
 - <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
+- <- server/shared/page-snapshot.ts::insertPageSnapshot (calls, medium)
 - <- server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - <- server/web/index.ts (calls, medium)
@@ -72,19 +77,14 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/routes/snapshots.ts (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
 - <- server/worker/index.ts::startHealthServer (calls, medium)
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
-- <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
-- <- server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
-- <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
-- <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
-- <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
-- <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- …and 38 more — query the graph parts for the full list
+- …and 48 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

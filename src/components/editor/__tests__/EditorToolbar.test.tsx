@@ -112,13 +112,44 @@ describe("EditorToolbar", () => {
     });
   });
 
-  // COLLAB MODE (C4c): passing `collabStatus` retires the explicit Save button +
-  // backup indicator in favour of a passive sync-status indicator.
-  describe("collab mode (sync indicator replaces Save)", () => {
-    it("renders 'Autosaved' and no Save button when collab is synced", () => {
+  // COLLAB MODE (Phase 1): passing `collabStatus` swaps the backup indicator +
+  // dirty chrome for a passive "Synced" indicator that sits ALONGSIDE an explicit
+  // Save button (which commits the draft to pages_v2 via /api/flush).
+  describe("collab mode (Synced indicator + explicit Save)", () => {
+    it("renders 'Synced' when collab is synced", () => {
       renderToolbar({ collabStatus: "synced" });
-      expect(screen.getByText("Autosaved")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
+      expect(screen.getByText("Synced")).toBeInTheDocument();
+    });
+
+    it("renders an ENABLED Save button when a draft is dirty and fully synced", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true });
+      expect(screen.getByRole("button", { name: /save/i })).toBeEnabled();
+      expect(screen.getByText("Save")).toBeInTheDocument();
+    });
+
+    it("shows a DISABLED 'Saved' button when there is no unsaved draft", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: false });
+      expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
+      expect(screen.getByText("Saved")).toBeInTheDocument();
+    });
+
+    it("disables Save when dirty but not fully synced (offline / pending)", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true, connection: "disconnected" });
+      expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
+    });
+
+    it("shows a spinner + 'Saving' while an explicit save is in flight", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true, collabSaving: true });
+      const save = screen.getByRole("button", { name: /save/i });
+      expect(save).toBeDisabled();
+      expect(screen.getByText("Saving")).toBeInTheDocument();
+    });
+
+    it("invokes onSave when the collab Save button is clicked", async () => {
+      const user = userEvent.setup();
+      const defaults = renderToolbar({ collabStatus: "synced", draftDirty: true });
+      await user.click(screen.getByRole("button", { name: /save/i }));
+      expect(defaults.onSave).toHaveBeenCalledTimes(1);
     });
 
     it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
@@ -126,14 +157,14 @@ describe("EditorToolbar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("renders 'Saving…' while local edits are unsynced", () => {
+    it("renders 'Syncing…' while local edits are unsynced", () => {
       renderToolbar({ collabStatus: "synced", pendingChanges: 4 });
-      expect(screen.getByText("Saving…")).toBeInTheDocument();
+      expect(screen.getByText("Syncing…")).toBeInTheDocument();
     });
 
-    it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (collabStatus) => {
+    it.each(["connecting", "idle"] as const)("renders 'Syncing…' while %s", (collabStatus) => {
       renderToolbar({ collabStatus });
-      expect(screen.getByText("Saving…")).toBeInTheDocument();
+      expect(screen.getByText("Syncing…")).toBeInTheDocument();
     });
 
     it("renders 'Offline — reconnecting' on error", () => {
@@ -147,7 +178,7 @@ describe("EditorToolbar", () => {
       expect(screen.getByTestId("page-selector")).toHaveAttribute("data-unsaved", "false");
     });
 
-    it("keeps the Publish button as the one explicit action", () => {
+    it("keeps the Publish button as an explicit action", () => {
       renderToolbar({ collabStatus: "synced" });
       expect(screen.getByRole("button", { name: /publish/i })).toBeInTheDocument();
     });
@@ -156,6 +187,42 @@ describe("EditorToolbar", () => {
       renderToolbar();
       expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
       expect(screen.getByTestId("backup-indicator")).toBeInTheDocument();
+    });
+  });
+
+  // COLLAB MODE (Phase 2): a Rollback / "Discard unsaved changes" control sits
+  // next to Save, enabled on the same predicate (an unsaved draft AND fully synced).
+  describe("collab mode (Phase 2 Rollback / Discard)", () => {
+    it("renders no Discard control without an onRollback handler", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true });
+      expect(screen.queryByRole("button", { name: "Discard unsaved changes" })).not.toBeInTheDocument();
+    });
+
+    it("renders an ENABLED Discard button when a draft is dirty and fully synced", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true, onRollback: vi.fn() });
+      expect(screen.getByRole("button", { name: "Discard unsaved changes" })).not.toBeDisabled();
+    });
+
+    it("disables Discard when there is no unsaved draft", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: false, onRollback: vi.fn() });
+      expect(screen.getByRole("button", { name: "Discard unsaved changes" })).toBeDisabled();
+    });
+
+    it("disables Discard when dirty but not fully synced (offline / pending)", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true, connection: "disconnected", onRollback: vi.fn() });
+      expect(screen.getByRole("button", { name: "Discard unsaved changes" })).toBeDisabled();
+    });
+
+    it("shows a spinner while a rollback is in flight", () => {
+      renderToolbar({ collabStatus: "synced", draftDirty: true, collabRollingBack: true, onRollback: vi.fn() });
+      expect(screen.getByRole("button", { name: "Discard unsaved changes" })).toBeDisabled();
+    });
+
+    it("invokes onRollback when the Discard button is clicked", async () => {
+      const user = userEvent.setup();
+      const defaults = renderToolbar({ collabStatus: "synced", draftDirty: true, onRollback: vi.fn() });
+      await user.click(screen.getByRole("button", { name: "Discard unsaved changes" }));
+      expect(defaults.onRollback).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -61,11 +61,13 @@
 - <- server/web/middleware/auth.ts::requireAuth (calls, medium)
 - <- server/web/middleware/authorize.ts::authorizeOwnership (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
+- <- server/web/routes/snapshots.ts (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/health-checks.ts::checkSupabase (calls, medium)
 - <- server/web/middleware/auth.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
+- <- server/web/routes/snapshots.ts (imports, medium)
 - <- server/web/services/form-config.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -96,6 +98,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/routes/__tests__/exports.test.ts
+- server/web/routes/__tests__/snapshots.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

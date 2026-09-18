@@ -35,10 +35,14 @@ import {
   createCollabProvider as createRawCollabProvider,
   fetchCollabSession,
   parseSyncHealthMessage,
+  parseDraftDirtyMessage,
   resolveCollabUrl,
   resolveCollabHttpUrl,
   DEFAULT_COLLAB_URL,
   COLLAB_YDOC_SCHEMA_VERSION,
+  COLLAB_AUTHORITY_REVOKED_CLOSE_CODE,
+  COLLAB_AUTHORITY_REVOKED_REASON,
+  isAuthorityRevokedClose,
 } from "@/lib/editor/yjs/collab-provider";
 import { colorForUserId } from "@/lib/editor/yjs/presence";
 
@@ -96,7 +100,11 @@ describe("fetchCollabSession", () => {
   it("opens the authenticated HTTP session and validates its authority generation", async () => {
     const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ authorityEpoch: 9, schemaVersion: COLLAB_YDOC_SCHEMA_VERSION }),
+      json: async () => ({
+        authorityEpoch: 9,
+        schemaVersion: COLLAB_YDOC_SCHEMA_VERSION,
+        draftDirty: false,
+      }),
     });
 
     await expect(fetchCollabSession({
@@ -104,7 +112,11 @@ describe("fetchCollabSession", () => {
       token: async () => "fresh-token",
       url: "wss://collab.example.com",
       fetchImpl,
-    })).resolves.toEqual({ authorityEpoch: 9, schemaVersion: COLLAB_YDOC_SCHEMA_VERSION });
+    })).resolves.toEqual({
+      authorityEpoch: 9,
+      schemaVersion: COLLAB_YDOC_SCHEMA_VERSION,
+      draftDirty: false,
+    });
     expect(fetchImpl).toHaveBeenCalledWith(
       "https://collab.example.com/api/session?pageId=page%20id",
       expect.objectContaining({
@@ -221,19 +233,19 @@ describe("createCollabProvider", () => {
       onStatus: (d: { status: string }) => void;
       onUnsyncedChanges: (d: { number: number }) => void;
       onAuthenticationFailed: (d: { reason: string }) => void;
-      onClose: (d: { event: { reason: string } }) => void;
+      onClose: (d: { event: { code?: number; reason: string } }) => void;
     };
     cfg.onSynced({ state: true });
     cfg.onStatus({ status: "connected" });
     cfg.onUnsyncedChanges({ number: 2 });
     cfg.onAuthenticationFailed({ reason: "denied" });
-    cfg.onClose({ event: { reason: "Authorization revoked" } });
+    cfg.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
 
     expect(onSynced).toHaveBeenCalledWith(true);
     expect(onStatus).toHaveBeenCalledWith("connected");
     expect(onUnsyncedChanges).toHaveBeenCalledWith(2);
     expect(onAuthenticationFailed).toHaveBeenCalledWith("denied");
-    expect(onClose).toHaveBeenCalledWith("Authorization revoked");
+    expect(onClose).toHaveBeenCalledWith("Authorization revoked", 4403);
   });
 
   it("destroy() delegates to the provider", () => {
@@ -350,6 +362,25 @@ describe("createCollabProvider", () => {
       expect(onSyncHealth).not.toHaveBeenCalled();
     });
   });
+
+  describe("draft-dirty (Phase 1)", () => {
+    it("routes a draft-dirty message from onStateless to onDraftDirty, not onSyncHealth", () => {
+      const doc = new Y.Doc();
+      const onSyncHealth = vi.fn();
+      const onDraftDirty = vi.fn();
+      createCollabProvider({ pageId: "p", doc, token: "t", onSyncHealth, onDraftDirty });
+
+      const cfg = instances[0]!.configuration as {
+        onStateless: (d: { payload: string }) => void;
+      };
+      cfg.onStateless({ payload: JSON.stringify({ type: "draft-dirty", dirty: true }) });
+      cfg.onStateless({ payload: JSON.stringify({ type: "draft-dirty", dirty: false }) });
+
+      expect(onDraftDirty).toHaveBeenNthCalledWith(1, true);
+      expect(onDraftDirty).toHaveBeenNthCalledWith(2, false);
+      expect(onSyncHealth).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe("parseSyncHealthMessage", () => {
@@ -385,5 +416,34 @@ describe("parseSyncHealthMessage", () => {
 
   it("returns null for malformed JSON (never throws)", () => {
     expect(parseSyncHealthMessage("{not json")).toBeNull();
+  });
+});
+
+describe("parseDraftDirtyMessage", () => {
+  it("parses dirty:true and dirty:false", () => {
+    expect(parseDraftDirtyMessage(JSON.stringify({ type: "draft-dirty", dirty: true }))).toBe(true);
+    expect(parseDraftDirtyMessage(JSON.stringify({ type: "draft-dirty", dirty: false }))).toBe(false);
+  });
+
+  it("returns null for a different type, a non-boolean dirty, or malformed JSON", () => {
+    expect(parseDraftDirtyMessage(JSON.stringify({ type: "sync-health", ok: true }))).toBeNull();
+    expect(parseDraftDirtyMessage(JSON.stringify({ type: "draft-dirty", dirty: "yes" }))).toBeNull();
+    expect(parseDraftDirtyMessage("{not json")).toBeNull();
+  });
+});
+
+describe("isAuthorityRevokedClose", () => {
+  it("matches on the authority-revoked close code", () => {
+    expect(isAuthorityRevokedClose("", COLLAB_AUTHORITY_REVOKED_CLOSE_CODE)).toBe(true);
+  });
+
+  it("matches on the authority-revoked reason string alone", () => {
+    expect(isAuthorityRevokedClose(COLLAB_AUTHORITY_REVOKED_REASON)).toBe(true);
+  });
+
+  it("ignores unrelated closes (network drop, forced reconnect)", () => {
+    expect(isAuthorityRevokedClose("", 1006)).toBe(false);
+    expect(isAuthorityRevokedClose("forced", 4408)).toBe(false);
+    expect(isAuthorityRevokedClose("")).toBe(false);
   });
 });

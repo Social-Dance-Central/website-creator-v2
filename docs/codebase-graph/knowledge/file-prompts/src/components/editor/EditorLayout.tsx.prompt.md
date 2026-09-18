@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/EditorLayout.tsx",
-  "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
+  "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, the collab sync-status + presence indicators, and (Phase 1-3) the presence-gated explicit Save/Rollback confirm plus the version-history/Restore dialog.",
   "confidence": "verified",
-  "reviewed_hash": "f6d5adcade07",
+  "reviewed_hash": "0fac755115d3",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="f6d5adcade07" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="0fac755115d3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,15 @@
 - -> src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - -> src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - -> src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
+- -> src/components/editor/VersionHistoryDialog.tsx::VersionHistoryDialog (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizableHandle (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizablePanel (calls, medium)
@@ -75,16 +84,7 @@
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
-- -> src/components/editor/AddSectionDialog.tsx (imports, medium)
-- -> src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
-- -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
-- -> src/components/editor/EditorSidebar.tsx (imports, medium)
-- -> src/components/editor/EditorStatusBar.tsx (imports, medium)
-- -> src/components/editor/EditorToolbar.tsx (imports, medium)
-- -> src/components/editor/LivePreview.tsx (imports, medium)
-- -> src/components/editor/SaveRecovery.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- …and 16 more — query the graph parts for the full list
+- …and 27 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -112,7 +112,10 @@
 Document and temporal state are read through zustand's `useStore(storeApi, selector)` (useSyncExternalStore), NOT a hand-rolled `useState` + `subscribe` mirror: React owns the subscription, so there is no mount-vs-subscribe gap and no extra render pass per field. Selectors are module-level consts — an inline arrow allocates a new function each render and, for a derived value, a new snapshot each check. The options object handed to `useKeyboardShortcuts` is memoized on `handleSave`, because the hook depends on `onSave` and a fresh inline callback would re-register the window keydown listener on every render of the whole editor.
 Main's useBackupRecovery and useEditorPublish own recovery and publishing. Start autosave only once startup recovery is resolved, retain manual Save and SaveRecovery, and expose Check again from the same export hook that starts publishing.
 - In collaboration mode, an obsolete-generation draft is shown in an editor-wide banner (including mobile) with explicit Download draft and Dismiss actions as soon as it is detected, including when durable quarantine storage fails; the footer cannot be its only recovery surface.
-- COLLAB MODE (C4c/C4d): `collabStatus`/`presence` are read from `getCollabStore(storeApi)` via a plain `useState` + `collabStore.subscribe` pair (NOT `useStore`, because the collab store's presence/existence itself varies by build — `getCollabStore` returns `null` on the Immer store). Both effects bail out early when `!inCollab || !collabStore`, so the collab store is stable per mount and this never toggles across renders (no conditional-hook hazard). `collabStatus`/`presence` stay `undefined` on the flag-off path, and `EditorToolbar`/`EditorStatusBar` key their collab UI off that `undefined`-ness to stay byte-identical there. `handleSave` no-ops when `inCollab` — the doc persists continuously via the provider/server, so the retired explicit-save path (`savePage`/`SaveConflictError`) is never reachable in collab mode.
+- COLLAB MODE (C4c/C4d): `collabStatus`/`presence`/`draftDirty` are read from `getCollabStore(storeApi)` via a plain `useState` + `collabStore.subscribe` pair (NOT `useStore`, because the collab store's presence/existence itself varies by build — `getCollabStore` returns `null` on the Immer store). Both effects bail out early when `!inCollab || !collabStore`, so the collab store is stable per mount and this never toggles across renders (no conditional-hook hazard). `collabStatus`/`presence`/`draftDirty` stay `undefined` on the flag-off path, and `EditorToolbar`/`EditorStatusBar` key their collab UI off that `undefined`-ness to stay byte-identical there.
+- Phase 1 (SUPERSEDES the old "handleSave no-ops in collab mode" behavior): `runSave` now calls `handleCollabSave` (POST /api/flush) in collab mode instead of no-oping — the doc no longer persists continuously to `pages_v2`; only an explicit Save commits it. The client `savePage`/`SaveConflictError` path is still never reached in collab mode (that stays exclusive to the flag-off store).
+- Shared-doc safety presence gate: `requestSave`/`requestRollback` route through a SINGLE `confirmAction: "save" | "rollback" | null` AlertDialog when `othersPresent` (`inCollab && presence.length > 0`); editing alone calls `runSave`/`handleCollabRollback` immediately with no dialog. The Cmd-S keyboard shortcut (`shortcutOptions.onSave`) is wired to `requestSave`, NOT directly to `runSave`, so the keyboard path is presence-gated identically to the toolbar Save button. Rollback is defensively guarded to no-op when `!inCollab` (the flag-off store has no rollback concept).
+- Phase 3 version history: `versionHistoryOpen` gates a `VersionHistoryDialog` mounted only `inCollab`, fed `handleCollabRestore`/`isRestoring` from `useEditorPublish` and `presenceCount` for its OWN internal presence-gated restore confirm (the dialog does not reuse `confirmAction` — restore has a separate confirm inside VersionHistoryDialog itself).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -123,11 +126,13 @@ A monitoring timeout is not a failed server job. Do not overwrite unresolved loc
 - The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
 - History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
 - Any new `useStore` selector must return a stable value for an unchanged store. A selector that builds an object/array (`s.page?.sections ?? []`) must hoist the fallback to a module const, or useSyncExternalStore loops forever.
+- Do not wire the Cmd-S shortcut or the toolbar Save/Discard buttons directly to `runSave`/`handleCollabRollback` — always go through `requestSave`/`requestRollback` so the presence-gated confirm cannot be bypassed by any single call site.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorLayout.collab.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->

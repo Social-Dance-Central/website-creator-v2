@@ -12,6 +12,16 @@ import {
   ResizableHandle,
 } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +42,7 @@ import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
+import { VersionHistoryDialog } from "./VersionHistoryDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
@@ -135,7 +146,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     overrides?: Partial<Section>;
   } | null>(null);
 
-  const { handlePublish, isPublishing, isMonitoringPaused, exportError, checkAgain } = useEditorPublish(storeApi, savePage);
+  const { handlePublish, isPublishing, handleCollabSave, isSavingDraft, handleCollabRollback, isRollingBack, handleCollabRestore, isRestoring, isMonitoringPaused, exportError, checkAgain } = useEditorPublish(storeApi, savePage);
   const { backup: recoverableBackup, handleRestore: handleRestoreBackup, handleDiscard: handleDiscardBackup } =
     useBackupRecovery(storeApi, {
       skipRecovery: skipBackupRecovery,
@@ -185,6 +196,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const [pendingChanges, setPendingChanges] = useState<number | undefined>(() =>
     inCollab && collabStore ? collabStore.getState().pendingChanges : undefined,
   );
+  // Unsaved-draft existence (Phase 1): drives the explicit Save button. `undefined`
+  // on the flag-off path (no `.collab` slice), matching `collabStatus`.
+  const [draftDirty, setDraftDirty] = useState<boolean | undefined>(() =>
+    inCollab && collabStore ? collabStore.getState().draftDirty : undefined,
+  );
   const [staleDraft, setStaleDraft] = useState<StaleDraftRecovery | null>(() =>
     inCollab && collabStore ? collabStore.getState().staleDraft : null,
   );
@@ -195,12 +211,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     setSaveHealth(s0.saveHealth);
     setConnection(s0.connection);
     setPendingChanges(s0.pendingChanges);
+    setDraftDirty(s0.draftDirty);
     setStaleDraft(s0.staleDraft);
     return collabStore.subscribe((s) => {
       setCollabStatus(s.status);
       setSaveHealth(s.saveHealth);
       setConnection(s.connection);
       setPendingChanges(s.pendingChanges);
+      setDraftDirty(s.draftDirty);
       setStaleDraft(s.staleDraft);
     });
   }, [inCollab, collabStore]);
@@ -321,13 +339,49 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
     [addGap, storeApi, setActiveSectionId],
   );
 
-  const handleSave = useCallback(async () => {
-    // COLLAB MODE (C4c): explicit save is retired — the doc persists continuously
-    // via the provider/server, so the ⌘S shortcut is inert (Publish is the one
-    // explicit action). Never fires the client `savePage`/`SaveConflictError` path.
-    if (inCollab) return;
+  const runSave = useCallback(async () => {
+    // COLLAB MODE (Phase 1): explicit Save commits the shared Y.Doc to the durable
+    // draft (pages_v2) via /api/flush — the draft no longer updates continuously.
+    // Never fires the client `savePage`/`SaveConflictError` path in collab mode.
+    if (inCollab) {
+      await handleCollabSave();
+      return;
+    }
     await savePage();
-  }, [savePage, inCollab]);
+  }, [savePage, inCollab, handleCollabSave]);
+
+  // Presence-gated confirm (Shared-doc safety): Save commits EVERYONE's synced
+  // edits and Rollback discards EVERYONE's unsaved edits, so when other
+  // collaborators are actively present we confirm first; editing alone acts
+  // immediately. `null` = no dialog open. Only the collab path has presence.
+  const [confirmAction, setConfirmAction] = useState<"save" | "rollback" | null>(null);
+  const othersPresent = inCollab && (presence?.length ?? 0) > 0;
+
+  // Version history / Restore (Phase 3): a dialog reachable from the toolbar,
+  // available to any page editor in collab mode. Restore is presence-gated inside
+  // the dialog itself (same AlertDialog pattern).
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
+
+  const requestSave = useCallback(() => {
+    if (othersPresent) { setConfirmAction("save"); return; }
+    void runSave();
+  }, [othersPresent, runSave]);
+
+  const requestRollback = useCallback(() => {
+    // Rollback exists only in collab mode; guard defensively regardless.
+    if (!inCollab) return;
+    if (othersPresent) { setConfirmAction("rollback"); return; }
+    void handleCollabRollback();
+  }, [inCollab, othersPresent, handleCollabRollback]);
+
+  const confirmPending = useCallback(() => {
+    const action = confirmAction;
+    setConfirmAction(null);
+    if (action === "save") void runSave();
+    else if (action === "rollback") void handleCollabRollback();
+  }, [confirmAction, runSave, handleCollabRollback]);
+
+  const presenceCount = presence?.length ?? 0;
 
   // Prevent tab close when there are unsaved changes
   useBeforeUnload(storeApi);
@@ -337,8 +391,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   // `onSave`, so a fresh inline callback would re-register the window keydown
   // listener on every render of the whole editor.
   const shortcutOptions = useMemo(
-    () => ({ onSave: () => { void handleSave(); } }),
-    [handleSave],
+    () => ({ onSave: requestSave }),
+    [requestSave],
   );
   useKeyboardShortcuts(storeApi, shortcutOptions);
 
@@ -398,6 +452,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         saveHealth={saveHealth}
         connection={connection}
         pendingChanges={pendingChanges}
+        draftDirty={draftDirty}
+        collabSaving={isSavingDraft}
+        onRollback={inCollab ? requestRollback : undefined}
+        collabRollingBack={isRollingBack}
+        onOpenVersionHistory={inCollab ? () => { setVersionHistoryOpen(true); } : undefined}
         presence={presence}
         isPublishing={isPublishing}
         canUndo={canUndo}
@@ -405,7 +464,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         historyCount={historyCount}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onSave={() => { void handleSave(); }}
+        onSave={requestSave}
         onPublish={() => { void handlePublish(); }}
       />
 
@@ -504,6 +563,42 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
         onRestore={handleRestoreBackup}
         onDiscard={handleDiscardBackup}
       />
+
+      {/* Presence-gated confirm (Shared-doc safety): shown only when other
+          collaborators are actively present. Save commits everyone's synced edits;
+          Rollback discards everyone's unsaved edits. Solo editing skips this. */}
+      <AlertDialog open={confirmAction !== null} onOpenChange={(open) => { if (!open) setConfirmAction(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction === "rollback" ? "Discard unsaved changes?" : "Save for everyone?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "rollback"
+                ? `${String(presenceCount)} other ${presenceCount === 1 ? "collaborator is" : "collaborators are"} editing this page. Discarding reverts the shared page to the last saved version for everyone, dropping all unsaved changes.`
+                : `${String(presenceCount)} other ${presenceCount === 1 ? "collaborator is" : "collaborators are"} editing this page. Saving commits everyone's current edits as the shared draft.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmPending}>
+              {confirmAction === "rollback" ? "Discard changes" : "Save"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Version history / Restore (Phase 3) — collab mode only; any editor. */}
+      {inCollab && (
+        <VersionHistoryDialog
+          open={versionHistoryOpen}
+          onOpenChange={setVersionHistoryOpen}
+          pageId={page?.id}
+          presenceCount={presenceCount}
+          onRestore={handleCollabRestore}
+          isRestoring={isRestoring}
+        />
+      )}
 
       {/* Fullscreen preview overlay */}
       {isFullScreenPreview && (

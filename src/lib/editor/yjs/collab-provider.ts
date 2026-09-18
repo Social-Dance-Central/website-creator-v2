@@ -74,7 +74,7 @@ export async function fetchCollabSession(options: {
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
   timeoutMs?: number;
-}): Promise<{ authorityEpoch: number; schemaVersion: number }> {
+}): Promise<{ authorityEpoch: number; schemaVersion: number; draftDirty: boolean }> {
   const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? COLLAB_HTTP_TIMEOUT_MS);
   const signal = options.signal
     ? AbortSignal.any([options.signal, timeoutSignal])
@@ -105,7 +105,11 @@ export async function fetchCollabSession(options: {
     if (response.status === 503) throw new Error("Collaboration service is temporarily unavailable");
     throw new Error("Collaboration authentication failed");
   }
-  const body = await response.json() as { authorityEpoch?: unknown; schemaVersion?: unknown };
+  const body = await response.json() as {
+    authorityEpoch?: unknown;
+    schemaVersion?: unknown;
+    draftDirty?: unknown;
+  };
   if (typeof body.authorityEpoch !== "number"
     || !Number.isSafeInteger(body.authorityEpoch)
     || body.authorityEpoch < 1) {
@@ -114,11 +118,42 @@ export async function fetchCollabSession(options: {
   if (body.schemaVersion !== COLLAB_YDOC_SCHEMA_VERSION) {
     throw new Error("This editor version is incompatible with the collaboration service. Reload to update.");
   }
-  return { authorityEpoch: body.authorityEpoch, schemaVersion: body.schemaVersion };
+  return {
+    authorityEpoch: body.authorityEpoch,
+    schemaVersion: body.schemaVersion,
+    // Phase 1: initial Save-button state. Absent (older server during a rolling
+    // deploy) ⇒ dirty (conservative) — a redundant Save is a harmless no-op.
+    draftDirty: typeof body.draftDirty === "boolean" ? body.draftDirty : true,
+  };
 }
 
 /** Websocket connection status, mirrors Hocuspocus's `WebSocketStatus` values. */
 export type CollabConnectionStatus = "connecting" | "connected" | "disconnected";
+
+/**
+ * WebSocket close code the collab server uses to EVICT a live socket whose
+ * authority generation was bumped (rollback/restore) or whose access was
+ * revoked — `connection.close({ code, reason })` in
+ * `server/collab/collab-server.ts`. Both cases surface here; the client re-runs
+ * its session bootstrap to learn whether a NEW generation is available
+ * (recoverable epoch bump) or access is gone (genuine, permanent failure).
+ */
+export const COLLAB_AUTHORITY_REVOKED_CLOSE_CODE = 4403;
+/** Close reason paired with {@link COLLAB_AUTHORITY_REVOKED_CLOSE_CODE}. */
+export const COLLAB_AUTHORITY_REVOKED_REASON = "Authorization revoked";
+
+/**
+ * True when a socket close signals an authority-revoked eviction. On this case
+ * the client should re-run its `connect()` bootstrap rather than terminating in
+ * `status:"error"`: a fresh `POST /api/session` either learns the new authority
+ * generation (recover, no reload) or fails closed (a real revocation then
+ * surfaces as an error). Matches on the close CODE or the exact REASON string,
+ * since the server always sends both together.
+ */
+export function isAuthorityRevokedClose(reason: string, code?: number): boolean {
+  return code === COLLAB_AUTHORITY_REVOKED_CLOSE_CODE
+    || reason === COLLAB_AUTHORITY_REVOKED_REASON;
+}
 
 /**
  * Server→client durability signal, carried over Hocuspocus's stateless-message
@@ -161,6 +196,29 @@ export function parseSyncHealthMessage(payload: string): SyncHealthSignal | null
   };
 }
 
+/** Discriminator marking a stateless payload as a draft-dirty broadcast (Phase 1). */
+export const DRAFT_DIRTY_MESSAGE_TYPE = "draft-dirty";
+
+/**
+ * Parse a raw stateless payload into a draft-dirty boolean, or `null` if it is
+ * not a well-formed draft-dirty message. This is a DISTINCT axis from
+ * sync-health: `true` ⇒ an unsaved draft exists (an edit landed since the last
+ * Save), `false` ⇒ the draft was just saved (flushed to pages_v2). Any other
+ * stateless traffic or malformed JSON returns `null` (ignored, never throws).
+ */
+export function parseDraftDirtyMessage(payload: string): boolean | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object") return null;
+  const msg = parsed as Record<string, unknown>;
+  if (msg.type !== DRAFT_DIRTY_MESSAGE_TYPE || typeof msg.dirty !== "boolean") return null;
+  return msg.dirty;
+}
+
 /**
  * Resolve the collab websocket URL: an explicit override wins, else the
  * build-time `VITE_COLLAB_URL`, else the local-dev default. An empty/whitespace
@@ -189,8 +247,12 @@ export interface CreateCollabProviderOptions {
   onSynced?: (synced: boolean) => void;
   /** Fired on every websocket status transition. */
   onStatus?: (status: CollabConnectionStatus) => void;
-  /** Fired when the server or transport closes this document connection. */
-  onClose?: (reason: string) => void;
+  /**
+   * Fired when the server or transport closes this document connection. The
+   * close `code` is forwarded alongside the reason so the store can detect an
+   * authority-revoked eviction (see {@link isAuthorityRevokedClose}).
+   */
+  onClose?: (reason: string, code?: number) => void;
   /**
    * Fired when the count of LOCAL edits not yet acknowledged by the server
    * changes (`0` ⇒ everything is flushed). Drives the transient "Saving…"
@@ -210,6 +272,12 @@ export interface CreateCollabProviderOptions {
    * traffic is filtered out before this fires.
    */
   onSyncHealth?: (signal: SyncHealthSignal) => void;
+  /**
+   * Fired when the server broadcasts a draft-dirty signal (Phase 1): `true` when
+   * an unsaved draft exists, `false` after a Save flushes it to pages_v2. Drives
+   * the explicit Save button — a DISTINCT axis from {@link onSyncHealth}.
+   */
+  onDraftDirty?: (dirty: boolean) => void;
 }
 
 /** A live provider binding: the raw provider, its sync flag, and teardown. */
@@ -238,7 +306,7 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     token: options.token,
     onSynced: ({ state }) => options.onSynced?.(state),
     onStatus: ({ status }) => options.onStatus?.(status as CollabConnectionStatus),
-    onClose: ({ event }) => options.onClose?.(event.reason),
+    onClose: ({ event }) => options.onClose?.(event.reason, event.code),
     onUnsyncedChanges: ({ number }) => options.onUnsyncedChanges?.(number),
     onAuthenticationFailed: ({ reason }) => options.onAuthenticationFailed?.(reason),
     // Awareness (C4d): the local client id used to exclude "self" is the doc's
@@ -255,7 +323,13 @@ export function createCollabProvider(options: CreateCollabProviderOptions): Coll
     // stateless traffic (parseSyncHealthMessage returns null for it).
     onStateless: ({ payload }) => {
       const signal = parseSyncHealthMessage(payload);
-      if (signal) options.onSyncHealth?.(signal);
+      if (signal) {
+        options.onSyncHealth?.(signal);
+        return;
+      }
+      // Phase 1: draft-dirty is a separate stateless message on the same channel.
+      const dirty = parseDraftDirtyMessage(payload);
+      if (dirty !== null) options.onDraftDirty?.(dirty);
     },
   });
 

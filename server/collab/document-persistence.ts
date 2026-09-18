@@ -183,6 +183,37 @@ export async function getActiveYDocAuthorityEpoch(
 }
 
 /**
+ * Deactivate the page's live collaboration authority (Phase 2 Rollback / re-seed
+ * primitive). Calls the SECURITY DEFINER `deactivate_page_collaboration` RPC,
+ * which flips `active=false` and bumps `authority_epoch` in one write. That epoch
+ * bump EVICTS every connected client (close 4403); their re-session then
+ * re-hydrates a FRESH Y.Doc from `pages_v2` — the last saved draft (Phase 1
+ * removed the continuous projection, so `pages_v2` holds exactly the last Save).
+ * Returns the NEW authority epoch. Throws if no active collaboration exists
+ * (RPC raises `P0002`) or on any other RPC error.
+ */
+export async function deactivatePageCollaboration(
+  pageId: string,
+  client: SupabaseClient = createServiceRoleClient(),
+  signal: AbortSignal = AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS),
+): Promise<number> {
+  assertValidPageId(pageId);
+  const result = await executeRpc(
+    client.rpc("deactivate_page_collaboration", { p_page_id: pageId }),
+    signal,
+  ) as { data: number | null; error: { message: string } | null };
+  if (result.error) {
+    throw new Error(
+      `Failed to deactivate page collaboration for ${pageId}: ${result.error.message}`,
+    );
+  }
+  if (result.data === null || !Number.isSafeInteger(result.data) || result.data < 1) {
+    throw new Error(`deactivate_page_collaboration returned no active generation for ${pageId}`);
+  }
+  return result.data;
+}
+
+/**
  * Encode raw doc-state bytes to the PostgREST `bytea` input format (`\x`-prefixed
  * hex), so `@supabase/supabase-js` writes them as a real bytea value.
  */

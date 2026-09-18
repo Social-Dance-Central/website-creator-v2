@@ -84,6 +84,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. It als
 - <- src/store/editor-store.yjs.ts::downloadOfflineDraft (calls, medium)
 - <- src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - <- src/lib/editor/yjs/materialize.ts (imports, medium)
+- <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -112,6 +113,7 @@ Thin Page/Section-typed adapters over the isomorphic shared materializer. It als
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
+- src/pages/__tests__/PagePreview.collab.test.tsx
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

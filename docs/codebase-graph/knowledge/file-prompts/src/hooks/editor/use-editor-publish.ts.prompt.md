@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
+  "purpose": "Coordinate safe publish, export only a current projection, the Phase 1-3 explicit collab Save/Rollback/Restore actions, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "c505314c6b06",
+  "reviewed_hash": "020bff89c8f6",
   "symbols": {
+    "restoreCollabSnapshot": {
+      "purpose": "POST the caller's page id + authority epoch + snapshotId (+ bearer token) to the collab server's /api/restore; true only on a 2xx, false on any missing token/network/non-2xx failure so the caller never assumes the page was restored.",
+      "confidence": "verified"
+    },
+    "rollbackCollabDraft": {
+      "purpose": "POST the caller's page id + authority epoch (+ bearer token) to the collab server's /api/rollback; true only on a 2xx, false on any missing token/network/non-2xx failure so the caller never assumes the doc was reset.",
+      "confidence": "verified"
+    },
     "useEditorPublish": {
-      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
+      "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, sanitized actionable outcome notifications, and (collab mode) the explicit Save/Rollback/Restore actions (handleCollabSave/handleCollabRollback/handleCollabRestore) with their own busy flags.",
       "confidence": "verified"
     }
   },
@@ -26,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="c505314c6b06" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="020bff89c8f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +46,9 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isCollabPublishReady — Verify every live collaboration predicate required at an export boundary. [docstring]
 - [fn] flushCollabProjection — C4b publish barrier (flag-ON): force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
-- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications. [verified]
+- [fn] rollbackCollabDraft — POST the caller's page id + authority epoch (+ bearer token) to the collab server's /api/rollback; true only on a 2xx, false on any missing token/network/non-2xx failure so the caller never assumes the doc was reset. [verified]
+- [fn] restoreCollabSnapshot — POST the caller's page id + authority epoch + snapshotId (+ bearer token) to the collab server's /api/restore; true only on a 2xx, false on any missing token/network/non-2xx failure so the caller never assumes the page was restored. [verified]
+- [fn] useEditorPublish (exported) — Coordinate snapshot-safe save-before-export, publishing busy state, sanitized actionable outcome notifications, and (collab mode) the explicit Save/Rollback/Restore actions (handleCollabSave/handleCollabRollback/handleCollabRestore) with their own busy flags. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,6 +93,10 @@
 Save before publishing and verify the current page still matches the submitted snapshot. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
 - In collaboration mode, require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected queries share one 15-second signal; the auth promise is bounded with `awaitWithSignal`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
 - In legacy mode, retain snapshot-safe `savePage` ordering and identity checks before export.
+- Phase 1/2/3: `handleCollabSave`/`handleCollabRollback`/`handleCollabRestore` all share ONE precondition shape before doing any network call — a `.collab` slice must exist, `page?.id` must be set, the action's own in-flight ref must be false, AND `isCollabPublishReady(c, c.authorityEpoch)` (with a non-null epoch) must hold; any failure shows a "Still syncing" toast and returns early rather than calling the server. Each action has its OWN ref+state pair (`savingDraftRef`/`isSavingDraft`, `rollingBackRef`/`isRollingBack`, `restoringRef`/`isRestoring`) so Save/Rollback/Restore can never be reentered concurrently with themselves, but are independent of each other (the toolbar/UI layer is what actually prevents them running simultaneously via its own disabled predicates).
+- `handleCollabSave` reuses the SAME `/api/flush` endpoint (`flushCollabProjection`) that the publish barrier uses — an explicit Save IS a flush; the server's resulting `draft-dirty:false` broadcast (or `:true` if an edit landed mid-flush) is what actually clears the toolbar's Save button, not a client-side optimistic update.
+- `handleCollabRollback`/`handleCollabRestore` never manually reconnect or reload the page on success — the server's epoch bump (via `deactivate_page_collaboration`) evicts the client, and the store's Phase 0 re-session handles reconnect + doc rebuild automatically. `handleCollabRestore` additionally returns a boolean so the version-history UI knows whether to refresh its snapshot list.
+- The `/api/rollback` and `/api/restore` URLs are built with `URLSearchParams` (pageId, authorityEpoch, and for restore also snapshotId) against `resolveCollabHttpUrl()` — mirroring the server's `ROLLBACK_PATH`/`RESTORE_PATH` constants, which the client cannot import directly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -94,6 +108,7 @@ Save before publishing and verify the current page still matches the submitted s
 - This hook reads the shared editor store through its parameter; the explicit shares_data_with edge records coupling the scanner cannot infer.
 - Never rely on service-role projection or the Y.Doc baseline for `github_repo_name`; export validates the normalized protected column, so every collaboration publish must await the authenticated admin RPC and use only the separate normalized read for old-server compatibility.
 - Protected-setting queues are user-scoped. Always pass the authenticated user id; a page id alone can replay a failed admin draft after account switching in the same browser tab.
+- `rollbackCollabDraft`/`restoreCollabSnapshot` must keep returning a plain boolean (never throwing) — both are wrapped in try/catch specifically so a network failure degrades to a toast, not an unhandled rejection in the toolbar/dialog click handler.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

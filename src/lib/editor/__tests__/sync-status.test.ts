@@ -7,16 +7,16 @@ import { describe, it, expect } from "vitest";
 import { syncStatusView } from "../sync-status";
 
 describe("syncStatusView", () => {
-  it("synced + healthy + connected + no pending → 'Autosaved'", () => {
-    expect(syncStatusView({ status: "synced" })).toEqual({ label: "Autosaved", tone: "synced" });
+  it("synced + healthy + connected + no pending → 'Synced'", () => {
+    expect(syncStatusView({ status: "synced" })).toEqual({ label: "Synced", tone: "synced" });
   });
 
-  it("connecting → 'Saving…' (pre-first-sync fallback under the loading screen)", () => {
-    expect(syncStatusView({ status: "connecting" })).toEqual({ label: "Saving…", tone: "syncing" });
+  it("connecting → 'Syncing…' (pre-first-sync fallback under the loading screen)", () => {
+    expect(syncStatusView({ status: "connecting" })).toEqual({ label: "Syncing…", tone: "syncing" });
   });
 
-  it("idle → 'Saving…'", () => {
-    expect(syncStatusView({ status: "idle" })).toEqual({ label: "Saving…", tone: "syncing" });
+  it("idle → 'Syncing…'", () => {
+    expect(syncStatusView({ status: "idle" })).toEqual({ label: "Syncing…", tone: "syncing" });
   });
 
   it("error (auth/authorization rejected) → 'Offline — reconnecting'", () => {
@@ -26,9 +26,9 @@ describe("syncStatusView", () => {
     });
   });
 
-  it("synced + saveHealth 'error' → 'Not saved — retrying' (stale server rows)", () => {
+  it("synced + saveHealth 'error' → 'Not synced — retrying' (stale server rows)", () => {
     expect(syncStatusView({ status: "synced", saveHealth: "error" })).toEqual({
-      label: "Not saved — retrying",
+      label: "Not synced — retrying",
       tone: "error",
     });
   });
@@ -44,9 +44,9 @@ describe("syncStatusView", () => {
     });
   });
 
-  it("synced + connected + pending local edits → 'Saving…'", () => {
+  it("synced + connected + pending local edits → 'Syncing…'", () => {
     expect(syncStatusView({ status: "synced", connection: "connected", pendingChanges: 3 })).toEqual({
-      label: "Saving…",
+      label: "Syncing…",
       tone: "syncing",
     });
   });
@@ -59,7 +59,7 @@ describe("syncStatusView", () => {
         connection: "disconnected",
         pendingChanges: 5,
       }),
-    ).toEqual({ label: "Not saved — retrying", tone: "error" });
+    ).toEqual({ label: "Not synced — retrying", tone: "error" });
   });
 
   it("PRIORITY: an offline drop beats pending edits", () => {
@@ -68,9 +68,9 @@ describe("syncStatusView", () => {
     ).toEqual({ label: "Offline — reconnecting", tone: "offline" });
   });
 
-  it("defaults (connection 'connected', pending 0, health 'ok') resolve to 'Autosaved'", () => {
+  it("defaults (connection 'connected', pending 0, health 'ok') resolve to 'Synced'", () => {
     expect(syncStatusView({ status: "synced", pendingChanges: 0 })).toEqual({
-      label: "Autosaved",
+      label: "Synced",
       tone: "synced",
     });
   });

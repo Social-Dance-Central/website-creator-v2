@@ -6,7 +6,7 @@
   "path": "server/test/supabase-mock.ts",
   "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.",
   "confidence": "verified",
-  "reviewed_hash": "4b5f6f54989c",
+  "reviewed_hash": "7d94598c10ea",
   "symbols": {
     "makeQueryBuilder": {
       "purpose": "fn",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/test/supabase-mock.ts" language="ts" blast_radius="low" current_hash="4b5f6f54989c" review_status="verified">
+<file_context path="server/test/supabase-mock.ts" language="ts" blast_radius="low" current_hash="7d94598c10ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -94,6 +94,7 @@ Not a *.test.ts file so it is held to full strict TypeScript rules (no `any`). F
 - server/web/routes/__tests__/forms.test.ts
 - server/web/routes/__tests__/health.test.ts
 - server/web/routes/__tests__/media-authorization.test.ts
+- server/web/routes/__tests__/snapshots.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 - server/worker/services/__tests__/job-status.test.ts

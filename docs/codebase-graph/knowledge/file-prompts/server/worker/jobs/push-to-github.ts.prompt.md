@@ -6,10 +6,14 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Publish durable export artifacts only to verified-private GitHub repositories and classify retryable versus permanent failures.",
   "confidence": "verified",
-  "reviewed_hash": "cf489a2b6cf9",
+  "reviewed_hash": "0b95b64d498a",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
+      "confidence": "verified"
+    },
+    "recordPublishSnapshot": {
+      "purpose": "Phase 3 (B1): after a push reaches terminal done, parse the just-pushed full-page.json and insertPageSnapshot it (page_id/created_by from the export_jobs row); best-effort — any failure is logged, never rethrown, so it cannot fail an already-successful push.",
       "confidence": "verified"
     }
   },
@@ -26,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="cf489a2b6cf9" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" blast_radius="high" current_hash="0b95b64d498a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +39,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] recordPublishSnapshot — Phase 3 (B1): after a push reaches terminal done, parse the just-pushed full-page.json and insertPageSnapshot it (page_id/created_by from the export_jobs row); best-effort — any failure is logged, never rethrown, so it cannot fail an already-successful push. [verified]
 - [fn] handlePushToGitHub (exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -48,6 +53,8 @@
 - -> server/shared/job-errors.ts::isPermanentGitPushError (calls, medium)
 - -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/page-snapshot.ts::insertPageSnapshot (calls, medium)
+- -> server/shared/page-snapshot.ts::parseFullPageSnapshotContent (calls, medium)
 - -> server/worker/services/export-artifact.ts::loadExportArtifact (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
@@ -56,6 +63,7 @@
 - -> server/shared/github-auth.ts (imports, medium)
 - -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/page-snapshot.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/export-artifact.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
@@ -85,6 +93,7 @@
 Load artifact manifests inside the retryable handler; legacy ExportFile arrays remain supported during rollout. Update pushing/done metadata. Failure returns to queued and rethrows; exhausted jobs are finalized by failed-jobs.
 - Before invoking git, verify the configured repository through the installation token. Public and confirmed-missing repositories are permanent failures; public-repository rejection persists a safe actionable message because full-page.json contains Admin recovery data.
 - The catch writes `failed` only for `NonRetryableJobError`; every other failure, including missing GitHub App env, writes `queued` and rethrows so queuePolicy retries. A `pushToGitHub` `success:false` whose error `isPermanentGitPushError` (permission/403/repository-not-found/auth-failed) is rethrown as `NonRetryableJobError` → dead-letters to `failed` instead of retry-storming; all other push failures (non-ff/5xx/timeout/missing-branch) stay a plain `Error` → `queued`. KNOWN GAP: a retry after the commit already landed (e.g. the `done` status write failed) pushes the same tree again and creates a duplicate commit — bounded by retryLimit; follow-up.
+- Phase 3 (B1): `recordPublishSnapshot` runs AFTER `updateJobStatus(jobId, "done", ...)` on BOTH the local-fs sink path and the real GitHub push path — snapshot content is parsed from the just-pushed `full-page.json` (via `parseFullPageSnapshotContent`), so it is exactly what shipped. It builds its OWN service-role client (mirrors generate-export.ts's factory) rather than reusing one, and looks up `page_id`/`user_id` from the `export_jobs` row by `jobId`. Missing service-client config, a missing `full-page.json`, an unrecognized envelope, or a missing `page_id` are all silent skips (warn-logged), not failures — this function must never throw into its caller.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

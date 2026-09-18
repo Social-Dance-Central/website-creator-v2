@@ -62,14 +62,203 @@ async function flushCollabProjection(
   }
 }
 
+/**
+ * Phase 2 Rollback ("discard unsaved changes"): POST the Supabase token + page id
+ * to the collab `/api/rollback` endpoint. The server deactivates the live
+ * authority (epoch bump), which evicts every connected client; the store's Phase 0
+ * re-session then reconnects and re-hydrates the doc from the last saved draft.
+ * Returns `true` only on a 2xx. Any missing token, network error, or non-2xx
+ * (auth/epoch/deactivate failure) ⇒ `false`, so the caller surfaces an error and
+ * does NOT assume the doc was reset.
+ */
+async function rollbackCollabDraft(
+  pageId: string,
+  authorityEpoch: number,
+  signal: AbortSignal,
+): Promise<boolean> {
+  try {
+    const { data } = await awaitWithSignal(
+      getSupabaseClient().auth.getSession(),
+      signal,
+      "Collaboration authentication timed out",
+    );
+    const token = data.session?.access_token;
+    if (!token) return false;
+    // Path mirrors server/collab `ROLLBACK_PATH`; the client can't import server code.
+    const params = new URLSearchParams({
+      pageId,
+      authorityEpoch: String(authorityEpoch),
+    });
+    const res = await fetch(`${resolveCollabHttpUrl()}/api/rollback?${params.toString()}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Phase 3 Restore ("restore to a published version"): POST the Supabase token +
+ * page id + snapshot id to the collab `/api/restore` endpoint. The server
+ * auto-snapshots the current draft, overwrites `pages_v2` from the chosen
+ * snapshot, then deactivates the live authority (epoch bump) — which evicts every
+ * connected client; the store's Phase 0 re-session reconnects and re-hydrates the
+ * doc from the restored draft. Returns `true` only on a 2xx. Any missing token,
+ * network error, or non-2xx ⇒ `false`, so the caller surfaces an error and does
+ * NOT assume the page was restored.
+ */
+async function restoreCollabSnapshot(
+  pageId: string,
+  authorityEpoch: number,
+  snapshotId: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  try {
+    const { data } = await awaitWithSignal(
+      getSupabaseClient().auth.getSession(),
+      signal,
+      "Collaboration authentication timed out",
+    );
+    const token = data.session?.access_token;
+    if (!token) return false;
+    // Path mirrors server/collab `RESTORE_PATH`; the client can't import server code.
+    const params = new URLSearchParams({
+      pageId,
+      authorityEpoch: String(authorityEpoch),
+      snapshotId,
+    });
+    const res = await fetch(`${resolveCollabHttpUrl()}/api/restore?${params.toString()}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Save the current document before exporting, and surface the export outcome. */
 export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<boolean>) {
   const { startExport, isExporting, status, result, isMonitoringPaused, error: exportError, checkAgain } = useExport();
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const [isRollingBack, setIsRollingBack] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
   const publishingRef = useRef(false);
+  const savingDraftRef = useRef(false);
+  const rollingBackRef = useRef(false);
+  const restoringRef = useRef(false);
   // Present ONLY on the flag-ON Y.Doc store; `null` keeps the flag-off path
   // (save → export) byte-identical.
   const collab = YJS_EDITOR_ENABLED ? getCollabStore(store) : null;
+
+  // Phase 1 explicit Save (collab mode): force the server to project the live
+  // Y.Doc → pages_v2 via the SAME /api/flush endpoint publish uses. The server's
+  // `draft-dirty:false` broadcast then clears the Save button. Gated on full sync
+  // for the same reason publish is — a flush projects the server's in-memory doc,
+  // which must already carry every local edit.
+  const handleCollabSave = useCallback(async () => {
+    if (!collab) return;
+    const page = store.getState().page;
+    if (!page?.id || savingDraftRef.current) return;
+    const c = collab.getState();
+    if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
+      toast.error("Still syncing — try again in a moment");
+      return;
+    }
+    const authorityEpoch = c.authorityEpoch;
+    savingDraftRef.current = true;
+    setIsSavingDraft(true);
+    try {
+      const signal = AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS);
+      if (await flushCollabProjection(page.id, authorityEpoch, signal)) {
+        toast.success("Saved");
+      } else {
+        toast.error("Couldn't save your changes", {
+          description: "Please try again in a moment.",
+        });
+      }
+    } finally {
+      savingDraftRef.current = false;
+      setIsSavingDraft(false);
+    }
+  }, [store, collab]);
+
+  // Phase 2 explicit Rollback (collab mode): discard the shared Y.Doc's unsaved
+  // edits back to the last saved draft (pages_v2) via /api/rollback. The server
+  // deactivates the authority; the store's Phase 0 re-session reconnects and
+  // rebuilds the doc from pages_v2 automatically — no manual reload here. Gated on
+  // a live, synced connection (same predicates as Save) so the action is only
+  // offered when the client's view of the shared doc is current.
+  const handleCollabRollback = useCallback(async () => {
+    if (!collab) return;
+    const page = store.getState().page;
+    if (!page?.id || rollingBackRef.current) return;
+    const c = collab.getState();
+    if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
+      toast.error("Still syncing — try again in a moment");
+      return;
+    }
+    const authorityEpoch = c.authorityEpoch;
+    rollingBackRef.current = true;
+    setIsRollingBack(true);
+    try {
+      const signal = AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS);
+      if (await rollbackCollabDraft(page.id, authorityEpoch, signal)) {
+        // The re-session (Phase 0) handles reconnect + doc rebuild from the last
+        // saved draft; nothing to reload here.
+        toast.success("Unsaved changes discarded");
+      } else {
+        toast.error("Couldn't discard your changes", {
+          description: "Please try again in a moment.",
+        });
+      }
+    } finally {
+      rollingBackRef.current = false;
+      setIsRollingBack(false);
+    }
+  }, [store, collab]);
+
+  // Phase 3 explicit Restore (collab mode): restore the page to a past published
+  // version via /api/restore. The server auto-snapshots the current draft first
+  // (so restore is reversible), overwrites pages_v2 from the chosen snapshot, then
+  // deactivates the authority; the store's Phase 0 re-session reconnects and
+  // rebuilds the doc from the restored draft automatically. Gated on a live,
+  // synced connection (same predicates as Save/Rollback). Returns true on success
+  // so the caller (version-history UI) can refresh its list.
+  const handleCollabRestore = useCallback(async (snapshotId: string): Promise<boolean> => {
+    if (!collab) return false;
+    const page = store.getState().page;
+    if (!page?.id || restoringRef.current) return false;
+    const c = collab.getState();
+    if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
+      toast.error("Still syncing — try again in a moment");
+      return false;
+    }
+    const authorityEpoch = c.authorityEpoch;
+    restoringRef.current = true;
+    setIsRestoring(true);
+    try {
+      const signal = AbortSignal.timeout(COLLAB_PUBLISH_TIMEOUT_MS);
+      if (await restoreCollabSnapshot(page.id, authorityEpoch, snapshotId, signal)) {
+        // The re-session (Phase 0) handles reconnect + doc rebuild from the
+        // restored draft; nothing to reload here.
+        toast.success("Restored to the selected version");
+        return true;
+      }
+      toast.error("Couldn't restore that version", {
+        description: "Please try again in a moment.",
+      });
+      return false;
+    } finally {
+      restoringRef.current = false;
+      setIsRestoring(false);
+    }
+  }, [store, collab]);
 
   const handlePublish = useCallback(async () => {
     const page = store.getState().page;
@@ -174,5 +363,17 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
     }
   }, [status, result, exportError]);
 
-  return { handlePublish, isPublishing: isSavingForPublish || isExporting, isMonitoringPaused, exportError, checkAgain };
+  return {
+    handlePublish,
+    isPublishing: isSavingForPublish || isExporting,
+    handleCollabSave,
+    isSavingDraft,
+    handleCollabRollback,
+    isRollingBack,
+    handleCollabRestore,
+    isRestoring,
+    isMonitoringPaused,
+    exportError,
+    checkAgain,
+  };
 }

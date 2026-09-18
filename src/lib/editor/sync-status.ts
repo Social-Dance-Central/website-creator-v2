@@ -36,29 +36,31 @@ export interface SyncStatusInput {
 }
 
 /**
- * Collapse the collab signals into the passive indicator's view. Once the doc
- * has synced (`status === "synced"`, editor mounted) the PRIORITY is:
- * 1. `saveHealth:"error"` → "Not saved — retrying" — the Y.Doc is synced
- *    client↔server but the server's persist/projection to Supabase is FAILING,
- *    so the DB rows publish reads are stale (surfaced instead of a false save).
+ * Collapse the collab signals into the passive indicator's view. This is the
+ * "Synced" axis — real-time CRDT (Y.Doc) durability + collaborator sync — NOT
+ * the explicit Save/pages_v2 commit (which the Save button + `draftDirty` own).
+ * The words "Save"/"Saved" are reserved for that button. Once the doc has synced
+ * (`status === "synced"`, editor mounted) the PRIORITY is:
+ * 1. `saveHealth:"error"` → "Not synced — retrying" — the Y.Doc is synced
+ *    client↔server but the server's persist to the CRDT store is FAILING.
  * 2. socket not `"connected"` → "Offline — reconnecting" — a drop AFTER the
  *    first sync; edits stay in the local Y.Doc and re-sync on reconnect.
- * 3. `pendingChanges > 0` → "Saving…" — local edits are flushing to the server.
- * 4. otherwise → "Autosaved" — everything is synced + persisted.
+ * 3. `pendingChanges > 0` → "Syncing…" — local edits are flushing to the server.
+ * 4. otherwise → "Synced" — everything is synced + CRDT-durable.
  *
  * Before the first sync (`idle`/`connecting`) the app shows a full-screen
- * "Loading editor…", so those map to "Saving…" only as a fallback; `error`
+ * "Loading editor…", so those map to "Syncing…" only as a fallback; `error`
  * (auth/authorization rejected) maps to "Offline — reconnecting".
  */
 export function syncStatusView(input: SyncStatusInput): SyncStatusView {
   const { status, saveHealth = "ok", connection = "connected", pendingChanges = 0 } = input;
 
   if (status === "synced") {
-    if (saveHealth === "error") return { label: "Not saved — retrying", tone: "error" };
+    if (saveHealth === "error") return { label: "Not synced — retrying", tone: "error" };
     if (connection !== "connected") return { label: "Offline — reconnecting", tone: "offline" };
-    if (pendingChanges > 0) return { label: "Saving…", tone: "syncing" };
-    return { label: "Autosaved", tone: "synced" };
+    if (pendingChanges > 0) return { label: "Syncing…", tone: "syncing" };
+    return { label: "Synced", tone: "synced" };
   }
   if (status === "error") return { label: "Offline — reconnecting", tone: "offline" };
-  return { label: "Saving…", tone: "syncing" };
+  return { label: "Syncing…", tone: "syncing" };
 }

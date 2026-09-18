@@ -34,12 +34,14 @@ import { z } from "zod";
 import {
   createServiceRoleClient,
   CURRENT_YDOC_SCHEMA_VERSION,
+  deactivatePageCollaboration,
   getActiveYDocAuthorityEpoch,
   getYDocAuthorityEpoch,
   loadOrHydrateYDoc,
   persistYDoc,
 } from "./document-persistence.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
+import { restorePageFromSnapshot, type RestoreResult } from "./restore.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -105,6 +107,21 @@ export type AuthorizePageFn = (payload: {
   pageId: string;
 }) => Promise<AuthorizedPageContext>;
 export type GetAuthorityEpochFn = (pageId: string, signal?: AbortSignal) => Promise<number | null>;
+/**
+ * Deactivate the page's live collaboration authority (Phase 2 rollback re-seed
+ * primitive) and resolve to the NEW authority epoch. Injectable for tests.
+ */
+export type DeactivateCollaborationFn = (pageId: string, signal?: AbortSignal) => Promise<number>;
+/**
+ * Restore a page's normalized rows from a `page_snapshots` id (Phase 3 B1).
+ * Auto-snapshots the current draft first, then overwrites `pages_v2`. Injectable
+ * for tests. Returns the discriminated {@link RestoreResult}.
+ */
+export type RestorePageSnapshotFn = (
+  pageId: string,
+  snapshotId: string,
+  signal?: AbortSignal,
+) => Promise<RestoreResult>;
 export type SerializePageOperation = <T>(pageId: string, operation: () => Promise<T>) => Promise<T>;
 export type ReadinessFn = () => Promise<void>;
 
@@ -330,6 +347,10 @@ export function makePersistenceRecoveryScheduler(deps: {
 
 /** HTTP path of the C4b force-flush+project endpoint (POST). */
 export const FLUSH_PATH = "/api/flush";
+/** HTTP path of the Phase 2 rollback (discard unsaved changes) endpoint (POST). */
+export const ROLLBACK_PATH = "/api/rollback";
+/** HTTP path of the Phase 3 restore-to-published-version endpoint (POST). */
+export const RESTORE_PATH = "/api/restore";
 export const SESSION_PATH = "/api/session";
 export const READINESS_PATH = "/health/ready";
 const ROOM_SEPARATOR = ":";
@@ -400,8 +421,21 @@ function repairAuthorityMetadata(
   return initialized ? "initialized" : "repaired";
 }
 
-/** Close a client that attempted to mutate server-owned Y.Doc metadata. */
-export function makeOnChangeValidateAuthority() {
+/**
+ * Close a client that attempted to mutate server-owned Y.Doc metadata, and — on
+ * a legitimate edit — mark the page's draft dirty (Phase 1).
+ */
+export function makeOnChangeValidateAuthority(deps: {
+  /**
+   * Invoked once per legitimate client edit. Wired to the
+   * {@link DraftDirtyRegistry}: it marks the page's draft dirty and broadcasts a
+   * `draft-dirty` signal so the editor's Save button lights up. `onChange` fires
+   * per applied update, so the callback dedupes internally and only broadcasts on
+   * the clean→dirty transition.
+   */
+  onDirty?: (pageId: string, document: Y.Doc) => void;
+} = {}) {
+  const { onDirty } = deps;
   return function onChange(payload: {
     documentName: string;
     document: Y.Doc;
@@ -409,12 +443,17 @@ export function makeOnChangeValidateAuthority() {
   }): Promise<void> {
     const room = parseCollabRoomName(payload.documentName);
     if (!room) throw new UnauthorizedError();
-    if (repairAuthorityMetadata(payload.document, room) !== "repaired") return Promise.resolve();
-    getLogger().warn(
-      { documentName: payload.documentName, pageId: room.pageId },
-      "collab client attempted to modify protected document metadata",
-    );
-    payload.connection?.close({ code: 4400, reason: "Invalid collaboration metadata" });
+    if (repairAuthorityMetadata(payload.document, room) === "repaired") {
+      getLogger().warn(
+        { documentName: payload.documentName, pageId: room.pageId },
+        "collab client attempted to modify protected document metadata",
+      );
+      payload.connection?.close({ code: 4400, reason: "Invalid collaboration metadata" });
+      return Promise.resolve();
+    }
+    // A legitimate edit landed: the durable Y.Doc now diverges from the last
+    // saved pages_v2 projection (which changes only on an explicit Save/flush).
+    onDirty?.(room.pageId, payload.document);
     return Promise.resolve();
   };
 }
@@ -886,20 +925,20 @@ export function createPageOperationSerializer(): SerializePageOperation {
 }
 
 /**
- * Build `onStoreDocument`: durably persist the FULL encoded Y.Doc state, then
- * project it back into the normalized rows (C4a). Debounced by Hocuspocus (see
- * COLLAB_STORE_DEBOUNCE_MS) so both writes happen on settle, not per-keystroke.
+ * Build `onStoreDocument`: durably persist the FULL encoded Y.Doc state.
+ * Debounced by Hocuspocus (see COLLAB_STORE_DEBOUNCE_MS) so the write happens on
+ * settle, not per-keystroke.
  *
- * ORDER IS LOAD-BEARING: the Y.Doc binary is persisted FIRST (the authoritative
- * durable state), then the normalized rows are projected from it. The projection
- * is BEST-EFFORT — it returns a result rather than throwing, and any unexpected
- * throw is caught here so a projection failure can never crash the store hook or
- * lose the just-persisted binary; the normalized rows simply catch up on the next
- * store (or are force-flushed at publish — C4b).
+ * PHASE 1: the continuous Y.Doc → normalized-rows projection has been REMOVED.
+ * The durable draft (pages_v2/sections/translations) now changes ONLY on an
+ * explicit Save (POST /api/flush). This hook still persists the authoritative
+ * Y.Doc binary (unchanged crash-durability guarantee); a successful persist
+ * alone broadcasts sync-health `ok:true`, which drives the editor's "Synced"
+ * indicator AND keeps the publish barrier satisfiable (publish force-projects
+ * via /api/flush regardless of this hook).
  */
 export function makeOnStoreDocument(deps: {
   persist: PersistDocumentFn;
-  project: FlushProjectFn;
   serialize?: SerializePageOperation;
   retryDelaysMs?: readonly number[];
   sleep?: SleepFn;
@@ -909,7 +948,6 @@ export function makeOnStoreDocument(deps: {
 }) {
   const {
     persist,
-    project,
     retryDelaysMs = DEFAULT_PERSIST_RETRY_DELAYS_MS,
     sleep: wait = sleep,
     serialize = async (_pageId, operation) => operation(),
@@ -970,41 +1008,12 @@ export function makeOnStoreDocument(deps: {
     }
     onPersisted?.(payload);
 
-    // C4a: project the authoritative Y.Doc back into the normalized
-    // pages_v2/sections/translations rows so get_full_page_service (publish /
-    // preview / export) stays current. Best-effort — never let it crash the
-    // hook — but its OUTCOME is broadcast so a silent projection failure (stale
-    // rows behind a "Synced" doc) becomes visible in the editor's indicator.
-    try {
-      const result = await withServerDeadline(
-        (signal) => project(pageId, snapshot, signal),
-        operationTimeoutMs,
-        "document projection",
-      );
-      if (result.status === "written") {
-        broadcastSyncHealth(document, { ok: true, durableStateVector });
-      } else {
-        getLogger().warn(
-          { documentName, pageId, status: result.status, reason: result.reason },
-          "collab projection did not commit — normalized rows are stale; warning clients",
-        );
-        broadcastSyncHealth(document, {
-          ok: false,
-          reason: result.reason,
-          durableStateVector,
-        });
-      }
-    } catch (err) {
-      getLogger().error(
-        { documentName, pageId, err },
-        "collab projection threw unexpectedly — normalized rows are stale; warning clients",
-      );
-      broadcastSyncHealth(document, {
-        ok: false,
-        reason: "projection-error",
-        durableStateVector,
-      });
-    }
+    // PHASE 1: no continuous projection. The Y.Doc binary is now durably stored
+    // (crash-safe), so signal sync-health `ok:true` from the successful persist
+    // ALONE. The normalized draft rows are NOT touched here — they change only on
+    // an explicit Save (/api/flush). `durableStateVector` lets the client mark
+    // its "Synced" (CRDT-durable) baseline exactly as before.
+    broadcastSyncHealth(document, { ok: true, durableStateVector });
     });
   };
 }
@@ -1036,6 +1045,63 @@ function broadcastSyncHealth(
   );
 }
 
+/** Stateless discriminator for the Phase 1 "unsaved draft exists" signal. */
+export const DRAFT_DIRTY_MESSAGE_TYPE = "draft-dirty";
+
+/**
+ * Broadcast a Phase 1 {@link DRAFT_DIRTY_MESSAGE_TYPE} message on the SAME
+ * stateless channel as sync-health, but on a DISTINCT axis: "there is an unsaved
+ * draft" (`dirty:true` on the first edit after a Save) vs "the last edit was
+ * saved" (`dirty:false` after a flush). It intentionally does NOT overload
+ * sync-health/`saveHealth` (which tracks persist/projection HEALTH). Uses the
+ * same `broadcastStateless` narrowing + no-op-if-absent guard.
+ */
+function broadcastDraftDirty(document: Y.Doc, dirty: boolean): void {
+  const broadcaster = document as unknown as {
+    broadcastStateless?: (payload: string) => void;
+  };
+  broadcaster.broadcastStateless?.(
+    JSON.stringify({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty }),
+  );
+}
+
+/**
+ * Per-page "unsaved draft exists" flag (Phase 1). `true` once an edit lands after
+ * the last Save; `false` after a successful flush (/api/flush). The map lives in
+ * the collab-server process scope.
+ *
+ * RESTART-RECOMPUTE: the map is empty after a collab-server restart, so an unseen
+ * page is treated as DIRTY (`isDirty` returns `true` for unknown). This is the
+ * conservative choice: the worst case is a harmless extra Save (a no-op
+ * re-projection of the current, unchanged Y.Doc) — never data loss. It is also
+ * strictly simpler than probing `page_ydoc.updated_at > pages_v2.updated_at`.
+ */
+export interface DraftDirtyRegistry {
+  /** Whether the page has an unsaved draft (unknown ⇒ `true`, conservative). */
+  isDirty(pageId: string): boolean;
+  /** Record an unsaved edit; returns `true` only on the clean→dirty transition. */
+  markDirty(pageId: string): boolean;
+  /** Record a completed Save; returns `true` only on the dirty→clean transition. */
+  markClean(pageId: string): boolean;
+}
+
+export function createDraftDirtyRegistry(): DraftDirtyRegistry {
+  const state = new Map<string, boolean>();
+  return {
+    isDirty: (pageId) => state.get(pageId) ?? true,
+    markDirty(pageId) {
+      if (state.get(pageId) === true) return false;
+      state.set(pageId, true);
+      return true;
+    },
+    markClean(pageId) {
+      if (state.get(pageId) === false) return false;
+      state.set(pageId, false);
+      return true;
+    },
+  };
+}
+
 /**
  * Outcome of the C4b publish flush. `ok:true` ⇒ the normalized rows are now a
  * byte-exact projection of the live Y.Doc at flush time (the client may export);
@@ -1046,6 +1112,100 @@ function broadcastSyncHealth(
 export type FlushResult =
   | { ok: true; version: number }
   | { ok: false; httpStatus: number; reason: string };
+
+/** Byte-equality of two encoded Y.Doc state vectors — did the doc advance? */
+function stateVectorsEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let index = 0; index < a.length; index += 1) {
+    if (a[index] !== b[index]) return false;
+  }
+  return true;
+}
+
+/**
+ * Success shape of {@link forceFlushLiveDoc}: the committed version, the live doc
+ * it projected, and whether an edit landed on the live doc DURING the async
+ * persist+project window (its state vector advanced past the flush snapshot).
+ */
+type ForceFlushResult =
+  | { ok: true; version: number; doc: Y.Doc; advancedDuringFlush: boolean }
+  | { ok: false; httpStatus: number; reason: string };
+
+/**
+ * The shared force-flush primitive: resolve the live authoritative doc, persist
+ * its binary, and project it into `pages_v2` SYNCHRONOUSLY. Used by BOTH the C4b
+ * publish flush and the Phase 3 restore's pre-restore force-flush (so the restore
+ * baseline reflects live-but-unsaved edits, not just the last Save). The caller
+ * MUST already hold the per-page `serialize` lock and have re-checked the epoch.
+ *
+ * On a committed (`written`) projection it also records whether the live doc's
+ * state vector advanced between the snapshot (T1) and the post-commit read — i.e.
+ * an edit arrived mid-flush, so `pages_v2` does NOT yet include it and the draft
+ * is still dirty. A non-`written` projection (A-21 abort / load-save failure) or a
+ * stale epoch maps to a NON-2xx result so the caller never treats it as saved.
+ */
+async function forceFlushLiveDoc(
+  deps: {
+    getDoc: GetDocumentFn;
+    persist: PersistDocumentFn;
+    project: FlushProjectFn;
+    operationTimeoutMs: number;
+  },
+  pageId: string,
+  authorityEpoch: number,
+): Promise<ForceFlushResult> {
+  const { getDoc, persist, project, operationTimeoutMs } = deps;
+  const log = getLogger();
+  const doc = await withServerDeadline(
+    (signal) => getDoc(pageId, authorityEpoch, signal),
+    operationTimeoutMs,
+    "document resolution",
+  );
+  if (!doc) {
+    log.error({ pageId }, "collab flush: no live document could be resolved for the page");
+    return { ok: false, httpStatus: 500, reason: "no-document" };
+  }
+  // Capture only after entering the page queue: a delayed older store can never
+  // commit after this publish snapshot. The T1 state vector lets us detect edits
+  // that land on the live doc during the async persist+project below.
+  const stateVectorBeforeFlush = Y.encodeStateVector(doc);
+  const update = Y.encodeStateAsUpdate(doc);
+  const snapshot = new Y.Doc();
+  Y.applyUpdate(snapshot, update);
+  if (getYDocAuthorityEpoch(snapshot) !== authorityEpoch) {
+    return { ok: false, httpStatus: 409, reason: "stale-generation" };
+  }
+  await withServerDeadline(
+    (signal) => persist(pageId, update, authorityEpoch, signal),
+    operationTimeoutMs,
+    "flush persistence",
+  );
+  const result = await withServerDeadline(
+    (signal) => project(pageId, snapshot, signal),
+    operationTimeoutMs,
+    "flush projection",
+  );
+  if (result.status === "written") {
+    broadcastSyncHealth(doc, {
+      ok: true,
+      durableStateVector: Buffer.from(Y.encodeStateVector(snapshot)).toString("base64"),
+    });
+    // The live doc is mutated on the main thread by inbound websocket updates,
+    // which the awaited persist/project above let run. If its state vector moved
+    // past T1, an edit landed mid-flush and pages_v2 is already stale for it.
+    const advancedDuringFlush = !stateVectorsEqual(
+      Y.encodeStateVector(doc),
+      stateVectorBeforeFlush,
+    );
+    return { ok: true, version: result.version, doc, advancedDuringFlush };
+  }
+  log.error({ pageId, result }, "collab flush: projection did not commit — aborting publish");
+  return {
+    ok: false,
+    httpStatus: result.status === "aborted" ? 409 : 502,
+    reason: result.reason,
+  };
+}
 
 /**
  * Build the C4b flush handler — the pure core of the `POST /api/flush` endpoint,
@@ -1071,6 +1231,15 @@ export function makeFlushHandler(deps: {
   project: FlushProjectFn;
   serialize?: SerializePageOperation;
   operationTimeoutMs?: number;
+  /**
+   * Phase 1: invoked after a SUCCESSFUL (`written`) projection — i.e. the draft
+   * has just been saved. Wired to the {@link DraftDirtyRegistry} to clear the
+   * page's dirty flag and broadcast `draft-dirty:false`. `/api/flush` IS the Save
+   * action, so this is the authoritative dirty→clean edge — UNLESS an edit landed
+   * DURING the flush (`advancedDuringFlush`), in which case `pages_v2` does not yet
+   * include it and the page must stay dirty (broadcast `draft-dirty:true`).
+   */
+  onFlushed?: (pageId: string, document: Y.Doc, advancedDuringFlush: boolean) => void;
 }) {
   const {
     authorizePage,
@@ -1080,6 +1249,7 @@ export function makeFlushHandler(deps: {
     project,
     serialize = async (_pageId, operation) => operation(),
     operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    onFlushed,
   } = deps;
   return async function flush(input: {
     pageId: string;
@@ -1114,51 +1284,309 @@ export function makeFlushHandler(deps: {
         ) !== authorityEpoch) {
           return { ok: false, httpStatus: 409, reason: "stale-generation" };
         }
-        const doc = await withServerDeadline(
-          (signal) => getDoc(pageId, authorityEpoch, signal),
-          operationTimeoutMs,
-          "document resolution",
+        const flushed = await forceFlushLiveDoc(
+          { getDoc, persist, project, operationTimeoutMs },
+          pageId,
+          authorityEpoch,
         );
-        if (!doc) {
-          log.error({ pageId }, "collab flush: no live document could be resolved for the page");
-          return { ok: false, httpStatus: 500, reason: "no-document" };
-        }
-        // Capture only after entering the page queue: a delayed older store can
-        // never commit after this publish snapshot.
-        const update = Y.encodeStateAsUpdate(doc);
-        const snapshot = new Y.Doc();
-        Y.applyUpdate(snapshot, update);
-        if (getYDocAuthorityEpoch(snapshot) !== authorityEpoch) {
-          return { ok: false, httpStatus: 409, reason: "stale-generation" };
-        }
-        await withServerDeadline(
-          (signal) => persist(pageId, update, authorityEpoch, signal),
-          operationTimeoutMs,
-          "flush persistence",
-        );
-        const result = await withServerDeadline(
-          (signal) => project(pageId, snapshot, signal),
-          operationTimeoutMs,
-          "flush projection",
-        );
-        if (result.status === "written") {
-          broadcastSyncHealth(doc, {
-            ok: true,
-            durableStateVector: Buffer.from(Y.encodeStateVector(snapshot)).toString("base64"),
-          });
-          log.info({ pageId, version: result.version }, "collab flush: projection committed");
-          return { ok: true, version: result.version };
-        }
-        log.error({ pageId, result }, "collab flush: projection did not commit — aborting publish");
-        return {
-          ok: false,
-          httpStatus: result.status === "aborted" ? 409 : 502,
-          reason: result.reason,
-        };
+        if (!flushed.ok) return flushed;
+        // Phase 1: the draft just landed in pages_v2. Clear the dirty flag and
+        // broadcast draft-dirty:false — UNLESS an edit landed during the flush,
+        // in which case pages_v2 is already stale for it: keep the page dirty and
+        // broadcast draft-dirty:true instead (handled by onFlushed).
+        onFlushed?.(pageId, flushed.doc, flushed.advancedDuringFlush);
+        log.info({ pageId, version: flushed.version }, "collab flush: projection committed");
+        return { ok: true, version: flushed.version };
       });
     } catch (err) {
       log.error({ pageId, err }, "collab flush: unexpected error — aborting publish");
       return { ok: false, httpStatus: 500, reason: "flush-failed" };
+    }
+  };
+}
+
+/**
+ * Outcome of the Phase 2 rollback ("discard unsaved changes"). `ok:true` carries
+ * the NEW authority epoch minted by {@link deactivatePageCollaboration}; `ok:false`
+ * carries the HTTP status + a COARSE reason, mirroring {@link FlushResult}.
+ */
+export type RollbackResult =
+  | { ok: true; authorityEpoch: number }
+  | { ok: false; httpStatus: number; reason: string };
+
+/**
+ * Build the `POST /api/rollback` handler — the pure, unit-testable core of the
+ * Phase 2 "discard unsaved changes" action. It reuses the EXACT flush authz gate
+ * (`authorizePage` + epoch check), then, under the same per-page `serialize` lock
+ * that flush/store hold, calls {@link deactivatePageCollaboration}. That RPC flips
+ * `active=false, authority_epoch+1`, which:
+ *   - EVICTS every connected client (close 4403), and
+ *   - forces the next `loadOrHydrateYDoc` to re-hydrate a FRESH doc from
+ *     `pages_v2` — i.e. the last saved draft (Phase 1 removed the continuous
+ *     projection, so `pages_v2` holds exactly the last Save).
+ *
+ * Ordering (deactivate → re-hydrate) is what makes rollback restore the last
+ * saved draft: nothing writes `pages_v2` here, and the epoch bump only breaks the
+ * fast path so the durable saved rows are re-read on the next open.
+ */
+export function makeRollbackHandler(deps: {
+  authorizePage: AuthorizePageFn;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
+  deactivate: DeactivateCollaborationFn;
+  serialize?: SerializePageOperation;
+  operationTimeoutMs?: number;
+  /**
+   * Invoked after a SUCCESSFUL deactivate. Wired to the {@link DraftDirtyRegistry}
+   * to clear the page's dirty flag: the re-seeded doc equals the saved draft, so
+   * the next `/api/session` bootstrap serves `draftDirty:false`.
+   */
+  onRolledBack?: (pageId: string) => void;
+}) {
+  const {
+    authorizePage,
+    getActiveAuthorityEpoch,
+    deactivate,
+    serialize = async (_pageId, operation) => operation(),
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    onRolledBack,
+  } = deps;
+  return async function rollback(input: {
+    pageId: string;
+    authorityEpoch: number;
+    token: string;
+  }): Promise<RollbackResult> {
+    const log = getLogger();
+    const { pageId, authorityEpoch, token } = input;
+
+    // 1. AUTHN/AUTHZ — same gate as flush. Any failure ⇒ generic 401.
+    try {
+      await withServerTimeout(authorizePage({ token, pageId }), operationTimeoutMs, "rollback authorization");
+      if (await withServerDeadline(
+        (signal) => getActiveAuthorityEpoch(pageId, signal),
+        operationTimeoutMs,
+        "rollback authority lookup",
+      ) !== authorityEpoch) {
+        return { ok: false, httpStatus: 409, reason: "stale-generation" };
+      }
+    } catch {
+      return { ok: false, httpStatus: 401, reason: "unauthorized" };
+    }
+
+    // 2. Under the per-page lock (never interleave with a concurrent Save/store),
+    //    re-check the epoch then deactivate. Any unexpected throw ⇒ 500.
+    try {
+      return await serialize(pageId, async () => {
+        if (await withServerDeadline(
+          (signal) => getActiveAuthorityEpoch(pageId, signal),
+          operationTimeoutMs,
+          "queued rollback authority lookup",
+        ) !== authorityEpoch) {
+          return { ok: false, httpStatus: 409, reason: "stale-generation" };
+        }
+        const nextEpoch = await withServerDeadline(
+          (signal) => deactivate(pageId, signal),
+          operationTimeoutMs,
+          "rollback deactivate",
+        );
+        // The draft is clean again: the re-seed re-hydrates from pages_v2 (the
+        // last Save), so clear the dirty flag. The client re-session then reads
+        // draftDirty:false from the /api/session bootstrap — no live broadcast is
+        // needed because the current room is about to be evicted.
+        onRolledBack?.(pageId);
+        log.info(
+          { pageId, authorityEpoch, nextEpoch },
+          "collab rollback: collaboration deactivated — clients re-seed from last saved draft",
+        );
+        return { ok: true, authorityEpoch: nextEpoch };
+      });
+    } catch (err) {
+      log.error({ pageId, err }, "collab rollback: unexpected error — aborting");
+      return { ok: false, httpStatus: 500, reason: "rollback-failed" };
+    }
+  };
+}
+
+/**
+ * Outcome of the Phase 3 restore ("restore to a published version"). `ok:true`
+ * carries the NEW authority epoch minted by {@link deactivatePageCollaboration}
+ * (so evicted clients re-seed from the just-restored `pages_v2`); `ok:false`
+ * carries the HTTP status + a COARSE reason, mirroring {@link RollbackResult}.
+ */
+export type RestoreOutcome =
+  | { ok: true; authorityEpoch: number }
+  | { ok: false; httpStatus: number; reason: string };
+
+/** Map a non-success {@link RestoreResult} to an HTTP status. */
+function restoreFailureStatus(result: Exclude<RestoreResult, { status: "restored" }>): number {
+  if (result.status === "aborted") {
+    // A missing/foreign snapshot or missing page ⇒ 404; a wipe-guard abort ⇒ 409.
+    return result.reason === "empty-sections" ? 409 : 404;
+  }
+  return 502; // load/save/snapshot failure — nothing was published stale.
+}
+
+/**
+ * Build the `POST /api/restore` handler — the pure, unit-testable core of the
+ * Phase 3 "restore to a published version" action. It reuses the EXACT rollback
+ * authz gate (`authorizePage` + epoch check), then, under the same per-page
+ * `serialize` lock that flush/store/rollback hold:
+ *   1. FORCE-FLUSH the live Y.Doc into `pages_v2` ({@link forceFlushLiveDoc}),
+ *      so the restore's baseline (and its reversibility auto-snapshot) reflects
+ *      live-but-unsaved edits — not just the last Save. Without this the auto-
+ *      snapshot would capture the last save and the live edits would be lost.
+ *   2. {@link restorePageFromSnapshot} — auto-snapshot the (now current) draft,
+ *      then overwrite `pages_v2` from the chosen snapshot (service-role save), and
+ *   3. {@link deactivatePageCollaboration} — bump the epoch, which EVICTS every
+ *      connected client so the next `loadOrHydrateYDoc` re-hydrates a FRESH doc
+ *      from the just-restored `pages_v2` (Phase 0 re-session). This step is
+ *      RETRIED (bounded) because it runs AFTER `pages_v2` was overwritten: if the
+ *      epoch never bumps, connected clients keep the pre-restore doc and their
+ *      next `/api/flush` would overwrite the restored rows. If it still fails, we
+ *      return `reseed-failed` (5xx) and log loudly that a re-seed is pending.
+ *
+ * Ordering (force-flush → restore-write → deactivate) is what makes the restore
+ * land correctly: everything runs while the lock is held, so no concurrent Save
+ * can interleave, and the epoch bump only breaks the fast path so the restored
+ * rows are re-read on reopen.
+ */
+export function makeRestoreHandler(deps: {
+  authorizePage: AuthorizePageFn;
+  getActiveAuthorityEpoch: GetAuthorityEpochFn;
+  /** Resolve the live authoritative doc for the pre-restore force-flush. */
+  getDoc: GetDocumentFn;
+  /** Persist the live doc binary during the pre-restore force-flush. */
+  persist: PersistDocumentFn;
+  /** Project the live doc → pages_v2 during the pre-restore force-flush. */
+  project: FlushProjectFn;
+  restore: RestorePageSnapshotFn;
+  deactivate: DeactivateCollaborationFn;
+  serialize?: SerializePageOperation;
+  operationTimeoutMs?: number;
+  /** Bounded retry delays for the post-write deactivate/re-seed step. */
+  deactivateRetryDelaysMs?: readonly number[];
+  sleep?: SleepFn;
+  /**
+   * Invoked after a SUCCESSFUL restore + deactivate. Wired to the
+   * {@link DraftDirtyRegistry} to clear the page's dirty flag: the re-seeded doc
+   * equals the just-restored `pages_v2`, so the next `/api/session` bootstrap
+   * serves `draftDirty:false`.
+   */
+  onRestored?: (pageId: string) => void;
+}) {
+  const {
+    authorizePage,
+    getActiveAuthorityEpoch,
+    getDoc,
+    persist,
+    project,
+    restore,
+    deactivate,
+    serialize = async (_pageId, operation) => operation(),
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    deactivateRetryDelaysMs = DEFAULT_PERSIST_RETRY_DELAYS_MS,
+    sleep: wait = sleep,
+    onRestored,
+  } = deps;
+  return async function handleRestore(input: {
+    pageId: string;
+    authorityEpoch: number;
+    snapshotId: string;
+    token: string;
+  }): Promise<RestoreOutcome> {
+    const log = getLogger();
+    const { pageId, authorityEpoch, snapshotId, token } = input;
+
+    // 1. AUTHN/AUTHZ — same gate as flush/rollback. Any failure ⇒ generic 401.
+    try {
+      await withServerTimeout(authorizePage({ token, pageId }), operationTimeoutMs, "restore authorization");
+      if (await withServerDeadline(
+        (signal) => getActiveAuthorityEpoch(pageId, signal),
+        operationTimeoutMs,
+        "restore authority lookup",
+      ) !== authorityEpoch) {
+        return { ok: false, httpStatus: 409, reason: "stale-generation" };
+      }
+    } catch {
+      return { ok: false, httpStatus: 401, reason: "unauthorized" };
+    }
+
+    // 2. Under the per-page lock (never interleave with a concurrent Save/store),
+    //    re-check the epoch, force-flush live edits into pages_v2, restore the
+    //    rows, then deactivate. Any unexpected throw ⇒ 500.
+    try {
+      return await serialize(pageId, async () => {
+        if (await withServerDeadline(
+          (signal) => getActiveAuthorityEpoch(pageId, signal),
+          operationTimeoutMs,
+          "queued restore authority lookup",
+        ) !== authorityEpoch) {
+          return { ok: false, httpStatus: 409, reason: "stale-generation" };
+        }
+        // Force-flush the live doc FIRST so the baseline the restore reads (and
+        // auto-snapshots for reversibility) includes live-but-unsaved edits. If
+        // this fails, abort rather than snapshot a stale baseline.
+        const flushed = await forceFlushLiveDoc(
+          { getDoc, persist, project, operationTimeoutMs },
+          pageId,
+          authorityEpoch,
+        );
+        if (!flushed.ok) {
+          log.error(
+            { pageId, snapshotId, reason: flushed.reason },
+            "collab restore: pre-restore force-flush failed — aborting to avoid a stale baseline",
+          );
+          return flushed;
+        }
+        const result = await withServerDeadline(
+          (signal) => restore(pageId, snapshotId, signal),
+          operationTimeoutMs,
+          "restore write",
+        );
+        if (result.status !== "restored") {
+          log.error({ pageId, snapshotId, result }, "collab restore: overwrite did not commit");
+          return { ok: false, httpStatus: restoreFailureStatus(result), reason: result.reason };
+        }
+        // Re-seed: the epoch bump evicts clients so they re-hydrate from the
+        // restored pages_v2 (the last thing written above). This runs AFTER the
+        // overwrite, so a failure here is dangerous — retry (bounded) before
+        // giving up, and if it still fails surface a DISTINCT reseed-failed error.
+        let nextEpoch: number | undefined;
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            nextEpoch = await withServerDeadline(
+              (signal) => deactivate(pageId, signal),
+              operationTimeoutMs,
+              "restore deactivate",
+            );
+            break;
+          } catch (err) {
+            const retryDelayMs = deactivateRetryDelaysMs[attempt];
+            if (retryDelayMs === undefined) {
+              log.error(
+                { pageId, snapshotId, attempts: attempt + 1, err },
+                "collab restore: pages_v2 RESTORED but deactivate/re-seed FAILED after retries — "
+                + "connected clients still serve the pre-restore doc and a live flush could "
+                + "overwrite the restored rows; a manual re-seed is required",
+              );
+              return { ok: false, httpStatus: 500, reason: "reseed-failed" };
+            }
+            log.warn(
+              { pageId, snapshotId, attempt: attempt + 1, retryDelayMs, err },
+              "collab restore: deactivate/re-seed failed transiently — retrying",
+            );
+            await wait(retryDelayMs);
+          }
+        }
+        onRestored?.(pageId);
+        log.info(
+          { pageId, snapshotId, authorityEpoch, nextEpoch, version: result.version },
+          "collab restore: rows restored + collaboration deactivated — clients re-seed",
+        );
+        return { ok: true, authorityEpoch: nextEpoch };
+      });
+    } catch (err) {
+      log.error({ pageId, snapshotId, err }, "collab restore: unexpected error — aborting");
+      return { ok: false, httpStatus: 500, reason: "restore-failed" };
     }
   };
 }
@@ -1220,6 +1648,18 @@ export function makeOnRequest(deps: {
   trustRailwayProxy?: boolean;
   /** CORS allow-list (editor origin(s)) for the flush endpoint. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
+  /** Phase 1: forwarded to {@link makeFlushHandler} — clears the page's dirty flag after Save (or keeps it dirty if an edit landed mid-flush). */
+  onFlushed?: (pageId: string, document: Y.Doc, advancedDuringFlush: boolean) => void;
+  /** Phase 1: initial "unsaved draft exists" state served in the /api/session bootstrap. */
+  getDraftDirty?: (pageId: string) => boolean;
+  /** Phase 2: deactivate the live authority (rollback re-seed). See {@link makeRollbackHandler}. */
+  deactivate: DeactivateCollaborationFn;
+  /** Phase 2: forwarded to {@link makeRollbackHandler} — clears the dirty flag after rollback. */
+  onRolledBack?: (pageId: string) => void;
+  /** Phase 3: restore a page from a snapshot (see {@link makeRestoreHandler}). */
+  restore: RestorePageSnapshotFn;
+  /** Phase 3: forwarded to {@link makeRestoreHandler} — clears the dirty flag after restore. */
+  onRestored?: (pageId: string) => void;
 }) {
   const {
     authorizePage,
@@ -1233,6 +1673,12 @@ export function makeOnRequest(deps: {
     rateLimiters = createCollabRateLimiters(),
     trustRailwayProxy = Boolean(process.env.RAILWAY_ENVIRONMENT_ID),
     allowedOrigins,
+    onFlushed,
+    getDraftDirty,
+    deactivate,
+    onRolledBack,
+    restore,
+    onRestored,
   } = deps;
   return async function onRequest(payload: {
     request: IncomingMessage;
@@ -1260,7 +1706,9 @@ export function makeOnRequest(deps: {
 
     const isFlush = url.pathname === FLUSH_PATH;
     const isSession = url.pathname === SESSION_PATH;
-    if (!isFlush && !isSession) {
+    const isRollback = url.pathname === ROLLBACK_PATH;
+    const isRestore = url.pathname === RESTORE_PATH;
+    if (!isFlush && !isSession && !isRollback && !isRestore) {
       return;
     }
 
@@ -1348,6 +1796,9 @@ export function makeOnRequest(deps: {
           ok: true,
           authorityEpoch,
           schemaVersion: CURRENT_YDOC_SCHEMA_VERSION,
+          // Phase 1: seed the client's Save-button state on connect. Unknown ⇒
+          // dirty (conservative) via the registry's default.
+          draftDirty: getDraftDirty ? getDraftDirty(pageId) : true,
         });
       } catch (err) {
         getLogger().error({ pageId, err }, "collab session bootstrap failed");
@@ -1365,6 +1816,71 @@ export function makeOnRequest(deps: {
       return Promise.reject();
     }
 
+    if (isRollback) {
+      const rollbackEpoch = Number(url.searchParams.get("authorityEpoch"));
+      const rollback = makeRollbackHandler({
+        authorizePage,
+        getActiveAuthorityEpoch,
+        deactivate,
+        serialize,
+        operationTimeoutMs,
+        onRolledBack,
+      });
+      const result = await rollback({ pageId, authorityEpoch: rollbackEpoch, token });
+      const httpStatus = result.ok ? 200 : result.httpStatus;
+      const body = result.ok
+        ? JSON.stringify({ ok: true, authorityEpoch: result.authorityEpoch })
+        : JSON.stringify({ ok: false, reason: result.reason });
+      const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (allowOrigin) {
+        responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+        responseHeaders["Vary"] = "Origin";
+      }
+      response.writeHead(httpStatus, responseHeaders);
+      response.end(body);
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
+    }
+
+    if (isRestore) {
+      const restoreEpoch = Number(url.searchParams.get("authorityEpoch"));
+      const snapshotId = url.searchParams.get("snapshotId") ?? "";
+      const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (allowOrigin) {
+        responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+        responseHeaders["Vary"] = "Origin";
+      }
+      // A non-uuid snapshotId can never match a row: reject it before any authz
+      // or DB work (mirrors the web route + onAuthenticate uuid-first ordering).
+      if (!isValidPageId(snapshotId)) {
+        response.writeHead(400, responseHeaders);
+        response.end(JSON.stringify({ ok: false, reason: "invalid-snapshot" }));
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        return Promise.reject();
+      }
+      const handleRestore = makeRestoreHandler({
+        authorizePage,
+        getActiveAuthorityEpoch,
+        getDoc: (id, epoch, signal) => resolveLiveDoc(instance, id, epoch, load, signal),
+        persist,
+        project,
+        restore,
+        deactivate,
+        serialize,
+        operationTimeoutMs,
+        onRestored,
+      });
+      const result = await handleRestore({ pageId, authorityEpoch: restoreEpoch, snapshotId, token });
+      const httpStatus = result.ok ? 200 : result.httpStatus;
+      const body = result.ok
+        ? JSON.stringify({ ok: true, authorityEpoch: result.authorityEpoch })
+        : JSON.stringify({ ok: false, reason: result.reason });
+      response.writeHead(httpStatus, responseHeaders);
+      response.end(body);
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      return Promise.reject();
+    }
+
     const authorityEpoch = Number(url.searchParams.get("authorityEpoch"));
     const flush = makeFlushHandler({
       authorizePage,
@@ -1374,6 +1890,7 @@ export function makeOnRequest(deps: {
       project,
       serialize,
       operationTimeoutMs,
+      onFlushed,
     });
     const result = await flush({ pageId, authorityEpoch, token });
 
@@ -1416,15 +1933,17 @@ export interface CreateCollabServerOptions {
   load?: LoadDocumentFn;
   /** Read the active authority generation without activating an inactive page. */
   getActiveAuthorityEpoch?: GetAuthorityEpochFn;
+  /** Deactivate the live authority (Phase 2 rollback). Defaults to {@link deactivatePageCollaboration}. */
+  deactivate?: DeactivateCollaborationFn;
+  /** Restore a page from a snapshot (Phase 3). Defaults to {@link restorePageFromSnapshot}. */
+  restore?: RestorePageSnapshotFn;
   /** Persist fn. Defaults to the C3a {@link persistYDoc}. */
   persist?: PersistDocumentFn;
   /** Bounded retry delays for transient Y.Doc persistence failures. */
   persistRetryDelaysMs?: readonly number[];
   /** Background retry cadence after the bounded store-hook attempts are exhausted. */
   persistRecoveryDelaysMs?: readonly number[];
-  /** C4a projection fn (Y.Doc → normalized rows). Defaults to {@link projectYDocToNormalized}. */
-  project?: FlushProjectFn;
-  /** C4b flush projection fn (returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
+  /** Flush projection fn (Y.Doc → normalized rows, returns {@link ProjectionResult}). Defaults to {@link projectYDocToNormalized}. */
   flushProject?: FlushProjectFn;
   /** CORS allow-list (editor origin(s)) for POST /api/flush. See COLLAB_ALLOWED_ORIGINS. */
   allowedOrigins: Set<string>;
@@ -1446,14 +1965,18 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   const getActiveAuthorityEpoch = options.getActiveAuthorityEpoch
     ?? ((pageId: string, signal?: AbortSignal) =>
       getActiveYDocAuthorityEpoch(pageId, client, signal));
+  const deactivate = options.deactivate
+    ?? ((pageId: string, signal?: AbortSignal) =>
+      deactivatePageCollaboration(pageId, client, signal));
+  const restore = options.restore
+    ?? ((pageId: string, snapshotId: string, signal?: AbortSignal) =>
+      restorePageFromSnapshot(pageId, snapshotId, client, undefined, signal));
   const persist = options.persist
     ?? ((pageId: string, update: Uint8Array, authorityEpoch: number, signal?: AbortSignal) =>
       persistYDoc(pageId, update, authorityEpoch, client, signal));
-  const project =
-    options.project ?? ((pageId: string, document: Y.Doc, signal?: AbortSignal) =>
-      projectYDocToNormalized(pageId, document, client, undefined, signal));
   // The flush endpoint needs the RESULT-returning projection so it can turn an
-  // aborted/failed projection into a non-2xx; default to the C4a fn directly.
+  // aborted/failed projection into a non-2xx. Phase 1 removed the continuous
+  // store-time projection, so this is now the ONLY Y.Doc → pages_v2 path.
   const flushProject: FlushProjectFn =
     options.flushProject ?? ((pageId, document, signal) =>
       projectYDocToNormalized(pageId, document, client, undefined, signal));
@@ -1483,6 +2006,10 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
   });
   const activeReauthorization = makeActiveConnectionReauthorization(reauthorize, reauthorizeMs);
   const serialize = createPageOperationSerializer();
+  // Phase 1: per-page "unsaved draft exists" flag, flipped true on edit
+  // (onChange) and false after Save (/api/flush). Both edges broadcast a
+  // `draft-dirty` stateless message so every connected editor's Save button agrees.
+  const draftDirty = createDraftDirtyRegistry();
   const readiness = options.readiness ?? (async () => {
     const { error } = await client
       .from("page_ydoc")
@@ -1529,7 +2056,6 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
 
   storeDocument = makeOnStoreDocument({
     persist,
-    project,
     serialize,
     retryDelaysMs: options.persistRetryDelaysMs,
     onPersistenceExhausted: recovery.schedule,
@@ -1555,7 +2081,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     }),
     beforeHandleMessage: handleInboundMessage,
     beforeHandleAwareness: makeBeforeHandleAwareness(),
-    onChange: makeOnChangeValidateAuthority(),
+    onChange: makeOnChangeValidateAuthority({
+      onDirty: (pageId, document) => {
+        if (draftDirty.markDirty(pageId)) broadcastDraftDirty(document, true);
+      },
+    }),
     connected: (payload) => {
       activeReauthorization.connected(payload);
       return Promise.resolve();
@@ -1584,6 +2114,28 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       rateLimiters,
       allowedOrigins: options.allowedOrigins,
       operationTimeoutMs,
+      onFlushed: (pageId, document, advancedDuringFlush) => {
+        if (advancedDuringFlush) {
+          // An edit landed during the flush window; pages_v2 does NOT include it,
+          // so the draft is still dirty. Keep the flag set (onChange already
+          // marked it dirty) and correct any client that optimistically cleared.
+          broadcastDraftDirty(document, true);
+          return;
+        }
+        draftDirty.markClean(pageId);
+        broadcastDraftDirty(document, false);
+      },
+      getDraftDirty: (pageId) => draftDirty.isDirty(pageId),
+      deactivate,
+      // Phase 2: after a rollback re-seeds from the last saved draft, the page is
+      // clean again. Clear the registry so the evicted clients' re-session reads
+      // draftDirty:false from the /api/session bootstrap.
+      onRolledBack: (pageId) => { draftDirty.markClean(pageId); },
+      restore,
+      // Phase 3: after a restore overwrites pages_v2 and re-seeds, the live doc
+      // equals the just-written rows — clean. Clear the registry so the evicted
+      // clients' re-session reads draftDirty:false from /api/session.
+      onRestored: (pageId) => { draftDirty.markClean(pageId); },
     }),
   });
   return server;

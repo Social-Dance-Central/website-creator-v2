@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/yjs/collab-provider.ts",
-  "purpose": "Client collaboration bootstrap/provider factory with one token+HTTP deadline, shared schema validation, version-fenced rooms, presence, and sync-health callbacks.",
+  "purpose": "Client collaboration bootstrap/provider factory with one token+HTTP deadline, shared schema validation, version-fenced rooms, presence, sync-health, and draft-dirty callbacks; also classifies authority-revoked (rollback/restore eviction) socket closes.",
   "confidence": "verified",
-  "reviewed_hash": "c632390ff7e7",
+  "reviewed_hash": "15eb4785d1ff",
   "symbols": {
     "createCollabProvider": {
       "purpose": "Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="c632390ff7e7" review_status="verified">
+<file_context path="src/lib/editor/yjs/collab-provider.ts" language="ts" blast_radius="medium" current_hash="15eb4785d1ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,9 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - [fn] resolveCollabToken (exported) — Resolve either a static collaboration token or an async token supplier to the current access token. [verified]
 - [fn] withAbortSignal — Await a token or request while respecting the shared bootstrap abort signal. [docstring]
 - [fn] fetchCollabSession (exported) — Authorize and activate a page before opening its generation-specific room. [docstring]
+- [fn] isAuthorityRevokedClose (exported) — True when a socket close signals an authority-revoked eviction. [docstring]
 - [fn] parseSyncHealthMessage (exported) — Parse a raw stateless payload into a {@link SyncHealthSignal}, or `null` if it is not a well-formed sync-health message (any other stateless traffic, or malformed JSON, is ignored rather than throwing). [docstring]
+- [fn] parseDraftDirtyMessage (exported) — Parse a raw stateless payload into a draft-dirty boolean, or `null` if it is not a well-formed draft-dirty message. [docstring]
 - [fn] createCollabProvider (exported) — Construct a HocuspocusProvider bound to the given Y.Doc for pageId's room, connecting immediately. Wires onSynced/onStatus/onAuthenticationFailed to caller callbacks, derives presence via onAwarenessChange + derivePresenceList (excluding self via the doc's own clientID), and writes the local user's awareness identity once via buildAwarenessIdentity when `user` is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -69,6 +71,7 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- src/pages/PagePreview.tsx (imports, medium)
 - <- src/store/editor-store.shared.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -88,6 +91,9 @@ A THIN, pure wrapper around @hocuspocus/provider's HocuspocusProvider: it holds 
 - `resolveCollabHttpUrl` swaps ONLY the leading `ws`/`wss` scheme (regex-anchored) — it does not otherwise touch the URL, so a `VITE_COLLAB_URL` with a path/query still resolves correctly for both the websocket and the flush HTTP call.
 - Sync-health parsing carries an optional base64 Yjs state vector for the exact server snapshot that became durable; malformed or unrelated stateless messages remain ignored.
 - `fetchCollabSession` resolves a fresh token and obtains the active authority epoch plus schema before provider construction, with one abortable 15-second default deadline covering both token acquisition and HTTP. It rejects absent/mismatched schema versions. Providers join `<pageId>:<authorityEpoch>:v<schema>` rooms so stale generations and incompatible CRDT models never exchange structs. The schema constant is re-exported from the shared materializer, not duplicated here. Provider close reasons are surfaced separately so an authorization close cannot look healthy.
+- Phase 1: `fetchCollabSession`'s response also carries `draftDirty` (the initial Save-button state, seeded from the server's `DraftDirtyRegistry`). An older server during a rolling deploy that omits the field defaults to `draftDirty: true` — the CONSERVATIVE choice (worst case an extra harmless Save), matching the server-side registry's own unknown-page-is-dirty default.
+- `onClose` now forwards BOTH the close reason string and its numeric `code`, specifically so the store can call `isAuthorityRevokedClose(reason, code)` — matching either the `4403` code or the exact `"Authorization revoked"` reason (the server always sends both together) — to distinguish a RECOVERABLE authority-generation bump (rollback/restore just ran; re-run `connect()` to learn the new epoch) from a genuine, permanent authorization failure that should surface as `status:"error"`.
+- `onStateless` tries `parseSyncHealthMessage` FIRST and returns early on a match; `parseDraftDirtyMessage` is only attempted for stateless traffic that is NOT a sync-health message — the two message types share one wire channel but are mutually exclusive per payload.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

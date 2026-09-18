@@ -82,11 +82,11 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/shared/IconPicker.tsx::IconPicker (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
+- <- src/components/editor/VersionHistoryDialog.tsx::VersionHistoryContent (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- …and 65 more — query the graph parts for the full list
+- …and 67 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

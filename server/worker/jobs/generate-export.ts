@@ -17,6 +17,7 @@ import {
   serializeFullPageExport,
   type RpcFullPage,
 } from "../../shared/page-adapter.js";
+import { insertPageSnapshot } from "../../shared/page-snapshot.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 
 /** Payload handed to the push-to-github queue when a target repo is set. */
@@ -422,6 +423,25 @@ export async function handleGenerateExport(
         throw new Error("Publish queue handoff is unavailable");
       }
     } else {
+      // No repo: `generated` is the terminal SUCCESS state (the site is served
+      // from R2). Snapshot exactly what shipped — the same assembled page fed to
+      // the generator — into the published-version history (Phase 3, B1). A
+      // snapshot failure must NOT fail an already-successful publish.
+      try {
+        const version = typeof pageData.version === "number" ? pageData.version : null;
+        await insertPageSnapshot(supabase, {
+          pageId,
+          createdBy: userId,
+          version,
+          content: pageData,
+        });
+        getLogger().info({ pageId, version }, "recorded published-version snapshot");
+      } catch (snapshotErr) {
+        getLogger().error(
+          { err: snapshotErr, pageId },
+          "failed to record published-version snapshot (publish already succeeded)",
+        );
+      }
       getLogger().info("job has no target repo — done at generated");
     }
   } catch (error) {

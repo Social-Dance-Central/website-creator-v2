@@ -38,11 +38,15 @@ Small browser-safe helper used where an SDK promise (notably Supabase auth) may 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::restoreCollabSnapshot (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::rollbackCollabDraft (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- <- src/hooks/editor/use-snapshots.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-export.ts (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/hooks/editor/use-snapshots.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

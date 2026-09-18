@@ -102,9 +102,9 @@ describe("EditorStatusBar", () => {
   // COLLAB MODE (C4c): `syncStatus` switches the left strip to a passive,
   // sync-based readout — no dirty/unsaved count.
   describe("collab mode (sync-based strip)", () => {
-    it("renders 'Autosaved' when the collab status is synced", () => {
+    it("renders 'Synced' when the collab status is synced", () => {
       render(<EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" />);
-      expect(screen.getByText("Autosaved")).toBeInTheDocument();
+      expect(screen.getByText("Synced")).toBeInTheDocument();
     });
 
     it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
@@ -119,23 +119,23 @@ describe("EditorStatusBar", () => {
       expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
-    it("renders 'Saving…' while local edits are unsynced", () => {
+    it("renders 'Syncing…' while local edits are unsynced", () => {
       render(
         <EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" pendingChanges={2} />,
       );
-      expect(screen.getByText("Saving…")).toBeInTheDocument();
+      expect(screen.getByText("Syncing…")).toBeInTheDocument();
     });
 
-    it("renders 'Not saved — retrying' when server persistence fails", () => {
+    it("renders 'Not synced — retrying' when server persistence fails", () => {
       render(
         <EditorStatusBar {...base} saveStatus="clean" syncStatus="synced" saveHealth="error" />,
       );
-      expect(screen.getByText("Not saved — retrying")).toBeInTheDocument();
+      expect(screen.getByText("Not synced — retrying")).toBeInTheDocument();
     });
 
-    it.each(["connecting", "idle"] as const)("renders 'Saving…' while %s", (syncStatus) => {
+    it.each(["connecting", "idle"] as const)("renders 'Syncing…' while %s", (syncStatus) => {
       render(<EditorStatusBar {...base} saveStatus="clean" syncStatus={syncStatus} />);
-      expect(screen.getByText("Saving…")).toBeInTheDocument();
+      expect(screen.getByText("Syncing…")).toBeInTheDocument();
     });
 
     it("renders 'Offline — reconnecting' on error", () => {
@@ -146,7 +146,7 @@ describe("EditorStatusBar", () => {
     it("does not show the dirty/unsaved count even when saveStatus is dirty", () => {
       render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={3} syncStatus="synced" />);
       expect(screen.queryByText("3 unsaved changes")).not.toBeInTheDocument();
-      expect(screen.getByText("Autosaved")).toBeInTheDocument();
+      expect(screen.getByText("Synced")).toBeInTheDocument();
     });
 
     it("stays a polite live region", () => {

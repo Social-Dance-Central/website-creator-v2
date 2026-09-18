@@ -1,6 +1,8 @@
 import { join } from "node:path";
+import { createClient } from "@supabase/supabase-js";
 import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
+import { insertPageSnapshot, parseFullPageSnapshotContent } from "../../shared/page-snapshot.js";
 import {
   getInstallationAccessToken,
   getInstallationOwner,
@@ -20,6 +22,58 @@ import type { ExportFile } from "../services/github-push.js";
 
 const PUBLIC_REPOSITORY_MESSAGE =
   "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.";
+
+/**
+ * Record a published-version snapshot (Phase 3, B1) once a repo push has reached
+ * the terminal `done` state — i.e. the content actually shipped. The snapshot
+ * content is `full-page.json` (the recovery artifact that was just pushed), so
+ * the snapshot equals exactly what shipped. `page_id` / `created_by` come from
+ * the export_jobs row. Best-effort: a snapshot failure must NEVER fail an
+ * already-successful push, so this only logs.
+ */
+async function recordPublishSnapshot(jobId: string, files: ExportFile[]): Promise<void> {
+  try {
+    const url = env.VITE_SUPABASE_URL;
+    const key = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) {
+      getLogger().warn("skipping published-version snapshot: service client not configured");
+      return;
+    }
+    const fullPageFile = files.find((f) => f.path === "full-page.json");
+    if (!fullPageFile) {
+      getLogger().warn({ jobId }, "skipping published-version snapshot: full-page.json absent");
+      return;
+    }
+    const parsed = parseFullPageSnapshotContent(fullPageFile.content);
+    if (!parsed) {
+      getLogger().warn({ jobId }, "skipping published-version snapshot: unrecognized full-page.json");
+      return;
+    }
+    const supabase = createClient(url, key);
+    const { data: jobRow } = await supabase
+      .from("export_jobs")
+      .select("page_id, user_id")
+      .eq("id", jobId)
+      .single();
+    const pageId = jobRow?.page_id as string | undefined;
+    if (!pageId) {
+      getLogger().warn({ jobId }, "skipping published-version snapshot: no page for job");
+      return;
+    }
+    await insertPageSnapshot(supabase, {
+      pageId,
+      createdBy: (jobRow?.user_id as string | undefined) ?? null,
+      version: parsed.version,
+      content: parsed.content,
+    });
+    getLogger().info({ jobId, pageId, version: parsed.version }, "recorded published-version snapshot");
+  } catch (snapshotErr) {
+    getLogger().error(
+      { err: snapshotErr, jobId },
+      "failed to record published-version snapshot (push already succeeded)",
+    );
+  }
+}
 
 export async function handlePushToGitHub(
   jobId: string,
@@ -51,6 +105,7 @@ export async function handlePushToGitHub(
       await updateJobStatus(jobId, "done", {
         result: { commitUrl, repoUrl: commitUrl, fileCount, mock: "local-fs" },
       });
+      await recordPublishSnapshot(jobId, files);
       getLogger().info(
         { fileCount, dir: repoDir },
         "local sink: wrote files",
@@ -145,6 +200,10 @@ export async function handlePushToGitHub(
         "push succeeded but failed to record done status — not retrying (would duplicate the commit)",
       );
     }
+
+    // Terminal success: snapshot exactly what shipped (full-page.json) into the
+    // published-version history. Best-effort — never fails the completed push.
+    await recordPublishSnapshot(jobId, files);
 
     getLogger().info({ commitUrl }, "push completed");
     return commitUrl;

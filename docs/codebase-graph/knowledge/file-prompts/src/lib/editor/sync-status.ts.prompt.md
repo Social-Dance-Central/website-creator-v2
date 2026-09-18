@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/sync-status.ts",
-  "purpose": "Map the collab (.collab) sync lifecycle status to the passive sync-status indicator shown in COLLAB MODE (C4c), where the doc syncs continuously to the server and the old explicit Save button is retired. Shared by EditorToolbar and EditorStatusBar so both read one source of truth.",
+  "purpose": "Map the collab (.collab) real-time CRDT sync lifecycle to the passive 'Synced' indicator's label/tone — a DISTINCT axis from the explicit Save/draftDirty button. Shared by EditorToolbar and EditorStatusBar so both read one source of truth.",
   "confidence": "verified",
-  "reviewed_hash": "107163bf5134",
+  "reviewed_hash": "53bfe818e558",
   "symbols": {
     "syncStatusView": {
-      "purpose": "Collapse the four-state CollabStatus into the indicator's view: 'synced' -> Synced/synced tone; 'error' -> Offline — reconnecting/offline tone; 'idle'|'connecting' (default branch) -> Saving…/syncing tone.",
+      "purpose": "Collapse the collab signals into the indicator's view: saveHealth:'error' -> 'Not synced — retrying'/error tone; disconnected -> 'Offline — reconnecting'/offline tone; pendingChanges>0 -> 'Syncing…'/syncing tone; otherwise -> 'Synced'/synced tone; pre-sync (idle/connecting) falls back to 'Syncing…'.",
       "confidence": "verified"
     },
     "SyncStatusView": {
@@ -27,17 +27,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/sync-status.ts" language="ts" blast_radius="medium" current_hash="107163bf5134" review_status="verified">
+<file_context path="src/lib/editor/sync-status.ts" language="ts" blast_radius="medium" current_hash="53bfe818e558" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pure mapping function, no store/React import beyond the CollabStatus type — both EditorToolbar and EditorStatusBar call `syncStatusView(collabStatus)` independently rather than duplicating the switch, so the two pieces of chrome can never show a different label/tone for the same underlying status.
+Pure mapping function, no store/React import beyond the SyncStatusInput shape — both EditorToolbar and EditorStatusBar call `syncStatusView(...)` independently rather than duplicating the switch, so the two pieces of chrome can never show a different label/tone for the same underlying status. Phase 1 renamed the vocabulary from "Autosaved"/"Saving…" to "Synced"/"Syncing…" specifically to stop implying this indicator means the explicit Save (draftDirty/pages_v2 commit) has happened — it only means the Y.Doc is CRDT-durable and collaborator-synced. The words "Save"/"Saved" are reserved for the Save button and its own `draftDirty` state.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] syncStatusView (exported) — Collapse the four-state CollabStatus into the indicator's view: 'synced' -> Synced/synced tone; 'error' -> Offline — reconnecting/offline tone; 'idle'|'connecting' (default branch) -> Saving…/syncing tone. [verified]
+- [fn] syncStatusView (exported) — Collapse the collab signals into the indicator's view: saveHealth:'error' -> 'Not synced — retrying'/error tone; disconnected -> 'Offline — reconnecting'/offline tone; pendingChanges>0 -> 'Syncing…'/syncing tone; otherwise -> 'Synced'/synced tone; pre-sync (idle/connecting) falls back to 'Syncing…'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,14 +65,16 @@ Pure mapping function, no store/React import beyond the CollabStatus type — bo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `idle` and `connecting` are BOTH intentionally collapsed into the same "Saving…"/syncing tone via the `default` branch — there is no dedicated idle-vs-connecting UI distinction, and adding a fifth CollabStatus value falls into that same default unless explicitly handled.
-- This module only handles COLLAB MODE's UI text — it has no knowledge of the four-state (clean/dirty/saving/error) flag-off save strip; that logic stays local to EditorStatusBar/EditorToolbar's own non-collab branches.
+- `idle` and `connecting` are BOTH intentionally collapsed into the same "Syncing…"/syncing tone via the pre-`synced` fallback — there is no dedicated idle-vs-connecting UI distinction, and adding a fifth CollabStatus value falls into that same fallback unless explicitly handled.
+- Once `status === "synced"`, priority order is: `saveHealth === "error"` (server persist to the CRDT store failing) > `connection !== "connected"` (dropped after first sync) > `pendingChanges > 0` (local edits still flushing) > otherwise "Synced". This priority is load-bearing — a disconnected socket must never be masked by a stale "Synced" label, and a persist failure must outrank a mere reconnect-in-progress state.
+- This module only handles the "Synced" (CRDT sync) axis — it has no knowledge of the explicit Save/`draftDirty` state (owned by `CollabState.draftDirty` in editor-store.shared.ts) nor of the four-state (clean/dirty/saving/error) flag-off save strip; those stay local to EditorStatusBar/EditorToolbar's own Save-button branches.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- If `CollabStatus` (src/store/editor-store.shared.ts) gains a new value, this switch's `default` branch silently absorbs it into "Saving…" — decide deliberately whether that's the right UI before adding a state, rather than relying on the fallback.
+- If `CollabStatus` (src/store/editor-store.shared.ts) gains a new pre-synced value, it silently falls into "Syncing…" — decide deliberately whether that's the right UI before adding a state, rather than relying on the fallback.
+- Never reuse the words "Save"/"Saved" in this module's labels — they are reserved for the explicit Save button and its `draftDirty` state; conflating the two axes is the exact confusion Phase 1's "Autosaved"→"Synced" rename fixed.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

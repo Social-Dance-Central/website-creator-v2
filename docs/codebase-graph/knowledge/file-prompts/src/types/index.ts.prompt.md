@@ -106,6 +106,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
+- src/components/editor/__tests__/EditorLayout.collab.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/EditorSidebar.test.tsx
@@ -209,6 +210,7 @@
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/pages/__tests__/Blog.test.tsx
 - src/pages/__tests__/BlogPost.test.tsx
+- src/pages/__tests__/PagePreview.collab.test.tsx
 - src/pages/__tests__/PagePreview.test.tsx
 - src/pages/__tests__/SectionPage.coverage.test.tsx
 - src/pages/__tests__/SectionPage.extra.test.tsx

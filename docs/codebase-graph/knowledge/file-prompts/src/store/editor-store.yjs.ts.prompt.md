@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.yjs.ts",
-  "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
+  "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, presence, the Phase 0 bounded auto-re-session on authority eviction, and the Phase 1 draft-dirty (Save button) state.",
   "confidence": "verified",
-  "reviewed_hash": "a85261fd56e4",
+  "reviewed_hash": "f8ff41091c76",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="a85261fd56e4" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="f8ff41091c76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -74,6 +74,7 @@
 - -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::fetchCollabSession (calls, medium)
+- -> src/lib/editor/yjs/collab-provider.ts::isAuthorityRevokedClose (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts (calls, medium)
 - -> src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts::clearOfflineUpdate (calls, medium)
@@ -107,8 +108,7 @@
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
-- -> src/store/editor-store.shared.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -134,7 +134,10 @@
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
 - `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches. Live-key and quarantine reads settle independently: a quarantine-index failure cannot discard a successfully loaded live draft, while a failed live-key read keeps writes fenced because absence was not proven. A stale draft is exposed as downloadable page JSON immediately, then atomically moved to an immutable quarantine key and rediscovered after reload. Quarantine is time-bounded; after failure or timeout explicit dismissal can clear the live key and resume durable writes.
 - If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. A transient initial live-key read failure installs an automatic and switch-time retry that reconciles same-epoch drafts or quarantines stale ones before releasing the write fence, so one failed read cannot trap the session. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on an actual unresolved storage failure, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
-- Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
+- Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
+- Phase 0 SUPERSEDES the old "any authorization close marks disconnected/errored" behavior for the specific case of an AUTHORITY-REVOKED close (rollback/restore epoch bump, or a genuine access-loss close carrying the same code/reason): `onClose` first calls the local `scheduleReSession()` closure, which destroys the evicted provider, bumps `connectGeneration` (so any of the destroyed provider's late callbacks are recognized as stale by `isCurrentConnection()` and ignored — including a late `onClose` during the re-session delay, which must not consume another storm-budget attempt or clobber the fresh "connecting" state), sets `status:"connecting"`, and after `COLLAB_RESESSION_DELAY_MS` replays the exact `lastConnectOptions` (the arguments from the last `connect()` call) through `connect()` again — a fresh `POST /api/session` then either learns the new authority generation (recoverable rollback/restore case) or itself fails (genuine revocation surfaces as an error from THAT path, not from `onClose` directly). This is storm-guarded: at most `COLLAB_RESESSION_MAX_ATTEMPTS` (3) re-sessions per rolling `COLLAB_RESESSION_WINDOW_MS` (60s) window; once exhausted (or `lastConnectOptions` is unset), `scheduleReSession()` returns `false` and `onClose` falls through to the ORIGINAL disconnected/unsynced/errored state. Any OTHER (non-authority-revoked) close always falls through directly — only the specific authority-revoked signature gets a retry.
+- The storm-guard window resets when `connect()` is called for a DIFFERENT `pageId` than the currently connected one (a real page switch), but is PRESERVED across a re-session replay (which reuses the same `pageId`) — so a rapid rollback→restore→rollback cycle on one page cannot silently loop forever, while switching pages always starts with a fresh budget. `disconnect()` also clears the pending re-session timer and resets the guard.
+- Phase 1: `draftDirty` is seeded from `fetchCollabSession`'s response at connect time and thereafter kept live by the provider's `onDraftDirty` callback (`setCollab({ draftDirty: dirty })`, generation-guarded like every other provider callback). It resets to `false` on `disconnect()`. This is a DISTINCT axis from `saveHealth`/`synced` — see editor-store.shared.ts's `CollabState.draftDirty` doc.
 - Reorder changes only each existing section map's `sort_order`; ordinary structural insert/delete/duplicate operations never renumber surviving maps. Inserts allocate fractional ranks between logical neighbours; at the IEEE-754 no-midpoint boundary only, the current logical order is re-spaced before allocation. Materialization and projection expose dense integer `sort_order` values. Whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Every provider lifecycle callback checks its connection generation before changing state; a superseded provider's late sync event must be inert.
 - Lifecycle request generation is separate from provider generation: switching/unmounting immediately makes old callbacks inert, while the outgoing provider generation remains valid long enough to resolve its recovery fence and snapshot the exact current document. Disconnect marks the slice idle synchronously so an immediate same-page remount cannot mistake a retiring provider for an active synced binding.
@@ -152,11 +155,14 @@
 - Never destroy a provider with pending edits before awaiting the IndexedDB snapshot. Route/page teardown may be the only chance to preserve an offline update.
 - Do not clear or replace a live offline key while stale-generation quarantine is unresolved, even after a durability vector for the current generation arrives; that key may still be the only copy of the older draft.
 - This factory is selected through Vite's compile-time alias to `editor-store-runtime.yjs.ts`; do not reintroduce a static import from the default runtime facade or the flag-off bundle will contain Yjs.
+- In `scheduleReSession`, bump `connectGeneration` and destroy the evicted `collabHandle` BEFORE scheduling the delayed `connect()` replay — reversing this order lets the evicted provider's own late `onClose`/`onSynced` events (which fire asynchronously during the delay) pass `isCurrentConnection()` and corrupt the freshly-set "connecting" state or double-count a storm-guard attempt.
+- Do not call `getCollab().connect(lastConnectOptions)` synchronously inside `onClose` — it is deliberately deferred via `setTimeout(COLLAB_RESESSION_DELAY_MS)` so a tight eviction loop (e.g. a misbehaving server) cannot busy-loop reconnect attempts faster than the storm guard's own window can catch them.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorLayout.collab.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
 - src/hooks/editor/__tests__/use-autosave.collab.test.ts

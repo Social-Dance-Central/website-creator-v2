@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with monotonic schema upgrades, exact-byte migration CAS, and database-enforced epoch/schema write fences.",
   "confidence": "verified",
-  "reviewed_hash": "4b1276798476",
+  "reviewed_hash": "bdc524260788",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -14,6 +14,10 @@
     },
     "createServiceRoleClient": {
       "purpose": "Build a service-role Supabase client from VITE_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) — the only way to read/write the locked-down page_ydoc table.",
+      "confidence": "verified"
+    },
+    "deactivatePageCollaboration": {
+      "purpose": "Flip active=false and bump authority_epoch via the SECURITY DEFINER deactivate_page_collaboration RPC (evicts every connected client); shared re-seed primitive for both Phase 2 rollback and Phase 3 restore. Throws if no active collaboration exists (P0002) or on any RPC error.",
       "confidence": "verified"
     },
     "decodeBytea": {
@@ -43,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="4b1276798476" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="bdc524260788" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +64,7 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - [fn] getYDocAuthorityEpoch (exported) — Read the persisted authority epoch carried alongside page content in the Y.Doc. [docstring]
 - [fn] prepareStoredUpdate — Decode a stored update, migrate schema-v1 opaque content/translations into nested CRDT maps when needed, attach the authority epoch, and return the ready full-state update. [verified]
 - [fn] getActiveYDocAuthorityEpoch (exported) — Read the currently active collaboration generation without activating an inactive page. [docstring]
+- [fn] deactivatePageCollaboration (exported) — Flip active=false and bump authority_epoch via the SECURITY DEFINER deactivate_page_collaboration RPC (evicts every connected client); shared re-seed primitive for both Phase 2 rollback and Phase 3 restore. Throws if no active collaboration exists (P0002) or on any RPC error. [verified]
 - [fn] encodeBytea — Encode raw doc-state bytes to the PostgREST bytea input format (\x-prefixed hex) so supabase-js writes them as a real bytea value. [verified]
 - [fn] decodeBytea — Decode a bytea value read back from PostgREST (\x-prefixed hex string, or a Buffer/Uint8Array defensively) into raw bytes. [verified]
 - [fn] loadOrHydrateYDoc (exported) — Load an active stored Y.Doc, upgrading old schema versions, or normalize and hydrate from normalized rows before atomically establishing a new active authority epoch. [verified]
@@ -82,12 +87,14 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::createCollabServer (calls, medium)
-- <- server/collab/collab-server.ts::makeFlushHandler (calls, medium)
+- <- server/collab/collab-server.ts::forceFlushLiveDoc (calls, medium)
 - <- server/collab/collab-server.ts::makeOnLoadDocument (calls, medium)
 - <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- server/collab/restore.ts::restorePageFromSnapshot (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
+- <- server/collab/restore.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -105,6 +112,7 @@ Every Supabase query/RPC accepts one caller-supplied abort signal for the comple
 - Internal Y.Doc metadata carries both schema version and authority epoch and must match the database fence. Schema v6 rebuilds only older lineages; newer schemas fail closed. Every schema rebuild increments the epoch and atomically compares old bytes+epoch+schema before replacing them, so a same-epoch persist cannot be lost. `getActiveYDocAuthorityEpoch` reads that active generation without activating an inactive page.
 - Blog data is explicitly NOT part of the editable Y.Doc: hydration sets `blog_posts: []` on the RpcFullPage before calling `rpcResponseToAppPage`, mirroring the export worker's own convention.
 - `encodeBytea`/`decodeBytea` are the ONLY place bytea encoding happens; PostgREST's default `hex` output format is `\x`-prefixed hex, and `decodeBytea` also defensively accepts a raw Uint8Array/Buffer.
+- `deactivatePageCollaboration` is the SHARED re-seed primitive for both Phase 2 rollback (`makeRollbackHandler`) and Phase 3 restore (`makeRestoreHandler`, AFTER `restorePageFromSnapshot` overwrites `pages_v2`) — its epoch bump is what forces every connected client to re-hydrate a fresh doc from the now-current `pages_v2` on their next `/api/session`. It never itself touches `pages_v2`; ordering (write rows first, deactivate last) is the caller's responsibility.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

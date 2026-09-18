@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi), the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor), and the `ensureItemIds` load-time helper — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types/helper from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "4e1769d31fbb",
+  "reviewed_hash": "1057a726c62f",
   "symbols": {
     "isRecord": {
       "purpose": "Type guard narrowing an unknown value to Record<string, unknown>; lets ensureItemIds safely read/write `id` on section content and nested content-array items without an unsafe cast.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="4e1769d31fbb" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="1057a726c62f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,6 +105,7 @@
 - `CollabState.authorityEpoch` is null until authenticated session bootstrap succeeds; publish and room construction must use the resolved value rather than infer a generation locally.
 - `CollabState.staleDraft` exposes download/discard actions only for an immutable quarantined offline snapshot; current live edits use a separate key.
 - `CollabState.connect` accepts an optional remaining `timeoutMs`; callers that spend part of a larger load deadline on authentication pass only the remaining budget so phases cannot each consume a full timeout.
+- `CollabState.draftDirty` (Phase 1) is a DISTINCT axis from `saveHealth`/the "Synced" indicator: it tracks whether the shared Y.Doc has edits not yet committed to the durable draft (`pages_v2`), which now happens ONLY on an explicit Save (`/api/flush`). Seeded from the `/api/session` bootstrap, then kept live by the server's `draft-dirty` stateless broadcasts (see server/collab/collab-server.ts's `DraftDirtyRegistry`). Always `false` on the flag-off (Immer) store — that path has no separate CRDT-vs-draft distinction to track.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -117,6 +118,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorLayout.collab.test.tsx
 - src/components/editor/__tests__/PresenceStack.test.tsx
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts

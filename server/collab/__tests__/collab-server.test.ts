@@ -15,6 +15,8 @@ import {
   formatCollabRoomName,
   isValidPageId,
   makeFlushHandler,
+  makeRollbackHandler,
+  makeRestoreHandler,
   makeActiveConnectionReauthorization,
   makeBeforeHandleAwareness,
   makeBeforeHandleMessage,
@@ -26,7 +28,11 @@ import {
   makeRateLimitedAuthorize,
   makeOnStoreDocument,
   makeOnTokenSync,
+  createDraftDirtyRegistry,
+  DRAFT_DIRTY_MESSAGE_TYPE,
   FLUSH_PATH,
+  ROLLBACK_PATH,
+  RESTORE_PATH,
   SESSION_PATH,
   READINESS_PATH,
   DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
@@ -460,7 +466,6 @@ describe("createCollabServer websocket limits", () => {
       load: async () => new Uint8Array(),
       getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
       persist: async () => undefined,
-      project: async () => ({ status: "written", version: 1 }),
       allowedOrigins: new Set(),
     });
 
@@ -506,7 +511,7 @@ describe("makeOnLoadDocument", () => {
 
 describe("makeOnStoreDocument", () => {
   // The real Hocuspocus `Document` (a Y.Doc subclass) carries `broadcastStateless`;
-  // attach a spy so the C4e sync-health broadcast can be asserted.
+  // attach a spy so the sync-health broadcast can be asserted.
   function docWithBroadcast(): { doc: Y.Doc; broadcasts: string[] } {
     const doc = new Y.Doc();
     const broadcasts: string[] = [];
@@ -515,12 +520,10 @@ describe("makeOnStoreDocument", () => {
     };
     return { doc, broadcasts };
   }
-  const written: FlushProjectFn = async () => ({ status: "written", version: 1 });
 
   it("persists the encoded document state for the page", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<FlushProjectFn>(written);
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
+    const onStoreDocument = makeOnStoreDocument({ persist });
 
     const document = new Y.Doc();
     document.getMap("page").set("title", "Stored Home");
@@ -544,7 +547,7 @@ describe("makeOnStoreDocument", () => {
     document.getMap("__collab_authority").set("epoch", 999);
     document.getMap("__collab_authority").set("schema_version", 999);
 
-    await makeOnStoreDocument({ persist, project: vi.fn<FlushProjectFn>(written) })({
+    await makeOnStoreDocument({ persist })({
       documentName: ROOM_NAME,
       document,
     });
@@ -557,29 +560,7 @@ describe("makeOnStoreDocument", () => {
     expect(durable.getMap("__collab_authority").get("schema_version")).toBe(6);
   });
 
-  it("projects the doc into the normalized rows AFTER persisting the binary (C4a)", async () => {
-    const order: string[] = [];
-    const persist = vi.fn<PersistDocumentFn>(async () => {
-      order.push("persist");
-    });
-    const project = vi.fn<FlushProjectFn>(async () => {
-      order.push("project");
-      return { status: "written", version: 1 };
-    });
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
-
-    const document = new Y.Doc();
-    await onStoreDocument({ documentName: ROOM_NAME, document });
-
-    expect(order).toEqual(["persist", "project"]);
-    expect(project).toHaveBeenCalledTimes(1);
-    expect(project.mock.calls[0]![0]).toBe(PAGE_ID);
-    const projected = project.mock.calls[0]![1];
-    expect(projected).not.toBe(document);
-    expect(Y.encodeStateAsUpdate(projected)).toEqual(Y.encodeStateAsUpdate(document));
-  });
-
-  it("persists and projects the same immutable snapshot when the live doc changes mid-store", async () => {
+  it("persists the same immutable snapshot when the live doc changes mid-store", async () => {
     const document = new Y.Doc();
     document.getMap("page").set("title", "first");
     let persisted: Uint8Array | undefined;
@@ -587,25 +568,29 @@ describe("makeOnStoreDocument", () => {
       persisted = update.slice();
       document.getMap("page").set("title", "second");
     });
-    const project = vi.fn<FlushProjectFn>(written);
 
-    await makeOnStoreDocument({ persist, project })({ documentName: ROOM_NAME, document });
+    await makeOnStoreDocument({ persist })({ documentName: ROOM_NAME, document });
 
     const durable = new Y.Doc();
     Y.applyUpdate(durable, persisted!);
     expect(durable.getMap("page").get("title")).toBe("first");
-    expect(project.mock.calls[0]![1].getMap("page").get("title")).toBe("first");
     expect(document.getMap("page").get("title")).toBe("second");
   });
 
-  it("broadcasts a healthy sync-health signal after a written projection (C4e)", async () => {
+  // PHASE 1: the continuous Y.Doc → pages_v2 projection is GONE. The store hook
+  // takes no `project` dependency and never touches the normalized draft rows;
+  // the draft changes only on an explicit Save (/api/flush). A successful persist
+  // ALONE broadcasts sync-health ok:true so the "Synced" indicator + publish
+  // barrier keep working.
+  it("broadcasts a healthy sync-health signal from a successful persist alone (no projection)", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<FlushProjectFn>(written);
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
+    const onStoreDocument = makeOnStoreDocument({ persist });
 
     const { doc, broadcasts } = docWithBroadcast();
     await onStoreDocument({ documentName: ROOM_NAME, document: doc });
 
+    expect(persist).toHaveBeenCalledTimes(1);
+    // Exactly ONE broadcast — the healthy persist signal. No projection health.
     expect(broadcasts).toHaveLength(1);
     expect(JSON.parse(broadcasts[0]!)).toEqual({
       type: "sync-health",
@@ -614,58 +599,13 @@ describe("makeOnStoreDocument", () => {
     });
   });
 
-  it("warns clients (ok:false + COARSE reason, no raw detail) when projection doesn't commit", async () => {
-    const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<FlushProjectFn>(async () => ({
-      status: "error",
-      reason: "save-failed",
-      message: "Section belongs to another page",
-    }));
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
-
-    const { doc, broadcasts } = docWithBroadcast();
-    await onStoreDocument({ documentName: ROOM_NAME, document: doc });
-
-    expect(JSON.parse(broadcasts[0]!)).toEqual({
-      type: "sync-health",
-      ok: false,
-      reason: "save-failed",
-      durableStateVector: expect.any(String),
-    });
-    // The raw internal message must never reach the client.
-    expect(broadcasts[0]).not.toContain("Section belongs to another page");
-  });
-
-  it("does not crash the hook + warns clients when the projection throws (best-effort)", async () => {
-    const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<FlushProjectFn>(async () => {
-      throw new Error("projection boom");
-    });
-    const onStoreDocument = makeOnStoreDocument({ persist, project });
-
-    const { doc, broadcasts } = docWithBroadcast();
-    // The just-persisted binary must survive a projection failure — no throw.
-    await expect(
-      onStoreDocument({ documentName: ROOM_NAME, document: doc }),
-    ).resolves.toBeUndefined();
-    expect(persist).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(broadcasts[0]!)).toEqual({
-      type: "sync-health",
-      ok: false,
-      reason: "projection-error",
-      durableStateVector: expect.any(String),
-    });
-  });
-
-  it("warns clients and skips projection when the persist itself fails", async () => {
+  it("warns clients when the persist itself fails", async () => {
     const persist = vi.fn<PersistDocumentFn>(async () => {
       throw new Error("persist boom");
     });
-    const project = vi.fn<FlushProjectFn>(written);
     const retrySleep = vi.fn(async () => {});
     const onStoreDocument = makeOnStoreDocument({
       persist,
-      project,
       retryDelaysMs: [10, 20],
       sleep: retrySleep,
     });
@@ -676,8 +616,6 @@ describe("makeOnStoreDocument", () => {
     ).rejects.toThrow("persist boom");
     expect(persist).toHaveBeenCalledTimes(3);
     expect(retrySleep.mock.calls).toEqual([[10], [20]]);
-    // A failed persist means there is nothing consistent to project.
-    expect(project).not.toHaveBeenCalled();
     expect(JSON.parse(broadcasts[0]!)).toEqual({
       type: "sync-health",
       ok: false,
@@ -688,10 +626,8 @@ describe("makeOnStoreDocument", () => {
   it("times out a hung persist, retains failure semantics, and releases the page queue", async () => {
     const serialize = createPageOperationSerializer();
     const persist = vi.fn<PersistDocumentFn>(() => new Promise(() => undefined));
-    const project = vi.fn<FlushProjectFn>(written);
     const onStoreDocument = makeOnStoreDocument({
       persist,
-      project,
       serialize,
       retryDelaysMs: [],
       operationTimeoutMs: 5,
@@ -703,36 +639,10 @@ describe("makeOnStoreDocument", () => {
     await expect(serialize(PAGE_ID, async () => "released")).resolves.toBe("released");
     expect(persist.mock.calls[0]?.[3]).toBeInstanceOf(AbortSignal);
     expect(persist.mock.calls[0]?.[3]?.aborted).toBe(true);
-    expect(project).not.toHaveBeenCalled();
     expect(JSON.parse(broadcasts[0]!)).toMatchObject({
       type: "sync-health",
       ok: false,
       reason: "persist-failed",
-    });
-  });
-
-  it("times out a hung projection after durability and releases the page queue", async () => {
-    const serialize = createPageOperationSerializer();
-    const persist = vi.fn<PersistDocumentFn>(async () => {});
-    const project = vi.fn<FlushProjectFn>(() => new Promise(() => undefined));
-    const onStoreDocument = makeOnStoreDocument({
-      persist,
-      project,
-      serialize,
-      operationTimeoutMs: 5,
-    });
-    const { doc, broadcasts } = docWithBroadcast();
-
-    await expect(onStoreDocument({ documentName: ROOM_NAME, document: doc }))
-      .resolves.toBeUndefined();
-    await expect(serialize(PAGE_ID, async () => "released")).resolves.toBe("released");
-    expect(persist).toHaveBeenCalledTimes(1);
-    expect(project.mock.calls[0]?.[2]).toBeInstanceOf(AbortSignal);
-    expect(project.mock.calls[0]?.[2]?.aborted).toBe(true);
-    expect(JSON.parse(broadcasts[0]!)).toMatchObject({
-      type: "sync-health",
-      ok: false,
-      reason: "projection-error",
     });
   });
 });
@@ -756,6 +666,160 @@ describe("protected Y.Doc authority metadata", () => {
   });
 });
 
+describe("draft-dirty (Phase 1: Save gates the draft)", () => {
+  function docWithBroadcast(): { doc: Y.Doc; broadcasts: string[] } {
+    const doc = new Y.Doc();
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    doc.getMap("__collab_authority").set("schema_version", 6);
+    const broadcasts: string[] = [];
+    (doc as unknown as { broadcastStateless: (p: string) => void }).broadcastStateless = (p) => {
+      broadcasts.push(p);
+    };
+    return { doc, broadcasts };
+  }
+
+  it("registry treats an unseen page as dirty (conservative restart-recompute)", () => {
+    const registry = createDraftDirtyRegistry();
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+    // markClean makes it explicitly clean; markDirty flips it back.
+    expect(registry.markClean(PAGE_ID)).toBe(true);
+    expect(registry.isDirty(PAGE_ID)).toBe(false);
+    expect(registry.markClean(PAGE_ID)).toBe(false); // idempotent, no transition
+    expect(registry.markDirty(PAGE_ID)).toBe(true);
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+    expect(registry.markDirty(PAGE_ID)).toBe(false); // idempotent, no transition
+  });
+
+  it("onChange marks the page dirty and broadcasts draft-dirty:true once on the clean→dirty edge", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markClean(PAGE_ID); // start from a saved baseline
+    const onChange = makeOnChangeValidateAuthority({
+      onDirty: (pageId, document) => {
+        if (registry.markDirty(pageId)) {
+          (document as unknown as { broadcastStateless: (p: string) => void })
+            .broadcastStateless(JSON.stringify({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: true }));
+        }
+      },
+    });
+
+    const { doc, broadcasts } = docWithBroadcast();
+    await onChange({ documentName: ROOM_NAME, document: doc });
+    await onChange({ documentName: ROOM_NAME, document: doc }); // second edit: already dirty
+
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+    // Deduped: only the clean→dirty transition broadcasts.
+    expect(broadcasts).toHaveLength(1);
+    expect(JSON.parse(broadcasts[0]!)).toEqual({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: true });
+  });
+
+  it("a successful flush clears the flag and broadcasts draft-dirty:false (onFlushed)", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const doc = new Y.Doc();
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    const broadcasts: string[] = [];
+    (doc as unknown as { broadcastStateless: (p: string) => void }).broadcastStateless = (p) => {
+      broadcasts.push(p);
+    };
+    const flush = makeFlushHandler({
+      authorizePage: async () => ({
+        userId: USER_ID, accessToken: "good", authorizedAt: Date.now(), pageId: PAGE_ID,
+        presence: PRESENCE,
+      }),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      getDoc: async () => doc,
+      persist: async () => {},
+      project: async (): Promise<ProjectionResult> => ({ status: "written", version: 9 }),
+      onFlushed: (pageId, document) => {
+        registry.markClean(pageId);
+        (document as unknown as { broadcastStateless: (p: string) => void })
+          .broadcastStateless(JSON.stringify({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: false }));
+      },
+    });
+
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: true, version: 9 });
+    expect(registry.isDirty(PAGE_ID)).toBe(false);
+    // Broadcasts a healthy sync-health AND the draft-dirty:false clear.
+    const draftDirtyMsg = broadcasts.map((b) => JSON.parse(b) as { type: string; dirty?: boolean })
+      .find((m) => m.type === DRAFT_DIRTY_MESSAGE_TYPE);
+    expect(draftDirtyMsg).toEqual({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: false });
+  });
+
+  it("keeps the draft dirty when an edit lands DURING the flush (state vector advanced)", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const doc = new Y.Doc();
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    const broadcasts: string[] = [];
+    (doc as unknown as { broadcastStateless: (p: string) => void }).broadcastStateless = (p) => {
+      broadcasts.push(p);
+    };
+    const flush = makeFlushHandler({
+      authorizePage: async () => ({
+        userId: USER_ID, accessToken: "good", authorizedAt: Date.now(), pageId: PAGE_ID,
+        presence: PRESENCE,
+      }),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      getDoc: async () => doc,
+      persist: async () => {},
+      project: async (): Promise<ProjectionResult> => {
+        // An edit lands on the live doc mid-flush, AFTER the publish snapshot was
+        // captured — so it is NOT in the pages_v2 projection this flush writes.
+        doc.getMap("content").set("edited", "during-flush");
+        return { status: "written", version: 9 };
+      },
+      // Mirror the production onFlushed wiring: dirty stays set + broadcast true.
+      onFlushed: (pageId, document, advancedDuringFlush) => {
+        if (advancedDuringFlush) {
+          (document as unknown as { broadcastStateless: (p: string) => void })
+            .broadcastStateless(JSON.stringify({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: true }));
+          return;
+        }
+        registry.markClean(pageId);
+        (document as unknown as { broadcastStateless: (p: string) => void })
+          .broadcastStateless(JSON.stringify({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: false }));
+      },
+    });
+
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: true, version: 9 });
+    // The mid-flush edit never reached pages_v2, so the draft stays dirty and the
+    // clients are told draft-dirty:true (not a false "saved").
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+    const draftDirtyMsg = broadcasts.map((b) => JSON.parse(b) as { type: string; dirty?: boolean })
+      .find((m) => m.type === DRAFT_DIRTY_MESSAGE_TYPE);
+    expect(draftDirtyMsg).toEqual({ type: DRAFT_DIRTY_MESSAGE_TYPE, dirty: true });
+  });
+
+  it("a NON-written flush does not clear the dirty flag (onFlushed not called)", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const doc = new Y.Doc();
+    doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+    const onFlushed = vi.fn();
+    const flush = makeFlushHandler({
+      authorizePage: async () => ({
+        userId: USER_ID, accessToken: "good", authorizedAt: Date.now(), pageId: PAGE_ID,
+        presence: PRESENCE,
+      }),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      getDoc: async () => doc,
+      persist: async () => {},
+      project: async (): Promise<ProjectionResult> => ({ status: "aborted", reason: "empty-sections" }),
+      onFlushed,
+    });
+
+    const result = await flush({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result.ok).toBe(false);
+    expect(onFlushed).not.toHaveBeenCalled();
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+  });
+});
+
 describe("persistence failure lifecycle", () => {
   it("recovers and unloads the last disconnected document without a reconnect", async () => {
     const source = new Y.Doc();
@@ -775,7 +839,6 @@ describe("persistence failure lifecycle", () => {
       },
       persistRetryDelaysMs: [0, 0],
       persistRecoveryDelaysMs: [20],
-      project: async () => ({ status: "written", version: 1 }),
       allowedOrigins: new Set(),
     });
     const context: CollabContext = {
@@ -827,7 +890,6 @@ describe("persistence failure lifecycle", () => {
       },
       persistRetryDelaysMs: [0, 0],
       persistRecoveryDelaysMs: [40],
-      project: async () => ({ status: "written", version: 1 }),
       allowedOrigins: new Set(),
     });
     const context: CollabContext = {
@@ -1094,7 +1156,7 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
       persisted = update.slice();
     };
     const project: FlushProjectFn = async () => ({ status: "written", version: 1 });
-    const storePromise = makeOnStoreDocument({ persist, project, serialize })({
+    const storePromise = makeOnStoreDocument({ persist, serialize })({
       documentName: ROOM_NAME,
       document,
     });
@@ -1115,6 +1177,351 @@ describe("makeFlushHandler — the C4b publish barrier (server half)", () => {
     const durable = new Y.Doc();
     Y.applyUpdate(durable, persisted);
     expect(durable.getMap("page").get("title")).toBe("NEW");
+  });
+});
+
+describe("makeRollbackHandler — Phase 2 discard-unsaved-changes", () => {
+  const okAuthorize: AuthorizePageFn = async () => ({
+    userId: USER_ID, accessToken: "good", authorizedAt: Date.now(), pageId: PAGE_ID,
+    presence: PRESENCE,
+  });
+
+  it("authorizes, deactivates under the lock, and returns the new epoch + clears dirty", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const rollback = makeRollbackHandler({
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      deactivate,
+      onRolledBack: (pageId) => { registry.markClean(pageId); },
+    });
+
+    const result = await rollback({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 });
+    expect(deactivate).toHaveBeenCalledOnce();
+    expect(registry.isDirty(PAGE_ID)).toBe(false);
+  });
+
+  it("rejects an unauthorized caller (401) without deactivating", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const rollback = makeRollbackHandler({
+      authorizePage: async () => { throw new Error("denied"); },
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      deactivate,
+    });
+
+    const result = await rollback({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "bad" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 401, reason: "unauthorized" });
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("returns 409 on a stale generation without deactivating", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const rollback = makeRollbackHandler({
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH + 5,
+      deactivate,
+    });
+
+    const result = await rollback({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "stale-generation" });
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("maps an unexpected deactivate failure to 500 and leaves the dirty flag set", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const rollback = makeRollbackHandler({
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      deactivate: async () => { throw new Error("no active collaboration"); },
+      onRolledBack: (pageId) => { registry.markClean(pageId); },
+    });
+
+    const result = await rollback({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 500, reason: "rollback-failed" });
+    expect(registry.isDirty(PAGE_ID)).toBe(true);
+  });
+
+  it("serializes the deactivate behind an in-flight per-page lock holder", async () => {
+    const order: string[] = [];
+    const serialize = createPageOperationSerializer();
+    const deactivate = async () => {
+      order.push("deactivate");
+      return AUTHORITY_EPOCH + 1;
+    };
+    const rollback = makeRollbackHandler({
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      deactivate,
+      serialize,
+    });
+
+    // Hold the page lock with a contender; the rollback's deactivate must wait.
+    let releaseContender!: () => void;
+    const held = new Promise<void>((resolve) => { releaseContender = resolve; });
+    const contender = serialize(PAGE_ID, async () => { await held; order.push("contender"); });
+
+    const rollbackPromise = rollback({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, token: "good" });
+    // Let rollback pass authz and queue on the still-held lock.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(order).toEqual([]); // deactivate has NOT run while the lock is held
+
+    releaseContender();
+    const result = await rollbackPromise;
+    await contender;
+
+    expect(result.ok).toBe(true);
+    expect(order).toEqual(["contender", "deactivate"]);
+  });
+});
+
+describe("makeRestoreHandler — Phase 3 restore-to-published-version", () => {
+  const SNAPSHOT_ID = "33333333-3333-3333-3333-333333333333";
+  const okAuthorize: AuthorizePageFn = async () => ({
+    userId: USER_ID, accessToken: "good", authorizedAt: Date.now(), pageId: PAGE_ID,
+    presence: PRESENCE,
+  });
+  /** Pre-restore force-flush deps: a healthy live doc that projects successfully. */
+  const liveFlushDeps = () => ({
+    getDoc: (async () => {
+      const doc = new Y.Doc();
+      doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
+      return doc;
+    }) as GetDocumentFn,
+    persist: (async () => {}) as PersistDocumentFn,
+    project: (async () => ({ status: "written", version: 0 })) as FlushProjectFn,
+  });
+
+  it("authorizes, restores under the lock, deactivates, and clears dirty", async () => {
+    const registry = createDraftDirtyRegistry();
+    registry.markDirty(PAGE_ID);
+    const order: string[] = [];
+    const restore = vi.fn(async () => { order.push("restore"); return { status: "restored" as const, version: 7 }; });
+    const deactivate = vi.fn(async () => { order.push("deactivate"); return AUTHORITY_EPOCH + 1; });
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore,
+      deactivate,
+      onRestored: (pageId) => { registry.markClean(pageId); },
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 });
+    expect(restore).toHaveBeenCalledWith(PAGE_ID, SNAPSHOT_ID, expect.anything());
+    // Overwrite MUST precede the epoch bump so clients re-seed from restored rows.
+    expect(order).toEqual(["restore", "deactivate"]);
+    expect(registry.isDirty(PAGE_ID)).toBe(false);
+  });
+
+  it("rejects an unauthorized caller (401) without restoring", async () => {
+    const restore = vi.fn(async () => ({ status: "restored" as const, version: 1 }));
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: async () => { throw new Error("denied"); },
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore,
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "bad" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 401, reason: "unauthorized" });
+    expect(restore).not.toHaveBeenCalled();
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("returns 409 on a stale generation without restoring", async () => {
+    const restore = vi.fn(async () => ({ status: "restored" as const, version: 1 }));
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH + 5,
+      restore,
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "stale-generation" });
+    expect(restore).not.toHaveBeenCalled();
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("maps a missing snapshot to 404 and never deactivates", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => ({ status: "aborted", reason: "snapshot-not-found" }),
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 404, reason: "snapshot-not-found" });
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("maps a wipe-guard abort to 409 and never deactivates", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => ({ status: "aborted", reason: "empty-sections" }),
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "empty-sections" });
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("maps a save failure to 502 and never deactivates", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => ({ status: "error", reason: "save-failed", message: "boom" }),
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 502, reason: "save-failed" });
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("serializes restore+deactivate behind an in-flight per-page lock holder", async () => {
+    const order: string[] = [];
+    const serialize = createPageOperationSerializer();
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => { order.push("restore"); return { status: "restored" as const, version: 1 }; },
+      deactivate: async () => { order.push("deactivate"); return AUTHORITY_EPOCH + 1; },
+      serialize,
+    });
+
+    // Hold the page lock with a contender; the restore must wait.
+    let releaseContender!: () => void;
+    const held = new Promise<void>((resolve) => { releaseContender = resolve; });
+    const contender = serialize(PAGE_ID, async () => { await held; order.push("contender"); });
+
+    const restorePromise = handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(order).toEqual([]); // nothing ran while the lock is held
+
+    releaseContender();
+    const result = await restorePromise;
+    await contender;
+
+    expect(result.ok).toBe(true);
+    expect(order).toEqual(["contender", "restore", "deactivate"]);
+  });
+
+  it("force-flushes the live doc into pages_v2 BEFORE restoring (baseline reflects live edits)", async () => {
+    const order: string[] = [];
+    const project = vi.fn(async (): Promise<ProjectionResult> => {
+      order.push("force-flush"); return { status: "written", version: 3 };
+    });
+    const restore = vi.fn(async () => { order.push("restore"); return { status: "restored" as const, version: 7 }; });
+    const deactivate = vi.fn(async () => { order.push("deactivate"); return AUTHORITY_EPOCH + 1; });
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      project,
+      restore,
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 });
+    // The live doc is force-flushed to pages_v2 BEFORE the restore reads its
+    // baseline, so the reversibility auto-snapshot captures live-but-unsaved edits.
+    expect(order).toEqual(["force-flush", "restore", "deactivate"]);
+  });
+
+  it("aborts the restore when the pre-restore force-flush fails (never snapshots a stale baseline)", async () => {
+    const restore = vi.fn(async () => ({ status: "restored" as const, version: 1 }));
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      project: async (): Promise<ProjectionResult> => ({ status: "aborted", reason: "empty-sections" }),
+      restore,
+      deactivate,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "empty-sections" });
+    expect(restore).not.toHaveBeenCalled();
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("retries a transiently failing deactivate after the restore write, then re-seeds", async () => {
+    let attempts = 0;
+    const deactivate = vi.fn(async () => {
+      attempts += 1;
+      if (attempts < 2) throw new Error("transient");
+      return AUTHORITY_EPOCH + 1;
+    });
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => ({ status: "restored" as const, version: 7 }),
+      deactivate,
+      deactivateRetryDelaysMs: [0, 0],
+      sleep: async () => {},
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    expect(result).toEqual({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 });
+    expect(deactivate).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns a distinct reseed-failed (500) when deactivate keeps failing after the restore write", async () => {
+    const deactivate = vi.fn(async () => { throw new Error("still down"); });
+    const onRestored = vi.fn();
+    const handleRestore = makeRestoreHandler({
+      ...liveFlushDeps(),
+      authorizePage: okAuthorize,
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      restore: async () => ({ status: "restored" as const, version: 7 }),
+      deactivate,
+      deactivateRetryDelaysMs: [0, 0],
+      sleep: async () => {},
+      onRestored,
+    });
+
+    const result = await handleRestore({ pageId: PAGE_ID, authorityEpoch: AUTHORITY_EPOCH, snapshotId: SNAPSHOT_ID, token: "good" });
+
+    // pages_v2 was overwritten but the epoch never bumped — a DISTINCT outcome so
+    // the caller knows the restored rows are live-but-unseeded, not a clean 500.
+    expect(result).toEqual({ ok: false, httpStatus: 500, reason: "reseed-failed" });
+    expect(deactivate).toHaveBeenCalledTimes(3); // 1 initial + 2 retries
+    expect(onRestored).not.toHaveBeenCalled();
   });
 });
 
@@ -1179,6 +1586,12 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
       doc.getMap("__collab_authority").set("epoch", AUTHORITY_EPOCH);
       return Y.encodeStateAsUpdate(doc);
     },
+    // Phase 2: rollback re-seed primitive. Default mints the next epoch; individual
+    // rollback tests override it to assert it is (or isn't) invoked.
+    deactivate: async () => AUTHORITY_EPOCH + 1,
+    // Phase 3: restore-from-snapshot. Default reports a successful restore;
+    // restore-specific tests override it to assert the accept/reject matrix.
+    restore: async () => ({ status: "restored" as const, version: 1 }),
   });
 
   it("reports database-aware readiness independently of websocket liveness", async () => {
@@ -1251,6 +1664,8 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
       ok: true,
       authorityEpoch: AUTHORITY_EPOCH,
       schemaVersion: 6,
+      // Phase 1: no getDraftDirty passed ⇒ conservative default (unknown = dirty).
+      draftDirty: true,
     }));
   });
 
@@ -1472,6 +1887,123 @@ describe("makeOnRequest — CORS on POST /api/flush", () => {
     expect(getStatus()).toBe(200);
     expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
     expect(headers["Vary"]).toBeUndefined();
+  });
+
+  it("POST /api/rollback deactivates the page and returns the new epoch (Phase 2)", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const onRolledBack = vi.fn();
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      deactivate,
+      onRolledBack,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer good",
+        url: `${ROLLBACK_PATH}?pageId=${PAGE_ID}&authorityEpoch=${String(AUTHORITY_EPOCH)}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(200);
+    expect(headers["Access-Control-Allow-Origin"]).toBe(ALLOWED_ORIGIN);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 }));
+    expect(deactivate).toHaveBeenCalledWith(PAGE_ID, expect.any(AbortSignal));
+    expect(onRolledBack).toHaveBeenCalledWith(PAGE_ID);
+  });
+
+  it("POST /api/rollback returns 401 for an unauthorized caller (no deactivate)", async () => {
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      authorizePage: async () => { throw new Error("denied"); },
+      deactivate,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer bad",
+        url: `${ROLLBACK_PATH}?pageId=${PAGE_ID}&authorityEpoch=${String(AUTHORITY_EPOCH)}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(401);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: false, reason: "unauthorized" }));
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it("POST /api/restore restores + deactivates and returns the new epoch (Phase 3)", async () => {
+    const SNAPSHOT_ID = "33333333-3333-3333-3333-333333333333";
+    const restore = vi.fn(async () => ({ status: "restored" as const, version: 9 }));
+    const deactivate = vi.fn(async () => AUTHORITY_EPOCH + 1);
+    const onRestored = vi.fn();
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      restore,
+      deactivate,
+      onRestored,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, headers, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer good",
+        url: `${RESTORE_PATH}?pageId=${PAGE_ID}&authorityEpoch=${String(AUTHORITY_EPOCH)}&snapshotId=${SNAPSHOT_ID}`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(200);
+    expect(headers["Access-Control-Allow-Origin"]).toBe(ALLOWED_ORIGIN);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: true, authorityEpoch: AUTHORITY_EPOCH + 1 }));
+    expect(restore).toHaveBeenCalledWith(PAGE_ID, SNAPSHOT_ID, expect.any(AbortSignal));
+    expect(deactivate).toHaveBeenCalledWith(PAGE_ID, expect.any(AbortSignal));
+    expect(onRestored).toHaveBeenCalledWith(PAGE_ID);
+  });
+
+  it("POST /api/restore rejects a non-uuid snapshotId with 400 before any restore", async () => {
+    const restore = vi.fn(async () => ({ status: "restored" as const, version: 1 }));
+    const onRequest = makeOnRequest({
+      ...requestDeps(),
+      restore,
+      persist: vi.fn<PersistDocumentFn>(async () => {}),
+      project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 1 })),
+      allowedOrigins: new Set([ALLOWED_ORIGIN]),
+    });
+    const { response, getStatus, end } = makeResponse();
+
+    await expect(onRequest({
+      request: makeRequest({
+        origin: ALLOWED_ORIGIN,
+        authorization: "Bearer good",
+        url: `${RESTORE_PATH}?pageId=${PAGE_ID}&authorityEpoch=${String(AUTHORITY_EPOCH)}&snapshotId=not-a-uuid`,
+      }),
+      response,
+      instance: makeInstance(new Y.Doc()),
+    })).rejects.toBeUndefined();
+
+    expect(getStatus()).toBe(400);
+    expect(end).toHaveBeenCalledWith(JSON.stringify({ ok: false, reason: "invalid-snapshot" }));
+    expect(restore).not.toHaveBeenCalled();
   });
 
   it("a non-flush path falls through untouched regardless of Origin", async () => {

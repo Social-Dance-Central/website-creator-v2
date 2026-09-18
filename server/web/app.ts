@@ -14,6 +14,7 @@ import { exportRoutes } from "./routes/exports.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
+import { snapshotRoutes } from "./routes/snapshots.js";
 
 /**
  * Build the API app: security headers, correlation, origin enforcement, CORS,
@@ -68,6 +69,7 @@ export function createApp(): express.Express {
   app.use("/api/v1", exportRoutes);
   app.use("/api/v1", mediaRoutes);
   app.use("/api/v1", githubRoutes);
+  app.use("/api/v1", snapshotRoutes);
 
   return app;
 }

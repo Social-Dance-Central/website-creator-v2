@@ -279,3 +279,104 @@ describe("useEditorPublish — C4b barrier (flag ON)", () => {
     expect(exportState.startExport).toHaveBeenCalledWith("p", "server-site");
   });
 });
+
+describe("useEditorPublish — Phase 2 Rollback (flag ON)", () => {
+  it("POSTs the token + epoch to /api/rollback and toasts success on 2xx", async () => {
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handleCollabRollback(); });
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "http://localhost:1234/api/rollback?pageId=p&authorityEpoch=1",
+      expect.objectContaining({
+        method: "POST",
+        headers: { Authorization: "Bearer token-abc" },
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(toast.success).toHaveBeenCalledWith("Unsaved changes discarded");
+  });
+
+  it("blocks rollback when the collab slice is not fully synced (no request)", async () => {
+    const store = makeStore("connecting");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handleCollabRollback(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+  });
+
+  it("surfaces an error when the rollback endpoint returns non-ok", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "stale-generation" }) }) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handleCollabRollback(); });
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't discard your changes", {
+      description: "Please try again in a moment.",
+    });
+  });
+
+  it("surfaces an error when there is no Supabase access token", async () => {
+    mockSession(null);
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    await act(async () => { await result.current.handleCollabRollback(); });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't discard your changes", {
+      description: "Please try again in a moment.",
+    });
+  });
+});
+
+describe("useEditorPublish — Phase 3 Restore (flag ON)", () => {
+  it("POSTs the token + epoch + snapshotId to /api/restore and returns true on 2xx", async () => {
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    let outcome: boolean | undefined;
+    await act(async () => { outcome = await result.current.handleCollabRestore("snap-1"); });
+
+    expect(outcome).toBe(true);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "http://localhost:1234/api/restore?pageId=p&authorityEpoch=1&snapshotId=snap-1",
+      expect.objectContaining({
+        method: "POST",
+        headers: { Authorization: "Bearer token-abc" },
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(toast.success).toHaveBeenCalledWith("Restored to the selected version");
+  });
+
+  it("blocks restore when the collab slice is not fully synced (no request)", async () => {
+    const store = makeStore("connecting");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    let outcome: boolean | undefined;
+    await act(async () => { outcome = await result.current.handleCollabRestore("snap-1"); });
+
+    expect(outcome).toBe(false);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Still syncing — try again in a moment");
+  });
+
+  it("returns false and surfaces an error when the restore endpoint returns non-ok", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ ok: false, reason: "snapshot-not-found" }) }) as never;
+    const store = makeStore("synced");
+    const { result } = renderHook(() => useEditorPublish(store, vi.fn()));
+
+    let outcome: boolean | undefined;
+    await act(async () => { outcome = await result.current.handleCollabRestore("snap-1"); });
+
+    expect(outcome).toBe(false);
+    expect(toast.error).toHaveBeenCalledWith("Couldn't restore that version", {
+      description: "Please try again in a moment.",
+    });
+  });
+});

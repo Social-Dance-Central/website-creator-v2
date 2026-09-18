@@ -85,6 +85,8 @@ vi.mock("@/lib/editor/yjs/offline-update-store", () => ({
 
 import {
   COLLAB_INITIAL_CONNECT_TIMEOUT_MS,
+  COLLAB_RESESSION_DELAY_MS,
+  COLLAB_RESESSION_MAX_ATTEMPTS,
   createYjsEditorStore,
 } from "@/store/editor-store.yjs";
 import { loadOfflineUpdate, saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
@@ -912,20 +914,135 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(collab.getState().status).toBe("error");
   });
 
-  it("surfaces a server authorization close instead of staying falsely synced", async () => {
+  it("surfaces a NON-authority server close instead of staying falsely synced", async () => {
     const store = createYjsEditorStore();
     const collab = getCollabStore(store)!;
     const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
     await waitForProviderCount(1);
     const provider = mocks.providers[0]!.configuration as {
       onSynced: (payload: { state: boolean }) => void;
-      onClose: (payload: { event: { reason: string } }) => void;
+      onClose: (payload: { event: { code?: number; reason: string } }) => void;
     };
     provider.onSynced({ state: true });
     await connection;
 
-    provider.onClose({ event: { reason: "Authorization revoked" } });
+    provider.onClose({ event: { code: 4408, reason: "forced" } });
 
+    expect(collab.getState()).toMatchObject({
+      status: "error",
+      connection: "disconnected",
+      synced: false,
+      error: "forced",
+    });
+  });
+
+  it("auto-re-sessions on an authority-revoked close instead of erroring", async () => {
+    vi.useFakeTimers();
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    const first = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onClose: (payload: { event: { code?: number; reason: string } }) => void;
+    };
+    first.onSynced({ state: true });
+    await connection;
+    expect(collab.getState().status).toBe("synced");
+
+    // The server bumped the authority epoch (rollback/restore) and evicted the
+    // socket. Re-session must recover onto the new generation, not go to error.
+    mocks.authorityEpoch = 2;
+    first.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+    expect(collab.getState().status).not.toBe("error");
+    expect(mocks.providers[0]!.destroy).toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(COLLAB_RESESSION_DELAY_MS);
+    await waitForProviderCount(2);
+    const second = mocks.providers[1]!.configuration as {
+      name: string;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    expect(second.name).toBe("page-A:2:v6");
+    second.onSynced({ state: true });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(collab.getState()).toMatchObject({
+      status: "synced",
+      connection: "connected",
+      synced: true,
+      authorityEpoch: 2,
+    });
+  });
+
+  it("ignores a late onClose from the evicted provider during the re-session delay", async () => {
+    vi.useFakeTimers();
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    const first = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onClose: (payload: { event: { code?: number; reason: string } }) => void;
+    };
+    first.onSynced({ state: true });
+    await connection;
+    expect(collab.getState().status).toBe("synced");
+
+    mocks.authorityEpoch = 2;
+    // The authority-revoked eviction schedules a re-session and destroys provider 0.
+    first.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+    expect(collab.getState().status).toBe("connecting");
+    expect(mocks.providers[0]!.destroy).toHaveBeenCalled();
+
+    // Late closes from the now-destroyed provider 0 (fired during the 1s delay)
+    // are stale: they must NOT error, disconnect, or burn storm-budget attempts.
+    // Three extra 4403s would exceed the cap if they were (wrongly) counted.
+    first.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+    first.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+    first.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+    expect(collab.getState().status).toBe("connecting");
+
+    // The originally-scheduled re-session still lands cleanly on the new generation.
+    await vi.advanceTimersByTimeAsync(COLLAB_RESESSION_DELAY_MS);
+    await waitForProviderCount(2);
+    const second = mocks.providers[1]!.configuration as {
+      name: string;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    expect(second.name).toBe("page-A:2:v6");
+    second.onSynced({ state: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(collab.getState()).toMatchObject({ status: "synced", authorityEpoch: 2 });
+  });
+
+  it("falls back to error once the re-session storm cap is exhausted", async () => {
+    vi.useFakeTimers();
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    let current = mocks.providers[0]!.configuration as {
+      onSynced: (payload: { state: boolean }) => void;
+      onClose: (payload: { event: { code?: number; reason: string } }) => void;
+    };
+    current.onSynced({ state: true });
+    await connection;
+
+    // Every re-session re-syncs and is immediately evicted again: after
+    // COLLAB_RESESSION_MAX_ATTEMPTS within the window, stop looping and error.
+    for (let attempt = 0; attempt < COLLAB_RESESSION_MAX_ATTEMPTS; attempt += 1) {
+      current.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
+      expect(collab.getState().status).not.toBe("error");
+      await vi.advanceTimersByTimeAsync(COLLAB_RESESSION_DELAY_MS);
+      await waitForProviderCount(attempt + 2);
+      current = mocks.providers[attempt + 1]!.configuration as typeof current;
+      current.onSynced({ state: true });
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    // The next eviction exceeds the cap — surface the error rather than loop.
+    current.onClose({ event: { code: 4403, reason: "Authorization revoked" } });
     expect(collab.getState()).toMatchObject({
       status: "error",
       connection: "disconnected",

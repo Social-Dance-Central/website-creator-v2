@@ -57,6 +57,7 @@ import { createMaterializer } from "@/lib/editor/yjs/materialize";
 import {
   createCollabProvider,
   fetchCollabSession,
+  isAuthorityRevokedClose,
   type CollabProviderHandle,
 } from "@/lib/editor/yjs/collab-provider";
 import {
@@ -86,6 +87,14 @@ const AUTHORITY_EPOCH_KEY = "epoch" as const;
 export const COLLAB_INITIAL_CONNECT_TIMEOUT_MS = 15_000;
 const COLLAB_OFFLINE_SAVE_TIMEOUT_MS = 3_000;
 const SECTION_ORDER_REBALANCE_SPACING = 1_024;
+// Phase 0 — bounded auto-re-session. When the server bumps the authority epoch
+// (rollback/restore) it evicts the socket (close code 4403); the client re-runs
+// connect() to learn the new generation instead of stranding in status:"error".
+// Storm-guarded (this codebase previously fought an awareness reconnect storm):
+// at most MAX re-sessions per rolling WINDOW, after which it falls back to error.
+export const COLLAB_RESESSION_MAX_ATTEMPTS = 3;
+const COLLAB_RESESSION_WINDOW_MS = 60_000;
+export const COLLAB_RESESSION_DELAY_MS = 1_000;
 
 /** Bound one phase of initial collaboration setup by the remaining shared deadline. */
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -783,8 +792,56 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   let cancelPendingConnect: (() => void) | null = null;
   let connectGeneration = 0;
   let lifecycleGeneration = 0;
+  // Phase 0 re-session bookkeeping: the last connect() arguments (replayed on an
+  // authority-revoked eviction) plus the storm-guard window/counter/timer.
+  let lastConnectOptions: Parameters<CollabState["connect"]>[0] | null = null;
+  let reSessionAttempts = 0;
+  let reSessionWindowStart = 0;
+  let reSessionTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const collab = createStore<CollabState>((setCollab, getCollab) => ({
+  const collab = createStore<CollabState>((setCollab, getCollab) => {
+    /**
+     * Phase 0 — bounded auto-re-session. On an authority-revoked eviction, tear
+     * down the evicted provider (so it cannot auto-reconnect to the now-stale
+     * room) and replay the last `connect()` after a short delay: the fresh
+     * `POST /api/session` learns the new authority generation and `connect()`
+     * rebuilds the doc. Returns `true` when a re-session was scheduled (caller
+     * must NOT fall through to `status:"error"`); `false` once the storm cap for
+     * the current window is exhausted, so the caller surfaces the error instead.
+     */
+    const scheduleReSession = (): boolean => {
+      const now = Date.now();
+      if (now - reSessionWindowStart > COLLAB_RESESSION_WINDOW_MS) {
+        reSessionWindowStart = now;
+        reSessionAttempts = 0;
+      }
+      if (reSessionAttempts >= COLLAB_RESESSION_MAX_ATTEMPTS || !lastConnectOptions) {
+        return false;
+      }
+      reSessionAttempts += 1;
+      // Stop the evicted provider from auto-reconnecting to the stale room;
+      // connect() builds a fresh provider for the new generation. Bump the
+      // generation BEFORE destroy() so any late onClose the evicted provider
+      // emits during the re-session delay is seen as stale by isCurrentConnection()
+      // and ignored — it must not clobber the "connecting" state or consume
+      // another storm-budget attempt. The replayed connect() bumps the generation
+      // again for the fresh provider.
+      ++connectGeneration;
+      if (collabHandle) {
+        collabHandle.destroy();
+        collabHandle = null;
+      }
+      setCollab({ status: "connecting", connection: "connecting", synced: false });
+      if (reSessionTimer) clearTimeout(reSessionTimer);
+      reSessionTimer = setTimeout(() => {
+        reSessionTimer = null;
+        if (!lastConnectOptions) return;
+        void getCollab().connect(lastConnectOptions).catch(() => undefined);
+      }, COLLAB_RESESSION_DELAY_MS);
+      return true;
+    };
+
+    return {
     status: "idle",
     authorityEpoch: null,
     synced: false,
@@ -792,6 +849,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     presence: [],
     saveHealth: "ok",
     saveHealthReason: null,
+    draftDirty: false,
     staleDraft: null,
     connection: "connecting",
     pendingChanges: 0,
@@ -804,6 +862,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         && getCollab().status === "synced") {
         return Promise.resolve();
       }
+      // Remember the arguments so an authority-revoked eviction can replay this
+      // exact bootstrap; reset the storm guard when switching to a NEW page (a
+      // re-session replays the SAME pageId, so its counter is preserved).
+      if (pageId !== collabPageId) {
+        reSessionAttempts = 0;
+        reSessionWindowStart = 0;
+      }
+      lastConnectOptions = { pageId, token, url, user, timeoutMs };
       const lifecycle = ++lifecycleGeneration;
       // Resolve (rather than reject) a superseded load attempt; its caller has
       // already moved to a different request id and must not hang forever.
@@ -842,7 +908,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const connectDeadline = Date.now()
           + Math.max(1, timeoutMs ?? COLLAB_INITIAL_CONNECT_TIMEOUT_MS);
         const remainingConnectMs = (): number => Math.max(1, connectDeadline - Date.now());
-        let session: { authorityEpoch: number };
+        let session: { authorityEpoch: number; draftDirty: boolean };
         try {
           session = await fetchCollabSession({
             pageId,
@@ -890,6 +956,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           presence: [],
           saveHealth: "ok",
           saveHealthReason: null,
+          // Phase 1: seed the Save-button state from the session bootstrap; the
+          // server keeps it current via `draft-dirty` broadcasts thereafter.
+          draftDirty: session.draftDirty,
           staleDraft: null,
           connection: "connecting",
           pendingChanges: 0,
@@ -1085,8 +1154,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               if (!isCurrentConnection()) return;
               setCollab({ connection });
             },
-            onClose: (reason) => {
+            onClose: (reason, code) => {
               if (!isCurrentConnection()) return;
+              // Authority-revoked eviction (epoch bump on rollback/restore, or a
+              // genuine access loss): re-run the bootstrap instead of stranding
+              // in status:"error". scheduleReSession() returns false once the
+              // storm cap is hit — then fall through to the error state. A
+              // genuine revocation re-sessions once; its POST /api/session fails
+              // and connect() surfaces the error from there.
+              if (isAuthorityRevokedClose(reason, code) && scheduleReSession()) {
+                return;
+              }
               setCollab({
                 connection: "disconnected",
                 synced: false,
@@ -1138,6 +1216,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
                   lastSavedAt: new Date(),
                 });
               }
+            },
+            // Draft-dirty (Phase 1): unsaved-draft existence, a DISTINCT axis
+            // from durability health above. Drives the explicit Save button.
+            onDraftDirty: (dirty) => {
+              if (!isCurrentConnection()) return;
+              setCollab({ draftDirty: dirty });
             },
             onSynced: (isSynced) => {
               if (!isCurrentConnection()) return;
@@ -1262,6 +1346,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const lifecycle = ++lifecycleGeneration;
       cancelPendingConnect?.();
       cancelPendingConnect = null;
+      // Cancel any pending re-session and reset its storm guard on teardown.
+      if (reSessionTimer) {
+        clearTimeout(reSessionTimer);
+        reSessionTimer = null;
+      }
+      reSessionAttempts = 0;
+      reSessionWindowStart = 0;
+      lastConnectOptions = null;
       requestedPageId = null;
       // Make a same-page remount start a real connection immediately. The old
       // provider stays alive only while its exact document is snapshotted.
@@ -1286,6 +1378,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           presence: [],
           saveHealth: "ok",
           saveHealthReason: null,
+          draftDirty: false,
           staleDraft: null,
           connection: "disconnected",
           pendingChanges: 0,
@@ -1303,7 +1396,8 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       }
       finishDisconnect();
     },
-  }));
+    };
+  });
 
   // Attach the `.temporal` façade + `.collab` slice so the returned api matches
   // EditorStoreApi (and exposes collab via getCollabStore).

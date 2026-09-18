@@ -64,10 +64,12 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- server/collab/restore.ts::restorePageFromSnapshot (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- server/collab/projection.ts (imports, medium)
+- <- server/collab/restore.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

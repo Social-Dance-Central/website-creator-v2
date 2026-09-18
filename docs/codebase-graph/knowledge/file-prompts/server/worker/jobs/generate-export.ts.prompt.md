@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "6e617dc7b55a",
+  "reviewed_hash": "4ad576adbe3d",
   "symbols": {
     "contentTypeForPath": {
       "purpose": "Single extension→Content-Type table shared by the in-memory and on-disk R2 uploads (valid image/jpeg for .jpg; application/octet-stream fallback)",
@@ -58,7 +58,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="6e617dc7b55a" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="4ad576adbe3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,6 +84,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/shared/job-errors.ts::isNonRetryableJobError (calls, medium)
 - -> server/shared/job-errors.ts::userFacingJobError (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/page-snapshot.ts::insertPageSnapshot (calls, medium)
 - -> server/shared/r2-client.ts::getR2Client (calls, medium)
 - -> server/worker/services/export-artifact.ts::createExportArtifact (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
@@ -97,6 +98,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
+- -> server/shared/page-snapshot.ts (imports, medium)
 - -> server/shared/r2-client.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
@@ -140,6 +142,7 @@ Reauthorize the queued page/user pair before reading. Failed blog reads and requ
 - push-to-github is enqueued via the injected `enqueuePushToGitHub` callback (2nd param), which the worker wires to its OWN long-lived pg-boss instance (server/worker/index.ts). The job no longer opens its own `new PgBoss` — that avoided stacking a second Postgres pool on top of the worker's against the small session pooler. If the callback is absent (never in the worker runtime), log and throw a retryable handoff error.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo preserves download-only exports; legacy JSONB-only targets require admin configuration.
 - `getR2PublicUrl()` reads `env.R2_MEDIA_BUCKET_PUBLIC_URL` / `env.R2_PUBLIC_URL` from the worker's own validated env (server/worker/config/env.ts), not `process.env` directly — both fields are inherited from `baseEnvSchema` (server/shared/env.ts), the same schema `server/shared/r2-media.ts` reads via `sharedEnv`, so the two stay in sync by construction.
+- Phase 3 (B1) published-version snapshot: when the job has NO target repo, `generated` is the terminal SUCCESS state (site served from R2), so `insertPageSnapshot` is called there with the SAME `pageData` (assembled app Page) fed to the generator — the snapshot is exactly what shipped. This is wrapped in its own try/catch: a snapshot failure is logged and swallowed, NEVER allowed to fail an already-successful publish. When a target repo IS set, the snapshot is instead recorded downstream by `push-to-github.ts::recordPublishSnapshot` once that job reaches its own terminal `done` (so the two paths never double-snapshot the same publish).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

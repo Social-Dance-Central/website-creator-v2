@@ -39,6 +39,8 @@ This dependency-free boundary is shared by the provider and publish barrier so e
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::restoreCollabSnapshot (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::rollbackCollabDraft (calls, medium)
 - <- src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - <- src/lib/editor/yjs/collab-provider.ts::fetchCollabSession (calls, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)

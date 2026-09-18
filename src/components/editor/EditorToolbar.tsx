@@ -29,11 +29,13 @@ import {
   Check,
   CloudOff,
   Globe,
+  History,
   Loader2,
   LogOut,
   Maximize2,
   Moon,
   Redo2,
+  RotateCcw,
   Save,
   Sun,
   Undo2,
@@ -79,8 +81,28 @@ interface EditorToolbarProps {
   /** COLLAB MODE live socket state (C4f): a drop after first sync → "Offline —
    *  reconnecting". `undefined` on the flag-off path. */
   connection?: CollabConnection;
-  /** COLLAB MODE unsynced local-edit count (C4f): >0 → transient "Saving…". */
+  /** COLLAB MODE unsynced local-edit count (C4f): >0 → transient "Syncing…". */
   pendingChanges?: number;
+  /**
+   * COLLAB MODE (Phase 1): `true` when the shared Y.Doc has edits not yet
+   * committed to the durable draft (`pages_v2`). Enables the explicit Save
+   * button. `undefined` on the flag-off path.
+   */
+  draftDirty?: boolean;
+  /** COLLAB MODE (Phase 1): a flush triggered by the explicit Save is in flight. */
+  collabSaving?: boolean;
+  /**
+   * COLLAB MODE (Phase 2): discard unsaved changes — reverts the shared doc to
+   * the last saved draft. `undefined` on the flag-off path (no Rollback control).
+   */
+  onRollback?: () => void;
+  /** COLLAB MODE (Phase 2): a rollback (discard) is in flight. */
+  collabRollingBack?: boolean;
+  /**
+   * COLLAB MODE (Phase 3): open the version-history / restore dialog. `undefined`
+   * on the flag-off path (no published-version restore there) — hides the control.
+   */
+  onOpenVersionHistory?: () => void;
   /**
    * COLLAB MODE presence (C4d): the OTHER collaborators currently on this page
    * (self excluded). `undefined` on the default (flag-off) path — same
@@ -144,6 +166,11 @@ export function EditorToolbar({
   saveHealth,
   connection,
   pendingChanges,
+  draftDirty,
+  collabSaving,
+  onRollback,
+  collabRollingBack,
+  onOpenVersionHistory,
   presence,
   isPublishing,
   canUndo,
@@ -271,33 +298,80 @@ export function EditorToolbar({
         )}
 
         {sync ? (
-          /* COLLAB MODE (C4c): passive sync-status indicator replaces Save. The
-             doc syncs continuously; Publish stays the one explicit action. */
-          <div
-            role="status"
-            aria-live="polite"
-            aria-label={`Sync status: ${sync.label}`}
-            className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
-          >
-            {sync.tone === "syncing" ? (
-              <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
-            ) : sync.tone === "offline" ? (
-              <CloudOff className="h-4 w-4 text-chrome-danger" />
-            ) : sync.tone === "error" ? (
-              <AlertTriangle className="h-4 w-4 text-chrome-danger" />
-            ) : (
-              <Check className="h-4 w-4 text-chrome-confirm" />
-            )}
-            <span
-              className={
-                sync.tone === "error"
-                  ? "hidden sm:inline text-chrome-danger"
-                  : "hidden sm:inline"
-              }
+          /* COLLAB MODE (Phase 1): a passive "Synced" indicator (real-time CRDT
+             durability) sits ALONGSIDE an explicit Save button that commits the
+             draft to pages_v2. The words "Save"/"Saved" belong to the button;
+             the indicator speaks only of "Synced". */
+          <>
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={`Sync status: ${sync.label}`}
+              className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
             >
-              {sync.label}
-            </span>
-          </div>
+              {sync.tone === "syncing" ? (
+                <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
+              ) : sync.tone === "offline" ? (
+                <CloudOff className="h-4 w-4 text-chrome-danger" />
+              ) : sync.tone === "error" ? (
+                <AlertTriangle className="h-4 w-4 text-chrome-danger" />
+              ) : (
+                <Check className="h-4 w-4 text-chrome-confirm" />
+              )}
+              <span
+                className={
+                  sync.tone === "error"
+                    ? "hidden sm:inline text-chrome-danger"
+                    : "hidden sm:inline"
+                }
+              >
+                {sync.label}
+              </span>
+            </div>
+            {/* Rollback / "Discard unsaved changes" (Phase 2): reverts the shared
+                doc to the last saved draft. Same enable predicate as Save — there
+                must be an unsaved draft to discard AND the client must be fully
+                synced so its view of the shared doc is current. */}
+            {onRollback && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onRollback}
+                disabled={collabRollingBack || !(draftDirty && sync.tone === "synced")}
+                aria-label="Discard unsaved changes"
+                className="h-8 sm:h-9 px-2 sm:px-3 text-chrome-ink-3 hover:text-chrome-danger"
+              >
+                {collabRollingBack ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="h-4 w-4" />
+                )}
+                <span className="ml-1 sm:ml-2 hidden md:inline">Discard</span>
+              </Button>
+            )}
+            {/* Explicit Save (Phase 1): enabled only when an unsaved draft exists
+                AND the doc is fully synced (tone "synced" ⇒ connected + no pending
+                edits + CRDT-durable), so the flush projects a complete document. */}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onSave}
+              disabled={collabSaving || !(draftDirty && sync.tone === "synced")}
+              aria-label="Save"
+              className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
+            >
+              {collabSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : draftDirty ? (
+                <Save className="h-4 w-4" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              <span className="ml-1 sm:ml-2 hidden sm:inline">
+                {collabSaving ? "Saving" : draftDirty ? "Save" : "Saved"}
+              </span>
+            </Button>
+          </>
         ) : (
           /* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */
           <Button
@@ -315,6 +389,19 @@ export function EditorToolbar({
             )}
             <span className="ml-1 sm:ml-2 hidden sm:inline">Save</span>
           </Button>
+        )}
+
+        {/* Version history / Restore (Phase 3) — collab mode only; any editor. */}
+        {onOpenVersionHistory && (
+          <TipButton
+            label="Version history"
+            variant="ghost"
+            size="sm"
+            onClick={onOpenVersionHistory}
+            className="h-8 sm:h-9 px-2"
+          >
+            <History className="h-4 w-4" />
+          </TipButton>
         )}
 
         {/* Fullscreen preview */}

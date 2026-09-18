@@ -100,6 +100,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
@@ -111,7 +112,9 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/panels/sections/TypeChangeDialog.tsx::TypeChangeDialog (calls, medium)
+- <- src/components/editor/VersionHistoryDialog.tsx::VersionHistoryContent (calls, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
+- <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
@@ -123,6 +126,7 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/TypeChangeDialog.tsx (imports, medium)
+- <- src/components/editor/VersionHistoryDialog.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

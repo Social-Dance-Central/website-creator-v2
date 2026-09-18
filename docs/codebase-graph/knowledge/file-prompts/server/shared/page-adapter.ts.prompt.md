@@ -92,11 +92,14 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, high)
 - <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- server/collab/restore.ts::restorePageFromSnapshot (calls, medium)
 - <- src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - <- src/lib/supabase/adapters.ts::dbSectionToApp (calls, medium)
 - <- src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
+- <- server/collab/restore.ts (imports, medium)
+- <- server/shared/page-snapshot.ts (imports, medium)
 - <- server/shared/save-full-page-payload.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- src/lib/full-page-transfer.ts (imports, medium)
@@ -142,7 +145,9 @@ Adapters must not discard unknown content during recovery or fabricate a saved r
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/document-persistence.test.ts
 - server/collab/__tests__/projection.test.ts
+- server/collab/__tests__/restore.test.ts
 - server/shared/__tests__/page-adapter.test.ts
+- server/shared/__tests__/page-snapshot.test.ts
 - server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts

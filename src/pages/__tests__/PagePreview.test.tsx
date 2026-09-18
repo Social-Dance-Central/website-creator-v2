@@ -103,4 +103,20 @@ describe("PagePreview — successful render", () => {
     expect(landing).toBeTruthy();
     expect(landing.textContent).toContain("My Test Event");
   });
+
+  // Flag OFF (the default in the test env): the preview must NEVER attempt a
+  // collab session — it stays on the last-saved pages_v2 render.
+  it("does not attempt a collab session when the collab flag is off", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      const { findByTestId } = wrapWithSlug("my-test-event");
+      const landing = await findByTestId("public-landing");
+      expect(landing.textContent).toContain("My Test Event");
+      // No /api/session call means no live upgrade was attempted.
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/pages/PagePreview.tsx",
-  "purpose": "Resolve a URL slug to a page via Supabase, hydrate it through get_full_page RPC, and render via PublicLanding.",
+  "purpose": "Resolve a URL slug to a page, render the last-saved page via PublicLanding, and — for an authenticated editor with the collab flag on — go LIVE by rendering from the shared Y.Doc instead, including unsaved edits.",
   "confidence": "verified",
-  "reviewed_hash": "6988b3a5fbf7",
+  "reviewed_hash": "9e015f4922ed",
   "symbols": {
     "PagePreview": {
-      "purpose": "default export slug-based page preview component",
+      "purpose": "Default export: slug-based page preview. Always resolves slug->pageId and fetches the last-saved page as a fallback; when VITE_YJS_EDITOR is on AND the viewer holds a valid session that can edit the page, additionally opens a read-only collab connection and renders livePage (materialized from the Y.Doc) instead of savedPage while live.",
       "confidence": "verified"
     }
   },
@@ -19,16 +19,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6988b3a5fbf7" review_status="verified">
+<file_context path="src/pages/PagePreview.tsx" language="tsx" blast_radius="medium" current_hash="9e015f4922ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Two independent render sources: `savedPage` (last-saved pages_v2, fetched unconditionally for everyone — public/anonymous viewers, collab-off builds, non-editors, and the eventual fallback for any live-connection failure) and `livePage` (materialized from the shared Y.Doc, only for an authenticated editor when the collab flag is on). The rendered `page = livePage ?? savedPage`, so live content wins whenever present. This lets a page owner previewing their own draft see unsaved collaborator edits live, while every other visitor is unaffected and never touches collab machinery.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PagePreview — default export slug-based page preview component [verified]
+- [fn] PagePreview — Default export: slug-based page preview. Always resolves slug->pageId and fetches the last-saved page as a fallback; when VITE_YJS_EDITOR is on AND the viewer holds a valid session that can edit the page, additionally opens a read-only collab connection and renders livePage (materialized from the Y.Doc) instead of savedPage while live. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,6 +43,8 @@
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
 - -> src/components/public/PublicLanding.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)
+- -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
+- -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 - -> src/lib/slug.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -69,6 +72,12 @@
 - Slug resolution uses `generateSlug(title)` client-side over a full `pages_v2` title scan — not a DB-side slug column. Changing `generateSlug` logic will break existing preview URLs without a data migration.
 - Page hydration goes through `fetchPage` (get_full_page RPC + adapter) not a raw `select *`; sections and nav fields must be unpacked this way or they will be missing.
 - Delegates all rendering to `PublicLanding` — this component is purely a data-fetching shell.
+- The live-collab effect gates on `import.meta.env.VITE_YJS_EDITOR === "true"` as an INLINE literal comparison, NOT the cross-module `YJS_EDITOR_ENABLED` const from flag.ts — this is required for Vite to tree-shake the dynamic `import()`s (collab-provider, yjs, page-ydoc) out of a default (flag-off) build. Routing the flag through a re-exported const would ship the `@hocuspocus/provider`/`yjs` chunks into every public build. Mirrors the same FLAG-OFF invariant documented on collab-provider.ts.
+- The live connection is STRICTLY READ-ONLY and never announces presence: `createCollabProvider` is called with no `user` option, so `derivePresenceList` excludes it and the preview never appears as an active editor to real collaborators. It never mutates the Y.Doc.
+- Going live requires an authenticated session (a Supabase access token) AND that `fetchCollabSession` (the same authz gate the editor uses) succeeds — a 403 for a non-editor, an anonymous/no-token viewer, or any service failure all silently keep the `savedPage` fallback; none of these are surfaced as errors.
+- `onSynced` only calls `materialize()` once the server confirms `isSynced` — this avoids flashing an empty/default Y.Doc page before the server's `onLoadDocument` has hydrated it.
+- Authority-revoked eviction (`isAuthorityRevokedClose`, e.g. a rollback/restore epoch bump) triggers a bounded re-bootstrap (`PREVIEW_RESESSION_MAX_ATTEMPTS = 2`) that tears down and reconnects with a fresh session to learn the new authority epoch — the room name embeds the epoch, so reconnecting to the SAME room after a bump is futile. Exceeding the attempt cap (storm protection) or any OTHER close reason falls back to `savedPage` for the rest of the mount; a plain transient transport drop is auto-reconnected by Hocuspocus itself and never reaches this branch.
+- The effect's cleanup sets a `cancelled` flag checked at every async resume point (`isCancelled()`), in addition to tearing down the provider/doc — necessary because slug/pageId can change (route navigation) while a bootstrap is still in flight.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -76,17 +85,22 @@
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 27–35: fetches ALL page `id` + `title` rows to find a slug match client-side — will become slow/incorrect at scale; no RLS-based per-owner filter is applied.
 - Lines 37–39: `generateSlug` called client-side on every title; if slug generation changes (casing, special chars), previously valid preview links silently break.
+- Never add a `user`/awareness identity to the live provider here — doing so would make the preview visible to real collaborators as an active editor (defeats the read-only/no-presence guarantee).
+- Never switch the collab flag check to `YJS_EDITOR_ENABLED` (or any indirection through another module's export) — only the literal `import.meta.env.VITE_YJS_EDITOR === "true"` form is tree-shaken by Vite; an indirect check would leak the collab chunks into the flag-off public bundle.
+- The manual `doc.off("update", materialize)` / `doc.destroy()` / `handle.destroy()` teardown sequence in both `teardown()` and the re-bootstrap-on-eviction branch must stay in that order and must run before starting a new `bootstrap()` — otherwise the old doc's `update` listener keeps firing into a stale `materialize` closure alongside the new one.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/pages/__tests__/PagePreview.collab.test.tsx
 - src/pages/__tests__/PagePreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/pages/__tests__/PagePreview.test.tsx`
 - Run: `npx vitest run src/pages/__tests__/PagePreview.test.tsx`
 - Key scenarios: slug match found → renders PublicLanding; no match → renders NotFound; Supabase error → renders NotFound; loading state.
+- PagePreview.collab.test.tsx (flag ON, `@hocuspocus/provider` mocked): an authenticated editor renders live from the Y.Doc and re-renders on a doc update; a 403 session (non-editor) and an anonymous viewer (no token) both fall back to the last-saved page without ever constructing a provider; the provider is torn down (`destroy()`) on unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

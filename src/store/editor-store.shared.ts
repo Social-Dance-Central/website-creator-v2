@@ -208,6 +208,15 @@ export interface CollabState {
   /** Coarse reason for a `saveHealth === "error"` (e.g. `"save-failed"`,
    *  `"persist-failed"`); never raw internal error detail. `null` when healthy. */
   saveHealthReason: string | null;
+  /**
+   * Phase 1: `true` when the shared Y.Doc has edits NOT yet committed to the
+   * durable draft (`pages_v2`), which now happens ONLY on an explicit Save
+   * (/api/flush). Distinct from {@link saveHealth} (persist/projection health)
+   * and from the "Synced" indicator (CRDT durability): this drives the explicit
+   * Save button. Seeded from the session bootstrap, then updated by the server's
+   * `draft-dirty` broadcasts. Always `false` on the flag-off (Immer) path.
+   */
+  draftDirty: boolean;
   /** Separately keyed obsolete-generation draft; never replaced by live edits. */
   staleDraft: StaleDraftRecovery | null;
   /**

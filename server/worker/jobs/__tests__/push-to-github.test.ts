@@ -22,8 +22,18 @@ const { getRepositoryVisibilityMock } = vi.hoisted(() => ({
   getRepositoryVisibilityMock: vi.fn(),
 }));
 const { pushToGitHubMock } = vi.hoisted(() => ({ pushToGitHubMock: vi.fn() }));
+const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
+const { insertPageSnapshotMock, parseFullPageSnapshotContentMock } = vi.hoisted(() => ({
+  insertPageSnapshotMock: vi.fn().mockResolvedValue(undefined),
+  parseFullPageSnapshotContentMock: vi.fn(),
+}));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
+vi.mock("../../../shared/page-snapshot.js", () => ({
+  insertPageSnapshot: insertPageSnapshotMock,
+  parseFullPageSnapshotContent: parseFullPageSnapshotContentMock,
+}));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
 vi.mock("../../../shared/github-auth.js", () => ({
   getInstallationAccessToken: getInstallationAccessTokenMock,
@@ -77,6 +87,10 @@ beforeEach(() => {
   envMock.GITHUB_APP_ID = "app-id";
   envMock.GITHUB_APP_PRIVATE_KEY = "app-key";
   envMock.GITHUB_APP_INSTALLATION_ID = "inst-id";
+  // Snapshot-on-publish is off by default (no service client) so the existing
+  // success tests don't touch it; the Phase 3 test opts in explicitly.
+  envMock.VITE_SUPABASE_URL = undefined;
+  envMock.SUPABASE_SERVICE_ROLE_KEY = undefined;
 });
 
 describe("handlePushToGitHub: GitHub App not configured", () => {
@@ -139,6 +153,35 @@ describe("handlePushToGitHub: successful push", () => {
     });
 
     expect(url).toBe("https://github.com/owner/repo/commit/abc123");
+  });
+
+  it("records a published-version snapshot from full-page.json after a successful push (Phase 3)", async () => {
+    envMock.VITE_SUPABASE_URL = "https://test.supabase.co";
+    envMock.SUPABASE_SERVICE_ROLE_KEY = "svc-key";
+    // export_jobs lookup → page_id + user_id for the snapshot row.
+    const single = vi.fn().mockResolvedValue({ data: { page_id: "page-1", user_id: "user-1" }, error: null });
+    createClientMock.mockReturnValue({
+      from: vi.fn(() => ({ select: () => ({ eq: () => ({ single }) }) })),
+    });
+    parseFullPageSnapshotContentMock.mockReturnValue({ content: { id: "page-1", version: 5 }, version: 5 });
+    pushToGitHubMock.mockResolvedValue(makeSuccessResult());
+    const files: ExportFile[] = [
+      ...makeFiles(1),
+      { path: "full-page.json", content: JSON.stringify({ kind: "full-page-v2", page: { id: "page-1", version: 5 } }), encoding: "utf-8" },
+    ];
+
+    await handlePushToGitHub("job-snap", "my-repo", files);
+
+    expect(insertPageSnapshotMock).toHaveBeenCalledTimes(1);
+    const [, params] = insertPageSnapshotMock.mock.calls[0] as [unknown, Record<string, unknown>];
+    expect(params).toMatchObject({ pageId: "page-1", createdBy: "user-1", version: 5 });
+    expect(params.content).toMatchObject({ id: "page-1", version: 5 });
+  });
+
+  it("does not snapshot when no service client is configured (best-effort)", async () => {
+    pushToGitHubMock.mockResolvedValue(makeSuccessResult());
+    await handlePushToGitHub("job-nosnap", "my-repo", makeFiles());
+    expect(insertPageSnapshotMock).not.toHaveBeenCalled();
   });
 
   it("passes owner from getInstallationOwner to pushToGitHub", async () => {
