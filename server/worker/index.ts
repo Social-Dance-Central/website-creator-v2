@@ -5,6 +5,7 @@ import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js
 import "./instrument.js";
 import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
@@ -412,12 +413,24 @@ if (!envResult.success) {
     // healthcheck to 200 — only now can this replica actually drain the queue.
     workerReady = true;
 
-    // Startup memory-tuning snapshot. MALLOC_ARENA_MAX is set inline on the
-    // `start:worker` npm script (NOT a Railway env var), so this is the reliable
-    // way to confirm it actually reached the node process — `railway run ...
-    // printenv` would not show it. Also surfaces the other RSS-relevant knobs.
+    // Startup memory-tuning snapshot. MALLOC_ARENA_MAX / LD_PRELOAD / MALLOC_CONF
+    // are set inline on the `start:worker` npm script (NOT Railway env vars), so
+    // this is the reliable way to confirm they reached the node process —
+    // `railway run ... printenv` would not show them. `jemallocActive` reads
+    // /proc/self/maps for a DEFINITIVE check that the LD_PRELOAD actually loaded
+    // (a bad path makes ld.so warn and silently fall back to glibc, so echoing
+    // the env var alone would lie). Also surfaces the other RSS-relevant knobs.
+    let jemallocActive = false;
+    try {
+      jemallocActive = readFileSync("/proc/self/maps", "utf8").includes("libjemalloc");
+    } catch {
+      // Non-Linux / no procfs (e.g. local macOS) — leave false.
+    }
     getLogger().info(
       {
+        jemallocActive,
+        ldPreload: process.env.LD_PRELOAD ?? "(none)",
+        mallocConf: process.env.MALLOC_CONF ?? "(default)",
         mallocArenaMax: process.env.MALLOC_ARENA_MAX ?? "(unset)",
         uvThreadpoolSize: process.env.UV_THREADPOOL_SIZE ?? "(default)",
         variantWorkerConcurrency: env.VARIANT_WORKER_CONCURRENCY ?? "1",
