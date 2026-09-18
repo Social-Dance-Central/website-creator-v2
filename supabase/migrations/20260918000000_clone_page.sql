@@ -65,9 +65,7 @@ DECLARE
   v_src     pages_v2%ROWTYPE;
   v_map     jsonb;
   v_new_id  uuid := gen_random_uuid();
-  v_base    text;
   v_slug    text;
-  v_suffix  int := 2;
 BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
@@ -85,12 +83,14 @@ BEGIN
     FROM sections
    WHERE page_id = p_source_page_id;
 
-  -- Fresh unique slug for this admin (respects UNIQUE(owner_id, slug)).
-  v_base := left(v_src.slug, 80) || '-copy';
-  v_slug := v_base;
-  WHILE EXISTS (SELECT 1 FROM pages_v2 WHERE owner_id = v_admin AND slug = v_slug) LOOP
-    v_slug := v_base || '-' || v_suffix::text;
-    v_suffix := v_suffix + 1;
+  -- Fresh random slug (this becomes a new customer page, not a "-copy" of the
+  -- source). Matches createPage's `page-<uuid8>` convention; loop guards the
+  -- UNIQUE(owner_id, slug) constraint on the rare collision.
+  LOOP
+    v_slug := 'page-' || substr(gen_random_uuid()::text, 1, 8);
+    EXIT WHEN NOT EXISTS (
+      SELECT 1 FROM pages_v2 WHERE owner_id = v_admin AND slug = v_slug
+    );
   END LOOP;
 
   -- pages_v2. protect_pages_advanced_fields is BEFORE UPDATE only, so inserting
