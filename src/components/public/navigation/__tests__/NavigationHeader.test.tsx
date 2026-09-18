@@ -185,6 +185,57 @@ describe("NavigationHeader — external link items", () => {
   });
 });
 
+describe("NavigationHeader — Home link", () => {
+  it("does not render a Home link by default", () => {
+    const { queryByText } = wrap(<NavigationHeader sections={SECTIONS} />);
+    expect(queryByText("Home")).toBeNull();
+  });
+
+  it("renders a leftmost Home link pointing at / when enabled", () => {
+    const { getAllByRole } = wrap(
+      <NavigationHeader sections={SECTIONS} showHomeNavLink />,
+    );
+    const homeLinks = getAllByRole("link").filter((l) => l.textContent === "Home");
+    expect(homeLinks.length).toBeGreaterThan(0);
+    for (const a of homeLinks) {
+      expect(a.getAttribute("href")).toBe("/");
+    }
+    // First desktop nav item is the Home link (leftmost).
+    const nav = document.querySelector(".hidden.md\\:flex");
+    const firstLink = nav?.querySelector("a, button");
+    expect(firstLink?.textContent).toBe("Home");
+  });
+
+  it("uses a custom label, falling back to 'Home' when blank", () => {
+    const { getAllByText } = wrap(
+      <NavigationHeader sections={SECTIONS} showHomeNavLink homeNavLabel="Start" />,
+    );
+    expect(getAllByText("Start").length).toBeGreaterThan(0);
+
+    const { getAllByText: getBlank } = wrap(
+      <NavigationHeader sections={SECTIONS} showHomeNavLink homeNavLabel="   " />,
+    );
+    expect(getBlank("Home").length).toBeGreaterThan(0);
+  });
+
+  it("in preview, clicking Home resets the pane to the main page (prevents default)", () => {
+    const onPreviewNavigate = vi.fn();
+    const { getAllByRole } = wrap(
+      <NavigationHeader
+        sections={SECTIONS}
+        showHomeNavLink
+        isPreview
+        onPreviewNavigate={onPreviewNavigate}
+      />,
+    );
+    // In preview the Home item renders as a <button>.
+    const homeBtn = getAllByRole("button").find((b) => b.textContent === "Home");
+    expect(homeBtn).toBeTruthy();
+    fireEvent.click(homeBtn as HTMLElement);
+    expect(onPreviewNavigate).toHaveBeenCalledWith(null);
+  });
+});
+
 describe("NavigationHeader — logo", () => {
   it("renders the logo text when no logo image is provided", () => {
     const { getAllByText } = wrap(
