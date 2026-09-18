@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b54eb06c9aac",
+  "reviewed_hash": "72dcec0f74ba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="b54eb06c9aac" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="72dcec0f74ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,8 +112,13 @@
   and libvips' default per-op thread count (= CPU cores, 48 on-host) × job
   concurrency × the per-image `Promise.all` explodes threads → RSS spikes (8GB
   observed) and stays pinned (~1.3GB) while idle until restart. cache-off +
-  1-thread-per-op + `MALLOC_ARENA_MAX=2` (worker env) keep RSS bounded and
-  released; parallelism comes from `VARIANT_WORKER_CONCURRENCY` + `UV_THREADPOOL_SIZE`.
+  1-thread-per-op + `MALLOC_ARENA_MAX=2` (worker env, pinned inline on
+  `start:worker` in package.json — NOT relying on the Railway-dashboard value)
+  keep RSS bounded and released; parallelism comes from
+  `VARIANT_WORKER_CONCURRENCY` + `UV_THREADPOOL_SIZE`. The upload loop frees each
+  entry of the `encoded` buffer map as soon as its LAST consumer has uploaded
+  (refcount-keyed by `encodeKey`, since rungs wider than origWidth share a buffer)
+  so all ~16 variant buffers aren't pinned until every upload finishes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
