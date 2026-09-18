@@ -5,6 +5,7 @@ import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js
 import "./instrument.js";
 import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
@@ -412,6 +413,56 @@ if (!envResult.success) {
     // Fully wired up: pg-boss connected and every handler registered. Flip the
     // healthcheck to 200 — only now can this replica actually drain the queue.
     workerReady = true;
+
+    // Startup memory-tuning snapshot. MALLOC_ARENA_MAX / LD_PRELOAD / MALLOC_CONF
+    // are set inline on the `start:worker` npm script (NOT Railway env vars), so
+    // this is the reliable way to confirm they reached the node process —
+    // `railway run ... printenv` would not show them. `jemallocActive` reads
+    // /proc/self/maps for a DEFINITIVE check that the LD_PRELOAD actually loaded
+    // (a bad path makes ld.so warn and silently fall back to glibc, so echoing
+    // the env var alone would lie). Also surfaces the other RSS-relevant knobs.
+    let jemallocActive = false;
+    try {
+      jemallocActive = readFileSync("/proc/self/maps", "utf8").includes("libjemalloc");
+    } catch {
+      // Non-Linux / no procfs (e.g. local macOS) — leave false.
+    }
+    getLogger().info(
+      {
+        jemallocActive,
+        ldPreload: process.env.LD_PRELOAD ?? "(none)",
+        mallocConf: process.env.MALLOC_CONF ?? "(default)",
+        mallocArenaMax: process.env.MALLOC_ARENA_MAX ?? "(unset)",
+        uvThreadpoolSize: process.env.UV_THREADPOOL_SIZE ?? "(default)",
+        variantWorkerConcurrency: env.VARIANT_WORKER_CONCURRENCY ?? "1",
+      },
+      "worker memory tuning",
+    );
+
+    // Optional RSS heartbeat for validating the MALLOC_ARENA_MAX fix: set
+    // WORKER_MEM_HEARTBEAT_MS (a real Railway env var, so it toggles without a
+    // code change) to log process memory every N ms. Off by default. Used to
+    // watch RSS climb during an image-variant burst and — the actual proof —
+    // fall back toward baseline once the worker goes idle, WITHOUT a restart.
+    const heartbeatMs = Number(process.env.WORKER_MEM_HEARTBEAT_MS);
+    if (Number.isFinite(heartbeatMs) && heartbeatMs >= 1000) {
+      const toMb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+      const heartbeat = setInterval(() => {
+        const m = process.memoryUsage();
+        getLogger().info(
+          {
+            rssMb: toMb(m.rss),
+            heapUsedMb: toMb(m.heapUsed),
+            externalMb: toMb(m.external),
+            arrayBuffersMb: toMb(m.arrayBuffers),
+          },
+          "worker memory heartbeat",
+        );
+      }, heartbeatMs);
+      // Never let the heartbeat keep the process alive during graceful shutdown.
+      heartbeat.unref();
+      getLogger().info({ heartbeatMs }, "worker memory heartbeat enabled");
+    }
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {

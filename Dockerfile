@@ -35,8 +35,15 @@ WORKDIR /app
 # git's HTTPS transport verifies GitHub's cert against the system CA store — so
 # ca-certificates is required too (it is only a Recommends of git, which
 # --no-install-recommends would otherwise skip, leaving "CAfile: none").
+#
+# libjemalloc2: the image-variant worker runs thousands of distinct sharp/libvips
+# encodes; glibc's allocator fragments and never returns the freed native buffers
+# to the OS (worker RSS floored at ~1GB idle even with MALLOC_ARENA_MAX=2).
+# jemalloc (LD_PRELOAD'd only on start:worker, see package.json) purges dirty
+# pages on a background thread and hands memory back. The package is inert for
+# web/collab, which do not preload it.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends git ca-certificates \
+  && apt-get install -y --no-install-recommends git ca-certificates libjemalloc2 \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
