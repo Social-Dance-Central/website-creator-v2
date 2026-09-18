@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "7ac5a14dc8e7",
+  "reviewed_hash": "73b81db1d2dd",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -91,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="7ac5a14dc8e7" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="73b81db1d2dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -134,6 +134,7 @@
 - [fn] updateCollaboratorRole (exported) — Change a collaborator's role. [docstring]
 - [fn] getPageOwnerEmail (exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
 - [fn] transferPageOwnership (exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] clonePage (exported) — Clone a page into a new page owned by the calling admin via the admin-only `clone_page` RPC (SECURITY DEFINER re-keys the whole document with elevated privileges). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -166,6 +167,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- <- src/components/editor/panels/advanced/use-clone-page.ts::useClonePage (calls, medium)
 - <- src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts::useOwnershipTransfer (calls, medium)
@@ -185,6 +187,7 @@
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/use-clone-page.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)

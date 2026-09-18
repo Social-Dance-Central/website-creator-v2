@@ -62,6 +62,7 @@
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/report-error.ts::reportError (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
+- <- src/lib/supabase/queries.ts::clonePage (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
@@ -85,7 +86,7 @@
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/report-error.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
