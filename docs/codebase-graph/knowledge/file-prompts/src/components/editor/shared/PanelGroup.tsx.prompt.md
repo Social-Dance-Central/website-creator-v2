@@ -49,6 +49,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
@@ -87,8 +88,7 @@
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
-- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
-- …and 46 more — query the graph parts for the full list
+- …and 48 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

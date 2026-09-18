@@ -244,6 +244,13 @@ export const pageSchema = z.object({
   language_switcher_text_color: z.string().optional(),
   language_switcher_bg_color: z.string().optional(),
 
+  // Navigation
+  // Opt-in "Home" link in the navbar (leftmost item) that navigates to the main
+  // page — same destination as the logo. Read sites use the `=== true` convention;
+  // `home_nav_label` is the editable text (falls back to "Home" when blank).
+  show_home_nav_link: z.boolean().optional(),
+  home_nav_label: z.string().optional(),
+
   // GitHub
   github_repo_name: z.string().optional(),
 });

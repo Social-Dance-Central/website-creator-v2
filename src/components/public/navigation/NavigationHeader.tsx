@@ -24,6 +24,10 @@ interface NavigationHeaderProps {
   primaryColor?: string;
   isPreview?: boolean;
   onPreviewNavigate?: (slug: string | null) => void;
+  /** Show a "Home" link (leftmost nav item) that navigates to the main page. */
+  showHomeNavLink?: boolean;
+  /** Label for the Home link; falls back to "Home" when blank. */
+  homeNavLabel?: string;
   currentLanguage?: string;
   enabledLanguages?: string[];
   onLanguageChange?: (lang: string) => void;
@@ -104,6 +108,8 @@ export function NavigationHeader({
   primaryColor = "var(--primary)",
   isPreview = false,
   onPreviewNavigate,
+  showHomeNavLink = false,
+  homeNavLabel,
   currentLanguage,
   enabledLanguages,
   onLanguageChange,
@@ -199,8 +205,21 @@ export function NavigationHeader({
       }
     });
 
+    // Optional "Home" link: leftmost item, navigates to the main page (same
+    // destination as the logo). Rendered via the "home" item type in both the
+    // desktop and mobile menus.
+    if (showHomeNavLink) {
+      rootItems.unshift({
+        id: "__home__",
+        label: homeNavLabel?.trim() || "Home",
+        type: "home",
+        target: "/",
+        children: [],
+      });
+    }
+
     return rootItems;
-  }, [sections]);
+  }, [sections, showHomeNavLink, homeNavLabel]);
 
   useEffect(() => {
     // In the editor preview the page scrolls inside an <iframe>, so track that
@@ -251,6 +270,24 @@ export function NavigationHeader({
   };
 
   const handleNavClick = (item: NavItem, e?: React.MouseEvent) => {
+    if (item.type === "home") {
+      // Mirror the logo's home affordance. In the editor preview, reset the pane
+      // to the main page and scroll to top; on the published site, follow the
+      // <Link to="/"> unless already on "/" (then just smooth-scroll to top).
+      if (isPreview && onPreviewNavigate) {
+        if (e) e.preventDefault();
+        onPreviewNavigate(null);
+        requestAnimationFrame(() => { requestAnimationFrame(() => { scrollToTop(); }); });
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (typeof window !== "undefined" && window.location.pathname === "/") {
+        if (e) e.preventDefault();
+        scrollToTop();
+      }
+      setMobileMenuOpen(false);
+      return;
+    }
     if (item.type === "scroll") {
       if (isPreview) {
         // Editor preview: scroll inside the iframe instead of following the
@@ -359,6 +396,29 @@ export function NavigationHeader({
     }
 
     // Leaf node
+    if (item.type === "home") {
+      // Home is always top-level (depth 0), so no depth-based styling variants.
+      return isPreview && onPreviewNavigate ? (
+        <button
+          key={item.id}
+          onClick={(e) => { handleNavClick(item, e); }}
+          className="hover:opacity-80 transition-opacity font-medium px-2 py-1"
+          style={{ color: toCSS(textColor) }}
+        >
+          {item.label}
+        </button>
+      ) : (
+        <Link
+          key={item.id}
+          to="/"
+          onClick={(e) => { handleNavClick(item, e); }}
+          className="hover:opacity-80 transition-opacity font-medium px-2 py-1"
+          style={{ color: toCSS(textColor) }}
+        >
+          {item.label}
+        </Link>
+      );
+    }
     if (item.type === "external") {
       const newTab = item.newTab !== false;
       return (

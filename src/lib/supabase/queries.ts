@@ -896,3 +896,23 @@ export async function transferPageOwnership(
 
   return response.data as TransferOwnershipResult;
 }
+
+/**
+ * Clone a page into a new page owned by the calling admin via the admin-only
+ * `clone_page` RPC (SECURITY DEFINER re-keys the whole document with elevated
+ * privileges). Returns the new page's id. Throws a friendly Error if the RPC
+ * rejects (e.g. caller is not an admin) so the caller can surface a toast.
+ */
+export async function clonePage(sourcePageId: string): Promise<string> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("clone_page", {
+    p_source_page_id: sourcePageId,
+  });
+
+  if (response.error) {
+    logger.error("Failed to clone page", { sourcePageId, error: response.error.message });
+    throw new Error("Couldn't clone the page. Please try again.");
+  }
+
+  return String(response.data);
+}

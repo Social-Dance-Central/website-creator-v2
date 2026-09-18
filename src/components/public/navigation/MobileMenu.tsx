@@ -130,6 +130,34 @@ export function MobileMenu({
     }
 
     // Leaf node
+    if (item.type === "home") {
+      const cls = "block w-full text-left py-3 hover:bg-white/10 transition-colors font-medium";
+      const st = {
+        color: toCSS(textColor),
+        paddingLeft: `${pl}px`,
+        paddingRight: "16px",
+      };
+      return isPreview && onPreviewNavigate ? (
+        <button
+          key={item.id}
+          onClick={(e) => { onNavClick(item, e); onClose(); }}
+          className={cls}
+          style={st}
+        >
+          {item.label}
+        </button>
+      ) : (
+        <Link
+          key={item.id}
+          to="/"
+          onClick={(e) => { onNavClick(item, e); onClose(); }}
+          className={cls}
+          style={st}
+        >
+          {item.label}
+        </Link>
+      );
+    }
     if (item.type === "external") {
       return (
         <a

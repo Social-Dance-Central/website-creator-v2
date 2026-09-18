@@ -209,6 +209,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "enabled_languages", "enable_language_picker",
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
+  "show_home_nav_link", "home_nav_label",
   "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
   "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
   "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",

@@ -22,7 +22,9 @@ import { pluralize } from "@/lib/editor/format";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Plus, Home, ExternalLink } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { PageDetail } from "./pages/PageDetail";
@@ -98,30 +100,52 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         Pages, submenus &amp; the navigation order. Assign sections to a page in the Sections tab.
       </p>
 
-      {/* Main (home) page — virtual root, always present, never deletable. */}
-      <div className="mt-3 flex items-center gap-2.5 rounded-chrome-lg border border-chrome-line bg-chrome-surface px-2.5 py-2">
-        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
-          <Home className="size-3.5" />
-        </span>
-        <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-chrome-ink">Main page</p>
-          <p className="text-[10.5px] text-chrome-ink-3">
-            {grouped.main.length === 0
-              ? "No sections yet"
-              : pluralize(grouped.main.length, "section")}
-          </p>
+      {/* Main (home) page — virtual root, always present, never deletable.
+          Also hosts the optional "Home" navbar-link toggle for this page. */}
+      <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface">
+        <div className="flex items-center gap-2.5 px-2.5 py-2">
+          <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+            <Home className="size-3.5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold text-chrome-ink">Main page</p>
+            <p className="text-[10.5px] text-chrome-ink-3">
+              {grouped.main.length === 0
+                ? "No sections yet"
+                : pluralize(grouped.main.length, "section")}
+            </p>
+          </div>
+          <button
+            onClick={() => { useUIStore.getState().setPreviewSlug(null); }}
+            className="shrink-0 flex h-6 w-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent"
+            aria-label="Open the main page in the preview"
+            title="Open the main page in the preview"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+          </button>
+          <span className="rounded-full bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
+            Home
+          </span>
         </div>
-        <button
-          onClick={() => { useUIStore.getState().setPreviewSlug(null); }}
-          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent"
-          aria-label="Open the main page in the preview"
-          title="Open the main page in the preview"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-        </button>
-        <span className="rounded-full bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
-          Home
-        </span>
+
+        <div className="h-px bg-chrome-line" />
+
+        <div className="px-2.5 py-1">
+          <ChromeSwitchRow
+            label="Show Home link in menu"
+            help="Adds a navigation item that links back to the main page."
+            checked={page.show_home_nav_link === true}
+            onChange={(v) => { storeApi.getState().updatePage({ show_home_nav_link: v }); }}
+          />
+          {page.show_home_nav_link === true && (
+            <Input
+              value={page.home_nav_label ?? ""}
+              placeholder="Home"
+              onChange={(e) => { storeApi.getState().updatePage({ home_nav_label: e.target.value }); }}
+              className="mb-2 h-9"
+            />
+          )}
+        </div>
       </div>
 
       {pageNodes.length > 0 && (
