@@ -109,6 +109,8 @@ export function PageChrome({
           backgroundColor={toCSS(colors.nav)}
           textColor={toCSS(colors.navText)}
           primaryColor={toCSS(colors.primary)}
+          showHomeNavLink={page.show_home_nav_link === true}
+          homeNavLabel={page.home_nav_label}
           {...(langSlots.navbarProps ?? {})}
           isPreview={isPreview}
           onPreviewNavigate={onPreviewNavigate}

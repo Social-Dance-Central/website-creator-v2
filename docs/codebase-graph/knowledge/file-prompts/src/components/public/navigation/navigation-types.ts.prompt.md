@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/navigation-types.ts",
   "purpose": "Define the recursive NavItem contract shared by desktop and mobile navigation without creating a component import cycle.",
   "confidence": "verified",
-  "reviewed_hash": "eae03545583e",
+  "reviewed_hash": "aeb09cf15924",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/navigation-types.ts" language="ts" blast_radius="medium" current_hash="eae03545583e" review_status="verified">
+<file_context path="src/components/public/navigation/navigation-types.ts" language="ts" blast_radius="medium" current_hash="aeb09cf15924" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
