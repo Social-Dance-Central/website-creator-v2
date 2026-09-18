@@ -244,6 +244,15 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   // to IO_BATCH_SIZE so the per-image PutObject fan-out stays within the R2
   // socket pool. A rejected upload still fails the whole job → pg-boss retries;
   // already-uploaded rungs are skipped on the next attempt (idempotent).
+  //
+  // Free each encoded buffer as soon as its LAST consumer has uploaded, so we
+  // don't pin all ~16 variant buffers of a full-res image until the whole upload
+  // loop finishes — the freed memory is what glibc (MALLOC_ARENA_MAX=2) returns
+  // to the OS. Deletion must be refcount-aware: several rungs can share one
+  // encodeKey (widths > origWidth collapse to the same targetWidth), so a naive
+  // delete-after-first-upload would drop a buffer a later rung still needs.
+  const remaining = new Map<string, number>();
+  for (const w of todo) remaining.set(w.encodeKey, (remaining.get(w.encodeKey) ?? 0) + 1);
   for (let i = 0; i < todo.length; i += IO_BATCH_SIZE) {
     const batch = todo.slice(i, i + IO_BATCH_SIZE);
     await Promise.all(
@@ -251,6 +260,13 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
         const buf = encoded.get(w.encodeKey);
         if (!buf) throw new Error(`[generate-image-variants] missing encode ${w.encodeKey}`);
         await putMediaObject(w.variantKey, buf, w.contentType);
+        const left = (remaining.get(w.encodeKey) ?? 1) - 1;
+        if (left <= 0) {
+          remaining.delete(w.encodeKey);
+          encoded.delete(w.encodeKey);
+        } else {
+          remaining.set(w.encodeKey, left);
+        }
       }),
     );
   }
