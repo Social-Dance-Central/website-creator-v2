@@ -412,6 +412,44 @@ if (!envResult.success) {
     // healthcheck to 200 — only now can this replica actually drain the queue.
     workerReady = true;
 
+    // Startup memory-tuning snapshot. MALLOC_ARENA_MAX is set inline on the
+    // `start:worker` npm script (NOT a Railway env var), so this is the reliable
+    // way to confirm it actually reached the node process — `railway run ...
+    // printenv` would not show it. Also surfaces the other RSS-relevant knobs.
+    getLogger().info(
+      {
+        mallocArenaMax: process.env.MALLOC_ARENA_MAX ?? "(unset)",
+        uvThreadpoolSize: process.env.UV_THREADPOOL_SIZE ?? "(default)",
+        variantWorkerConcurrency: env.VARIANT_WORKER_CONCURRENCY ?? "1",
+      },
+      "worker memory tuning",
+    );
+
+    // Optional RSS heartbeat for validating the MALLOC_ARENA_MAX fix: set
+    // WORKER_MEM_HEARTBEAT_MS (a real Railway env var, so it toggles without a
+    // code change) to log process memory every N ms. Off by default. Used to
+    // watch RSS climb during an image-variant burst and — the actual proof —
+    // fall back toward baseline once the worker goes idle, WITHOUT a restart.
+    const heartbeatMs = Number(process.env.WORKER_MEM_HEARTBEAT_MS);
+    if (Number.isFinite(heartbeatMs) && heartbeatMs >= 1000) {
+      const toMb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+      const heartbeat = setInterval(() => {
+        const m = process.memoryUsage();
+        getLogger().info(
+          {
+            rssMb: toMb(m.rss),
+            heapUsedMb: toMb(m.heapUsed),
+            externalMb: toMb(m.external),
+            arrayBuffersMb: toMb(m.arrayBuffers),
+          },
+          "worker memory heartbeat",
+        );
+      }, heartbeatMs);
+      // Never let the heartbeat keep the process alive during graceful shutdown.
+      heartbeat.unref();
+      getLogger().info({ heartbeatMs }, "worker memory heartbeat enabled");
+    }
+
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
       getLogger().info({ signal }, "shutting down gracefully");
