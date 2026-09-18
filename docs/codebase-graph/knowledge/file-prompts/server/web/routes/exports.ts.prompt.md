@@ -6,14 +6,14 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "616ec8b66fa6",
+  "reviewed_hash": "1c0515d291fa",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
       "confidence": "verified"
     },
     "POST /api/v1/exports": {
-      "purpose": "Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss job; returns 202 {jobId}",
+      "purpose": "Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job for the page's logo (hero_content.logo → R2 key); returns 202 {jobId, hasTargetRepo}",
       "confidence": "verified"
     }
   },
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="616ec8b66fa6" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="1c0515d291fa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,13 +56,18 @@
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/worker/index.ts::job:generate-export (calls, high)
+- -> server/worker/index.ts::job:generate-image-variants (calls, high)
+- -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/r2-media.ts::mediaKeyFromPublicUrl (calls, medium)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
 - -> server/web/services/supabase.ts::getServiceRoleClient (calls, medium)
 - -> server/shared/github-repository.ts (imports, medium)
+- -> server/shared/image-variants.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/queue-policy.ts (imports, medium)
+- -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/authorize.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
@@ -82,6 +87,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> server/shared/r2-media.ts (high)
 - shares_data_with -> server/worker/jobs/generate-export.ts (high) — Cross-process coupling via export_jobs: POST authorizes and inserts id/user_id/page_id/target_repo; handleGenerateExport reads page_id+user_id together and reauthorizes that snapshot before export.
 - shares_data_with -> server/worker/services/job-status.ts (high) — Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed).
 <!-- AUTO:END shared_state -->
@@ -89,7 +95,7 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss job; returns 202 {jobId}
+- POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job for the page's logo (hero_content.logo → R2 key); returns 202 {jobId, hasTargetRepo}
 - GET /api/v1/exports/:id — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
@@ -103,6 +109,7 @@
 - The protected `pages_v2.github_repo_name` is always loaded server-side. An optional client `targetRepo` must match it, while an omitted target uses the configured value so authorized collaborators can publish without mutating admin settings.
 - Success shapes are fixed: 202 `{ jobId, hasTargetRepo }` and the `id/status/result/error/updated_at` polling body. `hasTargetRepo` tells the client whether `generated` is intermediate or terminal.
 - Enqueues via `QUEUES.generateExport` (server/shared/queue-policy.ts), not the `"generate-export"` string literal — import `QUEUES` rather than re-declaring queue name strings.
+- After enqueuing generate-export, the handler best-effort enqueues a `QUEUES.generateImageVariants` job with `nearLossless: true` for the page's logo (from `hero_content.logo`, resolved via `mediaKeyFromPublicUrl`, raster keys only). This is the ONLY producer of near-lossless logo variants; the general image-variant paths omit them. It is wrapped so a queue failure NEVER fails the publish, and the worker's `authorizeMediaJob` still gates the job (non-page-scoped/foreign logos are safely dropped).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

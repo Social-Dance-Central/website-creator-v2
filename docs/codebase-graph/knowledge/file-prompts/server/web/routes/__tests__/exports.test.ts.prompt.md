@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/r2-media.ts
 - server/test/supabase-mock.ts
 - server/web/routes/exports.ts
 - server/web/services/supabase.ts

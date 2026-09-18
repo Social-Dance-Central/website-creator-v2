@@ -42,6 +42,10 @@ import express from "express";
 import request from "supertest";
 import { exportRoutes } from "../exports.js";
 import { resetSupabaseClients } from "../../services/supabase.js";
+// Real (unmocked) helper — used to build a logo URL fixture that round-trips
+// through `mediaKeyFromPublicUrl` under whatever R2_MEDIA_BUCKET_PUBLIC_URL is
+// active in this test process, rather than hardcoding a guessed base URL.
+import { mediaPublicUrlForKey } from "../../../shared/r2-media.js";
 
 function makeApp() {
   const app = express();
@@ -197,6 +201,104 @@ describe("POST /exports", () => {
     expect(typeof res.body.jobId).toBe("string");
     expect(res.body.hasTargetRepo).toBe(false);
     expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+  });
+});
+
+describe("POST /exports: logo near-lossless enqueue", () => {
+  beforeEach(() => { process.env.DATABASE_URL = "postgres://localhost/test"; });
+
+  it("enqueues a near-lossless variants job for a raster logo after publishing", async () => {
+    // Page-scoped key so the enqueued job is one that would actually pass
+    // authorizeMediaJob's isPageMediaKey(key, pageId) check in the worker.
+    const logoKey = `pages/${VALID_UUID}/logo.png`;
+    const logoUrl = mediaPublicUrlForKey(logoKey);
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: { logo: logoUrl } }, error: null },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenNthCalledWith(1, "generate-export", { jobId: res.body.jobId });
+    expect(sendSpy).toHaveBeenNthCalledWith(2, "generate-image-variants", {
+      key: logoKey,
+      pageId: VALID_UUID,
+      userId: "user-1",
+      nearLossless: true,
+    });
+  });
+
+  it("enqueues no nl job when the page has no logo", async () => {
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: {} }, error: null },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(sendSpy).not.toHaveBeenCalledWith("generate-image-variants", expect.anything());
+  });
+
+  it("enqueues no nl job for an SVG logo", async () => {
+    const logoUrl = mediaPublicUrlForKey(`pages/${VALID_UUID}/logo.svg`);
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: { logo: logoUrl } }, error: null },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(sendSpy).not.toHaveBeenCalledWith("generate-image-variants", expect.anything());
+  });
+
+  it("enqueues no nl job for a logo hosted outside the media bucket", async () => {
+    createClientMock.mockReturnValue(
+      makeClient({
+        rpcResult: { data: true, error: null },
+        tableResults: {
+          pages_v2: { data: { github_repo_name: null, hero_content: { logo: "https://example.com/logo.png" } }, error: null },
+          export_jobs: { data: null, error: null },
+        },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .set("Authorization", BEARER)
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(sendSpy).not.toHaveBeenCalledWith("generate-image-variants", expect.anything());
   });
 });
 
