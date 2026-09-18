@@ -146,6 +146,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- scripts/migrate-media-prefixes.ts::runDelete (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
 - <- server/web/routes/diagnostics.ts (calls, medium)
+- <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/routes/media.ts::keyFromUrl (calls, medium)
 - <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
@@ -154,6 +155,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/routes/diagnostics.ts (imports, medium)
+- <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
@@ -168,6 +170,7 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - shares_data_with <- scripts/backfill-image-variants.ts (high)
 - shares_data_with <- scripts/migrate-media-prefixes.ts (high)
 - shares_data_with <- server/web/routes/diagnostics.ts (high)
+- shares_data_with <- server/web/routes/exports.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
 - shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
@@ -199,6 +202,7 @@ Mutation callers must authorize full page prefixes. Source migration defaults co
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/r2-media-extended.test.ts
 - server/shared/__tests__/r2-media.test.ts
+- server/web/routes/__tests__/exports.test.ts
 - server/web/routes/__tests__/health.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts

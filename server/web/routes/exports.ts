@@ -15,6 +15,8 @@ import { QUEUES } from "../../shared/queue-policy.js";
 import { getServiceRoleClient } from "../services/supabase.js";
 import { getLogger } from "../../shared/logger.js";
 import { githubRepositoryNameSchema } from "../../shared/github-repository.js";
+import { mediaKeyFromPublicUrl } from "../../shared/r2-media.js";
+import { isRasterKey } from "../../shared/image-variants.js";
 // Type-only: the worker owns the export_jobs lifecycle, so the initial status
 // must come from its union rather than a bare string that can drift out of it.
 import type { JobStatus } from "../../worker/services/job-status.js";
@@ -60,7 +62,7 @@ router.post(
 
       const { data: page, error: pageError } = await supabase
         .from("pages_v2")
-        .select("github_repo_name")
+        .select("github_repo_name, hero_content")
         .eq("id", pageId)
         .single();
       if (pageError) {
@@ -96,6 +98,17 @@ router.post(
       catch (error) {
         await supabase.from("export_jobs").update({ status: "failed", error_message: "Could not enqueue publish", completed_at: new Date().toISOString() }).eq("id", jobId);
         throw error;
+      }
+
+      // Best-effort: give the logo its near-lossless pair on publish (the only
+      // path the renderer ever requests it for). Non-fatal — a missing/slow nl
+      // variant degrades to the Cloudflare-transform fallback (handleImgVariantError).
+      const heroContent = page.hero_content as { logo?: unknown } | null;
+      const logoUrl = typeof heroContent?.logo === "string" ? heroContent.logo : null;
+      const logoKey = logoUrl ? mediaKeyFromPublicUrl(logoUrl)?.split(/[?#]/)[0] ?? null : null;
+      if (logoKey && isRasterKey(logoKey)) {
+        try { await enqueue(QUEUES.generateImageVariants, { key: logoKey, pageId, userId, nearLossless: true }); }
+        catch (err) { getLogger().warn({ err, logoKey }, "failed to enqueue logo nl variants (non-fatal)"); }
       }
 
       getLogger().info({ jobId, pageId, userId }, "export job created");

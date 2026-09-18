@@ -366,7 +366,8 @@ if (!envResult.success) {
       // same queue (pg-boss fetches with SKIP LOCKED, so they process distinct jobs
       // and each keeps proper per-job retry semantics). Tunable via
       // VARIANT_WORKER_CONCURRENCY (default 1); clamped to [1, 16] since each worker
-      // holds a full-resolution image in memory while encoding ~12 WebP variants.
+      // holds a full-resolution image in memory while encoding ~14 lossy variants
+      // (up to 16 when a logo's near-lossless pair is requested).
       const variantConcurrency = Math.min(
         16,
         Math.max(1, Number(env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
@@ -381,7 +382,7 @@ if (!envResult.success) {
               await runWithLogger({ jobId: data.key, queue: QUEUES.generateImageVariants }, async () => {
                 getLogger().info({ key: data.key }, "processing generate-image-variants job");
                 try {
-                  await handleGenerateImageVariants(data.key);
+                  await handleGenerateImageVariants(data.key, { nearLossless: data.nearLossless === true });
                 } catch (err) {
                   getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
                   Sentry.captureException(err, { tags: { job: QUEUES.generateImageVariants, key: data.key } });

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-image-variants.ts",
-  "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
+  "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP + AVIF variant for EVERY lossy ladder rung (quality per webpQualityForWidth/avifQualityForWidth), each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Near-lossless `.nl.webp` copies at the small logo widths [400,800] are OPT-IN via the job's `nearLossless` flag (set only for logos, by the publish route) — NOT emitted for every image. Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "72dcec0f74ba",
+  "reviewed_hash": "69fdda6c8ca7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="72dcec0f74ba" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="69fdda6c8ca7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,14 +66,15 @@
   needed (contrast transcode-video, which overwrites in place and purges).
 - DECODE ONCE, ENCODE IN PARALLEL: `const base = sharp(body)` is decoded once
   and every rung encodes off `base.clone()` concurrently (`Promise.all`).
-  Re-decoding a multi-megapixel original per rung (21 encodes) was the dominant
+  Re-decoding a multi-megapixel original per rung (up to 16 encodes) was the dominant
   per-image cost; clone() shares the decode and the parallel encodes cut
   single-image time ~1.7× with BYTE-IDENTICAL output. A raw-buffer decode would
   be faster still but drops colour management and shifts the result (dssim ≈ 1e-3,
   same order as the CF-vs-ours delta) — DELIBERATELY avoided, do not "optimize"
   into it. `mediaObjectExists` checks and `putMediaObject` writes run in chunked
   batches of `IO_BATCH_SIZE` (6), NOT one unbounded `Promise.all`: a single image
-  plans up to 21 writes, and firing them all at once (× `VARIANT_WORKER_CONCURRENCY`
+  plans up to 16 writes (14 lossy + 2 near-lossless when requested), and firing
+  them all at once (× `VARIANT_WORKER_CONCURRENCY`
   pollers × replicas) saturated the R2 client's socket pool so new connections
   couldn't be dialed inside the connect timeout (smithy "did not establish a
   connection" TimeoutError). Keep the fan-out bounded. (Per-image parallelism raises
@@ -94,10 +95,13 @@
   post-downscale sharpen; full-size rungs (target == origWidth) are NOT sharpened,
   so an already-crisp original never haloes. 0.4 (not 0.6) was tuned against real
   photos — higher amplifies fabric/skin texture into encoder-costly noise.
-- ALSO emits near-lossless `.nl.webp` variants (WebP-only, no AVIF twin) at
-  `NEAR_LOSSLESS_WIDTHS` `[200,400,800]`
-  (`.webp({ nearLossless: true, quality: 80 })`) for crisp logos — same
-  idempotent-skip + origWidth cap. These use the `nl:{pixelWidth}` encodeKey.
+- Emits near-lossless `.nl.webp` variants (WebP-only, no AVIF twin) at
+  `NEAR_LOSSLESS_WIDTHS` `[400,800]` (`.webp({ nearLossless: true, quality: 80 })`)
+  for crisp logos ONLY when the job's `nearLossless` option is true. The publish
+  route (server/web/routes/exports.ts) sets it for the page's logo; the general
+  upload/migrate/backfill enqueue paths leave it off, so non-logo images never
+  emit nl (only the logo renderer requests those keys). Same idempotent-skip +
+  origWidth cap; these use the `nl:{pixelWidth}` encodeKey.
 - Idempotent: `mediaObjectExists` skips already-written variants, so pg-boss
   retries and the backfill script are cheap re-runs.
 - R2 errors (get/put) THROW so transient failures retry; but a PERMANENT failure

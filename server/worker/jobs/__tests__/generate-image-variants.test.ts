@@ -93,6 +93,9 @@ describe("handleGenerateImageVariants", () => {
     // Each lossy rung emits BOTH a WebP and an AVIF key.
     expect(writtenWidths()).toEqual(FULL_LADDER);
     expect(writtenAvifWidths()).toEqual(FULL_LADDER);
+    // Near-lossless is opt-in (logo publish path only) — the default call here
+    // writes none.
+    expect(writtenNlWidths()).toEqual([]);
     // Every write targets an append-form v2 variant key (extension kept), in the
     // lossy WebP (`.v2.webp`), lossy AVIF (`.v2.avif`), or near-lossless
     // (`.v2.nl.webp`) form, with the matching content type.
@@ -119,11 +122,11 @@ describe("handleGenerateImageVariants", () => {
     expect(avifCall?.[2]).toBe("image/avif");
   });
 
-  it("also writes near-lossless `.nl.webp` variants at the small logo widths", async () => {
+  it("also writes near-lossless `.nl.webp` variants at the small logo widths when requested", async () => {
     const body = await makeImage(1200, 800);
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
 
-    await handleGenerateImageVariants("uploads/logo.png");
+    await handleGenerateImageVariants("uploads/logo.png", { nearLossless: true });
 
     expect(writtenNlWidths()).toEqual(NL_WIDTHS);
     for (const w of NL_WIDTHS) {
@@ -295,7 +298,9 @@ describe("handleGenerateImageVariants", () => {
   // produced the "@smithy/node-http-handler … did not establish a connection"
   // TimeoutError under a bulk backfill. Uploads are now batched to IO_BATCH_SIZE
   // (6) so the concurrent PutObject fan-out is bounded (and r2-media adds a
-  // process-wide gate beneath that for cross-poller aggregate demand).
+  // process-wide gate beneath that for cross-poller aggregate demand). Pass
+  // `nearLossless: true` here to exercise the largest possible plan (16 writes)
+  // — that's what this test is bounding concurrency against.
   it("bounds the concurrent upload fan-out (never more than 6 in flight)", async () => {
     const body = await makeImage(4000, 2600); // full ladder → 16 writes
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
@@ -309,7 +314,7 @@ describe("handleGenerateImageVariants", () => {
       inFlight -= 1;
     });
 
-    await handleGenerateImageVariants("pages/abc/hero.jpg");
+    await handleGenerateImageVariants("pages/abc/hero.jpg", { nearLossless: true });
 
     // All 16 rungs were uploaded, but never more than a batch's worth at once.
     expect(putMediaObjectMock.mock.calls.length).toBe(16);

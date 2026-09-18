@@ -94,7 +94,7 @@ type EncodeKind = "webp" | "avif" | "nl";
  * Generate + upload WebP variants for the raster object at `key`. Idempotent and
  * safe to re-run. No-op for non-raster keys / SVG / GIF.
  */
-export async function handleGenerateImageVariants(key: string): Promise<void> {
+export async function handleGenerateImageVariants(key: string, opts: { nearLossless?: boolean } = {}): Promise<void> {
   if (!isRasterKey(key) || isVariantKey(key)) {
     getLogger().info({ key }, "skipping non-raster/variant key");
     return;
@@ -142,7 +142,7 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   }
 
   // Decode the source ONCE and encode every variant off `base.clone()` in
-  // PARALLEL. Re-decoding a multi-megapixel original per rung (21 encodes) was
+  // PARALLEL. Re-decoding a multi-megapixel original per rung (up to 16 encodes) was
   // the dominant per-image cost; sharing the decode via clone() + running the
   // encodes concurrently cuts single-image time ~1.7× with byte-identical output
   // (a raw-buffer decode would be faster still but drops colour management and
@@ -163,11 +163,12 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   };
 
   // Plan every write: EVERY lossy ladder rung as BOTH WebP (universal baseline)
-  // and AVIF (denser, offered first via the renderer's `<picture>`), PLUS a
-  // near-lossless WebP at the small logo widths. Never upscale — cap each encode
-  // at origWidth; rungs wider than the original collapse to the same targetWidth
-  // and share an `encodeKey`, so each distinct (kind, targetWidth, quality) is
-  // encoded ONCE and its buffer written to every rung key that maps to it.
+  // and AVIF (denser, offered first via the renderer's `<picture>`), PLUS, when
+  // requested, a near-lossless WebP at the small logo widths. Never upscale —
+  // cap each encode at origWidth; rungs wider than the original collapse to the
+  // same targetWidth and share an `encodeKey`, so each distinct (kind,
+  // targetWidth, quality) is encoded ONCE and its buffer written to every rung
+  // key that maps to it.
   interface PlannedWrite {
     variantKey: string;
     contentType: string;
@@ -194,21 +195,24 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
       targetWidth, kind: "avif", quality: avifQ,
     });
   }
-  for (const width of NEAR_LOSSLESS_WIDTHS) {
-    const targetWidth = Math.min(width, origWidth);
-    plan.push({
-      variantKey: variantKeyForKey(key, width, "nearLossless"),
-      contentType: "image/webp",
-      encodeKey: `nl:${String(targetWidth)}`,
-      targetWidth, kind: "nl", quality: 80,
-    });
+  if (opts.nearLossless === true) {
+    for (const width of NEAR_LOSSLESS_WIDTHS) {
+      const targetWidth = Math.min(width, origWidth);
+      plan.push({
+        variantKey: variantKeyForKey(key, width, "nearLossless"),
+        contentType: "image/webp",
+        encodeKey: `nl:${String(targetWidth)}`,
+        targetWidth, kind: "nl", quality: 80,
+      });
+    }
   }
 
-  // Cap simultaneous R2 round-trips per image. A single image plans up to 21
-  // writes; firing all their existence checks / uploads at once (unbounded
-  // Promise.all) — multiplied by VARIANT_WORKER_CONCURRENCY pollers × replicas —
-  // saturates the S3 client's socket pool, so new connections can't be dialed
-  // inside connectionTimeout ("@smithy/node-http-handler ... did not establish a
+  // Cap simultaneous R2 round-trips per image. A single image plans 14 lossy
+  // (7 widths × WebP+AVIF) writes, plus 2 more when near-lossless is requested;
+  // firing all their existence checks / uploads at once (unbounded Promise.all)
+  // — multiplied by VARIANT_WORKER_CONCURRENCY pollers × replicas — saturates
+  // the S3 client's socket pool, so new connections can't be dialed inside
+  // connectionTimeout ("@smithy/node-http-handler ... did not establish a
   // connection"). 6 keeps the fan-out socket-pool-friendly (same chunked-batch
   // idiom as ENCODE_BATCH_SIZE below and generate-export.ts's uploads).
   const IO_BATCH_SIZE = 6;
@@ -246,9 +250,10 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   // already-uploaded rungs are skipped on the next attempt (idempotent).
   //
   // Free each encoded buffer as soon as its LAST consumer has uploaded, so we
-  // don't pin all ~16 variant buffers of a full-res image until the whole upload
-  // loop finishes — the freed memory is what glibc (MALLOC_ARENA_MAX=2) returns
-  // to the OS. Deletion must be refcount-aware: several rungs can share one
+  // don't pin all ~14 variant buffers (16 when near-lossless is requested) of a
+  // full-res image until the whole upload loop finishes — the freed memory is
+  // what glibc (MALLOC_ARENA_MAX=2) returns to the OS. Deletion must be
+  // refcount-aware: several rungs can share one
   // encodeKey (widths > origWidth collapse to the same targetWidth), so a naive
   // delete-after-first-upload would drop a buffer a later rung still needs.
   const remaining = new Map<string, number>();
@@ -272,7 +277,7 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   }
 
   getLogger().info(
-    { key, origWidth, wrote: todo.length, skipped },
+    { key, origWidth, wrote: todo.length, skipped, nearLossless: opts.nearLossless === true },
     "generated image variants",
   );
 }
