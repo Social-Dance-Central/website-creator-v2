@@ -206,6 +206,7 @@ const BlogPost = ({
           bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
           bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
           bgImage={page.bottom_cta_bg_image}
+          bgFocal={page.bottom_cta_bg_focal}
         />
       )}
 

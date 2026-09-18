@@ -30,3 +30,11 @@ describe("getBackgroundStyle — gradient", () => {
     );
   });
 });
+
+describe("getBackgroundStyle — image", () => {
+  it("returns no inline style — the image is now a <BackgroundMedia> cover layer", () => {
+    // The old path stacked a black overlay + a center-cropped url() background;
+    // that mechanism is gone, so the image case yields an empty style object.
+    expect(getBackgroundStyle("image", undefined, undefined, undefined)).toEqual({});
+  });
+});

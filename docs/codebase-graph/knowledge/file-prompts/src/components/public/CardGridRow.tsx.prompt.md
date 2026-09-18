@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "d60ed5f212ce",
+  "reviewed_hash": "d748ef133786",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="d60ed5f212ce" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="d748ef133786" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/CardSpanHandle.tsx::CardSpanHandle (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
@@ -48,8 +49,6 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::blackOverlayGradient (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
@@ -57,6 +56,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isEmbedSection (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/CardSpanHandle.tsx (imports, medium)
 - -> src/components/public/SectionDivider.tsx (imports, medium)
 - -> src/components/public/SectionWrapper.tsx (imports, medium)
@@ -64,7 +64,6 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/alignment-classes.ts (imports, medium)
-- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/lib/public/section-spacing.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/lib/public/title-heading.ts (imports, medium)

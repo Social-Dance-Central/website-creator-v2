@@ -157,3 +157,17 @@ export const customDetailSchema = z.object({
 
 export const alignmentSchema = z.enum(["left", "center", "right"]).optional();
 export const blockAlignmentSchema = z.enum(["none", "left", "center", "right"]).optional();
+
+/**
+ * Normalized crop focus for a cover-fitted background image: `x`/`y` in 0–1,
+ * origin top-left (`{0.5,0.5}` = center). Applied as CSS `object-position` by the
+ * shared background renderer so the same point stays framed at any container
+ * aspect ratio (see src/lib/public/focal-point.ts). Optional everywhere — an
+ * unset value renders dead-center, identical to legacy images.
+ */
+export const focalPointSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  })
+  .optional();

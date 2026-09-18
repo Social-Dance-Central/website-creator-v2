@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { getGradientCss } from "@/hooks/public/use-public-styles";
+import { BackgroundMedia } from "./BackgroundMedia";
 import type { Section } from "@/types";
 
 interface BottomCTAProps {
@@ -23,6 +24,8 @@ interface BottomCTAProps {
   bgGradientStart?: string;
   bgGradientEnd?: string;
   bgImage?: string;
+  /** Focal point for the CTA background image (object-position anchor). */
+  bgFocal?: unknown;
   /** Resolved primary color string */
   primaryColor: string;
   /** Resolved button text color */
@@ -100,17 +103,15 @@ function getBackgroundStyle(
   bgColor?: string,
   bgGradientStart?: string,
   bgGradientEnd?: string,
-  bgImage?: string,
 ): React.CSSProperties {
   switch (bgType) {
     case "solid":
       return { backgroundColor: bgColor };
     case "gradient":
       return { background: `linear-gradient(135deg, ${bgGradientStart ?? "var(--primary)"}, ${bgGradientEnd ?? "var(--accent)"})` };
+    // The image background is now a shared <BackgroundMedia> cover layer (anchored
+    // by the stored focal point), not an inline CSS background-image.
     case "image":
-      return bgImage
-        ? { backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center" }
-        : {};
     default:
       return {};
   }
@@ -128,6 +129,7 @@ export function BottomCTA({
   bgGradientStart = "var(--primary)",
   bgGradientEnd = "var(--accent)",
   bgImage,
+  bgFocal,
   primaryColor,
   buttonTextColor = "#FFFFFF",
   animationType = "pulse-glow",
@@ -138,7 +140,7 @@ export function BottomCTA({
   onCTAClick,
 }: BottomCTAProps) {
   const needsLightText = bgType === "solid" || bgType === "gradient" || bgType === "image";
-  const bgStyle = getBackgroundStyle(bgType, bgColor, bgGradientStart, bgGradientEnd, bgImage);
+  const bgStyle = getBackgroundStyle(bgType, bgColor, bgGradientStart, bgGradientEnd);
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd, gradientDirection);
   // secondary → base Button theme variant; every other style keeps "default"
   // and gets its look from the inline btnStyle (mirrors CtaButton).
@@ -152,11 +154,11 @@ export function BottomCTA({
 
   return (
     <section
-      className={`py-20 px-6 text-center relative ${needsLightText ? "text-white" : ""}`}
+      className={`py-20 px-6 text-center relative overflow-hidden ${needsLightText ? "text-white" : ""}`}
       style={bgStyle}
     >
       {bgType === "image" && bgImage && (
-        <div className="absolute inset-0 bg-black/50" />
+        <BackgroundMedia image={bgImage} focal={bgFocal} overlayOpacity={50} />
       )}
       <div className="container mx-auto max-w-2xl relative z-10">
         <h2 className="text-3xl md:text-4xl font-bold mb-6">{heading}</h2>

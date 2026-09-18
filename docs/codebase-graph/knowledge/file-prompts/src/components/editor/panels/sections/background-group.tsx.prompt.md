@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/background-group.tsx",
   "purpose": "Builds DetailView's Background / Background (line) PanelGroup.",
   "confidence": "verified",
-  "reviewed_hash": "530078251123",
+  "reviewed_hash": "196530ce8f8b",
   "symbols": {
     "buildBackgroundGroup": {
       "purpose": "Builds DetailView's Background / Background (line) PanelGroup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/background-group.tsx" language="tsx" blast_radius="medium" current_hash="530078251123" review_status="verified">
+<file_context path="src/components/editor/panels/sections/background-group.tsx" language="tsx" blast_radius="medium" current_hash="196530ce8f8b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

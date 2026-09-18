@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "b1f2009b28aa",
+  "reviewed_hash": "f0eb63fbe228",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="b1f2009b28aa" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="f0eb63fbe228" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,6 +54,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::toDateInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/FocalPointPicker.tsx::FocalPointPicker (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
@@ -77,6 +78,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/FocalPointPicker.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
@@ -85,9 +87,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/contexts/EditorLanguageContext.tsx (imports, medium)
-- -> src/hooks/public/use-effective-colors.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

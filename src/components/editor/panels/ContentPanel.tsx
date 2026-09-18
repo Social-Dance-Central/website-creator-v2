@@ -29,6 +29,7 @@ import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeUpload } from "@/components/editor/shared/ChromeUpload";
+import { FocalPointPicker } from "@/components/editor/shared/FocalPointPicker";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
@@ -353,6 +354,13 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             help="JPEG, PNG, WebP, GIF or SVG · up to 5 MB"
             uploading={uploading === "main"}
           />
+          {page.hero_image && (
+            <FocalPointPicker
+              image={page.hero_image}
+              value={page.hero_image_focal}
+              onChange={(f) => { up({ hero_image_focal: f }); }}
+            />
+          )}
           <ChromeUpload
             label="Hero image (mobile)"
             value={page.hero_image_mobile ?? ""}
@@ -361,6 +369,14 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             help="Optional · used below 768px, falls back to the main image"
             uploading={uploading === "mobile"}
           />
+          {page.hero_image_mobile && (
+            <FocalPointPicker
+              label="Focus point (mobile)"
+              image={page.hero_image_mobile}
+              value={page.hero_image_mobile_focal}
+              onChange={(f) => { up({ hero_image_mobile_focal: f }); }}
+            />
+          )}
         </>
       )}
 

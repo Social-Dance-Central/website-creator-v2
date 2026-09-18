@@ -26,6 +26,7 @@ import {
   videoContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
+import { focalPointSchema } from "./common";
 
 export const sectionTypeSchema = z.enum([
   "about",
@@ -98,9 +99,14 @@ const baseSectionFields = {
   gradient_start: z.string().optional(),
   gradient_end: z.string().optional(),
   background_image: z.string().optional(),
+  /** Crop focus for background_image (0–1, top-left origin). Unset → center.
+   *  Stored in the section `design` jsonb. */
+  background_image_focal: focalPointSchema,
   /** Optional mobile line-background image — renders instead of background_image
    *  below 768px. Stored in the section `design` jsonb (bg_value holds only one URL). */
   background_image_mobile: z.string().optional(),
+  /** Crop focus for background_image_mobile (0–1, top-left origin). Unset → center. */
+  background_image_mobile_focal: focalPointSchema,
   background_video: z.string().optional(),
   overlay_opacity: z.number().optional(),
   // Card background — paints the card box only (independent of the section/line
@@ -111,6 +117,8 @@ const baseSectionFields = {
   card_gradient_start: z.string().optional(),
   card_gradient_end: z.string().optional(),
   card_background_image: z.string().optional(),
+  /** Crop focus for card_background_image (0–1, top-left origin). Unset → center. */
+  card_background_image_focal: focalPointSchema,
   card_background_video: z.string().optional(),
   card_overlay_opacity: z.number().optional(),
   /** Transparent card: hide the border AND the shadow/glow effect (keeps the

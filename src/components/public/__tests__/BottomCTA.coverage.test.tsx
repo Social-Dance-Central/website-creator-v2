@@ -86,20 +86,27 @@ describe("BottomCTA — background styles", () => {
     expect(section.style.background).toContain("linear-gradient");
   });
 
-  it("applies a background image when bgType=image and bgImage is provided", () => {
+  it("renders a BackgroundMedia cover <img> when bgType=image and bgImage is provided", () => {
     const { container } = render(
       <BottomCTA
         label="Join"
         primaryColor="#3b82f6"
         bgType="image"
         bgImage="https://example.com/bg.jpg"
+        bgFocal={{ x: 0.2, y: 0.9 }}
       />,
     );
+    // The image is now a shared cover-image layer (<img object-cover>) anchored by
+    // the stored focal point, not an inline CSS background-image on the <section>.
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src")).toContain("example.com/bg.jpg");
+    expect(img?.className).toContain("object-cover");
+    expect(img?.style.objectPosition).toBe("20% 90%");
     const section = container.querySelector("section") as HTMLElement;
-    expect(section.style.backgroundImage).toContain("example.com/bg.jpg");
+    expect(section.style.backgroundImage).not.toContain("example.com/bg.jpg");
   });
 
-  it("renders an overlay div when bgType=image and bgImage is set", () => {
+  it("renders the dark overlay when bgType=image and bgImage is set", () => {
     const { container } = render(
       <BottomCTA
         label="Join"
@@ -108,8 +115,11 @@ describe("BottomCTA — background styles", () => {
         bgImage="https://example.com/bg.jpg"
       />,
     );
-    // The overlay is absolute bg-black/50
-    expect(container.querySelector(".bg-black\\/50")).not.toBeNull();
+    // BackgroundMedia paints a 50% black overlay div (opacity 0.5) over the image.
+    const overlay = Array.from(container.querySelectorAll("div")).find(
+      (d) => d.style.opacity === "0.5",
+    );
+    expect(overlay).toBeTruthy();
   });
 
   it("does not render an overlay div when bgType=image but bgImage is absent", () => {

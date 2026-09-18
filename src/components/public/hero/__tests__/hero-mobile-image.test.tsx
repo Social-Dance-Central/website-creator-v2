@@ -42,18 +42,22 @@ function renderHero(props: Partial<Parameters<typeof HeroBackground>[0]> = {}) {
 }
 
 describe("HeroBackground — mobile image", () => {
-  it("swaps in the mobile image via a <picture> <source media> below 768px", () => {
+  it("swaps in the mobile image via a second stacked <img> below 768px (each with its own focal)", () => {
     const { container } = renderHero({
       effectiveHeroImageMobile: "https://cdn.example/mobile.jpg",
     });
-    // Desktop image is the <picture> <img> fallback.
-    expect(container.querySelector("picture > img")?.getAttribute("src")).toBe(
-      "https://cdn.example/desktop.jpg",
-    );
-    // Mobile override is a scoped <source media> (no JS, no <style>).
-    const source = container.querySelector("picture > source");
-    expect(source?.getAttribute("media")).toBe("(max-width: 767.98px)");
-    expect(source?.getAttribute("srcset")).toBe("https://cdn.example/mobile.jpg");
+    const imgs = container.querySelectorAll("img");
+    // Two stacked layers: desktop (≥ md) + mobile (< md). A single <picture>
+    // <source media> can only swap the src, not the <img>'s object-position, so
+    // each breakpoint gets its own <img> to carry an independent focal crop.
+    expect(imgs).toHaveLength(2);
+    const desktop = imgs[0]!;
+    const mobile = imgs[1]!;
+    expect(desktop.getAttribute("src")).toBe("https://cdn.example/desktop.jpg");
+    expect(desktop.className).toContain("hidden md:block");
+    expect(mobile.getAttribute("src")).toBe("https://cdn.example/mobile.jpg");
+    expect(mobile.className).toContain("block md:hidden");
+    // No JS, no injected <style> — the swap is pure Tailwind visibility.
     expect(container.querySelector("style")).toBeNull();
   });
 

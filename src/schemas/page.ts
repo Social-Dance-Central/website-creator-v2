@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from "./section";
-import { socialLinkSchema, footerLinkSchema } from "./common";
+import { socialLinkSchema, footerLinkSchema, focalPointSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
 
@@ -30,8 +30,12 @@ export const pageSchema = z.object({
   favicon: z.string().optional(),
   banner: z.string().optional(),
   hero_image: z.string().optional(),
+  /** Crop focus for hero_image (0–1, top-left origin). Unset → center. */
+  hero_image_focal: focalPointSchema,
   /** Optional mobile hero image — renders instead of hero_image below 768px. */
   hero_image_mobile: z.string().optional(),
+  /** Crop focus for hero_image_mobile (0–1, top-left origin). Unset → center. */
+  hero_image_mobile_focal: focalPointSchema,
   hero_video: z.string().optional(),
   hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),
@@ -131,6 +135,8 @@ export const pageSchema = z.object({
   bottom_cta_bg_gradient_start: z.string().optional(),
   bottom_cta_bg_gradient_end: z.string().optional(),
   bottom_cta_bg_image: z.string().optional(),
+  /** Crop focus for bottom_cta_bg_image (0–1, top-left origin). Unset → center. */
+  bottom_cta_bg_focal: focalPointSchema,
   bottom_cta_all_pages: z.boolean().optional(),
 
   // Floating CTA

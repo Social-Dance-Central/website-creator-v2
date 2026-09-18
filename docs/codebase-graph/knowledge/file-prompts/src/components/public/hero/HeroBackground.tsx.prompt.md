@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay), video with overlay, or gradient fallback.",
   "confidence": "verified",
-  "reviewed_hash": "ae5fd975c76c",
+  "reviewed_hash": "a07d269e73f5",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="ae5fd975c76c" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="a07d269e73f5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,16 +34,14 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
-- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/image-cdn.ts (imports, medium)
-- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
