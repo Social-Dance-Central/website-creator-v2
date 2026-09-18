@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-props.ts",
   "purpose": "Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.",
   "confidence": "verified",
-  "reviewed_hash": "fcb2316fd4f3",
+  "reviewed_hash": "f1c6bc33b134",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="fcb2316fd4f3" review_status="verified">
+<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="f1c6bc33b134" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

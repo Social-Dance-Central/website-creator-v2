@@ -169,7 +169,8 @@ export interface RpcFullPage {
 /** Flat `Page` fields packed into the `pages_v2.hero_content` jsonb. */
 export const HERO_CONTENT_FIELDS = [
   "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-  "logo", "favicon", "banner", "hero_image", "hero_image_mobile", "hero_video",
+  "logo", "favicon", "banner", "hero_image", "hero_image_focal",
+  "hero_image_mobile", "hero_image_mobile_focal", "hero_video",
   "hero_image_alt", "hero_background_type", "hero_height",
   "show_hero_scroll_indicator", "hero_scroll_icon",
   "show_media_card", "show_hero_logo", "show_hero_title", "show_hero_tagline",
@@ -196,7 +197,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
   "bottom_cta_style", "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
   "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
-  "bottom_cta_bg_image", "bottom_cta_all_pages",
+  "bottom_cta_bg_image", "bottom_cta_bg_focal", "bottom_cta_all_pages",
   "show_floating_cta", "floating_cta_label", "floating_cta_target",
   "floating_cta_type", "floating_cta_style", "floating_cta_all_pages",
   "business_name", "business_tagline", "business_description", "business_email",
@@ -242,14 +243,18 @@ export const SECTION_DESIGN_FIELDS = [
   "gradient_start",
   "gradient_end",
   "overlay_opacity",
+  // Crop focus for the line background image (bg_value); rides in design jsonb.
+  "background_image_focal",
   // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
   "background_image_mobile",
+  "background_image_mobile_focal",
   // Card background (paints the card box; the line background stays in bg_type/bg_value).
   "card_background_type",
   "card_background_color",
   "card_gradient_start",
   "card_gradient_end",
   "card_background_image",
+  "card_background_image_focal",
   "card_background_video",
   "card_overlay_opacity",
   "card_hide_border",

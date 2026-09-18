@@ -6,7 +6,7 @@
   "path": "src/components/public/BottomCTA.tsx",
   "purpose": "Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.",
   "confidence": "verified",
-  "reviewed_hash": "dcc45c776d41",
+  "reviewed_hash": "e7b12d4d9944",
   "symbols": {
     "BottomCTA": {
       "purpose": "Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BottomCTA.tsx" language="tsx" blast_radius="medium" current_hash="dcc45c776d41" review_status="verified">
+<file_context path="src/components/public/BottomCTA.tsx" language="tsx" blast_radius="medium" current_hash="e7b12d4d9944" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,10 +50,12 @@ Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null 
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)

@@ -22,6 +22,8 @@ import { DividerSelector } from "./DividerSelector";
 import { FieldRow } from "./FieldRow";
 import { ChromeSlider } from "./ChromeSlider";
 import { PanelEyebrow } from "./PanelGroup";
+import { FocalPointPicker } from "./FocalPointPicker";
+import { focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
 type DividerType =
@@ -43,8 +45,12 @@ interface SectionBackgroundEditorProps {
   gradientStartDefault?: string;
   gradientEndDefault?: string;
   backgroundImage?: string;
+  /** Crop focus for the background image (0–1). Unset → center. */
+  backgroundImageFocal?: FocalPoint;
   /** Optional mobile background image — shown below 768px, falls back to the main image. */
   backgroundImageMobile?: string;
+  /** Crop focus for the mobile background image (0–1). Unset → center. */
+  backgroundImageMobileFocal?: FocalPoint;
   backgroundVideo?: string;
   overlayOpacity?: number;
   pageId?: string;
@@ -71,7 +77,9 @@ export function SectionBackgroundEditor({
   gradientStartDefault = EDITOR_GRADIENT_DEFAULTS.start,
   gradientEndDefault = EDITOR_GRADIENT_DEFAULTS.end,
   backgroundImage,
+  backgroundImageFocal,
   backgroundImageMobile,
+  backgroundImageMobileFocal,
   backgroundVideo,
   overlayOpacity = 50,
   pageId,
@@ -155,6 +163,14 @@ export function SectionBackgroundEditor({
             pageId={pageId}
           />
 
+          {backgroundImage && (
+            <FocalPointPicker
+              image={backgroundImage}
+              value={backgroundImageFocal}
+              onChange={(f) => { onChange({ background_image_focal: f }); }}
+            />
+          )}
+
           <ImageUpload
             label="Background image (mobile)"
             value={backgroundImageMobile}
@@ -164,6 +180,15 @@ export function SectionBackgroundEditor({
           <p className="text-xs text-chrome-ink-3">
             Optional. Shown below 768px; falls back to the main image.
           </p>
+
+          {backgroundImageMobile && (
+            <FocalPointPicker
+              label="Focus point (mobile)"
+              image={backgroundImageMobile}
+              value={backgroundImageMobileFocal}
+              onChange={(f) => { onChange({ background_image_mobile_focal: f }); }}
+            />
+          )}
 
           <div className="space-y-3">
             <ChromeSlider
@@ -184,7 +209,7 @@ export function SectionBackgroundEditor({
                 style={{
                   backgroundImage: `url(${backgroundImage})`,
                   backgroundSize: "cover",
-                  backgroundPosition: "center",
+                  backgroundPosition: focalToObjectPosition(backgroundImageFocal),
                 }}
               >
                 <div

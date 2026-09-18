@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "cea6ef7d6fb2",
+  "reviewed_hash": "bd3671553975",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="cea6ef7d6fb2" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="bd3671553975" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@ Purely controlled — no local state. The five background types are: default (tr
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/FocalPointPicker.tsx::FocalPointPicker (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
@@ -47,16 +48,19 @@ Purely controlled — no local state. The five background types are: default (tr
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/public/focal-point.ts::focalToObjectPosition (calls, medium)
 - -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/DividerSelector.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/FocalPointPicker.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/editor/color-presets.ts (imports, medium)
+- -> src/lib/public/focal-point.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

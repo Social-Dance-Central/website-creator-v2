@@ -33,6 +33,7 @@ export function buildCardBackgroundGroup({
         gradientStartDefault={toHexDefault(effectiveColors.primary)}
         gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
         backgroundImage={section.card_background_image}
+        backgroundImageFocal={section.card_background_image_focal}
         backgroundVideo={section.card_background_video}
         overlayOpacity={section.card_overlay_opacity}
         hideBorder={section.card_hide_border}

@@ -2,8 +2,7 @@ import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
-import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
-import { cdnPictureSources, handleImgVariantError } from "@/lib/public/image-cdn";
+import { BackgroundMedia } from "@/components/public/BackgroundMedia";
 
 /** Candidate widths for the full-bleed hero, snapped onto the variant ladder. */
 const HERO_WIDTHS = [1200, 1600, 2048, 2560];
@@ -11,7 +10,7 @@ const HERO_WIDTHS = [1200, 1600, 2048, 2560];
 interface HeroBackgroundProps {
   page: Page;
   effectiveHeroImage: string;
-  /** Optional mobile hero image — swaps in below 768px via a <picture> <source media>. */
+  /** Optional mobile hero image — swaps in below the `md` breakpoint. */
   effectiveHeroImageMobile?: string;
   effectiveColorHeroOverlay: string;
   effectiveColorPrimary: string;
@@ -29,103 +28,36 @@ export function HeroBackground({
   getGradientStyle,
 }: HeroBackgroundProps) {
   const bgType = page.hero_background_type ?? "image";
-  // Serve the hero from the same precomputed AVIF/WebP variants + onError
-  // fallback chain (`handleImgVariantError`: variant → CF transform → raw
-  // original) that every other <img> uses, by rendering the hero as a real
-  // <picture>/<img> instead of a CSS background-image. This drops the hero's
-  // sole dependency on the Cloudflare runtime transform: a missing variant now
-  // degrades gracefully via onError rather than blanking the banner.
-  const heroSources = effectiveHeroImage
-    ? cdnPictureSources(effectiveHeroImage, {
-        widths: HERO_WIDTHS,
-        displayWidth: 2560,
-        sizes: "100vw",
-      })
-    : null;
-  // Optional mobile variant, swapped in below 768px via a <source media> (no JS).
-  const heroMobileSources = effectiveHeroImageMobile
-    ? cdnPictureSources(effectiveHeroImageMobile, {
-        widths: HERO_WIDTHS,
-        displayWidth: 2560,
-        sizes: "100vw",
-      })
-    : null;
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
   // non-faststart file on iOS), fall back to the gradient background. The latch
   // is per-URL, so replacing the video retries without a reload.
   const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
 
-  const overlayOpacity = (page.hero_overlay_opacity ?? 50) / 100;
+  const overlayOpacity = page.hero_overlay_opacity ?? 50;
+  const heroBlur = page.hero_blur ?? 0;
 
   return (
     <>
-      {/* Image background. A real <picture>/<img> (not a CSS background-image)
-          so it reuses the precomputed-variant srcset + onError fallback and is
-          discoverable by the browser's preload scanner. When a mobile variant
-          is set, its <source media> wins below 768px — no JS, no flash. */}
-      {bgType === "image" && effectiveHeroImage && heroSources && (
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={{
-            backgroundColor: "#1a0a2e",
-            transform: "scale(1.1)",
-            filter: `blur(${String(page.hero_blur ?? 0)}px)`,
-          }}
-        >
-          <picture>
-            {heroMobileSources?.avif && (
-              <source
-                media={`(max-width: ${MOBILE_MAX})`}
-                type="image/avif"
-                srcSet={heroMobileSources.avif}
-                sizes="100vw"
-              />
-            )}
-            {heroMobileSources?.webp && (
-              <source
-                media={`(max-width: ${MOBILE_MAX})`}
-                type="image/webp"
-                srcSet={heroMobileSources.webp}
-                sizes="100vw"
-              />
-            )}
-            {/* Plain mobile source (no type) guarantees the swap even for
-                non-media / non-raster URLs that have no AVIF/WebP variants. */}
-            {heroMobileSources && (
-              <source
-                media={`(max-width: ${MOBILE_MAX})`}
-                srcSet={heroMobileSources.imgSrc}
-                sizes="100vw"
-              />
-            )}
-            {heroSources.avif && (
-              <source type="image/avif" srcSet={heroSources.avif} sizes="100vw" />
-            )}
-            {heroSources.webp && (
-              <source type="image/webp" srcSet={heroSources.webp} sizes="100vw" />
-            )}
-            <img
-              src={heroSources.imgSrc}
-              sizes="100vw"
-              alt=""
-              aria-hidden="true"
-              onError={handleImgVariantError(effectiveHeroImage)}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </picture>
-        </div>
-      )}
-
-      {/* Image overlay */}
+      {/* Image background — the shared cover-image layer. Its crop is anchored by
+          the stored focal point (object-position), so the editor preview and the
+          published site frame the same feature at any viewport width. The ~1.1×
+          zoom is applied only when the image is blurred (it exists solely to hide
+          the blurred edges). */}
       {bgType === "image" && effectiveHeroImage && (
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundColor: effectiveColorHeroOverlay,
-            opacity: overlayOpacity,
-          }}
+        <BackgroundMedia
+          image={effectiveHeroImage}
+          imageMobile={effectiveHeroImageMobile}
+          focal={page.hero_image_focal}
+          focalMobile={page.hero_image_mobile_focal}
+          overlayOpacity={overlayOpacity}
+          overlayColor={effectiveColorHeroOverlay}
+          blur={heroBlur}
+          zoom={heroBlur > 0}
+          widths={HERO_WIDTHS}
+          displayWidth={2560}
+          sizes="100vw"
+          eager
+          placeholderColor="#1a0a2e"
         />
       )}
 
@@ -149,7 +81,10 @@ export function HeroBackground({
         <>
           <div
             className="absolute inset-0 overflow-hidden"
-            style={{ transform: "scale(1.1)", filter: `blur(${String(page.hero_blur ?? 0)}px)` }}
+            style={{
+              ...(heroBlur > 0 ? { transform: "scale(1.1)" } : {}),
+              ...(heroBlur > 0 ? { filter: `blur(${String(heroBlur)}px)` } : {}),
+            }}
           >
             <FallbackVideo
               src={page.hero_video}
@@ -161,7 +96,7 @@ export function HeroBackground({
             className="absolute inset-0"
             style={{
               backgroundColor: effectiveColorHeroOverlay,
-              opacity: overlayOpacity,
+              opacity: overlayOpacity / 100,
             }}
           />
         </>

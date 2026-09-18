@@ -163,8 +163,8 @@ describe("CardGridRow — subtitle rendering", () => {
 // ---------------------------------------------------------------------------
 // Tests — shared band mobile background image
 // ---------------------------------------------------------------------------
-describe("CardGridRow — band mobile background", () => {
-  it("emits a scoped media query for the shared band below 768px", () => {
+describe("CardGridRow — shared band image", () => {
+  it("draws the shared band with a BackgroundMedia cover <img> (desktop + mobile layers)", () => {
     const { container } = render(
       <CardGridRow
         {...DEFAULT_PROPS}
@@ -173,21 +173,24 @@ describe("CardGridRow — band mobile background", () => {
             background_type: "image",
             background_image: "https://cdn.example/desktop.jpg",
             background_image_mobile: "https://cdn.example/mobile.jpg",
+            background_image_focal: { x: 0.3, y: 0.6 },
             overlay_opacity: 40,
           }),
         ]}
       />,
     );
-    const band = container.querySelector("#card-grid-band-s1");
-    expect(band).not.toBeNull();
-    expect(band?.getAttribute("style")).toContain("https://cdn.example/desktop.jpg");
-    const style = container.querySelector("style");
-    expect(style?.textContent).toContain("@media (max-width: 767.98px)");
-    expect(style?.textContent).toContain("#card-grid-band-s1{");
-    expect(style?.textContent).toContain('url("https://cdn.example/mobile.jpg")');
+    const imgs = container.querySelectorAll("img");
+    expect(imgs).toHaveLength(2);
+    // Desktop layer anchored by the stored focal point.
+    expect(imgs[0]?.getAttribute("src")).toContain("https://cdn.example/desktop.jpg");
+    expect(imgs[0]?.className).toContain("hidden md:block");
+    expect(imgs[0]?.style.objectPosition).toBe("30% 60%");
+    // Mobile layer swaps in below md.
+    expect(imgs[1]?.getAttribute("src")).toContain("https://cdn.example/mobile.jpg");
+    expect(imgs[1]?.className).toContain("block md:hidden");
   });
 
-  it("emits no band <style> when no mobile image is set", () => {
+  it("renders a single band cover <img> when no mobile image is set", () => {
     const { container } = render(
       <CardGridRow
         {...DEFAULT_PROPS}
@@ -199,7 +202,7 @@ describe("CardGridRow — band mobile background", () => {
         ]}
       />,
     );
-    expect(container.querySelector("style")).toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(1);
   });
 });
 

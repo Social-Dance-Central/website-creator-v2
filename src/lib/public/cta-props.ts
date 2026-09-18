@@ -43,6 +43,7 @@ export interface BottomCtaProps extends SharedCtaProps {
   bgGradientStart: string;
   bgGradientEnd: string;
   bgImage: string | undefined;
+  bgFocal: unknown;
 }
 
 export type FloatingCtaProps = SharedCtaProps;
@@ -96,6 +97,7 @@ export function buildBottomCtaProps(
     bgGradientStart: page.bottom_cta_bg_gradient_start || "var(--primary)",
     bgGradientEnd: page.bottom_cta_bg_gradient_end || "var(--accent)",
     bgImage: page.bottom_cta_bg_image,
+    bgFocal: page.bottom_cta_bg_focal,
     ...buttonProps(page, colors, styleSettings, page.bottom_cta_style, styleSettings.bottomCtaAnimationType),
   };
 }
