@@ -490,6 +490,21 @@
   white-space: pre-wrap;
 }
 
+/* An empty paragraph is a user's blank line. Tiptap's getHTML() serializes it as a
+   bare <p></p> — no text node, no <br> — so on the published page it collapses to
+   zero height (a trailing one also loses its margin via [&>*:last-child]:mb-0),
+   silently dropping the blank lines the author typed. Give it one line box so the
+   rendered/exported output matches the editor, where ProseMirror shows the same empty
+   paragraph full-height via its trailing-break <br> decoration (which is NOT part of
+   getHTML() output). In the editor DOM that decoration <br> makes the paragraph
+   non-`:empty`, so this rule never matches there and can't double the height — it only
+   affects rendered/published/exported HTML. Excludes html-block embeds, matching the
+   whitespace rule above. index.css is exported verbatim, so preview, publish, and
+   exported static sites all get this. */
+.rich-text p:empty:not(.html-block-content *)::before {
+  content: "\00a0"; /* non-breaking space — occupies one line box, renders blank */
+}
+
 /* Editor parity (WYSIWYG): show the same spacing while typing. .ProseMirror only
    ever applies to the live editor, never to exports. */
 .ProseMirror :where(p, li, h1, h2, h3, h4, h5, h6, blockquote) {
