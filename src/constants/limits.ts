@@ -2,9 +2,22 @@
  * @file limits.ts
  * @description Shared numeric limits for the editor, the export pipeline and the
  * server. Every constant here must have a consumer — an unused "limit" reads as
- * an enforced rule that isn't (MAX_SECTIONS, MAX_BLOG_POSTS, SAVE_DEBOUNCE_MS and
+ * an enforced rule that isn't (MAX_BLOG_POSTS, SAVE_DEBOUNCE_MS and
  * BACKUP_RECOVERY_THRESHOLD_MS were exactly that, and were removed).
  */
+
+/**
+ * Backstop ceiling on sections per page. A page's editor state syncs as a single
+ * collab Y.Doc frame (websocket cap, see server/collab/collab-server.ts) and
+ * saves as one RPC payload; an unbounded section list silently blows past those
+ * limits and the page can no longer save. The primary defence is import
+ * de-duplication (dedupeImportedSections); this cap is a last-resort guard
+ * enforced at the section-import boundary
+ * (src/components/editor/panels/sections/use-section-list-actions.ts). Set well
+ * above the largest legitimate page (the biggest real site aggregates ~1.9k
+ * sections) so it only trips on genuine runaway duplication.
+ */
+export const MAX_SECTIONS = 5000;
 
 /** Undo/redo depth kept by the zundo temporal store (src/store/editor-store.ts). */
 export const MAX_HISTORY = 30;

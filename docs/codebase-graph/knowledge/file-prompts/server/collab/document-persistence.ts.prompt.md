@@ -6,7 +6,7 @@
   "path": "server/collab/document-persistence.ts",
   "purpose": "Server-side Y.Doc durability and normalized-row hydration with monotonic schema upgrades, exact-byte migration CAS, and database-enforced epoch/schema write fences.",
   "confidence": "verified",
-  "reviewed_hash": "98f0ffe8385b",
+  "reviewed_hash": "9df3bd222df3",
   "symbols": {
     "assertValidPageId": {
       "purpose": "Reject a non-UUID pageId before any service-role query — defense-in-depth (the collab server's onAuthenticate already UUID-validates the room name) for these exported functions being callable from a future entry point without that gate.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="98f0ffe8385b" review_status="verified">
+<file_context path="server/collab/document-persistence.ts" language="ts" blast_radius="medium" current_hash="9df3bd222df3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

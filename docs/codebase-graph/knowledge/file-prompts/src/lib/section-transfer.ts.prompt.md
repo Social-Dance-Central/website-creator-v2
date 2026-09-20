@@ -6,8 +6,12 @@
   "path": "src/lib/section-transfer.ts",
   "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
   "confidence": "verified",
-  "reviewed_hash": "d3b72c23ce40",
+  "reviewed_hash": "a1def564f7e5",
   "symbols": {
+    "dedupeImportedSections": {
+      "purpose": "Drop imported sections whose content already exists on the page (and within the batch).",
+      "confidence": "verified"
+    },
     "exportSectionsToJson": {
       "purpose": "fn",
       "confidence": "verified"
@@ -32,6 +36,10 @@
       "purpose": "fn",
       "confidence": "verified"
     },
+    "sectionContentKey": {
+      "purpose": "Stable content fingerprint of a section (excludes id/sort_order/reference fields) for de-dup.",
+      "confidence": "verified"
+    },
     "SectionExportPayload": {
       "purpose": "interface",
       "confidence": "verified"
@@ -43,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="d3b72c23ce40" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="a1def564f7e5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +61,9 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] exportSectionsToJson (exported) — fn [verified]
+- [fn] sortDeep — Recursively sort object keys so equal structures normalize identically. [docstring]
+- [fn] sectionContentKey (exported) — Stable content fingerprint of a section (excludes id/sort_order/reference fields) for de-dup. [verified]
+- [fn] dedupeImportedSections (exported) — Drop imported sections whose content already exists on the page (and within the batch). [verified]
 - [fn] idToString — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
 - [fn] remapReferences (exported) — fn [verified]
 - [fn] remapReferencesWithIdMap (exported) — fn [verified]
@@ -103,6 +114,7 @@
 - Validation: each section is run through `parseSection` (Zod schema); any failure collects an error message and throws a single combined Error after processing all sections.
 - `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
 - Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).
+- De-dup: `sectionContentKey` is a stable fingerprint over a section's content EXCLUDING `id`, `sort_order`, and reference fields (`hidden_parent_id`, `parent_section_id`) — those are regenerated on every import so they must not defeat matching. `dedupeImportedSections` uses it to drop imported sections already present on the page and collapse duplicates within the batch; the Sections-tab importer ADDS sections, so this guard is what stops a re-import of the same page from ballooning the list. (The full-page importer replaces, so it doesn't need this.)
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

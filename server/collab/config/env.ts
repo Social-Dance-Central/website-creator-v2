@@ -48,7 +48,23 @@ const rawEnvSchema = z
 
     // Deadline for each auth/load/persist/project data-plane operation. A hung
     // upstream must not wedge the per-page serializer or graceful shutdown.
-    COLLAB_OPERATION_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
+    // Raised to 30s so a large page (many sections) can finish its persist +
+    // normalized projection without the AbortSignal firing and silently leaving
+    // pages_v2 stale (see the balloon incident on the Terra Livre page).
+    COLLAB_OPERATION_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
+
+    // Max size (bytes) of a single inbound websocket frame. The initial full
+    // Y.Doc sync of a large page arrives as one frame; if it exceeds this the
+    // `ws` library rejects it and closes the socket (code 1009) BEFORE the doc is
+    // ever persisted — the editor just shows "Offline — reconnecting" and the
+    // page silently cannot save. Default 16MB gives ample headroom over the
+    // biggest legitimate pages. NOTE: any upstream proxy (Cloudflare) imposes its
+    // own websocket message ceiling; keep this at or below it.
+    COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(16 * 1024 * 1024),
 
     // CORS allow-list for the browser-facing POST /api/flush endpoint (C4b):
     // the editor origin(s) the publish barrier is allowed to be called from.
