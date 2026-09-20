@@ -33,7 +33,8 @@ import {
 } from "../shared/page-ydoc.js";
 
 const PAGE_YDOC_TABLE = "page_ydoc";
-const DATA_PLANE_TIMEOUT_MS = 10_000;
+// 30s so persisting a large Y.Doc bytea doesn't abort mid-write (see projection.ts).
+const DATA_PLANE_TIMEOUT_MS = 30_000;
 
 type AbortableQuery<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => PromiseLike<T>;

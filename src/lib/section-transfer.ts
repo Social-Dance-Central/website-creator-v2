@@ -27,6 +27,63 @@ export function exportSectionsToJson(sections: Section[]): string {
 /** Reference fields that point at another section's id. */
 const REFERENCE_FIELDS = ["hidden_parent_id", "parent_section_id"] as const;
 
+/** Recursively sort object keys so equal structures normalize identically. */
+function sortDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortDeep);
+  if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    return Object.keys(obj)
+      .sort()
+      .reduce<Record<string, unknown>>((acc, k) => {
+        acc[k] = sortDeep(obj[k]);
+        return acc;
+      }, {});
+  }
+  return value;
+}
+
+/** Section fields excluded from the content fingerprint (see sectionContentKey). */
+const CONTENT_KEY_OMIT = new Set<string>(["id", "sort_order", ...REFERENCE_FIELDS]);
+
+/**
+ * Stable fingerprint of a section's meaningful content — everything EXCEPT its
+ * `id`, `sort_order`, and reference fields (`hidden_parent_id`,
+ * `parent_section_id`). Ids and references are regenerated on every import
+ * (`remapReferencesWithIdMap`), so they legitimately differ between copies and
+ * must not defeat de-duplication. Two sections with the same fingerprint are the
+ * "same" section for import de-dup purposes.
+ */
+export function sectionContentKey(section: Section): string {
+  const rest: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(section as Record<string, unknown>)) {
+    if (!CONTENT_KEY_OMIT.has(k)) rest[k] = v;
+  }
+  return JSON.stringify(sortDeep(rest));
+}
+
+/**
+ * Drop imported sections whose content already exists on the page. The Sections
+ * importer ADDS sections to the current page (unlike the full-page importer,
+ * which replaces), so without this guard re-importing an export of the same page
+ * clones every section with fresh ids and balloons the list on each run. Ids and
+ * `sort_order` are ignored (imports always carry fresh ids); only content is
+ * compared. Returns the accepted sections and the number skipped.
+ */
+export function dedupeImportedSections(
+  imported: Section[],
+  existing: Section[],
+): { accepted: Section[]; skipped: number } {
+  const seen = new Set(existing.map(sectionContentKey));
+  const accepted: Section[] = [];
+  for (const section of imported) {
+    const key = sectionContentKey(section);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    accepted.push(section);
+  }
+  return { accepted, skipped: imported.length - accepted.length };
+}
+
 /** Safely coerce an id-like value to a string (never produces "[object Object]"). */
 function idToString(v: unknown): string | undefined {
   if (typeof v === "string") return v;

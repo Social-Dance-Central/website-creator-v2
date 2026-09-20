@@ -6,7 +6,7 @@
   "path": "server/collab/projection.ts",
   "purpose": "C4a: project the authoritative Y.Doc BACK into the normalized pages_v2/sections/*_translations rows via the shared buildSaveFullPagePayload + service-role save_full_page_service RPC, so get_full_page_service (publish/preview/export) stays current with collaborative edits. Called by collab-server.ts's onStoreDocument (best-effort) and the C4b flush barrier (synchronous).",
   "confidence": "verified",
-  "reviewed_hash": "98d7720b69e3",
+  "reviewed_hash": "a413fb5e3c6f",
   "symbols": {
     "ProjectionResult": {
       "purpose": "Discriminated outcome of a projection: {status:'written',version} | {status:'aborted',reason:'empty-sections'|'page-not-found'} | {status:'error',reason:'load-failed'|'save-failed',message} — lets the C4b flush barrier distinguish success from a retry-worthy or alarm-worthy failure.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="98d7720b69e3" review_status="verified">
+<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="a413fb5e3c6f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

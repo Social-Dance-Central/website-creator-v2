@@ -119,8 +119,8 @@ export type ReadinessFn = () => Promise<void>;
 /** Bounded persistence retries before Hocuspocus is told the store failed. */
 const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
 const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
-const DEFAULT_OPERATION_TIMEOUT_MS = 10_000;
-export const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 5 * 1024 * 1024;
+const DEFAULT_OPERATION_TIMEOUT_MS = 30_000;
+export const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 16 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_KEYS = 10_000;
 

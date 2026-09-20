@@ -35,7 +35,9 @@ import { yDocToPage } from "../shared/page-ydoc.js";
 import { createServiceRoleClient } from "./document-persistence.js";
 import { getLogger } from "../shared/logger.js";
 
-const DATA_PLANE_TIMEOUT_MS = 10_000;
+// 30s so a large page's normalized projection (upserting many sections) can
+// finish; a tighter deadline aborted mid-write and left pages_v2 silently stale.
+const DATA_PLANE_TIMEOUT_MS = 30_000;
 
 type AbortableQuery<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => PromiseLike<T>;

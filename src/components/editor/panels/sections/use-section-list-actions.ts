@@ -6,7 +6,12 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { pluralize } from "@/lib/editor/format";
-import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
+import {
+  dedupeImportedSections,
+  exportSectionsToJson,
+  parseSectionsFromJson,
+} from "@/lib/section-transfer";
+import { MAX_SECTIONS } from "@/constants/limits";
 import { assignToPageNodePatch } from "@/lib/page-nodes";
 import { useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
@@ -56,10 +61,37 @@ export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) 
       void file.text().then((text) => {
         const imported = parseSectionsFromJson(text);
         const existing = storeApi.getState().page?.sections ?? [];
+        // Skip sections whose content already lives on the page: the importer
+        // ADDS sections, so re-importing an export of the same page would
+        // otherwise clone every one with a fresh id and balloon the list.
+        const { accepted, skipped } = dedupeImportedSections(imported, existing);
+        if (accepted.length === 0) {
+          toast.info(
+            `Nothing imported — all ${pluralize(imported.length, "section")} already exist on this page.`,
+          );
+          return;
+        }
+        // Hard cap: an unbounded section list silently exceeds the collab frame /
+        // save-payload limits and the page can no longer save (see MAX_SECTIONS).
+        if (existing.length + accepted.length > MAX_SECTIONS) {
+          toast.error(
+            `Can't import: this page would exceed the ${String(MAX_SECTIONS)}-section limit ` +
+              `(${String(existing.length)} existing + ${String(accepted.length)} new). ` +
+              `Split the content across sub-pages first.`,
+          );
+          return;
+        }
         storeApi.getState().updatePage({
-          sections: [...existing, ...imported.map((s, i) => ({ ...s, sort_order: existing.length + i }))],
+          sections: [
+            ...existing,
+            ...accepted.map((s, i) => ({ ...s, sort_order: existing.length + i })),
+          ],
         });
-        toast.success(`Imported ${pluralize(imported.length, "section")}`);
+        toast.success(
+          skipped > 0
+            ? `Imported ${pluralize(accepted.length, "section")} (${String(skipped)} duplicate${skipped === 1 ? "" : "s"} skipped)`
+            : `Imported ${pluralize(accepted.length, "section")}`,
+        );
       }).catch((err: unknown) => {
         toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
       });
