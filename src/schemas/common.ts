@@ -63,7 +63,8 @@ export const spamProtectionSchema = z.object({
 
 export const highlightItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   text: z.string(),
   icon: z.string().optional(),
@@ -71,7 +72,8 @@ export const highlightItemSchema = z.object({
 
 export const faqItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   title: z.string(),
   content: z.string(),
@@ -80,7 +82,8 @@ export const faqItemSchema = z.object({
 
 export const attributeItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   label: z.string(),
   icon: z.string().optional(),
@@ -89,7 +92,8 @@ export const attributeItemSchema = z.object({
 
 export const linkItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   label: z.string(),
   target: z.string(),
@@ -109,7 +113,8 @@ export const linkItemSchema = z.object({
 
 export const testimonialItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   quote: z.string(),
   author: z.string().optional(),
@@ -122,7 +127,8 @@ export const testimonialItemSchema = z.object({
 
 export const pricingTierSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   name: z.string(),
   price: z.coerce.number(),
