@@ -323,6 +323,24 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       set({ saveStatus: "dirty" });
     };
 
+    // Drop a removed section's per-locale translation overrides from the doc.
+    // A translation whose section no longer exists is an orphan that makes
+    // save_full_page_v2 / save_full_page_service RAISE 22023 and roll back the
+    // whole save, wedging the page in "Not saved — retrying" on every edit.
+    // Must be called INSIDE the deleting doc.transact so it is one atomic edit.
+    // Translations live in ymeta under "translations": Map<locale, { sections: Map<id, …> }>.
+    const pruneSectionTranslations = (sectionId: string): void => {
+      const ytranslations = ymeta.get("translations");
+      if (!(ytranslations instanceof Y.Map)) return;
+      ytranslations.forEach((localeEntry) => {
+        if (!(localeEntry instanceof Y.Map)) return;
+        const overrides: unknown = localeEntry.get("sections");
+        if (overrides instanceof Y.Map && overrides.has(sectionId)) {
+          overrides.delete(sectionId);
+        }
+      });
+    };
+
     return {
       page: null,
       blogPosts: [],
@@ -384,6 +402,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         doc.transact(() => {
           const idx = findIndex(sectionId);
           if (idx !== -1) ysections.delete(idx, 1);
+          pruneSectionTranslations(sectionId);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -524,12 +543,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               applyPatchToYMap(sy, { parent_section_id: grandparentId });
             }
           }
-          const deleteIndexes = sections
+          const deleted = sections
             .map((s, index) => ({ s, index }))
-            .filter(({ s }) => s.id === nodeId || (deleteChildren && isAttachedChild(s)))
-            .map(({ index }) => index)
-            .sort((a, b) => b - a);
+            .filter(({ s }) => s.id === nodeId || (deleteChildren && isAttachedChild(s)));
+          const deleteIndexes = deleted.map(({ index }) => index).sort((a, b) => b - a);
           for (const index of deleteIndexes) ysections.delete(index, 1);
+          for (const { s } of deleted) pruneSectionTranslations(s.id);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },

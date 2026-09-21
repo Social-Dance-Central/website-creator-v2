@@ -182,6 +182,17 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
   // accepts any translation blob so a malformed one never nulls the page (D3); each
   // entry is narrowed below before use.
   const translations = (appPage.translations ?? {}) as Record<string, unknown>;
+  // A section translation is an OVERRIDE for a live section. If its section is no
+  // longer on the page (deleted / re-UUID'd, e.g. after a section import), the
+  // override is an orphan — save_full_page_v2 / save_full_page_service RAISE 22023
+  // ("Translation targets a missing section") on it and roll back the WHOLE save,
+  // wedging the page in "Not saved — retrying" on every edit. Drop orphans here so
+  // the payload can never target a missing section. Quarantined/non-enum sections
+  // stay in `appPage.sections` (they are only held out of the DB-section list
+  // below), so their overrides are correctly preserved.
+  const liveSectionIds = new Set(
+    ((appPage.sections ?? []) as SectionLike[]).map((s) => s.id as string),
+  );
   type LocaleTranslation = {
     sections?: Record<
       string,
@@ -207,6 +218,8 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
       meta_description: seo_description ?? null,
     });
     for (const [sectionId, entry] of Object.entries(sectionOverrides ?? {})) {
+      // Skip orphan overrides whose section is no longer live on the page.
+      if (!liveSectionIds.has(sectionId)) continue;
       sectionTranslations.push({
         section_id: sectionId,
         locale,
