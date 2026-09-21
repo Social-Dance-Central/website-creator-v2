@@ -125,21 +125,11 @@ vi.mock("../client", () => ({
 }));
 
 // `import type` is erased, so the hoisted vi.mock factory below can reference it.
-import type * as AdaptersModule from "../adapters";
 
-// Real adapters, but spy-able: the A-21 save floor guards against a serializer
-// that loses sections, which can only be provoked by controlling its output.
-vi.mock("../adapters", async (importOriginal) => {
-  const actual = await importOriginal<typeof AdaptersModule>();
-  return { ...actual, appPageToDbWrites: vi.fn(actual.appPageToDbWrites) };
-});
-
-import { appPageToDbWrites } from "../adapters";
 import {
   listMyPages,
   createPage,
   fetchPage,
-  savePage,
   fetchBlogPosts,
   saveBlogPost,
   deleteBlogPost,
@@ -512,19 +502,6 @@ describe("fetchPage", () => {
     expect((quarantined.__rawSection as { content: unknown }).content).toBe("not-an-object");
     // No blocking warning is stamped on the Page (D4).
     expect((page as Record<string, unknown>).loadWarning).toBeUndefined();
-
-    // The load is non-blocking: saving a degraded/quarantined page succeeds.
-    rpc.mockResolvedValueOnce({ data: 7, error: null });
-    await expect(
-      savePage({ ...(page as NonNullable<typeof page>), version: 0 }),
-    ).resolves.toBe(7);
-
-    // The quarantined section was held out of p_sections (preserved server-side,
-    // never sent) and never tombstoned; the healthy section was sent.
-    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
-    const args = call?.[1] as { p_sections: Array<{ id: string }>; p_deletions: { sections: string[] } };
-    expect(args.p_sections.map((s) => s.id)).toEqual(["sec-0"]);
-    expect(args.p_deletions.sections).not.toContain("sec-1");
   });
 
   it("preserves a malformed translation blob instead of nulling the page", async () => {
@@ -546,111 +523,6 @@ describe("fetchPage", () => {
       { sections: Record<string, { content: unknown }> }
     >;
     expect(translations.es?.sections["sec-0"]?.content).toBe("not-an-object");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// savePage
-// ---------------------------------------------------------------------------
-
-describe("savePage", () => {
-  const minimalPage = {
-    version: 0,
-    id: "p1",
-    owner_id: "u1",
-    slug: "my-slug",
-    status: "published",
-    hero_layout: "centered" as const,
-    sections: [],
-    social_links: [],
-    default_language: "en",
-  };
-
-  it("calls versioned save RPC and returns the new revision", async () => {
-    rpc.mockResolvedValueOnce({ data: 1, error: null });
-
-    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
-
-    expect(rpc).toHaveBeenCalledWith(
-      "save_full_page_v2",
-      expect.objectContaining({ p_page_id: "p1" }),
-    );
-    expect(ok).toBe(1);
-  });
-
-  it("throws when the RPC errors", async () => {
-    rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
-
-    await expect(savePage(minimalPage as Parameters<typeof savePage>[0])).rejects.toThrow("save failed");
-  });
-
-  // A-21: the save deletes every baseline section absent from p_sections, so an
-  // empty p_sections wipes the page. Never send one while the in-memory page
-  // still has sections.
-  it("refuses to save when the page has sections but they serialize to none", async () => {
-    const page = {
-      ...minimalPage,
-      sections: [{ id: "s1", type: "text", label: "One", show: true, sort_order: 0, content: {} }],
-    } as unknown as Parameters<typeof savePage>[0];
-    const writes = appPageToDbWrites(page);
-    vi.mocked(appPageToDbWrites).mockReturnValueOnce({ ...writes, sections: [] });
-
-    await expect(savePage(page)).rejects.toThrow(/Refusing to save/);
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
-  // Enum-safety: save_full_page_v2 hard-casts type/layout/bg_type to Postgres enums;
-  // a non-enum value would raise 22P02 and roll back the whole save. Such a section
-  // is held OUT of p_sections (preserved server-side, tombstone-only) instead of
-  // crashing the transaction — and is NOT added to the deletions set.
-  it("holds a section with a non-enum type/layout/bg_type out of the save instead of crashing", async () => {
-    rpc.mockResolvedValueOnce({ data: 3, error: null });
-    const page = {
-      version: 0,
-      id: "p1",
-      owner_id: "u1",
-      slug: "s",
-      status: "published",
-      hero_layout: "centered" as const,
-      social_links: [],
-      default_language: "en",
-      sections: [
-        { id: "ok", type: "about", label: "Ok", show: true, sort_order: 0, layout: "card", background_type: "default", content: {} },
-        { id: "bad", type: "not-a-real-type", label: "Bad", show: true, sort_order: 1, layout: "weird-layout", background_type: "nope", content: {} },
-      ],
-    } as unknown as Parameters<typeof savePage>[0];
-
-    await expect(savePage(page)).resolves.toBe(3);
-
-    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
-    const args = call?.[1] as { p_sections: Array<{ id: string }>; p_deletions: { sections: string[] } };
-    expect(args.p_sections.map((s) => s.id)).toEqual(["ok"]);
-    expect(args.p_deletions.sections).not.toContain("bad");
-  });
-
-  // Regression guard for the version-churn ("9083") storm: the quarantine + enum
-  // hold-out filters MUST be exact no-ops on a clean page, so the serialized
-  // p_sections/p_deletions payload is byte-identical to the plain serialization and
-  // the RPC's md5 digest short-circuit still fires. If a future edit reorders or
-  // rewrites the payload for a clean page, this test fails.
-  it("sends a byte-identical p_sections/empty p_deletions for a clean page (no-op digest invariant)", async () => {
-    rpc.mockResolvedValueOnce({ data: 5, error: null });
-    const page = {
-      ...minimalPage,
-      sections: [
-        { id: "a", type: "about", label: "A", show: true, sort_order: 0, layout: "card", background_type: "default", content: {} },
-        { id: "b", type: "info", label: "B", show: true, sort_order: 1, layout: "full-width", background_type: "solid", content: {} },
-      ],
-    } as unknown as Parameters<typeof savePage>[0];
-
-    await savePage(page);
-
-    const call = rpc.mock.calls.find((c) => c[0] === "save_full_page_v2");
-    const args = call?.[1] as { p_sections: unknown[]; p_deletions: { sections: string[] } };
-    // The plain (unfiltered) serialization — what the payload must equal untouched.
-    const expected = appPageToDbWrites(page).sections;
-    expect(args.p_sections).toEqual(expected);
-    expect(args.p_deletions.sections).toEqual([]);
   });
 });
 
@@ -852,45 +724,3 @@ describe("transferPageOwnership", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// savePage — page-route guard (same rules as the DB trigger, but names the page)
-// ---------------------------------------------------------------------------
-
-describe("savePage page-route guard", () => {
-  const basePage = {
-    version: 0,
-    id: "p1",
-    owner_id: "u1",
-    slug: "my-slug",
-    status: "published",
-    hero_layout: "centered" as const,
-    social_links: [],
-    default_language: "en",
-  };
-
-  it("saves draft pages that have no URL yet (Bachata Sphere shape)", async () => {
-    rpc.mockResolvedValueOnce({ data: 2, error: null });
-    const page = {
-      ...basePage,
-      sections: [
-        { id: "c", type: "countdown", label: "Countdown", show: true, sort_order: 0, content: {}, navigation_mode: "hidden", hidden_location: "page" },
-        { id: "n", type: "metadata", label: "Contest", show: true, sort_order: 1, content: {}, navigation_mode: "hidden", hidden_location: "page", page_slug: "" },
-      ],
-    } as unknown as Parameters<typeof savePage>[0];
-
-    await expect(savePage(page)).resolves.toBe(2);
-    expect(rpc).toHaveBeenCalledTimes(1);
-  });
-
-  it("refuses an invalid URL before calling the RPC and names the page", async () => {
-    const page = {
-      ...basePage,
-      sections: [
-        { id: "n", type: "metadata", label: "Próximos eventos", show: true, sort_order: 0, content: {}, navigation_mode: "page", page_slug: "Próximos_Eventos" },
-      ],
-    } as unknown as Parameters<typeof savePage>[0];
-
-    await expect(savePage(page)).rejects.toThrow(/Can't save: Page "Próximos eventos" has an invalid URL "\/Próximos_Eventos"/);
-    expect(rpc).not.toHaveBeenCalled();
-  });
-});

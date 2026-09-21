@@ -4,20 +4,6 @@ VALUES ('20000000-0000-4000-8000-000000000001', decode('00', 'hex'));
 
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', false);
-DO $$
-DECLARE revision bigint;
-BEGIN
-  SELECT version INTO revision FROM public.pages_v2
-  WHERE id = '20000000-0000-4000-8000-000000000001';
-  BEGIN
-    PERFORM public.save_full_page_v2(
-      '20000000-0000-4000-8000-000000000001', '{}', '{}', '[]', '{}', revision, '{}'
-    );
-    RAISE EXCEPTION 'Legacy writer was accepted while collaboration was active';
-  EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
-  END;
-END;
-$$;
 SELECT test_support.assert_denied($q$
   SELECT public.set_page_github_repo_name(
     '20000000-0000-4000-8000-000000000001', 'owner-must-not-change-this', NULL

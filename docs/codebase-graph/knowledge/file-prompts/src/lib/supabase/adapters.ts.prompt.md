@@ -68,7 +68,6 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -107,7 +106,6 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
-- src/lib/supabase/__tests__/queries.test.ts
 - src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->

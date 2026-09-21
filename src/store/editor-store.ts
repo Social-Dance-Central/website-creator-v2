@@ -141,6 +141,12 @@ export function createImmerEditorStore(initialState?: Partial<EditorState>) {
           set((state) => {
             if (!state.page?.sections) return;
             state.page.sections = state.page.sections.filter((s) => s.id !== sectionId);
+            // Drop the removed section's per-locale translation overrides so they
+            // cannot become orphans (save_full_page RAISEs 22023 on a translation
+            // whose section no longer exists — see server/shared/save-full-page-payload).
+            for (const translation of Object.values(state.page.translations ?? {})) {
+              if (translation.sections) Reflect.deleteProperty(translation.sections, sectionId);
+            }
             // Re-index sort_order
             for (let i = 0; i < state.page.sections.length; i++) {
               const s = state.page.sections[i];
@@ -302,11 +308,19 @@ export function createImmerEditorStore(initialState?: Partial<EditorState>) {
               }
             }
 
+            const removedIds = sections
+              .filter((s) => s.id === nodeId || (deleteChildren && isAttachedChild(s)))
+              .map((s) => s.id);
             state.page.sections = sections.filter((s) => {
               if (s.id === nodeId) return false;
               if (deleteChildren && isAttachedChild(s)) return false;
               return true;
             });
+            // Prune the removed sections' translation overrides (orphan-safety; see removeSection).
+            for (const translation of Object.values(state.page.translations ?? {})) {
+              if (!translation.sections) continue;
+              for (const id of removedIds) Reflect.deleteProperty(translation.sections, id);
+            }
 
             for (let i = 0; i < state.page.sections.length; i++) {
               const s = state.page.sections[i];

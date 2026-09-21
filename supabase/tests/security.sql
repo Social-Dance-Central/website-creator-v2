@@ -17,10 +17,17 @@ BEGIN
   RAISE EXCEPTION 'Expected SQLSTATE 42501 from: %', statement;
 END;
 $$;
--- Ordinary invoker helper; all database authorization remains in the real RPC.
 CREATE FUNCTION test_support.save(page_id uuid, section_id uuid, label text)
-RETURNS void LANGUAGE sql AS $$
-  SELECT public.save_full_page_v2(
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER AS $$
+BEGIN
+  -- Mirror the collab onAuthenticate gate: the edit-permission check the removed
+  -- save_full_page_v2 enforced inline now lives at the collab boundary
+  -- (user_can_edit_page). Enforce it here under the caller's auth.uid(), then
+  -- delegate the actual normalized write to the service-role projection writer.
+  IF NOT public.user_can_edit_page(page_id, auth.uid()) THEN
+    RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
+  END IF;
+  PERFORM public.save_full_page_service(
     page_id,
     jsonb_build_object('slug', 'updated-page'),
     jsonb_build_object('meta_title', label, 'settings', jsonb_build_object('marker', label)),
@@ -29,9 +36,9 @@ RETURNS void LANGUAGE sql AS $$
       'page', jsonb_build_array(jsonb_build_object('locale', 'es', 'meta_title', label)),
       'sections', jsonb_build_array(jsonb_build_object('section_id', section_id, 'locale', 'es', 'label', label))
     ),
-    (SELECT version FROM pages_v2 WHERE id = page_id),
     '{}'::jsonb
   );
+END;
 $$;
 GRANT USAGE ON SCHEMA test_support TO anon, authenticated, service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA test_support TO anon, authenticated, service_role;

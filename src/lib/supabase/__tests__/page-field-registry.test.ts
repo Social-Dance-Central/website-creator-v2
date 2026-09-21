@@ -29,8 +29,8 @@ const EXPLICITLY_HANDLED = new Set<string>([
   "owner_id",
   "created_at",
   "updated_at",
-  // Read from pages_v2 by rpcResponseToAppPage; savePage sends the baseline
-  // revision as p_expected_version to save_full_page_v2, never as settings JSON.
+  // Read from pages_v2 by rpcResponseToAppPage; the version is a pages_v2 column
+  // the writer (save_full_page_service) bumps, never settings JSON.
   "version",
   // Dedicated pages_v2 columns written by appPageToDbWrites().page.
   "slug",

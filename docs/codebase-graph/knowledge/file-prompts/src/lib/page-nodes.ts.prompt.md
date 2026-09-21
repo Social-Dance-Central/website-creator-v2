@@ -77,7 +77,6 @@
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - <- src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/store/editor-store.ts::createImmerEditorStore (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
@@ -97,7 +96,6 @@
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

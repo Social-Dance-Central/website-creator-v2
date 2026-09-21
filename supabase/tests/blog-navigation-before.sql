@@ -6,6 +6,10 @@ SELECT set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555'
 DO $$ DECLARE revision bigint; BEGIN
   SELECT version INTO revision FROM pages_v2 WHERE id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
   BEGIN
+    -- This fixture runs mid-migration-loop, before 20260911010000, i.e. BEFORE
+    -- save_full_page_service is created (20260917020000) and while save_full_page_v2
+    -- still exists (dropped only at 20260921000000). It intentionally exercises the
+    -- historical writer to prove the navigation trigger's pre-repair behavior.
     PERFORM save_full_page_v2('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','{}','{}',
       '[{"id":"abababab-abab-4bab-8bab-abababababab","type":"about","layout":"card","label":"Changed"}]',
       '{}',revision,'{}');

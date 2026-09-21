@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Load pages through legacy or collaboration paths under generation guards and shared deadlines, and serialize revision-aware legacy saves without replacing dirty drafts.",
   "confidence": "verified",
-  "reviewed_hash": "c38354648619",
+  "reviewed_hash": "68478ce442a3",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→collaborator(non-admin, RLS-scoped)→admin-random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -14,18 +14,12 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": [
-    {
-      "target": "src/lib/supabase/queries.ts::savePage",
-      "relationship": "calls",
-      "criticality": "high"
-    }
-  ]
+  "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="c38354648619" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" blast_radius="medium" current_hash="68478ce442a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,9 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/supabase/queries.ts::savePage (calls, high)
 - -> src/lib/editor/server-state.ts::fetchEditorPage (calls, medium)
-- -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
@@ -54,7 +46,6 @@
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
-- -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Implement the Immer+Zundo editor store and re-export shared store types. Runtime selection is handled by build-time-aliased facade modules so flag-off bundles do not import Yjs.",
   "confidence": "verified",
-  "reviewed_hash": "8fc0125ffd33",
+  "reviewed_hash": "1ae55aa05515",
   "symbols": {
     "createImmerEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="8fc0125ffd33" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="1ae55aa05515" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

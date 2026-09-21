@@ -85,12 +85,14 @@ Prefer an additive corrective migration and redeploy the compatible application.
 
 ### Collaboration rollback
 
-Do not mix legacy writers with an active `page_ydoc`: authenticated
-`save_full_page_v2` calls are deliberately rejected while that page is
-collaboration-authoritative. For a rollback, stop/drain the single collab replica,
+The legacy authenticated writer (`save_full_page_v2`) has been removed, so there is
+no second write path to fence off against an active `page_ydoc`: the service-role
+collab projection (`save_full_page_service`) is the only writer, and edit
+authorization lives at the collab connection boundary (`user_can_edit_page`). For a
+rollback, stop/drain the single collab replica,
 force-flush every open page, then call the service-role-only
-`deactivate_page_collaboration(page_id)` RPC for each affected page before enabling
-legacy writes. A later collaboration open rehydrates from normalized rows and
+`deactivate_page_collaboration(page_id)` RPC for each affected page so the normalized
+rows are the durable source of truth. A later collaboration open rehydrates from normalized rows and
 advances `authority_epoch`; stale service processes cannot write across that boundary.
 
 ## Customer-site republishing

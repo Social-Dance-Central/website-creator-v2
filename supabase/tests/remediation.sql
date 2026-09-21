@@ -30,31 +30,41 @@ END $$;
 SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
 DO $$ DECLARE revision bigint; next_revision bigint; n integer; BEGIN
   SELECT version INTO revision FROM pages_v2 WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-  SELECT save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',revision,'{}') INTO next_revision;
+  -- The normalized write now goes through the service-role projection writer.
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}','{}') INTO next_revision;
+  SET LOCAL ROLE authenticated;
   IF next_revision <= revision THEN RAISE EXCEPTION 'Version did not advance'; END IF;
   SELECT count(*) INTO n FROM sections WHERE page_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   IF n <> 1 THEN RAISE EXCEPTION 'Absent section was deleted'; END IF;
-  -- #393's optimistic lock was reverted (last-writer-wins): a stale expected
-  -- version no longer raises 40001. What used to be rejected now succeeds and
-  -- still advances the version.
-  SELECT save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',revision,'{}') INTO next_revision;
+  -- Last-projection-wins: save_full_page_service takes no expected_version, so a
+  -- second store never raises 40001. An identical payload is a digest no-op that
+  -- returns the already-advanced version (still greater than the original revision).
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}','{}') INTO next_revision;
+  SET LOCAL ROLE authenticated;
   IF next_revision <= revision THEN RAISE EXCEPTION 'Stale (last-writer-wins) save did not advance version'; END IF;
   BEGIN
-    PERFORM save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}',
-      '[{"id":"dddddddd-dddd-4ddd-8ddd-dddddddddddd","type":"about","layout":"card"}]','{}',next_revision,'{}');
+    SET LOCAL ROLE service_role;
+    PERFORM save_full_page_service('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}',
+      '[{"id":"dddddddd-dddd-4ddd-8ddd-dddddddddddd","type":"about","layout":"card"}]','{}','{}');
     RAISE EXCEPTION 'Cross-page upsert accepted';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   -- Save/reload a real 1,000-image gallery through Postgres and the read RPC.
-  SELECT save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}',
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}',
     jsonb_build_array(jsonb_build_object('id','cccccccc-cccc-4ccc-8ccc-cccccccccccc',
       'type','enhanced_gallery','layout','full-width','content',jsonb_build_object('enhancedGalleryImages',
         (SELECT jsonb_agg(jsonb_build_object('url','https://example.test/'||i||'.jpg','caption',i::text) ORDER BY i)
-         FROM generate_series(1,1000) i)))),'{}',next_revision,'{}') INTO next_revision;
+         FROM generate_series(1,1000) i)))),'{}','{}') INTO next_revision;
+  SET LOCAL ROLE authenticated;
   IF jsonb_array_length(get_full_page('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')->'sections'->0->'section'->'content'->'enhancedGalleryImages') <> 1000 THEN
     RAISE EXCEPTION 'Gallery count changed on reload';
   END IF;
-  PERFORM save_full_page_v2('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',next_revision,
+  SET LOCAL ROLE service_role;
+  PERFORM save_full_page_service('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','{}','{}','[]','{}',
     '{"sections":["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]}');
+  SET LOCAL ROLE authenticated;
   SELECT count(*) INTO n FROM sections WHERE page_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   IF n <> 0 THEN RAISE EXCEPTION 'Explicit final-section deletion failed'; END IF;
 END $$;

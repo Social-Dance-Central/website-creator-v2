@@ -1,16 +1,16 @@
 /**
  * @file server/shared/save-full-page-payload.ts
- * @description SINGLE SOURCE OF TRUTH for the `save_full_page_v2` write payload —
+ * @description SINGLE SOURCE OF TRUTH for the `save_full_page_service` write payload —
  *   the App `Page` → normalized-DB serialization PLUS the save-time guards
  *   (enum-safety + quarantine hold-out, the A-21 empty-sections counts, and the
  *   baseline-vs-payload deletion diff).
  *
- *   Shared by BOTH the editor client (`src/lib/supabase/queries.ts` `savePage`,
- *   via the `@shared` alias) and the server collab projection
- *   (`server/collab/projection.ts`, tsc build). Keeping the serializer + guards
- *   here means the projection produces the EXACT payload the client save would —
- *   they can never fork (the whole point of C4a). A digest-parity test asserts
- *   the two agree for a fixture page.
+ *   Since the legacy authenticated writer (`save_full_page_v2`) was removed, the
+ *   server collab projection (`server/collab/projection.ts`, tsc build) is the
+ *   sole writer — it calls `save_full_page_service` with this payload. The editor
+ *   client still SHARES the serializer (`src/lib/supabase/adapters.ts`, via the
+ *   `@shared` alias) so its local serialization stays byte-identical to the
+ *   projection's; a digest-parity test asserts the two agree for a fixture page.
  *
  * NOTE: intentionally loosely typed (`Record<string, unknown>` for the Page /
  * Section inputs) so it compiles under the server's `server/`-rooted tsc build
@@ -31,7 +31,7 @@ import {
 } from "./section-enums.js";
 
 // ---------------------------------------------------------------------------
-// Save-side DB type (the shape save_full_page_v2 receives per section)
+// Save-side DB type (the shape save_full_page_service receives per section)
 // ---------------------------------------------------------------------------
 
 export interface DbSectionForSave {
@@ -49,12 +49,12 @@ export interface DbSectionForSave {
   design: Record<string, unknown>;
 }
 
-/** Decomposed writes for the `save_full_page_v2` RPC args. */
+/** Decomposed writes for the `save_full_page_service` RPC args. */
 export interface PageDbWrites {
   page: Record<string, unknown>;
   settings: Record<string, unknown>;
   sections: DbSectionForSave[];
-  // Per-language content for save_full_page_v2's p_translations arg (full-replace).
+  // Per-language content for save_full_page_service's p_translations arg (full-replace).
   // `page` rows target page_translations, `sections` rows target section_translations.
   translations: {
     page: Array<Record<string, unknown>>;
@@ -80,7 +80,7 @@ function isQuarantinedSection(section: unknown): boolean {
   );
 }
 
-// The enum member sets save_full_page_v2 hard-casts to (section_type_v2 /
+// The enum member sets save_full_page_service hard-casts to (section_type_v2 /
 // section_layout_v2 / section_bg_type_v2). A value outside these raises 22P02 and
 // rolls back the WHOLE save; the caller holds such a section OUT of p_sections.
 const DB_SECTION_TYPES = new Set<string>(SECTION_TYPE_VALUES);
@@ -182,6 +182,18 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
   // accepts any translation blob so a malformed one never nulls the page (D3); each
   // entry is narrowed below before use.
   const translations = (appPage.translations ?? {}) as Record<string, unknown>;
+  // A section translation is an OVERRIDE for a live section. If its section is no
+  // longer on the page (deleted / re-UUID'd, e.g. after a section import), the
+  // override is an orphan. The surviving writer (save_full_page_service) now SKIPS
+  // orphans (the removed save_full_page_v2 used to RAISE 22023, "Translation targets
+  // a missing section", rolling back the WHOLE save and wedging the page in "Not
+  // saved — retrying"). Drop orphans here too so the payload can never target a
+  // missing section and stays byte-identical to what the writer keeps. Quarantined/non-enum sections
+  // stay in `appPage.sections` (they are only held out of the DB-section list
+  // below), so their overrides are correctly preserved.
+  const liveSectionIds = new Set(
+    ((appPage.sections ?? []) as SectionLike[]).map((s) => s.id as string),
+  );
   type LocaleTranslation = {
     sections?: Record<
       string,
@@ -207,6 +219,8 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
       meta_description: seo_description ?? null,
     });
     for (const [sectionId, entry] of Object.entries(sectionOverrides ?? {})) {
+      // Skip orphan overrides whose section is no longer live on the page.
+      if (!liveSectionIds.has(sectionId)) continue;
       sectionTranslations.push({
         section_id: sectionId,
         locale,
@@ -250,7 +264,7 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
       settings: settingsJsonb,
     },
     // Quarantined sections (opaque blobs that failed load-time parse) are held out
-    // of the write payload: save_full_page_v2 is tombstone-only, so an absent
+    // of the write payload: save_full_page_service is tombstone-only, so an absent
     // section keeps its untouched server row rather than being deleted. Excluding
     // them here — symmetrically for the page and its save baseline — also keeps them
     // out of the baseline-vs-payload deletion diff computed in buildSaveFullPagePayload.
@@ -293,7 +307,7 @@ export interface SaveFullPagePayload {
 }
 
 /**
- * Build the full `save_full_page_v2` payload from an app `Page` and its `baseline`
+ * Build the full `save_full_page_service` payload from an app `Page` and its `baseline`
  * (the last-known normalized state). Pure — it NEVER throws or writes; the caller
  * makes the A-21 refusal decision from `liveSectionCount` / `serializedSectionCount`
  * and issues the RPC. Guards folded in here, in order:

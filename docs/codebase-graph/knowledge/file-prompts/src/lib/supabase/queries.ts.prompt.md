@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "73b81db1d2dd",
+  "reviewed_hash": "ef600f608c8a",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -68,14 +68,6 @@
       "purpose": "Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs).",
       "confidence": "verified"
     },
-    "SaveConflictError": {
-      "purpose": "Identify optimistic-concurrency conflicts requiring explicit recovery.",
-      "confidence": "verified"
-    },
-    "savePage": {
-      "purpose": "Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success.",
-      "confidence": "verified"
-    },
     "setPageGithubRepository": {
       "purpose": "Persist github_repo_name through a narrowly-scoped authenticated admin RPC, translating authorization and collaboration-authority failures for the editor.",
       "confidence": "verified"
@@ -91,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="73b81db1d2dd" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="ef600f608c8a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,7 +98,6 @@
 - [fn] createPage (exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
 - [class] IncompletePageError (exported) — Preserve original RPC data when a page cannot be loaded safely. [verified]
 - [fn] fetchPage (exported) — Fetch a page by id via the get_full_page RPC with three-pass Zod recovery (strict, lenient parseSection, quarantineSection never-drop fallback), returning null on RPC failure/not-found. [verified]
-- [class] SaveConflictError (exported) — Identify optimistic-concurrency conflicts requiring explicit recovery. [verified]
 - [class] GithubRepositoryConflictError (exported) — Identify a protected repository draft whose expected server value no longer matches, requiring explicit administrator resolution. [verified]
 - [fn] githubRepositoryKey — Build the authenticated-user plus page key that isolates the in-memory protected repository write queue across account switches. [verified]
 - [fn] githubRepositoryDraftKey — Build the browser-storage key for one account-and-page protected draft. [docstring]
@@ -122,7 +113,6 @@
 - [fn] getPageGithubRepository (exported) — Load the protected GitHub target outside the collaboration Y.Doc. [docstring]
 - [fn] reloadPageGithubRepository (exported) — Re-read the server value after a failed blur, without erasing newer typing. [docstring]
 - [fn] revertPageGithubRepository (exported) — Explicitly discard a protected-setting draft and return the current server value. [docstring]
-- [fn] savePage (exported) — Persist a full page via the tombstone-only save_full_page_v2 RPC, using the shared buildSaveFullPagePayload (@shared/save-full-page-payload) to hold quarantined and enum-unsafe sections out of the payload; throws on failure and returns the new revision on success. [verified]
 - [fn] fetchBlogPosts (exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
 - [fn] saveBlogPost (exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
 - [fn] deleteBlogPost (exported) — Delete a blog post row by id. [verified]
@@ -140,19 +130,12 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> server/shared/save-full-page-payload.ts::buildSaveFullPagePayload (calls, medium)
-- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
-- -> src/lib/page-nodes.ts::validatePageRoutes (calls, medium)
-- -> src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - -> src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
 - -> src/schemas/section.ts::quarantineSection (calls, medium)
-- -> server/shared/save-full-page-payload.ts (imports, medium)
-- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
-- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/supabase/adapters.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)
@@ -165,7 +148,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/advanced/use-clone-page.ts::useClonePage (calls, medium)
 - <- src/components/editor/panels/advanced/use-collaborators.ts::useCollaborators (calls, medium)
@@ -194,7 +176,6 @@
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
-- <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)

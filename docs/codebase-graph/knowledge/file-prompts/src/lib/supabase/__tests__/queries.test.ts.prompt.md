@@ -17,7 +17,6 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/lib/supabase/adapters.ts
 - src/lib/supabase/queries.ts
 <!-- AUTO:END covers -->
 </covers>

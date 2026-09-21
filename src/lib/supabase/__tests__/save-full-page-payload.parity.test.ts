@@ -8,8 +8,8 @@ import { appPageToDbWrites } from "@/lib/supabase/adapters";
 
 /**
  * Digest-parity guard for C4a. The whole point of sharing the serializer is that
- * the server collab projection produces the EXACT `save_full_page_v2` payload the
- * editor client's `savePage` produces. Here we build the payload two ways:
+ * the server collab projection produces the EXACT `save_full_page_service` payload
+ * the shared serializer produces. Here we build the payload two ways:
  *
  *  - "server" = the default (shared) serializer `buildSaveFullPagePayload(page, baseline)`
  *  - "client" = injecting the editor's own `appPageToDbWrites` (the mockable export)
@@ -86,5 +86,31 @@ describe("buildSaveFullPagePayload digest-parity (client injected vs server defa
     expect(payload.enumHeldOutSections.map((s) => s.id)).toEqual(["bad"]);
     expect(payload.heldOutIds.has("bad")).toBe(true);
     expect(payload.heldOutIds.has("q1")).toBe(true);
+  });
+
+  it("drops orphan section translations whose section is not live on the page", () => {
+    // An override for a section that no longer exists (deleted / re-UUID'd) must NOT
+    // be sent: save_full_page RAISEs 22023 on it and rolls back the whole save,
+    // wedging the page in "Not saved — retrying" on every edit.
+    const pageWithOrphan = {
+      ...page,
+      translations: {
+        fr: {
+          title: "Accueil",
+          sections: {
+            "sec-1": { label: "À propos", content: { body: "salut" } }, // live → kept
+            "ghost": { label: "Fantôme", content: {} }, // orphan → dropped
+          },
+        },
+      },
+    };
+    const payload = buildSaveFullPagePayload(pageWithOrphan, baseline);
+    const ids = payload.translations.sections.map((t) => t.section_id);
+    expect(ids).toContain("sec-1");
+    expect(ids).not.toContain("ghost");
+    // The shared and client serializers must agree on the drop, too.
+    expect(sharedAppPageToDbWrites(pageWithOrphan).translations.sections).toEqual(
+      appPageToDbWrites(pageWithOrphan as never).translations.sections,
+    );
   });
 });

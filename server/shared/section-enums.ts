@@ -1,7 +1,7 @@
 /**
  * @file server/shared/section-enums.ts
  * @description Client-free VALUE lists for the three section enums that
- *   `save_full_page_v2` hard-casts to Postgres enums (`section_type_v2` /
+ *   `save_full_page_service` hard-casts to Postgres enums (`section_type_v2` /
  *   `section_layout_v2` / `section_bg_type_v2`). A section whose type/layout/
  *   bg_type falls outside these sets raises `22P02` and rolls back the WHOLE
  *   save, so the shared save serializer (`save-full-page-payload.ts`) holds such

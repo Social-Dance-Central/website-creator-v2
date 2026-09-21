@@ -134,6 +134,26 @@ describe("editor-store", () => {
       store.getState().removeSection(id);
       expect(store.getState().saveStatus).toBe("dirty");
     });
+
+    it("prunes the removed section's translation overrides (orphan-safety)", () => {
+      const store = createEditorStore();
+      const page = createTestPage(3);
+      const removedId = page.sections![1]!.id;
+      const keptId = page.sections![0]!.id;
+      page.translations = {
+        es: {
+          sections: {
+            [removedId]: { label: "Sección", content: {} },
+            [keptId]: { label: "Sección 0", content: {} },
+          },
+        },
+      } as Page["translations"];
+      store.getState().setPage(page);
+      store.getState().removeSection(removedId);
+      const translations = store.getState().page!.translations!;
+      expect(translations["es"]?.sections?.[removedId]).toBeUndefined();
+      expect(translations["es"]?.sections?.[keptId]).toBeDefined();
+    });
   });
 
   describe("updateSectionContent", () => {

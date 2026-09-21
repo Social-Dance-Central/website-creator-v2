@@ -6,7 +6,7 @@
   "path": "server/shared/save-full-page-payload.ts",
   "purpose": "SINGLE SOURCE OF TRUTH for the save_full_page_v2 write payload: the App Page -> normalized-DB serialization PLUS the save-time guards (enum-safety + quarantine hold-out, A-21 empty-sections counts, baseline-vs-payload deletion diff). Shared by the editor client (src/lib/supabase/queries.ts savePage) and the server collab projection (server/collab/projection.ts) so the two can never fork.",
   "confidence": "verified",
-  "reviewed_hash": "7384976aa69c",
+  "reviewed_hash": "054beac5f34b",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose an app Page into page/settings/sections/translations DB write payloads for save_full_page: packs hero_content via HERO_CONTENT_FIELDS, settings jsonb via SETTINGS_JSONB_FIELDS, per-locale translations (page + section overrides), and filters out quarantined sections before mapping via appSectionToDb.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="7384976aa69c" review_status="verified">
+<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="054beac5f34b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,10 +66,8 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
