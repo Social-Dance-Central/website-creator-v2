@@ -110,6 +110,10 @@ export interface RpcPageRow {
   created_at: string;
   updated_at: string;
   theme_id?: string | null;
+  /** Admin-guarded dedicated column (`pages_v2.github_repo_name`). Canonical home
+   *  for the export target repo — read directly below, no longer via the settings
+   *  jsonb (that legacy copy is being retired). */
+  github_repo_name?: string | null;
 }
 
 /** See the DEAD ON READ block above {@link RpcPageRow}: `favicon_url`,
@@ -210,7 +214,11 @@ export const SETTINGS_JSONB_FIELDS = [
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label",
-  "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
+  // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
+  // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
+  // it out of this registry stops the projection from re-mirroring it into the
+  // settings jsonb (the legacy duplicate being retired).
+  "footer_links", "seo_keywords", "logo_alt", "page_views",
   "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
   "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
   "meta_pixel_enabled", "meta_pixel_id",
@@ -534,6 +542,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     // extras, analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it
     // stays symmetric with the write side (appPageToDbWrites) and none can drop.
     ...Object.fromEntries(SETTINGS_JSONB_FIELDS.map((k) => [k, settingsJsonb[k]])),
+
+    // GitHub export target — dedicated admin-guarded pages_v2 column (no longer read
+    // from the settings jsonb; see SETTINGS_JSONB_FIELDS note). Legacy pages may still
+    // carry a stale settings copy, but the column is authoritative and always set on save.
+    github_repo_name: page.github_repo_name ?? undefined,
 
     // Language default (dedicated pages_v2 column, not the settings jsonb)
     default_language: page.default_locale,
