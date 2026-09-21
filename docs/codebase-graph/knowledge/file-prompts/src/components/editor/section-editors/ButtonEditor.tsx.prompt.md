@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "ddb1e3a29d57",
+  "reviewed_hash": "b7dc0b1ed7a4",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" blast_radius="medium" current_hash="ddb1e3a29d57" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" blast_radius="medium" current_hash="b7dc0b1ed7a4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,12 +38,16 @@
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
+- -> src/lib/public/section-write.ts::writeStr (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
 - -> src/schemas/button.ts::buttonConfigToButtonSection (calls, medium)
+- -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
+- -> src/lib/public/section-fields.ts (imports, medium)
+- -> src/lib/public/section-write.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -64,6 +68,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Writes `content.buttonLabel`, `content.buttonType` ("url"|"whatsapp"|"scroll"), `content.buttonTarget`, `content.buttonAlignment` ("left"|"center"|"right"), `content.buttonStyle` ("primary"|"outline"|"secondary"), and `content.buttonSubtitle` via `onContentChange`. Paired renderer: `src/components/public/sections/ButtonSection.tsx`, which receives these six fields as direct props and uses `useCtaAnchorProps(buttonType, buttonTarget)` to resolve the anchor. For `buttonType="scroll"`, the renderer scrolls to the element whose `id` matches `buttonTarget`; this editor shows a section-picker Select (passing section UUIDs) when the optional `sections` prop is provided, but falls back to a plain input otherwise.
+`onContentChange` is now typed `EditorProps<"button">["onContentChange"]` (`SectionContentPatch<"button">`, Tier 4 of the sections type-safety hardening). The `buttonAlignment` write uses `writeStr<ButtonContent>(...)` (section-write.ts) for a compile-checked single-key patch. `buttonConfigToButtonSection`'s output is cast to `SectionContentPatch<"button">` — it stays loosely typed at its own boundary because it's a cross-cutting normalizer shared by Button/pricing/hero/link-item surfaces, but every key it writes here IS a declared `buttonContentSchema` key, so the cast is a documented bridge, not an escape hatch.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

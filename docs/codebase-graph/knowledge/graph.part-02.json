@@ -1050,7 +1050,6 @@
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/components/public/sections/section-loaders.ts", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/components/public/sections/section-loaders.ts::warmSectionChunks", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/lib/public/coerce.ts::arr", "relationship": "calls", "criticality": "medium"},
-  {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/lib/public/coerce.ts::str", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/lib/public/coerce.ts::toStringArray", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/lib/public/section-fields.ts::readArr", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/public/sections/SectionRenderer.tsx::SectionRenderer", "target": "src/lib/public/section-fields.ts::readBool", "relationship": "calls", "criticality": "medium"},

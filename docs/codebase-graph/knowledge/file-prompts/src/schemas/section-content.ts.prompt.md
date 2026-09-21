@@ -164,6 +164,7 @@ Lines 71–82 (galleryContentSchema preprocess): removes the legacy string-URL m
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
+- src/schemas/__tests__/section-content-defaults.strict.test.ts
 - src/schemas/__tests__/section-content.test.ts
 - src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->
