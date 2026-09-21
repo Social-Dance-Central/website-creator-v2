@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
   "confidence": "verified",
-  "reviewed_hash": "e9da79624468",
+  "reviewed_hash": "9e3da69a072f",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="e9da79624468" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="9e3da69a072f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- -> src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - -> src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - -> src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
@@ -49,6 +50,7 @@
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
+- -> src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
@@ -91,7 +93,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
