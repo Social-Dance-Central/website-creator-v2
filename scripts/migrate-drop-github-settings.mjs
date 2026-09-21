@@ -96,6 +96,18 @@ if (!apply) {
 const APPLY_SQL = `
 BEGIN;
 
+-- Re-assert the safety guard inside the transaction (closes the check→apply TOCTOU):
+-- refuse if any row would lose a settings-only value (column NULL, non-blank settings).
+DO $$
+DECLARE unsafe int;
+BEGIN
+  SELECT count(*) INTO unsafe
+  FROM page_settings ps JOIN pages_v2 p ON p.id = ps.page_id
+  WHERE ps.settings ? 'github_repo_name' AND p.github_repo_name IS NULL
+    AND nullif(btrim(ps.settings->>'github_repo_name'), '') IS NOT NULL;
+  IF unsafe <> 0 THEN RAISE EXCEPTION 'aborting: % row(s) carry github_repo_name only in settings', unsafe; END IF;
+END $$;
+
 UPDATE page_settings SET settings = settings - 'github_repo_name'
 WHERE settings ? 'github_repo_name';
 

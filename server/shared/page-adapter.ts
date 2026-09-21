@@ -538,9 +538,10 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     seo_image: settings?.og_image_url ?? undefined,
 
     // Settings jsonb — every flat field stored in page_settings.settings (colors,
-    // typography, effects, CTAs, business, language switcher, GitHub, footer, SEO
-    // extras, analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it
-    // stays symmetric with the write side (appPageToDbWrites) and none can drop.
+    // typography, effects, CTAs, business, language switcher, footer, SEO extras,
+    // analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it stays
+    // symmetric with the write side (appPageToDbWrites) and none can drop.
+    // (github_repo_name is NOT here — it's the dedicated column read just below.)
     ...Object.fromEntries(SETTINGS_JSONB_FIELDS.map((k) => [k, settingsJsonb[k]])),
 
     // GitHub export target — dedicated admin-guarded pages_v2 column (no longer read
