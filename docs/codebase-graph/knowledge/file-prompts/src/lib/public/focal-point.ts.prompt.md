@@ -6,7 +6,7 @@
   "path": "src/lib/public/focal-point.ts",
   "purpose": "Convert a normalized {x,y} focal point (0-1, top-left origin) into a CSS object-position string, shared by the public renderers, editor preview tiles, and export worker so a cover-fitted image keeps the same feature in frame at any aspect ratio.",
   "confidence": "verified",
-  "reviewed_hash": "316cf03401c7",
+  "reviewed_hash": "92eea17b46c0",
   "symbols": {
     "clampFocal": {
       "purpose": "Clamp a known FocalPoint into 0-1 on both axes.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/focal-point.ts" language="ts" blast_radius="medium" current_hash="316cf03401c7" review_status="verified">
+<file_context path="src/lib/public/focal-point.ts" language="ts" blast_radius="high" current_hash="92eea17b46c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,6 +59,8 @@ A focal point is a normalized `{x,y}` in 0-1 with the origin at the image's top-
 - <- src/components/editor/shared/FocalPointPicker.tsx::FocalPointPicker (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/public/BackgroundMedia.tsx::BackgroundImageLayer (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 - <- src/components/editor/shared/FocalPointPicker.tsx (imports, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)

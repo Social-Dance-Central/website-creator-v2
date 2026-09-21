@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "f0eb63fbe228",
+  "reviewed_hash": "fd7391309222",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="f0eb63fbe228" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="fd7391309222" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,7 +87,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
