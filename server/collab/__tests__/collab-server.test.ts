@@ -533,6 +533,38 @@ describe("createCollabServer websocket limits", () => {
       .toBe(DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES);
   });
 
+  it("enables permessage-deflate by default so a large sync frame is compressed on the wire", () => {
+    const { client } = makeClient({});
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      client,
+      load: async () => new Uint8Array(),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      persist: async () => undefined,
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+    expect(server.configuration.websocketOptions?.perMessageDeflate)
+      .toEqual({ threshold: 1024 });
+  });
+
+  it("disables permessage-deflate when wsCompression is false", () => {
+    const { client } = makeClient({});
+    const server = createCollabServer({
+      port: 0,
+      debounceMs: 0,
+      wsCompression: false,
+      client,
+      load: async () => new Uint8Array(),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+      persist: async () => undefined,
+      project: async () => ({ status: "written", version: 1 }),
+      allowedOrigins: new Set(),
+    });
+    expect(server.configuration.websocketOptions?.perMessageDeflate).toBe(false);
+  });
+
   it("starts an unref'd keepalive interval that sweeps live rooms", () => {
     vi.useFakeTimers();
     try {
