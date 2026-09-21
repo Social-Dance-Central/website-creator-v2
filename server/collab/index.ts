@@ -23,6 +23,7 @@ async function main(): Promise<void> {
     reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
     operationTimeoutMs: env.COLLAB_OPERATION_TIMEOUT_MS,
     maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
+    wsCompression: env.COLLAB_WS_COMPRESSION,
     allowedOrigins: env.COLLAB_ALLOWED_ORIGINS,
   });
 
@@ -34,6 +35,7 @@ async function main(): Promise<void> {
       reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
       operationTimeoutMs: env.COLLAB_OPERATION_TIMEOUT_MS,
       maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
+      wsCompression: env.COLLAB_WS_COMPRESSION,
       allowedOrigins: [...env.COLLAB_ALLOWED_ORIGINS],
     },
     "collab service listening (websocket + HTTP liveness on the same port)",
