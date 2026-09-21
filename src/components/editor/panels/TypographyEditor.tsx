@@ -31,6 +31,8 @@ const HEADING_FONTS = [
   { value: "Oswald", label: "Oswald", style: "Bold Condensed" },
   { value: "Dancing Script", label: "Dancing Script", style: "Script/Cursive" },
   { value: "Bebas Neue", label: "Bebas Neue", style: "Impact" },
+  { value: "Cormorant Garamond", label: "Cormorant Garamond", style: "Elegant Serif" },
+  { value: "DM Sans", label: "DM Sans", style: "Geometric" },
 ];
 
 const BODY_FONTS = [
@@ -42,6 +44,7 @@ const BODY_FONTS = [
   { value: "Nunito", label: "Nunito", style: "Rounded & Soft" },
   { value: "Work Sans", label: "Work Sans", style: "Modern" },
   { value: "DM Sans", label: "DM Sans", style: "Geometric" },
+  { value: "Cormorant Garamond", label: "Cormorant Garamond", style: "Elegant Serif" },
 ];
 
 interface TypographyEditorProps {
