@@ -6,10 +6,10 @@
   "path": "src/schemas/translation.ts",
   "purpose": "Define the Zod schema for a per-language translation overlay that overrides page-level text fields.",
   "confidence": "verified",
-  "reviewed_hash": "e0cbd7cfccc5",
+  "reviewed_hash": "1f96c86531b5",
   "symbols": {
     "translationSchema": {
-      "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides.",
+      "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides, whose `content` is now the named `sectionContentOverrideSchema` (was `z.record(z.unknown())`).",
       "confidence": "verified"
     }
   },
@@ -19,10 +19,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="e0cbd7cfccc5" review_status="verified">
+<file_context path="src/schemas/translation.ts" language="ts" blast_radius="medium" current_hash="1f96c86531b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Section content overrides (the `sections[id].content` sub-object) are now validated by the named,
+all-optional, `.passthrough()` `sectionContentOverrideSchema` instead of the looser
+`z.record(z.unknown())` — purely to give IDE/type-checking visibility into the known translatable
+content keys (title/text/caption/altText/subtitle/buttonLabel/buttonSubtitle/formTitle/
+formDescription/submitLabel/successMessage/countdownExpiredText/enhancedGalleryOverlayText/
+htmlContent/scriptContent/shortcodeContent). It stays all-optional + passthrough because it's
+validated WITHOUT knowing the owning section's `type` (unlike `sectionContentSchemaMap` in
+section-content.ts, which discriminates by type) and because legacy/not-yet-migrated keys and
+every content item array must round-trip untouched. An override must NEVER fail this parse: a
+failure here fails the outer strict `translationSchema`/`pageSchema` and demotes the WHOLE page to
+the lenient read path — a much bigger validation loss than leaving one field unlisted.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -54,13 +65,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-translationSchema must mirror TRANSLATABLE_PAGE_FIELDS as declared in EditorLanguageContext — any field added here that is not in that constant will be validated but never offered in the language editor UI, and vice versa. The sections record uses z.record(z.unknown()) for the content sub-object; actual validation of section content is deferred to merge time against the specific sectionContentSchemaMap entry.
+translationSchema must mirror TRANSLATABLE_PAGE_FIELDS as declared in EditorLanguageContext — any field added here that is not in that constant will be validated but never offered in the language editor UI, and vice versa. The sections record's `content` sub-object is `sectionContentOverrideSchema` — a named, ALL-OPTIONAL, `.passthrough()` schema (not `z.record(z.unknown())` any more, but not a type-discriminating schema either): it must stay all-optional and passthrough so legacy/undeclared keys and content-item arrays (FAQ/testimonial/gallery lists, whose stable ids are backfilled by `stableTranslationItemIds` in server/shared/page-normalization.ts) round-trip untouched. Real per-type validation of section content is still deferred to merge time against the specific `sectionContentSchemaMap` entry (section-content.ts) — this schema only adds compile-time key visibility, not stricter runtime rejection.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Lines 3–31 (translationSchema fields): adding a top-level translatable field requires a matching entry in TRANSLATABLE_PAGE_FIELDS in EditorLanguageContext and a column in the Supabase translations JSONB; skipping either causes silent data loss or UI gaps.
+- `sectionContentOverrideSchema`: never make it `.strict()` or drop `.passthrough()`, and never make an added field required — doing so risks failing the parse for a legacy/not-yet-migrated override, which demotes the WHOLE page to the lenient read path (`lenientPageSchema`). Add a new translatable content key as `z.string().optional()`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -119,6 +119,12 @@ export async function projectYDocToNormalized(
       "collab projection: holding a non-enum section out of the payload (preserved server-side)",
     );
   }
+  for (const s of payload.saveUnsafeHeldOutSections) {
+    log.warn(
+      { pageId, sectionId: s.id, sortOrder: s.sort_order, visible: s.visible },
+      "collab projection: holding a save-unsafe section out of the payload (bad uuid/sort_order/visible — preserved server-side)",
+    );
+  }
 
   // 5. Write via the SERVICE-ROLE RPC. The Y.Doc is authoritative (last-projection-wins),
   //    so there is no optimistic lock — save_full_page_service takes no p_expected_version.

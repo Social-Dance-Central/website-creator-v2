@@ -6,7 +6,7 @@
   "path": "server/collab/projection.ts",
   "purpose": "C4a: project the authoritative Y.Doc BACK into the normalized pages_v2/sections/*_translations rows via the shared buildSaveFullPagePayload + service-role save_full_page_service RPC, so get_full_page_service (publish/preview/export) stays current with collaborative edits. Called by collab-server.ts's onStoreDocument (best-effort) and the C4b flush barrier (synchronous).",
   "confidence": "verified",
-  "reviewed_hash": "a413fb5e3c6f",
+  "reviewed_hash": "e1f67f19005b",
   "symbols": {
     "ProjectionResult": {
       "purpose": "Discriminated outcome of a projection: {status:'written',version} | {status:'aborted',reason:'empty-sections'|'page-not-found'} | {status:'error',reason:'load-failed'|'save-failed',message} — lets the C4b flush barrier distinguish success from a retry-worthy or alarm-worthy failure.",
@@ -23,12 +23,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="a413fb5e3c6f" review_status="verified">
+<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="e1f67f19005b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 This is the reverse of C3a hydration (document-persistence.ts's loadOrHydrateYDoc seeds the Y.Doc from normalized data on first open; this module keeps the normalized data current FROM the Y.Doc). SINGLE SOURCE: the doc -> payload serialization + guards are single-sourced in @shared/save-full-page-payload (buildSaveFullPagePayload) — the EXACT same function the editor client's savePage uses — so this projection can never fork the client's serialization, enum/quarantine hold-outs, or deletion diff.
-Both baseline and save RPCs share one abort signal supplied by the collab operation deadline (or a ten-second standalone default), so a timed-out projection cannot later commit outside the page serializer.
+Both baseline and save RPCs share one abort signal supplied by the collab operation deadline (or a 30s standalone `DATA_PLANE_TIMEOUT_MS` default — long enough for a large page's normalized projection to finish upserting many sections), so a timed-out projection cannot later commit outside the page serializer.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -75,6 +75,7 @@ Both baseline and save RPCs share one abort signal supplied by the collab operat
 - A-21: if `payload.liveSectionCount > 0 && payload.serializedSectionCount === 0`, ABORT (`status: "aborted", reason: "empty-sections"`) rather than write — never let a projection wipe every section row.
 - NEVER throws for an expected DB failure (get_full_page_service error, save_full_page_service error) — always returns a `ProjectionResult` so callers (onStoreDocument's best-effort catch, the C4b flush's synchronous await) can act on the outcome without a try/catch of their own for the expected cases.
 - Blog data is excluded from the read-side RPC response (`blog_posts: []`) before `rpcResponseToAppPage`, mirroring document-persistence.ts's hydration and the export worker.
+- `payload.saveUnsafeHeldOutSections` (bad uuid/sort_order/visible) are logged (`log.warn`) per section alongside `enumHeldOutSections`, same pattern: excluded from the write but preserved server-side, never treated as a deletion.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

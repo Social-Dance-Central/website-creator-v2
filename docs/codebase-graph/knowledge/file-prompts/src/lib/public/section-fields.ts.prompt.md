@@ -6,10 +6,18 @@
   "path": "src/lib/public/section-fields.ts",
   "purpose": "Read a public section's content bag through helpers that check each key against the section type's own content schema at compile time.",
   "confidence": "verified",
-  "reviewed_hash": "aae6dc6f427b",
+  "reviewed_hash": "2167ff37eab6",
   "symbols": {
+    "DeclaredKeys": {
+      "purpose": "Strips the `[key: string]: unknown` index signature `.passthrough()` adds to a content schema's inferred type, leaving only the keys the schema actually declares — what makes an unknown/misspelled key a compile error. Exported so section-write.ts's write-side SectionContentPatch<T> can reuse the same narrowing for content PATCHES.",
+      "confidence": "verified"
+    },
     "isRecord": {
       "purpose": "narrows an unknown value to a non-null object",
+      "confidence": "verified"
+    },
+    "KeysOfKind": {
+      "purpose": "The declared keys of C whose schema type is V (ignoring `| undefined`). Exported for the same reason as DeclaredKeys — section-write.ts's writeStr/writeNum builders key off it.",
       "confidence": "verified"
     },
     "readArr": {
@@ -51,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-fields.ts" language="ts" blast_radius="high" current_hash="aae6dc6f427b" review_status="verified">
+<file_context path="src/lib/public/section-fields.ts" language="ts" blast_radius="high" current_hash="2167ff37eab6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -86,11 +94,13 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/lib/public/page-h1.ts::heroTitleIsVisibleH1 (calls, medium)
 - <- src/lib/public/schema-org.ts::buildFaqSchema (calls, medium)
+- <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/lib/public/pricing-layout.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
+- <- src/lib/public/section-write.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -107,6 +117,7 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 - Type-only imports ONLY - this file must stay export-safe (`src/lib/public` is auto-collected into exported sites).
 - `ContentBag.__contentType` is a phantom property. It never exists at runtime; never read it.
 - `DeclaredKeys` strips the index signature that `.passthrough()` adds, which is what makes an unknown/misspelled key a compile error. Keys that only exist in stored data must go through `readLegacy`.
+- `DeclaredKeys`/`KeysOfKind` are exported (not file-local) specifically so `section-write.ts` — the write-side mirror of this read-side guard — can build the equivalent "declared keys only" narrowing for `SectionContentPatch<T>` and its `writeStr`/`writeNum` builders. Keep the two type-level helpers identical in shape between read and write sides; a divergence would let a key be readable-but-not-writable (or vice versa) with no compile signal.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

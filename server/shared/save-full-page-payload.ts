@@ -100,6 +100,64 @@ export function isEnumSafeDbSection(s: {
   );
 }
 
+// A string Postgres's `uuid` input type accepts, so this guard is never STRICTER
+// than the `::uuid` cast it mirrors (a stricter guard would silently hold out — and
+// so drop edits to — a section the RPC would have persisted fine). Postgres accepts,
+// besides the canonical hyphenated `8-4-4-4-12` form, the same 32 hex digits with all
+// hyphens omitted and either form optionally wrapped in braces. Kept as a local
+// literal so this worker-safe module needs no `@/`-aliased import.
+const UUID_RE =
+  /^\{?(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})\}?$/i;
+
+// Postgres `integer` is int4; a present sort_order outside this range casts to 22003
+// (numeric_value_out_of_range), which — like 22P02 — rolls back the whole save.
+const INT4_MIN = -2147483648;
+const INT4_MAX = 2147483647;
+
+/**
+ * True iff every field the RPC hard-casts is structurally castable, so the section
+ * cannot raise a cast error (22P02, or 22003 for an out-of-int4 sort_order) and roll
+ * back the whole save. Complements
+ * {@link isEnumSafeDbSection} (the type/layout/bg_type enum casts) by covering the
+ * remaining per-section casts in save_full_page_service (see the migration):
+ *   COALESCE((section_data->>'id')::uuid, gen_random_uuid())
+ *   COALESCE((section_data->>'sort_order')::integer, 0)
+ *   COALESCE((section_data->>'visible')::boolean, true)
+ *
+ * IMPORTANT — this mirrors ONLY the RPC's real failure conditions, so it can never
+ * hold out a section the RPC would have accepted:
+ *   - Each cast is COALESCE-wrapped, so a MISSING (null/undefined) value defaults
+ *     safely — only a PRESENT, non-castable value rolls back the save. Hence the
+ *     `== null` short-circuits.
+ *   - `content`/`design` are `->` jsonb (no cast), so any value is accepted and they
+ *     are deliberately NOT checked here.
+ * `id` is only `z.string()` in the section schema, so a legacy / v1-imported /
+ * hand-authored non-UUID id (or an empty string, which `''::uuid` rejects) passes
+ * every read-side check yet wedges every save — this is the primary gap it closes.
+ * Purely structural (no zod) so it compiles under the `server/`-rooted tsc build.
+ */
+export function isSaveSafeDbSection(s: {
+  // Widened beyond DbSectionForSave's required fields: the guard below exists
+  // specifically to tolerate a MISSING (null/undefined) value (the RPC's COALESCE
+  // default), so the parameter type must admit that case too — otherwise the
+  // `== null` checks are (correctly) flagged as unreachable against the narrower
+  // required-field type.
+  id: string | null | undefined;
+  sort_order: number | null | undefined;
+  visible: boolean | null | undefined;
+}): boolean {
+  // id: null/undefined → RPC gen_random_uuid() (safe); else must be a UUID string.
+  const idSafe = s.id == null || (typeof s.id === "string" && UUID_RE.test(s.id));
+  // sort_order: null/undefined → RPC 0 (safe); else must be an int4-range integer
+  // (a finite integer outside int4 casts to 22003 and rolls the save back too).
+  const sortSafe =
+    s.sort_order == null ||
+    (Number.isInteger(s.sort_order) && s.sort_order >= INT4_MIN && s.sort_order <= INT4_MAX);
+  // visible: null/undefined → RPC true (safe); else must be a boolean.
+  const visibleSafe = s.visible == null || typeof s.visible === "boolean";
+  return idSafe && sortSafe && visibleSafe;
+}
+
 // ---------------------------------------------------------------------------
 // Section App → DB (ported verbatim from src/lib/supabase/adapters.ts)
 // ---------------------------------------------------------------------------
@@ -296,10 +354,13 @@ export interface SaveFullPagePayload {
     pageTranslations: unknown[];
     sectionTranslations: Array<{ section_id: unknown; locale: unknown }>;
   };
-  /** All ids held out of p_sections (quarantined from page/baseline + non-enum). */
+  /** All ids held out of p_sections (quarantined from page/baseline + non-enum + save-unsafe). */
   heldOutIds: Set<string>;
   /** The non-enum sections held out — surfaced so the caller can log them. */
   enumHeldOutSections: DbSectionForSave[];
+  /** Sections held out for a non-enum structural cast (bad uuid/sort_order/visible)
+   *  — surfaced so the caller can log them. See {@link isSaveSafeDbSection}. */
+  saveUnsafeHeldOutSections: DbSectionForSave[];
   /** Non-quarantined sections present in the in-memory page (A-21 numerator). */
   liveSectionCount: number;
   /** Sections the serializer produced BEFORE the enum-safety filter (A-21 floor). */
@@ -315,9 +376,11 @@ export interface SaveFullPagePayload {
  *  1. Serialize the page (`appPageToDbWrites`) — quarantined sections already excluded.
  *  2. Seed the hold-out set with quarantined ids from BOTH the page and its baseline
  *     (so preservation is independent of baseline provenance).
- *  3. Enum-safety filter: hold any section whose type/layout/bg_type is outside the
- *     Postgres enums OUT of p_sections (it would 22P02 and roll back the whole save)
- *     and out of the deletion set (tombstone-only ⇒ its server row is preserved).
+ *  3. Save-safety filter: hold any section that would raise 22P02 OUT of p_sections
+ *     (it would roll back the whole save) and out of the deletion set (tombstone-only
+ *     ⇒ its server row is preserved). Two cast-failure classes: a non-enum
+ *     type/layout/bg_type (isEnumSafeDbSection) and a non-castable id/sort_order/
+ *     visible (isSaveSafeDbSection).
  *  4. Deletion diff: baseline rows (sections / page-translations / section-translations)
  *     absent from the new payload AND not held out.
  *
@@ -344,12 +407,21 @@ export function buildSaveFullPagePayload(
   for (const s of pageSections) if (isQuarantinedSection(s)) heldOutIds.add(s.id as string);
   for (const s of baselineSections) if (isQuarantinedSection(s)) heldOutIds.add(s.id as string);
 
-  // Enum-safety: hold non-enum sections out of p_sections (and out of deletions).
+  // Save-safety: hold any section that would raise 22P02 out of p_sections (and out
+  // of deletions). A held section is absent from the tombstone-only RPC, so its
+  // untouched server row is preserved rather than wiped. Two independent cast-failure
+  // classes: a non-enum type/layout/bg_type (isEnumSafeDbSection) and a non-castable
+  // id/sort_order/visible (isSaveSafeDbSection). Both feed the same heldOutIds
+  // set; a section can appear in both hold-out lists if it fails both checks.
   const enumHeldOutSections: DbSectionForSave[] = [];
+  const saveUnsafeHeldOutSections: DbSectionForSave[] = [];
   const sections = serializedSections.filter((s) => {
-    if (isEnumSafeDbSection(s)) return true;
+    const enumSafe = isEnumSafeDbSection(s);
+    const saveSafe = isSaveSafeDbSection(s);
+    if (enumSafe && saveSafe) return true;
     heldOutIds.add(s.id);
-    enumHeldOutSections.push(s);
+    if (!enumSafe) enumHeldOutSections.push(s);
+    if (!saveSafe) saveUnsafeHeldOutSections.push(s);
     return false;
   });
 
@@ -384,6 +456,7 @@ export function buildSaveFullPagePayload(
     deletions,
     heldOutIds,
     enumHeldOutSections,
+    saveUnsafeHeldOutSections,
     liveSectionCount,
     serializedSectionCount,
   };

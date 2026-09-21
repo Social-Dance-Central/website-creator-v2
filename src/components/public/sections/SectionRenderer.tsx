@@ -25,7 +25,7 @@
 
 import { Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
-import { arr, str, toStringArray } from "@/lib/public/coerce";
+import { arr, toStringArray } from "@/lib/public/coerce";
 import {
   readArr,
   readBool,
@@ -284,9 +284,7 @@ export function SectionRenderer({
             buttonAlignment={readStr(c, "buttonAlignment")}
             buttonStyle={readStr(c, "buttonStyle")}
             buttonSubtitle={readStr(c, "buttonSubtitle")}
-            // `buttonAnimate` is a passthrough key — the button content schema never
-            // declared it, so it can only be read as a legacy key.
-            buttonAnimate={str(readLegacy(c, "buttonAnimate"))}
+            buttonAnimate={readStr(c, "buttonAnimate")}
             styleSettings={styleSettings}
             effectiveColors={effectiveColors}
             page={page}

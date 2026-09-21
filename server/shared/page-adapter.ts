@@ -89,8 +89,9 @@ export interface DbSection {
  *
  * `favicon_url` is no longer written either: `favicon` is the canonical copy,
  * packed into `hero_content` via `HERO_CONTENT_FIELDS` below — the
- * `page_settings.favicon_url` column was a legacy mirror that nothing read
- * (see `RpcSettingsRow` below), so the write side stopped populating it.
+ * `page_settings.favicon_url` column was a legacy mirror that nothing read, so
+ * the write side stopped populating it and `RpcSettingsRow` below no longer
+ * declares it.
  */
 export interface RpcPageRow {
   version?: number;
@@ -112,15 +113,15 @@ export interface RpcPageRow {
   theme_id?: string | null;
 }
 
-/** See the DEAD ON READ block above {@link RpcPageRow}: `favicon_url`,
- *  `google_analytics_id` and `custom_domain` are persisted but never mapped
- *  onto `Page`. Only `meta_title`, `meta_description`, `og_image_url` and the
- *  `settings` jsonb are read. */
+/** See the DEAD ON READ block above {@link RpcPageRow}: `google_analytics_id`
+ *  and `custom_domain` are persisted but never mapped onto `Page`. Only
+ *  `meta_title`, `meta_description`, `og_image_url` and the `settings` jsonb
+ *  are read. (`favicon_url` isn't declared here at all — see the note above
+ *  {@link RpcPageRow} on why it was dropped as a dead mirror field.) */
 export interface RpcSettingsRow {
   meta_title?: string | null;
   meta_description?: string | null;
   og_image_url?: string | null;
-  favicon_url?: string | null;
   google_analytics_id?: string | null;
   custom_domain?: string | null;
   settings: Record<string, unknown>;

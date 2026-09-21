@@ -56,7 +56,6 @@ function makeRpcFullPage(sectionsOverride: RpcFullPage["sections"] = []): RpcFul
       meta_title: "SEO Title",
       meta_description: "SEO Description",
       og_image_url: "https://example.com/og.png",
-      favicon_url: null,
       google_analytics_id: null,
       custom_domain: null,
       settings: {
@@ -887,7 +886,6 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
         meta_title: dbSettings["meta_title"] as string | null,
         meta_description: dbSettings["meta_description"] as string | null,
         og_image_url: dbSettings["og_image_url"] as string | null,
-        favicon_url: null,
         google_analytics_id: null,
         custom_domain: null,
         settings: dbSettings["settings"] as Record<string, unknown>,
@@ -961,7 +959,6 @@ describe("hero CTA settings write→read round-trip", () => {
         meta_title: null,
         meta_description: null,
         og_image_url: null,
-        favicon_url: null,
         google_analytics_id: null,
         custom_domain: null,
         settings: dbSettings["settings"] as Record<string, unknown>,

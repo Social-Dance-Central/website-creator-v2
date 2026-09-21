@@ -47,8 +47,3 @@ export function migrateAppSectionCardBackground(section: Section): Section {
     overlay_opacity: undefined,
   } as Section;
 }
-
-/** Apply {@link migrateAppSectionCardBackground} to every section. */
-export function migrateAppSectionsCardBackground(sections: Section[]): Section[] {
-  return sections.map(migrateAppSectionCardBackground);
-}

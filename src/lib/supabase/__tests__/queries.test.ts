@@ -371,7 +371,6 @@ describe("fetchPage", () => {
         meta_title: null,
         meta_description: null,
         og_image_url: null,
-        favicon_url: null,
         settings: {},
       },
       sections: [],
@@ -406,7 +405,7 @@ describe("fetchPage", () => {
         custom_css: null,
         custom_head_html: null,
       },
-      settings: { meta_title: null, meta_description: null, og_image_url: null, favicon_url: null, settings: {} },
+      settings: { meta_title: null, meta_description: null, og_image_url: null, settings: {} },
       sections: sections.map((content, i) => ({
         section: {
           id: `sec-${String(i)}`,

@@ -34,7 +34,7 @@ import { isQuarantinedSection } from "@/schemas/section";
 import type { EditorState, EditorStore, EditorStoreApi, SaveStatus } from "./editor-store.shared";
 
 // Re-exported so existing import paths (`@/store/editor-store`, `@/store`) keep
-// resolving these names unchanged — the types/helper now live in
+// resolving these names unchanged — the types now live in
 // `editor-store.shared.ts`, the cycle-free module both this file and
 // `editor-store.yjs.ts` import from.
 export type {
@@ -45,7 +45,6 @@ export type {
   PageUpdate,
   UpdatePage,
 } from "./editor-store.shared";
-export { ensureItemIds } from "./editor-store.shared";
 
 function createNewSection(
   type: SectionType,
