@@ -6,7 +6,7 @@
   "path": "src/lib/card-background-migration.ts",
   "purpose": "App-shape (client) card-background migration: move a card-grid section's legacy in-line background into the card_background_* slot, mirroring the DB-side shim in server/shared/page-adapter.ts.",
   "confidence": "verified",
-  "reviewed_hash": "6621299c8bcd",
+  "reviewed_hash": "515120b1ba09",
   "symbols": {
     "migrateAppSectionCardBackground": {
       "purpose": "Move a card-grid section's in-line background_* into card_background_* and reset the line background to default; idempotent, no-op for non-card-grid or already-migrated sections.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/card-background-migration.ts" language="ts" blast_radius="medium" current_hash="6621299c8bcd" review_status="verified">
+<file_context path="src/lib/card-background-migration.ts" language="ts" blast_radius="medium" current_hash="515120b1ba09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

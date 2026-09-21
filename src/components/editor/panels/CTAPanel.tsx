@@ -25,6 +25,7 @@ import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { DEFAULT_FOCAL } from "@/lib/public/focal-point";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
 
@@ -292,7 +293,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   <ImageUpload
                     label="Background image"
                     value={page.bottom_cta_bg_image ?? ""}
-                    onChange={(url) => { up({ bottom_cta_bg_image: url }); }}
+                    onChange={(url) => {
+                      up(url ? { bottom_cta_bg_image: url, bottom_cta_bg_focal: page.bottom_cta_bg_focal ?? DEFAULT_FOCAL } : { bottom_cta_bg_image: url });
+                    }}
                     pageId={page.id}
                   />
                   {page.bottom_cta_bg_image && (

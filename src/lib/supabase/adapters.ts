@@ -52,16 +52,9 @@ export function appSectionToDb(section: Section): DbSectionForSave {
 // ---------------------------------------------------------------------------
 
 export function rpcResponseToAppPage(rpc: RpcFullPage): Page {
-  const page = sharedRpcResponseToAppPage(rpc) as unknown as Page;
-  // github_repo_name now lives on the pages_v2 column (admin-guarded). Prefer it
-  // when present; the shared adapter otherwise falls back to the settings jsonb
-  // value (legacy data written before the column existed).
-  const columnRepoName = (rpc.page as unknown as { github_repo_name?: string | null })
-    .github_repo_name;
-  if (columnRepoName != null) {
-    page.github_repo_name = columnRepoName;
-  }
-  return page;
+  // github_repo_name is read straight from the admin-guarded pages_v2 column by the
+  // shared adapter (RpcPageRow.github_repo_name) — no client-side override needed.
+  return sharedRpcResponseToAppPage(rpc) as unknown as Page;
 }
 
 // ---------------------------------------------------------------------------

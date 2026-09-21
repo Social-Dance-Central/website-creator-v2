@@ -111,6 +111,10 @@ export interface RpcPageRow {
   created_at: string;
   updated_at: string;
   theme_id?: string | null;
+  /** Admin-guarded dedicated column (`pages_v2.github_repo_name`). Canonical home
+   *  for the export target repo — read directly below, no longer via the settings
+   *  jsonb (that legacy copy is being retired). */
+  github_repo_name?: string | null;
 }
 
 /** See the DEAD ON READ block above {@link RpcPageRow}: `google_analytics_id`
@@ -211,7 +215,11 @@ export const SETTINGS_JSONB_FIELDS = [
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label",
-  "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
+  // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
+  // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
+  // it out of this registry stops the projection from re-mirroring it into the
+  // settings jsonb (the legacy duplicate being retired).
+  "footer_links", "seo_keywords", "logo_alt", "page_views",
   "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
   "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
   "meta_pixel_enabled", "meta_pixel_id",
@@ -285,6 +293,7 @@ export interface SectionBackgroundSlots {
   background_type: string | undefined;
   background_color: unknown;
   background_image: unknown;
+  background_image_focal: unknown;
   background_video: unknown;
   gradient_start: unknown;
   gradient_end: unknown;
@@ -294,6 +303,7 @@ export interface SectionBackgroundSlots {
   card_gradient_start: unknown;
   card_gradient_end: unknown;
   card_background_image: unknown;
+  card_background_image_focal: unknown;
   card_background_video: unknown;
   card_overlay_opacity: unknown;
 }
@@ -344,6 +354,7 @@ export function migrateCardGridBackground(
     card_background_type: slots.background_type,
     card_background_color: slots.background_color,
     card_background_image: slots.background_image,
+    card_background_image_focal: slots.background_image_focal,
     card_background_video: slots.background_video,
     card_gradient_start: slots.gradient_start,
     card_gradient_end: slots.gradient_end,
@@ -352,6 +363,7 @@ export function migrateCardGridBackground(
     background_type: undefined,
     background_color: undefined,
     background_image: undefined,
+    background_image_focal: undefined,
     background_video: undefined,
     gradient_start: undefined,
     gradient_end: undefined,
@@ -367,6 +379,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
+    background_image_focal,
     background_video,
     gradient_start,
     gradient_end,
@@ -376,6 +389,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
   } = migrateCardGridBackground(db.layout, {
@@ -383,8 +397,9 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type: db.bg_type === "default" ? undefined : db.bg_type,
     background_color: db.bg_type === "solid" || db.bg_type === "gradient" ? bgValue : undefined,
     background_image: db.bg_type === "image" ? bgValue : undefined,
+    // Line-background focal + gradient/overlay live in the design jsonb.
+    background_image_focal: design["background_image_focal"],
     background_video: db.bg_type === "video" ? bgValue : undefined,
-    // Line-background gradient/overlay live in the design jsonb.
     gradient_start: design["gradient_start"],
     gradient_end: design["gradient_end"],
     overlay_opacity: design["overlay_opacity"],
@@ -394,6 +409,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start: design["card_gradient_start"],
     card_gradient_end: design["card_gradient_end"],
     card_background_image: design["card_background_image"],
+    card_background_image_focal: design["card_background_image_focal"],
     card_background_video: design["card_background_video"],
     card_overlay_opacity: design["card_overlay_opacity"],
   });
@@ -417,6 +433,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     // overrides below take precedence for the subset they touch, since a raw
     // `design[key]` read here would be the pre-migration value.
     ...Object.fromEntries(SECTION_DESIGN_FIELDS.map((key) => [key, design[key]])),
+    background_image_focal,
     gradient_start,
     gradient_end,
     overlay_opacity,
@@ -426,6 +443,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
   };
@@ -521,10 +539,16 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     seo_image: settings?.og_image_url ?? undefined,
 
     // Settings jsonb — every flat field stored in page_settings.settings (colors,
-    // typography, effects, CTAs, business, language switcher, GitHub, footer, SEO
-    // extras, analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it
-    // stays symmetric with the write side (appPageToDbWrites) and none can drop.
+    // typography, effects, CTAs, business, language switcher, footer, SEO extras,
+    // analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it stays
+    // symmetric with the write side (appPageToDbWrites) and none can drop.
+    // (github_repo_name is NOT here — it's the dedicated column read just below.)
     ...Object.fromEntries(SETTINGS_JSONB_FIELDS.map((k) => [k, settingsJsonb[k]])),
+
+    // GitHub export target — dedicated admin-guarded pages_v2 column (no longer read
+    // from the settings jsonb; see SETTINGS_JSONB_FIELDS note). Legacy pages may still
+    // carry a stale settings copy, but the column is authoritative and always set on save.
+    github_repo_name: page.github_repo_name ?? undefined,
 
     // Language default (dedicated pages_v2 column, not the settings jsonb)
     default_language: page.default_locale,

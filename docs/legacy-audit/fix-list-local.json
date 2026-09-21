@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-09-21T21:45:43.959895+00:00",
+  "db": {
+    "host": "192.168.97.2/32",
+    "database": "postgres"
+  },
+  "rows": [
+    {
+      "category": "github_repo_settings_jsonb",
+      "page_id": "55dab773-49a0-4504-85fd-596f92e28c3d",
+      "page_slug": "import-bachata-sphere",
+      "page_title": "BACHATA SPHERE",
+      "page_repo": null,
+      "scope": "page",
+      "section_id": null,
+      "section_type": null,
+      "section_label": null,
+      "section_sort_order": null,
+      "field": "settings.github_repo_name",
+      "value": "sdc-bachatasphere.com"
+    },
+    {
+      "category": "github_repo_settings_jsonb",
+      "page_id": "ddf94453-4f6b-4798-918e-08f62026a237",
+      "page_slug": "import-social-dance-club",
+      "page_title": "SOCIAL DANCE CLUB",
+      "page_repo": null,
+      "scope": "page",
+      "section_id": null,
+      "section_type": null,
+      "section_label": null,
+      "section_sort_order": null,
+      "field": "settings.github_repo_name",
+      "value": "sdc-socialdanceclubfr"
+    },
+    {
+      "category": "github_repo_settings_jsonb",
+      "page_id": "528fc88e-3745-4988-95d9-78d20661b5c6",
+      "page_slug": "import-neon-reign",
+      "page_title": "The Neon Reign of Rhythm",
+      "page_repo": null,
+      "scope": "page",
+      "section_id": null,
+      "section_type": null,
+      "section_label": null,
+      "section_sort_order": null,
+      "field": "settings.github_repo_name",
+      "value": "sdc-bachatabeyond.com"
+    },
+    {
+      "category": "github_repo_settings_jsonb",
+      "page_id": "b5733269-51eb-4f15-9c14-dec3a84053d1",
+      "page_slug": "import-clases-bachata",
+      "page_title": "Clases de Bachata y Salsa Rolerotation -  en Madrid Bachata",
+      "page_repo": null,
+      "scope": "page",
+      "section_id": null,
+      "section_type": null,
+      "section_label": null,
+      "section_sort_order": null,
+      "field": "settings.github_repo_name",
+      "value": "sdc-rolerotationacademy.com"
+    }
+  ]
+}

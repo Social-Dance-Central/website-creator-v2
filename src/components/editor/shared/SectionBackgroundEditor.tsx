@@ -23,7 +23,7 @@ import { FieldRow } from "./FieldRow";
 import { ChromeSlider } from "./ChromeSlider";
 import { PanelEyebrow } from "./PanelGroup";
 import { FocalPointPicker } from "./FocalPointPicker";
-import { focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
+import { DEFAULT_FOCAL, focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
 type DividerType =
@@ -159,7 +159,13 @@ export function SectionBackgroundEditor({
           <ImageUpload
             label="Background image"
             value={backgroundImage}
-            onChange={(url) => { onChange({ background_image: url }); }}
+            onChange={(url) => {
+              onChange(
+                url
+                  ? { background_image: url, background_image_focal: backgroundImageFocal ?? DEFAULT_FOCAL }
+                  : { background_image: url },
+              );
+            }}
             pageId={pageId}
           />
 
@@ -174,7 +180,13 @@ export function SectionBackgroundEditor({
           <ImageUpload
             label="Background image (mobile)"
             value={backgroundImageMobile}
-            onChange={(url) => { onChange({ background_image_mobile: url }); }}
+            onChange={(url) => {
+              onChange(
+                url
+                  ? { background_image_mobile: url, background_image_mobile_focal: backgroundImageMobileFocal ?? DEFAULT_FOCAL }
+                  : { background_image_mobile: url },
+              );
+            }}
             pageId={pageId}
           />
           <p className="text-xs text-chrome-ink-3">

@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Adapt database page snapshots and own the browser/worker-shared serializer for the Admin full-page import envelope.",
   "confidence": "verified",
-  "reviewed_hash": "18ebfcb27526",
+  "reviewed_hash": "d0a867a9a972",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="18ebfcb27526" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" blast_radius="high" current_hash="d0a867a9a972" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

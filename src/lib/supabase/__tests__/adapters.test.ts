@@ -51,6 +51,8 @@ function makeRpcFullPage(sectionsOverride: RpcFullPage["sections"] = []): RpcFul
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
       theme_id: null,
+      // Canonical admin-guarded column — the source of truth for the export repo.
+      github_repo_name: "my-org/my-repo",
     },
     settings: {
       meta_title: "SEO Title",
@@ -62,7 +64,8 @@ function makeRpcFullPage(sectionsOverride: RpcFullPage["sections"] = []): RpcFul
         color_primary: "#ff0000",
         font_heading: "Inter",
         business_name: "ACME",
-        github_repo_name: "my-org/my-repo",
+        // Legacy settings-jsonb copy — must be IGNORED now (the column above wins).
+        github_repo_name: "stale/settings-copy",
       },
     },
     sections: sectionsOverride,

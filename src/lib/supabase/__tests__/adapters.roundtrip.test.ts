@@ -79,7 +79,7 @@ function writesToRpc(writes: ReturnType<typeof appPageToDbWrites>): RpcFullPage 
       nav_mode: "",
       nav_links: [],
       social_links: writes.page.social_links ?? [],
-      // Admin-guarded column; the editor wrapper prefers it over the jsonb value.
+      // Admin-guarded column; read directly from the column by the shared adapter.
       github_repo_name: writes.page.github_repo_name,
       created_at: "2026-01-01T00:00:00Z",
       updated_at: "2026-01-01T00:00:00Z",
