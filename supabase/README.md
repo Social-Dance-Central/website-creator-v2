@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260921000000_skip_orphan_section_translations.sql` (46 migrations).
+Current as of migration `20260921010000_skip_orphan_section_translations.sql` (47 migrations).
 
 ---
 
@@ -48,7 +48,7 @@ precedence over its function and RLS rows:
 | `20260917030000_collab_authority_safety.sql` | Rejects legacy writes for collaboration-authoritative pages, adds an authority epoch and service-only rollback primitive, and adds the authenticated admin-only GitHub repository RPC. |
 | `20260917040000_atomic_collab_activation.sql` | Serialized activation with the (now-removed) legacy saves and adds the service-only atomic activation RPC. It last owned `save_full_page_v2` before `20260921000000` dropped it. |
 | `20260917050000_collab_schema_write_fence.sql` | **Owns collaboration Y.Doc writes.** Records the opaque document schema, moves activation/persist/migration behind service-only RPCs, compares exact source bytes during migration, and revokes direct service-role writes so older binaries fail closed. |
-| `20260921000000_skip_orphan_section_translations.sql` | **Removes the legacy authenticated writer.** Drops `save_full_page_v2` and `save_full_page_v2_legacy_writer` (collab/Y.docs is now the sole write path), and re-declares the surviving service-role `save_full_page_service` to SKIP orphan section translations instead of raising `22023` and rolling back the whole save. |
+| `20260921010000_skip_orphan_section_translations.sql` | **Removes the legacy authenticated writer.** Drops `save_full_page_v2` and `save_full_page_v2_legacy_writer` (collab/Y.docs is now the sole write path), and re-declares the surviving service-role `save_full_page_service` to SKIP orphan section translations instead of raising `22023` and rolling back the whole save. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -67,7 +67,7 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
 59 `CREATE [OR REPLACE] FUNCTION` statements define 30 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded. `save_full_page_v2` (and its
 `save_full_page_v2_legacy_writer` implementation) were subsequently DROPPED by
-`20260921000000_skip_orphan_section_translations.sql` and are no longer live.
+`20260921010000_skip_orphan_section_translations.sql` and are no longer live.
 
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
@@ -92,8 +92,8 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | `20260910000000_scope_section_upserts.sql` | `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
-| `save_full_page_service` | `20260921000000_skip_orphan_section_translations.sql` | `20260917020000` |
-| `save_full_page_v2` | **DROPPED by `20260921000000_skip_orphan_section_translations.sql`** (legacy authenticated writer removed; collab/Y.docs is the sole write path) | last defined `20260917040000`; earlier `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
+| `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |
+| `save_full_page_v2` | **DROPPED by `20260921010000_skip_orphan_section_translations.sql`** (legacy authenticated writer removed; collab/Y.docs is the sole write path) | last defined `20260917040000`; earlier `20260910010000`, `20260911050000`, `20260911060000`, `20260911070000`, `20260917030000` |
 | `set_page_github_repo_name` | `20260917060000_github_repository_compare_and_swap.sql` | — |
 | `set_updated_at` | `20260419000000_greenfield_schema.sql` | — |
 | `touch_parent_page_revision` | `20260911030000_navigation_trigger_perf.sql` | `20260910010000` |

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
 import { getOgLocale } from "@/lib/public/schema-org";
+import { useThemeFonts } from "@/hooks/public/use-theme-fonts";
 
 interface DocumentHeadOptions {
   /**
@@ -163,56 +164,14 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     options.themeColor,
   ]);
 
-  useEffect(() => {
-    if (options.enabled === false) return;
-
-    let fontsToLoad: string[] = [];
-
-    if (options.fontHeading && options.fontHeading !== 'Outfit') {
-      fontsToLoad.push(options.fontHeading);
-    }
-    if (options.fontBody && options.fontBody !== 'Inter' && options.fontBody !== options.fontHeading) {
-      fontsToLoad.push(options.fontBody);
-    }
-
-    fontsToLoad = Array.from(new Set(fontsToLoad));
-
-    document.querySelector('link[data-dynamic-font="typography"]')?.remove();
-    document.querySelectorAll('link[data-dynamic-font="preconnect"]').forEach(el => { el.remove(); });
-
-    if (fontsToLoad.length === 0) return;
-
-    // Warm the Google Fonts connections before requesting the stylesheet so the CSS +
-    // font files start downloading a beat earlier (mirrors the static-shell preconnect).
-    const preconnects: HTMLLinkElement[] = [];
-    for (const origin of ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']) {
-      const pc = document.createElement('link');
-      pc.rel = 'preconnect';
-      pc.href = origin;
-      if (origin.includes('gstatic')) pc.crossOrigin = 'anonymous';
-      pc.setAttribute('data-dynamic-font', 'preconnect');
-      document.head.appendChild(pc);
-      preconnects.push(pc);
-    }
-
-    const fontFamilies = fontsToLoad
-      .map(font => {
-        const gfName = font.trim().replace(/\s+/g, "+");
-        return `family=${gfName}:wght@400;500;600;700`;
-      })
-      .join('&');
-
-    const fontLink = document.createElement('link');
-    fontLink.rel = 'stylesheet';
-    fontLink.href = `https://fonts.googleapis.com/css2?${fontFamilies}&display=swap`;
-    fontLink.setAttribute('data-dynamic-font', 'typography');
-    document.head.appendChild(fontLink);
-
-    return () => {
-      document.querySelector('link[data-dynamic-font="typography"]')?.remove();
-      preconnects.forEach(pc => { pc.remove(); });
-    };
-  }, [options.enabled, options.fontHeading, options.fontBody]);
+  // Brand Google Fonts injection lives in its own hook so the home-page renderer
+  // (PublicLanding), which sets no other <head> fields, can load fonts without
+  // re-emitting title/robots/canonical/og at runtime over the prerendered head.
+  useThemeFonts({
+    enabled: options.enabled,
+    fontHeading: options.fontHeading,
+    fontBody: options.fontBody,
+  });
 };
 
 function updateMetaTag(name: string, content: string, isProperty = false) {

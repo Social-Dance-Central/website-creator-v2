@@ -50,9 +50,12 @@ export type FullWidthInset = "none" | "small" | "large" | undefined;
  * content off the screen edges without shrinking it to card width — even "large"
  * stays wider than a card (`max-w-4xl` ≈ 896px). Returns padding classes as literal
  * strings so Tailwind emits them (it only sees verbatim class names).
+ *
+ * The default is "small": an absent/`undefined` value renders with the small inset,
+ * so only an explicit "none" is edge-to-edge.
  */
 export function fullWidthInsetClass(inset: FullWidthInset): string {
-  if (inset === "small") return "px-4 sm:px-8 md:px-12"; // 16 → 48px/side
+  if (inset === "none") return ""; // explicit edge-to-edge
   if (inset === "large") return "px-6 sm:px-16 md:px-32"; // 24 → 128px/side (< card's ~192px)
-  return ""; // none → edge-to-edge (default)
+  return "px-4 sm:px-8 md:px-12"; // small = default (covers "small" and undefined) — 16 → 48px/side
 }

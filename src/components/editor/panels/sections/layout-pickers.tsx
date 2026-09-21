@@ -129,12 +129,14 @@ export function InsetPicker({
       <PanelFieldLabel>Side margins</PanelFieldLabel>
       <div className="grid grid-cols-3 gap-1.5">
         {INSET_DEFS.map((io) => {
-          const on = (section.full_width_inset ?? "none") === io.value;
+          const on = (section.full_width_inset ?? "small") === io.value;
           return (
             <button
               key={io.value}
               onClick={() => {
-                upSection({ full_width_inset: io.value === "none" ? undefined : io.value });
+                // Store the value explicitly (incl. "none") — absence now means the
+                // "small" default, so edge-to-edge must be an explicit "none".
+                upSection({ full_width_inset: io.value });
               }}
               className={cn(
                 "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 pb-1.5 pt-2 transition-colors",

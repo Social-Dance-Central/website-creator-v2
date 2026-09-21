@@ -144,8 +144,9 @@ const baseSectionFields = {
   // "large" opens a deliberately big gap. Unset/"default" = theme spacing.
   spacing_to_next: z.enum(["minimal", "default", "large"]).optional(),
   // Horizontal inset for FULL-WIDTH sections only (ignored for card layouts). Keeps
-  // edge-to-edge content off the screen edges. Unset/"none" = edge-to-edge (default);
-  // "large" still stays wider than a card. See section-spacing.ts fullWidthInsetClass.
+  // edge-to-edge content off the screen edges. Unset = "small" (the default); an
+  // explicit "none" is edge-to-edge; "large" still stays wider than a card. See
+  // section-spacing.ts fullWidthInsetClass.
   full_width_inset: z.enum(["none", "small", "large"]).optional(),
 };
 

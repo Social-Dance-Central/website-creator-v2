@@ -36,9 +36,12 @@ describe("topPadClass", () => {
 });
 
 describe("fullWidthInsetClass", () => {
-  it("returns no padding (edge-to-edge) for none/undefined", () => {
-    expect(fullWidthInsetClass(undefined)).toBe("");
+  it("returns no padding (edge-to-edge) only for an explicit none", () => {
     expect(fullWidthInsetClass("none")).toBe("");
+  });
+
+  it("defaults to the small inset for an absent/undefined value", () => {
+    expect(fullWidthInsetClass(undefined)).toBe("px-4 sm:px-8 md:px-12");
   });
 
   it("returns the small inset scale", () => {
