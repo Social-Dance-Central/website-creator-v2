@@ -8,8 +8,8 @@ import { appPageToDbWrites } from "@/lib/supabase/adapters";
 
 /**
  * Digest-parity guard for C4a. The whole point of sharing the serializer is that
- * the server collab projection produces the EXACT `save_full_page_v2` payload the
- * editor client's `savePage` produces. Here we build the payload two ways:
+ * the server collab projection produces the EXACT `save_full_page_service` payload
+ * the shared serializer produces. Here we build the payload two ways:
  *
  *  - "server" = the default (shared) serializer `buildSaveFullPagePayload(page, baseline)`
  *  - "client" = injecting the editor's own `appPageToDbWrites` (the mockable export)

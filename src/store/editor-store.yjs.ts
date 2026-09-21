@@ -324,9 +324,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     };
 
     // Drop a removed section's per-locale translation overrides from the doc.
-    // A translation whose section no longer exists is an orphan that makes
-    // save_full_page_v2 / save_full_page_service RAISE 22023 and roll back the
-    // whole save, wedging the page in "Not saved — retrying" on every edit.
+    // A translation whose section no longer exists is an orphan. The surviving
+    // writer (save_full_page_service) now SKIPS orphans, but pruning here keeps the
+    // doc clean and the projection payload minimal (the removed save_full_page_v2
+    // used to RAISE 22023 and roll back the whole save, wedging the page in
+    // "Not saved — retrying" on every edit).
     // Must be called INSIDE the deleting doc.transact so it is one atomic edit.
     // Translations live in ymeta under "translations": Map<locale, { sections: Map<id, …> }>.
     const pruneSectionTranslations = (sectionId: string): void => {

@@ -123,8 +123,8 @@ export async function projectYDocToNormalized(
   // 5. Write via the SERVICE-ROLE RPC. The Y.Doc is authoritative (last-projection-wins),
   //    so there is no optimistic lock — save_full_page_service takes no p_expected_version.
   //    It skips the per-call edit check (the collab connection was already authorized at
-  //    onAuthenticate) but is otherwise byte-identical to save_full_page_v2: tombstone-only
-  //    deletions (only ids in p_deletions are removed) and the md5 no-op short-circuit.
+  //    onAuthenticate); like the removed save_full_page_v2 it is tombstone-only
+  //    (only ids in p_deletions are removed) with the md5 no-op short-circuit.
   const { data, error: saveError } = await executeRpc(client.rpc("save_full_page_service", {
     p_page_id: pageId,
     p_page: payload.pagePayload,

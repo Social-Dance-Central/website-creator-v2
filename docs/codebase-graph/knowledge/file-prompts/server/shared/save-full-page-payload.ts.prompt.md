@@ -66,10 +66,8 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

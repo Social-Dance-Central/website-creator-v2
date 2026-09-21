@@ -7,7 +7,7 @@
  * named `id` is regenerated to a fresh UUID (page, sections, and all nested
  * element ids), and id references that live outside a section's own `id` are
  * remapped, so a later save never trips the cross-page section-id guard in
- * `save_full_page_v2` (ERRCODE 42501).
+ * `save_full_page_service` (ERRCODE 42501).
  *
  * A few branding fields are rebranded to a generic placeholder (slug + title +
  * business name + SEO/OG titles). Body text and media URLs are intentionally

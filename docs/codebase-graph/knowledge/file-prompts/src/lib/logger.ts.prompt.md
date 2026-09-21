@@ -72,7 +72,6 @@
 - <- src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - <- src/lib/supabase/queries.ts::removeCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
@@ -86,7 +85,7 @@
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
 - <- src/lib/report-error.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

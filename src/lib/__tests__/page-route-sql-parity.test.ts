@@ -3,7 +3,7 @@
  * @description Guard that the page-route rules the editor enforces
  * (`src/lib/slug.ts`) are the SAME rules the database trigger
  * `validate_page_navigation` raises for. The trigger runs at commit of every
- * `save_full_page_v2` call over all sections of the page, so any drift means the
+ * `save_full_page_service` call over all sections of the page, so any drift means the
  * editor accepts a page the database then rejects wholesale (the Bachata Sphere
  * incident: two draft pages with no URL blocked every save of the site).
  *
