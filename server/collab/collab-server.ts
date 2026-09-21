@@ -1392,6 +1392,9 @@ export interface CreateCollabServerOptions {
   operationTimeoutMs?: number;
   /** Maximum accepted websocket frame payload in bytes. */
   maxPayloadBytes?: number;
+  /** Enable permessage-deflate so a large Y.Doc sync frame is compressed on the
+   *  wire (keeps it under an upstream proxy's websocket message ceiling). Default true. */
+  wsCompression?: boolean;
   /** Service-role Supabase client (auth + authz). Defaults to the real factory. */
   client?: SupabaseClient;
   /** Hydrate/load fn. Defaults to the C3a {@link loadOrHydrateYDoc}. */
@@ -1563,6 +1566,11 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     port: options.port,
     websocketOptions: {
       maxPayload: options.maxPayloadBytes ?? DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
+      // Compress on the wire so a large page's multi-MB initial sync frame stays
+      // under an upstream proxy's (Cloudflare) websocket message ceiling. `threshold`
+      // skips the CPU cost for small frames. Set wsCompression=false to disable.
+      perMessageDeflate:
+        (options.wsCompression ?? true) ? { threshold: 1024 } : false,
     },
     // Persist on settle, not per keystroke.
     debounce: options.debounceMs,
