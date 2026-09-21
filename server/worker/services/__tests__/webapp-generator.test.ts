@@ -205,6 +205,34 @@ describe("generateWebapp form data leak (W-H1)", () => {
   });
 });
 
+describe("generateWebapp Railway deploy config (IaC, not legacy CaC)", () => {
+  it("emits .railway/railway.ts and no longer ships railway.toml / railpack.json", async () => {
+    const project = mkdtempSync(join(tmpdir(), "railway-iac-"));
+    try {
+      const output = await generateWebapp(
+        {
+          pageData: { id: "site", slug: "site", title: "IaC fixture", default_language: "en", sections: [] },
+          supabaseUrl: "https://example.supabase.co",
+          supabaseAnonKey: "fixture",
+        },
+        project,
+      );
+
+      expect(output.success).toBe(true);
+      const paths = output.files.map((f) => f.path);
+      expect(paths).toContain(".railway/railway.ts");
+      expect(paths).not.toContain("railway.toml");
+      expect(paths).not.toContain("railpack.json");
+
+      const iac = output.files.find((f) => f.path === ".railway/railway.ts");
+      expect(iac?.content).toContain('from "railway/iac"');
+      expect(iac?.content).toContain("defineRailway");
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("extractChildPages", () => {
   it("returns [] when there is no sections array", () => {
     expect(extractChildPages({})).toEqual([]);

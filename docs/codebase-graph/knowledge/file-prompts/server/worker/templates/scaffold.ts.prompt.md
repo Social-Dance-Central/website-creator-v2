@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "591ee747af5f",
+  "reviewed_hash": "99dd19d04b5f",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -26,6 +26,10 @@
     },
     "escapeHtml": {
       "purpose": "HTML-escapes a string for safe attribute/text injection.",
+      "confidence": "verified"
+    },
+    "EXPORT_RAILWAY_IAC": {
+      "purpose": "Railway Infrastructure-as-Code (.railway/railway.ts) for the exported site — a static railway/iac definition (one web service, healthcheck '/', preserve()d CANONICAL_HOST env; source/domains dashboard-managed). Replaces the deprecated railway.toml/railpack.json Config-as-Code; Railway auto-detects the root Dockerfile so builds work before apply (exported constant).",
       "confidence": "verified"
     },
     "faviconMimeType": {
@@ -100,10 +104,6 @@
       "purpose": "prerender.mjs template — post-build ESM script that installs jsdom globals, imports the SSR bundle, and for each route splices the body into #root (ROOT_RE), the per-route <head> into the <!--ROUTE_HEAD:START/END--> markers (HEAD_RE), and rewrites <html lang> (HTML_LANG_RE); a route that throws falls back to the untouched home shell (exported constant).",
       "confidence": "verified"
     },
-    "RAILPACK_JSON": {
-      "purpose": "Railpack build config for Node 24 deployment (exported constant).",
-      "confidence": "verified"
-    },
     "SECTION_PAGE": {
       "purpose": "src/pages/SectionPage.tsx template string (exported constant).",
       "confidence": "verified"
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="591ee747af5f" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="99dd19d04b5f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
