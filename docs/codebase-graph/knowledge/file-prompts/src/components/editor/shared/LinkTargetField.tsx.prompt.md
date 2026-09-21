@@ -53,8 +53,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

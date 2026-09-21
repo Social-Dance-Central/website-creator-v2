@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "867573783681",
+  "reviewed_hash": "386fd64d3f09",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="867573783681" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="386fd64d3f09" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
+- -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
@@ -59,7 +60,9 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -111,6 +114,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

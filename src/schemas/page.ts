@@ -251,6 +251,40 @@ export const pageSchema = z.object({
   show_home_nav_link: z.boolean().optional(),
   home_nav_label: z.string().optional(),
 
+  // Navbar personalisation (Branding → Navbar). All optional; every field has a
+  // back-compatible default in buildNavbarProps (src/lib/public/navbar-config.ts)
+  // so a page with none of these set renders exactly as before. Nav Background /
+  // Text colours stay in the colour registry (color_nav / color_nav_text); the
+  // hex fields here are navbar-only extras (hover / CTA / progress) kept out of the
+  // registry to stay purely additive.
+  // Layout & sizing
+  nav_sticky: z.boolean().optional(),
+  nav_background_opacity: z.number().min(0).max(100).optional(),
+  nav_height: z.enum(["compact", "normal", "tall"]).optional(),
+  nav_logo_height: z.number().min(16).max(96).optional(),
+  nav_show_border: z.boolean().optional(),
+  nav_width: z.enum(["contained", "full"]).optional(),
+  // CTA button (navbar-only call-to-action; type/target resolve via cta-link).
+  nav_show_cta: z.boolean().optional(),
+  nav_cta_label: z.string().optional(),
+  nav_cta_target: z.string().optional(),
+  nav_cta_type: z.string().optional(),
+  nav_cta_style: z.enum(["solid", "outline"]).optional(),
+  // Nav typography (navbar-specific; the Typography section still owns the site
+  // heading/body fonts). `nav_font` is an optional family override — blank inherits
+  // the body font.
+  nav_font: z.string().optional(),
+  nav_link_weight: z.enum(["normal", "medium", "semibold", "bold"]).optional(),
+  nav_link_size: z.number().min(11).max(24).optional(),
+  nav_link_uppercase: z.boolean().optional(),
+  nav_link_letter_spacing: z.number().min(0).max(4).optional(),
+  // Extra colours & states (hex; blank falls back as noted in buildNavbarProps).
+  nav_link_hover_color: z.string().optional(),
+  nav_cta_bg_color: z.string().optional(),
+  nav_cta_text_color: z.string().optional(),
+  nav_show_progress: z.boolean().optional(),
+  nav_progress_color: z.string().optional(),
+
   // GitHub
   github_repo_name: z.string().optional(),
 });

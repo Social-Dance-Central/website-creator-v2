@@ -47,6 +47,11 @@ const EXPLICITLY_HANDLED = new Set<string>([
   // Own tables, packed/unpacked by their own adapters.
   "sections",
   "translations",
+  // Admin-guarded dedicated pages_v2 column, read/written directly by the shared
+  // adapter (server/shared/page-adapter.ts) — intentionally kept OUT of
+  // SETTINGS_JSONB_FIELDS so the projection can't re-mirror it into settings jsonb
+  // (the legacy duplicate retired in #506).
+  "github_repo_name",
 ]);
 
 const REGISTERED = new Set<string>([...HERO_CONTENT_FIELDS, ...SETTINGS_JSONB_FIELDS]);
