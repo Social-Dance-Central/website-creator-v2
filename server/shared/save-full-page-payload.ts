@@ -241,14 +241,21 @@ export function appPageToDbWrites(appPage: PageLike): PageDbWrites {
   // entry is narrowed below before use.
   const translations = (appPage.translations ?? {}) as Record<string, unknown>;
   // A section translation is an OVERRIDE for a live section. If its section is no
-  // longer on the page (deleted / re-UUID'd, e.g. after a section import), the
-  // override is an orphan. The surviving writer (save_full_page_service) now SKIPS
-  // orphans (the removed save_full_page_v2 used to RAISE 22023, "Translation targets
-  // a missing section", rolling back the WHOLE save and wedging the page in "Not
-  // saved — retrying"). Drop orphans here too so the payload can never target a
-  // missing section and stays byte-identical to what the writer keeps. Quarantined/non-enum sections
-  // stay in `appPage.sections` (they are only held out of the DB-section list
-  // below), so their overrides are correctly preserved.
+  // longer anywhere on the page (deleted / re-UUID'd, e.g. after a section import),
+  // the override is an orphan. The surviving writer (save_full_page_service) is NOT
+  // fully forgiving of orphans: its foreign-section guard casts
+  // `(v->>'section_id')::uuid` over p_translations->'sections' (a non-UUID id RAISEs
+  // 22P02) and only its per-row upsert loop SKIPS a valid-UUID override whose section
+  // row is absent (since migration 20260921010000 — the removed save_full_page_v2 used
+  // to RAISE 22023 there, rolling back the WHOLE save and wedging the page in "Not
+  // saved — retrying"). Drop overrides for sections no longer on the page here so the
+  // payload can never carry a stale/non-castable target. NOTE: quarantined / non-enum
+  // / save-unsafe sections ARE still in `appPage.sections` (they are only held OUT of
+  // the DB-section list below, and out of p_sections in buildSaveFullPagePayload), so
+  // this `liveSectionIds` filter KEEPS their overrides; buildSaveFullPagePayload drops
+  // those separately once the hold-out set is finalized (H1: an override for a
+  // held-out section would 22P02 on a non-UUID id, or target a section absent from
+  // p_sections, and roll the save back).
   const liveSectionIds = new Set(
     ((appPage.sections ?? []) as SectionLike[]).map((s) => s.id as string),
   );
@@ -443,16 +450,34 @@ export function buildSaveFullPagePayload(
         (t) =>
           !translations.sections.some(
             (next) => next.section_id === t.section_id && next.locale === t.locale,
-          ),
+          ) &&
+          // Never tombstone a held-out section's override: its section is absent from
+          // p_sections (preserved as-is), and a non-UUID section_id would 22P02 in the
+          // RPC's foreign-section guard / deletion cast. Symmetric with the p_sections
+          // + section-deletion hold-out above (H1).
+          !heldOutIds.has(String(t.section_id)),
       )
       .map((t) => ({ section_id: t.section_id, locale: t.locale })),
+  };
+
+  // H1: held-out sections (quarantined / non-enum / save-unsafe) remain in
+  // `page.sections`, so appPageToDbWrites' `liveSectionIds` filter keeps their
+  // translation overrides. But those sections are held OUT of p_sections, so an
+  // override targeting one raises 22P02 (non-UUID section_id, in the RPC's
+  // foreign-section guard) or is a no-op orphan the writer skips — either way it must
+  // not be sent. Drop them here, symmetrically with the p_sections hold-out, so the
+  // save can never roll back and the held-out sections' stored translations are left
+  // untouched (preserved) alongside their preserved section rows.
+  const filteredTranslations = {
+    page: translations.page,
+    sections: translations.sections.filter((t) => !heldOutIds.has(String(t.section_id))),
   };
 
   return {
     pagePayload,
     settings,
     sections,
-    translations,
+    translations: filteredTranslations,
     deletions,
     heldOutIds,
     enumHeldOutSections,

@@ -136,6 +136,9 @@ export interface CollabRateLimiter {
 export interface CollabRateLimiters {
   session: CollabRateLimiter;
   flush: CollabRateLimiter;
+  /** PRE-AUTH websocket connect throttle, keyed by client IP. Consumed BEFORE the
+   *  network-bound token/authz calls so an unauthenticated flood is bounded. */
+  preAuthConnections: CollabRateLimiter;
   socketConnections: CollabRateLimiter;
   socketMessages: CollabRateLimiter;
 }
@@ -185,6 +188,11 @@ export function createCollabRateLimiters(): CollabRateLimiters {
   return {
     session: createFixedWindowRateLimiter({ max: 60 }),
     flush: createFixedWindowRateLimiter({ max: 12 }),
+    // Per-IP pre-auth connect cap — at least as strict as the authed
+    // socketConnections limit below, since a bogus/garbage token never reaches
+    // this bucket's per-user key. Successful joins consume this too, but a single
+    // real client IP never makes anywhere near 30 connects/minute.
+    preAuthConnections: createFixedWindowRateLimiter({ max: 30 }),
     socketConnections: createFixedWindowRateLimiter({ max: 30 }),
     socketMessages: createFixedWindowRateLimiter({ max: 1_200 }),
   };
@@ -563,12 +571,55 @@ export function makeOnAuthenticate(deps: {
   };
 }
 
-/** Bound authenticated websocket joins per user/page before a room is allocated. */
+/**
+ * Derive a rate-limit key from an inbound connection/request's client IP.
+ *
+ * Railway overwrites X-Real-IP at its edge, so trust it ONLY when the platform
+ * marker confirms that runtime; local/direct deployments use the socket peer and
+ * cannot spoof their way into a fresh quota. Falls back to a single shared
+ * "unknown" bucket when no IP can be derived, so even undeliverable-IP traffic
+ * stays collectively bounded. Shared by the HTTP flush/session paths
+ * (`makeOnRequest`) and the pre-auth websocket connect throttle so the two can
+ * never drift.
+ */
+export function deriveClientKey(
+  request: Pick<IncomingMessage, "headers" | "socket"> | undefined,
+  trustRailwayProxy: boolean,
+): string {
+  const railwayIpHeader = request?.headers["x-real-ip"];
+  const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
+  if (trustRailwayProxy && isIP(railwayIp)) return railwayIp;
+  return request?.socket.remoteAddress ?? "unknown";
+}
+
+/**
+ * Bound authenticated websocket joins per user/page before a room is allocated.
+ *
+ * When `preAuth` is supplied, an IP-keyed fixed-window limiter is consumed FIRST —
+ * BEFORE the network-bound `authorize()` (which runs Supabase `auth.getUser` +
+ * `user_can_edit_page`). Without it an unauthenticated/garbage-token connect flood
+ * is unthrottled: `authorize()` throws before the authed `${userId}:${pageId}`
+ * limiter below can count the attempt, so each bogus connect costs a network round
+ * trip to shared Supabase GoTrue. The pre-auth gate rejects the flood cheaply; the
+ * authed limiter stays as defense in depth. (H2)
+ */
 export function makeRateLimitedAuthorize(
   authorize: AuthorizeFn,
   limiter: CollabRateLimiter,
+  preAuth?: { limiter: CollabRateLimiter; trustRailwayProxy: boolean },
 ): AuthorizeFn {
-  return async (payload) => {
+  return async (payload: { token: string; documentName: string; request?: IncomingMessage }) => {
+    if (preAuth) {
+      const clientKey = deriveClientKey(payload.request, preAuth.trustRailwayProxy);
+      const preDecision = preAuth.limiter.consume(`preauth:${clientKey}`);
+      if (!preDecision.allowed) {
+        getLogger().warn(
+          { clientKey },
+          "collab pre-auth websocket connection rate limit exceeded",
+        );
+        throw new UnauthorizedError();
+      }
+    }
     const context = await authorize(payload);
     const decision = limiter.consume(`${context.userId}:${context.pageId}`);
     if (decision.allowed) return context;
@@ -1275,11 +1326,7 @@ export function makeOnRequest(deps: {
     // Railway overwrites X-Real-IP at its edge. Trust it only when the platform
     // marker confirms that runtime; local/direct deployments use the socket
     // peer and cannot spoof their way into a fresh quota.
-    const railwayIpHeader = request.headers["x-real-ip"];
-    const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
-    const clientKey = trustRailwayProxy && isIP(railwayIp)
-      ? railwayIp
-      : request.socket.remoteAddress ?? "unknown";
+    const clientKey = deriveClientKey(request, trustRailwayProxy);
     const rateLimit = (isSession ? rateLimiters.session : rateLimiters.flush)
       .consume(clientKey);
     if (!rateLimit.allowed) {
@@ -1490,7 +1537,16 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     operationTimeoutMs,
   });
   const rateLimiters = createCollabRateLimiters();
-  const rateLimitedAuthorize = makeRateLimitedAuthorize(authorize, rateLimiters.socketConnections);
+  const rateLimitedAuthorize = makeRateLimitedAuthorize(
+    authorize,
+    rateLimiters.socketConnections,
+    {
+      limiter: rateLimiters.preAuthConnections,
+      // Same trust rule as the HTTP flush/session path so an X-Real-IP is only
+      // honoured behind the Railway edge that sets it.
+      trustRailwayProxy: Boolean(process.env.RAILWAY_ENVIRONMENT_ID),
+    },
+  );
   const reauthorizeMs = options.reauthorizeMs ?? 5_000;
   const reauthorize = makeBeforeHandleMessage({
     client,

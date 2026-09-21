@@ -309,6 +309,47 @@ describe("collaboration rate limiting", () => {
     await expect(limited({ token: "token", documentName: ROOM_NAME }))
       .rejects.toThrow("Unauthorized");
   });
+
+  // H2: an unauthenticated connect flood must be throttled BEFORE the
+  // network-bound auth.getUser/user_can_edit_page calls run — otherwise every
+  // garbage-token attempt costs a round trip to shared Supabase GoTrue.
+  it("throttles repeated invalid-token connects per IP without re-hitting auth.getUser", async () => {
+    const { client, getUser, rpc } = makeClient({
+      getUser: { data: null, error: { message: "invalid JWT" } },
+    });
+    const authorize = makeOnAuthenticate({
+      authorizePage: makeAuthorizePage({ client }),
+      getActiveAuthorityEpoch: async () => AUTHORITY_EPOCH,
+    });
+    // onAuthenticate receives the client `request` in its payload at runtime; the
+    // public AuthorizeFn type omits it, so widen locally to supply the IP source.
+    const limited = makeRateLimitedAuthorize(
+      authorize,
+      createFixedWindowRateLimiter({ max: 30 }),
+      { limiter: createFixedWindowRateLimiter({ max: 1 }), trustRailwayProxy: false },
+    ) as (payload: {
+      token: string;
+      documentName: string;
+      request?: IncomingMessage;
+    }) => Promise<CollabContext>;
+    const request = {
+      headers: {},
+      socket: { remoteAddress: "10.0.0.1" },
+    } as unknown as IncomingMessage;
+
+    // First attempt passes the pre-auth gate and reaches getUser (which rejects
+    // the bad token). The second attempt from the SAME IP is blocked by the
+    // pre-auth limiter BEFORE authorize runs, so getUser is never called again.
+    await expect(
+      limited({ token: "bad-token", documentName: ROOM_NAME, request }),
+    ).rejects.toThrow("Unauthorized");
+    await expect(
+      limited({ token: "bad-token", documentName: ROOM_NAME, request }),
+    ).rejects.toThrow("Unauthorized");
+
+    expect(getUser).toHaveBeenCalledTimes(1);
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });
 
 describe("makeBeforeHandleAwareness — authenticated presence", () => {

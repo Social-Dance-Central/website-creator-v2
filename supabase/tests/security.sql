@@ -173,3 +173,86 @@ SELECT test_support.assert_true(
   'foreign section survived every attack unchanged'
 );
 RESET ROLE;
+
+-- M2: page_collaborators writes must stay owner/admin-gated even when
+-- attempted directly (not only through add_collaborator's in-body 42501
+-- check). Use a page-b collaborator distinct from the page-a fixture rows,
+-- since collab-authority.sql later asserts page-a has exactly 2 accepted
+-- collaborators.
+INSERT INTO auth.users(id, email) VALUES
+  ('10000000-0000-4000-8000-000000000006', 'collab-target@example.com');
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', false);
+-- Positive: page-b's owner can add and update a collaborator, both via
+-- add_collaborator and via a direct write under "Owners can manage
+-- collaborators".
+SELECT test_support.assert_true(
+  (public.add_collaborator('20000000-0000-4000-8000-000000000002', 'collab-target@example.com', 'viewer')->>'status') = 'ok',
+  'owner can add a collaborator via add_collaborator'
+);
+SELECT test_support.assert_true(
+  (SELECT role FROM public.page_collaborators
+     WHERE page_id = '20000000-0000-4000-8000-000000000002'
+       AND user_id = '10000000-0000-4000-8000-000000000006') = 'viewer',
+  'add_collaborator created the row with the requested role'
+);
+UPDATE public.page_collaborators SET role = 'editor'
+  WHERE page_id = '20000000-0000-4000-8000-000000000002'
+    AND user_id = '10000000-0000-4000-8000-000000000006';
+SELECT test_support.assert_true(
+  (SELECT role FROM public.page_collaborators
+     WHERE page_id = '20000000-0000-4000-8000-000000000002'
+       AND user_id = '10000000-0000-4000-8000-000000000006') = 'editor',
+  'owner can directly update a collaborator role'
+);
+RESET ROLE;
+
+-- Negative: a non-owner, non-admin user (here, a collaborator on the
+-- *other* fixture page, unrelated to page-b) must not be able to write
+-- page_collaborators rows for a page they don't own: neither by inserting
+-- themselves, nor by escalating an existing row, nor by deleting someone
+-- else's membership.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', false);
+SELECT test_support.assert_denied($q$
+  INSERT INTO public.page_collaborators (page_id, user_id, role, accepted_at)
+  VALUES ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', 'owner', now())
+$q$);
+-- Unlike INSERT's WITH CHECK, a denied UPDATE/DELETE under a USING-only FOR
+-- ALL policy raises no error: RLS simply hides the foreign row from the
+-- command, so the assertion is on ROW_COUNT, matching remediation.sql's
+-- convention for this shape of check.
+DO $$ DECLARE n integer; BEGIN
+  UPDATE public.page_collaborators SET role = 'owner'
+    WHERE page_id = '20000000-0000-4000-8000-000000000002'
+      AND user_id = '10000000-0000-4000-8000-000000000006';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Non-owner escalated a foreign collaborator row'; END IF;
+  DELETE FROM public.page_collaborators
+    WHERE page_id = '20000000-0000-4000-8000-000000000002'
+      AND user_id = '10000000-0000-4000-8000-000000000006';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'Non-owner deleted a foreign collaborator row'; END IF;
+END $$;
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT role FROM public.page_collaborators
+     WHERE page_id = '20000000-0000-4000-8000-000000000002'
+       AND user_id = '10000000-0000-4000-8000-000000000006') = 'editor',
+  'denied writes left the foreign collaborator row unchanged'
+);
+
+-- Close the lifecycle: the owner can still remove the collaborator directly.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', false);
+DELETE FROM public.page_collaborators
+  WHERE page_id = '20000000-0000-4000-8000-000000000002'
+    AND user_id = '10000000-0000-4000-8000-000000000006';
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.page_collaborators
+     WHERE page_id = '20000000-0000-4000-8000-000000000002'
+       AND user_id = '10000000-0000-4000-8000-000000000006'),
+  'owner can directly delete a collaborator row'
+);
+RESET ROLE;

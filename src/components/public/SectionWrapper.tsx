@@ -443,6 +443,7 @@ export function SectionWrapper({
             >
               {editButton}
               {!isBorderless && cardVideoEl}
+              {!isBorderless && cardBgMediaEl}
               <div className="relative z-[2]">{children}</div>
             </div>
           ) : (
