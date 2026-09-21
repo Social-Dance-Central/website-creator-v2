@@ -131,8 +131,8 @@ const INT4_MAX = 2147483647;
  *     `== null` short-circuits.
  *   - `content`/`design` are `->` jsonb (no cast), so any value is accepted and they
  *     are deliberately NOT checked here.
- * `id` is only `z.string()` in the section schema, so a legacy / v1-imported /
- * hand-authored non-UUID id (or an empty string, which `''::uuid` rejects) passes
+ * `id` is only `z.string()` in the section schema, so a legacy or hand-authored
+ * non-UUID id (or an empty string, which `''::uuid` rejects) passes
  * every read-side check yet wedges every save — this is the primary gap it closes.
  * Purely structural (no zod) so it compiles under the `server/`-rooted tsc build.
  */

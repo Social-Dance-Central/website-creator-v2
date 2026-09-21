@@ -71,16 +71,16 @@ describe("ImageSectionEditor", () => {
     });
   });
 
-  describe("link type — scroll", () => {
-    it("shows a section selector when linkType is scroll and sections are provided", () => {
-      setup({ linkType: "scroll" }, [{ id: "sec-1", label: "About Us" }]);
+  describe("link type — scroll-to-section", () => {
+    it("shows a section selector when linkType is scroll-to-section and sections are provided", () => {
+      setup({ linkType: "scroll-to-section" }, [{ id: "sec-1", label: "About Us" }]);
       // Action Type select + target section select => at least 2 comboboxes.
       expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
 
-    it("shows the empty page/section select state when linkType is scroll but no sections provided", async () => {
+    it("shows the empty page/section select state when linkType is scroll-to-section but no sections provided", async () => {
       const user = userEvent.setup();
-      setup({ linkType: "scroll" });
+      setup({ linkType: "scroll-to-section" });
       const comboboxes = screen.getAllByRole("combobox");
       await user.click(comboboxes[comboboxes.length - 1]!);
       expect(await screen.findByText("No pages or sections")).toBeInTheDocument();

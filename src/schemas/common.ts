@@ -98,10 +98,9 @@ export const linkItemSchema = z.object({
   label: z.string(),
   target: z.string(),
   type: z.string(),
-  // Optional per-link style. Superset + legacy "primary" (maps to "solid" on
-  // read); unset means "follow the page's global button style". Never rejects
-  // old data (which had no style at all).
-  style: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  // Optional per-link style; unset means "follow the page's global button
+  // style". Never rejects old data (which had no style at all).
+  style: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   /** Per-link attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by LinksEditor via
    *  `linkItemFromButtonConfig` (src/schemas/button.ts) and read back by
@@ -117,10 +116,8 @@ export const testimonialItemSchema = z.object({
    *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   quote: z.string(),
-  author: z.string().optional(),
   authorName: z.string().optional(),
   authorTitle: z.string().optional(),
-  photo: z.string().optional(),
   authorImage: z.string().optional(),
   rating: z.number().optional(),
 }).passthrough();
@@ -137,14 +134,12 @@ export const pricingTierSchema = z.object({
   highlighted: z.boolean().optional(),
   features: z.array(z.string()),
   ctaLabel: z.string().optional(),
-  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
-  // normalization happens in the adapter/renderer. Historically pricing had no
-  // type (action was hardcoded to "url").
-  ctaType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  // Historically pricing had no type (action was hardcoded to "url").
+  ctaType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   ctaTarget: z.string().optional(),
   // Optional per-tier button style. Unset keeps today's behavior (highlighted →
-  // secondary); an explicit style overrides. Superset + legacy "primary".
-  ctaStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  // secondary); an explicit style overrides.
+  ctaStyle: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   /** Per-tier CTA attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by PricingEditor via
    *  `pricingTierFromButtonConfig` (src/schemas/button.ts) and read back by

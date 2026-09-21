@@ -1,6 +1,6 @@
 # Legacy-content fix list — local
 
-Generated 2026-09-21T21:45:43.959895+00:00 · 192.168.97.2/32/postgres
+Generated 2026-09-21T22:09:39.315291+00:00 · 192.168.97.2/32/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary

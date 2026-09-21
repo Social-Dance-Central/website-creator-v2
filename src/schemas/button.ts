@@ -3,25 +3,23 @@
  * @description Canonical, pure (no React) button-configuration vocabulary shared
  * by the Hero CTAs and the standalone Button section.
  *
- * Two surfaces historically stored button config with different field names and
- * slightly different enums:
+ * Two surfaces store button config with different field names:
  *  - Button section: flat `buttonLabel` / `buttonType` / `buttonTarget` /
- *    `buttonStyle` / `buttonSubtitle` keys, with legacy `buttonStyle: "primary"`
- *    and `buttonType: "scroll"`.
+ *    `buttonStyle` / `buttonSubtitle` keys.
  *  - Hero: per-slot flat keys (`main_cta_*`, `secondary_cta_*`, `cta3_*`,
  *    `cta4_*`) with `*_type: "scroll-to-section"`.
  *
- * This module defines a single `ButtonConfig` shape plus tolerant normalizers /
- * adapters that read from and write back to each surface's flat keys, so old and
- * new stored data both resolve to the canonical vocabulary on read.
+ * This module defines a single `ButtonConfig` shape plus normalizers /
+ * adapters that read from and write back to each surface's flat keys, so both
+ * resolve to the canonical vocabulary on read.
  */
 import { z } from "zod";
 import { str } from "@/lib/public/coerce";
 
-/** Superset of every button visual style. Legacy `"primary"` maps to `"solid"`. */
+/** Superset of every button visual style. */
 export const buttonStyleSchema = z.enum(["solid", "outline", "secondary", "gradient"]);
 
-/** Button action types. Legacy `"scroll"` maps to `"scroll-to-section"`. */
+/** Button action types. */
 export const buttonActionTypeSchema = z.enum(["url", "whatsapp", "scroll-to-section"]);
 
 /**
@@ -55,23 +53,20 @@ export const buttonConfigSchema = z
 export type ButtonConfig = z.infer<typeof buttonConfigSchema>;
 
 /**
- * Map any stored style value to the canonical superset. Legacy `"primary"` →
- * `"solid"`; solid/outline/secondary/gradient pass through; anything else →
- * undefined (renderer then falls back to the global button style).
+ * Narrow any stored style value to the canonical superset.
+ * solid/outline/secondary/gradient pass through; anything else → undefined
+ * (renderer then falls back to the global button style).
  */
 export function normalizeButtonStyle(v: unknown): ButtonStyle | undefined {
-  if (v === "primary") return "solid";
   if (v === "solid" || v === "outline" || v === "secondary" || v === "gradient") return v;
   return undefined;
 }
 
 /**
- * Map any stored action-type value to the canonical vocabulary. Legacy
- * `"scroll"` → `"scroll-to-section"`; url/whatsapp/scroll-to-section pass
- * through; anything else → undefined.
+ * Narrow any stored action-type value to the canonical vocabulary.
+ * url/whatsapp/scroll-to-section pass through; anything else → undefined.
  */
 export function normalizeActionType(v: unknown): ButtonActionType | undefined {
-  if (v === "scroll") return "scroll-to-section";
   if (v === "url" || v === "whatsapp" || v === "scroll-to-section") return v;
   return undefined;
 }

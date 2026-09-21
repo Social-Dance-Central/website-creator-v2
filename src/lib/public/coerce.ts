@@ -4,8 +4,7 @@
  * `content` / page fields in the public renderers. Extracted from byte-identical
  * copies that had drifted into SectionRenderer, HeroBlockSection, schemas/button.ts,
  * DetailsSection and route-head.ts. Pure, no deps — export-safe (src/lib/public,
- * auto-collected). NB: v1-import.ts keeps its own `str` on purpose (it also
- * stringifies numbers/booleans), so it is intentionally NOT consolidated here.
+ * auto-collected).
  */
 
 /** A string, or undefined if `v` isn't a string. */

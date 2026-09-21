@@ -103,7 +103,7 @@ export function resolveCtaLink(
 ): ResolvedCtaLink | null {
   if (!target) return null;
 
-  if (type === "scroll" || type === "scroll-to-section") {
+  if (type === "scroll-to-section") {
     const section = sections.find((s) => s.id === target);
     // A section that owns its own route — a page, or a hidden page pinned to its
     // own slug — links to that route instead of scrolling.

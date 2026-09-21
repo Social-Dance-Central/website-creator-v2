@@ -127,7 +127,7 @@ describe("LinksEditor", () => {
     it("shows a section selector dropdown for scroll-type links when sections are provided", () => {
       setup(
         {
-          links: [{ label: "Go", type: "scroll", target: "" }],
+          links: [{ label: "Go", type: "scroll-to-section", target: "" }],
         },
         [{ id: "sec-1", label: "About" }],
       );
@@ -137,7 +137,7 @@ describe("LinksEditor", () => {
 
     it("shows the page/section picker (empty state) for scroll-type links when no sections are provided", () => {
       setup({
-        links: [{ label: "Go", type: "scroll", target: "" }],
+        links: [{ label: "Go", type: "scroll-to-section", target: "" }],
       });
       // The shared LinkTargetField renders the grouped page/section picker (empty
       // state), not a free-text section-id input.

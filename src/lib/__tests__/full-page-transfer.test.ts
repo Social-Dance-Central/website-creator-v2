@@ -41,7 +41,7 @@ const PAGE = {
       label: "Ir",
       layout: "card",
       show: true,
-      content: { buttonType: "scroll", buttonTarget: "a1", buttonLabel: "Salta" },
+      content: { buttonType: "scroll-to-section", buttonTarget: "a1", buttonLabel: "Salta" },
     },
   ],
 } as unknown as Page;
