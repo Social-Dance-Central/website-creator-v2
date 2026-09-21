@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-21T21:03:40.666661+00:00",
+  "generatedAt": "2026-09-21T21:27:36.512182+00:00",
   "db": {
     "host": "2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128",
     "database": "postgres"
@@ -483,6 +483,20 @@
     },
     {
       "category": "card_focal",
+      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
+      "page_slug": "page-43d84265",
+      "page_title": "Bachata Czech Republic Festival",
+      "page_repo": "sdc-bachataczechrepublicfestival.com",
+      "scope": "section",
+      "section_id": "ad50d83b-1374-4815-bd52-a9d09e2034ed",
+      "section_type": "about",
+      "section_label": "Option 2:",
+      "section_sort_order": 50,
+      "field": "card_background_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9dc4cce1-1770723425637.jpg"
+    },
+    {
+      "category": "card_focal",
       "page_id": "c1dd4966-e473-4773-a6ef-f8a638984ddd",
       "page_slug": "page-c1dd4966",
       "page_title": "Clases de Bachata y Salsa Rolerotation -  en Madrid Bachata",
@@ -539,6 +553,34 @@
     },
     {
       "category": "card_focal",
+      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
+      "page_slug": "page-43d84265",
+      "page_title": "Bachata Czech Republic Festival",
+      "page_repo": "sdc-bachataczechrepublicfestival.com",
+      "scope": "section",
+      "section_id": "515103a7-c1fd-464e-904e-787b85f6f8bb",
+      "section_type": "about",
+      "section_label": "🔥 Why Dancers Love Our Events",
+      "section_sort_order": 2,
+      "field": "card_background_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9538cf40-1773837252396.jpg"
+    },
+    {
+      "category": "card_focal",
+      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
+      "page_slug": "page-43d84265",
+      "page_title": "Bachata Czech Republic Festival",
+      "page_repo": "sdc-bachataczechrepublicfestival.com",
+      "scope": "section",
+      "section_id": "0306e07d-34b8-4992-80d9-506c37e5ff09",
+      "section_type": "about",
+      "section_label": "🔥 Why BCR Festival",
+      "section_sort_order": 3,
+      "field": "card_background_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/8dd51405-1773837279802.jpg"
+    },
+    {
+      "category": "card_focal",
       "page_id": "959254c9-d553-482f-abea-34bcd4a61b4c",
       "page_slug": "page-d58d74e1",
       "page_title": "Social Dance Studios BCN",
@@ -550,6 +592,20 @@
       "section_sort_order": 5,
       "field": "card_background_image_focal",
       "value": ""
+    },
+    {
+      "category": "card_focal",
+      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
+      "page_slug": "page-43d84265",
+      "page_title": "Bachata Czech Republic Festival",
+      "page_repo": "sdc-bachataczechrepublicfestival.com",
+      "scope": "section",
+      "section_id": "37272c3a-6ace-4777-bba3-7575316d8945",
+      "section_type": "about",
+      "section_label": "About us",
+      "section_sort_order": 12,
+      "field": "card_background_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/6473cb75-1770752964431.jpg"
     },
     {
       "category": "card_focal",
@@ -648,6 +704,20 @@
       "section_sort_order": 17,
       "field": "card_background_image_focal",
       "value": ""
+    },
+    {
+      "category": "card_focal",
+      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
+      "page_slug": "page-43d84265",
+      "page_title": "Bachata Czech Republic Festival",
+      "page_repo": "sdc-bachataczechrepublicfestival.com",
+      "scope": "section",
+      "section_id": "4163651c-e02a-444c-a28e-4e3c47895498",
+      "section_type": "about",
+      "section_label": "Option 1:",
+      "section_sort_order": 49,
+      "field": "card_background_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/80c5fddb-1770723407778.jpg"
     },
     {
       "category": "card_focal",
@@ -816,90 +886,6 @@
       "section_sort_order": 58,
       "field": "card_background_image_focal",
       "value": "https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png"
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "ad4b0fd7-510e-4a03-95cc-647c24e34726",
-      "section_type": "image",
-      "section_label": "",
-      "section_sort_order": 10,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value="
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "515103a7-c1fd-464e-904e-787b85f6f8bb",
-      "section_type": "about",
-      "section_label": "🔥 Why Dancers Love Our Events",
-      "section_sort_order": 2,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9538cf40-1773837252396.jpg"
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "0306e07d-34b8-4992-80d9-506c37e5ff09",
-      "section_type": "about",
-      "section_label": "🔥 Why BCR Festival",
-      "section_sort_order": 3,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/8dd51405-1773837279802.jpg"
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "37272c3a-6ace-4777-bba3-7575316d8945",
-      "section_type": "about",
-      "section_label": "About us",
-      "section_sort_order": 12,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/6473cb75-1770752964431.jpg"
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "4163651c-e02a-444c-a28e-4e3c47895498",
-      "section_type": "about",
-      "section_label": "Option 1:",
-      "section_sort_order": 49,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/80c5fddb-1770723407778.jpg"
-    },
-    {
-      "category": "cardgrid_bg",
-      "page_id": "037eead6-7846-487a-a25b-6cd06eed7696",
-      "page_slug": "page-43d84265",
-      "page_title": "Bachata Czech Republic Festival",
-      "page_repo": "sdc-bachataczechrepublicfestival.com",
-      "scope": "section",
-      "section_id": "ad50d83b-1374-4815-bd52-a9d09e2034ed",
-      "section_type": "about",
-      "section_label": "Option 2:",
-      "section_sort_order": 50,
-      "field": "card_background_type",
-      "value": "bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9dc4cce1-1770723425637.jpg"
     },
     {
       "category": "github_repo_settings_jsonb",

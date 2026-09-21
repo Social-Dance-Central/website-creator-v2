@@ -1,6 +1,6 @@
 # Legacy-content fix list — prod
 
-Generated 2026-09-21T21:03:40.666661+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
+Generated 2026-09-21T21:27:36.512182+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary
@@ -12,12 +12,12 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | action “scroll” | action | 0 |
 | hero focal (desktop) | action | 18 |
 | hero focal (mobile) | action | 1 |
-| card focal | action | 30 |
-| legacy card-grid background | autosave | 6 |
+| card focal | action | 35 |
+| legacy card-grid background | autosave | 0 |
 | github_repo in settings jsonb | appendix | 8 |
 | testimonial legacy author | appendix | 0 |
 | testimonial legacy photo | appendix | 0 |
-| **total occurrences** | | **72** |
+| **total occurrences** | | **71** |
 
 ## How to use
 
@@ -57,6 +57,30 @@ repo: `sdc-danceforcharityfestival.com` · id: `b5edcff1` · 12 manual item(s)
 - [ ] **card focal** — “(untitled)” (about #38) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/1771950614852.png`  
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
+### page-43d84265 — “Bachata Czech Republic Festival”
+repo: `sdc-bachataczechrepublicfestival.com` · id: `037eead6` · 10 manual item(s)
+
+- [ ] **gallery images** — “Saturday” (enhanced_gallery #61) · `content.images` = `0 image(s); first=`  
+  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
+- [ ] **gallery images** — “Sunday” (enhanced_gallery #62) · `content.images` = `0 image(s); first=`  
+  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
+- [ ] **gallery images** — “Friday” (enhanced_gallery #60) · `content.images` = `0 image(s); first=`  
+  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
+- [ ] **gallery images** — “Download the full schedule” (downloads #41) · `content.images` = `4 image(s); first={"url": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/993e67f0-1770722773255-zfdmt4monac.PNG", "alt`  
+  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9ae85c5c-1774547067490.png`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
+- [ ] **card focal** — “Option 2:” (about #50) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9dc4cce1-1770723425637.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “🔥 Why Dancers Love Our Events” (about #2) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9538cf40-1773837252396.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “🔥 Why BCR Festival” (about #3) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/8dd51405-1773837279802.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “About us” (about #12) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/6473cb75-1770752964431.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Option 1:” (about #49) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/80c5fddb-1770723407778.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+
 ### page-ccd3423b — “Poly Bachata Festival”
 repo: `sdc-polybachata.com` · id: `23ae880b` · 6 manual item(s)
 
@@ -88,28 +112,6 @@ repo: `sdc-socialdancestudiosbcn` · id: `959254c9` · 6 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 - [ ] **card focal** — “Your Monday timetable” (about #20) · `card_background_image_focal` = ``  
   → Open the section’s **Card background** panel and drag the focal-point picker.
-
-### page-43d84265 — “Bachata Czech Republic Festival”
-repo: `sdc-bachataczechrepublicfestival.com` · id: `037eead6` · 5 manual item(s)
-
-- [ ] **gallery images** — “Saturday” (enhanced_gallery #61) · `content.images` = `0 image(s); first=`  
-  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
-- [ ] **gallery images** — “Sunday” (enhanced_gallery #62) · `content.images` = `0 image(s); first=`  
-  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
-- [ ] **gallery images** — “Friday” (enhanced_gallery #60) · `content.images` = `0 image(s); first=`  
-  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
-- [ ] **gallery images** — “Download the full schedule” (downloads #41) · `content.images` = `4 image(s); first={"url": "https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/993e67f0-1770722773255-zfdmt4monac.PNG", "alt`  
-  → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9ae85c5c-1774547067490.png`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-
-  > **Auto-heals on Save** (6): Auto-heals — just open the page and **Save** (or set the Card-background type).
-  > - “(untitled)” (image #10) · `bg_type=image bg_value=`
-  > - “🔥 Why Dancers Love Our Events” (about #2) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9538cf40-1773837252396.jpg`
-  > - “🔥 Why BCR Festival” (about #3) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/8dd51405-1773837279802.jpg`
-  > - “About us” (about #12) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/6473cb75-1770752964431.jpg`
-  > - “Option 1:” (about #49) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/80c5fddb-1770723407778.jpg`
-  > - “Option 2:” (about #50) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9dc4cce1-1770723425637.jpg`
 
 ### page-c1dd4966 — “Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
 repo: `sdc-rolerotationacademy.com` · id: `c1dd4966` · 5 manual item(s)
