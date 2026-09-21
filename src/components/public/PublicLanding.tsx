@@ -12,6 +12,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
+import { useThemeFonts } from "@/hooks/public/use-theme-fonts";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { renderSectionContent } from "./section-render-content";
@@ -92,6 +93,16 @@ export function PublicLanding({
     enabled: !isPreview,
   });
   const styleSettings = useStyleSettings(page ?? {});
+  // Load brand fonts on the main page. The prerendered home shell bakes only the
+  // Google Fonts preconnect (scaffold.ts) and PublicLanding — unlike the sub-page
+  // renderer (SectionPagePreview) — never called useDocumentHead, so `/` shipped
+  // with system fonts while `/:slug` loaded the brand faces. Disabled in the editor
+  // preview so it never writes into the editor's own <head>.
+  useThemeFonts({
+    enabled: !isPreview,
+    fontHeading: styleSettings.fontHeading,
+    fontBody: styleSettings.fontBody,
+  });
   const {
     getAnimationSpeedClass,
     getSectionAnimationClass,

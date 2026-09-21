@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/hooks/public/use-document-head.ts",
-  "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
+  "purpose": "Imperatively manages document <head> SEO/OG/hreflang tags via an upsert effect, and delegates brand-font loading to useThemeFonts.",
   "confidence": "verified",
-  "reviewed_hash": "1bcffb98ab7f",
+  "reviewed_hash": "bf3986cd0366",
   "symbols": {
     "updateMetaTag": {
       "purpose": "upsert helper for meta[name] and meta[property] tags",
       "confidence": "verified"
     },
     "useDocumentHead": {
-      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts",
+      "purpose": "writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (via the shared getOgLocale from @/lib/public/schema-org); brand Google Fonts loading is delegated to useThemeFonts",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" blast_radius="medium" current_hash="1bcffb98ab7f" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" blast_radius="medium" current_hash="bf3986cd0366" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,14 +32,16 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] useDocumentHead (exported) — writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (via the shared getOgLocale from @/lib/public/schema-org); brand Google Fonts loading is delegated to useThemeFonts [verified]
 - [fn] updateMetaTag — upsert helper for meta[name] and meta[property] tags [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
 - -> src/lib/public/schema-org.ts::getOgLocale (calls, medium)
+- -> src/hooks/public/use-theme-fonts.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -65,13 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount. When `options.enabled === false` BOTH effects early-return and perform NO DOM mutation — SectionPagePreview passes `enabled: !isPreview` because in the editor it renders via createPortal into an iframe, so `document` here is the parent editor document; writing there would clobber the editor's own <head>. Default (undefined) = enabled.
+The single meta effect writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). When `options.enabled === false` the effect early-returns and performs NO DOM mutation — SectionPagePreview passes `enabled: !isPreview` because in the editor it renders via createPortal into an iframe, so `document` here is the parent editor document; writing there would clobber the editor's own <head>. Default (undefined) = enabled. Brand Google Fonts loading is NOT done here: it is delegated to `useThemeFonts({ fontHeading, fontBody, enabled })` (see src/hooks/public/use-theme-fonts.ts), which the home-page renderer PublicLanding also calls directly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 96-132: hreflang links are fully removed and re-added on every effect run (querySelectorAll + forEach remove) — safe for SPA but produces a momentary DOM gap on language change. Line 68: og:url always falls back to window.location.href when canonicalUrl absent; server-rendering this hook would produce wrong URLs. Font effect (line 157) skips fontBody if it equals fontHeading — adding a third default font name requires updating the guard conditions.
+hreflang links are fully removed and re-added on every effect run (querySelectorAll + forEach remove) — safe for SPA but produces a momentary DOM gap on language change. og:url always falls back to window.location.href when canonicalUrl absent; server-rendering this hook would produce wrong URLs. The font-loading guards (skip Outfit/Inter defaults, skip fontBody when it equals fontHeading) now live in use-theme-fonts.ts — adjust them there, not here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
