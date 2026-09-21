@@ -66,6 +66,18 @@ const rawEnvSchema = z
       .positive()
       .default(16 * 1024 * 1024),
 
+    // Enable WebSocket permessage-deflate compression. The initial full Y.Doc
+    // sync of a large page compresses ~5-10x on the wire (Yjs updates + repeated
+    // JSON/text), keeping the frame under an upstream proxy's (Cloudflare)
+    // websocket MESSAGE ceiling, which can sit well below our maxPayload above and
+    // silently drop a multi-MB frame before it is ever persisted. On by default;
+    // set to "false" to disable. (z.coerce.boolean treats "false" as truthy, so
+    // parse explicitly.)
+    COLLAB_WS_COMPRESSION: z
+      .string()
+      .default("true")
+      .transform((v) => v !== "false"),
+
     // CORS allow-list for the browser-facing POST /api/flush endpoint (C4b):
     // the editor origin(s) the publish barrier is allowed to be called from.
     // Comma-separated; defaults to the local editor dev origin. In production
