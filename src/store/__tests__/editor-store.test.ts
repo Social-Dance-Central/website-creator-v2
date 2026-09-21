@@ -1,4 +1,4 @@
-import { createEditorStore, ensureItemIds } from "@/store/editor-store";
+import { createEditorStore } from "@/store/editor-store";
 import { DEFAULT_SECTION_LABELS } from "@/constants/defaults";
 import type { Page, Section } from "@/types";
 
@@ -839,85 +839,6 @@ function mkSection(overrides: Partial<Section> = {}): Section {
     ...overrides,
   } as Section;
 }
-
-describe("ensureItemIds (Slice 2 — stable item ids)", () => {
-  it("returns the same array unchanged when every item already has an id", () => {
-    const sections = [
-      mkSection({ content: { highlights: [{ id: "h1", text: "Fast" }] } }),
-    ];
-    expect(ensureItemIds(sections)).toBe(sections);
-  });
-
-  it("returns the same array unchanged when the content has no item arrays", () => {
-    const sections = [mkSection({ type: "about", content: { text: "hi" } })];
-    expect(ensureItemIds(sections)).toBe(sections);
-  });
-
-  it("stamps a fresh id on any item missing one, across all six item arrays", () => {
-    const sections = [
-      mkSection({
-        id: "s-highlights",
-        type: "highlights",
-        content: { highlights: [{ text: "Fast" }, { id: "keep", text: "Reliable" }] },
-      }),
-      mkSection({
-        id: "s-info",
-        type: "info",
-        content: { items: [{ title: "Q", content: "A" }] },
-      }),
-      mkSection({
-        id: "s-attrs",
-        type: "attributes",
-        content: { attributes: [{ label: "Accessible" }] },
-      }),
-      mkSection({
-        id: "s-links",
-        type: "links",
-        content: { links: [{ label: "Buy", type: "url", target: "/x" }] },
-      }),
-      mkSection({
-        id: "s-testimonials",
-        type: "testimonials",
-        content: { testimonials: [{ quote: "Great!" }] },
-      }),
-      mkSection({
-        id: "s-pricing",
-        type: "pricing",
-        content: { tiers: [{ name: "Basic", price: 0, features: [] }] },
-      }),
-    ];
-
-    const migrated = ensureItemIds(sections);
-
-    expect(migrated).not.toBe(sections);
-    const byId = new Map(migrated.map((s) => [s.id, s]));
-    const highlights = (byId.get("s-highlights")?.content as { highlights: { id?: string; text: string }[] }).highlights;
-    expect(highlights[0]?.id).toEqual(expect.any(String));
-    expect(highlights[1]?.id).toBe("keep"); // untouched item keeps its existing id
-    const items = (byId.get("s-info")?.content as { items: { id?: string }[] }).items;
-    expect(items[0]?.id).toEqual(expect.any(String));
-    const attributes = (byId.get("s-attrs")?.content as { attributes: { id?: string }[] }).attributes;
-    expect(attributes[0]?.id).toEqual(expect.any(String));
-    const links = (byId.get("s-links")?.content as { links: { id?: string }[] }).links;
-    expect(links[0]?.id).toEqual(expect.any(String));
-    const testimonials = (byId.get("s-testimonials")?.content as { testimonials: { id?: string }[] }).testimonials;
-    expect(testimonials[0]?.id).toEqual(expect.any(String));
-    const tiers = (byId.get("s-pricing")?.content as { tiers: { id?: string }[] }).tiers;
-    expect(tiers[0]?.id).toEqual(expect.any(String));
-
-    // Untouched sections are not cloned (reference-equality holds per-section).
-    expect(migrated[1]).not.toBe(sections[1]); // s-info was migrated
-  });
-
-  it("is idempotent: running it twice does not change ids or reallocate", () => {
-    const sections = [
-      mkSection({ content: { highlights: [{ text: "Fast" }] } }),
-    ];
-    const once = ensureItemIds(sections);
-    const twice = ensureItemIds(once);
-    expect(twice).toBe(once);
-  });
-});
 
 describe("setPage (Slice 2 — stable item ids backfill)", () => {
   it("marks the page dirty and stamps ids when content has id-less items", () => {

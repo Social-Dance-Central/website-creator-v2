@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "df672a1b2f1b",
+  "reviewed_hash": "4b79b492b99d",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,11 +31,12 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="df672a1b2f1b" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="4b79b492b99d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 SECTION_EDITORS is the single source of truth for editable section UI. Its `satisfies Record<EditableSectionType, RegisteredEditor>` contract makes a newly-added type or incompatible editor props fail typecheck. EMPTY and METADATA are explicit structural exceptions.
+`EditorProps`/`EditableSectionType` now LIVE in the leaf module `./section-editor-props` (not defined here) and are re-exported (`export type { EditableSectionType, EditorProps } from "./section-editor-props"`) so existing consumers importing them from the registry keep working. They moved out because this registry lazy-imports every editor — an editor that needed `EditorProps` would otherwise have to import it back from here, an import cycle `graph:check` forbids.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -69,6 +70,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 - -> src/components/editor/section-editors/LocationEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
+- -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)

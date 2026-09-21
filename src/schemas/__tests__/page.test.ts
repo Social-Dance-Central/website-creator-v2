@@ -50,6 +50,45 @@ describe("pageSchema", () => {
     const result = pageSchema.safeParse(raw);
     expect(result.success).toBe(false);
   });
+
+  it("still passes STRICT pageSchema when a translation carries a rich section-content override (unknown keys + item arrays)", () => {
+    // A page whose only "issue" is a translator-authored override with legacy/unknown
+    // keys and a nested item array must NOT demote to the lenient read path — the
+    // named sectionContentOverrideSchema (src/schemas/translation.ts) stays
+    // `.passthrough()` + all-optional specifically so this never fails strict.
+    const section = buildSection("about", 0);
+    const richContentOverride = {
+      title: "Titre",
+      text: "Bonjour",
+      // Legacy/unknown key — must round-trip via passthrough.
+      buttonAnimate: "pulse",
+      // Nested item array (e.g. FAQ items) — must round-trip untouched.
+      items: [{ id: "item-1", question: "Q", answer: "A" }],
+    };
+    const raw = minimalPage({
+      title: "My Page",
+      sections: [section],
+      translations: {
+        fr: {
+          title: "Ma Page",
+          sections: {
+            [section.id]: {
+              label: "À propos",
+              content: richContentOverride,
+            },
+          },
+        },
+      },
+    });
+
+    const result = pageSchema.safeParse(raw);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.translations?.fr?.sections?.[section.id]?.content).toEqual(
+        richContentOverride,
+      );
+    }
+  });
 });
 
 describe("lenientPageSchema", () => {

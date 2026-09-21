@@ -2,21 +2,14 @@ import { Suspense } from "react";
 import type { ComponentType, LazyExoticComponent } from "react";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SECTION_TYPE } from "@/constants/section-types";
-import type { SectionTypeValue } from "@/constants/section-types";
+import type { EditableSectionType, EditorProps } from "./section-editor-props";
 
-export interface EditorProps {
-  sectionId: string;
-  content: Record<string, unknown>;
-  onContentChange: (updates: Record<string, unknown>) => void;
-  pageId?: string;
-  /** All sections — `navigation_mode`/`page_slug` let the link picker group pages vs sections. */
-  sections?: { id: string; label: string; navigation_mode?: string; page_slug?: string; show?: boolean }[];
-}
+// `EditorProps`/`EditableSectionType` live in the leaf module `section-editor-props`
+// (the registry lazy-imports every editor, so an editor importing the type back from
+// here would be a cyclic import that `graph:check` forbids). Re-exported for the
+// editors and any existing consumers that import it from the registry.
+export type { EditableSectionType, EditorProps } from "./section-editor-props";
 
-type NonEditableSectionType =
-  | typeof SECTION_TYPE.EMPTY
-  | typeof SECTION_TYPE.METADATA;
-type EditableSectionType = Exclude<SectionTypeValue, NonEditableSectionType>;
 type RegisteredEditor = LazyExoticComponent<ComponentType<EditorProps>>;
 
 /** Exhaustive editor registry; concrete lazy imports are checked against EditorProps. */

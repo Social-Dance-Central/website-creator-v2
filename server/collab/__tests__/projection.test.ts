@@ -14,6 +14,15 @@ import type {
 
 const PAGE_ID = "11111111-1111-1111-1111-111111111111";
 
+// Production section ids are ALWAYS UUIDs (save_full_page_service casts
+// `(section_data->>'id')::uuid`) — fixtures use real UUIDs so isSaveSafeDbSection
+// (the id/sort_order/visible cast guard) doesn't hold them out for the wrong reason.
+const SEC_1 = "00000000-0000-4000-8000-000000000001"; // sec-1
+const SEC_2 = "00000000-0000-4000-8000-000000000002"; // sec-2 (baseline-only → tombstoned)
+const SEC_3 = "00000000-0000-4000-8000-000000000003"; // sec-3
+const SEC_Q = "00000000-0000-4000-8000-000000000004"; // sec-q (quarantined)
+const SEC_BAD = "00000000-0000-4000-8000-000000000005"; // "bad" (valid uuid, non-enum type/layout)
+
 // ---------------------------------------------------------------------------
 // Service-role client mock: dispatches the two RPCs the projection makes —
 // `get_full_page_service` (baseline read) and `save_full_page_service` (the write).
@@ -97,7 +106,7 @@ function makeBaseline(): RpcFullPage {
       updated_at: "2026-01-02T00:00:00Z",
     },
     settings: { meta_title: null, meta_description: null, og_image_url: null, settings: {} },
-    sections: [dbSection("sec-1", "about", 0), dbSection("sec-2", "info", 1)],
+    sections: [dbSection(SEC_1, "about", 0), dbSection(SEC_2, "info", 1)],
     translations: [],
     blog_posts: [],
   };
@@ -138,8 +147,8 @@ describe("projectYDocToNormalized", () => {
   it("writes save_full_page_service (no p_expected_version), upserts doc sections, deletes baseline-not-in-doc", async () => {
     // Doc keeps sec-1 (edited), adds sec-3, drops sec-2 → sec-2 must be tombstoned.
     const doc = makeDoc([
-      appSection("sec-1", { label: "About (edited)" }),
-      appSection("sec-3", { type: "info", sort_order: 1 }),
+      appSection(SEC_1, { label: "About (edited)" }),
+      appSection(SEC_3, { type: "info", sort_order: 1 }),
     ]);
     const { client, rpc, saveArgs } = makeClient({});
 
@@ -154,13 +163,13 @@ describe("projectYDocToNormalized", () => {
     // Y.Doc is authoritative — no optimistic lock (service RPC takes no p_expected_version).
     expect(args).not.toHaveProperty("p_expected_version");
     // Upserts the doc's sections (order preserved).
-    expect(args.p_sections.map((s) => s.id)).toEqual(["sec-1", "sec-3"]);
+    expect(args.p_sections.map((s) => s.id)).toEqual([SEC_1, SEC_3]);
     // Deletion diff = baseline sections not present in the doc.
-    expect(args.p_deletions.sections).toEqual(["sec-2"]);
+    expect(args.p_deletions.sections).toEqual([SEC_2]);
   });
 
   it("aborts (A-21) without writing when live doc sections serialize to none", async () => {
-    const doc = makeDoc([appSection("sec-1")]);
+    const doc = makeDoc([appSection(SEC_1)]);
     const { client, rpc, saveArgs } = makeClient({});
 
     // Inject a serializer that loses every section (simulates an upstream bug):
@@ -186,11 +195,11 @@ describe("projectYDocToNormalized", () => {
     // quarantined opaque blob → it must be neither upserted nor deleted (preserved).
     const baseline: RpcFullPage = {
       ...makeBaseline(),
-      sections: [dbSection("sec-1", "about", 0), dbSection("sec-q", "about", 1)],
+      sections: [dbSection(SEC_1, "about", 0), dbSection(SEC_Q, "about", 1)],
     };
     const doc = makeDoc([
-      appSection("sec-1"),
-      appSection("sec-q", { __quarantined: true, __rawSection: { id: "sec-q" } }),
+      appSection(SEC_1),
+      appSection(SEC_Q, { __quarantined: true, __rawSection: { id: SEC_Q } }),
     ]);
     const { client, saveArgs } = makeClient({ fullPage: baseline });
 
@@ -198,21 +207,21 @@ describe("projectYDocToNormalized", () => {
 
     expect(result.status).toBe("written");
     const args = saveArgs[0]!;
-    expect(args.p_sections.map((s) => s.id)).toEqual(["sec-1"]);
+    expect(args.p_sections.map((s) => s.id)).toEqual([SEC_1]);
     // sec-q is held out AND excluded from the deletion set (its server row survives).
-    expect(args.p_deletions.sections).not.toContain("sec-q");
+    expect(args.p_deletions.sections).not.toContain(SEC_Q);
     expect(args.p_deletions.sections).toEqual([]);
   });
 
   it("holds a non-enum doc section OUT of the payload (would 22P02) and never tombstones it", async () => {
     const baseline: RpcFullPage = {
       ...makeBaseline(),
-      sections: [dbSection("sec-1", "about", 0), dbSection("bad", "about", 1)],
+      sections: [dbSection(SEC_1, "about", 0), dbSection(SEC_BAD, "about", 1)],
     };
     const doc = makeDoc([
-      appSection("sec-1"),
+      appSection(SEC_1),
       // Non-enum type + layout: save_full_page_v2 would 22P02 and roll back the save.
-      appSection("bad", { type: "not-a-real-type", layout: "weird-layout", sort_order: 1 }),
+      appSection(SEC_BAD, { type: "not-a-real-type", layout: "weird-layout", sort_order: 1 }),
     ]);
     const { client, saveArgs } = makeClient({ fullPage: baseline });
 
@@ -220,12 +229,45 @@ describe("projectYDocToNormalized", () => {
 
     expect(result.status).toBe("written");
     const args = saveArgs[0]!;
-    expect(args.p_sections.map((s) => s.id)).toEqual(["sec-1"]);
-    expect(args.p_deletions.sections).not.toContain("bad");
+    expect(args.p_sections.map((s) => s.id)).toEqual([SEC_1]);
+    expect(args.p_deletions.sections).not.toContain(SEC_BAD);
   });
 
+  it("holds a save-unsafe doc section (non-UUID id) OUT of the payload and never tombstones it, while still writing good sections", async () => {
+    // sec-1 (good) + a legacy non-UUID-id section that would raise 22P02 on the
+    // RPC's `(section_data->>'id')::uuid` cast. Baseline has no such row (a fresh
+    // legacy import), so this also exercises "held out, not in deletions, A-21 not
+    // triggered because sec-1 still serializes".
+    const baseline: RpcFullPage = {
+      ...makeBaseline(),
+      sections: [dbSection(SEC_1, "about", 0)],
+    };
+    const doc = makeDoc([
+      appSection(SEC_1),
+      appSection("not-a-uuid", { label: "Legacy" }),
+    ]);
+    const { client, saveArgs } = makeClient({ fullPage: baseline });
+
+    const result = await projectYDocToNormalized(PAGE_ID, doc, client);
+
+    expect(result.status).toBe("written");
+    const args = saveArgs[0]!;
+    expect(args.p_sections.map((s) => s.id)).toEqual([SEC_1]);
+    expect(args.p_sections.map((s) => s.id)).not.toContain("not-a-uuid");
+    expect(args.p_deletions.sections).not.toContain("not-a-uuid");
+  });
+
+  // NOTE: a non-integer sort_order can't reach isSaveSafeDbSection via this path —
+  // yDocToPage (server/shared/page-ydoc.ts) already re-ranks EVERY section to an
+  // integer sort_order as soon as any one of them is fractional (collaborative
+  // ranks never cross the persistence boundary), so the "non-UUID id" case above is
+  // the reachable save-unsafe scenario for the collab projection. The sort_order
+  // guard is still exercised directly at the payload-builder level (see
+  // save-full-page-payload.parity.test.ts), which is the layer that actually owns
+  // that check.
+
   it("returns an error result (no throw) when get_full_page_service fails", async () => {
-    const doc = makeDoc([appSection("sec-1")]);
+    const doc = makeDoc([appSection(SEC_1)]);
     const { client, saveArgs } = makeClient({
       fullPage: null,
       fullPageError: { message: "rpc boom" },
@@ -238,7 +280,7 @@ describe("projectYDocToNormalized", () => {
   });
 
   it("returns an error result (no throw) when save_full_page_service rejects", async () => {
-    const doc = makeDoc([appSection("sec-1")]);
+    const doc = makeDoc([appSection(SEC_1)]);
     const { client } = makeClient({ saveError: { code: "42501", message: "not authorized" } });
 
     const result = await projectYDocToNormalized(PAGE_ID, doc, client);
@@ -247,7 +289,7 @@ describe("projectYDocToNormalized", () => {
   });
 
   it("aborts when the page no longer exists", async () => {
-    const doc = makeDoc([appSection("sec-1")]);
+    const doc = makeDoc([appSection(SEC_1)]);
     const { client, saveArgs } = makeClient({ fullPage: null });
 
     const result = await projectYDocToNormalized(PAGE_ID, doc, client);

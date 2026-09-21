@@ -70,7 +70,6 @@ function makeSettingsRow(overrides: Partial<RpcSettingsRow> = {}): RpcSettingsRo
     meta_title: "SEO Title",
     meta_description: "SEO Description",
     og_image_url: "https://example.com/og.png",
-    favicon_url: null,
     google_analytics_id: null,
     custom_domain: null,
     settings: {
