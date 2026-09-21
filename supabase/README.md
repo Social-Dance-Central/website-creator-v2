@@ -9,7 +9,7 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260921010000_skip_orphan_section_translations.sql` (47 migrations).
+Current as of migration `20260921020000_clone_page_drop_password_hash.sql` (48 migrations).
 
 ---
 
@@ -49,6 +49,7 @@ precedence over its function and RLS rows:
 | `20260917040000_atomic_collab_activation.sql` | Serialized activation with the (now-removed) legacy saves and adds the service-only atomic activation RPC. It last owned `save_full_page_v2` before `20260921000000` dropped it. |
 | `20260917050000_collab_schema_write_fence.sql` | **Owns collaboration Y.Doc writes.** Records the opaque document schema, moves activation/persist/migration behind service-only RPCs, compares exact source bytes during migration, and revokes direct service-role writes so older binaries fail closed. |
 | `20260921010000_skip_orphan_section_translations.sql` | **Removes the legacy authenticated writer.** Drops `save_full_page_v2` and `save_full_page_v2_legacy_writer` (collab/Y.docs is now the sole write path), and re-declares the surviving service-role `save_full_page_service` to SKIP orphan section translations instead of raising `22023` and rolling back the whole save. |
+| `20260921020000_clone_page_drop_password_hash.sql` | **Fixes admin "Clone this page" (42703 in prod).** Re-declares the `clone_page` definer RPC to stop copying `page_settings.password_hash` — that deprecated column was dropped by `20260916000000`, so cloning it referenced a nonexistent column and aborted the clone. `CREATE OR REPLACE` preserves the `authenticated` EXECUTE grant. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
