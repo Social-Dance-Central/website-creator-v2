@@ -116,7 +116,6 @@ export function ButtonConfigEditor({
           type={type}
           target={target}
           sections={sections ?? []}
-          scrollType="scroll-to-section"
           idPrefix={idPrefix}
           onChange={({ type: nextType, target: nextTarget }) => {
             onChange({ type: normalizeActionType(nextType), target: nextTarget });

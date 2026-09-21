@@ -5,8 +5,9 @@
 
 import { parseSection } from "@/schemas/section";
 import type { Section } from "@/types";
-import { isV1Export, convertV1Export, type RawSection } from "@/lib/v1-import";
-import { migrateAppSectionCardBackground } from "@/lib/card-background-migration";
+
+/** Loosely-typed raw section (pre-validation). Values come straight from JSON. */
+export type RawSection = Record<string, unknown>;
 
 export interface SectionExportPayload {
   version: 1;
@@ -95,7 +96,7 @@ function idToString(v: unknown): string | undefined {
  * Assign a fresh `crypto.randomUUID()` to every section and rewrite reference
  * fields (`hidden_parent_id`, `parent_section_id`) through the old→new id map
  * so anchor↔child linkage survives re-id-ing. Ids are string-coerced before
- * lookup (v1 exports use numeric ids); references that don't resolve to a known
+ * lookup (older exports may carry numeric ids); references that don't resolve to a known
  * section are dropped.
  */
 export function remapReferences(rawSections: RawSection[]): RawSection[] {
@@ -138,11 +139,7 @@ export function remapReferencesWithIdMap(
 /**
  * Parse + validate a JSON string into Section[].
  *
- * Accepts both the v2 native export shape (`{ version, sections }` or a bare
- * array) and legacy v1 page exports (`{ exportVersion, sections }` with numeric
- * ids and multi-concern sections). v1 exports are normalized via
- * {@link convertV1Export} (which splits e.g. a button+form into two sections)
- * before validation.
+ * Accepts the v2 native export shape (`{ version, sections }` or a bare array).
  *
  * Every section receives a fresh `id` and reference fields are remapped so
  * page-anchor / sub-page linkage is preserved. `sort_order` is re-indexed from
@@ -158,9 +155,7 @@ export function parseSectionsFromJson(json: string): Section[] {
 
   let rawSections: RawSection[];
 
-  if (isV1Export(parsed)) {
-    rawSections = convertV1Export(parsed);
-  } else if (Array.isArray(parsed)) {
+  if (Array.isArray(parsed)) {
     rawSections = parsed.filter(
       (s): s is RawSection => s !== null && typeof s === "object",
     );
@@ -187,7 +182,7 @@ export function parseSectionsFromJson(json: string): Section[] {
 }
 
 /**
- * Turn raw (v1-converted or native) section objects into validated Section[]:
+ * Turn raw (native) section objects into validated Section[]:
  * assigns fresh ids, remaps references, validates each, and re-indexes
  * `sort_order` by position. Throws if any section fails validation. Returns an
  * empty array for empty input (callers decide whether empty is an error).
@@ -234,13 +229,9 @@ export function finalizeSectionsWithIdMap(
     throw new Error(`Import failed — ${String(errors.length)} invalid section(s): ${errors.join("; ")}`);
   }
 
-  // Re-index sort_order on the validated sections (by emission order) and migrate
-  // any pre-split card-grid backgrounds into the card slot so imported/re-imported
-  // pages keep the original look.
+  // Re-index sort_order on the validated sections (by emission order).
   return {
-    sections: results.map((s, i) =>
-      migrateAppSectionCardBackground({ ...s, sort_order: i }),
-    ),
+    sections: results.map((s, i) => ({ ...s, sort_order: i })),
     idMap,
   };
 }

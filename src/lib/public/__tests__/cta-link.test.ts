@@ -34,10 +34,6 @@ describe("resolveCtaLink", () => {
     });
   });
 
-  it("treats the editor 'scroll' alias the same as 'scroll-to-section'", () => {
-    expect(resolveCtaLink("scroll", "abc")).toMatchObject({ kind: "scroll", href: "/#section-abc" });
-  });
-
   it("links to the route (not a hash) when the target section is page-mode", () => {
     expect(resolveCtaLink("scroll-to-section", "p1", [pageSection])).toEqual({
       kind: "internal-page",

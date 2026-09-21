@@ -179,47 +179,6 @@ describe("extractMediaUrls", () => {
     expect(matches).toHaveLength(1);
   });
 
-  it("marks supabase gallery images with a render thumbnail URL", () => {
-    const result = extractMediaUrls({
-      page: {
-        sections: [
-          {
-            type: "gallery",
-            content: {
-              images: [
-                "https://proj.supabase.co/storage/v1/object/public/media/g.jpg",
-              ],
-            },
-          },
-        ],
-      },
-    });
-
-    const m = result.find((x) =>
-      x.originalUrl.includes("/storage/v1/object/public/media/g.jpg"),
-    );
-    expect(m).toBeDefined();
-    expect(m?.galleryImage).toBe(true);
-    expect(m?.thumbnailDownloadUrl).toContain("/storage/v1/render/image/public/");
-    expect(m?.thumbnailDownloadUrl).toContain("quality=75");
-  });
-
-  it("does not add a thumbnail URL to a non-supabase gallery image", () => {
-    const result = extractMediaUrls({
-      page: {
-        sections: [
-          {
-            type: "gallery",
-            content: { images: ["https://cdn.test/plain.jpg"] },
-          },
-        ],
-      },
-    });
-    const m = result.find((x) => x.originalUrl === "https://cdn.test/plain.jpg");
-    expect(m).toBeDefined();
-    expect(m?.thumbnailDownloadUrl).toBeUndefined();
-  });
-
   it("extracts gallery images given as {url} / {src} objects", () => {
     const result = extractMediaUrls({
       page: {
@@ -548,46 +507,6 @@ describe("downloadMediaFiles: content-type rejection", () => {
     expect(errors[0]).toMatch(/Not an image/);
   });
 
-  it("downloads a gallery image thumbnail alongside the full image", async () => {
-    tmpDir = mkdtempSync(join(tmpdir(), "me-"));
-
-    const fetchMock = vi.fn((_input: unknown, init?: { method?: string }) => {
-      if (init?.method === "HEAD") {
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          headers: { get: (h: string) => (h === "content-type" ? "image/jpeg" : null) },
-        });
-      }
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        headers: { get: () => null },
-        body: Readable.toWeb(Readable.from([Buffer.from("imgdata")])),
-      });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    const mappings: MediaMapping[] = [
-      {
-        originalUrl: "https://proj.supabase.co/storage/v1/object/public/media/g.jpg",
-        filename: "g_abcd1234.jpg",
-        localPath: "/media/g_abcd1234.jpg",
-        galleryImage: true,
-        thumbnailDownloadUrl:
-          "https://proj.supabase.co/storage/v1/render/image/public/media/g.jpg?quality=75",
-        thumbnailLocalPath: "/media/t/g_abcd1234.jpg",
-      },
-    ];
-
-    const { files, errors } = await downloadMediaFiles(mappings, tmpDir);
-
-    expect(errors).toHaveLength(0);
-    // Should have both the full image and thumbnail
-    const paths = files.map((f) => f.path);
-    expect(paths.some((p) => p.includes("/media/t/"))).toBe(true);
-    expect(paths.some((p) => p.startsWith("public/media/") && !p.includes("/t/"))).toBe(true);
-  });
 });
 
 // ── extractMediaUrls: section background_image ────────────────────────────────

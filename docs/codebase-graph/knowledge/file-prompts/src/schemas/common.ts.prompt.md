@@ -6,7 +6,7 @@
   "path": "src/schemas/common.ts",
   "purpose": "Export the shared, passthrough Zod item sub-schemas and alignment enums reused by page.ts, section-content.ts, and the types barrel.",
   "confidence": "verified",
-  "reviewed_hash": "a0c538a52bf6",
+  "reviewed_hash": "add2f83c5304",
   "symbols": {
     "alignmentSchema": {
       "purpose": "Optional enum (left|center|right) used on most section content schemas.",
@@ -65,7 +65,7 @@
       "confidence": "verified"
     },
     "testimonialItemSchema": {
-      "purpose": "Zod object for a testimonial: quote, optional author/authorName/authorTitle/photo/authorImage/rating.",
+      "purpose": "Zod object for a testimonial: quote, optional authorName/authorTitle/authorImage/rating.",
       "confidence": "verified"
     }
   },
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="a0c538a52bf6" review_status="verified">
+<file_context path="src/schemas/common.ts" language="ts" blast_radius="medium" current_hash="add2f83c5304" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

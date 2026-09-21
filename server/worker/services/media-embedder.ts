@@ -117,40 +117,14 @@ function isHttpsUrl(value: unknown): value is string {
   return typeof value === "string" && value.startsWith("https://");
 }
 
-const THUMB_QUALITY = "75";
-
-function getSupabaseThumbUrl(url: string): string | null {
-  if (!url.includes("/storage/v1/object/public/")) return null;
-  return (
-    url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") +
-    `?quality=${THUMB_QUALITY}`
-  );
-}
-
-function addUrlToMap(url: string, urls: Map<string, MediaMapping>, isGalleryImage = false): void {
+function addUrlToMap(url: string, urls: Map<string, MediaMapping>): void {
   if (urls.has(url) || isExcludedUrl(url)) return;
   const filename = urlToFilename(url);
-  const mapping: MediaMapping = {
+  urls.set(url, {
     originalUrl: url,
     filename,
     localPath: `/media/${filename}`,
-  };
-
-  if (isGalleryImage) {
-    const thumbDownloadUrl = getSupabaseThumbUrl(url);
-    if (thumbDownloadUrl) {
-      mapping.thumbnailDownloadUrl = thumbDownloadUrl;
-      mapping.thumbnailLocalPath = `/media/t/${filename}`;
-      mapping.galleryImage = true;
-    } else {
-      getLogger().warn(
-        { url: url.substring(0, 80) },
-        "gallery image not a Supabase URL, no thumbnail",
-      );
-    }
-  }
-
-  urls.set(url, mapping);
+  });
 }
 
 // ── Field-targeted extraction ─────────────────────────────────────────────────
@@ -199,26 +173,11 @@ function extractSectionImageUrls(
     if (isHttpsUrl(val)) addUrlToMap(val, urls);
   }
 
-  const isGallery = section.type === "gallery";
-  const images = content.images;
-  if (Array.isArray(images)) {
-    for (const img of images) {
-      if (isHttpsUrl(img)) {
-        addUrlToMap(img, urls, isGallery);
-      } else if (img && typeof img === "object") {
-        const imgObj = img as Record<string, unknown>;
-        if (isHttpsUrl(imgObj.url)) addUrlToMap(imgObj.url, urls, isGallery);
-        if (isHttpsUrl(imgObj.src)) addUrlToMap(imgObj.src, urls, isGallery);
-      }
-    }
-  }
-
   const testimonials = content.testimonials;
   if (Array.isArray(testimonials)) {
     for (const t of testimonials) {
       if (t && typeof t === "object") {
         const tObj = t as Record<string, unknown>;
-        if (isHttpsUrl(tObj.photo)) addUrlToMap(tObj.photo, urls);
         if (isHttpsUrl(tObj.authorImage)) addUrlToMap(tObj.authorImage, urls);
       }
     }
@@ -370,7 +329,7 @@ export async function downloadMediaFiles(
   mediaUrls: MediaMapping[],
   exportDir: string,
 ): Promise<{ files: DiskFile[]; errors: string[] }> {
-  mkdirSync(join(exportDir, "media", "t"), { recursive: true });
+  mkdirSync(join(exportDir, "media"), { recursive: true });
 
   const files: DiskFile[] = [];
   const errors: string[] = [];
@@ -382,29 +341,6 @@ export async function downloadMediaFiles(
     const results = await Promise.allSettled(
       batch.map(async (mapping) => {
         const outputFiles: DiskFile[] = [];
-
-        if (mapping.galleryImage && mapping.thumbnailDownloadUrl) {
-          try {
-            const thumbDiskPath = join(exportDir, "media", "t", mapping.filename);
-            const thumbSize = await streamToDisk(mapping.thumbnailDownloadUrl, thumbDiskPath);
-            outputFiles.push({
-              path: `public/media/t/${mapping.filename}`,
-              diskPath: thumbDiskPath,
-              encoding: "binary" as const,
-              size: thumbSize,
-            });
-          } catch (thumbErr) {
-            getLogger().error(
-              { err: thumbErr, filename: mapping.filename },
-              "thumbnail download failed",
-            );
-            // Mirror the main-image rejection handling below (reason?.message ??
-            // fallback) so a swallowed thumbnail failure still surfaces in manifest.errors.
-            errors.push(
-              thumbErr instanceof Error ? thumbErr.message : "Unknown download error",
-            );
-          }
-        }
 
         const headResponse = await safeFetch(mapping.originalUrl, { method: "HEAD", maxBytes: MAX_DOWNLOAD_BYTES, timeoutMs: DOWNLOAD_TIMEOUT_MS }).catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
@@ -463,19 +399,15 @@ export async function embedMedia(
   const allData = { page: pageData, blog: blogData };
   const mediaUrls = extractMediaUrls(allData);
 
-  const galleryCount = mediaUrls.filter((m) => m.galleryImage).length;
-  const withThumb = mediaUrls.filter((m) => m.thumbnailDownloadUrl).length;
   getLogger().info(
-    { total: mediaUrls.length, galleryCount, withThumb },
+    { total: mediaUrls.length },
     "found media URLs",
   );
 
   const { files: mediaFiles, errors } = await downloadMediaFiles(mediaUrls, exportDir);
 
-  const thumbCount = mediaFiles.filter((f) => f.path.includes("/media/t/")).length;
-  const fullCount = mediaFiles.length - thumbCount;
   getLogger().info(
-    { fullCount, thumbCount, errorCount: errors.length },
+    { fullCount: mediaFiles.length, errorCount: errors.length },
     "downloaded media files",
   );
 
