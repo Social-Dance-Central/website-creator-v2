@@ -1,5 +1,4 @@
-import { SECTION_TYPE } from "@/constants/section-types";
-import type { SectionTypeValue } from "@/constants/section-types";
+import type { SECTION_TYPE, SectionTypeValue } from "@/constants/section-types";
 import type { SectionContentPatch } from "@/lib/public/section-write";
 
 type NonEditableSectionType = typeof SECTION_TYPE.EMPTY | typeof SECTION_TYPE.METADATA;
