@@ -1,6 +1,6 @@
 # Legacy-content fix list — prod
 
-Generated 2026-09-21T20:37:31.47978+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
+Generated 2026-09-21T20:58:40.991198+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary
@@ -8,7 +8,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | Category | Kind | Count |
 |---|---|---:|
 | gallery images | action | 9 |
-| button style “primary” | action | 52 |
+| button style “primary” | action | 0 |
 | action “scroll” | action | 1 |
 | hero focal (desktop) | action | 18 |
 | hero focal (mobile) | action | 1 |
@@ -17,7 +17,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | github_repo in settings jsonb | appendix | 8 |
 | testimonial legacy author | appendix | 0 |
 | testimonial legacy photo | appendix | 0 |
-| **total occurrences** | | **125** |
+| **total occurrences** | | **73** |
 
 ## How to use
 
@@ -29,96 +29,8 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 
 ## Pages needing manual fixes (19)
 
-### clinica-ando — “Clínica de fisioterapia y suelo pélvico en Toledo”
-repo: `sdc-clinicaando` · id: `c8f338a1` · 42 manual item(s)
-
-- [ ] **button style “primary”** — “(untitled)” (button #56) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #6) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #213) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #22) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Cuanto antes empieces a entender tu cuerpo, antes lo recuperas.", "buttonAli`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #46) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #161) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #286) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #147) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #118) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #140) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #170) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #207) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #273) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Quiero entrenar así", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #36) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Te diremos qué te pasa, qué se trata y cuánto te llevará.", "buttonAlignment`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “¿Y si además quieres entrenar con nosotros?” (button #66) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "url", "buttonLabel": "Ver entrenamiento", "buttonStyle": "primary", "buttonTarget": "/entrenamiento", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #68) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “¿Te encaja? Empieza por una valoración.” (button #79) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Te decimos sin compromiso si esto es para ti y qué modalidad te conviene más`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Ya lo sabes todo. Cuando quieras, empezamos.” (button #86) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Una valoración. Sin compromiso. Y te decimos exactamente cómo entrenar para`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #89) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Entrar en Clínica Ando Online", "buttonStyle": "primary", "buttonTarget": "https://clinicaando.uscreen.io/", "buttonSubtitle": "Si ya eres usuario de Clínica Ando Online, entra desd`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #103) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #110) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #125) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #134) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #154) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #177) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #184) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #193) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #199) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pide cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #224) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Estás a 10 minutos. Te diremos qué te pasa, qué se trata y cuánto te llevará`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #236) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Estás a 12 minutos. Te diremos qué te pasa, qué se trata y cuánto te llevará`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #248) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Estás a 15 minutos. Te diremos qué te pasa, qué se trata y cuánto te llevará`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #260) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Estás a 12 minutos. Te diremos qué te pasa, qué se trata y cuánto te llevará`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #267) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reservar cita", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “¿Te encaja? Empieza por una valoración.” (button #279) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Quiero saber si esto es para mí", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Te decimos sin compromiso si esto es para ti y qué modalidad te co`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Ya lo sabes todo. Cuando quieras, empezamos.” (button #284) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Pedir mi valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Una valoración. Sin compromiso. Y te decimos exactamente cómo entrenar para tu`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Tu salud está en tus manos.” (button #296) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Reserva tu valoración", "buttonStyle": "primary", "buttonTarget": "34664187319", "buttonSubtitle": "Y nosotros, justo al lado.", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #302) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Llamar a la clínica", "buttonStyle": "primary", "buttonTarget": "tel:+34664187319", "buttonSubtitle": "¿Prefieres hablar por teléfono? Llámanos al 664 187 319.", "buttonAlignment":`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Empieza por una valoración” (button #312) · `buttonStyle/style/ctaStyle` = `[{"alignment": "center", "buttonType": "url", "buttonLabel": "Escríbenos por WhatsApp", "buttonStyle": "primary", "buttonTarget": "https://wa.me/34664187319?text=Hola%2C%20me%20interesa%20la%20fisioterapia%20de%20suelo%2`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #313) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Llamar a la clínica", "buttonStyle": "primary", "buttonTarget": "tel:+34664187319", "buttonSubtitle": "¿Prefieres hablar por teléfono? Llámanos al 664 187 319.", "buttonAlignment":`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “(untitled)” (button #319) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Preguntar por mi padre o mi madre", "buttonStyle": "primary", "buttonTarget": "https://wa.me/34664187319?text=Hola%2C%20os%20escribo%20por%20el%20programa%20de%20ejercicio%20para%20`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Dad el primer paso vosotros” (button #330) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Reservar la valoración por 22,50 €", "buttonStyle": "primary", "buttonTarget": "https://wa.me/34664187319?text=Hola%2C%20quiero%20reservar%20la%20valoraci%C3%B3n%20para%20adultos%20`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c8f338a1-1efa-4103-bc05-0855f2bc5bb2/media/eeb9c2b0-Clinica-Ando_41.jpg`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-
 ### page-12e98325 — “Dance For Charity”
-repo: `sdc-danceforcharityfestival.com` · id: `b5edcff1` · 13 manual item(s)
+repo: `sdc-danceforcharityfestival.com` · id: `b5edcff1` · 12 manual item(s)
 
 - [ ] **gallery images** — “Friday” (enhanced_gallery #30) · `content.images` = `750 image(s); first={"url": "https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/5b7bddda-1771950022936-kp5e944zyza.jpg", "alt`  
   → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
@@ -126,8 +38,6 @@ repo: `sdc-danceforcharityfestival.com` · id: `b5edcff1` · 13 manual item(s)
   → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
 - [ ] **gallery images** — “Gallery” (links #28) · `content.images` = `750 image(s); first={"url": "https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/5b7bddda-1771950022936-kp5e944zyza.jpg", "alt`  
   → Open the Gallery section editor and re-add/edit any image (writes `enhancedGalleryImages`).
-- [ ] **button style “primary”** — “Gallery” (links #28) · `buttonStyle/style/ctaStyle` = `[{"image": "", "links": [{"id": "7df6010e-b1e3-49e4-8f7d-c811ca8fd3b0", "type": "url", "label": "Take a look at Friday", "target": "", "showInHero": false}, {"id": "95da37ab-7262-4eb8-9a82-598801091c7e", "type": "url", "`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/6346786e-1776761121323.jpg`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “Why We Dance” (about #2) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/7acea53f-1771949203562.png`  
@@ -145,72 +55,6 @@ repo: `sdc-danceforcharityfestival.com` · id: `b5edcff1` · 13 manual item(s)
 - [ ] **card focal** — “(untitled)” (about #12) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/0c4e29fb-1771949715751.png`  
   → Open the section’s **Card background** panel and drag the focal-point picker.
 - [ ] **card focal** — “(untitled)” (about #38) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/1771950614852.png`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-
-### page-01fb0cf3 — “WELCOME TO BACHATA SPHERE”
-repo: `sdc-bachatasphere.com` · id: `a043a88c` · 7 manual item(s)
-
-- [ ] **button style “primary”** — “Third edition! 28-31 August 2026” (button #10) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Book Your Pass Now!", "buttonStyle": "primary", "buttonTarget": "https://www.billetweb.fr/bachata-sphere-festival-3", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Third edition!” (button #17) · `buttonStyle/style/ctaStyle` = `[{"buttonLabel": "Book your pass now!", "buttonStyle": "primary", "buttonTarget": "https://www.billetweb.fr/bachata-sphere-festival-3", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “THE LINEUP” (button #18) · `buttonStyle/style/ctaStyle` = `[{"buttonLabel": "Discover", "buttonStyle": "primary", "buttonTarget": "bachatasphere.com/lineup", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **action “scroll”** — “Cours de Bachata & Fitness à Paris 15” (button #2) · `buttonType/linkType/ctaType` = `[{"buttonType": "scroll", "buttonLabel": "Découvrir les cours", "buttonTarget": "011ac66f-a8a1-4220-be00-093833b92a69", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → Re-select **Go to page or section** for the CTA/link and pick the target.
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-- [ ] **card focal** — “NOUS SOMMES” (about #67) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/DSC03862.jpg`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Video” (video #57) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/DSC03692.jpg`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-
-### page-24bd59da — “Your Festival & School Name Here”
-repo: `—` · id: `5936e36c` · 6 manual item(s)
-
-- [ ] **button style “primary”** — “Your festival invitation” (button #18) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Explore the festival", "buttonStyle": "primary", "buttonTarget": "/festival", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Your artists and teachers” (button #19) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Meet your artists", "buttonStyle": "primary", "buttonTarget": "/contact", "buttonSubtitle": "", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Your next festival” (button #10) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Explore the festival", "buttonStyle": "primary", "buttonTarget": "/festival", "buttonSubtitle": "", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/ad8f24d8-5409-4c0f-a686-119d1435bc3d-actual-school-horizontal.png`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-- [ ] **card focal** — “Your mentors” (about #68) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Your academy introduction” (video #58) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-
-### page-831d29c6 — “CLONED-Your Festival & School Name Here”
-repo: `—` · id: `3299d44a` · 6 manual item(s)
-
-- [ ] **button style “primary”** — “Your festival invitation” (button #18) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Explore the festival", "buttonStyle": "primary", "buttonTarget": "/festival", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Your artists and teachers” (button #19) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Meet your artists", "buttonStyle": "primary", "buttonTarget": "/contact", "buttonSubtitle": "", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Your next festival” (button #10) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Explore the festival", "buttonStyle": "primary", "buttonTarget": "/festival", "buttonSubtitle": "", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/ad8f24d8-5409-4c0f-a686-119d1435bc3d-actual-school-horizontal.png`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-- [ ] **card focal** — “Your mentors” (about #68) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Your academy introduction” (video #58) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-
-### page-c1dd4966 — “Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
-repo: `sdc-rolerotationacademy.com` · id: `c1dd4966` · 6 manual item(s)
-
-- [ ] **button style “primary”** — “Contáctanos” (button #1) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Escríbenos al Whatsapp", "buttonStyle": "primary", "buttonTarget": "+34 622 82 97 49", "buttonSubtitle": "Pregúntanos tus dudas por whatsapp o rellena tu matrícula debajo", "bu`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
-  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
-- [ ] **card focal** — “Horario de clases 2026” (image #0) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/fe7f7b53-1770139492997.jpg`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Intensivos de verano” (image #3) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/intensivos-de-verano.jpg`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Sobre nosotros” (about #4) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/7e363923-1770140357911.jpg`  
-  → Open the section’s **Card background** panel and drag the focal-point picker.
-- [ ] **card focal** — “Nuestro Horario 2026” (about #18) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/15d17e45-1770139422550.jpg`  
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### page-ccd3423b — “Poly Bachata Festival”
@@ -267,6 +111,52 @@ repo: `sdc-bachataczechrepublicfestival.com` · id: `037eead6` · 5 manual item(
   > - “Option 1:” (about #49) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/80c5fddb-1770723407778.jpg`
   > - “Option 2:” (about #50) · `bg_type=image bg_value=https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/9dc4cce1-1770723425637.jpg`
 
+### page-c1dd4966 — “Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
+repo: `sdc-rolerotationacademy.com` · id: `c1dd4966` · 5 manual item(s)
+
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
+- [ ] **card focal** — “Horario de clases 2026” (image #0) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/fe7f7b53-1770139492997.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Intensivos de verano” (image #3) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/intensivos-de-verano.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Sobre nosotros” (about #4) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/7e363923-1770140357911.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Nuestro Horario 2026” (about #18) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/15d17e45-1770139422550.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+
+### page-01fb0cf3 — “WELCOME TO BACHATA SPHERE”
+repo: `sdc-bachatasphere.com` · id: `a043a88c` · 4 manual item(s)
+
+- [ ] **action “scroll”** — “Cours de Bachata & Fitness à Paris 15” (button #2) · `buttonType/linkType/ctaType` = `[{"buttonType": "scroll", "buttonLabel": "Découvrir les cours", "buttonTarget": "011ac66f-a8a1-4220-be00-093833b92a69", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
+  → Re-select **Go to page or section** for the CTA/link and pick the target.
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
+- [ ] **card focal** — “NOUS SOMMES” (about #67) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/DSC03862.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Video” (video #57) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/DSC03692.jpg`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+
+### page-24bd59da — “Your Festival & School Name Here”
+repo: `—` · id: `5936e36c` · 3 manual item(s)
+
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/ad8f24d8-5409-4c0f-a686-119d1435bc3d-actual-school-horizontal.png`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
+- [ ] **card focal** — “Your mentors” (about #68) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Your academy introduction” (video #58) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+
+### page-831d29c6 — “CLONED-Your Festival & School Name Here”
+repo: `—` · id: `3299d44a` · 3 manual item(s)
+
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/ad8f24d8-5409-4c0f-a686-119d1435bc3d-actual-school-horizontal.png`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
+- [ ] **card focal** — “Your mentors” (about #68) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+- [ ] **card focal** — “Your academy introduction” (video #58) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/5936e36c-2f19-482e-b93a-4f233bfb6339/media/8f92387a-b093-4b72-83d6-a8fbc6880e83-women-solo.png`  
+  → Open the section’s **Card background** panel and drag the focal-point picker.
+
 ### page-f3e418c9 — “Bailando Soñarás - Aprende a bailar en Leganés con nosotros”
 repo: `sdc-bailandosonaras.com` · id: `5e209790` · 3 manual item(s)
 
@@ -292,6 +182,12 @@ repo: `sdc-felipeytiago.com` · id: `24597493` · 2 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 - [ ] **card focal** — “Who We Are” (about #3) · `card_background_image_focal` = ``  
   → Open the section’s **Card background** panel and drag the focal-point picker.
+
+### clinica-ando — “Clínica de fisioterapia y suelo pélvico en Toledo”
+repo: `sdc-clinicaando` · id: `c8f338a1` · 1 manual item(s)
+
+- [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c8f338a1-1efa-4103-bc05-0855f2bc5bb2/media/eeb9c2b0-Clinica-Ando_41.jpg`  
+  → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 
 ### page-031fda9e — “Foguera Sant Blai De Dalt”
 repo: `sdc-foguerasantblaidedalt` · id: `031fda9e` · 1 manual item(s)

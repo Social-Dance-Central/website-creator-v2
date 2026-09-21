@@ -1,6 +1,6 @@
 # Legacy-content fix list — local
 
-Generated 2026-09-21T20:37:30.339664+00:00 · 192.168.97.2/32/postgres
+Generated 2026-09-21T20:55:22.998071+00:00 · 192.168.97.2/32/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary
@@ -8,7 +8,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | Category | Kind | Count |
 |---|---|---:|
 | gallery images | action | 0 |
-| button style “primary” | action | 7 |
+| button style “primary” | action | 0 |
 | action “scroll” | action | 0 |
 | hero focal (desktop) | action | 6 |
 | hero focal (mobile) | action | 0 |
@@ -17,7 +17,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | github_repo in settings jsonb | appendix | 4 |
 | testimonial legacy author | appendix | 0 |
 | testimonial legacy photo | appendix | 0 |
-| **total occurrences** | | **33** |
+| **total occurrences** | | **26** |
 
 ## How to use
 
@@ -30,10 +30,8 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 ## Pages needing manual fixes (6)
 
 ### import-clases-bachata — “Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
-repo: `—` · id: `b5733269` · 6 manual item(s)
+repo: `—` · id: `b5733269` · 5 manual item(s)
 
-- [ ] **button style “primary”** — “Contáctanos” (button #1) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Escríbenos al Whatsapp", "buttonStyle": "primary", "buttonTarget": "+34 622 82 97 49", "buttonSubtitle": "Pregúntanos tus dudas por whatsapp o rellena tu matrícula debajo", "bu`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “Intensivos de verano” (image #3) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/intensivos-de-verano.jpg`  
@@ -46,10 +44,8 @@ repo: `—` · id: `b5733269` · 6 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### page-3d82e70b — “CLONED-Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
-repo: `—` · id: `4b6932e1` · 6 manual item(s)
+repo: `—` · id: `4b6932e1` · 5 manual item(s)
 
-- [ ] **button style “primary”** — “Contáctanos” (button #1) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Escríbenos al Whatsapp", "buttonStyle": "primary", "buttonTarget": "+34 622 82 97 49", "buttonSubtitle": "Pregúntanos tus dudas por whatsapp o rellena tu matrícula debajo", "bu`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “Horario de clases 2026” (image #0) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/fe7f7b53-1770139492997.jpg`  
@@ -62,10 +58,8 @@ repo: `—` · id: `4b6932e1` · 6 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### page-c1dd4966 — “Clases de Bachata y Salsa Rolerotation - en Madrid Bachata”
-repo: `—` · id: `c1dd4966` · 6 manual item(s)
+repo: `—` · id: `c1dd4966` · 5 manual item(s)
 
-- [ ] **button style “primary”** — “Contáctanos” (button #1) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Escríbenos al Whatsapp", "buttonStyle": "primary", "buttonTarget": "+34 622 82 97 49", "buttonSubtitle": "Pregúntanos tus dudas por whatsapp o rellena tu matrícula debajo", "bu`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “Horario de clases 2026” (image #0) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/fe7f7b53-1770139492997.jpg`  
@@ -78,10 +72,8 @@ repo: `—` · id: `c1dd4966` · 6 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### socialdancestudiosbcn — “Social Dance Studios BCN”
-repo: `—` · id: `862751dd` · 6 manual item(s)
+repo: `—` · id: `862751dd` · 5 manual item(s)
 
-- [ ] **button style “primary”** — “Contáctanos” (button #1) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "whatsapp", "buttonLabel": "Escríbenos al Whatsapp", "buttonStyle": "primary", "buttonTarget": "+34 622 82 97 49", "buttonSubtitle": "Pregúntanos tus dudas por whatsapp o rellena tu matrícula debajo", "bu`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/3ff4cf1b-1770139140244.JPEG`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “Horario de clases 2026” (image #0) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/c1dd4966-e473-4773-a6ef-f8a638984ddd/media/fe7f7b53-1770139492997.jpg`  
@@ -94,14 +86,8 @@ repo: `—` · id: `862751dd` · 6 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### import-bachata-sphere — “BACHATA SPHERE”
-repo: `—` · id: `55dab773` · 4 manual item(s)
+repo: `—` · id: `55dab773` · 1 manual item(s)
 
-- [ ] **button style “primary”** — “Third edition! 28-31 August 2026” (button #9) · `buttonStyle/style/ctaStyle` = `[{"buttonType": "url", "buttonLabel": "Book Your Pass Now!", "buttonStyle": "primary", "buttonTarget": "https://www.billetweb.fr/bachata-sphere-festival-3", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “Third edition!” (button #15) · `buttonStyle/style/ctaStyle` = `[{"buttonLabel": "Book your pass now!", "buttonStyle": "primary", "buttonTarget": "https://www.billetweb.fr/bachata-sphere-festival-3", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
-- [ ] **button style “primary”** — “THE LINEUP” (button #16) · `buttonStyle/style/ctaStyle` = `[{"buttonLabel": "Discover", "buttonStyle": "primary", "buttonTarget": "bachatasphere.com/lineup", "buttonAlignment": "center"}]`  
-  → In the Button/CTA editor set the style to **Solid**.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 
