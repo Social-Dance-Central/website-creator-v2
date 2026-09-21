@@ -25,12 +25,23 @@ vi.mock("../../middleware/rate-limit.js", () => ({
   globalLimiter: (_q: any, _s: any, n: any) => n(),
 }));
 
+// NOTE: this factory must stub EVERY r2-media export that media.ts imports —
+// vitest throws "No <name> export is defined on the mock" the moment the route
+// touches an un-stubbed one. `mediaKeyFromPublicUrl` / `mediaPublicUrlForKey` /
+// `putMediaObject` are reached by the migrate route's variant-enqueue path
+// (keyFromUrl → mediaKeyFromPublicUrl) and the /upload-svg handler; leaving them
+// out made the migrate happy-path tests 500 instead of 200. Default vi.fn()
+// returns undefined, so keyFromUrl() yields null and the variant enqueue is
+// simply skipped — exactly what these response-shape tests want.
 vi.mock("../../../shared/r2-media.js", () => ({
   isR2MediaConfigured: vi.fn(),
   generateMediaUploadUrl: vi.fn(),
   deleteMediaObjects: vi.fn(),
   listKeysByPrefix: vi.fn(),
   migrateUrlsToR2: vi.fn(),
+  mediaKeyFromPublicUrl: vi.fn(),
+  mediaPublicUrlForKey: vi.fn(),
+  putMediaObject: vi.fn(),
 }));
 
 import express from "express";
