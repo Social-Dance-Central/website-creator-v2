@@ -23,6 +23,14 @@ export interface FocalPoint {
 /** Default `object-position` (dead center) — the render when no focal is set. */
 export const CENTER_OBJECT_POSITION = "50% 50%";
 
+/**
+ * Explicit center focal point, written when a background image is first added so
+ * "center" is a persisted value rather than a legacy implicit default (an unset
+ * focal already renders here via {@link focalToObjectPosition}). Keeps new
+ * backgrounds off the legacy-content scan.
+ */
+export const DEFAULT_FOCAL: FocalPoint = { x: 0.5, y: 0.5 };
+
 /** True when a value is a finite number. */
 function isFiniteNumber(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n);

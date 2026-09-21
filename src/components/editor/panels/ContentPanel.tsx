@@ -37,6 +37,7 @@ import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
+import { DEFAULT_FOCAL } from "@/lib/public/focal-point";
 import type { Page, Translation } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
 
@@ -309,7 +310,9 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
     try {
       const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
       const result = await uploadImage(file, page.id);
-      up({ [field]: result.url });
+      const focalField = field === "hero_image" ? "hero_image_focal" : "hero_image_mobile_focal";
+      const existingFocal = field === "hero_image" ? page.hero_image_focal : page.hero_image_mobile_focal;
+      up({ [field]: result.url, [focalField]: existingFocal ?? DEFAULT_FOCAL });
       void enqueueImageVariants([result.url]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to upload image");
@@ -350,7 +353,9 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             label="Hero image"
             value={page.hero_image ?? ""}
             onFile={(f) => { void uploadHero(f, "hero_image", "main"); }}
-            onUrlChange={(url) => { up({ hero_image: url }); }}
+            onUrlChange={(url) => {
+              up(url ? { hero_image: url, hero_image_focal: page.hero_image_focal ?? DEFAULT_FOCAL } : { hero_image: url });
+            }}
             help="JPEG, PNG, WebP, GIF or SVG · up to 5 MB"
             uploading={uploading === "main"}
           />
@@ -365,7 +370,9 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             label="Hero image (mobile)"
             value={page.hero_image_mobile ?? ""}
             onFile={(f) => { void uploadHero(f, "hero_image_mobile", "mobile"); }}
-            onUrlChange={(url) => { up({ hero_image_mobile: url }); }}
+            onUrlChange={(url) => {
+              up(url ? { hero_image_mobile: url, hero_image_mobile_focal: page.hero_image_mobile_focal ?? DEFAULT_FOCAL } : { hero_image_mobile: url });
+            }}
             help="Optional · used below 768px, falls back to the main image"
             uploading={uploading === "mobile"}
           />

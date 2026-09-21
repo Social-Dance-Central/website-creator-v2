@@ -284,6 +284,7 @@ export interface SectionBackgroundSlots {
   background_type: string | undefined;
   background_color: unknown;
   background_image: unknown;
+  background_image_focal: unknown;
   background_video: unknown;
   gradient_start: unknown;
   gradient_end: unknown;
@@ -293,6 +294,7 @@ export interface SectionBackgroundSlots {
   card_gradient_start: unknown;
   card_gradient_end: unknown;
   card_background_image: unknown;
+  card_background_image_focal: unknown;
   card_background_video: unknown;
   card_overlay_opacity: unknown;
 }
@@ -343,6 +345,7 @@ export function migrateCardGridBackground(
     card_background_type: slots.background_type,
     card_background_color: slots.background_color,
     card_background_image: slots.background_image,
+    card_background_image_focal: slots.background_image_focal,
     card_background_video: slots.background_video,
     card_gradient_start: slots.gradient_start,
     card_gradient_end: slots.gradient_end,
@@ -351,6 +354,7 @@ export function migrateCardGridBackground(
     background_type: undefined,
     background_color: undefined,
     background_image: undefined,
+    background_image_focal: undefined,
     background_video: undefined,
     gradient_start: undefined,
     gradient_end: undefined,
@@ -366,6 +370,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
+    background_image_focal,
     background_video,
     gradient_start,
     gradient_end,
@@ -375,6 +380,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
   } = migrateCardGridBackground(db.layout, {
@@ -382,8 +388,9 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type: db.bg_type === "default" ? undefined : db.bg_type,
     background_color: db.bg_type === "solid" || db.bg_type === "gradient" ? bgValue : undefined,
     background_image: db.bg_type === "image" ? bgValue : undefined,
+    // Line-background focal + gradient/overlay live in the design jsonb.
+    background_image_focal: design["background_image_focal"],
     background_video: db.bg_type === "video" ? bgValue : undefined,
-    // Line-background gradient/overlay live in the design jsonb.
     gradient_start: design["gradient_start"],
     gradient_end: design["gradient_end"],
     overlay_opacity: design["overlay_opacity"],
@@ -393,6 +400,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start: design["card_gradient_start"],
     card_gradient_end: design["card_gradient_end"],
     card_background_image: design["card_background_image"],
+    card_background_image_focal: design["card_background_image_focal"],
     card_background_video: design["card_background_video"],
     card_overlay_opacity: design["card_overlay_opacity"],
   });
@@ -416,6 +424,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     // overrides below take precedence for the subset they touch, since a raw
     // `design[key]` read here would be the pre-migration value.
     ...Object.fromEntries(SECTION_DESIGN_FIELDS.map((key) => [key, design[key]])),
+    background_image_focal,
     gradient_start,
     gradient_end,
     overlay_opacity,
@@ -425,6 +434,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
   };

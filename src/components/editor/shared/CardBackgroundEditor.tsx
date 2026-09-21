@@ -24,7 +24,7 @@ import { ChromeSwitchRow } from "./ChromeSwitchRow";
 import { ChromeSlider } from "./ChromeSlider";
 import { PanelEyebrow } from "./PanelGroup";
 import { FocalPointPicker } from "./FocalPointPicker";
-import { focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
+import { DEFAULT_FOCAL, focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
 type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
 
@@ -140,7 +140,13 @@ export function CardBackgroundEditor({
           <ImageUpload
             label="Card image"
             value={backgroundImage}
-            onChange={(url) => { onChange({ card_background_image: url }); }}
+            onChange={(url) => {
+              onChange(
+                url
+                  ? { card_background_image: url, card_background_image_focal: backgroundImageFocal ?? DEFAULT_FOCAL }
+                  : { card_background_image: url },
+              );
+            }}
             pageId={pageId}
           />
           {backgroundImage && (
