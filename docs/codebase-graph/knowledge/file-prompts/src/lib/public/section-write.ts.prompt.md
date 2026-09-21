@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/section-write.ts",
-  "purpose": "Write-side, types-only mirror of section-fields' read helpers: `SectionContentPatch<T>` (per-type Partial patch) plus `writeStr`/`writeNum`/`writeRaw`/`writeLegacy` builders. Compile-time only (no zod, no runtime), export-safe. Gives editors a type-checked `onContentChange` patch shape instead of a loose `Record<string,unknown>` (Tier 3/4 of the sections type-safety hardening).",
+  "purpose": "Write-side, types-only mirror of section-fields' read helpers: `SectionContentPatch<T>` (per-type Partial patch) plus `writeStr`/`writeNum`/`writeRaw` builders. Compile-time only (no zod, no runtime), export-safe. Gives editors a type-checked `onContentChange` patch shape instead of a loose `Record<string,unknown>` (Tier 3/4 of the sections type-safety hardening).",
   "confidence": "verified",
-  "reviewed_hash": "3ca48250d970",
+  "reviewed_hash": "cf3d73b71449",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-write.ts" language="ts" blast_radius="medium" current_hash="3ca48250d970" review_status="verified">
+<file_context path="src/lib/public/section-write.ts" language="ts" blast_radius="medium" current_hash="cf3d73b71449" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,9 +23,9 @@ Symmetric write-side counterpart to `section-fields.ts`'s read guard: `readStr`/
 but writes (the editor store's `updateSectionContent`, `EditorProps.onContentChange`) still
 took a loose `Record<string, unknown>` with no compile-time check. `SectionContentPatch<T>`
 closes that gap for the write side using the same `DeclaredKeys` trick that strips the
-`.passthrough()` index signature. Deliberately NOT wired into runtime validation — `writeLegacy`/
-`writeRaw` remain the documented escape hatches for intentional legacy/undeclared keys (mirrors
-`readLegacy`/`readRaw`).
+`.passthrough()` index signature. Deliberately NOT wired into runtime validation — `writeRaw`
+remains the documented escape hatch for a declared object-shaped field whose value a downstream
+normalizer validates (mirrors `readRaw`).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -34,7 +34,6 @@ closes that gap for the write side using the same `DeclaredKeys` trick that stri
 - [fn] writeStr (exported) — Build a one-field content patch for a declared `z.string()` (or string-enum) key. [docstring]
 - [fn] writeNum (exported) — Build a one-field content patch for a declared `z.number()` key. [docstring]
 - [fn] writeRaw (exported) — Escape hatch: build a one-field patch for a DECLARED key without checking the value's runtime type against the schema (mirrors `readRaw`). [docstring]
-- [fn] writeLegacy (exported) — Escape hatch: write a key the content schema does NOT declare. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,10 +68,10 @@ closes that gap for the write side using the same `DeclaredKeys` trick that stri
 <!-- SEMANTIC:BEGIN danger-zones -->
 - This file must stay export-safe (type-only imports, pure functions, no side effects, no zod
   import) — it lives in `src/lib/public`, which is auto-collected into exported static sites.
-- Do not wire these builders into runtime validation/rejection; `writeLegacy`/`writeRaw` exist
-  precisely because content schemas are `.passthrough()` and must keep accepting legacy/undeclared
-  keys at runtime (e.g. `buttonConfigToButtonSection`'s legacy button keys, the enhanced gallery's
-  pre-rename `images` key).
+- Do not wire these builders into runtime validation/rejection; content schemas are
+  `.passthrough()` and cross-cutting normalizers (e.g. `buttonConfigToButtonSection`) write their
+  keys through a loose boundary. `writeRaw` is the escape hatch for a declared object-shaped field
+  whose value a downstream normalizer validates.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -84,3 +84,11 @@ file for the authoritative detail.
   + `templates/scaffold.ts` and deployed as its own Railway service per customer, with none of
   Surface A's middleware protections. See "Read this first: the
   two production surfaces" in `docs/history/2026-09-production-readiness-audit.md`.
+- **v1 (legacy editor)** — the retired predecessor of this editor. **Fully gone, not a concern:**
+  no live page is stored in the v1 format, no v1 backups remain anywhere, and the app no longer
+  imports v1 exports — the v1 importer (`isV1Export`/`convertV1Export`) was removed and the
+  full-page / Sections importers accept **only** the current (v2-native) JSON shape. The read-time
+  tolerances that once accepted v1-shaped values (button `"primary"`, action `"scroll"`, the gallery
+  `content.images` key, testimonial `author`/`photo`, the card-grid line-background shim) are also
+  removed. "Ported from v1" notes elsewhere are historical provenance only — nothing consumes v1
+  data at runtime.
