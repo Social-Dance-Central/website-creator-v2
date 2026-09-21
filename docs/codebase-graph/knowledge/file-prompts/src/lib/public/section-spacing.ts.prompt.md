@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "9a3e6147e95a",
+  "reviewed_hash": "e4c19e9258e8",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="9a3e6147e95a" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" blast_radius="medium" current_hash="e4c19e9258e8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,9 +80,12 @@
   (`spacing_to_next === "minimal"`), not by this file.
 - `fullWidthInsetClass` is HORIZONTAL padding for FULL-WIDTH sections only (applied by
   `SectionWrapper` on the inner content div, so the section background band stays
-  full-bleed). "none"/undefined must stay edge-to-edge (`""`), and "large" must keep content
-  WIDER than a card — its per-side padding must stay under the card's implied side gap
+  full-bleed). The default is "small": an absent/undefined value renders the small inset,
+  and only an explicit "none" is edge-to-edge (`""`). "large" must keep content WIDER than
+  a card — its per-side padding must stay under the card's implied side gap
   (`max-w-4xl` centered ≈ ~192px/side at 1280px). Never raise "large" past that.
+  NOTE: because absence now means "small", callers that let users pick edge-to-edge must
+  store the literal "none" (see InsetPicker), not clear the field.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
