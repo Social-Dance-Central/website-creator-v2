@@ -1,6 +1,6 @@
 # Legacy-content fix list — prod
 
-Generated 2026-09-21T20:58:40.991198+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
+Generated 2026-09-21T21:03:40.666661+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary
@@ -9,7 +9,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 |---|---|---:|
 | gallery images | action | 9 |
 | button style “primary” | action | 0 |
-| action “scroll” | action | 1 |
+| action “scroll” | action | 0 |
 | hero focal (desktop) | action | 18 |
 | hero focal (mobile) | action | 1 |
 | card focal | action | 30 |
@@ -17,7 +17,7 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | github_repo in settings jsonb | appendix | 8 |
 | testimonial legacy author | appendix | 0 |
 | testimonial legacy photo | appendix | 0 |
-| **total occurrences** | | **73** |
+| **total occurrences** | | **72** |
 
 ## How to use
 
@@ -126,10 +126,8 @@ repo: `sdc-rolerotationacademy.com` · id: `c1dd4966` · 5 manual item(s)
   → Open the section’s **Card background** panel and drag the focal-point picker.
 
 ### page-01fb0cf3 — “WELCOME TO BACHATA SPHERE”
-repo: `sdc-bachatasphere.com` · id: `a043a88c` · 4 manual item(s)
+repo: `sdc-bachatasphere.com` · id: `a043a88c` · 3 manual item(s)
 
-- [ ] **action “scroll”** — “Cours de Bachata & Fitness à Paris 15” (button #2) · `buttonType/linkType/ctaType` = `[{"buttonType": "scroll", "buttonLabel": "Découvrir les cours", "buttonTarget": "011ac66f-a8a1-4220-be00-093833b92a69", "buttonSubtitle": "", "buttonAlignment": "left"}]`  
-  → Re-select **Go to page or section** for the CTA/link and pick the target.
 - [ ] **hero focal (desktop)** — hero (page-level) · `hero_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png`  
   → Open **Hero** and drag the focal-point picker (saves `hero_image_focal`).
 - [ ] **card focal** — “NOUS SOMMES” (about #67) · `card_background_image_focal` = `https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/DSC03862.jpg`  

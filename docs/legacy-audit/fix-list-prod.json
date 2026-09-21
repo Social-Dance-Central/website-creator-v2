@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-21T20:58:40.991198+00:00",
+  "generatedAt": "2026-09-21T21:03:40.666661+00:00",
   "db": {
     "host": "2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128",
     "database": "postgres"
@@ -130,20 +130,6 @@
       "section_sort_order": 41,
       "field": "content.images",
       "value": "4 image(s); first={\"url\": \"https://media.socialdancecentral.com/pages/037eead6-7846-487a-a25b-6cd06eed7696/media/993e67f0-1770722773255-zfdmt4monac.PNG\", \"alt"
-    },
-    {
-      "category": "scroll_action",
-      "page_id": "a043a88c-6fce-4ba2-a9fe-f822220bfbe3",
-      "page_slug": "page-01fb0cf3",
-      "page_title": "WELCOME TO BACHATA SPHERE",
-      "page_repo": "sdc-bachatasphere.com",
-      "scope": "section",
-      "section_id": "608cdbe8-75f8-42b4-8f85-9eaf47a582b5",
-      "section_type": "button",
-      "section_label": "Cours de Bachata & Fitness à Paris 15",
-      "section_sort_order": 2,
-      "field": "buttonType/linkType/ctaType",
-      "value": "[{\"buttonType\": \"scroll\", \"buttonLabel\": \"Découvrir les cours\", \"buttonTarget\": \"011ac66f-a8a1-4220-be00-093833b92a69\", \"buttonSubtitle\": \"\", \"buttonAlignment\": \"left\"}]"
     },
     {
       "category": "hero_focal",
@@ -329,20 +315,6 @@
     },
     {
       "category": "hero_focal",
-      "page_id": "a043a88c-6fce-4ba2-a9fe-f822220bfbe3",
-      "page_slug": "page-01fb0cf3",
-      "page_title": "WELCOME TO BACHATA SPHERE",
-      "page_repo": "sdc-bachatasphere.com",
-      "scope": "page",
-      "section_id": null,
-      "section_type": null,
-      "section_label": null,
-      "section_sort_order": null,
-      "field": "hero_image_focal",
-      "value": "https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png"
-    },
-    {
-      "category": "hero_focal",
       "page_id": "b5edcff1-b3f8-401e-b0fa-6936481da50f",
       "page_slug": "page-12e98325",
       "page_title": "Dance For Charity",
@@ -354,6 +326,20 @@
       "section_sort_order": null,
       "field": "hero_image_focal",
       "value": "https://media.socialdancecentral.com/pages/b5edcff1-b3f8-401e-b0fa-6936481da50f/media/6346786e-1776761121323.jpg"
+    },
+    {
+      "category": "hero_focal",
+      "page_id": "a043a88c-6fce-4ba2-a9fe-f822220bfbe3",
+      "page_slug": "page-01fb0cf3",
+      "page_title": "WELCOME TO BACHATA SPHERE",
+      "page_repo": "sdc-bachatasphere.com",
+      "scope": "page",
+      "section_id": null,
+      "section_type": null,
+      "section_label": null,
+      "section_sort_order": null,
+      "field": "hero_image_focal",
+      "value": "https://media.socialdancecentral.com/pages/a043a88c-6fce-4ba2-a9fe-f822220bfbe3/Capture_d_e_cran_2026-07-04_a_15.14.22.png"
     },
     {
       "category": "hero_focal",
