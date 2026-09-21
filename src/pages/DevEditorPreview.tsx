@@ -168,7 +168,7 @@ const SAMPLE_PAGE = {
         buttonType: "whatsapp",
         buttonTarget: "+34600000000",
         buttonAlignment: "center",
-        buttonStyle: "primary",
+        buttonStyle: "solid",
         buttonSubtitle: "Pregúntanos tus dudas por whatsapp",
       },
     },

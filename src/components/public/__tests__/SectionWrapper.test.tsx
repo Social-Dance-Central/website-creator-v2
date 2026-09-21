@@ -263,6 +263,25 @@ describe("SectionWrapper — card background", () => {
     expect(box?.getAttribute("style") ?? "").toContain("box-shadow");
   });
 
+  // H3 regression: cardBgMediaEl was only wired into the card-GRID branch, so
+  // an image card-background silently didn't render on the DEFAULT non-grid
+  // "card" layout (DEFAULT_SECTION_LAYOUT). Assert the background <img> shows
+  // up there too.
+  it("renders the card-background image on the default (non-grid) card layout", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card"
+        cardBackgroundType="image"
+        cardBackgroundImage="https://example.com/card-bg.jpg"
+        cardBackgroundImageFocal={{ x: 0.3, y: 0.7 }}
+      />,
+    );
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src")).toContain("https://example.com/card-bg.jpg");
+    expect(img?.style.objectPosition).toBe("30% 70%");
+  });
+
   it("does NOT paint the section (line) background onto a card-grid card", () => {
     // In a grid, the section background is drawn behind the row by CardGridRow,
     // never on the card box — so the card keeps the theme fill here.
