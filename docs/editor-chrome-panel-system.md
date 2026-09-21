@@ -646,7 +646,7 @@ Nine `PanelGroup`s, real icons already imported in that file
 
 | Group | Summary | Extras |
 | --- | --- | --- |
-| Import | "Full-page v1 import" | — |
+| Import | "Full-page import" | — |
 | Ownership | "Transfer to another account" | — |
 | GitHub | repo name or "Not set" | `badge` = `REPO FOUND` (success) / `NOT FOUND` (danger) from the existing debounced check; body = the single `Repository Name` input + its real helper text |
 | Cookie Consent | "Banner on · privacy URL set" | header `toggle` on `cookie_consent_enabled` |

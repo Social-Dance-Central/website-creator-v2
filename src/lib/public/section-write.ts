@@ -23,11 +23,9 @@
  * does for the read side, so an unknown/misspelled key is a compile error and a
  * declared key's value must match its schema type).
  *
- * This is a COMPILE-TIME-ONLY net, deliberately NOT wired into runtime writes: doing
- * so would risk rejecting the same intentional legacy writes the read side tolerates
- * (e.g. `buttonConfigToButtonSection`'s legacy button keys, the enhanced gallery's
- * pre-rename `images` key). `writeLegacy` / `writeRaw` are the documented escape
- * hatches for those, symmetric with `readLegacy` / `readRaw`.
+ * This is a COMPILE-TIME-ONLY net, deliberately NOT wired into runtime writes. For a
+ * declared object-shaped field whose value is validated by a normalizer downstream of
+ * the store, `writeRaw` is the documented escape hatch (symmetric with `readRaw`).
  */
 
 import type { Section } from "@/types";
@@ -68,16 +66,4 @@ export function writeRaw<C>(
   val: unknown,
 ): Partial<Pick<C, DeclaredKeys<C>>> {
   return { [key]: val } as Partial<Pick<C, DeclaredKeys<C>>>;
-}
-
-/**
- * Escape hatch: write a key the content schema does NOT declare. Content schemas are
- * `.passthrough()`, so legacy/undeclared keys are still accepted and persisted at
- * runtime — this is the documented, deliberate way to keep writing them (e.g.
- * `buttonConfigToButtonSection`'s legacy button keys, the enhanced gallery's
- * pre-rename `images` key). Mirrors `readLegacy`. Untyped by design: a legacy key has
- * no declared schema type to check against.
- */
-export function writeLegacy(key: string, val: unknown): Record<string, unknown> {
-  return { [key]: val };
 }

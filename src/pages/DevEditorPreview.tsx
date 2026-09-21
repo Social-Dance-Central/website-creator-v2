@@ -47,7 +47,7 @@ const SAMPLE_PAGE = {
   color_text: "#14532D",
   color_card: "#DCFCE7",
   color_gradient_end: "#84CC16",
-  // Stale blue glow (e.g. carried over from a v1 import or the Light preset) —
+  // Stale blue glow (e.g. carried over from an import or the Light preset) —
   // should NOT override the green theme once the fix lands.
   color_glow: "#1B62F3",
   // Card glow effect ON so the glow color is visible in the canvas.

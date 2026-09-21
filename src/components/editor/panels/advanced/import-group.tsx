@@ -20,7 +20,7 @@ export function buildImportGroup({
   "importInputRef" | "handleExportFullPage" | "handleImportFile"
 >) {
   return (
-    <PanelGroup key="import" title="Import" summary="Full-page v1 import" icon={Upload}>
+    <PanelGroup key="import" title="Import" summary="Full-page import" icon={Upload}>
       <div className="space-y-2">
         <p className="text-xs text-chrome-ink-3">
           Download this whole page (hero, theme, colors, typography, sections
