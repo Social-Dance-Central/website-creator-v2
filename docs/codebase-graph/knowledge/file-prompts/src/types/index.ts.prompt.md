@@ -66,6 +66,7 @@
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 114 more — query the graph parts for the full list
+- …and 116 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -165,6 +165,7 @@
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 - src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx

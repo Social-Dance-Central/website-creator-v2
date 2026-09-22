@@ -38,6 +38,44 @@ describe("useEffectiveColors — heading / card-text / surface / nav tokens", ()
   });
 });
 
+describe("useEffectiveColors — navbar personalisation colours", () => {
+  it("CTA + progress track primary; CTA text tracks nav bg; hover tracks nav text", () => {
+    const themed = useEffectiveColors({
+      color_primary: "#abc123",
+      color_nav: "#001122",
+      color_nav_text: "#eeddcc",
+    } as Partial<Page>);
+    expect(themed.navCta).toBe("#abc123"); // fb → color_primary
+    expect(themed.navProgress).toBe("#abc123"); // fb → color_primary
+    expect(themed.navCtaText).toBe("#001122"); // fb → color_nav
+    expect(themed.navHover).toBe("#eeddcc"); // fb → color_nav_text
+  });
+
+  it("honours explicit navbar colours over the fallback chain", () => {
+    const c = useEffectiveColors({
+      color_primary: "#000000",
+      color_nav_cta: "#ff0000",
+      color_nav_cta_text: "#00ff00",
+      color_nav_progress: "#0000ff",
+      color_nav_hover: "#ff00ff",
+    } as Partial<Page>);
+    expect(c).toMatchObject({
+      navCta: "#ff0000",
+      navCtaText: "#00ff00",
+      navProgress: "#0000ff",
+      navHover: "#ff00ff",
+    });
+  });
+
+  it("falls back to the SDC defaults when nothing upstream is set", () => {
+    const c = useEffectiveColors({} as Partial<Page>);
+    expect(c.navCta).toBe(SDC_DEFAULTS.colors.navCta);
+    expect(c.navCtaText).toBe(SDC_DEFAULTS.colors.navCtaText);
+    expect(c.navProgress).toBe(SDC_DEFAULTS.colors.navProgress);
+    expect(c.navHover).toBe(SDC_DEFAULTS.colors.navHover);
+  });
+});
+
 describe("useEffectiveColors — secondary / link fallback chains", () => {
   it("falls back secondary → color_accent → default", () => {
     expect(useEffectiveColors({ color_secondary: "#aa0000" } as Partial<Page>).secondary).toBe("#aa0000");

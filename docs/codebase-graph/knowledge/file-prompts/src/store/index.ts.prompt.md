@@ -58,6 +58,7 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-selection.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-sections-dnd.ts (imports, medium)
-- <- src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
