@@ -49,6 +49,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
@@ -65,7 +66,9 @@
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
@@ -85,10 +88,7 @@
 - <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
-- <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
-- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
-- …and 46 more — query the graph parts for the full list
+- …and 52 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -63,7 +63,8 @@ export const spamProtectionSchema = z.object({
 
 export const highlightItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   text: z.string(),
   icon: z.string().optional(),
@@ -71,7 +72,8 @@ export const highlightItemSchema = z.object({
 
 export const faqItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   title: z.string(),
   content: z.string(),
@@ -80,7 +82,8 @@ export const faqItemSchema = z.object({
 
 export const attributeItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   label: z.string(),
   icon: z.string().optional(),
@@ -89,15 +92,15 @@ export const attributeItemSchema = z.object({
 
 export const linkItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   label: z.string(),
   target: z.string(),
   type: z.string(),
-  // Optional per-link style. Superset + legacy "primary" (maps to "solid" on
-  // read); unset means "follow the page's global button style". Never rejects
-  // old data (which had no style at all).
-  style: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  // Optional per-link style; unset means "follow the page's global button
+  // style". Never rejects old data (which had no style at all).
+  style: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   /** Per-link attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by LinksEditor via
    *  `linkItemFromButtonConfig` (src/schemas/button.ts) and read back by
@@ -109,20 +112,20 @@ export const linkItemSchema = z.object({
 
 export const testimonialItemSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   quote: z.string(),
-  author: z.string().optional(),
   authorName: z.string().optional(),
   authorTitle: z.string().optional(),
-  photo: z.string().optional(),
   authorImage: z.string().optional(),
   rating: z.number().optional(),
 }).passthrough();
 
 export const pricingTierSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
-   *  content predates this field and is lazily backfilled at load (ensureItemIds). */
+   *  content predates this field and is lazily backfilled at load (stableItemIds
+   *  in server/shared/page-normalization.ts). */
   id: z.string().optional(),
   name: z.string(),
   price: z.coerce.number(),
@@ -131,14 +134,12 @@ export const pricingTierSchema = z.object({
   highlighted: z.boolean().optional(),
   features: z.array(z.string()),
   ctaLabel: z.string().optional(),
-  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
-  // normalization happens in the adapter/renderer. Historically pricing had no
-  // type (action was hardcoded to "url").
-  ctaType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  // Historically pricing had no type (action was hardcoded to "url").
+  ctaType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   ctaTarget: z.string().optional(),
   // Optional per-tier button style. Unset keeps today's behavior (highlighted →
-  // secondary); an explicit style overrides. Superset + legacy "primary".
-  ctaStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  // secondary); an explicit style overrides.
+  ctaStyle: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   /** Per-tier CTA attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by PricingEditor via
    *  `pricingTierFromButtonConfig` (src/schemas/button.ts) and read back by
@@ -157,3 +158,17 @@ export const customDetailSchema = z.object({
 
 export const alignmentSchema = z.enum(["left", "center", "right"]).optional();
 export const blockAlignmentSchema = z.enum(["none", "left", "center", "right"]).optional();
+
+/**
+ * Normalized crop focus for a cover-fitted background image: `x`/`y` in 0–1,
+ * origin top-left (`{0.5,0.5}` = center). Applied as CSS `object-position` by the
+ * shared background renderer so the same point stays framed at any container
+ * aspect ratio (see src/lib/public/focal-point.ts). Optional everywhere — an
+ * unset value renders dead-center, identical to legacy images.
+ */
+export const focalPointSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  })
+  .optional();

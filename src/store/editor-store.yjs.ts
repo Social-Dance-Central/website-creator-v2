@@ -323,6 +323,26 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       set({ saveStatus: "dirty" });
     };
 
+    // Drop a removed section's per-locale translation overrides from the doc.
+    // A translation whose section no longer exists is an orphan. The surviving
+    // writer (save_full_page_service) now SKIPS orphans, but pruning here keeps the
+    // doc clean and the projection payload minimal (the removed save_full_page_v2
+    // used to RAISE 22023 and roll back the whole save, wedging the page in
+    // "Not saved — retrying" on every edit).
+    // Must be called INSIDE the deleting doc.transact so it is one atomic edit.
+    // Translations live in ymeta under "translations": Map<locale, { sections: Map<id, …> }>.
+    const pruneSectionTranslations = (sectionId: string): void => {
+      const ytranslations = ymeta.get("translations");
+      if (!(ytranslations instanceof Y.Map)) return;
+      ytranslations.forEach((localeEntry) => {
+        if (!(localeEntry instanceof Y.Map)) return;
+        const overrides: unknown = localeEntry.get("sections");
+        if (overrides instanceof Y.Map && overrides.has(sectionId)) {
+          overrides.delete(sectionId);
+        }
+      });
+    };
+
     return {
       page: null,
       blogPosts: [],
@@ -384,6 +404,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         doc.transact(() => {
           const idx = findIndex(sectionId);
           if (idx !== -1) ysections.delete(idx, 1);
+          pruneSectionTranslations(sectionId);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -524,12 +545,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
               applyPatchToYMap(sy, { parent_section_id: grandparentId });
             }
           }
-          const deleteIndexes = sections
+          const deleted = sections
             .map((s, index) => ({ s, index }))
-            .filter(({ s }) => s.id === nodeId || (deleteChildren && isAttachedChild(s)))
-            .map(({ index }) => index)
-            .sort((a, b) => b - a);
+            .filter(({ s }) => s.id === nodeId || (deleteChildren && isAttachedChild(s)));
+          const deleteIndexes = deleted.map(({ index }) => index).sort((a, b) => b - a);
           for (const index of deleteIndexes) ysections.delete(index, 1);
+          for (const { s } of deleted) pruneSectionTranslations(s.id);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -810,6 +831,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       cancelPendingConnect?.();
       cancelPendingConnect = null;
       const pageBeingLeft = collabPageId ?? requestedPageId;
+      // Mirror the disconnect cleanup for page switches: when leaving a DIFFERENT
+      // page that is fully synced, its live-key draft is redundant and would
+      // trip stale detection on a later revisit. Captured before teardown.
+      const leavingKey = offlineKey;
+      const leavingClean = !!leavingKey
+        && pageBeingLeft !== null
+        && pageBeingLeft !== pageId
+        && getCollab().pendingChanges === 0
+        && getCollab().saveHealth === "ok"
+        && getCollab().staleDraft === null
+        && !offlineWritesBlocked;
       requestedPageId = pageId;
       const previousOfflineSave = getCollab().pendingChanges > 0
         ? withTimeout(persistCurrentDocOffline(), COLLAB_OFFLINE_SAVE_TIMEOUT_MS)
@@ -835,6 +867,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           throw new Error(message);
         }
         if (lifecycle !== lifecycleGeneration) return;
+        if (leavingClean && leavingKey) {
+          void clearOfflineUpdate(leavingKey).catch(() => undefined);
+        }
         const generation = ++connectGeneration;
         const isCurrentProviderGeneration = (): boolean => generation === connectGeneration;
         const isCurrentConnection = (): boolean => isCurrentProviderGeneration()
@@ -951,7 +986,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const exposeQuarantinedDraft = (
           record: QuarantinedOfflineDocumentRecord,
         ): void => {
+          let discarded = false;
           exposeRecoverableDraft(record, record.quarantinedAt, () => {
+            if (discarded) return;
+            discarded = true;
             void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
               if (!isCurrentConnection()) return;
               setCollab({
@@ -981,6 +1019,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             if (discardRequested) void clearQuarantinedOfflineUpdate(record.quarantineKey);
           }).catch(() => undefined);
           exposeRecoverableDraft(staleRecord, Date.now(), () => {
+            if (discardRequested) return;
             discardRequested = true;
             void quarantineAttempt.then(
               (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
@@ -1006,11 +1045,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             saveHealthReason: "stale-offline-draft",
             error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
           });
-          void quarantineAttempt.then((record) => {
-            exposeQuarantinedDraft(record);
+          // Quarantine moved the stale draft off the live key, so new edits can
+          // resume writing to it. Do NOT re-expose the banner here: the recovery
+          // banner above is still shown and its discard already resolves the
+          // quarantine key. Re-exposing was the source of the dismiss→reappear
+          // loop (it re-set staleDraft after the user had dismissed).
+          void quarantineAttempt.then(() => {
+            if (discardRequested || !isCurrentConnection()) return;
             resumeOfflineWrites();
           }).catch(() => {
-            if (!isCurrentConnection()) return;
+            if (discardRequested || !isCurrentConnection()) return;
             setCollab({
               error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
             });
@@ -1263,6 +1307,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       cancelPendingConnect?.();
       cancelPendingConnect = null;
       requestedPageId = null;
+      // On a fully-synced clean teardown (no pending edits, server persist
+      // healthy, no unresolved recovery) the live-key offline draft is
+      // redundant with what the server already holds. Leaving it behind is what
+      // trips stale-offline-draft detection on the NEXT reopen once the server
+      // bumps the authority epoch — so clear it. Captured before teardown nulls
+      // `offlineKey`. Never clears when pendingChanges>0: those bytes are the
+      // only copy of unsynced work (that path buffers them below).
+      const liveKey = offlineKey;
+      const canClearLiveDraft = getCollab().pendingChanges === 0
+        && getCollab().saveHealth === "ok"
+        && getCollab().staleDraft === null
+        && !offlineWritesBlocked
+        && !!liveKey;
       // Make a same-page remount start a real connection immediately. The old
       // provider stays alive only while its exact document is snapshotted.
       setCollab({ status: "idle", synced: false, connection: "disconnected" });
@@ -1276,6 +1333,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabPageId = null;
         collabAuthorityEpoch = null;
         requestedPageId = null;
+        if (canClearLiveDraft && liveKey) {
+          void clearOfflineUpdate(liveKey).catch(() => undefined);
+        }
         offlineKey = null;
         retryOfflineFence = null;
         setCollab({

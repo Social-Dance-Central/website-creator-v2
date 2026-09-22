@@ -5,9 +5,24 @@ import * as Sentry from "@sentry/node";
 
 import { setRootLogger, getLogger } from "../shared/logger.js";
 import { env } from "./config/env.js";
-import { createCollabServer } from "./collab-server.js";
+import { createCollabServer, deriveShutdownDurabilityTimeoutMs } from "./collab-server.js";
 
-const SHUTDOWN_DURABILITY_TIMEOUT_MS = 25_000;
+// Graceful shutdown must OUTLAST a full persist + retry sequence in
+// onStoreDocument, or server.destroy() gets force-timed-out mid-write and the
+// in-flight edit is lost on redeploy during a DB slowdown (audit H2). Derive the
+// budget from the SAME operation timeout the persist loop uses (and the default
+// persist retry delays createCollabServer runs with), so the two can never
+// silently drift — a hardcoded 25_000 was SHORTER than even ONE 30s persist
+// attempt.
+//
+// OPERATIONAL: this durability guarantee only holds if the platform's SIGTERM
+// stop-grace period is >= this value. Railway's grace period is NOT set in-repo
+// (.railway/railway.ts has no field for it); it must be configured on the collab
+// service to exceed SHUTDOWN_DURABILITY_TIMEOUT_MS, otherwise the platform
+// SIGKILLs the process before server.destroy() can finish the final persist.
+const SHUTDOWN_DURABILITY_TIMEOUT_MS = deriveShutdownDurabilityTimeoutMs(
+  env.COLLAB_OPERATION_TIMEOUT_MS,
+);
 
 setRootLogger("collab");
 getLogger().info("starting collab service");
@@ -22,6 +37,8 @@ async function main(): Promise<void> {
     debounceMs: env.COLLAB_STORE_DEBOUNCE_MS,
     reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
     operationTimeoutMs: env.COLLAB_OPERATION_TIMEOUT_MS,
+    maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
+    wsCompression: env.COLLAB_WS_COMPRESSION,
     allowedOrigins: env.COLLAB_ALLOWED_ORIGINS,
   });
 
@@ -32,6 +49,8 @@ async function main(): Promise<void> {
       debounceMs: env.COLLAB_STORE_DEBOUNCE_MS,
       reauthorizeMs: env.COLLAB_REAUTHORIZE_MS,
       operationTimeoutMs: env.COLLAB_OPERATION_TIMEOUT_MS,
+      maxPayloadBytes: env.COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES,
+      wsCompression: env.COLLAB_WS_COMPRESSION,
       allowedOrigins: [...env.COLLAB_ALLOWED_ORIGINS],
     },
     "collab service listening (websocket + HTTP liveness on the same port)",

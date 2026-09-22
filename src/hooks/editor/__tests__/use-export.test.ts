@@ -286,15 +286,22 @@ describe("useExport — bounded monitoring", () => {
     expect(mockFetch.mock.calls.filter(call => call[1]?.method === "POST")).toHaveLength(1);
     unmount();
   });
-  it("pauses on repeated polling errors without falsely failing the server job", async () => {
+  it("keeps monitoring through transient polling errors and still observes a later done", async () => {
     mockFetchPost({ jobId: "network-job", hasTargetRepo: false });
     mockFetchGet({ error: "Unavailable" }, false);
     const { result, unmount } = renderHook(() => useExport(), { wrapper: makeWrapper() });
     await act(async () => { await result.current.startExport("page-1"); });
     await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    // A transient poll error must NOT pause monitoring: the job stays in-progress
+    // and polling continues (the 10-minute cap remains the sole bound).
     expect(result.current.status).not.toBe("failed");
-    expect(result.current.isMonitoringPaused).toBe(true);
+    expect(result.current.isMonitoringPaused).toBe(false);
     expect(result.current.jobId).toBe("network-job");
+    // Endpoint recovers → the hook observes `done` WITHOUT a manual checkAgain,
+    // proving polling was never stopped.
+    mockFetchGet({ id: "network-job", status: "done", result: { fileCount: 3 }, error: null });
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    expect(result.current.status).toBe("done");
     unmount();
   });
 });

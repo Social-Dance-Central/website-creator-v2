@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "f02eae9b0e72",
+  "reviewed_hash": "5d5f61196e84",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" blast_radius="high" current_hash="f02eae9b0e72" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" blast_radius="high" current_hash="5d5f61196e84" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,11 +56,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)

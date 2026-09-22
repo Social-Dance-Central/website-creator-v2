@@ -57,6 +57,7 @@
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
-- <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
-- …and 55 more — query the graph parts for the full list
+- …and 59 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -8,8 +8,12 @@ DO $$ DECLARE revision bigint; saved_revision bigint; payload jsonb; route_slug 
   SELECT jsonb_agg(jsonb_build_object('id',id,'type',type,'layout',layout,'label',
     CASE WHEN type='about' THEN 'Changed' ELSE label END,'design',design,'content',content))
     INTO payload FROM sections WHERE page_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
-  SELECT save_full_page_v2('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','{}','{}',payload,'{}',revision,'{}')
+  -- Vehicle for the navigation trigger / version-bump: the actual normalized
+  -- write now goes through the service-role projection writer.
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','{}','{}',payload,'{}','{}')
     INTO saved_revision;
+  SET LOCAL ROLE authenticated;
   SET CONSTRAINTS ALL IMMEDIATE;
   IF saved_revision <= revision THEN RAISE EXCEPTION 'Revision did not advance'; END IF;
   IF NOT EXISTS (SELECT 1 FROM sections WHERE id='ffffffff-ffff-4fff-8fff-ffffffffffff'

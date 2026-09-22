@@ -6,7 +6,7 @@
   "path": "src/constants/limits.ts",
   "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
   "confidence": "verified",
-  "reviewed_hash": "68897d89b565",
+  "reviewed_hash": "a229a4979640",
   "symbols": {
     "BACKUP_DEBOUNCE_MS": {
       "purpose": "Debounce delay before writing a backup (2000 ms).",
@@ -40,6 +40,10 @@
       "purpose": "Max image upload size in bytes (10 MB).",
       "confidence": "verified"
     },
+    "MAX_SECTIONS": {
+      "purpose": "Backstop cap on sections per page (5000), enforced at the section-import boundary.",
+      "confidence": "verified"
+    },
     "MAX_VIDEO_UPLOAD_SIZE": {
       "purpose": "Max video upload size in bytes (50 MB).",
       "confidence": "verified"
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" blast_radius="high" current_hash="68897d89b565" review_status="verified">
+<file_context path="src/constants/limits.ts" language="ts" blast_radius="high" current_hash="a229a4979640" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,6 +77,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/lib/backup.ts (imports, medium)
@@ -90,7 +95,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Every constant here must have a real consumer. An exported "limit" that nothing reads is worse than no constant: it reads as an enforced rule that isn't. `MAX_SECTIONS`, `MAX_BLOG_POSTS`, `SAVE_DEBOUNCE_MS` and `BACKUP_RECOVERY_THRESHOLD_MS` were exactly that and were deleted — do not re-add one without wiring it.
+- Every constant here must have a real consumer. An exported "limit" that nothing reads is worse than no constant: it reads as an enforced rule that isn't. `MAX_BLOG_POSTS`, `SAVE_DEBOUNCE_MS` and `BACKUP_RECOVERY_THRESHOLD_MS` were exactly that and were deleted — do not re-add one without wiring it.
+- `MAX_SECTIONS` (5000) is a backstop against runaway section-count growth; it IS wired — enforced at the section-import boundary in `src/components/editor/panels/sections/use-section-list-actions.ts`. It is set well above the largest legitimate page (~1.9k sections); the primary defence against duplication is `dedupeImportedSections` in `src/lib/section-transfer.ts`, not this cap.
 - MAX_BACKUPS_PER_PAGE (5) controls the localStorage ring-buffer slot count in src/lib/backup.ts — reducing it silently discards older slots without clearing them.
 - BACKUP_DEBOUNCE_MS is the default `debounceMs` of `useAutoBackup` (still overrideable per call, which the tests use).
 - EXPORT_POLL_INTERVAL_MS (2000) is hardcoded as refetchInterval in useExport's useQuery — the constant and the hook value must agree.
@@ -102,7 +108,7 @@
 <!-- SEMANTIC:BEGIN danger-zones -->
 - MAX_BACKUPS_PER_PAGE: decreasing this value orphans localStorage slots without cleanup — run clearBackups for all pages before deploying a lower value.
 - MAX_EXPORT_MEDIA_SIZE is a soft advisory limit referenced in export logic, not enforced by the file-size check on individual uploads.
-- There is deliberately NO section-count cap. `useBackupRecovery` likewise has no time threshold: every newer differing backup is eligible.
+- `MAX_SECTIONS` is only enforced on the Sections-tab import path; it does NOT gate the full-page importer or the save path, so a legitimately large page (or a full-page re-import) is never blocked by it. `useBackupRecovery` has no time threshold: every newer differing backup is eligible.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

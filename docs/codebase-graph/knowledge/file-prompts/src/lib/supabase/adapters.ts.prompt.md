@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "f6df1991ed57",
+  "reviewed_hash": "43f0c4d48325",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC, excluding quarantined sections and skipping any translation entry that isn't an object.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="f6df1991ed57" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" blast_radius="medium" current_hash="43f0c4d48325" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,7 +68,6 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/supabase/queries.ts::fetchPage (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -107,7 +106,6 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
-- src/lib/supabase/__tests__/queries.test.ts
 - src/lib/supabase/__tests__/save-full-page-payload.parity.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->

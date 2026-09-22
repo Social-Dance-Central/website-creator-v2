@@ -24,6 +24,7 @@ import { KIND_META } from "./page-node-presentation";
 import { PageDeleteDialog } from "./PageDeleteDialog";
 import { buildPageSettingsGroup } from "./page-settings-group";
 import { buildAdvancedSeoGroup } from "./advanced-seo-group";
+import { buildFloatingCtaGroup } from "./floating-cta-group";
 import { buildSectionsOnPageGroup } from "./sections-on-page-group";
 
 export function PageDetail({
@@ -73,7 +74,14 @@ export function PageDetail({
   const seoDescription = page
     ? ((getTranslatedSectionContent(page, node.id, "seo_description") as string | undefined) ?? "")
     : "";
-  const setSeo = (field: "seo_title" | "seo_description", value: string) => {
+  // Translation-aware writer for the page-node's translatable content fields (SEO
+  // title/description and the floating-button override label/target). Default
+  // language writes straight to section content; other languages write a per-section
+  // translation override — same mechanism as SectionsPanel's content editor.
+  const setContentField = (
+    field: "seo_title" | "seo_description" | "floating_cta_label" | "floating_cta_target",
+    value: string,
+  ) => {
     if (isDefaultLanguage) {
       storeApi.getState().updateSectionContent(node.id, { [field]: value });
       return;
@@ -84,6 +92,16 @@ export function PageDetail({
       translations: updateSectionTranslation(live, node.id, field, value).translations,
     }));
   };
+  // Per-sub-page floating-button override (opt-in). Translated label/target mirror
+  // the SEO fields above; the override values live in the same content bag.
+  const floatingOverrideEnabled = content.floating_cta_override === true;
+  const floatingLabel = page
+    ? ((getTranslatedSectionContent(page, node.id, "floating_cta_label") as string | undefined) ?? "")
+    : "";
+  const floatingTarget = page
+    ? ((getTranslatedSectionContent(page, node.id, "floating_cta_target") as string | undefined) ?? "")
+    : "";
+  const visibleSections = (page?.sections ?? []).filter((s) => s.show);
   // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
   // ignored at render time and the page falls back to the site-wide SEO.
   const advancedSeoEnabled = isAdvancedSeoEnabled(content);
@@ -171,10 +189,21 @@ export function PageDetail({
               advancedSeoEnabled,
               updateContent,
               seoTitle,
-              setSeo,
+              setSeo: setContentField,
               seoDescription,
               content,
               nodeLabel: node.label,
+            })}
+
+          {hasUrl &&
+            buildFloatingCtaGroup({
+              enabled: floatingOverrideEnabled,
+              updateContent,
+              content,
+              label: floatingLabel,
+              target: floatingTarget,
+              setContentField,
+              sections: visibleSections,
             })}
 
           {kind !== "external" && buildSectionsOnPageGroup(attachedContent)}

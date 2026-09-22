@@ -49,7 +49,9 @@ export function buildBackgroundGroup({
         gradientStartDefault={toHexDefault(effectiveColors.primary)}
         gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
         backgroundImage={lineFirst.background_image}
+        backgroundImageFocal={lineFirst.background_image_focal}
         backgroundImageMobile={lineFirst.background_image_mobile}
+        backgroundImageMobileFocal={lineFirst.background_image_mobile_focal}
         backgroundVideo={lineFirst.background_video}
         overlayOpacity={lineFirst.overlay_opacity}
         pageId={pageId}

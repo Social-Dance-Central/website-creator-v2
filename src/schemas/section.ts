@@ -26,6 +26,7 @@ import {
   videoContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
+import { focalPointSchema } from "./common";
 
 export const sectionTypeSchema = z.enum([
   "about",
@@ -98,9 +99,14 @@ const baseSectionFields = {
   gradient_start: z.string().optional(),
   gradient_end: z.string().optional(),
   background_image: z.string().optional(),
+  /** Crop focus for background_image (0–1, top-left origin). Unset → center.
+   *  Stored in the section `design` jsonb. */
+  background_image_focal: focalPointSchema,
   /** Optional mobile line-background image — renders instead of background_image
    *  below 768px. Stored in the section `design` jsonb (bg_value holds only one URL). */
   background_image_mobile: z.string().optional(),
+  /** Crop focus for background_image_mobile (0–1, top-left origin). Unset → center. */
+  background_image_mobile_focal: focalPointSchema,
   background_video: z.string().optional(),
   overlay_opacity: z.number().optional(),
   // Card background — paints the card box only (independent of the section/line
@@ -111,6 +117,8 @@ const baseSectionFields = {
   card_gradient_start: z.string().optional(),
   card_gradient_end: z.string().optional(),
   card_background_image: z.string().optional(),
+  /** Crop focus for card_background_image (0–1, top-left origin). Unset → center. */
+  card_background_image_focal: focalPointSchema,
   card_background_video: z.string().optional(),
   card_overlay_opacity: z.number().optional(),
   /** Transparent card: hide the border AND the shadow/glow effect (keeps the
@@ -123,11 +131,11 @@ const baseSectionFields = {
   hidden_parent_id: z.string().optional(),
   /** Bottom divider shape. Deliberately left as an open `z.string()` rather than
    *  the `none|wave|slant|curve|triangle|glow|shadow` union SectionWrapper reads:
-   *  the editor's DividerSelector only emits that union, but `src/lib/v1-import.ts`
-   *  copies `divider_type` verbatim out of v1 pages, so an unknown token can be
-   *  persisted. `SectionDivider` already normalizes anything outside the union to
-   *  "none" (VALID_TYPES), so a narrow enum here would buy no safety and would
-   *  instead knock legacy pages out of the strict `pageSchema` parse. */
+   *  the editor's DividerSelector only emits that union, but older stored pages
+   *  may carry an unknown `divider_type` token. `SectionDivider` already normalizes
+   *  anything outside the union to "none" (VALID_TYPES), so a narrow enum here would
+   *  buy no safety and would instead knock legacy pages out of the strict
+   *  `pageSchema` parse. */
   divider_type: z.string().optional(),
   divider_color: z.string().optional(),
   divider_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
@@ -136,8 +144,9 @@ const baseSectionFields = {
   // "large" opens a deliberately big gap. Unset/"default" = theme spacing.
   spacing_to_next: z.enum(["minimal", "default", "large"]).optional(),
   // Horizontal inset for FULL-WIDTH sections only (ignored for card layouts). Keeps
-  // edge-to-edge content off the screen edges. Unset/"none" = edge-to-edge (default);
-  // "large" still stays wider than a card. See section-spacing.ts fullWidthInsetClass.
+  // edge-to-edge content off the screen edges. Unset = "small" (the default); an
+  // explicit "none" is edge-to-edge; "large" still stays wider than a card. See
+  // section-spacing.ts fullWidthInsetClass.
   full_width_inset: z.enum(["none", "small", "large"]).optional(),
 };
 

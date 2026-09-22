@@ -136,6 +136,12 @@ export function advancedSeoSummary(enabled: boolean): string {
   return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
 }
 
+/** Per-page floating-button override: "Custom" when the page owns its own floating
+ *  button, else "Inherits site" (uses the site-wide floating CTA + gate). */
+export function floatingCtaOverrideSummary(enabled: boolean): string {
+  return enabled ? "Custom" : "Inherits site";
+}
+
 /**
  * Type + layout summary for a content section, e.g. "Gallery · 2 Cards".
  * Falls back to just the type label when the layout is unknown.

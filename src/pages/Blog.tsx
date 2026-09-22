@@ -10,6 +10,7 @@ import { SDC_DEFAULTS, hslToCSS } from "@/lib/public/branding-defaults";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { toCSS } from "@/lib/colors";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
+import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
@@ -110,6 +111,7 @@ const Blog = () => {
         backgroundColor={bgColor}
         textColor={textColor}
         primaryColor={primaryColor}
+        {...buildNavbarProps(page)}
       />
 
       <BlogIndexContent

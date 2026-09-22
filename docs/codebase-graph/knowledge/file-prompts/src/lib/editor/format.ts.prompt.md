@@ -45,7 +45,6 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
@@ -54,7 +53,6 @@
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

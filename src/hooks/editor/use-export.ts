@@ -127,9 +127,15 @@ export function useExport(): UseExportResult {
 
   useEffect(() => {
     if (!jobError) return;
+    // A transient poll failure (token-refresh 401, the 15s fetch timeout, a brief
+    // 503) must NOT stop monitoring: React Query keeps retrying and re-polling on
+    // the refetch interval, and the 10-minute cap below remains the sole bound. If
+    // we paused here, a job that reaches `done` moments later would never be
+    // observed and the success toast would never fire (the reported "second
+    // collaborator never sees Published" bug). Record the message for diagnostics
+    // only; it self-clears on the next successful poll (`done`/`generated` reset it).
     const msg = jobError instanceof Error ? jobError.message : String(jobError);
     setError(msg);
-    setMonitoringPaused(true);
   }, [jobError]);
 
   useEffect(() => {

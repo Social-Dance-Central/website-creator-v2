@@ -107,7 +107,7 @@ export function SectionPagePreview({
     buttonGradientEnd: page?.button_gradient_end,
   });
 
-  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+  const { handleCTA, handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
     page: page ?? ({} as Page),
     isPreview,
     onPreviewNavigate,
@@ -208,10 +208,6 @@ export function SectionPagePreview({
   }
 
   const resolvedPage = page;
-  // Shared CTA display props — identical on the home page and every sub-page
-  // (see src/lib/public/cta-props.ts); only the visibility gate differs.
-  const bottomCtaProps = buildBottomCtaProps(page, colors, styleSettings);
-  const floatingCtaProps = buildFloatingCtaProps(page, colors, styleSettings);
   // A "metadata" page-node anchor renders nothing; drop it from the body and emit a
   // lightweight page <h1> from its label (metadataHeader below), mirroring SectionPage.
   const anchorIsMetadata = mainSection.type === "metadata";
@@ -220,6 +216,38 @@ export function SectionPagePreview({
   const nodeContent = mainSection.type === "metadata" ? mainSection.content : undefined;
   const hideNav = nodeContent?.hide_nav === true;
   const hideFooter = nodeContent?.hide_footer === true;
+  // A sub-page can override the site-wide floating button with its own label / link /
+  // style (and its own visibility). When opted in, `floatingOverride` holds the
+  // page-node content so buildFloatingCtaProps sources these fields first; the gate
+  // below then uses floating_cta_show instead of the site gate.
+  const floatingOverride =
+    nodeContent?.floating_cta_override === true ? nodeContent : undefined;
+  // Shared CTA display props — identical on the home page and every sub-page
+  // (see src/lib/public/cta-props.ts); only the visibility gate differs, except when
+  // a sub-page overrides the floating button (floatingOverride) with its own props.
+  const bottomCtaProps = buildBottomCtaProps(page, colors, styleSettings);
+  const floatingCtaProps = buildFloatingCtaProps(
+    page, colors, styleSettings,
+    floatingOverride
+      ? {
+          label: floatingOverride.floating_cta_label,
+          type: floatingOverride.floating_cta_type,
+          target: floatingOverride.floating_cta_target,
+          style: floatingOverride.floating_cta_style,
+        }
+      : undefined,
+  );
+  // With an override the button links to the sub-page's own resolved target; the
+  // onCTAClick fallback (inert button / preview interception) must match it.
+  const onFloatingClick = floatingOverride
+    ? () => { handleCTA(floatingCtaProps.ctaType, floatingCtaProps.ctaTarget); }
+    : handleFloatingCTA;
+  // Visibility: an override is self-governing (show unless explicitly turned off),
+  // independent of the site show_floating_cta / floating_cta_all_pages gate. Without
+  // an override, the sub-page inherits the site gate (unchanged behaviour).
+  const showFloatingCta = floatingOverride
+    ? floatingOverride.floating_cta_show !== false && Boolean(floatingCtaProps.label)
+    : Boolean(page.show_floating_cta && page.floating_cta_all_pages && floatingCtaProps.label);
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
   // Existing Blog pages get the native listing until an editor adds a Blog section.
   // A deliberately hidden Blog section also suppresses the automatic listing.
@@ -301,8 +329,8 @@ export function SectionPagePreview({
         )
       }
       floatingCta={
-        page.show_floating_cta && page.floating_cta_all_pages && floatingCtaProps.label && (
-          <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
+        showFloatingCta && (
+          <FloatingCTA {...floatingCtaProps} onCTAClick={onFloatingClick} />
         )
       }
     />

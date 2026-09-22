@@ -31,8 +31,7 @@ import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
   EXPORT_DOCKERFILE,
-  EXPORT_RAILWAY_TOML,
-  RAILPACK_JSON,
+  EXPORT_RAILWAY_IAC,
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
@@ -377,9 +376,11 @@ export async function generateWebapp(
       { path: "package.json", content: PACKAGE_JSON, encoding: "utf8" },
       { path: "package-lock.json", content: PACKAGE_LOCK_JSON, encoding: "utf8" },
       { path: "Dockerfile", content: EXPORT_DOCKERFILE, encoding: "utf8" },
-      { path: "railway.toml", content: EXPORT_RAILWAY_TOML, encoding: "utf8" },
-      { path: ".dockerignore", content: "node_modules\ndist\ndist-ssr\n.git\n.env*\n", encoding: "utf8" },
-      { path: "railpack.json", content: RAILPACK_JSON, encoding: "utf8" },
+      // Railway config as Infrastructure-as-Code (replaces the deprecated railway.toml /
+      // railpack.json Config-as-Code). Railway still builds from the root Dockerfile via
+      // auto-detection; see EXPORT_RAILWAY_IAC for the operator-apply caveat.
+      { path: ".railway/railway.ts", content: EXPORT_RAILWAY_IAC, encoding: "utf8" },
+      { path: ".dockerignore", content: "node_modules\ndist\ndist-ssr\n.git\n.env*\n.railway\n", encoding: "utf8" },
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },

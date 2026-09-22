@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/save-full-page-payload.ts",
-  "purpose": "SINGLE SOURCE OF TRUTH for the save_full_page_v2 write payload: the App Page -> normalized-DB serialization PLUS the save-time guards (enum-safety + quarantine hold-out, A-21 empty-sections counts, baseline-vs-payload deletion diff). Shared by the editor client (src/lib/supabase/queries.ts savePage) and the server collab projection (server/collab/projection.ts) so the two can never fork.",
+  "purpose": "SINGLE SOURCE OF TRUTH for the save_full_page_service write payload: the App Page -> normalized-DB serialization PLUS the save-time guards (save-safety [enum + castability] + quarantine hold-out applied symmetrically to sections AND their translation overrides, A-21 empty-sections counts, baseline-vs-payload deletion diff). Shared by the editor client (src/lib/supabase/adapters.ts) and the server collab projection (server/collab/projection.ts, now the sole writer) so the two can never fork.",
   "confidence": "verified",
-  "reviewed_hash": "7384976aa69c",
+  "reviewed_hash": "79176383bca8",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose an app Page into page/settings/sections/translations DB write payloads for save_full_page: packs hero_content via HERO_CONTENT_FIELDS, settings jsonb via SETTINGS_JSONB_FIELDS, per-locale translations (page + section overrides), and filters out quarantined sections before mapping via appSectionToDb.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "buildSaveFullPagePayload": {
-      "purpose": "Build the full save_full_page_v2 payload + guards from an app Page and its baseline: serialize (default appPageToDbWrites), seed the quarantine hold-out set from BOTH page and baseline, filter non-enum sections out via isEnumSafeDbSection, and compute the baseline-vs-payload deletion diff (sections/page-translations/section-translations). Pure — never throws or writes; the caller makes the A-21 refusal decision from liveSectionCount/serializedSectionCount.",
+      "purpose": "Build the full save_full_page_service payload + guards from an app Page and its baseline: serialize (default appPageToDbWrites), seed the quarantine hold-out set from BOTH page and baseline, filter save-unsafe sections out via isEnumSafeDbSection AND isSaveSafeDbSection (a section failing either check is held out of p_sections and the deletion set), drop held-out sections' entries from translations.sections AND from the deletions.sectionTranslations diff (symmetric with the p_sections hold-out — H1), and compute the baseline-vs-payload deletion diff (sections/page-translations/section-translations). Pure — never throws or writes; the caller makes the A-21 refusal decision from liveSectionCount/serializedSectionCount.",
       "confidence": "verified"
     },
     "isEnumSafeDbSection": {
@@ -27,6 +27,10 @@
     "isQuarantinedSection": {
       "purpose": "True iff section is a quarantined opaque blob (held out of the save payload, preserved server-side). Mirrors isQuarantinedSection in src/schemas/section.ts via a local QUARANTINE_FLAG_KEY literal so this worker-safe module needs no @/-aliased import.",
       "confidence": "verified"
+    },
+    "isSaveSafeDbSection": {
+      "purpose": "True iff a section's id/sort_order/visible are all structurally castable to the RPC's hard-cast Postgres types (uuid/integer/boolean, each COALESCE-defaulted when missing) — used alongside isEnumSafeDbSection to hold any section that would raise 22P02 (bad uuid) or 22003 (out-of-int4 sort_order) OUT of p_sections so it can't roll back the whole save. Closes the gap left by a legacy/v1-imported/hand-authored non-UUID id, which passes every read-side check yet wedges every save.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="7384976aa69c" review_status="verified">
+<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="79176383bca8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,9 +51,10 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 <!-- AUTO:BEGIN owns -->
 - [fn] isQuarantinedSection — True iff section is a quarantined opaque blob (held out of the save payload, preserved server-side). Mirrors isQuarantinedSection in src/schemas/section.ts via a local QUARANTINE_FLAG_KEY literal so this worker-safe module needs no @/-aliased import. [verified]
 - [fn] isEnumSafeDbSection (exported) — True iff a serialized section's type/layout/bg_type are all members of the Postgres enum value sets (from section-enums.ts) — used to hold any non-conforming section OUT of p_sections so it can't 22P02 and roll back the whole save. [verified]
+- [fn] isSaveSafeDbSection (exported) — True iff a section's id/sort_order/visible are all structurally castable to the RPC's hard-cast Postgres types (uuid/integer/boolean, each COALESCE-defaulted when missing) — used alongside isEnumSafeDbSection to hold any section that would raise 22P02 (bad uuid) or 22003 (out-of-int4 sort_order) OUT of p_sections so it can't roll back the whole save. Closes the gap left by a legacy/v1-imported/hand-authored non-UUID id, which passes every read-side check yet wedges every save. [verified]
 - [fn] appSectionToDb (exported) — Convert one app Section to DbSectionForSave: packs bg_type/bg_value from background_type + background_color/image/video, and the design jsonb via the shared SECTION_DESIGN_FIELDS registry (page-adapter.ts). [verified]
 - [fn] appPageToDbWrites (exported) — Decompose an app Page into page/settings/sections/translations DB write payloads for save_full_page: packs hero_content via HERO_CONTENT_FIELDS, settings jsonb via SETTINGS_JSONB_FIELDS, per-locale translations (page + section overrides), and filters out quarantined sections before mapping via appSectionToDb. [verified]
-- [fn] buildSaveFullPagePayload (exported) — Build the full save_full_page_v2 payload + guards from an app Page and its baseline: serialize (default appPageToDbWrites), seed the quarantine hold-out set from BOTH page and baseline, filter non-enum sections out via isEnumSafeDbSection, and compute the baseline-vs-payload deletion diff (sections/page-translations/section-translations). Pure — never throws or writes; the caller makes the A-21 refusal decision from liveSectionCount/serializedSectionCount. [verified]
+- [fn] buildSaveFullPagePayload (exported) — Build the full save_full_page_service payload + guards from an app Page and its baseline: serialize (default appPageToDbWrites), seed the quarantine hold-out set from BOTH page and baseline, filter save-unsafe sections out via isEnumSafeDbSection AND isSaveSafeDbSection (a section failing either check is held out of p_sections and the deletion set), drop held-out sections' entries from translations.sections AND from the deletions.sectionTranslations diff (symmetric with the p_sections hold-out — H1), and compute the baseline-vs-payload deletion diff (sections/page-translations/section-translations). Pure — never throws or writes; the caller makes the A-21 refusal decision from liveSectionCount/serializedSectionCount. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,10 +71,8 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
-- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -81,8 +84,10 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- The enum member sets (DB_SECTION_TYPES/LAYOUTS/BG_TYPES) come from section-enums.ts — the same Postgres enums save_full_page_v2 hard-casts to (section_type_v2/section_layout_v2/section_bg_type_v2). A value outside them raises 22P02 and rolls back the WHOLE save; `isEnumSafeDbSection` is the guard that prevents it.
-- `buildSaveFullPagePayload`'s ordered guards: (1) serialize the page (quarantined sections already excluded by the serializer); (2) seed heldOutIds with quarantined ids from BOTH page AND baseline (so preservation is independent of baseline provenance); (3) enum-safety filter holds non-conforming sections OUT of p_sections AND out of the deletion set (tombstone-only ⇒ its server row is preserved); (4) deletion diff = baseline rows absent from the new payload AND not held out.
+- The enum member sets (DB_SECTION_TYPES/LAYOUTS/BG_TYPES) come from section-enums.ts — the same Postgres enums save_full_page_service hard-casts to (section_type_v2/section_layout_v2/section_bg_type_v2). A value outside them raises 22P02 and rolls back the WHOLE save; `isEnumSafeDbSection` is the guard that prevents it.
+- `isSaveSafeDbSection` covers the REMAINING per-section hard casts save_full_page_service performs (`(section_data->>'id')::uuid`, `(section_data->>'sort_order')::integer`, `(section_data->>'visible')::boolean`, each COALESCE-defaulted when the source value is missing). It is deliberately never STRICTER than the RPC's own cast — a `null`/`undefined` value always passes (the RPC's COALESCE default is safe), and only a PRESENT, non-castable value fails, so it can never hold out a section the RPC would have accepted. `content`/`design` are `->` jsonb (no cast) and are NOT checked. Purely structural (no zod) so it compiles under the `server/`-rooted tsc build.
+- `buildSaveFullPagePayload`'s ordered guards: (1) serialize the page (quarantined sections already excluded by the serializer); (2) seed heldOutIds with quarantined ids from BOTH page AND baseline (so preservation is independent of baseline provenance); (3) save-safety filter holds any section failing `isEnumSafeDbSection` OR `isSaveSafeDbSection` OUT of p_sections AND out of the deletion set (tombstone-only ⇒ its server row is preserved) — a section can appear in both `enumHeldOutSections` and `saveUnsafeHeldOutSections` if it fails both checks, and both lists feed the same `heldOutIds` set; (4) deletion diff = baseline rows absent from the new payload AND not held out.
+- H1: held-out sections (quarantined / non-enum / save-unsafe) stay in `page.sections`, so `appPageToDbWrites`'s `liveSectionIds` filter still keeps their translation overrides in the serializer's raw output. `buildSaveFullPagePayload` drops those overrides in TWO places once `heldOutIds` is finalized, symmetric with the `p_sections` hold-out: (a) `filteredTranslations.sections` — the override is stripped from the outgoing `translations.sections` payload itself (not just from deletions), since the held-out section is absent from `p_sections` and a non-UUID `section_id` would 22P02 in the RPC's foreign-section guard; (b) `deletions.sectionTranslations` — a held-out section's override is never tombstoned either, so its stored row (if any) is left untouched alongside its preserved section row. `deletions.pageTranslations` is locale-keyed, not section-keyed, so it needs no `heldOutIds` filter.
 - `favicon_url` is intentionally NOT written in `settings` — favicon lives in hero_content via HERO_CONTENT_FIELDS, which is the sole source the app/export pipeline reads; writing a second copy here would be a dead write.
 - `custom_css`/`custom_head_html`/`nav_mode`/`nav_links` are sent as `undefined` (not present in the Page schema / not edited here), so the COALESCE-guarded save_full_page RPC leaves those stored columns unchanged rather than NULLing them on every save.
 - The translation-serialization loop guards each `rawTranslation` with a `null`/non-object check before destructuring (D3) — a malformed override must be skipped, not thrown, so one bad translation can never fail the whole save.
@@ -91,7 +96,7 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- This is the ONE place the enum-safety + quarantine hold-out + deletion-diff guards live. Do not reimplement any of them in src/lib/supabase/queries.ts or server/collab/projection.ts — both call THIS function so they can never fork (that's the entire point of C4a).
+- This is the ONE place the save-safety (enum + castability) + quarantine hold-out + deletion-diff guards live. Do not reimplement any of them in src/lib/supabase/queries.ts or server/collab/projection.ts — both call THIS function so they can never fork (that's the entire point of C4a).
 - `appSectionToDb`'s design-field loop is driven by the shared `SECTION_DESIGN_FIELDS` registry (page-adapter.ts), not a local list — a field added to Section's design shape must be added to that registry (it round-trips automatically on read via `dbSectionToApp`) or it's silently dropped on save.
 - `appPageToDbWrites`'s HERO_CONTENT_FIELDS/SETTINGS_JSONB_FIELDS field lists must stay in sync with the read side (rpcResponseToAppPage in page-adapter.ts) — an unregistered field is accepted by the editor, dropped here, and blank on reload.
 - `SerializePageFn` is injectable specifically so the client can pass its own (mockable) `@/lib/supabase/adapters` export — do not hardcode `appPageToDbWrites` as the only path if a caller needs test-double control over serialization.

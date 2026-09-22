@@ -6,7 +6,7 @@
   "path": "src/lib/public/theme-vars.ts",
   "purpose": "Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.",
   "confidence": "verified",
-  "reviewed_hash": "30eb61250e2f",
+  "reviewed_hash": "57394a93778b",
   "symbols": {
     "buildThemeVars": {
       "purpose": "Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/theme-vars.ts" language="ts" blast_radius="medium" current_hash="30eb61250e2f" review_status="verified">
+<file_context path="src/lib/public/theme-vars.ts" language="ts" blast_radius="medium" current_hash="57394a93778b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

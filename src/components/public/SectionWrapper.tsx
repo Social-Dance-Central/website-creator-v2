@@ -10,10 +10,10 @@ import {
   type SpacingToNext,
   type FullWidthInset,
 } from "@/lib/public/section-spacing";
-import { responsiveBgMediaCss, blackOverlayGradient, sanitizeCssUrl } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
+import { BackgroundMedia } from "./BackgroundMedia";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 // Per-layout card width as full literal class strings — Tailwind only generates
@@ -34,9 +34,13 @@ interface SectionWrapperProps {
   gradientStart?: string;
   gradientEnd?: string;
   backgroundImage?: string;
-  /** Optional mobile line-background image — swaps in below 768px via a scoped
-   *  media query (only applies to the `card`/`full-width` `<section>` path). */
+  /** Optional mobile line-background image — swaps in below the `md` breakpoint
+   *  via a second stacked <img> (only applies to the `full-width` `<section>` path). */
   backgroundImageMobile?: string;
+  /** Focal point for the section line-background image (object-position anchor). */
+  backgroundImageFocal?: unknown;
+  /** Focal point for the mobile line-background image. */
+  backgroundImageMobileFocal?: unknown;
   backgroundVideo?: string;
   overlayOpacity?: number;
   /** Card box background (independent of the section/line background above).
@@ -46,6 +50,8 @@ interface SectionWrapperProps {
   cardGradientStart?: string;
   cardGradientEnd?: string;
   cardBackgroundImage?: string;
+  /** Focal point for the card box background image (object-position anchor). */
+  cardBackgroundImageFocal?: unknown;
   cardBackgroundVideo?: string;
   cardOverlayOpacity?: number;
   /** When true, the card is "transparent": no border AND no shadow/glow effect
@@ -102,8 +108,6 @@ export function getBackgroundStyle(
   backgroundColor?: string,
   gradientStart?: string,
   gradientEnd?: string,
-  backgroundImage?: string,
-  overlayOpacity?: number,
 ): React.CSSProperties {
   switch (backgroundType) {
     case "solid":
@@ -118,17 +122,11 @@ export function getBackgroundStyle(
       const end = gradientEnd ? toCSS(gradientEnd) : "var(--gradient-end)";
       return { background: `linear-gradient(135deg, ${start}, ${end})` };
     }
-    case "image": {
-      const safeImage = backgroundImage ? sanitizeCssUrl(backgroundImage) : null;
-      const imgOpacity = String((overlayOpacity ?? 50) / 100);
-      return safeImage
-        ? {
-            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url("${safeImage}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }
-        : {};
-    }
+    case "image":
+      // The image background is now painted by a shared <BackgroundMedia> cover
+      // layer (an <img object-cover> anchored by the stored focal point), not an
+      // inline CSS background-image — so this returns no inline style.
+      return {};
     case "video":
     case "default":
     default:
@@ -168,8 +166,6 @@ export function getCardFillStyle(opts: {
         opts.cardBackgroundColor,
         opts.cardGradientStart,
         opts.cardGradientEnd,
-        opts.cardBackgroundImage,
-        opts.cardOverlayOpacity,
       );
     case "default":
     default:
@@ -206,6 +202,8 @@ export function SectionWrapper({
   gradientEnd,
   backgroundImage,
   backgroundImageMobile,
+  backgroundImageFocal,
+  backgroundImageMobileFocal,
   backgroundVideo,
   overlayOpacity = 50,
   cardBackgroundType,
@@ -213,6 +211,7 @@ export function SectionWrapper({
   cardGradientStart,
   cardGradientEnd,
   cardBackgroundImage,
+  cardBackgroundImageFocal,
   cardBackgroundVideo,
   cardOverlayOpacity = 50,
   cardHideBorder = false,
@@ -266,21 +265,7 @@ export function SectionWrapper({
     backgroundColor,
     gradientStart,
     gradientEnd,
-    backgroundImage,
-    overlayOpacity,
   );
-
-  // Optional mobile line-background: a scoped media query overrides the inline
-  // desktop image below 768px. Re-apply the same black overlay so it matches the
-  // desktop layer exactly (getBackgroundStyle stacks overlay + url).
-  const sectionMobileBgCss =
-    backgroundType === "image" && backgroundImage && backgroundImageMobile
-      ? responsiveBgMediaCss(
-          `#section-${id}`,
-          backgroundImageMobile,
-          blackOverlayGradient(overlayOpacity),
-        )
-      : null;
 
   // Card box background — independent of the section/line background.
   const cardFillStyle = getCardFillStyle({
@@ -317,6 +302,19 @@ export function SectionWrapper({
       </>
     ) : null;
 
+  // Section line-background image — the shared cover-image layer (anchored by the
+  // stored focal point), drawn behind the section's content.
+  const hasSectionImageLayer = backgroundType === "image" && !!backgroundImage;
+  const sectionBgMediaEl = hasSectionImageLayer ? (
+    <BackgroundMedia
+      image={backgroundImage}
+      imageMobile={backgroundImageMobile}
+      focal={backgroundImageFocal}
+      focalMobile={backgroundImageMobileFocal}
+      overlayOpacity={overlayOpacity}
+    />
+  ) : null;
+
   // Card-background video (drawn behind the card's content, inside the card box).
   const cardVideoEl =
     cardBackgroundType === "video" && cardBackgroundVideo && !cardVideoFailed ? (
@@ -331,6 +329,17 @@ export function SectionWrapper({
           style={{ opacity: cardOverlayOpacity / 100 }}
         />
       </>
+    ) : null;
+
+  // Card-background image — the shared cover-image layer, drawn behind the card's
+  // content inside the card box (no mobile variant on cards).
+  const cardBgMediaEl =
+    cardBackgroundType === "image" && cardBackgroundImage ? (
+      <BackgroundMedia
+        image={cardBackgroundImage}
+        focal={cardBackgroundImageFocal}
+        overlayOpacity={cardOverlayOpacity}
+      />
     ) : null;
 
   const editButton =
@@ -386,6 +395,7 @@ export function SectionWrapper({
         >
           {editButton}
           {!isBorderless && cardVideoEl}
+          {!isBorderless && cardBgMediaEl}
           <div className="relative z-[2]">{children}</div>
         </div>
         {gridOverlay}
@@ -399,16 +409,16 @@ export function SectionWrapper({
         ref={scrollRef}
         id={`section-${id}`}
         className={`${topPadClass(collapseTop)} ${bottomPadClass(spacingToNext)} scroll-mt-16 ${scrollClass} ${
-          backgroundType === "video" ? "relative overflow-hidden" : ""
+          backgroundType === "video" || hasSectionImageLayer ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
         style={backgroundType !== "video" ? bgStyle : {}}
       >
-        {sectionMobileBgCss && <style>{sectionMobileBgCss}</style>}
         {videoEl}
+        {sectionBgMediaEl}
         <div
           className={`${layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${
-            backgroundType === "video" ? "relative z-[2]" : ""
+            backgroundType === "video" || hasSectionImageLayer ? "relative z-[2]" : ""
           }`}
         >
           {layout === "card" ? (
@@ -433,6 +443,7 @@ export function SectionWrapper({
             >
               {editButton}
               {!isBorderless && cardVideoEl}
+              {!isBorderless && cardBgMediaEl}
               <div className="relative z-[2]">{children}</div>
             </div>
           ) : (

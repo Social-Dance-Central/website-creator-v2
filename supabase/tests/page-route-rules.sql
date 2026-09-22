@@ -15,8 +15,11 @@ BEGIN
   SELECT jsonb_agg(jsonb_build_object('id',id,'type',type,'layout',layout,'label',label,
     'design',design,'content',content))
     INTO payload FROM sections WHERE page_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-  SELECT save_full_page_v2('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}',revision,'{}')
+  -- Vehicle for the navigation trigger / version-bump: write via the service-role projection.
+  SET LOCAL ROLE service_role;
+  SELECT save_full_page_service('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}','{}')
     INTO saved_revision;
+  SET LOCAL ROLE authenticated;
   SET CONSTRAINTS ALL IMMEDIATE;
   IF saved_revision <= revision THEN RAISE EXCEPTION 'Revision did not advance'; END IF;
   IF jsonb_array_length(get_full_page('dddddddd-dddd-4ddd-8ddd-dddddddddddd')->'sections') <> 4 THEN
@@ -96,7 +99,7 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- Deferred-flush dedupe (perf): a single save_full_page_v2 call that upserts many
+-- Deferred-flush dedupe (perf): a single save_full_page_service call that upserts many
 -- sections fires the deferred navigation validation once per row. The dedupe collapses
 -- those consecutive firings to one full-page check — it must still catch a duplicate
 -- route introduced within that one save, not skip it.
@@ -117,7 +120,9 @@ BEGIN
     || jsonb_build_object('id',gen_random_uuid(),'type','metadata','layout','full-width',
          'label','Dup B','design','{"navigation_mode":"page","page_slug":"dup"}'::jsonb,'content','{}'::jsonb);
   BEGIN
-    PERFORM save_full_page_v2('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}',revision,'{}');
+    -- Vehicle for the navigation trigger; write via the service-role projection.
+    SET LOCAL ROLE service_role;
+    PERFORM save_full_page_service('dddddddd-dddd-4ddd-8ddd-dddddddddddd','{}','{}',payload,'{}','{}');
     SET CONSTRAINTS ALL IMMEDIATE; -- force the deferred validation to run now
     RAISE EXCEPTION 'Duplicate route within one save accepted';
   EXCEPTION WHEN check_violation THEN

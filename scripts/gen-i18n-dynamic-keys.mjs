@@ -32,7 +32,9 @@ const TARGETS = [
   ["src/components/editor/panels/ButtonEffectsEditor.tsx", ["label"]],
   ["src/components/editor/panels/ContentPanel.tsx", ["label"]],
   ["src/components/editor/panels/LanguageSwitcherAppearance.tsx", ["label", "description"]],
-  ["src/components/editor/panels/TypographyEditor.tsx", ["style", "label"]],
+  // style descriptors only — the `label` field here holds font-family names,
+  // which must NOT be translated (the one non-font `label` is seeded below).
+  ["src/components/editor/panels/TypographyEditor.tsx", ["style"]],
   ["src/components/editor/panels/advanced/collaborators-group.tsx", ["label"]],
   ["src/components/editor/panels/pages/page-node-presentation.ts", ["label"]],
   ["src/components/editor/panels/sections/detail-defs.ts", ["label"]],
@@ -63,6 +65,8 @@ const keys = new Set([
   "Desktop — click for mobile", "Mobile — click for tablet", "Tablet — click for desktop",
   "Owner", "Admin", "Editor", "Viewer",
   "Dropdown", "Flags", "Names", "Compact",
+  // TypographyEditor POPULAR_PAIRINGS label not also present as a `style` value.
+  "Bold Impact",
 ]);
 
 for (const [file, fields] of TARGETS) {

@@ -1,14 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state";
-import { toast } from "sonner";
-import { i18nextEditor } from "@/i18n/i18n";
-import { savePage as savePageQuery, SaveConflictError } from "@/lib/supabase/queries";
+import { fetchEditorPage } from "@/lib/editor/server-state";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore } from "@/store/editor-store.shared";
+import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { Page } from "@/types";
 
@@ -37,12 +34,8 @@ export interface UsePageCrudResult {
   savePage: () => Promise<boolean>;
 }
 
-// More than one hook instance can save through the same editor store.
-const activeSaves = new WeakMap<EditorStoreApi, Promise<boolean>>();
-
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [recoveryData, setRecoveryData] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const loadRequestRef = useRef(0);
@@ -273,52 +266,25 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     }
   }, [hydrateResolvedPage]);
 
+  // COLLAB MODE owns persistence via the server-side projection (Y.Doc →
+  // save_full_page_service). The legacy authenticated write path
+  // (save_full_page_v2) was removed, so the explicit-save affordances
+  // (Cmd+S / onSaveNow) have nothing to write here — collab persists everything.
+  // No-op, report success — but ONLY while collab is actually active. Callers
+  // (handleSave/useAutosave) already gate on `inCollab`/`isCollabEditor` and
+  // skip calling this when collab IS active, so in a correctly configured prod
+  // build (VITE_YJS_EDITOR="true") this function is effectively never invoked.
+  // A flag-off/misconfigured build has no such guard, so `savePage` WOULD be
+  // invoked with genuinely nowhere to write — resolving `true` there would
+  // silently discard the user's edits. Fail loudly instead so the
+  // misconfiguration surfaces instead of quietly eating data.
   const savePage = useCallback((): Promise<boolean> => {
-    // COLLAB MODE owns persistence via the server-side projection (Y.Doc →
-    // save_full_page_service). The explicit-save affordances (Cmd+S / onSaveNow)
-    // must NOT also write via the authenticated save_full_page_v2 — that is a
-    // second, racing write path (optimistic-version churn / cross-writer
-    // conflicts against the service-role projection). No-op, report success.
-    if (YJS_EDITOR_ENABLED && getCollabStore(store)) return Promise.resolve(true);
-    const active = activeSaves.get(store);
-    if (active) return active;
-    const { page, persistedPage, saveConflict, markSaving, markSaved, markError } = store.getState();
-    if (!page || saveConflict) return Promise.resolve(false);
-    const operation = (async () => {
-      setIsSaving(true); markSaving();
-      try {
-        const version = await savePageQuery(page, persistedPage ?? page);
-        markSaved(page, version);
-        void invalidateEditorData();
-        return store.getState().page === page;
-      } catch (err) {
-        // A save conflict now means a HIGHER-priority session (owner > editor >
-        // admin) saved first — the server only rejects a lower-priority writer.
-        // Reload the latest (adopting those changes) and warn, instead of blocking:
-        // the higher-priority edits win by policy. (Same/higher priority, e.g. the
-        // owner's own tabs, never conflict — the RPC lets them overwrite.)
-        if (err instanceof SaveConflictError && store.getState().page?.id === page.id) {
-          toast.warning(i18nextEditor.t("Reloaded — this page was updated in another session"), {
-            id: `save-conflict-${page.id}`,
-            description: i18nextEditor.t("A higher-priority session (the owner or an editor) saved changes; the latest version was loaded."),
-          });
-          void loadPageById(page.id);
-          return false;
-        }
-      if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
-        const message = err instanceof Error ? err.message : i18nextEditor.t("Couldn't save. Please try again.");
-        if (store.getState().page?.id === page.id) {
-          markError();
-          store.setState({ saveError: message, saveConflict: err instanceof Error && err.name === "SaveConflictError" });
-          toast.error(i18nextEditor.t("Couldn't save"), { description: message });
-        }
-        return false;
-      } finally { setIsSaving(false); }
-    })();
-    activeSaves.set(store, operation);
-    void operation.finally(() => activeSaves.delete(store));
-    return operation;
-  }, [store, loadPageById]);
+    if (isCollabEditor(store)) return Promise.resolve(true);
+    const message =
+      "savePage called without an active collab session — no write path exists (VITE_YJS_EDITOR is off)";
+    logger.error(message);
+    return Promise.reject(new Error(message));
+  }, [store]);
 
-  return { isLoading, isSaving, error, recoveryData, loadPage, loadPageById, savePage };
+  return { isLoading, isSaving: false, error, recoveryData, loadPage, loadPageById, savePage };
 }

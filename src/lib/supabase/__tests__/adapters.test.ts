@@ -51,19 +51,21 @@ function makeRpcFullPage(sectionsOverride: RpcFullPage["sections"] = []): RpcFul
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
       theme_id: null,
+      // Canonical admin-guarded column — the source of truth for the export repo.
+      github_repo_name: "my-org/my-repo",
     },
     settings: {
       meta_title: "SEO Title",
       meta_description: "SEO Description",
       og_image_url: "https://example.com/og.png",
-      favicon_url: null,
       google_analytics_id: null,
       custom_domain: null,
       settings: {
         color_primary: "#ff0000",
         font_heading: "Inter",
         business_name: "ACME",
-        github_repo_name: "my-org/my-repo",
+        // Legacy settings-jsonb copy — must be IGNORED now (the column above wins).
+        github_repo_name: "stale/settings-copy",
       },
     },
     sections: sectionsOverride,
@@ -217,8 +219,8 @@ describe("dbSectionToApp", () => {
 // Card-background migration (read-time shim in dbSectionToApp)
 // ---------------------------------------------------------------------------
 
-describe("dbSectionToApp card-grid background migration", () => {
-  it("moves an in-line card-grid image background into the card slot", () => {
+describe("dbSectionToApp card-grid background (line bg and card bg are independent)", () => {
+  it("reads a card-grid image line background as a line background (no card-slot move)", () => {
     const db = makeDbSection({
       layout: "card-third",
       bg_type: "image",
@@ -226,41 +228,37 @@ describe("dbSectionToApp card-grid background migration", () => {
       design: { overlay_opacity: 30 },
     });
     const app = dbSectionToApp(db);
-    // Card background now holds the migrated values...
-    expect(app.card_background_type).toBe("image");
-    expect(app.card_background_image).toBe("https://bg.example/img.jpg");
-    expect(app.card_overlay_opacity).toBe(30);
-    // ...and the line background is reset to default.
-    expect(app.background_type).toBeUndefined();
-    expect(app.background_image).toBeUndefined();
-    expect(app.overlay_opacity).toBeUndefined();
+    // The line background is read as a line background, not moved onto the card.
+    expect(app.background_type).toBe("image");
+    expect(app.background_image).toBe("https://bg.example/img.jpg");
+    expect(app.overlay_opacity).toBe(30);
+    expect(app.card_background_type).toBeUndefined();
   });
 
-  it("moves a solid card-grid background (color) into the card slot", () => {
+  it("reads a solid card-grid line background as a line background", () => {
     const db = makeDbSection({
       layout: "card-half",
       bg_type: "solid",
       bg_value: "#abcdef",
     });
     const app = dbSectionToApp(db);
-    expect(app.card_background_type).toBe("solid");
-    expect(app.card_background_color).toBe("#abcdef");
-    expect(app.background_type).toBeUndefined();
-    expect(app.background_color).toBeUndefined();
+    expect(app.background_type).toBe("solid");
+    expect(app.background_color).toBe("#abcdef");
+    expect(app.card_background_type).toBeUndefined();
   });
 
-  it("is idempotent: a section already migrated is left unchanged", () => {
+  it("reads the card background from the design jsonb alongside a line background", () => {
     const db = makeDbSection({
       layout: "card-third",
       bg_type: "solid",
-      bg_value: "#111111", // stale line value should be honored as the line band now
+      bg_value: "#111111",
       design: { card_background_type: "image", card_background_image: "https://c.img" },
     });
     const app = dbSectionToApp(db);
-    // Existing card background is preserved (not overwritten by the line bg).
+    // Card background comes straight from the design jsonb...
     expect(app.card_background_type).toBe("image");
     expect(app.card_background_image).toBe("https://c.img");
-    // The line background survives because migration already ran.
+    // ...and the line background comes from bg_type/bg_value, independently.
     expect(app.background_type).toBe("solid");
     expect(app.background_color).toBe("#111111");
   });
@@ -887,7 +885,6 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
         meta_title: dbSettings["meta_title"] as string | null,
         meta_description: dbSettings["meta_description"] as string | null,
         og_image_url: dbSettings["og_image_url"] as string | null,
-        favicon_url: null,
         google_analytics_id: null,
         custom_domain: null,
         settings: dbSettings["settings"] as Record<string, unknown>,
@@ -961,7 +958,6 @@ describe("hero CTA settings write→read round-trip", () => {
         meta_title: null,
         meta_description: null,
         og_image_url: null,
-        favicon_url: null,
         google_analytics_id: null,
         custom_domain: null,
         settings: dbSettings["settings"] as Record<string, unknown>,

@@ -34,10 +34,6 @@ describe("resolveCtaLink", () => {
     });
   });
 
-  it("treats the editor 'scroll' alias the same as 'scroll-to-section'", () => {
-    expect(resolveCtaLink("scroll", "abc")).toMatchObject({ kind: "scroll", href: "/#section-abc" });
-  });
-
   it("links to the route (not a hash) when the target section is page-mode", () => {
     expect(resolveCtaLink("scroll-to-section", "p1", [pageSection])).toEqual({
       kind: "internal-page",
@@ -395,15 +391,20 @@ describe("buildCtaAnchorProps — cta_click link_type + Ads conversion", () => {
     expect(trackMetaPixelEvent).toHaveBeenCalledWith("Contact");
   });
 
-  it("reports a whatsapp-type link as link_type 'whatsapp' and counts as a conversion", () => {
+  it("reports a whatsapp-type link as a LEAD (Meta Lead + GA4 generate_lead), not a Contact", () => {
     fire("whatsapp", "+1 (234) 567-890");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "whatsapp" });
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead");
+    expect(trackGoogleEvent).not.toHaveBeenCalledWith("cta_click", expect.anything());
+    expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
     expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
   });
 
-  it("reports a wa.me url typed as a plain url as link_type 'whatsapp' (derived from href)", () => {
+  it("reports a wa.me url typed as a plain url as a LEAD too (derived from href)", () => {
     fire("url", "https://wa.me/1234567890");
-    expect(trackGoogleEvent).toHaveBeenCalledWith("cta_click", { link_type: "whatsapp" });
+    expect(trackMetaPixelEvent).toHaveBeenCalledWith("Lead");
+    expect(trackGoogleEvent).toHaveBeenCalledWith("generate_lead");
+    expect(trackMetaPixelEvent).not.toHaveBeenCalledWith("Contact");
     expect(trackGoogleAdsConversion).toHaveBeenCalledTimes(1);
   });
 

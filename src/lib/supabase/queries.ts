@@ -1,13 +1,10 @@
 import { getSupabaseClient } from "./client";
-import { pluralize } from "@/lib/editor/format";
-import { validatePageRoutes } from "@/lib/page-nodes";
 import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
 import { parseSection, quarantineSection } from "@/schemas/section";
-import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
+import { rpcResponseToAppPage } from "./adapters";
 import type { RpcFullPage } from "./adapters";
-import { buildSaveFullPagePayload } from "@shared/save-full-page-payload";
 import type { Page, BlogPost } from "@/types";
 
 /** The current user's effective role on a page, surfaced as a tag in the selector. */
@@ -221,8 +218,10 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     } catch (err) {
       // Loss-free load (D2): a section that fails even the lenient unknown-section
       // parse is NEVER dropped. It is preserved verbatim as a quarantined opaque
-      // blob, which renders read-only and is held out of the save payload (see
-      // `savePage`) so the untouched server row survives rather than being deleted.
+      // blob, which renders read-only and is held out of the save payload by the
+      // shared builder (`@shared/save-full-page-payload`, used by the collab
+      // projection's `save_full_page_service` write) so the untouched server row
+      // survives rather than being deleted.
       const quarantined = quarantineSection(raw, index);
       parsedSections.push(quarantined);
       quarantinedSectionIds.push(quarantined.id);
@@ -260,7 +259,6 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
   throw new IncompletePageError(rpcData);
 }
 
-export class SaveConflictError extends Error { override name = "SaveConflictError"; }
 export class GithubRepositoryConflictError extends Error {
   override name = "GithubRepositoryConflictError";
 }
@@ -555,73 +553,6 @@ export async function revertPageGithubRepository(
   return persisted;
 }
 
-/**
- * Persist the whole page through the versioned `save_full_page_v2` RPC and
- * return the new revision.
- *
- * Throws (never resolves a boolean) so the reason survives to the caller, which
- * surfaces `error.message` to the user — a swallowed failure left the editor
- * showing an "error" dot with no explanation (A-27). A degraded/quarantined load
- * is NON-blocking (D4): saving and publishing are allowed. Still refuses when
- * there is no baseline revision, or when the serializer lost every section (A-21).
- *
- * The serialization + guards (enum-safety hold-out, quarantine hold-out, deletion
- * diff) are single-sourced in `@shared/save-full-page-payload` so the server collab
- * projection (C4) produces the byte-identical payload — they can never fork. The
- * client's own (mockable) `appPageToDbWrites` is injected as the serializer so this
- * stays byte-identical and its tests keep exercising the same code.
- */
-export async function savePage(page: Page, baseline: Page = page): Promise<number> {
-  if (baseline.version === undefined) throw new Error("Reload required: download your draft and reload before saving.");
-  // The DB trigger `validate_page_navigation` rejects the whole save for one bad
-  // page URL with no indication which; fail first with a message naming the page.
-  const routeProblems = validatePageRoutes(page.sections ?? []);
-  if (routeProblems[0]) throw new Error(`Can't save: ${routeProblems[0].message}. Fix it in the Pages tab.`);
-  const supabase = getSupabaseClient();
-
-  const payload = buildSaveFullPagePayload(
-    page as unknown as Record<string, unknown>,
-    baseline as unknown as Record<string, unknown>,
-    (p) => appPageToDbWrites(p as unknown as Page),
-  );
-
-  // Enum-safety hold-out is logged here (the shared builder is pure): each held-out
-  // section keeps its untouched server row (tombstone-only RPC) rather than 22P02-ing
-  // the whole save.
-  for (const s of payload.enumHeldOutSections) {
-    logger.warn("Holding a non-enum section out of the save payload", {
-      pageId: page.id, sectionId: s.id, type: s.type, layout: s.layout, bg_type: s.bg_type,
-    });
-  }
-
-  // The save deletes every baseline section that is absent from `sections`. If the
-  // in-memory page still has real (non-quarantined) sections but serialization
-  // produced none, something upstream lost them — refuse rather than persist the
-  // deletion (A-21). Quarantined blobs are intentionally excluded from serialization,
-  // so they don't count toward the live total here.
-  if (payload.liveSectionCount > 0 && payload.serializedSectionCount === 0) {
-    logger.error("Refusing to save an empty sections payload", { pageId: page.id, liveSectionCount: payload.liveSectionCount });
-    throw new Error(
-      `Refusing to save: ${pluralize(payload.liveSectionCount, "section")} in the editor serialized to none, which would delete them.`,
-    );
-  }
-
-  const { data, error } = await supabase.rpc("save_full_page_v2", {
-    p_page_id: page.id, p_page: payload.pagePayload, p_settings: payload.settings,
-    p_sections: payload.sections, p_translations: payload.translations, p_expected_version: baseline.version,
-    p_deletions: payload.deletions,
-  }) as { data: unknown; error: { code?: string; message: string } | null };
-  if (error) {
-    if (error.code === "40001") throw new SaveConflictError("This page changed in another session. Download your draft and reload to continue.");
-    if (error.code === "55000") {
-      throw new Error("This page moved to the collaborative editor. Reload before making more changes.");
-    }
-    throw new Error(error.message || "Couldn't save. Please try again.");
-  }
-  if (typeof data !== "number") throw new Error("Save response was incomplete. Reload to check the saved page.");
-  return data;
-}
-
 export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {
   const supabase = getSupabaseClient();
   const response = await supabase
@@ -895,4 +826,24 @@ export async function transferPageOwnership(
   }
 
   return response.data as TransferOwnershipResult;
+}
+
+/**
+ * Clone a page into a new page owned by the calling admin via the admin-only
+ * `clone_page` RPC (SECURITY DEFINER re-keys the whole document with elevated
+ * privileges). Returns the new page's id. Throws a friendly Error if the RPC
+ * rejects (e.g. caller is not an admin) so the caller can surface a toast.
+ */
+export async function clonePage(sourcePageId: string): Promise<string> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("clone_page", {
+    p_source_page_id: sourcePageId,
+  });
+
+  if (response.error) {
+    logger.error("Failed to clone page", { sourcePageId, error: response.error.message });
+    throw new Error("Couldn't clone the page. Please try again.");
+  }
+
+  return String(response.data);
 }

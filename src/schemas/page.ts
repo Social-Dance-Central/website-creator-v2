@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from "./section";
-import { socialLinkSchema, footerLinkSchema } from "./common";
+import { socialLinkSchema, footerLinkSchema, focalPointSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
 
@@ -30,8 +30,12 @@ export const pageSchema = z.object({
   favicon: z.string().optional(),
   banner: z.string().optional(),
   hero_image: z.string().optional(),
+  /** Crop focus for hero_image (0–1, top-left origin). Unset → center. */
+  hero_image_focal: focalPointSchema,
   /** Optional mobile hero image — renders instead of hero_image below 768px. */
   hero_image_mobile: z.string().optional(),
+  /** Crop focus for hero_image_mobile (0–1, top-left origin). Unset → center. */
+  hero_image_mobile_focal: focalPointSchema,
   hero_video: z.string().optional(),
   hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),
@@ -131,6 +135,8 @@ export const pageSchema = z.object({
   bottom_cta_bg_gradient_start: z.string().optional(),
   bottom_cta_bg_gradient_end: z.string().optional(),
   bottom_cta_bg_image: z.string().optional(),
+  /** Crop focus for bottom_cta_bg_image (0–1, top-left origin). Unset → center. */
+  bottom_cta_bg_focal: focalPointSchema,
   bottom_cta_all_pages: z.boolean().optional(),
 
   // Floating CTA
@@ -237,6 +243,46 @@ export const pageSchema = z.object({
   language_switcher_style: z.string().optional(),
   language_switcher_text_color: z.string().optional(),
   language_switcher_bg_color: z.string().optional(),
+
+  // Navigation
+  // Opt-in "Home" link in the navbar (leftmost item) that navigates to the main
+  // page — same destination as the logo. Read sites use the `=== true` convention;
+  // `home_nav_label` is the editable text (falls back to "Home" when blank).
+  show_home_nav_link: z.boolean().optional(),
+  home_nav_label: z.string().optional(),
+
+  // Navbar personalisation (Branding → Navbar). All optional; every field has a
+  // back-compatible default in buildNavbarProps (src/lib/public/navbar-config.ts)
+  // so a page with none of these set renders exactly as before. Nav Background /
+  // Text colours stay in the colour registry (color_nav / color_nav_text); the
+  // hex fields here are navbar-only extras (hover / CTA / progress) kept out of the
+  // registry to stay purely additive.
+  // Layout & sizing
+  nav_sticky: z.boolean().optional(),
+  nav_background_opacity: z.number().min(0).max(100).optional(),
+  nav_height: z.enum(["compact", "normal", "tall"]).optional(),
+  nav_logo_height: z.number().min(16).max(96).optional(),
+  nav_show_border: z.boolean().optional(),
+  nav_width: z.enum(["contained", "full"]).optional(),
+  // CTA button (navbar-only call-to-action; type/target resolve via cta-link).
+  nav_show_cta: z.boolean().optional(),
+  nav_cta_label: z.string().optional(),
+  nav_cta_target: z.string().optional(),
+  nav_cta_type: z.string().optional(),
+  nav_cta_style: z.enum(["solid", "outline"]).optional(),
+  // Nav typography (navbar-specific; the Typography section still owns the site
+  // heading/body fonts). `nav_font` is an optional family override — blank inherits
+  // the body font.
+  nav_font: z.string().optional(),
+  nav_link_weight: z.enum(["normal", "medium", "semibold", "bold"]).optional(),
+  nav_link_size: z.number().min(11).max(24).optional(),
+  nav_link_uppercase: z.boolean().optional(),
+  nav_link_letter_spacing: z.number().min(0).max(4).optional(),
+  nav_show_progress: z.boolean().optional(),
+  // Navbar colours (link hover, CTA bg/text, progress) are colour-token registry
+  // fields — declared via `...colorFields` above as color_nav_hover / color_nav_cta
+  // / color_nav_cta_text / color_nav_progress — so they participate in
+  // EffectiveColors, theme-vars, and colour presets. Not repeated here.
 
   // GitHub
   github_repo_name: z.string().optional(),

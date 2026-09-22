@@ -24,6 +24,8 @@ import { FieldRow } from "./FieldRow";
 import { ChromeSwitchRow } from "./ChromeSwitchRow";
 import { ChromeSlider } from "./ChromeSlider";
 import { PanelEyebrow } from "./PanelGroup";
+import { FocalPointPicker } from "./FocalPointPicker";
+import { DEFAULT_FOCAL, focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
 type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
 
@@ -35,6 +37,8 @@ interface CardBackgroundEditorProps {
   gradientStartDefault?: string;
   gradientEndDefault?: string;
   backgroundImage?: string;
+  /** Crop focus for the card image (0–1). Unset → center. */
+  backgroundImageFocal?: FocalPoint;
   backgroundVideo?: string;
   overlayOpacity?: number;
   /** Transparent card: hide the border + shadow/glow effect. */
@@ -57,6 +61,7 @@ export function CardBackgroundEditor({
   gradientStartDefault = EDITOR_GRADIENT_DEFAULTS.start,
   gradientEndDefault = EDITOR_GRADIENT_DEFAULTS.end,
   backgroundImage,
+  backgroundImageFocal,
   backgroundVideo,
   overlayOpacity = 50,
   hideBorder = false,
@@ -137,9 +142,22 @@ export function CardBackgroundEditor({
           <ImageUpload
             label={t("Card image")}
             value={backgroundImage}
-            onChange={(url) => { onChange({ card_background_image: url }); }}
+            onChange={(url) => {
+              onChange(
+                url
+                  ? { card_background_image: url, card_background_image_focal: backgroundImageFocal ?? DEFAULT_FOCAL }
+                  : { card_background_image: url },
+              );
+            }}
             pageId={pageId}
           />
+          {backgroundImage && (
+            <FocalPointPicker
+              image={backgroundImage}
+              value={backgroundImageFocal}
+              onChange={(f) => { onChange({ card_background_image_focal: f }); }}
+            />
+          )}
           <div className="space-y-3">
             <ChromeSlider
               label={t("Overlay darkness")}
@@ -157,7 +175,7 @@ export function CardBackgroundEditor({
                 style={{
                   backgroundImage: `url(${backgroundImage})`,
                   backgroundSize: "cover",
-                  backgroundPosition: "center",
+                  backgroundPosition: focalToObjectPosition(backgroundImageFocal),
                 }}
               >
                 <div

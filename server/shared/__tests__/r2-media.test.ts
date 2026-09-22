@@ -21,6 +21,7 @@ vi.mock("../safe-download.js", () => ({ safeFetch: (url: string, options?: Reque
  * a separate import using vi.doMock + a dynamic import in that one describe block.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { Readable } from "node:stream";
 
 // Set env vars via vi.hoisted so they run before module initialization.
 // vi.mock factories and static imports are hoisted above normal top-level code,
@@ -98,8 +99,12 @@ import {
   deleteMediaObjects,
   checkR2Connection,
   getMediaObject,
+  getMediaObjectStream,
+  headMediaObject,
   mediaObjectExists,
   putMediaObject,
+  putMediaObjectStream,
+  MediaObjectTooLargeError,
 } from "../r2-media.js";
 
 beforeEach(() => {
@@ -531,5 +536,161 @@ describe("R2 concurrency gate", () => {
       Bucket: "test-bucket",
       Key: "pages/p/img.jpg",
     });
+  });
+
+  it("gates putMediaObjectStream the same way as putMediaObject (cap holds, releases on resolve)", async () => {
+    const sends: Array<Deferred<unknown>> = [];
+    s3SendMock.mockImplementation(() => {
+      const d = deferred<unknown>();
+      sends.push(d);
+      return d.promise;
+    });
+
+    const puts = Array.from({ length: 3 }, (_, i) =>
+      putMediaObjectStream(`pages/p/s${String(i)}.mp4`, Readable.from([BUF]), "video/mp4", 1),
+    );
+
+    await flush();
+    // Only 2 (the cap) reached smithy; the 3rd is queued in the gate.
+    expect(sends.length).toBe(2);
+
+    sends[0]?.resolve({});
+    await flush();
+    expect(sends.length).toBe(3); // queued 3rd admitted once a slot frees
+
+    sends[1]?.resolve({});
+    sends[2]?.resolve({});
+    await Promise.all(puts);
+  });
+
+  /** Flow-mode drain: resolves once the stream fully ends (and thus closes). */
+  function drain(stream: Readable): Promise<void> {
+    return new Promise((resolve, reject) => {
+      stream.on("data", () => undefined);
+      stream.on("end", resolve);
+      stream.on("error", reject);
+    });
+  }
+
+  it("holds getMediaObjectStream's slot until the returned stream closes, not just until send() resolves", async () => {
+    const streamedResponse = (chunk: string) => ({
+      Body: { transformToWebStream: () => Readable.toWeb(Readable.from([Buffer.from(chunk)])) },
+      ContentType: "video/mp4",
+      ContentLength: chunk.length,
+    });
+    s3SendMock
+      .mockResolvedValueOnce(streamedResponse("a"))
+      .mockResolvedValueOnce(streamedResponse("b"));
+
+    // Fill the cap (2) with two open (unread) streams — both send()s already
+    // resolved, but neither slot should be released yet.
+    const r0 = await getMediaObjectStream("pages/p/0.mp4");
+    const r1 = await getMediaObjectStream("pages/p/1.mp4");
+    expect(s3SendMock).toHaveBeenCalledTimes(2);
+
+    let dispatchedThird = false;
+    s3SendMock.mockImplementationOnce(() => {
+      dispatchedThird = true;
+      return Promise.resolve(streamedResponse("c"));
+    });
+    const p2 = getMediaObjectStream("pages/p/2.mp4");
+    await flush();
+    // A 3rd request queues despite both prior send()s having already resolved —
+    // proof the slot outlives send() and is tied to the stream's lifetime.
+    expect(dispatchedThird).toBe(false);
+
+    // Draining (and thus closing) r0's stream frees its slot, admitting the queue.
+    await drain(r0.body);
+    await flush();
+    expect(dispatchedThird).toBe(true);
+
+    // Cleanup: drain remaining streams.
+    await drain(r1.body);
+    const r2 = await p2;
+    await drain(r2.body);
+  });
+});
+
+// ── headMediaObject ───────────────────────────────────────────────────────────
+
+describe("headMediaObject", () => {
+  it("returns the object's ContentLength and ContentType via a HEAD request", async () => {
+    s3SendMock.mockResolvedValueOnce({ ContentLength: 12345, ContentType: "image/png" });
+
+    const head = await headMediaObject("pages/p/img.png");
+
+    expect(head.contentLength).toBe(12345);
+    expect(head.contentType).toBe("image/png");
+    expect(s3SendMock).toHaveBeenCalledWith({
+      _cmd: "HeadObject",
+      Bucket: "test-bucket",
+      Key: "pages/p/img.png",
+    });
+  });
+
+  it("propagates a missing-object error (unlike mediaObjectExists's 404→false)", async () => {
+    s3SendMock.mockRejectedValueOnce(
+      Object.assign(new Error("not found"), {
+        name: "NotFound",
+        $metadata: { httpStatusCode: 404 },
+      }),
+    );
+
+    await expect(headMediaObject("pages/p/gone.png")).rejects.toThrow("not found");
+  });
+});
+
+// ── getMediaObject maxBytes ceiling ───────────────────────────────────────────
+
+describe("getMediaObject maxBytes", () => {
+  it("rejects with MediaObjectTooLargeError when the declared ContentLength exceeds maxBytes (before draining the body)", async () => {
+    const transformToByteArray = vi.fn();
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray },
+      ContentLength: 100,
+      ContentType: "image/jpeg",
+    });
+
+    await expect(getMediaObject("pages/p/big.jpg", 10)).rejects.toBeInstanceOf(
+      MediaObjectTooLargeError,
+    );
+    // The body must NOT be drained into RAM once the declared size is over cap.
+    expect(transformToByteArray).not.toHaveBeenCalled();
+  });
+
+  it("rejects when the buffered length exceeds maxBytes even if ContentLength is absent", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: {
+        transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3, 4, 5])),
+      },
+      // No ContentLength (R2 can omit it) — the post-drain check must still trip.
+      ContentType: "image/jpeg",
+    });
+
+    await expect(getMediaObject("pages/p/big.jpg", 3)).rejects.toBeInstanceOf(
+      MediaObjectTooLargeError,
+    );
+  });
+
+  it("returns the object normally when within maxBytes", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+      ContentLength: 3,
+      ContentType: "image/jpeg",
+    });
+
+    const { body } = await getMediaObject("pages/p/ok.jpg", 1024);
+    expect(Array.from(body)).toEqual([1, 2, 3]);
+  });
+
+  it("stays unbounded (no size check) when maxBytes is omitted", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+      ContentLength: 999_999_999,
+      ContentType: "image/jpeg",
+    });
+
+    const { body } = await getMediaObject("pages/p/huge-but-allowed.jpg");
+    expect(Array.from(body)).toEqual([1, 2, 3]);
   });
 });

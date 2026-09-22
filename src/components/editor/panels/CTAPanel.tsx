@@ -9,6 +9,7 @@ import { MousePointerClick } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { FocalPointPicker } from "@/components/editor/shared/FocalPointPicker";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
@@ -25,6 +26,7 @@ import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEdito
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useTranslation } from "react-i18next";
+import { DEFAULT_FOCAL } from "@/lib/public/focal-point";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
 
@@ -289,13 +291,22 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               )}
 
               {page.bottom_cta_bg_type === "image" && (
-                <div className="mt-2">
+                <div className="mt-2 space-y-3">
                   <ImageUpload
                     label={t("Background image")}
                     value={page.bottom_cta_bg_image ?? ""}
-                    onChange={(url) => { up({ bottom_cta_bg_image: url }); }}
+                    onChange={(url) => {
+                      up(url ? { bottom_cta_bg_image: url, bottom_cta_bg_focal: page.bottom_cta_bg_focal ?? DEFAULT_FOCAL } : { bottom_cta_bg_image: url });
+                    }}
                     pageId={page.id}
                   />
+                  {page.bottom_cta_bg_image && (
+                    <FocalPointPicker
+                      image={page.bottom_cta_bg_image}
+                      value={page.bottom_cta_bg_focal}
+                      onChange={(f) => { up({ bottom_cta_bg_focal: f }); }}
+                    />
+                  )}
                 </div>
               )}
             </div>

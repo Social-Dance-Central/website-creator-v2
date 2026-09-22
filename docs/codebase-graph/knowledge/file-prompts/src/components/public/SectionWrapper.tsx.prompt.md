@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "49e81881e0b0",
+  "reviewed_hash": "88e86a97c2a8",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="49e81881e0b0" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="88e86a97c2a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,25 +45,23 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - -> src/hooks/public/use-scroll-reveal.ts::useScrollReveal (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::blackOverlayGradient (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
-- -> src/lib/public/responsive-image-css.ts::sanitizeCssUrl (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::fullWidthInsetClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isCardGridLayout (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/components/public/SectionDivider.tsx (imports, medium)
 - -> src/hooks/public/use-scroll-reveal.ts (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/lib/public/section-spacing.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -95,6 +93,7 @@
 - Card fill vs. section/line background are SEPARATE surfaces. The card box background is computed by `getCardFillStyle` from the `card*`/`cardBackground*` props (default→theme `${cardColor}f0`/`color-mix(--card)`, "transparent"→see-through, solid/gradient/image→`getBackgroundStyle`, video→transparent + `cardVideoEl`). The section (`background*`) props are the band BEHIND the card: for `card`/`full-width` they paint the `<section>`; for card-grid the band is drawn by CardGridRow and is NEVER applied to the card box here (the old `...bgStyle` spread on the grid card was removed).
 - Video background: `useVideoFallback` latches a per-URL failed flag. Section video (`backgroundVideo`) plays behind the `<section>` for non-grid; card video (`cardBackgroundVideo`, `cardBackgroundType==="video"`) plays inside the card box via `cardVideoEl`. Both suppressed when `isBorderless`.
 - Embed-safe chrome: when `hostsEmbed` is set (card hosts a live third-party embed / cross-origin iframe), both card branches drop `backdrop-blur-sm` + `hover-lift-effect` while keeping border/fill/glow/radius. `backdrop-filter` re-samples its backdrop on every repaint behind it, so layering it over a constantly-repainting iframe flickers on some GPUs. Gated by `embedSafe = hostsEmbed && !isBorderless` (borderless already omits those classes).
+- `cardBgMediaEl` (the card-background IMAGE layer, `cardBackgroundType === "image"`) renders — gated `!isBorderless` — in BOTH card branches: the card-grid box AND the non-grid default `layout === "card"` box. It must stay symmetric with `cardVideoEl`, which already rendered in both; a card-background image previously only painted inside a card-grid row and was invisible on a standalone (non-grid) card layout.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

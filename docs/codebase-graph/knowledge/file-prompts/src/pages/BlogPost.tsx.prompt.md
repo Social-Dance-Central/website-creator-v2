@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "4344537cab8f",
+  "reviewed_hash": "364f77e7bb8d",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="4344537cab8f" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="364f77e7bb8d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
+- -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/blog/BlogPostContent.tsx (imports, medium)
@@ -66,6 +67,7 @@
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

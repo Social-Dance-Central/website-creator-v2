@@ -22,6 +22,8 @@ import {
   getMediaObject,
   putMediaObject,
   mediaObjectExists,
+  headMediaObject,
+  MediaObjectTooLargeError,
 } from "../../shared/r2-media.js";
 import {
   VARIANT_WIDTHS,
@@ -87,6 +89,19 @@ const SHARPEN_SIGMA = 0.4;
  */
 const AVIF_EFFORT = 3;
 
+// RAM-exhaustion backstop for the R2 → memory download below. An uploaded
+// raster's size is only enforced CLIENT-side (MAX_IMAGE_UPLOAD_SIZE = 10 MB in
+// src/constants/limits.ts) and the presigned PUT binds no ContentLength, so the
+// worker can't trust an object to be within that bound — an authenticated editor
+// can PUT a multi-GB object to their own page prefix. Because this handler
+// BUFFERS the whole object into RAM (getMediaObject) and then decodes it with
+// sharp, an oversized upload would OOM the worker and kill co-tenant jobs. 25 MB
+// gives generous headroom over the 10 MB client cap (matching r2-media's
+// MAX_MIGRATE_BYTES) while bounding a single image's memory footprint.
+// (server/ can't import from src/, so the client limit is duplicated here — same
+// pattern as MAX_TRANSCODE_INPUT_BYTES in transcode-video.ts.)
+const MAX_VARIANT_SOURCE_BYTES = 25 * 1024 * 1024;
+
 /** Output kinds a rung can be encoded to. */
 type EncodeKind = "webp" | "avif" | "nl";
 
@@ -100,16 +115,54 @@ export async function handleGenerateImageVariants(key: string, opts: { nearLossl
     return;
   }
 
+  // Pre-flight size guard (HEAD before the buffering GET). The presigned PUT
+  // binds no ContentLength, so the 10 MB client cap is NOT server-enforced — an
+  // authenticated editor can upload a multi-GB object to their own page prefix.
+  // Buffering that into RAM below (getMediaObject → sharp decode) would OOM the
+  // worker and kill co-tenant jobs. An oversized object is a PERMANENT skip
+  // (log + return, no throw — mirrors the missing-object skip so pg-boss doesn't
+  // retry a poison job 3×). A missing / failed HEAD is treated the same as a
+  // missing object → permanent skip; a TRANSIENT HEAD error is rethrown so
+  // pg-boss retries (otherwise an R2 blip during HEAD would permanently forgo
+  // variants for that image), mirroring the getMediaObject error handling below.
+  try {
+    const head = await headMediaObject(key);
+    if (
+      typeof head.contentLength === "number" &&
+      head.contentLength > MAX_VARIANT_SOURCE_BYTES
+    ) {
+      getLogger().warn(
+        { key, contentLength: head.contentLength, limit: MAX_VARIANT_SOURCE_BYTES },
+        "skipping: source object exceeds the variant size limit",
+      );
+      return;
+    }
+  } catch (err) {
+    if (isMissingObjectError(err)) {
+      getLogger().warn({ key }, "skipping: source object not found");
+      return;
+    }
+    throw err; // transient R2 error → let pg-boss retry
+  }
+
   getLogger().info({ key }, "downloading image");
   let object: Awaited<ReturnType<typeof getMediaObject>>;
   try {
-    object = await getMediaObject(key);
+    // Pass maxBytes as belt-and-suspenders: HEAD may report no ContentLength, so
+    // the GET re-checks the actual buffered length and rejects an oversized body.
+    object = await getMediaObject(key, MAX_VARIANT_SOURCE_BYTES);
   } catch (err) {
     if (isMissingObjectError(err)) {
       // Source object no longer exists (deleted, or a stale job for a key the
       // media-prefix migration re-homed). Permanent — skip without throwing so
       // pg-boss doesn't retry it 3× to no avail.
       getLogger().warn({ key }, "skipping: source object not found");
+      return;
+    }
+    if (err instanceof MediaObjectTooLargeError) {
+      // Oversized object slipped past the HEAD guard (absent ContentLength).
+      // Permanent — skip without throwing so pg-boss doesn't retry it 3×.
+      getLogger().warn({ key, err }, "skipping: source object exceeds the variant size limit");
       return;
     }
     throw err; // transient R2 error → let pg-boss retry

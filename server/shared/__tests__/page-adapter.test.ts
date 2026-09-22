@@ -1,14 +1,13 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 
-import { rpcResponseToAppPage, dbSectionToApp, migrateCardGridBackground } from "../page-adapter.js";
+import { rpcResponseToAppPage, dbSectionToApp } from "../page-adapter.js";
 import type {
   DbSection,
   RpcFullPage,
   RpcSectionEntry,
   RpcPageRow,
   RpcSettingsRow,
-  SectionBackgroundSlots,
 } from "../page-adapter.js";
 
 // ---------------------------------------------------------------------------
@@ -70,7 +69,6 @@ function makeSettingsRow(overrides: Partial<RpcSettingsRow> = {}): RpcSettingsRo
     meta_title: "SEO Title",
     meta_description: "SEO Description",
     og_image_url: "https://example.com/og.png",
-    favicon_url: null,
     google_analytics_id: null,
     custom_domain: null,
     settings: {
@@ -207,211 +205,30 @@ describe("dbSectionToApp", () => {
 });
 
 // ---------------------------------------------------------------------------
-// migrateCardGridBackground — the extracted pure function, tested directly.
-// (dbSectionToApp's behaviour through the migration is covered separately below.)
+// dbSectionToApp — card-grid background (line bg and card bg read independently)
 // ---------------------------------------------------------------------------
 
-/** All-empty slots; spread an override on top for the case under test. */
-function makeSlots(overrides: Partial<SectionBackgroundSlots> = {}): SectionBackgroundSlots {
-  return {
-    background_type: undefined,
-    background_color: undefined,
-    background_image: undefined,
-    background_video: undefined,
-    gradient_start: undefined,
-    gradient_end: undefined,
-    overlay_opacity: undefined,
-    card_background_type: undefined,
-    card_background_color: undefined,
-    card_gradient_start: undefined,
-    card_gradient_end: undefined,
-    card_background_image: undefined,
-    card_background_video: undefined,
-    card_overlay_opacity: undefined,
-    ...overrides,
-  };
-}
-
-describe("migrateCardGridBackground", () => {
-  const legacy = makeSlots({
-    background_type: "gradient",
-    background_color: "#101010",
-    gradient_start: "#101010",
-    gradient_end: "#f0f0f0",
-    overlay_opacity: 40,
-  });
-
-  it("moves every line-background field onto the card slot and clears the line", () => {
-    expect(migrateCardGridBackground("card-half", legacy)).toEqual(
-      makeSlots({
-        card_background_type: "gradient",
-        card_background_color: "#101010",
-        card_gradient_start: "#101010",
-        card_gradient_end: "#f0f0f0",
-        card_overlay_opacity: 40,
-      }),
-    );
-  });
-
-  it.each(["card-half", "card-third", "card-quarter"])("migrates the %s layout", (layout) => {
-    expect(migrateCardGridBackground(layout, legacy).card_background_type).toBe("gradient");
-  });
-
-  it.each(["card", "full-width", "", "unknown-layout"])(
-    "leaves the %s layout untouched",
-    (layout) => {
-      expect(migrateCardGridBackground(layout, legacy)).toEqual(legacy);
-    },
-  );
-
-  it("is a no-op when the card background is already set", () => {
-    const already = makeSlots({ ...legacy, card_background_type: "solid" });
-    expect(migrateCardGridBackground("card-third", already)).toEqual(already);
-  });
-
-  it("is a no-op when there is no line background", () => {
-    const none = makeSlots({ gradient_start: "#fff" });
-    expect(migrateCardGridBackground("card-third", none)).toEqual(none);
-    // The literal string "default" is treated as "no background", same as null.
-    const explicitDefault = makeSlots({ background_type: "default" });
-    expect(migrateCardGridBackground("card-third", explicitDefault)).toEqual(explicitDefault);
-  });
-
-  it("is idempotent — a second pass over its own output changes nothing", () => {
-    const once = migrateCardGridBackground("card-half", legacy);
-    expect(migrateCardGridBackground("card-half", once)).toEqual(once);
-  });
-
-  it("is pure — it never mutates its input and always returns a fresh object", () => {
-    const input = makeSlots({ ...legacy });
-    const snapshot = { ...input };
-    const migrated = migrateCardGridBackground("card-half", input);
-    expect(input).toEqual(snapshot);
-    expect(migrated).not.toBe(input);
-
-    const passthroughInput = makeSlots({ background_type: "solid" });
-    expect(migrateCardGridBackground("full-width", passthroughInput)).not.toBe(passthroughInput);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Card-grid background migration, through dbSectionToApp (idempotent, read-time)
-// ---------------------------------------------------------------------------
-
-describe("dbSectionToApp — card-grid background migration", () => {
-  it("moves an in-line solid background into the card slot for card-half and resets the line bg", () => {
+describe("dbSectionToApp — card-grid background", () => {
+  it("reads a card-grid line background as a line background (no card-slot move)", () => {
     const app = dbSectionToApp(
       makeDbSection({ layout: "card-half", bg_type: "solid", bg_value: "#abcdef" }),
     );
-    expect(app.card_background_type).toBe("solid");
-    expect(app.card_background_color).toBe("#abcdef");
-    expect(app.background_type).toBeUndefined();
-    expect(app.background_color).toBeUndefined();
-  });
-
-  it("moves an in-line background for card-third and card-quarter layouts", () => {
-    const third = dbSectionToApp(
-      makeDbSection({ layout: "card-third", bg_type: "image", bg_value: "https://img.example/a.jpg" }),
-    );
-    expect(third.card_background_type).toBe("image");
-    expect(third.card_background_image).toBe("https://img.example/a.jpg");
-    expect(third.background_type).toBeUndefined();
-
-    const quarter = dbSectionToApp(
-      makeDbSection({ layout: "card-quarter", bg_type: "video", bg_value: "https://vid.example/a.mp4" }),
-    );
-    expect(quarter.card_background_type).toBe("video");
-    expect(quarter.card_background_video).toBe("https://vid.example/a.mp4");
-    expect(quarter.background_type).toBeUndefined();
-  });
-
-  it("does not migrate when card_background_type is already set (idempotent no-op)", () => {
-    // Construct a section shaped as already-migrated app output: a real line
-    // background still present (as dbSectionToApp reads raw DB rows, not its
-    // own output) PLUS an existing card_background_type in the design jsonb.
-    // Running dbSectionToApp again must leave the existing card background
-    // untouched instead of overwriting it with the line background.
-    const db = makeDbSection({
-      layout: "card-third",
-      bg_type: "solid",
-      bg_value: "#111111",
-      design: { card_background_type: "image", card_background_image: "https://already.example/c.img" },
-    });
-
-    const firstPass = dbSectionToApp(db);
-    expect(firstPass.card_background_type).toBe("image");
-    expect(firstPass.card_background_image).toBe("https://already.example/c.img");
-    // Line background is untouched because migration guard did not fire.
-    expect(firstPass.background_type).toBe("solid");
-    expect(firstPass.background_color).toBe("#111111");
-
-    // Re-running on an equivalent already-migrated row is a no-op: identical output.
-    const secondPass = dbSectionToApp(db);
-    expect(secondPass).toEqual(firstPass);
-  });
-
-  it("does not migrate non-card-grid layouts even with a real background", () => {
-    const app = dbSectionToApp(
-      makeDbSection({ layout: "full-width", bg_type: "solid", bg_value: "#020202" }),
-    );
     expect(app.background_type).toBe("solid");
-    expect(app.background_color).toBe("#020202");
+    expect(app.background_color).toBe("#abcdef");
     expect(app.card_background_type).toBeUndefined();
   });
 
-  it("does not migrate a card-grid layout with a default (no) background", () => {
-    const app = dbSectionToApp(makeDbSection({ layout: "card-quarter", bg_type: "default" }));
-    expect(app.background_type).toBeUndefined();
-    expect(app.card_background_type).toBeUndefined();
-  });
-
-  // Byte-identical lock on the whole migrated shape. The other cases in this
-  // block assert individual fields; this one pins the ENTIRE output object for a
-  // fully-loaded legacy card-grid row (gradient line background + overlay +
-  // unrelated design keys), so any refactor of the migration that changes which
-  // keys are produced — or their order-independent values — fails here.
-  it("produces the exact migrated object for a fully-loaded legacy card-grid row", () => {
+  it("reads the card background straight from the design jsonb", () => {
     const app = dbSectionToApp(
       makeDbSection({
-        id: "legacy-1",
-        type: "about",
-        layout: "card-half",
-        label: "Legacy card grid",
-        bg_type: "gradient",
-        bg_value: "#101010",
-        content: { bio: "legacy" },
-        design: {
-          gradient_start: "#101010",
-          gradient_end: "#f0f0f0",
-          overlay_opacity: 40,
-          // Unrelated design keys must pass through untouched by the migration.
-          title_alignment: "center",
-          card_hide_border: true,
-          spacing_to_next: "large",
-        },
+        layout: "card-third",
+        bg_type: "default",
+        design: { card_background_type: "image", card_background_image: "https://img.example/c.jpg" },
       }),
     );
-
-    expect(app).toEqual({
-      id: "legacy-1",
-      type: "about",
-      layout: "card-half",
-      sort_order: 0,
-      show: true,
-      label: "Legacy card grid",
-      content: { bio: "legacy" },
-      // Line background fully cleared by the migration...
-      // ...and re-homed onto the card slot, values preserved verbatim.
-      card_background_type: "gradient",
-      card_background_color: "#101010",
-      card_gradient_start: "#101010",
-      card_gradient_end: "#f0f0f0",
-      card_overlay_opacity: 40,
-      // Untouched design passthrough.
-      title_alignment: "center",
-      card_hide_border: true,
-      spacing_to_next: "large",
-    });
+    expect(app.card_background_type).toBe("image");
+    expect(app.card_background_image).toBe("https://img.example/c.jpg");
+    expect(app.background_type).toBeUndefined();
   });
 });
 

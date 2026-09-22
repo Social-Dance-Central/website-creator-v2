@@ -169,11 +169,16 @@ current definition first:
 rg -l 'save_full_page' supabase/migrations | sort | tail -1
 ```
 
-**The editor uses `save_full_page_v2` with an expected revision and explicit deletion tombstones.**
-Missing sections/translations are preserved, stale revisions fail, and cross-page section IDs
-abort the transaction. The legacy `save_full_page` returns a reload-required error and
-`import_full_page` has been removed. Settings still overwrite their row wholesale, so save the
-complete loaded settings snapshot. See `docs/recovery-and-release.md` for rollout compatibility.
+**Collaboration (Y.docs) is the sole write path; the server-side collab projection writes the
+normalized rows via the service-role `save_full_page_service` with explicit deletion tombstones.**
+The legacy authenticated writer (`save_full_page_v2`) has been removed — the editor client no
+longer writes directly (its `savePage` is a no-op). Edit authorization now lives entirely at the
+collab connection boundary (`onAuthenticate` → `user_can_edit_page`). Missing sections/translations
+are preserved and cross-page section IDs abort the transaction; the Y.Doc is authoritative
+(last-projection-wins, no expected-revision lock). The legacy `save_full_page` returns a
+reload-required error and `import_full_page` has been removed. Settings still overwrite their row
+wholesale, so save the complete loaded settings snapshot. See `docs/recovery-and-release.md` for
+rollout compatibility.
 
 ### Adding a column that the editor must read and write
 

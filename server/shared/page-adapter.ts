@@ -38,10 +38,6 @@ export function serializeFullPageExport(
   }, null, 2);
 }
 
-// Card-grid layouts (2/3/4 cards per row). Kept as a local literal set so this
-// worker-safe module needs no `@/`-aliased import of section-layout-matrix.
-const CARD_GRID_LAYOUTS = new Set(["card-half", "card-third", "card-quarter"]);
-
 // ---------------------------------------------------------------------------
 // DB-side types (raw rows returned by Supabase / RPCs)
 // ---------------------------------------------------------------------------
@@ -89,8 +85,9 @@ export interface DbSection {
  *
  * `favicon_url` is no longer written either: `favicon` is the canonical copy,
  * packed into `hero_content` via `HERO_CONTENT_FIELDS` below — the
- * `page_settings.favicon_url` column was a legacy mirror that nothing read
- * (see `RpcSettingsRow` below), so the write side stopped populating it.
+ * `page_settings.favicon_url` column was a legacy mirror that nothing read, so
+ * the write side stopped populating it and `RpcSettingsRow` below no longer
+ * declares it.
  */
 export interface RpcPageRow {
   version?: number;
@@ -110,17 +107,21 @@ export interface RpcPageRow {
   created_at: string;
   updated_at: string;
   theme_id?: string | null;
+  /** Admin-guarded dedicated column (`pages_v2.github_repo_name`). Canonical home
+   *  for the export target repo — read directly below, no longer via the settings
+   *  jsonb (that legacy copy is being retired). */
+  github_repo_name?: string | null;
 }
 
-/** See the DEAD ON READ block above {@link RpcPageRow}: `favicon_url`,
- *  `google_analytics_id` and `custom_domain` are persisted but never mapped
- *  onto `Page`. Only `meta_title`, `meta_description`, `og_image_url` and the
- *  `settings` jsonb are read. */
+/** See the DEAD ON READ block above {@link RpcPageRow}: `google_analytics_id`
+ *  and `custom_domain` are persisted but never mapped onto `Page`. Only
+ *  `meta_title`, `meta_description`, `og_image_url` and the `settings` jsonb
+ *  are read. (`favicon_url` isn't declared here at all — see the note above
+ *  {@link RpcPageRow} on why it was dropped as a dead mirror field.) */
 export interface RpcSettingsRow {
   meta_title?: string | null;
   meta_description?: string | null;
   og_image_url?: string | null;
-  favicon_url?: string | null;
   google_analytics_id?: string | null;
   custom_domain?: string | null;
   settings: Record<string, unknown>;
@@ -169,7 +170,8 @@ export interface RpcFullPage {
 /** Flat `Page` fields packed into the `pages_v2.hero_content` jsonb. */
 export const HERO_CONTENT_FIELDS = [
   "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-  "logo", "favicon", "banner", "hero_image", "hero_image_mobile", "hero_video",
+  "logo", "favicon", "banner", "hero_image", "hero_image_focal",
+  "hero_image_mobile", "hero_image_mobile_focal", "hero_video",
   "hero_image_alt", "hero_background_type", "hero_height",
   "show_hero_scroll_indicator", "hero_scroll_icon",
   "show_media_card", "show_hero_logo", "show_hero_title", "show_hero_tagline",
@@ -196,7 +198,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
   "bottom_cta_style", "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
   "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
-  "bottom_cta_bg_image", "bottom_cta_all_pages",
+  "bottom_cta_bg_image", "bottom_cta_bg_focal", "bottom_cta_all_pages",
   "show_floating_cta", "floating_cta_label", "floating_cta_target",
   "floating_cta_type", "floating_cta_style", "floating_cta_all_pages",
   "business_name", "business_tagline", "business_description", "business_email",
@@ -208,7 +210,21 @@ export const SETTINGS_JSONB_FIELDS = [
   "enabled_languages", "enable_language_picker",
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
-  "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
+  "show_home_nav_link", "home_nav_label",
+  // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
+  // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
+  "nav_sticky", "nav_background_opacity", "nav_height", "nav_logo_height",
+  "nav_show_border", "nav_width",
+  "nav_show_cta", "nav_cta_label", "nav_cta_target", "nav_cta_type", "nav_cta_style",
+  "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",
+  "nav_link_letter_spacing", "nav_show_progress",
+  // Navbar colours (color_nav_hover / color_nav_cta / color_nav_cta_text /
+  // color_nav_progress) come from COLOR_DB_KEYS above — not repeated here.
+  // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
+  // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
+  // it out of this registry stops the projection from re-mirroring it into the
+  // settings jsonb (the legacy duplicate being retired).
+  "footer_links", "seo_keywords", "logo_alt", "page_views",
   "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
   "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
   "meta_pixel_enabled", "meta_pixel_id",
@@ -241,14 +257,18 @@ export const SECTION_DESIGN_FIELDS = [
   "gradient_start",
   "gradient_end",
   "overlay_opacity",
+  // Crop focus for the line background image (bg_value); rides in design jsonb.
+  "background_image_focal",
   // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
   "background_image_mobile",
+  "background_image_mobile_focal",
   // Card background (paints the card box; the line background stays in bg_type/bg_value).
   "card_background_type",
   "card_background_color",
   "card_gradient_start",
   "card_gradient_end",
   "card_background_image",
+  "card_background_image_focal",
   "card_background_video",
   "card_overlay_opacity",
   "card_hide_border",
@@ -278,6 +298,7 @@ export interface SectionBackgroundSlots {
   background_type: string | undefined;
   background_color: unknown;
   background_image: unknown;
+  background_image_focal: unknown;
   background_video: unknown;
   gradient_start: unknown;
   gradient_end: unknown;
@@ -287,69 +308,9 @@ export interface SectionBackgroundSlots {
   card_gradient_start: unknown;
   card_gradient_end: unknown;
   card_background_image: unknown;
+  card_background_image_focal: unknown;
   card_background_video: unknown;
   card_overlay_opacity: unknown;
-}
-
-/**
- * Legacy card-grid background migration.
- *
- * Historically a card-grid section (`card-half` / `card-third` / `card-quarter`)
- * had no separate card background, so its `background_*` fields were painted
- * onto the CARD box. The current model splits the two, so a legacy row read
- * as-is would paint its background on the line BEHIND the cards instead — a
- * visible restyle. This moves such a background into the card slot and resets
- * the line background to default, preserving the exact legacy look.
- *
- * Contract:
- * - PURE. Takes and returns a plain {@link SectionBackgroundSlots}; never
- *   mutates its argument and never touches the DB.
- * - IDEMPOTENT. The guard requires `card_background_type` to be unset, so a
- *   second pass over already-migrated slots is a no-op. Migrating clears the
- *   line background, so re-running on this function's own output is also a no-op.
- * - READ-TIME ONLY — NOT PERSISTED. Nothing writes the migrated shape back to
- *   `sections.design`; it is recomputed on EVERY read, in BOTH the editor
- *   (src/lib/supabase/adapters.ts) and the export worker. The stored row keeps
- *   its legacy shape until a user edits and saves the section.
- * - Because it is not persisted, REMOVING IT RESTYLES EVERY LEGACY CARD-GRID
- *   SECTION still in the database (their background jumps from the card box to
- *   the band behind the cards). It cannot be deleted as dead code; retiring it
- *   requires a real data migration first.
- *
- * @param layout the section's `layout` column (only card-grid layouts migrate)
- * @param slots  background slots resolved straight from the DB row
- */
-export function migrateCardGridBackground(
-  layout: string,
-  slots: SectionBackgroundSlots,
-): SectionBackgroundSlots {
-  const needsMigration =
-    CARD_GRID_LAYOUTS.has(layout) &&
-    slots.card_background_type == null &&
-    slots.background_type != null &&
-    slots.background_type !== "default";
-
-  if (!needsMigration) return { ...slots };
-
-  return {
-    ...slots,
-    // Line background moves onto the card box...
-    card_background_type: slots.background_type,
-    card_background_color: slots.background_color,
-    card_background_image: slots.background_image,
-    card_background_video: slots.background_video,
-    card_gradient_start: slots.gradient_start,
-    card_gradient_end: slots.gradient_end,
-    card_overlay_opacity: slots.overlay_opacity,
-    // ...and the line background becomes default (nothing behind the card, as before).
-    background_type: undefined,
-    background_color: undefined,
-    background_image: undefined,
-    background_video: undefined,
-    gradient_start: undefined,
-    gradient_end: undefined,
-    overlay_opacity: undefined,
-  };
 }
 
 export function dbSectionToApp(db: DbSection): Record<string, unknown> {
@@ -360,6 +321,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
+    background_image_focal,
     background_video,
     gradient_start,
     gradient_end,
@@ -369,15 +331,17 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
-  } = migrateCardGridBackground(db.layout, {
+  }: SectionBackgroundSlots = {
     // Section (line) background resolved from bg_type + bg_value.
     background_type: db.bg_type === "default" ? undefined : db.bg_type,
     background_color: db.bg_type === "solid" || db.bg_type === "gradient" ? bgValue : undefined,
     background_image: db.bg_type === "image" ? bgValue : undefined,
+    // Line-background focal + gradient/overlay live in the design jsonb.
+    background_image_focal: design["background_image_focal"],
     background_video: db.bg_type === "video" ? bgValue : undefined,
-    // Line-background gradient/overlay live in the design jsonb.
     gradient_start: design["gradient_start"],
     gradient_end: design["gradient_end"],
     overlay_opacity: design["overlay_opacity"],
@@ -387,9 +351,10 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start: design["card_gradient_start"],
     card_gradient_end: design["card_gradient_end"],
     card_background_image: design["card_background_image"],
+    card_background_image_focal: design["card_background_image_focal"],
     card_background_video: design["card_background_video"],
     card_overlay_opacity: design["card_overlay_opacity"],
-  });
+  };
 
   const candidate: Record<string, unknown> = {
     id: db.id,
@@ -410,6 +375,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     // overrides below take precedence for the subset they touch, since a raw
     // `design[key]` read here would be the pre-migration value.
     ...Object.fromEntries(SECTION_DESIGN_FIELDS.map((key) => [key, design[key]])),
+    background_image_focal,
     gradient_start,
     gradient_end,
     overlay_opacity,
@@ -419,6 +385,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_gradient_start,
     card_gradient_end,
     card_background_image,
+    card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
   };
@@ -514,10 +481,16 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     seo_image: settings?.og_image_url ?? undefined,
 
     // Settings jsonb — every flat field stored in page_settings.settings (colors,
-    // typography, effects, CTAs, business, language switcher, GitHub, footer, SEO
-    // extras, analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it
-    // stays symmetric with the write side (appPageToDbWrites) and none can drop.
+    // typography, effects, CTAs, business, language switcher, footer, SEO extras,
+    // analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it stays
+    // symmetric with the write side (appPageToDbWrites) and none can drop.
+    // (github_repo_name is NOT here — it's the dedicated column read just below.)
     ...Object.fromEntries(SETTINGS_JSONB_FIELDS.map((k) => [k, settingsJsonb[k]])),
+
+    // GitHub export target — dedicated admin-guarded pages_v2 column (no longer read
+    // from the settings jsonb; see SETTINGS_JSONB_FIELDS note). Legacy pages may still
+    // carry a stale settings copy, but the column is authoritative and always set on save.
+    github_repo_name: page.github_repo_name ?? undefined,
 
     // Language default (dedicated pages_v2 column, not the settings jsonb)
     default_language: page.default_locale,

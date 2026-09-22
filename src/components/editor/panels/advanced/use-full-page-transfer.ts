@@ -1,6 +1,6 @@
 /**
  * @file use-full-page-transfer.ts
- * @description Full-page v1/v2 JSON export + import for AdvancedPanel's "Import"
+ * @description Full-page JSON export + import for AdvancedPanel's "Import"
  * group: export the whole current page (settings, hero, theme, sections) + blog
  * posts, or stage an imported file for confirmed, destructive apply.
  */

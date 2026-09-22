@@ -33,7 +33,8 @@ import {
 } from "../shared/page-ydoc.js";
 
 const PAGE_YDOC_TABLE = "page_ydoc";
-const DATA_PLANE_TIMEOUT_MS = 10_000;
+// 30s so persisting a large Y.Doc bytea doesn't abort mid-write (see projection.ts).
+const DATA_PLANE_TIMEOUT_MS = 30_000;
 
 type AbortableQuery<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
@@ -341,9 +342,10 @@ export async function loadOrHydrateYDoc(
   const update = Y.encodeStateAsUpdate(doc);
 
   // 3. Establish authority inside ONE database transaction that locks the same
-  //    pages_v2 row as save_full_page_v2. A legacy save can therefore either
-  //    finish first (the version CAS rejects this stale hydrate) or observe the
-  //    active row and fail — it can never pass the guard mid-activation.
+  //    pages_v2 row as the projection writer (save_full_page_service). A concurrent
+  //    write can therefore either finish first (the version CAS rejects this stale
+  //    hydrate) or observe the active row and fail — it can never pass the guard
+  //    mid-activation.
   const activation = await executeRpc(client.rpc("activate_page_collaboration", {
     p_page_id: pageId,
     p_ydoc: encodeBytea(update),

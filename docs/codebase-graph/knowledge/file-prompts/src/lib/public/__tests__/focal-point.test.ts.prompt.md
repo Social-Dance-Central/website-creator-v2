@@ -3,8 +3,8 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/__tests__/v1-import.test.ts",
-  "purpose": "Verify isV1Export detection and convertV1Export section splitting (button→button+form, image→image+about+info) with a realistic v1 fixture.",
+  "path": "src/lib/public/__tests__/focal-point.test.ts",
+  "purpose": "Verify focalToObjectPosition's center fallback (undefined/null/malformed), corner and off-center mapping, out-of-range clamping, and two-decimal formatting, plus normalizeFocal/clampFocal's clamping and undefined-on-malformed-input behavior.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -13,11 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/v1-import.test.ts" language="ts" template="light">
+<file_context path="src/lib/public/__tests__/focal-point.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/lib/v1-import.ts
+- src/lib/public/focal-point.ts
 <!-- AUTO:END covers -->
 </covers>
 

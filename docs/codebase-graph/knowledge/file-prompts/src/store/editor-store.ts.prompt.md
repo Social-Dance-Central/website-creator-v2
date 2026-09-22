@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Implement the Immer+Zundo editor store and re-export shared store types. Runtime selection is handled by build-time-aliased facade modules so flag-off bundles do not import Yjs.",
   "confidence": "verified",
-  "reviewed_hash": "8fc0125ffd33",
+  "reviewed_hash": "18446c2d976f",
   "symbols": {
     "createImmerEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. Renamed from the former `createEditorStore` when the Y.Doc-backed alternative (createYjsEditorStore) was added; this is the flag-OFF (default) implementation.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="8fc0125ffd33" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" blast_radius="high" current_hash="18446c2d976f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -116,6 +116,7 @@ Do not copy stale revision values out of undo history or mark edits made during 
 - src/components/editor/__tests__/EditorErrorBoundary.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
+- src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts

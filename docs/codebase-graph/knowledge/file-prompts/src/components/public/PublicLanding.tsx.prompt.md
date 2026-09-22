@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "b3a217cda2fd",
+  "reviewed_hash": "d609ff1e1b2e",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="b3a217cda2fd" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="d609ff1e1b2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
+- -> src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
@@ -66,6 +67,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/hooks/public/use-schema-org.ts (imports, medium)
 - -> src/hooks/public/use-style-settings.ts (imports, medium)
+- -> src/hooks/public/use-theme-fonts.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-props.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -98,6 +100,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - Floating language switcher is suppressed in preview mode (`!isPreview`). Preview language is driven by the `previewLanguage` prop instead.
 - Bottom / floating CTA props come from `buildBottomCtaProps` / `buildFloatingCtaProps` (src/lib/public/cta-props.ts), NOT from inline expressions — the sub-page shell builds the identical bag, and `__tests__/cta-parity.test.tsx` fails if they diverge. The home page's only extra rule is that it does not require `*_cta_all_pages`.
 - The CTA label falls back main-CTA-first with `||` (an empty stored label counts as unset), matching the sub-page shell; the visibility gate is that resolved label being truthy.
+- Brand fonts are loaded via `useThemeFonts({ fontHeading, fontBody, enabled: !isPreview })` right after `styleSettings` is resolved. This mirrors the font side of `SectionPagePreview`'s `useDocumentHead` call — the home page used to omit it, so the exported `/` shipped with system fonts while `/:slug` loaded the brand faces. The `!isPreview` gate keeps it from writing into the editor iframe's parent document. It does NOT set other `<head>` fields (title/robots/canonical/og) — those are baked into the prerendered head.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

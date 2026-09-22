@@ -62,6 +62,7 @@
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/report-error.ts::reportError (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
+- <- src/lib/supabase/queries.ts::clonePage (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - <- src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
@@ -71,7 +72,6 @@
 - <- src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - <- src/lib/supabase/queries.ts::removeCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/components/editor/panels/advanced/use-collaborators.ts (imports, medium)
@@ -111,6 +111,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/__tests__/logger.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

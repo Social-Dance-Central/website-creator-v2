@@ -4,6 +4,7 @@ import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { createEditorStore } from "@/store/editor-store";
 import { createPage, fetchPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { Page } from "@/types";
 
@@ -15,16 +16,18 @@ vi.mock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: false }));
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 
-const { mockSavePageQuery, mockToast } = vi.hoisted(() => ({
-  mockSavePageQuery: vi.fn(),
+const { mockToast } = vi.hoisted(() => ({
   mockToast: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
 vi.mock("sonner", () => ({ toast: mockToast }));
 
+// The legacy authenticated write path (save_full_page_v2 / savePage) was removed;
+// collab owns persistence, so usePageCrud.savePage is a no-op ONLY while collab
+// is active. This suite pins the flag off, so collab is never active here —
+// savePage must fail loudly instead of silently discarding edits (M1). Only the
+// load-path query surface is still mocked here.
 vi.mock("@/lib/supabase/queries", () => ({
-  savePage: mockSavePageQuery,
-  SaveConflictError: class SaveConflictError extends Error { override name = "SaveConflictError"; },
   fetchPage: vi.fn(),
   createPage: vi.fn(),
 }));
@@ -83,118 +86,38 @@ function deferred<T>() {
 
 // ── Tests ─────────────────────────────────────────────────────────────────
 
+// The legacy authenticated write path (save_full_page_v2) was removed: collab
+// owns persistence via the server-side projection, so savePage is a no-op that
+// reports success ONLY while collab is active. This suite runs with the flag
+// off (collab never active), so savePage must reject loudly (M1) rather than
+// silently discarding the caller's edits. The load path below is unchanged.
 describe("usePageCrud.savePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns true and marks saved when the query succeeds", async () => {
-    mockSavePageQuery.mockResolvedValue(1);
+  it("rejects loudly when collab is not active (flag off) instead of silently discarding edits", async () => {
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
+    const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
     const { result } = renderHook(() => usePageCrud(store));
 
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(true);
-    expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
-    expect(store.getState().saveStatus).toBe("clean");
+    await expect(result.current.savePage()).rejects.toThrow(
+      /no write path exists/i,
+    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringMatching(/no write path exists/i));
   });
 
-  // A-27: a failed explicit save used to be entirely invisible — the query
-  // swallowed the Postgres error into `false` and nothing surfaced it. The
-  // reason must reach the user, not just the save-status dot.
-  it("returns false, marks error and toasts the reason when the query fails", async () => {
-    mockSavePageQuery.mockRejectedValue(new Error("permission denied for save_full_page"));
+  it("rejects loudly even when there is no page", async () => {
     const store = createEditorStore();
-    store.getState().setPage(createTestPage());
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
     const { result } = renderHook(() => usePageCrud(store));
 
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(false);
-    expect(store.getState().saveStatus).toBe("error");
-    expect(store.getState().saveError).toBe("permission denied for save_full_page");
-    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
-      description: "permission denied for save_full_page",
-    });
-  });
-
-  it("toasts a fallback description when the failure is not an Error", async () => {
-    mockSavePageQuery.mockRejectedValue("nope");
-    const store = createEditorStore();
-    store.getState().setPage(createTestPage());
-
-    const { result } = renderHook(() => usePageCrud(store));
-
-    await act(async () => {
-      await result.current.savePage();
-    });
-
-    expect(mockToast.error).toHaveBeenCalledWith("Couldn't save", {
-      description: "Couldn't save. Please try again.",
-    });
-  });
-
-  it("returns false and marks error when the query throws", async () => {
-    mockSavePageQuery.mockRejectedValue(new Error("network"));
-    const store = createEditorStore();
-    store.getState().setPage(createTestPage());
-
-    const { result } = renderHook(() => usePageCrud(store));
-
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(false);
-    expect(store.getState().saveStatus).toBe("error");
-  });
-
-  // A conflict now means a higher-priority session (owner/editor/admin order) saved
-  // first. The editor auto-reloads the latest + warns, rather than hard-blocking.
-  it("on a save conflict, warns and reloads instead of latching the error", async () => {
-    const { SaveConflictError } = await import("@/lib/supabase/queries");
-    mockSavePageQuery.mockRejectedValue(new SaveConflictError("changed in another session"));
-    vi.mocked(fetchPage).mockResolvedValue(null);
-    const store = createEditorStore();
-    store.getState().setPage(createTestPage());
-
-    const { result } = renderHook(() => usePageCrud(store));
-
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(false);
-    expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
-    expect(mockToast.warning).toHaveBeenCalled();
-    expect(mockToast.error).not.toHaveBeenCalled();
-    expect(store.getState().saveConflict).toBe(false);
-  });
-
-  it("returns false without calling the query when there is no page", async () => {
-    const store = createEditorStore();
-
-    const { result } = renderHook(() => usePageCrud(store));
-
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(false);
-    expect(mockSavePageQuery).not.toHaveBeenCalled();
+    await expect(result.current.savePage()).rejects.toThrow(
+      /no write path exists/i,
+    );
   });
 });
 
@@ -447,64 +370,6 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
 
 describe("usePageCrud request ordering", () => {
   beforeEach(() => { vi.clearAllMocks(); useAuthStore.getState().reset(); });
-
-  it("does not acknowledge edits made while saving, and releases the save lock", async () => {
-    const request = deferred<boolean>();
-    mockSavePageQuery.mockReturnValueOnce(request.promise).mockResolvedValueOnce(true);
-    const store = createEditorStore();
-    store.getState().setPage(createTestPage());
-    const { result } = renderHook(() => usePageCrud(store));
-    let saving!: Promise<boolean>;
-    act(() => { saving = result.current.savePage(); });
-    const submitted = mockSavePageQuery.mock.calls[0]?.[0] as Page;
-    act(() => { store.getState().updatePage({ title: "Edited during save" }); });
-    await act(async () => {
-      request.resolve(true);
-      expect(await saving).toBe(false);
-    });
-    expect(submitted.title).toBe("Test Page");
-    expect(store.getState().page?.title).toBe("Edited during save");
-    expect(store.getState().saveStatus).toBe("dirty");
-    await act(async () => { expect(await result.current.savePage()).toBe(true); });
-    expect(store.getState().saveStatus).toBe("clean");
-  });
-
-  it("allows only one save RPC across two hook instances sharing a store", async () => {
-    const request = deferred<boolean>();
-    mockSavePageQuery.mockReturnValue(request.promise);
-    const store = createEditorStore();
-    store.getState().setPage(createTestPage());
-    const { result } = renderHook(() => ({ first: usePageCrud(store), second: usePageCrud(store) }));
-    let saving!: Promise<boolean>;
-    act(() => { saving = result.current.first.savePage(); });
-    let second!: Promise<boolean>;
-    act(() => { second = result.current.second.savePage(); });
-    expect(second).toBe(saving);
-    expect(mockSavePageQuery).toHaveBeenCalledTimes(1);
-    await act(async () => { request.resolve(true); await saving; });
-  });
-
-  it.each(["success", "failure", "rejection"] as const)(
-    "ignores a previous page's save %s after navigation",
-    async (outcome) => {
-      const request = deferred<boolean>();
-      mockSavePageQuery.mockReturnValue(request.promise);
-      const store = createEditorStore();
-      store.getState().setPage(createTestPage());
-      const { result } = renderHook(() => usePageCrud(store));
-      let saving!: Promise<boolean>;
-      act(() => { saving = result.current.savePage(); });
-      act(() => { store.getState().setPage({ ...createTestPage(), id: "new-page" }); });
-      await act(async () => {
-        if (outcome === "rejection") request.reject(new Error("old failure"));
-        else request.resolve(outcome === "success");
-        expect(await saving).toBe(false);
-      });
-      expect(store.getState().page?.id).toBe("new-page");
-      expect(store.getState().saveStatus).toBe("clean");
-      expect(store.getState().lastSavedAt).toBeNull();
-    },
-  );
 
   it.each(["older first", "newer first"] as const)("loads the latest requested page when %s resolves", async (order) => {
     const older = deferred<Page | null>();

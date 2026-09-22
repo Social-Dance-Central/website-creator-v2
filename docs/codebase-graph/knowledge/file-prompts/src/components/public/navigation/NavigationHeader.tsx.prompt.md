@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "0b4cb2e7d742",
+  "reviewed_hash": "f07101ee4ddc",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="0b4cb2e7d742" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="f07101ee4ddc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/colors.ts::withAlpha (calls, medium)
+- -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
@@ -59,7 +60,9 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -93,6 +96,8 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - LanguageSwitcher is rendered twice in the DOM simultaneously — once in the desktop flex row and once in the mobile controls row — both conditional on languageSwitcherPosition="navbar" and enabledLanguages.length > 1.
 - NavItem.type="page" renders as Link (router) or preview button; type="scroll" renders as <a href="/#section-{id}">.
 - Both logo `<img>` (preview + published branches) request `cdnImage(logo, { width: 400, profile: "nearLossless" })` — the crisp `.nl.webp` variant so line-art/text logos keep sharp edges — with `handleImgVariantError(logo)` as the onError fallback (recovers via the Cloudflare transform if the variant is missing).
+- Navbar personalisation props come from `buildNavbarProps` (src/lib/public/navbar-config.ts); every prop here has a default that reproduces the pre-personalisation look, so direct/legacy callers are unaffected.
+- The custom link hover colour is applied via a scoped `<style>` (`[data-nav-scope=…] [data-nav-links] …:hover`) and MUST use `!important`: each link carries an inline `style={{color}}`, and an inline style otherwise beats a stylesheet `:hover` rule. `data-nav-links` wraps ONLY the nav links so the rule can't recolour the CTA button or language switcher.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -111,6 +116,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

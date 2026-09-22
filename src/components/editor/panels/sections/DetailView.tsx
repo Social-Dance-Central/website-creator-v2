@@ -90,6 +90,18 @@ export function DetailView({ section, page, storeApi, pageId, onBack, onDuplicat
           language={<EditorLanguageChip page={page} storeApi={storeApi} />}
         >
           {!isEmpty &&
+            buildTitleSubtitleGroup({
+              section,
+              displayLabel,
+              handleMetaChange,
+              effectiveColors,
+              toHexDefault,
+              displayDescription,
+              pageId,
+              upSection,
+            })}
+
+          {!isEmpty &&
             buildContentGroup({
               section,
               page,
@@ -109,18 +121,6 @@ export function DetailView({ section, page, storeApi, pageId, onBack, onDuplicat
             handleTypeSelect,
             upSection,
           })}
-
-          {!isEmpty &&
-            buildTitleSubtitleGroup({
-              section,
-              displayLabel,
-              handleMetaChange,
-              effectiveColors,
-              toHexDefault,
-              displayDescription,
-              pageId,
-              upSection,
-            })}
 
           {!isEmpty && buildNavigationGroup(section, page, storeApi)}
 

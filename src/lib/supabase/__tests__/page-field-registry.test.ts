@@ -29,8 +29,8 @@ const EXPLICITLY_HANDLED = new Set<string>([
   "owner_id",
   "created_at",
   "updated_at",
-  // Read from pages_v2 by rpcResponseToAppPage; savePage sends the baseline
-  // revision as p_expected_version to save_full_page_v2, never as settings JSON.
+  // Read from pages_v2 by rpcResponseToAppPage; the version is a pages_v2 column
+  // the writer (save_full_page_service) bumps, never settings JSON.
   "version",
   // Dedicated pages_v2 columns written by appPageToDbWrites().page.
   "slug",
@@ -47,6 +47,10 @@ const EXPLICITLY_HANDLED = new Set<string>([
   // Own tables, packed/unpacked by their own adapters.
   "sections",
   "translations",
+  // Admin-guarded dedicated pages_v2 column, read by rpcResponseToAppPage and
+  // written via the set_page_github_repo_name RPC — deliberately NOT in the
+  // settings-jsonb registry (see the NOTE in server/shared/page-adapter.ts).
+  "github_repo_name",
 ]);
 
 const REGISTERED = new Set<string>([...HERO_CONTENT_FIELDS, ...SETTINGS_JSONB_FIELDS]);

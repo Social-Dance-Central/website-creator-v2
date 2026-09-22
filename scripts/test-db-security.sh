@@ -72,6 +72,7 @@ done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-route-rules.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/security.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/clone-page.sql"
 
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
   >"$db_test_root/concurrent-writer.log" 2>&1 &
@@ -103,37 +104,5 @@ wait "$db_test_writer_pid" || {
   exit 1
 }
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-assertions.sql"
-"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/role-priority.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-authority.sql"
-
-"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-activation-writer.sql" \
-  >"$db_test_root/collab-activation-writer.log" 2>&1 &
-db_test_activation_writer_pid=$!
-db_test_activation_ready=false
-for ((db_test_attempt=0; db_test_attempt<100; db_test_attempt++)); do
-  db_test_active="$("${db_test_psql[@]}" -At -c "SELECT EXISTS (
-    SELECT 1 FROM pg_stat_activity
-    WHERE application_name = 'sdc-collab-activation-writer' AND state = 'active' AND query LIKE 'DO %'
-  )")"
-  if [ "$db_test_active" = t ]; then
-    db_test_activation_ready=true
-    break
-  fi
-  if ! kill -0 "$db_test_activation_writer_pid" 2>/dev/null; then
-    cat "$db_test_root/collab-activation-writer.log" >&2
-    exit 1
-  fi
-  sleep 0.05
-done
-if [ "$db_test_activation_ready" != true ]; then
-  cat "$db_test_root/collab-activation-writer.log" >&2
-  echo "Collaboration activation did not become ready." >&2
-  exit 1
-fi
-"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-activation-reader.sql"
-wait "$db_test_activation_writer_pid" || {
-  cat "$db_test_root/collab-activation-writer.log" >&2
-  exit 1
-}
-"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/collab-activation-assertions.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

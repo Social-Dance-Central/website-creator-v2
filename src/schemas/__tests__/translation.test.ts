@@ -44,4 +44,54 @@ describe("translationSchema", () => {
     const result = translationSchema.safeParse({ title: 123 });
     expect(result.success).toBe(false);
   });
+
+  it("accepts every declared section-content-override key as an optional string", () => {
+    const contentOverride = {
+      title: "Titulo",
+      text: "Texto",
+      caption: "Leyenda",
+      altText: "Alt",
+      subtitle: "Subtitulo",
+      buttonLabel: "Boton",
+      buttonSubtitle: "Sub boton",
+      formTitle: "Formulario",
+      formDescription: "Descripcion del formulario",
+      submitLabel: "Enviar",
+      successMessage: "Exito",
+      countdownExpiredText: "Expirado",
+      enhancedGalleryOverlayText: "Superpuesto",
+      htmlContent: "<p>hola</p>",
+      scriptContent: "console.log('hola')",
+      shortcodeContent: "[shortcode]",
+    };
+    const raw = { sections: { "sec-1": { content: contentOverride } } };
+
+    const result = translationSchema.parse(raw);
+    expect(result.sections?.["sec-1"]?.content).toEqual(contentOverride);
+  });
+
+  it("keeps unknown/legacy content-override keys via passthrough (never dropped, never fails)", () => {
+    const raw = {
+      sections: {
+        "sec-1": {
+          content: {
+            // A legacy / not-yet-declared key.
+            buttonAnimate: "pulse",
+            // A nested item array (e.g. FAQ/testimonial/gallery items), which
+            // stableTranslationItemIds backfills stable ids into in-place.
+            items: [{ id: "item-1", question: "Q", answer: "A" }],
+          },
+        },
+      },
+    };
+
+    const result = translationSchema.parse(raw);
+    expect(result.sections?.["sec-1"]?.content).toEqual(raw.sections["sec-1"].content);
+  });
+
+  it("accepts an empty section-content override", () => {
+    const result = translationSchema.safeParse({ sections: { "sec-1": { content: {} } } });
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.sections?.["sec-1"]?.content).toEqual({});
+  });
 });

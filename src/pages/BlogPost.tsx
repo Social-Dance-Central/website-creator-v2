@@ -10,6 +10,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { toCSS } from "@/lib/colors";
 import { SDC_DEFAULTS, hslToCSS } from "@/lib/public/branding-defaults";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
+import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -175,6 +176,7 @@ const BlogPost = ({
         backgroundColor={bgColor}
         textColor={textColor}
         primaryColor={primaryColor}
+        {...buildNavbarProps(page)}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -206,6 +208,7 @@ const BlogPost = ({
           bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
           bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
           bgImage={page.bottom_cta_bg_image}
+          bgFocal={page.bottom_cta_bg_focal}
         />
       )}
 

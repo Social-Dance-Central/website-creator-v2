@@ -84,19 +84,28 @@ describe("SectionWrapper — background styles", () => {
     expect(section?.getAttribute("style")).toContain("linear-gradient");
   });
 
-  it("applies a background image when backgroundType is image and an image is provided", () => {
+  it("renders a BackgroundMedia cover <img> when backgroundType is image and an image is provided", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
         backgroundType="image"
         backgroundImage="https://example.com/bg.jpg"
+        backgroundImageFocal={{ x: 0.25, y: 0.75 }}
       />,
     );
-    const section = container.querySelector("section");
-    expect(section?.getAttribute("style")).toContain("https://example.com/bg.jpg");
+    // The image is now a shared cover-image layer (<img object-cover>), not an
+    // inline CSS background-image, anchored by the stored focal point.
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src")).toContain("https://example.com/bg.jpg");
+    expect(img?.className).toContain("object-cover");
+    expect(img?.style.objectPosition).toBe("25% 75%");
+    // No inline background-image on the <section> anymore.
+    expect(container.querySelector("section")?.getAttribute("style") ?? "").not.toContain(
+      "https://example.com/bg.jpg",
+    );
   });
 
-  it("emits a scoped mobile media query when backgroundImageMobile is set", () => {
+  it("stacks a mobile cover <img> with its own focal when backgroundImageMobile is set", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
@@ -104,22 +113,29 @@ describe("SectionWrapper — background styles", () => {
         backgroundType="image"
         backgroundImage="https://example.com/desktop.jpg"
         backgroundImageMobile="https://example.com/mobile.jpg"
+        backgroundImageFocal={{ x: 0.5, y: 0.2 }}
+        backgroundImageMobileFocal={{ x: 0.5, y: 0.8 }}
         overlayOpacity={40}
       />,
     );
-    // Desktop image stays inline on the <section>.
-    const section = container.querySelector("#section-mob");
-    expect(section?.getAttribute("style")).toContain("https://example.com/desktop.jpg");
-    // A scoped <style> overrides it below 768px, targeting this section only.
-    const style = container.querySelector("style");
-    expect(style?.textContent).toContain("@media (max-width: 767.98px)");
-    expect(style?.textContent).toContain("#section-mob{");
-    expect(style?.textContent).toContain('url("https://example.com/mobile.jpg")');
-    // Overlay opacity matches the desktop layer (40% → 0.4).
-    expect(style?.textContent).toContain("rgba(0, 0, 0, 0.4)");
+    const imgs = container.querySelectorAll("img");
+    expect(imgs).toHaveLength(2);
+    // Desktop layer: ≥ md only, its own focal.
+    expect(imgs[0]?.getAttribute("src")).toContain("https://example.com/desktop.jpg");
+    expect(imgs[0]?.className).toContain("hidden md:block");
+    expect(imgs[0]?.style.objectPosition).toBe("50% 20%");
+    // Mobile layer: below md, its own focal.
+    expect(imgs[1]?.getAttribute("src")).toContain("https://example.com/mobile.jpg");
+    expect(imgs[1]?.className).toContain("block md:hidden");
+    expect(imgs[1]?.style.objectPosition).toBe("50% 80%");
+    // The overlay carries the section's overlay opacity (40% → 0.4).
+    const overlay = Array.from(container.querySelectorAll("div")).find(
+      (d) => d.style.opacity === "0.4",
+    );
+    expect(overlay).toBeTruthy();
   });
 
-  it("emits no mobile <style> when backgroundImageMobile is unset", () => {
+  it("renders a single cover <img> when backgroundImageMobile is unset", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
@@ -127,7 +143,7 @@ describe("SectionWrapper — background styles", () => {
         backgroundImage="https://example.com/desktop.jpg"
       />,
     );
-    expect(container.querySelector("style")).toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(1);
   });
 });
 
@@ -245,6 +261,25 @@ describe("SectionWrapper — card background", () => {
     const box = cardBox(container);
     expect(box?.className.split(/\s+/)).toContain("border");
     expect(box?.getAttribute("style") ?? "").toContain("box-shadow");
+  });
+
+  // H3 regression: cardBgMediaEl was only wired into the card-GRID branch, so
+  // an image card-background silently didn't render on the DEFAULT non-grid
+  // "card" layout (DEFAULT_SECTION_LAYOUT). Assert the background <img> shows
+  // up there too.
+  it("renders the card-background image on the default (non-grid) card layout", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card"
+        cardBackgroundType="image"
+        cardBackgroundImage="https://example.com/card-bg.jpg"
+        cardBackgroundImageFocal={{ x: 0.3, y: 0.7 }}
+      />,
+    );
+    const img = container.querySelector("img");
+    expect(img?.getAttribute("src")).toContain("https://example.com/card-bg.jpg");
+    expect(img?.style.objectPosition).toBe("30% 70%");
   });
 
   it("does NOT paint the section (line) background onto a card-grid card", () => {

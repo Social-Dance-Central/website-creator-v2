@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "91155a1c4515",
+  "reviewed_hash": "05fe8aa2f484",
   "symbols": {
     "pageSchema": {
       "purpose": "Comprehensive Zod object schema for a page; groups: identity (id, owner_id, slug, title, tagline, location_text, start/end_date, status, attributes), branding (logo, favicon, banner, hero_image/video, hero_layout, hero_height, show_hero_*, hero_blur, hero_overlay_opacity, hero_shadow_*, hero_title/tagline/info_color), colors (all color_* fields from COLOR_TOKENS registry), typography (font_heading, font_body), animation/effects (animation_style/speed, cta/floating/bottom/section_animation_type, card_*, gradient_direction, button_style/gradient_start/end), main CTA (main_cta_label/target/type), secondary CTA (secondary_cta_label/target/type, show_hero_buttons), bottom CTA (show_bottom_cta, bottom_cta_*, bottom_cta_bg_*), floating CTA (show_floating_cta, floating_cta_*), footer/business (business_name/tagline/description/email/phone/address/website, show_footer_branding), SEO (seo_title/description/keywords/image, logo_alt, robots_index/follow, focus_keyword, canonical_url, og_*, twitter_card_type), privacy (cookie_consent_enabled), content (sections array, social_links, footer_links), metadata (page_views, created_at, updated_at), multi-language (translations record, default_language, enabled_languages, language_switcher_*), GitHub (github_repo_name).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="91155a1c4515" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="medium" current_hash="05fe8aa2f484" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -12,7 +12,7 @@ import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
-import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
+import { BackgroundMedia } from "./BackgroundMedia";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isEmbedSection, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -101,46 +101,44 @@ export function CardGridRow({
   // first non-spacer section's (line) background. This is the shared source of
   // truth the editor also reads/writes, so "edits from any card apply to all".
   const bandSection = sections.find((s) => !isSpacerSection(s.type));
+  const imageBand =
+    bandSection && bandSection.background_type === "image" && bandSection.background_image
+      ? bandSection
+      : null;
+  // Solid/gradient bands stay an inline background style; the image band is drawn
+  // by a shared <BackgroundMedia> cover layer (anchored by its focal point).
   const bandStyle =
-    bandSection && bandSection.background_type && bandSection.background_type !== "default"
+    bandSection &&
+    bandSection.background_type &&
+    bandSection.background_type !== "default" &&
+    bandSection.background_type !== "image"
       ? getBackgroundStyle(
           bandSection.background_type,
           bandSection.background_color,
           bandSection.gradient_start,
           bandSection.gradient_end,
-          bandSection.background_image,
-          bandSection.overlay_opacity ?? 50,
         )
       : undefined;
 
-  // Optional mobile variant for the shared band image — a scoped media query
-  // overrides the inline desktop image below 768px (matches the desktop overlay).
-  const bandId = bandSection ? `card-grid-band-${bandSection.id}` : undefined;
-  const bandMobileBgCss =
-    bandSection &&
-    bandStyle &&
-    bandSection.background_type === "image" &&
-    bandSection.background_image &&
-    bandSection.background_image_mobile
-      ? responsiveBgMediaCss(
-          `#card-grid-band-${bandSection.id}`,
-          bandSection.background_image_mobile,
-          blackOverlayGradient(bandSection.overlay_opacity ?? 50),
-        )
-      : null;
-
   return (
     <div>
-      <div className="relative">
+      <div className="relative overflow-hidden">
         {bandStyle && (
           <div
-            id={bandId}
             className="absolute inset-0 z-0 pointer-events-none"
             style={bandStyle}
             aria-hidden="true"
           />
         )}
-        {bandMobileBgCss && <style>{bandMobileBgCss}</style>}
+        {imageBand && (
+          <BackgroundMedia
+            image={imageBand.background_image ?? ""}
+            imageMobile={imageBand.background_image_mobile}
+            focal={imageBand.background_image_focal}
+            focalMobile={imageBand.background_image_mobile_focal}
+            overlayOpacity={imageBand.overlay_opacity ?? 50}
+          />
+        )}
         <div className={`container mx-auto px-4 ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
@@ -176,6 +174,8 @@ export function CardGridRow({
               gradientStart={section.gradient_start}
               gradientEnd={section.gradient_end}
               backgroundImage={section.background_image}
+              backgroundImageFocal={section.background_image_focal}
+              backgroundImageMobileFocal={section.background_image_mobile_focal}
               backgroundVideo={section.background_video}
               overlayOpacity={section.overlay_opacity ?? 50}
               cardBackgroundType={section.card_background_type}
@@ -183,6 +183,7 @@ export function CardGridRow({
               cardGradientStart={section.card_gradient_start}
               cardGradientEnd={section.card_gradient_end}
               cardBackgroundImage={section.card_background_image}
+              cardBackgroundImageFocal={section.card_background_image_focal}
               cardBackgroundVideo={section.card_background_video}
               cardOverlayOpacity={section.card_overlay_opacity ?? 50}
               cardHideBorder={section.card_hide_border}

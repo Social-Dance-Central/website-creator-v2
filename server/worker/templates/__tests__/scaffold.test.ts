@@ -28,7 +28,7 @@ import {
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
-  RAILPACK_JSON,
+  EXPORT_RAILWAY_IAC,
   PACKAGE_JSON,
   MAIN_TSX,
   ENTRY_SERVER_TSX,
@@ -256,10 +256,20 @@ describe("TSCONFIG_NODE", () => {
   });
 });
 
-describe("RAILPACK_JSON", () => {
-  it("is valid JSON with a node provider", () => {
-    const railpack = JSON.parse(RAILPACK_JSON) as { provider: string };
-    expect(railpack.provider).toBe("node");
+describe("EXPORT_RAILWAY_IAC", () => {
+  it("is a railway/iac Infrastructure-as-Code definition, not legacy Config-as-Code", () => {
+    expect(EXPORT_RAILWAY_IAC).toContain('from "railway/iac"');
+    expect(EXPORT_RAILWAY_IAC).toContain("defineRailway");
+    expect(EXPORT_RAILWAY_IAC).toContain('service("web"');
+    expect(EXPORT_RAILWAY_IAC).toContain('healthcheck: "/"');
+  });
+
+  it("leaves the source (repo) and domains dashboard-managed", () => {
+    // No per-customer templating: the GitHub source stays dashboard-managed so the
+    // static definition needs no owner/repo, and nothing here builds via Railpack.
+    expect(EXPORT_RAILWAY_IAC).not.toContain("github(");
+    expect(EXPORT_RAILWAY_IAC).not.toContain("source:");
+    expect(EXPORT_RAILWAY_IAC).not.toContain("railpack");
   });
 });
 
@@ -656,6 +666,19 @@ describe("generateSitemapXml", () => {
     expect(xml).toContain("<loc>https://from-config.com</loc>");
     expect(xml).not.toContain("from-page.com");
   });
+
+  it("emits an empty urlset when the site-wide index toggle is off (robots_index === false)", () => {
+    const xml = generateSitemapXml(
+      {
+        canonical_url: "https://example.com",
+        robots_index: false,
+        child_pages: [{ slug: "about" }],
+      },
+      [{ slug: "post", published: true }],
+    );
+    expect(xml).toContain("<urlset");
+    expect(xml).not.toContain("<loc>");
+  });
 });
 
 // ── generateRobotsTxt ─────────────────────────────────────────────────────────
@@ -686,6 +709,16 @@ describe("generateRobotsTxt", () => {
     expect(
       generateRobotsTxt({}, { canonicalUrl: "https:/example.com" }),
     ).toContain("Sitemap: https://example.com/sitemap.xml");
+  });
+
+  it("disallows all crawling and omits Sitemap when the site-wide index toggle is off", () => {
+    const robots = generateRobotsTxt({
+      canonical_url: "https://example.com",
+      robots_index: false,
+    });
+    expect(robots).toBe("User-agent: *\nDisallow: /\n");
+    expect(robots).not.toContain("Allow");
+    expect(robots).not.toContain("Sitemap");
   });
 });
 
@@ -1515,5 +1548,23 @@ describe("generateLlmsTxt", () => {
     const txt = generateLlmsTxt({ title: "A\nB", seo_description: "line1\nline2" }, []);
     expect(txt).toContain("# A B");
     expect(txt).toContain("> line1 line2");
+  });
+
+  it("emits H1-only (no Pages/Blog lists) when the site-wide index toggle is off", () => {
+    const txt = generateLlmsTxt(
+      {
+        title: "Acme Dance",
+        seo_description: "Best classes",
+        canonical_url: "https://www.example.com",
+        robots_index: false,
+        child_pages: [{ slug: "about", title: "About" }],
+      },
+      [{ slug: "hello", title: "Hello World", published: true }],
+    );
+    expect(txt).toBe("# Acme Dance\n\n> Best classes\n");
+    expect(txt).not.toContain("## Pages");
+    expect(txt).not.toContain("## Blog");
+    expect(txt).not.toContain("about");
+    expect(txt).not.toContain("hello");
   });
 });

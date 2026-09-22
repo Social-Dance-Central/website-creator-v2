@@ -46,13 +46,17 @@ export type ContentOf<T extends Section["type"]> = Extract<Section, { type: T }>
  * The keys a content schema actually declares. Content schemas are `.passthrough()`,
  * which adds a `[key: string]: unknown` index signature to the inferred type; stripping
  * it is what makes an unknown/misspelled key a compile error again.
+ *
+ * Exported so `section-write.ts` (the write-side mirror of this read-side guard) can
+ * build the same "declared keys only" narrowing for content PATCHES.
  */
-type DeclaredKeys<C> = keyof {
+export type DeclaredKeys<C> = keyof {
   [K in keyof C as string extends K ? never : number extends K ? never : K]: C[K];
 };
 
-/** The declared keys whose schema type is `V` (ignoring `| undefined`). */
-type KeysOfKind<C, V> = {
+/** The declared keys whose schema type is `V` (ignoring `| undefined`). Exported for
+ *  the same reason as {@link DeclaredKeys} — see `section-write.ts`. */
+export type KeysOfKind<C, V> = {
   [K in DeclaredKeys<C>]: NonNullable<C[K]> extends V ? K : never;
 }[DeclaredKeys<C>];
 
@@ -124,14 +128,5 @@ export function readArr<C>(
  * schema/renderer type disagreement that another change owns.
  */
 export function readRaw<C>(bag: ContentBag<C>, key: DeclaredKeys<C>): unknown {
-  return value(bag, key);
-}
-
-/**
- * Read a key the content schema does NOT declare. Content schemas are `.passthrough()`,
- * so legacy keys survive in stored data; this is the documented escape hatch for them
- * (e.g. the pre-rename `images` key of the enhanced gallery).
- */
-export function readLegacy<C>(bag: ContentBag<C>, key: string): unknown {
   return value(bag, key);
 }

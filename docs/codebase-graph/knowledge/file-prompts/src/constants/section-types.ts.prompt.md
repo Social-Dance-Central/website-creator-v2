@@ -65,6 +65,7 @@
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)
 - <- src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - <- src/components/editor/panels/sectionVisual.ts (imports, medium)
+- <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - <- src/components/public/sections/section-loaders.ts (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)

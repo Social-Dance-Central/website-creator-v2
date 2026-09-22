@@ -6,7 +6,7 @@
   "path": "server/collab/config/env.ts",
   "purpose": "Zod-validated boot-time environment for the Hocuspocus collab service; parsed eagerly at import (throws on invalid env) since this process holds the service-role key and gates every tenant's documents.",
   "confidence": "verified",
-  "reviewed_hash": "58add93ce93a",
+  "reviewed_hash": "b1b45c8b2e55",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against envSchema, throwing a formatted multi-field error on failure; on success, mirrors SUPABASE_URL onto VITE_SUPABASE_URL when only the former is set (document-persistence.ts's service-role factory reads VITE_SUPABASE_URL).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="58add93ce93a" review_status="verified">
+<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="b1b45c8b2e55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,8 @@ Mirrors server/web/config/env.ts's pattern. SUPABASE_SERVICE_ROLE_KEY is a HARD 
 - COLLAB_ALLOWED_ORIGINS is parsed into a `Set<string>` (comma-separated, trimmed, empty entries dropped) for O(1) membership checks in collab-server.ts's `makeOnRequest` CORS logic. Defaults to the local editor dev origin (`http://localhost:8095`); production MUST set this to the canonical editor origin.
 - The listen-port precedence is explicit `COLLAB_PORT`, then the platform-standard `PORT` injected by Railway, then Hocuspocus's conventional 1234 (also the local client default). `COLLAB_STORE_DEBOUNCE_MS` defaults to 2000 (persist on settle, not per-keystroke).
 - `COLLAB_REAUTHORIZE_MS` bounds how long a revoked collaborator can retain an already-open socket; it defaults to five seconds and is passed to the server's inbound-message authorization hook.
-- `COLLAB_OPERATION_TIMEOUT_MS` is a positive per-operation auth/load/persist/project deadline (default ten seconds). The server uses it both to reject hung hooks and to abort the underlying Supabase request.
+- `COLLAB_OPERATION_TIMEOUT_MS` is a positive per-operation auth/load/persist/project deadline (default 30 seconds). The server uses it both to reject hung hooks and to abort the underlying Supabase request.
+- `COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES` is the max size (bytes) of a single inbound websocket frame (default 16 MiB), wired into the ws server's `maxPayload` by index.ts. Too low silently drops a large page's initial Y.Doc sync (socket close 1009); keep it at or below any upstream proxy (Cloudflare) websocket ceiling.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

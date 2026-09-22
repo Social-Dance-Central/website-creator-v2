@@ -86,3 +86,24 @@ export function queueRowPolicy(queue: QueueName): PgBoss.Queue {
     deadLetter: DEAD_LETTER_QUEUE,
   };
 }
+
+/**
+ * Row policy for the dead-letter SINK itself.
+ *
+ * The worker also `work()`s this queue (to mark exhausted jobs failed), so it must
+ * carry an EXPLICIT policy like every other queue — otherwise `createQueue` leaves
+ * `retryLimit` NULL and pg-boss falls back to its built-in default of 2, silently
+ * diverging from this app's RETRY_LIMIT. It has NO `deadLetter` of its own: this is
+ * the terminal sink and must never dead-letter onto itself.
+ */
+export function deadLetterQueueRowPolicy(): PgBoss.Queue {
+  return {
+    name: DEAD_LETTER_QUEUE,
+    policy: "standard",
+    retryLimit: RETRY_LIMIT,
+    retryDelay: RETRY_DELAY_SECONDS,
+    retryBackoff: true,
+    expireInSeconds: EXPIRE_IN_SECONDS,
+    retentionMinutes: RETENTION_DAYS * 24 * 60,
+  };
+}

@@ -47,7 +47,6 @@ export default function ImageSectionEditor({ pageId, content, onContentChange, s
           type={str("linkType")}
           target={str("linkTarget")}
           sections={sections ?? []}
-          scrollType="scroll-to-section"
           allowNone
           idPrefix="imageLink"
           onChange={({ type, target }) => {

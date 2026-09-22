@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-image-variants.ts",
-  "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP + AVIF variant for EVERY lossy ladder rung (quality per webpQualityForWidth/avifQualityForWidth), each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Near-lossless `.nl.webp` copies at the small logo widths [400,800] are OPT-IN via the job's `nearLossless` flag (set only for logos, by the publish route) — NOT emitted for every image. Powers the precomputed srcset served by the public renderer.",
+  "purpose": "pg-boss job handler: HEAD-checks then downloads an uploaded raster image from R2 (permanently skipping/rethrowing per a size + existence pre-flight, since the presigned PUT enforces no size cap) and writes a resized WebP + AVIF variant for EVERY lossy ladder rung (quality per webpQualityForWidth/avifQualityForWidth), each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Near-lossless `.nl.webp` copies at the small logo widths [400,800] are OPT-IN via the job's `nearLossless` flag (set only for logos, by the publish route) — NOT emitted for every image. Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "69fdda6c8ca7",
+  "reviewed_hash": "1770ad2c91ec",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="69fdda6c8ca7" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" blast_radius="medium" current_hash="1770ad2c91ec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> server/shared/image-variants.ts::webpQualityForWidth (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-media.ts::getMediaObject (calls, medium)
+- -> server/shared/r2-media.ts::headMediaObject (calls, medium)
 - -> server/shared/r2-media.ts::mediaObjectExists (calls, medium)
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
@@ -104,6 +105,19 @@
   origWidth cap; these use the `nl:{pixelWidth}` encodeKey.
 - Idempotent: `mediaObjectExists` skips already-written variants, so pg-boss
   retries and the backfill script are cheap re-runs.
+- HEAD pre-flight size guard: before the buffering GET, `headMediaObject(key)`
+  checks the declared `ContentLength` against `MAX_VARIANT_SOURCE_BYTES` (25MB —
+  the presigned PUT binds no ContentLength, so the 10MB client-side cap in
+  `src/constants/limits.ts` is NOT server-enforced; an authenticated editor could
+  PUT a multi-GB object). An oversized HEAD result is a PERMANENT skip (log +
+  return, same as the missing-object case) so pg-boss doesn't retry a poison job
+  3×. A HEAD reporting the source missing (`isMissingObjectError`) is likewise a
+  permanent skip; any OTHER HEAD error is treated as transient and rethrown so
+  pg-boss retries. `getMediaObject(key, MAX_VARIANT_SOURCE_BYTES)` then passes
+  the same ceiling as belt-and-suspenders — the HEAD's `ContentLength` can be
+  absent — and a `MediaObjectTooLargeError` from the GET is caught and treated
+  as the same permanent skip (not rethrown), alongside the GET's own
+  missing-object check.
 - R2 errors (get/put) THROW so transient failures retry; but a PERMANENT failure
   (sharp can't read metadata / origWidth <= 0) logs a warning and RETURNS — never
   throw those, or pg-boss retries a hopeless job 3×.

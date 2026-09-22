@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The Pages tab: a master -> detail editor over the page-node tree, assembling hooks + views from ./pages/* (store mirror, drag-and-drop, row actions, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "18fb9016f117",
+  "reviewed_hash": "99709930bac1",
   "symbols": {
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="18fb9016f117" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="99709930bac1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,9 +41,12 @@
 - -> src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
 - -> src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
 - -> src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
@@ -52,8 +55,10 @@
 - -> src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
 - -> src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
+- -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

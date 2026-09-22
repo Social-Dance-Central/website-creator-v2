@@ -35,7 +35,9 @@ import { yDocToPage } from "../shared/page-ydoc.js";
 import { createServiceRoleClient } from "./document-persistence.js";
 import { getLogger } from "../shared/logger.js";
 
-const DATA_PLANE_TIMEOUT_MS = 10_000;
+// 30s so a large page's normalized projection (upserting many sections) can
+// finish; a tighter deadline aborted mid-write and left pages_v2 silently stale.
+const DATA_PLANE_TIMEOUT_MS = 30_000;
 
 type AbortableQuery<T> = PromiseLike<T> & {
   abortSignal?: (signal: AbortSignal) => PromiseLike<T>;
@@ -117,12 +119,18 @@ export async function projectYDocToNormalized(
       "collab projection: holding a non-enum section out of the payload (preserved server-side)",
     );
   }
+  for (const s of payload.saveUnsafeHeldOutSections) {
+    log.warn(
+      { pageId, sectionId: s.id, sortOrder: s.sort_order, visible: s.visible },
+      "collab projection: holding a save-unsafe section out of the payload (bad uuid/sort_order/visible — preserved server-side)",
+    );
+  }
 
   // 5. Write via the SERVICE-ROLE RPC. The Y.Doc is authoritative (last-projection-wins),
   //    so there is no optimistic lock — save_full_page_service takes no p_expected_version.
   //    It skips the per-call edit check (the collab connection was already authorized at
-  //    onAuthenticate) but is otherwise byte-identical to save_full_page_v2: tombstone-only
-  //    deletions (only ids in p_deletions are removed) and the md5 no-op short-circuit.
+  //    onAuthenticate); like the removed save_full_page_v2 it is tombstone-only
+  //    (only ids in p_deletions are removed) with the md5 no-op short-circuit.
   const { data, error: saveError } = await executeRpc(client.rpc("save_full_page_service", {
     p_page_id: pageId,
     p_page: payload.pagePayload,

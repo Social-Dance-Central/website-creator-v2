@@ -61,6 +61,8 @@ export function SectionBlock({
         gradientEnd={section.gradient_end}
         backgroundImage={section.background_image}
         backgroundImageMobile={section.background_image_mobile}
+        backgroundImageFocal={section.background_image_focal}
+        backgroundImageMobileFocal={section.background_image_mobile_focal}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
         cardBackgroundType={section.card_background_type}
@@ -68,6 +70,7 @@ export function SectionBlock({
         cardGradientStart={section.card_gradient_start}
         cardGradientEnd={section.card_gradient_end}
         cardBackgroundImage={section.card_background_image}
+        cardBackgroundImageFocal={section.card_background_image_focal}
         cardBackgroundVideo={section.card_background_video}
         cardOverlayOpacity={section.card_overlay_opacity ?? 50}
         cardHideBorder={section.card_hide_border}

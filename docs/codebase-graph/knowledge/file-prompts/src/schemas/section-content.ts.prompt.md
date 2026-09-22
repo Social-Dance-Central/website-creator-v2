@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "bf30ff4e2062",
+  "reviewed_hash": "eeefaf8e7944",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -115,7 +115,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="bf30ff4e2062" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" blast_radius="medium" current_hash="eeefaf8e7944" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -151,7 +151,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-sectionContentSchemaMap must have exactly one entry per SectionTypeValue — TypeScript enforces this via the Record<SectionTypeValue, ZodTypeAny> type. heroContentSchema is where new hero section fields go; after adding a field here, also spread it in HeroBlockSection so the renderer picks it up. All content schemas use .passthrough() (except emptyContentSchema and unknownContentSchema) so unknown legacy fields are preserved rather than stripped. galleryContentSchema includes a string→object preprocess migration for legacy image URLs — do not remove this without a data migration. pricingContentSchema.pricingColumns uses `.catch(3)` so an out-of-range legacy value (e.g. bulk-built pages storing 1) normalizes to the renderer default (pricingConfiguredColumns) instead of failing strict validation and nulling the whole page on load — keep enum-like content fields that the renderer already normalizes tolerant this way. buttonContentSchema.buttonAnimate is the tri-state per-button animation override ("on" / "off" / absent = follow the page's `button_animation_default`); it is written by `buttonConfigToButtonSection` and read by `buttonConfigFromButtonSection` (src/schemas/button.ts). It is declared explicitly rather than relying on `.passthrough()` so it stays discoverable and typed — the same convention as `linkItemSchema.animate` / `pricingTierSchema.ctaAnimate` in common.ts. metadataContentSchema (the `metadata` page-node bag) carries per-page overrides with no home in the base navigation fields: SEO (seo_title/description/image), nav_label, and the campaign-landing visibility flags `hide_nav` / `hide_footer` (read by SectionPage / SectionPagePreview to gate the nav header / footer render). It is `.passthrough()`, so these round-trip through save_full_page and full-page export without a DB shape change.
+sectionContentSchemaMap must have exactly one entry per SectionTypeValue — TypeScript enforces this via the Record<SectionTypeValue, ZodTypeAny> type. heroContentSchema is where new hero section fields go; after adding a field here, also spread it in HeroBlockSection so the renderer picks it up. All content schemas use .passthrough() (except emptyContentSchema and unknownContentSchema) so unknown legacy fields are preserved rather than stripped. galleryContentSchema includes a string→object preprocess migration for legacy image URLs — do not remove this without a data migration. pricingContentSchema.pricingColumns uses `.catch(3)` so an out-of-range legacy value (e.g. bulk-built pages storing 1) normalizes to the renderer default (pricingConfiguredColumns) instead of failing strict validation and nulling the whole page on load — keep enum-like content fields that the renderer already normalizes tolerant this way. buttonContentSchema.buttonAnimate is the tri-state per-button animation override ("on" / "off" / absent = follow the page's `button_animation_default`); it is written by `buttonConfigToButtonSection` and read by `buttonConfigFromButtonSection` (src/schemas/button.ts). It is declared explicitly rather than relying on `.passthrough()` so it stays discoverable and typed — the same convention as `linkItemSchema.animate` / `pricingTierSchema.ctaAnimate` in common.ts. metadataContentSchema (the `metadata` page-node bag) carries per-page overrides with no home in the base navigation fields: SEO (seo_title/description/image), nav_label, and the campaign-landing visibility flags `hide_nav` / `hide_footer` (read by SectionPage / SectionPagePreview to gate the nav header / footer render), and the per-sub-page floating-button override (`floating_cta_override` master toggle, `floating_cta_show`, and `floating_cta_label` / `floating_cta_type` / `floating_cta_target` / `floating_cta_style`) written by floating-cta-group.tsx and read by SectionPagePreview → buildFloatingCtaProps. It is `.passthrough()`, so these round-trip through save_full_page and full-page export without a DB shape change.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -164,6 +164,7 @@ Lines 71–82 (galleryContentSchema preprocess): removes the legacy string-URL m
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/SectionRenderer.malformed.test.tsx
+- src/schemas/__tests__/section-content-defaults.strict.test.ts
 - src/schemas/__tests__/section-content.test.ts
 - src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->
