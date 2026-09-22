@@ -7,6 +7,7 @@
  */
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,7 @@ export function AddSectionDialog({
   onOpenChange: (v: boolean) => void;
   onAdd: (type: SectionType) => void;
 }) {
+  const { t } = useTranslation("editor");
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
 
@@ -66,7 +68,7 @@ export function AddSectionDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="flex max-h-[80vh] flex-col overflow-hidden p-0 sm:max-w-[720px]">
         <DialogHeader className="px-4 pt-4">
-          <DialogTitle>Add a section</DialogTitle>
+          <DialogTitle>{t("Add a section")}</DialogTitle>
         </DialogHeader>
 
         <div className="px-4 pt-2">
@@ -74,14 +76,14 @@ export function AddSectionDialog({
             autoFocus
             value={query}
             onChange={setQuery}
-            placeholder="Search section types…"
+            placeholder={t("Search section types…")}
           />
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 pt-3 pb-4">
           {groups.length === 0 && (
             <p className="py-8 text-center text-sm text-chrome-ink-2">
-              No section types match “{query}”.
+              {t("No section types match “{{query}}”.", { query })}
             </p>
           )}
           {groups.map(([category, types]) => (

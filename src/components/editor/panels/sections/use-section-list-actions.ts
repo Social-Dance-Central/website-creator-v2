@@ -5,6 +5,7 @@
  */
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { pluralize } from "@/lib/editor/format";
 import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import { assignToPageNodePatch } from "@/lib/page-nodes";
@@ -13,6 +14,7 @@ import type { EditorStoreApi } from "@/store";
 import type { SectionType } from "@/types";
 
 export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) {
+  const { t } = useTranslation("editor");
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = useCallback(
@@ -59,12 +61,17 @@ export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) 
         storeApi.getState().updatePage({
           sections: [...existing, ...imported.map((s, i) => ({ ...s, sort_order: existing.length + i }))],
         });
-        toast.success(`Imported ${pluralize(imported.length, "section")}`);
+        // TODO(i18n): plural
+        toast.success(t("Imported {{count}}", { count: pluralize(imported.length, "section") }));
       }).catch((err: unknown) => {
-        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+        toast.error(
+          t("Import failed: {{message}}", {
+            message: err instanceof Error ? err.message : t("Unknown error"),
+          }),
+        );
       });
     },
-    [storeApi],
+    [storeApi, t],
   );
 
   return { importInputRef, handleAdd, handleExport, handleImportFile };

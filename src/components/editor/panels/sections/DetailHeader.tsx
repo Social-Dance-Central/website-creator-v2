@@ -5,6 +5,7 @@
  * show/hide switch, duplicate, delete-with-confirm).
  */
 import { ArrowLeft, ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -49,6 +50,7 @@ export function DetailHeader({
   onBack: () => void;
   onDuplicate: () => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <div className="px-1 pt-1">
       <button
@@ -56,7 +58,7 @@ export function DetailHeader({
         className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        All sections
+        {t("All sections")}
       </button>
       <div className="mt-2 flex items-center gap-2.5">
         <span className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-[7px]", getSectionTileClass(section.type))}>
@@ -68,13 +70,13 @@ export function DetailHeader({
           <Input
             value={displayLabel}
             onChange={(e) => { onMetaLabelChange(e.target.value); }}
-            placeholder="Section title"
+            placeholder={t("Section title")}
             className="h-8 flex-1 text-[14px] font-bold"
           />
         ) : (
           <div className="flex h-8 flex-1 items-center truncate text-[14px] font-bold text-chrome-ink">
             {displayLabel || (
-              <span className="font-medium text-chrome-ink-3">Untitled section</span>
+              <span className="font-medium text-chrome-ink-3">{t("Untitled section")}</span>
             )}
           </div>
         )}
@@ -90,46 +92,48 @@ export function DetailHeader({
             useUIStore.getState().setActiveSectionId(section.id);
           }}
           className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
-          title="Show this section in the preview"
+          title={t("Show this section in the preview")}
         >
           <ExternalLink className="h-3 w-3" />
-          Preview
+          {t("Preview")}
         </button>
         <div className="flex-1" />
         <Switch
           checked={section.show}
           onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
-          aria-label={section.show ? "Hide section" : "Show section"}
+          aria-label={section.show ? t("Hide section") : t("Show section")}
           className="shrink-0"
         />
         <button
           onClick={onDuplicate}
           className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
         >
-          Duplicate
+          {t("Duplicate")}
         </button>
         <AlertDialog>
           <AlertDialogTrigger
             render={
               <button className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg">
-                Delete
+                {t("Delete")}
               </button>
             }
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this section?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Delete this section?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                “{section.label || section.type}” will be removed. You can undo with Ctrl+Z.
+                {t("“{{name}}” will be removed. You can undo with Ctrl+Z.", {
+                  name: section.label || section.type,
+                })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => { onBack(); storeApi.getState().removeSection(section.id); }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                Delete
+                {t("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -19,6 +19,7 @@ import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { sectionTypeSummary } from "@/lib/editor/panel-summaries";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { LucideIcon } from "lucide-react";
 import type { Section, SectionLayout, SectionType } from "@/types";
 import { LayoutPicker, SpacingPicker, InsetPicker } from "./layout-pickers";
@@ -41,9 +42,9 @@ export function buildTypeLayoutGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
   return (
-    <PanelGroup key="type-layout" title="Type & layout" summary={sectionTypeSummary(section)}>
+    <PanelGroup key="type-layout" title={i18nextEditor.t("Type & layout")} summary={sectionTypeSummary(section)}>
       <div>
-        <PanelFieldLabel>Section type</PanelFieldLabel>
+        <PanelFieldLabel>{i18nextEditor.t("Section type")}</PanelFieldLabel>
         <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>
           <SelectTrigger className="h-10">
             <div className="flex min-w-0 items-center gap-2">
@@ -54,18 +55,21 @@ export function buildTypeLayoutGroup({
             </div>
           </SelectTrigger>
           <SelectContent>
+            {/* i18n: category + st.label are dynamic option labels sourced from
+                @/constants/section-types (out of this migration's scope) — see the
+                Phase 2 report for the literal strings to register centrally. */}
             {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
               <SelectGroup key={category}>
-                <SelectLabel className="text-[10px] uppercase tracking-wide">{category}</SelectLabel>
+                <SelectLabel className="text-[10px] uppercase tracking-wide">{i18nextEditor.t(category)}</SelectLabel>
                 {types.map((st) => {
                   const ItemIcon = getSectionTypeIcon(st.value);
                   return (
-                    <SelectItem key={st.value} value={st.value} label={st.label}>
+                    <SelectItem key={st.value} value={st.value} label={i18nextEditor.t(st.label)}>
                       <div className="flex items-center gap-2">
                         <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px]", getSectionTileClass(st.value))}>
                           <ItemIcon className="size-3.5" />
                         </span>
-                        <span>{st.label}</span>
+                        <span>{i18nextEditor.t(st.label)}</span>
                       </div>
                     </SelectItem>
                   );

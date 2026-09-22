@@ -17,6 +17,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import type { EditorStoreApi } from "@/store";
 import { DetailView } from "./sections/DetailView";
@@ -35,6 +36,7 @@ interface SectionsPanelProps {
 }
 
 export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
+  const { t } = useTranslation("editor");
   const [addOpen, setAddOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -100,7 +102,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
 
       {/* Footer */}
       <div className="mt-3 flex items-center gap-3 border-t border-chrome-line pt-2.5">
-        <span className="text-[11px] text-chrome-ink-3">Drag rows to reorder</span>
+        <span className="text-[11px] text-chrome-ink-3">{t("Drag rows to reorder")}</span>
       </div>
 
       <input

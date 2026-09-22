@@ -12,6 +12,7 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { sectionContentSummary } from "@/lib/editor/panel-summaries";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { Language } from "@/lib/public/languages";
 import type { Page, Section } from "@/types";
 
@@ -33,7 +34,7 @@ export function buildContentGroup({
   onContentChange: (updates: Record<string, unknown>) => void;
 }) {
   return (
-    <PanelGroup key="content" title="Content" summary={sectionContentSummary(section)}>
+    <PanelGroup key="content" title={i18nextEditor.t("Content")} summary={sectionContentSummary(section)}>
       <div
         className={cn(
           "flex items-center gap-2 rounded-chrome-sm px-2.5 py-1.5 text-[11.5px] font-semibold",
@@ -43,7 +44,7 @@ export function buildContentGroup({
         )}
       >
         <LanguageFlag language={currentLang} />
-        <span>Editing in {currentLang?.nativeName}</span>
+        <span>{i18nextEditor.t("Editing in {{name}}", { name: currentLang?.nativeName })}</span>
       </div>
       <SectionEditorRegistry
         sectionType={section.type}

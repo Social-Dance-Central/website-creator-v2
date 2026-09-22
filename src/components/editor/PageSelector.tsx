@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,6 +51,7 @@ export function PageSelector({
   hasUnsavedChanges,
   canCreatePage,
 }: PageSelectorProps) {
+  const { t } = useTranslation("editor");
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
   const runAction = (action: PendingAction) => {
@@ -91,10 +93,10 @@ export function PageSelector({
               variant="ghost"
               size="sm"
               className="h-auto min-w-0 max-w-[12rem] sm:max-w-[20rem] lg:max-w-[28rem] xl:max-w-[40rem] px-1.5 py-0.5 -ml-1.5"
-              title={currentTitle || "Untitled"}
+              title={currentTitle || t("Untitled")}
             >
               <span className="font-heading font-semibold truncate text-sm sm:text-base leading-tight">
-                {currentTitle || "Untitled"}
+                {currentTitle || t("Untitled")}
               </span>
               <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 text-chrome-ink-3" />
             </Button>
@@ -114,7 +116,7 @@ export function PageSelector({
                     : "h-4 w-4 shrink-0 opacity-0"
                 }
               />
-              <span className="whitespace-nowrap">{page.title || page.slug || "Untitled"}</span>
+              <span className="whitespace-nowrap">{page.title || page.slug || t("Untitled")}</span>
               <RoleBadge role={page.userRole} className="ml-auto" />
             </DropdownMenuItem>
           ))}
@@ -122,7 +124,7 @@ export function PageSelector({
           {canCreatePage && (
             <DropdownMenuItem onClick={handleCreate} className="gap-2">
               <Plus className="h-4 w-4 shrink-0" />
-              <span>New Page</span>
+              <span>{t("New Page")}</span>
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -134,15 +136,15 @@ export function PageSelector({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>You have unsaved changes</AlertDialogTitle>
+            <AlertDialogTitle>{t("You have unsaved changes")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Switch pages anyway? Your changes will be lost unless you save.
+              {t("Switch pages anyway? Your changes will be lost unless you save.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirm}>
-              Discard &amp; switch
+              {t("Discard & switch")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

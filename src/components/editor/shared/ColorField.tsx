@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ export function ColorField({
   allowUnset = false,
   placeholder,
 }: ColorFieldProps) {
+  const { t } = useTranslation("editor");
   // The swatch always receives a valid hex — this is what kills the "black" bug.
   const swatch = sanitizeHex(value) ?? sanitizeHex(defaultValue) ?? "#000000";
 
@@ -129,7 +131,7 @@ export function ColorField({
             swatchClass,
             "h-[var(--chrome-control-h)] shrink-0 cursor-pointer rounded-[var(--chrome-control-r)] border-chrome-line p-1",
           )}
-          aria-label={label ? `${label} picker` : "Color picker"}
+          aria-label={label ? t("{{label}} picker", { label }) : t("Color picker")}
         />
         <Input
           type="text"
@@ -145,7 +147,7 @@ export function ColorField({
           }}
           placeholder={placeholder ?? defaultValue}
           className="flex-1 font-mono text-[13px] tabular-nums"
-          aria-label={label ? `${label} hex value` : "Color hex value"}
+          aria-label={label ? t("{{label}} hex value", { label }) : t("Color hex value")}
         />
       </div>
     </div>

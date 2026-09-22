@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { i18nextEditor } from "@/i18n/i18n";
 import { useExport } from "@/hooks/editor/use-export";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
@@ -89,7 +90,7 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         // un-transmitted edits → a stale/partial export while offline.
         const c = collab.getState();
         if (c.authorityEpoch === null || !isCollabPublishReady(c, c.authorityEpoch)) {
-          toast.error("Still syncing — try again in a moment");
+          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
           return;
         }
         const authorityEpoch = c.authorityEpoch;
@@ -100,12 +101,12 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         let targetRepo: string | undefined;
         try {
           const userId = useAuthStore.getState().user?.id;
-          if (!userId) throw new Error("Not authenticated");
+          if (!userId) throw new Error(i18nextEditor.t("Not authenticated"));
           await flushPageGithubRepository(userId, page.id, signal);
           targetRepo = (await getPageGithubRepository(userId, page.id, signal)).trim() || undefined;
         } catch (error) {
-          toast.error("Couldn't save the repository setting", {
-            description: error instanceof Error ? error.message : "Please try again.",
+          toast.error(i18nextEditor.t("Couldn't save the repository setting"), {
+            description: error instanceof Error ? error.message : i18nextEditor.t("Please try again."),
           });
           return;
         }
@@ -113,17 +114,17 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
         // legitimately re-materialize the Page object while this runs, so gate
         // on page identity + the live sync predicates instead of object identity.
         if (!stillPublishingSameSnapshot()) {
-          toast.error("Still syncing — try again in a moment");
+          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
           return;
         }
         if (!await flushCollabProjection(page.id, authorityEpoch, signal)) {
-          toast.error("Couldn't sync before publishing");
+          toast.error(i18nextEditor.t("Couldn't sync before publishing"));
           return;
         }
         // A local/remote edit or reconnect can race the flush itself. Export
         // only if this page and authority generation are still fully synced.
         if (!stillPublishingSameSnapshot()) {
-          toast.error("Still syncing — try again in a moment");
+          toast.error(i18nextEditor.t("Still syncing — try again in a moment"));
           return;
         }
         // Current servers resolve and revalidate the protected target themselves.
@@ -137,15 +138,15 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
       // superseded by newer edits returns false, so publishing cannot silently
       // omit those edits.
       if (!await savePage() || store.getState().page !== page) {
-        toast.error("Publish failed", {
-          description: "Couldn't save your latest changes. Please try again.",
+        toast.error(i18nextEditor.t("Publish failed"), {
+          description: i18nextEditor.t("Couldn't save your latest changes. Please try again."),
         });
         return;
       }
       await startExport(page.id, page.github_repo_name?.trim() || undefined);
     } catch {
-      toast.error("Publish failed", {
-        description: "Something went wrong while publishing. Please try again.",
+      toast.error(i18nextEditor.t("Publish failed"), {
+        description: i18nextEditor.t("Something went wrong while publishing. Please try again."),
       });
     } finally {
       publishingRef.current = false;
@@ -155,14 +156,14 @@ export function useEditorPublish(store: EditorStoreApi, savePage: () => Promise<
 
   useEffect(() => {
     if (status === "done") {
-      toast.success("Published successfully", {
+      toast.success(i18nextEditor.t("Published successfully"), {
         className: "chrome-publish-toast",
-        description: "May take up to 2 min to go live.",
+        description: i18nextEditor.t("May take up to 2 min to go live."),
       });
     } else if (status === "failed") {
-      toast.error("Publish failed", {
+      toast.error(i18nextEditor.t("Publish failed"), {
         description: exportError?.trim()
-          || "Something went wrong while publishing. Please try again.",
+          || i18nextEditor.t("Something went wrong while publishing. Please try again."),
       });
     }
   }, [status, result, exportError]);

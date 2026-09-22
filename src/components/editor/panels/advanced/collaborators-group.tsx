@@ -13,9 +13,13 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { RoleBadge, type Role } from "@/components/editor/shared/RoleBadge";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Loader2, Trash2, Users } from "lucide-react";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { useCollaborators, CollaboratorRole } from "./use-collaborators";
 import type { Collaborator } from "@/lib/supabase/queries";
 
+// ROLE_OPTIONS.label values are the CANONICAL English source strings, rendered
+// dynamically via i18nextEditor.t(opt.label) below — register these exact
+// literals centrally: "Viewer", "Editor".
 const ROLE_OPTIONS: { value: CollaboratorRole; label: string }[] = [
   { value: "viewer", label: "Viewer" },
   { value: "editor", label: "Editor" },
@@ -24,7 +28,10 @@ const ROLE_OPTIONS: { value: CollaboratorRole; label: string }[] = [
 /** A row's label — the invited email, falling back to a short id when older rows
  *  predate the invited_email column. */
 function collaboratorLabel(c: Collaborator): string {
-  return c.invited_email ?? `User ${c.user_id.slice(0, 8)}`;
+  return (
+    c.invited_email ??
+    i18nextEditor.t("User {{id}}", { id: c.user_id.slice(0, 8) })
+  );
 }
 
 function isEditableRole(role: string): role is CollaboratorRole {
@@ -46,14 +53,14 @@ export function buildCollaboratorsGroup({
   return (
     <PanelGroup
       key="collaborators"
-      title="Collaborators"
-      summary="Share with viewers & editors"
+      title={i18nextEditor.t("Collaborators")}
+      summary={i18nextEditor.t("Share with viewers & editors")}
       icon={Users}
     >
       <p className="text-xs text-chrome-ink-3">
-        Give another registered account access to this page. Editors can change and
-        save it; viewers have read-only access. The email must belong to an existing
-        account.
+        {i18nextEditor.t(
+          "Give another registered account access to this page. Editors can change and save it; viewers have read-only access. The email must belong to an existing account.",
+        )}
       </p>
 
       {/* Current collaborators */}
@@ -61,10 +68,10 @@ export function buildCollaboratorsGroup({
         {loading ? (
           <span className="flex items-center gap-1.5 text-sm text-chrome-ink-3">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Loading…
+            {i18nextEditor.t("Loading…")}
           </span>
         ) : collaborators.length === 0 ? (
-          <p className="text-sm text-chrome-ink-3">No collaborators yet.</p>
+          <p className="text-sm text-chrome-ink-3">{i18nextEditor.t("No collaborators yet.")}</p>
         ) : (
           collaborators.map((c) => (
             <div key={c.id} className="flex items-center gap-2">
@@ -73,10 +80,10 @@ export function buildCollaboratorsGroup({
               </span>
               {isEditableRole(c.role) ? (
                 <ChromeSegmented<CollaboratorRole>
-                  options={ROLE_OPTIONS}
+                  options={ROLE_OPTIONS.map((opt) => ({ ...opt, label: i18nextEditor.t(opt.label) }))}
                   value={c.role}
                   onChange={(role) => { handleChangeRole(c.id, role); }}
-                  ariaLabel={`Role for ${collaboratorLabel(c)}`}
+                  ariaLabel={i18nextEditor.t("Role for {{name}}", { name: collaboratorLabel(c) })}
                 />
               ) : (
                 <RoleBadge role={c.role as Role} size="sm" />
@@ -86,7 +93,7 @@ export function buildCollaboratorsGroup({
                 size="icon"
                 className="size-7 shrink-0 text-chrome-ink-3 hover:text-chrome-danger"
                 onClick={() => { handleRemove(c.id); }}
-                aria-label={`Remove ${collaboratorLabel(c)}`}
+                aria-label={i18nextEditor.t("Remove {{name}}", { name: collaboratorLabel(c) })}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -98,15 +105,15 @@ export function buildCollaboratorsGroup({
       {/* Add by email */}
       <div className="flex flex-col gap-2 border-t border-chrome-line pt-3">
         <FieldRow
-          label="Add collaborator (email)"
+          label={i18nextEditor.t("Add collaborator (email)")}
           htmlFor="collab-email"
-          help="The email must belong to a registered user."
+          help={i18nextEditor.t("The email must belong to a registered user.")}
           action={
             <ChromeSegmented<CollaboratorRole>
-              options={ROLE_OPTIONS}
+              options={ROLE_OPTIONS.map((opt) => ({ ...opt, label: i18nextEditor.t(opt.label) }))}
               value={newRole}
               onChange={setNewRole}
-              ariaLabel="Role for new collaborator"
+              ariaLabel={i18nextEditor.t("Role for new collaborator")}
             />
           }
         >
@@ -118,7 +125,7 @@ export function buildCollaboratorsGroup({
             onKeyDown={(e) => {
               if (e.key === "Enter") { e.preventDefault(); handleAdd(); }
             }}
-            placeholder="teammate@example.com"
+            placeholder={i18nextEditor.t("teammate@example.com")}
             autoComplete="off"
           />
         </FieldRow>
@@ -130,7 +137,7 @@ export function buildCollaboratorsGroup({
           onClick={handleAdd}
         >
           {adding && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          Add collaborator
+          {i18nextEditor.t("Add collaborator")}
         </Button>
       </div>
     </PanelGroup>

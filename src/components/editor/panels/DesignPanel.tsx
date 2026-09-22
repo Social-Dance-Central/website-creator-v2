@@ -9,6 +9,8 @@
 
 import { useState } from "react";
 import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { i18nextEditor } from "@/i18n/i18n";
 import { cn } from "@/lib/utils";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -57,9 +59,9 @@ const SECTION_ANIMATION_LABELS: Record<string, string> = {
 /** e.g. "Fade Up · normal", or "None" when animations are switched off. */
 function animationSummary(page: Page): string {
   const style = page.animation_style ?? "normal";
-  if (style === "none") return "None";
+  if (style === "none") return i18nextEditor.t("None");
   const entrance = SECTION_ANIMATION_LABELS[page.section_animation_type ?? "fade-up"] ?? "Fade Up";
-  return `${entrance} · ${style}`;
+  return `${i18nextEditor.t(entrance)} · ${style}`;
 }
 
 /** e.g. "Large · shadow" — card corner radius + effect kind (mirrors EffectsEditor). */
@@ -88,6 +90,7 @@ function buttonStyleSummary(page: Page): string {
 }
 
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
+  const { t } = useTranslation("editor");
   const [pendingPreset, setPendingPreset] = useState<ColorPreset | null>(null);
 
   const applyPreset = (preset: ColorPreset) => {
@@ -113,14 +116,14 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
     <>
     <PanelList scope="branding" toolbar>
       <PanelGroup
-        title="Brand"
+        title={t("Brand")}
         icon={ImageIcon}
-        summary={page.logo ? "Logo set" : "No logo"}
+        summary={page.logo ? t("Logo set") : t("No logo")}
       >
         <BrandMediaEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title="Colour presets" icon={Paintbrush} summary={presetSummary(page)}>
+      <PanelGroup title={t("Colour presets")} icon={Paintbrush} summary={presetSummary(page)}>
         <div className="grid grid-cols-2 gap-2">
           {COLOR_PRESETS.map((preset) => {
             const isActive =
@@ -160,7 +163,7 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
                     </span>
                   )}
                 </div>
-                <p className="truncate text-[12px] font-semibold text-chrome-ink">{preset.name}</p>
+                <p className="truncate text-[12px] font-semibold text-chrome-ink">{t(preset.name)}</p>
               </button>
             );
           })}
@@ -173,27 +176,27 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
           }}
           className="self-start text-[11px] font-medium text-chrome-ink-3 underline-offset-2 hover:text-chrome-accent hover:underline"
         >
-          Reset to default colours
+          {t("Reset to default colours")}
         </button>
       </PanelGroup>
 
-      <PanelGroup title="Colours" icon={Palette} summary={colourSummary(page)}>
+      <PanelGroup title={t("Colours")} icon={Palette} summary={colourSummary(page)}>
         <ColorsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title="Typography" icon={Type} summary={typographySummary(page)}>
+      <PanelGroup title={t("Typography")} icon={Type} summary={typographySummary(page)}>
         <TypographyEditor page={page} storeApi={storeApi} hideHeading />
       </PanelGroup>
 
-      <PanelGroup title="Animations" icon={Sparkles} summary={animationSummary(page)}>
+      <PanelGroup title={t("Animations")} icon={Sparkles} summary={animationSummary(page)}>
         <AnimationEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title="Card effects" icon={Square} summary={cardEffectSummary(page)}>
+      <PanelGroup title={t("Card effects")} icon={Square} summary={cardEffectSummary(page)}>
         <EffectsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
-      <PanelGroup title="Button effects" icon={MousePointerClick} summary={buttonStyleSummary(page)}>
+      <PanelGroup title={t("Button effects")} icon={MousePointerClick} summary={buttonStyleSummary(page)}>
         <ButtonEffectsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
     </PanelList>
@@ -201,18 +204,19 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
     <AlertDialog open={pendingPreset !== null} onOpenChange={(o) => { if (!o) setPendingPreset(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Apply the {pendingPreset?.name} preset?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("Apply the {{name}} preset?", { name: pendingPreset ? t(pendingPreset.name) : "" })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            You’ve customised some colours. Applying this preset overwrites them with its
-            palette — you can re-adjust individual colours afterwards.
+            {t("You’ve customised some colours. Applying this preset overwrites them with its palette — you can re-adjust individual colours afterwards.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => { if (pendingPreset) applyPreset(pendingPreset); setPendingPreset(null); }}
           >
-            Apply preset
+            {t("Apply preset")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

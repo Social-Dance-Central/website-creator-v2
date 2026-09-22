@@ -4,11 +4,17 @@
  * metadata table used across the Pages tab's row, detail and add-dialog views.
  */
 import { FileText, ChevronRight, EyeOff, ExternalLink } from "lucide-react";
+import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
 import { MAX_DEPTH } from "@/lib/editor/page-tree";
 import type { EditorStoreApi } from "@/store";
 import type { Section } from "@/types";
+
+// KIND_META.label values are the CANONICAL English source strings for the
+// page-node kinds (rendered dynamically via i18nextEditor.t(kindLabel) at each
+// call site below) — register these exact literals centrally: "Sub-page",
+// "Submenu", "Hidden page", "External link".
 
 export const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileText }> = {
   page: { label: "Sub-page", icon: FileText },
@@ -30,15 +36,18 @@ export function levelTileFor(depth: number): { bg: string; ink: string } {
 export function pageRowPresentation(node: Section, attachedCount: number) {
   const kind = pageNodeKind(node);
   const { label: kindLabel, icon } = KIND_META[kind];
+  const kindLabelT = i18nextEditor.t(kindLabel);
   const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
   if (kind === "external") {
     // External links hold no sections and own no route — surface their destination.
     const url = (node.content as { external_url?: string }).external_url ?? "";
-    const meta = url ? `${kindLabel} · ${url}` : kindLabel;
-    return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
+    const meta = url ? `${kindLabelT} · ${url}` : kindLabelT;
+    return { kind, kindLabel: kindLabelT, icon, hasUrl, meta, title: node.label || kindLabelT };
   }
-  const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
-  return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
+  // TODO(i18n): plural — pluralize() (src/lib/editor/format.ts) returns an
+  // untranslated English count phrase (e.g. "3 sections"); out of scope here.
+  const meta = `${kindLabelT}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
+  return { kind, kindLabel: kindLabelT, icon, hasUrl, meta, title: node.label || kindLabelT };
 }
 
 // Move a page node to the top/bottom of the full section array (= nav order).

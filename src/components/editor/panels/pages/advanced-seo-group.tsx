@@ -8,6 +8,7 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertCircle } from "lucide-react";
+import { i18nextEditor } from "@/i18n/i18n";
 import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { advancedSeoSummary } from "@/lib/editor/panel-summaries";
@@ -30,51 +31,52 @@ export function buildAdvancedSeoGroup({
   content: Record<string, unknown>;
   nodeLabel: string;
 }) {
+  const t = i18nextEditor.t.bind(i18nextEditor);
   return (
     <PanelGroup
       key="advanced-seo"
-      title="Advanced SEO"
+      title={t("Advanced SEO")}
       summary={advancedSeoSummary(advancedSeoEnabled)}
       toggle={{
         checked: advancedSeoEnabled,
         onChange: (v) => { updateContent({ advanced_seo: v }); },
-        label: "Enable advanced SEO",
+        label: t("Enable advanced SEO"),
       }}
     >
       <div>
-        <PanelFieldLabel>Page title</PanelFieldLabel>
+        <PanelFieldLabel>{t("Page title")}</PanelFieldLabel>
         <Input
           value={seoTitle}
           onChange={(e) => { setSeo("seo_title", e.target.value); }}
-          placeholder={nodeLabel || "This page's title"}
+          placeholder={nodeLabel || t("This page's title")}
           maxLength={60}
           className="h-9"
         />
         <p className="mt-1 text-[11px] text-chrome-ink-3">
-          {seoTitle.length}/60 chars • Recommended: 50–60
+          {t("{{count}}/60 chars • Recommended: 50–60", { count: seoTitle.length })}
         </p>
       </div>
       <div>
-        <PanelFieldLabel>Meta description</PanelFieldLabel>
+        <PanelFieldLabel>{t("Meta description")}</PanelFieldLabel>
         <Textarea
           value={seoDescription}
           onChange={(e) => { setSeo("seo_description", e.target.value); }}
-          placeholder="Describe this page in 1–2 sentences"
+          placeholder={t("Describe this page in 1–2 sentences")}
           maxLength={160}
           rows={3}
         />
         <p className="mt-1 text-[11px] text-chrome-ink-3">
-          {seoDescription.length}/160 chars • Recommended: 150–160
+          {t("{{count}}/160 chars • Recommended: 150–160", { count: seoDescription.length })}
         </p>
       </div>
       <ChromeSwitchRow
-        label="Hide from search engines"
-        help="Add a noindex tag and drop this page from the sitemap."
+        label={t("Hide from search engines")}
+        help={t("Add a noindex tag and drop this page from the sitemap.")}
         checked={content.noindex === true}
         onChange={(v) => { updateContent({ noindex: v }); }}
       />
       <div>
-        <PanelFieldLabel>Canonical URL</PanelFieldLabel>
+        <PanelFieldLabel>{t("Canonical URL")}</PanelFieldLabel>
         <Input
           value={(content.canonical_url as string | undefined) ?? ""}
           onChange={(e) => { updateContent({ canonical_url: e.target.value }); }}
@@ -82,16 +84,14 @@ export function buildAdvancedSeoGroup({
           className="h-9"
         />
         <p className="mt-1 text-[11px] text-chrome-ink-3">
-          Overrides the site-wide canonical for this page only. Enter the full
-          absolute URL (it may point to another domain). Leave blank to use your
-          site's default.
+          {t("Overrides the site-wide canonical for this page only. Enter the full absolute URL (it may point to another domain). Leave blank to use your site's default.")}
         </p>
         {typeof content.canonical_url === "string" &&
           content.canonical_url.trim() !== "" &&
           !isValidCanonicalUrl(content.canonical_url) && (
             <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
               <AlertCircle className="h-3 w-3 shrink-0" />
-              Enter a full URL starting with http:// or https://
+              {t("Enter a full URL starting with http:// or https://")}
             </p>
           )}
       </div>

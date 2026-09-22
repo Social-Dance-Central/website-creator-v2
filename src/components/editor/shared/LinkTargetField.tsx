@@ -16,6 +16,7 @@
  * ("scroll" for section editors, "scroll-to-section" for CTA/Hero) — pass it via
  * `scrollType` so stored data stays byte-compatible (no migration).
  */
+import { useTranslation } from "react-i18next";
 import { sectionOwnsPageUrl, sectionRequiresValidSlug } from "@/lib/page-nodes";
 import { Input } from "@/components/ui/input";
 import {
@@ -66,6 +67,7 @@ export function LinkTargetField({
   idPrefix = "link",
   onChange,
 }: LinkTargetFieldProps) {
+  const { t } = useTranslation("editor");
   // Both scroll tokens mean "go to a page or section" — normalize for display.
   const isScroll = type === "scroll" || type === "scroll-to-section";
   const selectedType = isScroll ? scrollType : type === "" ? (allowNone ? NO_LINK : "url") : type;
@@ -99,31 +101,31 @@ export function LinkTargetField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {allowNone && <SelectItem value={NO_LINK}>No link</SelectItem>}
-          <SelectItem value="url">Open URL</SelectItem>
-          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-          <SelectItem value={scrollType}>Go to page or section</SelectItem>
+          {allowNone && <SelectItem value={NO_LINK}>{t("No link")}</SelectItem>}
+          <SelectItem value="url">{t("Open URL")}</SelectItem>
+          <SelectItem value="whatsapp">{t("WhatsApp")}</SelectItem>
+          <SelectItem value={scrollType}>{t("Go to page or section")}</SelectItem>
         </SelectContent>
       </Select>
 
       {selectedType === NO_LINK ? null : isScroll ? (
         <Select value={target} onValueChange={(v) => { onChange({ type, target: v ?? "" }); }}>
           <SelectTrigger id={targetId}>
-            <SelectValue placeholder="Select a page or section…">
+            <SelectValue placeholder={t("Select a page or section…")}>
               {(v) => {
                 // base-ui passes the raw value (a section id); resolve to its label.
                 const id = typeof v === "string" ? v : "";
-                return id ? labelFor(id) : "Select a page or section…";
+                return id ? labelFor(id) : t("Select a page or section…");
               }}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {pages.length === 0 && hiddenPages.length === 0 && others.length === 0 && (
-              <SelectItem value="__none__" disabled>No pages or sections</SelectItem>
+              <SelectItem value="__none__" disabled>{t("No pages or sections")}</SelectItem>
             )}
             {pages.length > 0 && (
               <SelectGroup>
-                <SelectLabel>Pages</SelectLabel>
+                <SelectLabel>{t("Pages")}</SelectLabel>
                 {pages.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.label || s.id}</SelectItem>
                 ))}
@@ -131,7 +133,7 @@ export function LinkTargetField({
             )}
             {hiddenPages.length > 0 && (
               <SelectGroup>
-                <SelectLabel>Hidden pages</SelectLabel>
+                <SelectLabel>{t("Hidden pages")}</SelectLabel>
                 {hiddenPages.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.label || s.id}</SelectItem>
                 ))}
@@ -139,7 +141,7 @@ export function LinkTargetField({
             )}
             {others.length > 0 && (
               <SelectGroup>
-                <SelectLabel>Sections</SelectLabel>
+                <SelectLabel>{t("Sections")}</SelectLabel>
                 {others.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.label || s.id}</SelectItem>
                 ))}
@@ -156,7 +158,7 @@ export function LinkTargetField({
             placeholder={selectedType === "whatsapp" ? "+1234567890" : "https://example.com or /page-slug"}
           />
           {selectedType === "whatsapp" && (
-            <p className="text-xs text-chrome-ink-3">Include country code</p>
+            <p className="text-xs text-chrome-ink-3">{t("Include country code")}</p>
           )}
         </>
       )}

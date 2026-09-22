@@ -6,6 +6,7 @@
  * title. Chrome-only tokens.
  */
 
+import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export function ChromeSearchField({
   className,
   autoFocus,
 }: ChromeSearchFieldProps) {
+  const { t } = useTranslation("editor");
   return (
     <div className={cn("relative min-w-0 flex-1", className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-chrome-ink-3" />
@@ -32,8 +34,8 @@ export function ChromeSearchField({
         autoFocus={autoFocus}
         value={value}
         onChange={(e) => { onChange(e.target.value); }}
-        placeholder={placeholder}
-        aria-label={placeholder}
+        placeholder={t(placeholder)}
+        aria-label={t(placeholder)}
         className="text-[13px]"
         // Inline height/left-padding beat the unlayered field-model rule in
         // chrome.css (height:34 + padding-inline:10); 36px reads a touch less

@@ -13,6 +13,7 @@
  */
 
 import { forwardRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
 import {
   CornerDownRight,
@@ -124,6 +125,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
   },
   ref,
 ) {
+  const { t } = useTranslation("editor");
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       if (e.currentTarget === e.target) {
@@ -178,7 +180,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
           {...dragHandleProps}
           onClick={(e) => { e.stopPropagation(); }}
           className="shrink-0 cursor-grab touch-none text-chrome-ink-3/60 hover:text-chrome-ink-3 active:cursor-grabbing"
-          title="Drag to reorder"
+          title={t("Drag to reorder")}
         >
           <GripVertical className="size-4" />
         </span>
@@ -216,7 +218,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
       </div>
       {off && (
         <span className="inline-flex h-[17px] shrink-0 items-center rounded-[5px] bg-chrome-surface-3 px-1.5 text-[9.5px] font-bold text-chrome-ink-2">
-          OFF
+          {t("OFF")}
         </span>
       )}
       {badge && (
@@ -237,8 +239,8 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
             onPreview();
           }}
           className="flex size-6 shrink-0 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent"
-          aria-label="Open in preview"
-          title="Open in preview"
+          aria-label={t("Open in preview")}
+          title={t("Open in preview")}
         >
           <ExternalLink className="size-3.5" />
         </button>
@@ -256,8 +258,8 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
                 onOutdent();
               }}
               className="flex size-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent disabled:pointer-events-none disabled:opacity-30"
-              aria-label="Outdent (move out one level)"
-              title="Move out one level"
+              aria-label={t("Outdent (move out one level)")}
+              title={t("Move out one level")}
             >
               <IndentDecrease className="size-3.5" />
             </button>
@@ -271,8 +273,8 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
                 onIndent();
               }}
               className="flex size-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent disabled:pointer-events-none disabled:opacity-30"
-              aria-label="Indent (nest one level deeper)"
-              title="Nest one level deeper"
+              aria-label={t("Indent (nest one level deeper)")}
+              title={t("Nest one level deeper")}
             >
               <IndentIncrease className="size-3.5" />
             </button>
@@ -287,7 +289,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
                 type="button"
                 onClick={(e) => { e.stopPropagation(); }}
                 className="flex size-6 shrink-0 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-ink"
-                aria-label="Actions"
+                aria-label={t("Actions")}
               >
                 <MoreHorizontal className="size-4" />
               </button>

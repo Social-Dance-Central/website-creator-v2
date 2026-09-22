@@ -9,6 +9,7 @@ import {
   pageNodeKind,
   type GroupedContent,
 } from "@/lib/page-nodes";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { Section } from "@/types";
 
 export interface GroupDef {
@@ -20,7 +21,7 @@ export interface GroupDef {
 
 export function buildGroups(allSections: Section[], grouped: GroupedContent): GroupDef[] {
   const groups: GroupDef[] = [
-    { key: "main", name: "Main page", sections: grouped.main },
+    { key: "main", name: i18nextEditor.t("Main page"), sections: grouped.main },
   ];
   // One group per sub-page and per hidden page (even with 0 sections, so a freshly
   // created page is visible and targetable). Submenus hold no page content of their
@@ -35,7 +36,7 @@ export function buildGroups(allSections: Section[], grouped: GroupedContent): Gr
     const slug = node.page_slug;
     let badge: string;
     if (kind === "hidden") {
-      badge = slug ? `HIDDEN /${slug}` : "HIDDEN";
+      badge = slug ? i18nextEditor.t("HIDDEN /{{slug}}", { slug }) : i18nextEditor.t("HIDDEN");
     } else {
       // Sub-pages need a URL to be routable; skip until one is set.
       if (slug === undefined || slug === "") continue;

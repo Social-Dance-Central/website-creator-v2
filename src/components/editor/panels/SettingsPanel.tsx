@@ -11,6 +11,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageEditor } from "./LanguageEditor";
 import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 
 interface SettingsPanelProps {
@@ -27,56 +28,58 @@ const SWITCHER_STYLE_LABEL: Record<string, string> = {
 };
 
 export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
+  const { t } = useTranslation("editor");
   const enabledLanguages = page.enabled_languages ?? ["en"];
   const defaultLanguage = page.default_language ?? "en";
   const defaultName = getLanguageByCode(defaultLanguage)?.name ?? defaultLanguage;
-  const languagesSummary = `${enabledLanguages.length.toString()} · ${defaultName} default`;
+  const languagesSummary = t("{{count}} · {{name}} default", {
+    count: enabledLanguages.length,
+    name: defaultName,
+  });
 
   const brandingOn = page.show_footer_branding !== false;
-  const brandingSummary = brandingOn ? "Badge shown" : "Hidden";
+  const brandingSummary = brandingOn ? t("Badge shown") : t("Hidden");
 
   const pickerEnabled = page.enable_language_picker === true;
   const switcherStyle = page.language_switcher_style ?? "dropdown";
   const switcherPosition = page.language_switcher_position ?? "navbar";
   // Safe: switcherStyle indexes a frozen literal map, not a mutable object.
-  // eslint-disable-next-line security/detect-object-injection
-  const styleLabel = SWITCHER_STYLE_LABEL[switcherStyle] ?? "Dropdown";
+  const styleLabel = t(SWITCHER_STYLE_LABEL[switcherStyle] ?? "Dropdown");
   const switcherSummary = pickerEnabled
     ? `${styleLabel} · ${switcherPosition.charAt(0).toUpperCase()}${switcherPosition.slice(1)}`
-    : "Off";
+    : t("Off");
 
   return (
     <PanelList scope="settings" toolbar>
-      <PanelGroup id="languages" title="Languages" summary={languagesSummary} icon={Languages}>
+      <PanelGroup id="languages" title={t("Languages")} summary={languagesSummary} icon={Languages}>
         <LanguageEditor page={page} updatePage={updatePage} />
       </PanelGroup>
 
       <PanelGroup
         id="branding"
-        title="Branding"
+        title={t("Branding")}
         summary={brandingSummary}
         icon={BadgeCheck}
         toggle={{
           checked: brandingOn,
           onChange: (v) => { updatePage({ show_footer_branding: v }); },
-          label: 'Show "Powered by Social Dance Central" badge',
+          label: t('Show "Powered by Social Dance Central" badge'),
         }}
       >
         <p className="text-[11px] text-chrome-ink-3">
-          Show the “Powered by Social Dance Central” badge in your site’s footer. Turn it
-          off to hide the badge on the published site.
+          {t("Show the “Powered by Social Dance Central” badge in your site’s footer. Turn it off to hide the badge on the published site.")}
         </p>
       </PanelGroup>
 
       <PanelGroup
         id="language-switcher"
-        title="Language Switcher"
+        title={t("Language Switcher")}
         summary={switcherSummary}
         icon={Globe}
         toggle={{
           checked: pickerEnabled,
           onChange: (v) => { updatePage({ enable_language_picker: v }); },
-          label: "Show language picker",
+          label: t("Show language picker"),
         }}
       >
         <LanguageSwitcherAppearance page={page} updatePage={updatePage} />

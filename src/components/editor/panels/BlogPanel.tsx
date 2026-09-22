@@ -52,6 +52,7 @@ import { deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 import { useUIStore } from "@/store/ui-store";
+import { useTranslation } from "react-i18next";
 import type { BlogPost } from "@/types";
 
 interface BlogPanelProps {
@@ -135,6 +136,7 @@ function BlogPostDetail({
   onSaved: (post: BlogPost) => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation("editor");
   const [form, setForm] = useState<FormData>(
     initialPost ? postToForm(initialPost) : emptyForm(),
   );
@@ -177,30 +179,32 @@ function BlogPostDetail({
     setSaving(false);
 
     if (ok) {
-      toast.success(post.published ? "Post saved & published" : "Post saved");
+      toast.success(post.published ? t("Post saved & published") : t("Post saved"));
       onSaved(post);
     } else {
       logger.error("BlogPanel: save failed", { postId: post.id });
-      toast.error("Failed to save post. Please try again.");
+      toast.error(t("Failed to save post. Please try again."));
     }
   };
 
   // Inline group summaries (never empty).
   const tagsList = form.tags
     .split(",")
-    .map((t) => t.trim())
+    .map((tag) => tag.trim())
     .filter(Boolean);
   const wordCount = form.content
     .replace(/<[^>]*>/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
-  const postSummary = form.title.trim() || (wordCount > 0 ? `${wordCount.toString()} words` : "Empty");
-  const imageSummary = form.featured_image ? "Set" : "None";
+  // TODO(i18n): plural — "{{count}} words" has no singular form.
+  const postSummary = form.title.trim() || (wordCount > 0 ? t("{{count}} words", { count: wordCount }) : t("Empty"));
+  const imageSummary = form.featured_image ? t("Set") : t("None");
   const metaSummary =
     form.author.trim() ||
-    pluralize(tagsList.length, "tag", { zero: "None" });
-  const seoSummary = form.seo_title || form.seo_description || form.focus_keyword ? "Set" : "Off";
+    // TODO(i18n): plural — pluralize() concatenates a raw English noun.
+    pluralize(tagsList.length, "tag", { zero: t("None") });
+  const seoSummary = form.seo_title || form.seo_description || form.focus_keyword ? t("Set") : t("Off");
 
   return (
     <div className="flex flex-col">
@@ -210,7 +214,7 @@ function BlogPostDetail({
           className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All posts
+          {t("All posts")}
         </button>
         {/* Icon + title header — matches the Pages/Sections detail views. */}
         <div className="mt-2 flex items-center gap-2.5">
@@ -219,7 +223,7 @@ function BlogPostDetail({
           </span>
           <div className="flex h-8 flex-1 items-center truncate text-[14px] font-bold text-chrome-ink">
             {form.title.trim() || (
-              <span className="font-medium text-chrome-ink-3">Untitled post</span>
+              <span className="font-medium text-chrome-ink-3">{t("Untitled post")}</span>
             )}
           </div>
         </div>
@@ -234,13 +238,13 @@ function BlogPostDetail({
                 : "bg-chrome-surface-3 text-chrome-ink-2",
             )}
           >
-            {form.published ? "Live" : "Draft"}
+            {form.published ? t("Live") : t("Draft")}
           </span>
           <div className="flex-1" />
           <Switch
             checked={form.published}
             onCheckedChange={(v) => { set("published", v); }}
-            aria-label="Published"
+            aria-label={t("Published")}
             className="shrink-0"
           />
           <Button
@@ -249,129 +253,129 @@ function BlogPostDetail({
             onClick={() => { void handleSave(); }}
           >
             <Save className="mr-1 h-4 w-4" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("Saving...") : t("Save")}
           </Button>
         </div>
       </div>
 
       <div className="mt-3 px-1 pb-6">
         <PanelList scope="blog-detail">
-          <PanelGroup title="Post" summary={postSummary} icon={FileText}>
+          <PanelGroup title={t("Post")} summary={postSummary} icon={FileText}>
             <div>
-              <PanelFieldLabel>Title</PanelFieldLabel>
+              <PanelFieldLabel>{t("Title")}</PanelFieldLabel>
               <Input
                 value={form.title}
                 onChange={(e) => { set("title", e.target.value); }}
-                placeholder="Post title"
+                placeholder={t("Post title")}
                 className="h-9"
               />
             </div>
             <div>
-              <PanelFieldLabel>Slug</PanelFieldLabel>
+              <PanelFieldLabel>{t("Slug")}</PanelFieldLabel>
               <Input
                 value={form.slug}
                 onChange={(e) => { set("slug", e.target.value); }}
-                placeholder={generateSlug(form.title) || "auto-generated-from-title"}
+                placeholder={generateSlug(form.title) || t("auto-generated-from-title")}
                 className="h-9"
               />
             </div>
             <div>
-              <PanelFieldLabel>Excerpt</PanelFieldLabel>
+              <PanelFieldLabel>{t("Excerpt")}</PanelFieldLabel>
               <Textarea
                 value={form.excerpt}
                 onChange={(e) => { set("excerpt", e.target.value); }}
-                placeholder="Brief description for previews..."
+                placeholder={t("Brief description for previews...")}
                 rows={2}
               />
             </div>
             <div>
-              <PanelFieldLabel>Content</PanelFieldLabel>
+              <PanelFieldLabel>{t("Content")}</PanelFieldLabel>
               <RichTextEditor
                 content={form.content}
                 onChange={(html) => { set("content", html); }}
-                placeholder="Write your post content..."
+                placeholder={t("Write your post content...")}
                 minHeight="220px"
                 pageId={pageId}
               />
             </div>
           </PanelGroup>
 
-          <PanelGroup title="Featured image" summary={imageSummary} icon={ImageIcon}>
+          <PanelGroup title={t("Featured image")} summary={imageSummary} icon={ImageIcon}>
             <ImageUpload
-              label="Featured image"
+              label={t("Featured image")}
               value={form.featured_image ?? ""}
               onChange={(url) => { set("featured_image", url); }}
               pageId={pageId}
             />
             <div>
-              <PanelFieldLabel>Featured image alt text</PanelFieldLabel>
+              <PanelFieldLabel>{t("Featured image alt text")}</PanelFieldLabel>
               <Input
                 value={form.featured_image_alt ?? ""}
                 onChange={(e) => { set("featured_image_alt", e.target.value); }}
-                placeholder="Describe the image for accessibility"
+                placeholder={t("Describe the image for accessibility")}
                 className="h-9"
               />
             </div>
           </PanelGroup>
 
-          <PanelGroup title="Meta" summary={metaSummary} icon={Tags}>
+          <PanelGroup title={t("Meta")} summary={metaSummary} icon={Tags}>
             <div>
-              <PanelFieldLabel>Author</PanelFieldLabel>
+              <PanelFieldLabel>{t("Author")}</PanelFieldLabel>
               <Input
                 value={form.author}
                 onChange={(e) => { set("author", e.target.value); }}
-                placeholder="Author name"
+                placeholder={t("Author name")}
                 className="h-9"
               />
             </div>
             <div>
-              <PanelFieldLabel>Tags (comma-separated)</PanelFieldLabel>
+              <PanelFieldLabel>{t("Tags (comma-separated)")}</PanelFieldLabel>
               <Input
                 value={form.tags}
                 onChange={(e) => { set("tags", e.target.value); }}
-                placeholder="news, updates, events"
+                placeholder={t("news, updates, events")}
                 className="h-9"
               />
             </div>
           </PanelGroup>
 
-          <PanelGroup title="SEO" summary={seoSummary} icon={Search}>
+          <PanelGroup title={t("SEO")} summary={seoSummary} icon={Search}>
             <div>
-              <PanelFieldLabel>SEO title</PanelFieldLabel>
+              <PanelFieldLabel>{t("SEO title")}</PanelFieldLabel>
               <Input
                 value={form.seo_title ?? ""}
                 onChange={(e) => { set("seo_title", e.target.value); }}
-                placeholder={form.title || "Custom title for search results"}
+                placeholder={form.title || t("Custom title for search results")}
                 maxLength={60}
                 className="h-9"
               />
               <p className="mt-1 text-[11px] text-chrome-ink-3">
-                {(form.seo_title ?? "").length}/60 chars • Leave blank to use post title
+                {t("{{count}}/60 chars • Leave blank to use post title", { count: (form.seo_title ?? "").length })}
               </p>
             </div>
             <div>
-              <PanelFieldLabel>Meta description</PanelFieldLabel>
+              <PanelFieldLabel>{t("Meta description")}</PanelFieldLabel>
               <Textarea
                 value={form.seo_description ?? ""}
                 onChange={(e) => { set("seo_description", e.target.value); }}
-                placeholder="Compelling description for search results"
+                placeholder={t("Compelling description for search results")}
                 maxLength={160}
                 rows={2}
               />
               <p className="mt-1 text-[11px] text-chrome-ink-3">
-                {(form.seo_description ?? "").length}/160 chars • Leave blank to use excerpt
+                {t("{{count}}/160 chars • Leave blank to use excerpt", { count: (form.seo_description ?? "").length })}
               </p>
             </div>
             <div>
-              <PanelFieldLabel>Focus keyword</PanelFieldLabel>
+              <PanelFieldLabel>{t("Focus keyword")}</PanelFieldLabel>
               <Input
                 value={form.focus_keyword ?? ""}
                 onChange={(e) => { set("focus_keyword", e.target.value); }}
-                placeholder="e.g., salsa dancing tips"
+                placeholder={t("e.g., salsa dancing tips")}
                 className="h-9"
               />
               <p className="mt-1 text-[11px] text-chrome-ink-3">
-                The main keyword you want this post to rank for
+                {t("The main keyword you want this post to rank for")}
               </p>
             </div>
           </PanelGroup>
@@ -384,6 +388,7 @@ function BlogPostDetail({
 // ── Main BlogPanel ────────────────────────────────────────────────────────────
 
 export function BlogPanel({ pageId }: BlogPanelProps) {
+  const { t } = useTranslation("editor");
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -395,9 +400,9 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     setLoading(true);
     setLoadError(null);
     try { setPosts(await fetchEditorPosts(pageId)); }
-    catch { setLoadError("Could not load blog posts. Please try again."); }
+    catch { setLoadError(t("Could not load blog posts. Please try again.")); }
     finally { setLoading(false); }
-  }, [pageId]);
+  }, [pageId, t]);
 
   useEffect(() => {
     void loadPosts();
@@ -413,24 +418,24 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     if (ok) {
       void invalidateEditorData();
       setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)));
-      toast.success(updated.published ? "Post published" : "Post unpublished");
+      toast.success(updated.published ? t("Post published") : t("Post unpublished"));
     } else {
       logger.error("Failed to toggle publish", { postId: post.id });
-      toast.error("Failed to update post. Please try again.");
+      toast.error(t("Failed to update post. Please try again."));
     }
-  }, []);
+  }, [t]);
 
   const handleDelete = useCallback(async (postId: string) => {
     const ok = await deleteBlogPost(postId);
     if (ok) {
       void invalidateEditorData();
       setPosts((prev) => prev.filter((p) => p.id !== postId));
-      toast.success("Post deleted");
+      toast.success(t("Post deleted"));
     } else {
       logger.error("Failed to delete blog post", { postId });
-      toast.error("Failed to delete post. Please try again.");
+      toast.error(t("Failed to delete post. Please try again."));
     }
-  }, []);
+  }, [t]);
 
   const handleSaved = useCallback((saved: BlogPost) => {
     void invalidateEditorData();
@@ -456,7 +461,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     ? posts.filter((p) => (p.title || "").toLowerCase().includes(q))
     : posts;
 
-  if (loadError) return <div role="alert" className="p-4 text-sm">{loadError} <Button variant="outline" onClick={() => { void loadPosts(); }}>Try again</Button></div>;
+  if (loadError) return <div role="alert" className="p-4 text-sm">{loadError} <Button variant="outline" onClick={() => { void loadPosts(); }}>{t("Try again")}</Button></div>;
 
   if (editingPost !== null) {
     const initial = editingPost === "new" ? undefined : editingPost;
@@ -482,40 +487,38 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <h3 className="text-[15px] font-bold text-chrome-ink">Blog Posts</h3>
+        <h3 className="text-[15px] font-bold text-chrome-ink">{t("Blog Posts")}</h3>
         <span className="rounded-full bg-chrome-surface-3 px-2 py-0.5 text-[11px] font-semibold text-chrome-ink-2">
           {posts.length}
         </span>
         <div className="flex-1" />
         <Button size="sm" onClick={openNew}>
           <Plus className="mr-1 h-4 w-4" />
-          New Post
+          {t("New Post")}
         </Button>
       </div>
 
       <p className="mt-3 text-[11.5px] text-chrome-ink-3">
-        To design your blog homepage, open or create a page in Pages with Page URL set to blog.
-        Its Advanced SEO controls the homepage title and description. Click Preview on that page,
-        then open Sections and add a Blog section to customize the article list.
+        {t("To design your blog homepage, open or create a page in Pages with Page URL set to blog. Its Advanced SEO controls the homepage title and description. Click Preview on that page, then open Sections and add a Blog section to customize the article list.")}
       </p>
       <Button variant="secondary" size="sm" className="mt-2 self-start"
         onClick={() => { useUIStore.getState().setActiveTab("pages"); }}>
-        Go to Pages
+        {t("Go to Pages")}
       </Button>
 
       {posts.length > 0 && (
         <div className="mt-3 flex">
-          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search posts by title" />
+          <ChromeSearchField value={query} onChange={setQuery} placeholder={t("Search posts by title")} />
         </div>
       )}
 
       {posts.length === 0 ? (
         <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
-          <p className="text-sm text-chrome-ink-3">No posts yet. Create your first post!</p>
+          <p className="text-sm text-chrome-ink-3">{t("No posts yet. Create your first post!")}</p>
         </div>
       ) : filteredPosts.length === 0 ? (
         <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
-          <p className="text-sm text-chrome-ink-3">No posts match “{query}”.</p>
+          <p className="text-sm text-chrome-ink-3">{t("No posts match “{{query}}”.", { query })}</p>
         </div>
       ) : (
         <div className="mt-3 flex flex-col gap-0.5">
@@ -524,13 +527,13 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
               key={post.id}
               icon={Newspaper}
               thumbnail={post.featured_image ?? undefined}
-              title={post.title || "Untitled post"}
+              title={post.title || t("Untitled post")}
               meta={postRowMeta(post)}
               hideGrip
               badge={
                 post.published
-                  ? { label: "LIVE", tone: "success" }
-                  : { label: "DRAFT", tone: "neutral" }
+                  ? { label: t("LIVE"), tone: "success" }
+                  : { label: t("DRAFT"), tone: "neutral" }
               }
               onSelect={() => { setEditingPost(post); }}
               menu={
@@ -539,7 +542,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
                     icon={post.published ? EyeOff : Eye}
                     onClick={() => { void handleTogglePublish(post); }}
                   >
-                    {post.published ? "Unpublish" : "Publish"}
+                    {post.published ? t("Unpublish") : t("Publish")}
                   </ObjectRowMenuItem>
                   <div className="my-1 h-px bg-chrome-line" />
                   <ObjectRowMenuItem
@@ -547,7 +550,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
                     destructive
                     onClick={() => { setDeleteTarget(post); }}
                   >
-                    Delete
+                    {t("Delete")}
                   </ObjectRowMenuItem>
                 </>
               }
@@ -562,13 +565,13 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Post?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete Post?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete &ldquo;{deleteTarget?.title}&rdquo;. This action cannot be undone.
+              {t("This will permanently delete “{{title}}”. This action cannot be undone.", { title: deleteTarget?.title ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 const id = deleteTarget?.id;
@@ -576,7 +579,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
                 if (id) void handleDelete(id);
               }}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

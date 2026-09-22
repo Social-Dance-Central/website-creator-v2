@@ -38,6 +38,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { SECTION_TYPES, SECTION_TYPE } from "@/constants/section-types";
+import { i18nextEditor } from "@/i18n/i18n";
 
 /** Every `icon` string declared by SECTION_TYPES. */
 export type SectionIconName = (typeof SECTION_TYPES)[number]["icon"];
@@ -79,6 +80,7 @@ export function getSectionTypeIcon(type: string): LucideIcon {
 }
 
 export function getSectionTypeLabel(type: string): string {
-  if (type === SECTION_TYPE.METADATA) return "Page";
-  return SECTION_TYPES.find((s) => s.value === type)?.label ?? type;
+  if (type === SECTION_TYPE.METADATA) return i18nextEditor.t("Page");
+  const label = SECTION_TYPES.find((s) => s.value === type)?.label;
+  return label ? i18nextEditor.t(label) : type;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AttributeItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,12 +10,6 @@ import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Plus, X, ExternalLink } from "lucide-react";
 import { getIconComponent } from "@/components/editor/shared/iconUtils";
 import { IconPicker } from "@/components/editor/shared/IconPicker";
-
-const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
 
 interface AttributesEditorProps {
   sectionId: string;
@@ -32,6 +27,12 @@ function normalizeAttributes(raw: unknown): AttributeItem[] {
 }
 
 export default function AttributesEditor({ content, onContentChange }: AttributesEditorProps) {
+  const { t } = useTranslation("editor");
+  const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
   const [inputValue, setInputValue] = useState("");
   const [urlValue, setUrlValue] = useState("");
   const [selectedIcon, setSelectedIcon] = useState("check");
@@ -73,16 +74,16 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Alignment">
+      <FieldRow label={t("Alignment")}>
         <ChromeSegmented
-          ariaLabel="Alignment"
+          ariaLabel={t("Alignment")}
           value={alignment}
           onChange={(v) => { onContentChange({ alignment: v }); }}
           options={ALIGNMENT_OPTIONS}
         />
       </FieldRow>
 
-      <FieldRow label="Feature attributes">
+      <FieldRow label={t("Feature attributes")}>
         <div className="space-y-2">
           <div className="flex gap-2">
             <Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
@@ -104,7 +105,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
               value={inputValue}
               onChange={(e) => { setInputValue(e.target.value); }}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addAttribute(); } }}
-              placeholder="e.g., Wheelchair Accessible"
+              placeholder={t("e.g., Wheelchair Accessible")}
               className="flex-1"
             />
             <Button type="button" onClick={addAttribute} size="sm" variant="outline">
@@ -114,7 +115,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
           <Input
             value={urlValue}
             onChange={(e) => { setUrlValue(e.target.value); }}
-            placeholder="Link URL (optional)"
+            placeholder={t("Link URL (optional)")}
             className="text-sm"
           />
         </div>
@@ -149,14 +150,14 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
                       <button
                         type="button"
                         className={`transition-colors ${attr.url ? "text-chrome-accent" : "text-chrome-ink-3 hover:text-chrome-accent"}`}
-                        title={attr.url ?? "Add link"}
+                        title={attr.url ?? t("Add link")}
                       />
                     }
                   >
                     <ExternalLink className="h-3 w-3" />
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-3" align="start">
-                    <FieldRow label="Link URL (optional)">
+                    <FieldRow label={t("Link URL (optional)")}>
                       <Input
                         defaultValue={attr.url ?? ""}
                         placeholder="https://example.com"

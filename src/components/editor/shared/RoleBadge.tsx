@@ -17,6 +17,7 @@
  * [data-editor], never exported).
  */
 
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -72,10 +73,13 @@ const dotTone: Record<Role, string> = {
 };
 
 export function RoleBadge({ role, size = "md", isSelf, className }: RoleBadgeProps) {
-  const label = ROLE_LABEL[role];
+  const { t } = useTranslation("editor");
+  const label = t(ROLE_LABEL[role]);
   // The dot is decorative — the label carries the meaning — so it's aria-hidden
   // and the whole chip gets an explicit accessible name that includes "role".
-  const accessibleName = isSelf ? `${label} role, your role` : `${label} role`;
+  const accessibleName = isSelf
+    ? t("{{label}} role, your role", { label })
+    : t("{{label}} role", { label });
   return (
     <span
       data-slot="role-badge"

@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from "react";
 import { Children } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -73,6 +74,7 @@ export function PanelList({
   className,
   children,
 }: PanelListProps) {
+  const { t } = useTranslation("editor");
   const openKey = `editor:panel:${scope}:open`;
   const filterKey = `editor:panel:${scope}:filter`;
 
@@ -164,8 +166,8 @@ export function PanelList({
             <Input
               value={filter}
               onChange={(e) => { updateFilter(e.target.value); }}
-              placeholder="Filter settings"
-              aria-label="Filter settings"
+              placeholder={t("Filter settings")}
+              aria-label={t("Filter settings")}
               className="text-[13px]"
               // Inline height/left-padding beat the unlayered field-model rule in
               // chrome.css (which forces height:34 + padding-inline:10, clobbering
@@ -177,8 +179,8 @@ export function PanelList({
           <button
             type="button"
             onClick={() => { setOpen(anyOpen ? null : (groups[0]?.id ?? null)); }}
-            aria-label={anyOpen ? "Collapse all" : "Expand first"}
-            title={anyOpen ? "Collapse all" : "Expand first"}
+            aria-label={anyOpen ? t("Collapse all") : t("Expand first")}
+            title={anyOpen ? t("Collapse all") : t("Expand first")}
             className="flex size-9 shrink-0 items-center justify-center rounded-chrome-sm border border-chrome-secondary-line bg-chrome-secondary text-chrome-ink-2 outline-none hover:bg-chrome-secondary-hover focus-visible:ring-3 focus-visible:ring-chrome-ring"
           >
             {anyOpen ? (

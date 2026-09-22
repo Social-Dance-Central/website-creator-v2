@@ -7,6 +7,7 @@
  * are undoable with Ctrl+Z. Base UI's AlertDialog portals to <body>, so this stays
  * independent of the kebab Popover's lifecycle (no fragile trigger-nested-in-popover).
  */
+import { useTranslation } from "react-i18next";
 import { pluralize } from "@/lib/editor/format";
 import {
   AlertDialog,
@@ -32,15 +33,17 @@ export function PageDeleteDialog({
   attachedCount: number;
   onDelete: (deleteSections: boolean) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete “{label}”?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Delete “{{label}}”?", { label })}</AlertDialogTitle>
           <AlertDialogDescription>
             {attachedCount > 0
-              ? `This page has ${pluralize(attachedCount, "assigned section")}. Choose what to do with them. You can undo with Ctrl+Z.`
-              : "The page will be removed. You can undo with Ctrl+Z."}
+              // TODO(i18n): plural — pluralize() returns an untranslated English count phrase.
+              ? t("This page has {{count}}. Choose what to do with them. You can undo with Ctrl+Z.", { count: pluralize(attachedCount, "assigned section") })
+              : t("The page will be removed. You can undo with Ctrl+Z.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {/* Full-width stacked actions: the labels are long, so a row would
@@ -51,16 +54,16 @@ export function PageDeleteDialog({
               className="w-full"
               onClick={() => { onDelete(false); }}
             >
-              Move sections to Main
+              {t("Move sections to Main")}
             </AlertDialogAction>
           )}
           <AlertDialogAction
             onClick={() => { onDelete(true); }}
             className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {attachedCount > 0 ? "Delete page + sections" : "Delete page"}
+            {attachedCount > 0 ? t("Delete page + sections") : t("Delete page")}
           </AlertDialogAction>
-          <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="w-full">{t("Cancel")}</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -9,6 +9,7 @@
  */
 
 import type { Page, Section } from "@/types";
+import { i18nextEditor } from "@/i18n/i18n";
 import { COLOR_PRESETS } from "@/lib/editor/color-presets";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
 import { getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
@@ -59,8 +60,11 @@ export function colourSummary(page: Page): string {
   }).length;
   const count = COLOUR_FIELD_COUNT.toString();
   return overridden === 0
-    ? `${count} fields`
-    : `${count} fields · ${overridden.toString()} overridden`;
+    ? i18nextEditor.t("{{count}} fields", { count })
+    : i18nextEditor.t("{{count}} fields · {{overridden}} overridden", {
+        count,
+        overridden: overridden.toString(),
+      });
 }
 
 /** The active font pairing, e.g. "Outfit + Inter". */
@@ -75,12 +79,15 @@ export function presetSummary(page: Page): string {
       page.color_primary === t.colors.color_primary &&
       page.color_background === t.colors.color_background,
   );
-  return `${active?.name ?? "Custom"} · ${COLOR_PRESETS.length.toString()} presets`;
+  return i18nextEditor.t("{{name}} · {{count}} presets", {
+    name: active ? i18nextEditor.t(active.name) : i18nextEditor.t("Custom"),
+    count: COLOR_PRESETS.length.toString(),
+  });
 }
 
 /** GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. */
 export function githubSummary(page: Page): string {
-  return page.github_repo_name ? page.github_repo_name : "Not set";
+  return page.github_repo_name ? page.github_repo_name : i18nextEditor.t("Not set");
 }
 
 /**
@@ -88,19 +95,19 @@ export function githubSummary(page: Page): string {
  * depend on the cookie banner. Renders the dependency when the banner is off.
  */
 export function consentDependentSummary(page: Page, enabled: boolean): string {
-  if (page.cookie_consent_enabled === false) return "Needs cookie banner";
-  return enabled ? "On" : "Off";
+  if (page.cookie_consent_enabled === false) return i18nextEditor.t("Needs cookie banner");
+  return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
 }
 
 /** "4 assigned" / "1 assigned" / "None". */
 export function assignedSectionsSummary(count: number): string {
-  if (count <= 0) return "None";
-  return `${count.toString()} assigned`;
+  if (count <= 0) return i18nextEditor.t("None");
+  return i18nextEditor.t("{{count}} assigned", { count: count.toString() });
 }
 
 /** A plain on/off summary, falling back to "Off". */
 export function onOffSummary(enabled: boolean | undefined): string {
-  return enabled ? "On" : "Off";
+  return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
 }
 
 /** Fallback labels for a page node with no URL slug — matches PagesPanel's KIND_META. */
@@ -117,16 +124,16 @@ export function pageSettingsSummary(node: Section): string {
   const kind = pageNodeKind(node);
   if (kind === "external") {
     const url = (node.content as { external_url?: string }).external_url ?? "";
-    return url || PAGE_KIND_LABEL.external;
+    return url || i18nextEditor.t(PAGE_KIND_LABEL.external);
   }
   const hasUrl = kind === "page" || kind === "hidden";
   if (hasUrl && node.page_slug) return `/${node.page_slug}`;
-  return PAGE_KIND_LABEL[kind];
+  return i18nextEditor.t(PAGE_KIND_LABEL[kind]);
 }
 
 /** Per-page Advanced SEO on/off state. */
 export function advancedSeoSummary(enabled: boolean): string {
-  return enabled ? "On" : "Off";
+  return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
 }
 
 /**
@@ -167,6 +174,6 @@ export function titleStyleSummary(section: Section): string {
 /** Card background kind, capitalised, e.g. "Default" / "Gradient" / "Image". */
 export function cardBackgroundSummary(section: Section): string {
   const type = section.card_background_type;
-  if (!type || type === "default") return "Default";
-  return type.charAt(0).toUpperCase() + type.slice(1);
+  if (!type || type === "default") return i18nextEditor.t("Default");
+  return i18nextEditor.t(type.charAt(0).toUpperCase() + type.slice(1));
 }

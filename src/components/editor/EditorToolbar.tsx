@@ -38,11 +38,13 @@ import {
   Sun,
   Undo2,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
 import { PresenceStack } from "./PresenceStack";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
 import type {
@@ -154,6 +156,7 @@ export function EditorToolbar({
   onSave,
   onPublish,
 }: EditorToolbarProps) {
+  const { t } = useTranslation("editor");
   const { toggleFullScreenPreview } = useUIStore();
   const { isAdmin } = useAuthStore();
   const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
@@ -219,7 +222,7 @@ export function EditorToolbar({
         {/* Undo */}
         <div className="flex items-center gap-1">
           <TipButton
-            label="Undo"
+            label={t("Undo")}
             shortcut="⌘Z"
             variant="ghost"
             size="sm"
@@ -241,7 +244,7 @@ export function EditorToolbar({
 
         {/* Redo */}
         <TipButton
-          label="Redo"
+          label={t("Redo")}
           shortcut="⌘⇧Z"
           variant="ghost"
           size="sm"
@@ -305,7 +308,7 @@ export function EditorToolbar({
             size="sm"
             onClick={onSave}
             disabled={isSaving}
-            aria-label="Save"
+            aria-label={t("Save")}
             className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
           >
             {isSaving ? (
@@ -313,13 +316,13 @@ export function EditorToolbar({
             ) : (
               <Save className="h-4 w-4" />
             )}
-            <span className="ml-1 sm:ml-2 hidden sm:inline">Save</span>
+            <span className="ml-1 sm:ml-2 hidden sm:inline">{t("Save")}</span>
           </Button>
         )}
 
         {/* Fullscreen preview */}
         <TipButton
-          label="Full-screen preview"
+          label={t("Full-screen preview")}
           shortcut="Esc"
           variant="secondary"
           size="sm"
@@ -335,7 +338,7 @@ export function EditorToolbar({
           size="sm"
           onClick={onPublish}
           disabled={isSaving || isPublishing}
-          aria-label="Publish changes"
+          aria-label={t("Publish changes")}
           className="h-8 sm:h-9 px-2 sm:px-3"
         >
           {isPublishing ? (
@@ -343,16 +346,20 @@ export function EditorToolbar({
           ) : (
             <Globe className="h-4 w-4" />
           )}
-          <span className="ml-1 sm:ml-2 hidden md:inline">Publish Changes</span>
+          <span className="ml-1 sm:ml-2 hidden md:inline">{t("Publish Changes")}</span>
         </Button>
 
         <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
+
+        {/* Editor UI language (chrome only, per-user, localStorage sdc-editor-locale).
+            Distinct from the page-content language and the published-site language. */}
+        <LanguageSwitcher />
 
         {/* Chrome light/dark toggle (§3.4D). Available to every editor user; the
             choice persists per user in localStorage (sdc-chrome-theme), light by
             default. Chrome-only — never affects the previewed/exported customer site. */}
         <TipButton
-          label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
+          label={isDarkChrome ? t("Switch to light mode") : t("Switch to dark mode")}
           variant="ghost"
           size="sm"
           onClick={toggleChromeTheme}
@@ -368,7 +375,7 @@ export function EditorToolbar({
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label="Log out"
+                aria-label={t("Log out")}
                 className="h-8 sm:h-9 px-2 text-chrome-ink-3 hover:text-chrome-danger"
               />
             }
@@ -377,15 +384,15 @@ export function EditorToolbar({
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Log out?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Log out?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                You&apos;ll need to sign in again to edit your site.
+                {t("You'll need to sign in again to edit your site.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={() => { void handleLogout(); }}>
-                Log out
+                {t("Log out")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

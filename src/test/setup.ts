@@ -1,4 +1,8 @@
 import "@testing-library/jest-dom/vitest";
+// Initialise the editor i18next instance so react-i18next's `useTranslation`
+// resolves to it in component tests that render editor chrome without mounting
+// EditorI18nProvider. English is bundled, so strings render as their source text.
+import "@/i18n/i18n";
 
 // Web Storage polyfill for DOM tests. jsdom normally supplies window.localStorage,
 // but on Node 22+ a broken experimental `localStorage` global (unusable without

@@ -8,6 +8,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { i18nextEditor } from "@/i18n/i18n";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
@@ -16,15 +17,16 @@ import { useUIStore } from "@/store";
 import type { Section } from "@/types";
 
 export function buildSectionsOnPageGroup(attachedContent: Section[]) {
+  const t = i18nextEditor.t.bind(i18nextEditor);
   return (
     <PanelGroup
       key="sections-on-page"
-      title="Sections on this page"
+      title={t("Sections on this page")}
       summary={assignedSectionsSummary(attachedContent.length)}
     >
       {attachedContent.length === 0 ? (
         <p className="text-[11.5px] text-chrome-ink-3">
-          No sections assigned yet. Add or assign sections to this page from the Sections tab.
+          {t("No sections assigned yet. Add or assign sections to this page from the Sections tab.")}
         </p>
       ) : (
         <div className="flex flex-col gap-1">
@@ -52,7 +54,7 @@ export function buildSectionsOnPageGroup(attachedContent: Section[]) {
         className="gap-1.5"
         onClick={() => { useUIStore.getState().setActiveTab("sections"); }}
       >
-        Go to the Sections tab
+        {t("Go to the Sections tab")}
         <ArrowRight className="h-3.5 w-3.5" />
       </Button>
     </PanelGroup>

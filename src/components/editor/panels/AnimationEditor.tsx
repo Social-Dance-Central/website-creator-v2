@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -25,6 +26,7 @@ interface AnimationEditorProps {
 }
 
 export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
+  const { t } = useTranslation("editor");
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
@@ -37,7 +39,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Animation intensity" htmlFor="animation_style">
+      <FieldRow label={t("Animation intensity")} htmlFor="animation_style">
         <Select
           value={page.animation_style ?? "normal"}
           onValueChange={(v) => { up("animation_style", v ?? ""); }}
@@ -46,15 +48,15 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None — No animations</SelectItem>
-            <SelectItem value="subtle">Subtle — Minimal movement</SelectItem>
-            <SelectItem value="normal">Normal — Balanced</SelectItem>
-            <SelectItem value="dramatic">Dramatic — Bold effects</SelectItem>
+            <SelectItem value="none">{t("None — No animations")}</SelectItem>
+            <SelectItem value="subtle">{t("Subtle — Minimal movement")}</SelectItem>
+            <SelectItem value="normal">{t("Normal — Balanced")}</SelectItem>
+            <SelectItem value="dramatic">{t("Dramatic — Bold effects")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Animation speed" htmlFor="animation_speed">
+      <FieldRow label={t("Animation speed")} htmlFor="animation_speed">
         <Select
           value={page.animation_speed ?? "normal"}
           onValueChange={(v) => { up("animation_speed", v ?? ""); }}
@@ -63,14 +65,14 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="slow">Slow — 0.9s</SelectItem>
-            <SelectItem value="normal">Normal — 0.6s</SelectItem>
-            <SelectItem value="fast">Fast — 0.4s</SelectItem>
+            <SelectItem value="slow">{t("Slow — 0.9s")}</SelectItem>
+            <SelectItem value="normal">{t("Normal — 0.6s")}</SelectItem>
+            <SelectItem value="fast">{t("Fast — 0.4s")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Section entrance" htmlFor="section_animation_type" help="How sections appear when scrolling into view">
+      <FieldRow label={t("Section entrance")} htmlFor="section_animation_type" help={t("How sections appear when scrolling into view")}>
         <Select
           value={page.section_animation_type ?? "fade-up"}
           onValueChange={(v) => { up("section_animation_type", v ?? ""); }}
@@ -79,20 +81,20 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None</SelectItem>
-            <SelectItem value="fade-up">Fade Up</SelectItem>
-            <SelectItem value="fade-in">Fade In</SelectItem>
-            <SelectItem value="slide-left">Slide from Left</SelectItem>
-            <SelectItem value="slide-right">Slide from Right</SelectItem>
-            <SelectItem value="zoom-in">Zoom In</SelectItem>
+            <SelectItem value="none">{t("None")}</SelectItem>
+            <SelectItem value="fade-up">{t("Fade Up")}</SelectItem>
+            <SelectItem value="fade-in">{t("Fade In")}</SelectItem>
+            <SelectItem value="slide-left">{t("Slide from Left")}</SelectItem>
+            <SelectItem value="slide-right">{t("Slide from Right")}</SelectItem>
+            <SelectItem value="zoom-in">{t("Zoom In")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       <FieldRow
-        label="Page transition"
+        label={t("Page transition")}
         htmlFor="page_transition"
-        help="Fade between pages on the published site (not shown in preview)"
+        help={t("Fade between pages on the published site (not shown in preview)")}
       >
         <Select
           value={page.page_transition ?? "relaxing"}
@@ -102,16 +104,16 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="relaxing">Relaxing — 800ms</SelectItem>
-            <SelectItem value="sharp">Sharp — 400ms</SelectItem>
-            <SelectItem value="none">None — No transition</SelectItem>
+            <SelectItem value="relaxing">{t("Relaxing — 800ms")}</SelectItem>
+            <SelectItem value="sharp">{t("Sharp — 400ms")}</SelectItem>
+            <SelectItem value="none">{t("None — No transition")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       {/* Section entrance preview (all button/CTA effect styles live in Button Effects). */}
       <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
-        <PanelEyebrow>Section entrance preview</PanelEyebrow>
+        <PanelEyebrow>{t("Section entrance preview")}</PanelEyebrow>
         <div className="flex gap-3">
           <div
             style={{
@@ -128,7 +130,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
               page.section_animation_type === "zoom-in" ? "animate-zoom-in" : "",
             ].join(" ")}
           >
-            Section
+            {t("Section")}
           </div>
         </div>
       </div>

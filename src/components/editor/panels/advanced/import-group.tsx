@@ -9,6 +9,7 @@
 import { Button } from "@/components/ui/button";
 import { Upload, Download } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { useFullPageTransfer } from "./use-full-page-transfer";
 
 export function buildImportGroup({
@@ -20,38 +21,37 @@ export function buildImportGroup({
   "importInputRef" | "handleExportFullPage" | "handleImportFile"
 >) {
   return (
-    <PanelGroup key="import" title="Import" summary="Full-page v1 import" icon={Upload}>
+    <PanelGroup key="import" title={i18nextEditor.t("Import")} summary={i18nextEditor.t("Full-page v1 import")} icon={Upload}>
       <div className="space-y-2">
         <p className="text-xs text-chrome-ink-3">
-          Download this whole page (hero, theme, colors, typography, sections
-          and blog posts) as a JSON file — useful for backups or reproducing a
-          real page in a local editor.
+          {i18nextEditor.t(
+            "Download this whole page (hero, theme, colors, typography, sections and blog posts) as a JSON file — useful for backups or reproducing a real page in a local editor.",
+          )}
         </p>
         <Button
           variant="secondary"
           size="sm"
           onClick={handleExportFullPage}
-          aria-label="Download this page as JSON"
+          aria-label={i18nextEditor.t("Download this page as JSON")}
         >
           <Download className="h-4 w-4 mr-2" />
-          Download full-page JSON
+          {i18nextEditor.t("Download full-page JSON")}
         </Button>
       </div>
       <div className="space-y-2 border-t border-chrome-line pt-3">
         <p className="text-xs text-chrome-ink-3">
-          Import a full-page JSON export. This <strong>overwrites this
-          page&apos;s settings and replaces all its sections</strong> — its URL
-          slug is kept. Blog posts in the file are added to this page (posts
-          with the same slug are overwritten). Review and Save afterwards.
+          {i18nextEditor.t(
+            "Import a full-page JSON export. This overwrites this page's settings and replaces all its sections — its URL slug is kept. Blog posts in the file are added to this page (posts with the same slug are overwritten). Review and Save afterwards.",
+          )}
         </p>
         <Button
           variant="secondary"
           size="sm"
           onClick={() => { importInputRef.current?.click(); }}
-          aria-label="Choose a full-page file to import"
+          aria-label={i18nextEditor.t("Choose a full-page file to import")}
         >
           <Upload className="h-4 w-4 mr-2" />
-          Choose full-page file…
+          {i18nextEditor.t("Choose full-page file…")}
         </Button>
         <input
           ref={importInputRef}

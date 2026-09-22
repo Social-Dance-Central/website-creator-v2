@@ -4,6 +4,7 @@
  * for retry until this editor unmounts. Originals are never buffered/decoded here.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Upload, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -29,6 +30,7 @@ interface UploadItem {
 }
 
 export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel }: GalleryUploadTileProps) {
+  const { t } = useTranslation("editor");
   const [busy, setBusy] = useState(false);
   const [summary, setSummary] = useState({ total: 0, uploaded: 0, failed: 0 });
   const [failures, setFailures] = useState<string[]>([]);
@@ -138,7 +140,7 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
   };
 
   return (
-    <FieldRow htmlFor={inputId} label="Add images" help="Select 1,000 images at once. Up to 10 MB per image. Keep this editor open until uploads finish.">
+    <FieldRow htmlFor={inputId} label={t("Add images")} help={t("Select 1,000 images at once. Up to 10 MB per image. Keep this editor open until uploads finish.")}>
       <div className="space-y-2">
         <Button type="button" variant="outline" disabled={busy} onClick={() => { inputRef.current?.click(); }}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
@@ -159,23 +161,25 @@ export function GalleryUploadTile({ pageId, existing, apply, logLabel, idleLabel
         />
         {summary.total > 0 && (
           <div role="status" aria-live="polite" className="text-sm text-chrome-ink-2">
-            {String(summary.uploaded)} of {String(summary.total)} uploaded{summary.failed ? ` · ${String(summary.failed)} failed` : ""}
-            {preparing && <span> · Preparing images…</span>}
-            <Progress aria-label="Image upload progress" value={((summary.uploaded + summary.failed) / summary.total) * 100} />
+            {t("{{uploaded}} of {{total}} uploaded", { uploaded: summary.uploaded, total: summary.total })}
+            {summary.failed ? ` · ${t("{{failed}} failed", { failed: summary.failed })}` : ""}
+            {preparing && <span> · {t("Preparing images…")}</span>}
+            <Progress aria-label={t("Image upload progress")} value={((summary.uploaded + summary.failed) / summary.total) * 100} />
           </div>
         )}
         {!busy && failures.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-chrome-danger">{failures[0]}{failures.length > 1 ? ` (+${String(failures.length - 1)} more)` : ""}</p>
+            <p className="text-sm text-chrome-danger">{failures[0]}{failures.length > 1 ? ` ${t("(+{{n}} more)", { n: failures.length - 1 })}` : ""}</p>
             <Button type="button" variant="outline" onClick={() => { void run(itemsRef.current.filter((item) => item.error)); }}>
-              Retry {String(failures.length)} failed {failures.length === 1 ? "image" : "images"}
+              {/* TODO(i18n): plural */}
+              {t("Retry {{count}} failed", { count: failures.length })} {failures.length === 1 ? t("image") : t("images")}
             </Button>
           </div>
         )}
         {!busy && processingFailures.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-chrome-ink-2">Images uploaded. Some optimized previews could not be queued.</p>
-            <Button type="button" variant="outline" onClick={() => { void run([]); }}>Retry image processing</Button>
+            <p className="text-sm text-chrome-ink-2">{t("Images uploaded. Some optimized previews could not be queued.")}</p>
+            <Button type="button" variant="outline" onClick={() => { void run([]); }}>{t("Retry image processing")}</Button>
           </div>
         )}
       </div>

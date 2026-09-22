@@ -18,6 +18,7 @@ import {
 import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
@@ -74,6 +75,7 @@ interface LanguageSwitcherAppearanceProps {
 }
 
 export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitcherAppearanceProps) {
+  const { t } = useTranslation("editor");
   const [previewLang, setPreviewLang] = useState(page.default_language ?? "en");
 
   const enabledLanguages = page.enabled_languages ?? ["en"];
@@ -84,7 +86,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
   if (enabledLanguages.length <= 1) {
     return (
       <p className="text-[11px] text-chrome-ink-3">
-        Add a second language to use the switcher.
+        {t("Add a second language to use the switcher.")}
       </p>
     );
   }
@@ -93,8 +95,11 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
     <>
       {/* Position — 5-column grid including Hero */}
       <FieldRow
-        label="Position"
-        help={POSITION_OPTIONS.find((o) => o.value === currentPosition)?.description}
+        label={t("Position")}
+        help={(() => {
+          const description = POSITION_OPTIONS.find((o) => o.value === currentPosition)?.description;
+          return description ? t(description) : undefined;
+        })()}
       >
         <div className="grid grid-cols-5 gap-1">
           {POSITION_OPTIONS.map((opt) => {
@@ -103,7 +108,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               <button
                 key={opt.value}
                 type="button"
-                title={opt.description}
+                title={t(opt.description)}
                 onClick={() => { updatePage({ language_switcher_position: opt.value }); }}
                 className={cn(
                   "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 py-2 text-center text-[10px] font-semibold transition-colors",
@@ -113,7 +118,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
                 )}
               >
                 {opt.icon}
-                <span>{opt.label}</span>
+                <span>{t(opt.label)}</span>
               </button>
             );
           })}
@@ -122,7 +127,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
 
       {/* Style — hidden when position is hidden */}
       {currentPosition !== "hidden" && (
-        <FieldRow label="Display style" htmlFor="switcher-style">
+        <FieldRow label={t("Display style")} htmlFor="switcher-style">
           <Select
             value={currentStyle}
             onValueChange={(v) => { updatePage({ language_switcher_style: v ?? undefined }); }}
@@ -134,8 +139,8 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               {STYLE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   <div>
-                    <p className="text-[12.5px] font-medium text-chrome-ink">{opt.label}</p>
-                    <p className="text-[11px] text-chrome-ink-3">{opt.description}</p>
+                    <p className="text-[12.5px] font-medium text-chrome-ink">{t(opt.label)}</p>
+                    <p className="text-[11px] text-chrome-ink-3">{t(opt.description)}</p>
                   </div>
                 </SelectItem>
               ))}
@@ -146,7 +151,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
 
       {/* Live Preview — the switcher inherits the page's nav/page colors. */}
       {currentPosition !== "hidden" && (
-        <FieldRow label="Preview">
+        <FieldRow label={t("Preview")}>
           <div
             className="flex items-center justify-center rounded-chrome-sm border border-chrome-line p-4"
             style={{

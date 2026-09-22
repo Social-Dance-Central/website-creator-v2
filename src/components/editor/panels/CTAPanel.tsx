@@ -24,6 +24,7 @@ import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { useTranslation } from "react-i18next";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
 
@@ -51,6 +52,7 @@ const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
 ];
 
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
+  const { t } = useTranslation("editor");
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
   const up: UpdatePage = (updates) => {
@@ -126,8 +128,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
       const prefix = slot.label.replace(/_label$/, "");
       return {
         icon: <MousePointerClick />,
-        name: `${slot.ordinal} Button`,
-        label: `${slot.ordinal.toLowerCase()} button`,
+        name: t("{{ordinal}} Button", { ordinal: t(slot.ordinal) }),
+        label: t("{{ordinal}} button", { ordinal: t(slot.ordinal).toLowerCase() }),
         onDelete: () => { removeSlot(slot); },
         control: buttonEditor({
           labelKey: slot.label,
@@ -141,8 +143,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
     // The main button is always present and can't be removed (deletable: false).
     return {
       icon: <MousePointerClick />,
-      name: "Main Button",
-      label: "main button",
+      name: t("Main Button"),
+      label: t("main button"),
       deletable: false,
       onDelete: () => { /* main button is fixed */ },
       control: buttonEditor({
@@ -159,13 +161,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
     <>
       {/* Main CTA */}
       <div data-testid="cta-main" className="space-y-3">
-        <PanelEyebrow>Main CTA Button</PanelEyebrow>
+        <PanelEyebrow>{t("Main CTA Button")}</PanelEyebrow>
 
         <ChromeSwitchRow
-          label="Show hero buttons"
+          label={t("Show hero buttons")}
           checked={page.show_hero_buttons ?? true}
           onChange={(v) => { up({ show_hero_buttons: v }); }}
-          help="Hide both hero buttons at once"
+          help={t("Hide both hero buttons at once")}
         />
 
         {page.show_hero_buttons !== false && (
@@ -174,8 +176,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             getKey={(it) => (it.kind === "main" ? "main" : (it.slot.label as string))}
             renderItem={renderButtonItem}
             onAdd={() => { if (nextSlot) addSlot(nextSlot); }}
-            addLabel="Add button"
-            emptyLabel="No buttons"
+            addLabel={t("Add button")}
+            emptyLabel={t("No buttons")}
             reorderable={false}
             canAdd={nextSlot !== undefined}
           />
@@ -185,10 +187,10 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
       {/* Bottom CTA — a stronger rule + top padding separates the three CTA
           blocks (Main / Bottom / Floating) at a glance. */}
       <div data-testid="cta-bottom" className="space-y-3 border-t border-chrome-line-strong pt-5">
-        <PanelEyebrow>Bottom CTA Section</PanelEyebrow>
+        <PanelEyebrow>{t("Bottom CTA Section")}</PanelEyebrow>
 
         <ChromeSwitchRow
-          label="Show bottom CTA"
+          label={t("Show bottom CTA")}
           checked={page.show_bottom_cta ?? true}
           onChange={(v) => { up({ show_bottom_cta: v }); }}
         />
@@ -197,26 +199,26 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
           <div className="space-y-3">
             {/* Only relevant once the CTA is on. */}
             <ChromeSwitchRow
-              label="Show on all pages"
+              label={t("Show on all pages")}
               checked={page.bottom_cta_all_pages ?? false}
               onChange={(v) => { up({ bottom_cta_all_pages: v }); }}
             />
 
-            <FieldRow label="Heading" htmlFor="bottom_cta_heading">
+            <FieldRow label={t("Heading")} htmlFor="bottom_cta_heading">
               <Input
                 id="bottom_cta_heading"
                 value={tv("bottom_cta_heading")}
                 onChange={(e) => { setT("bottom_cta_heading", e.target.value); }}
-                placeholder="Ready to Join?"
+                placeholder={t("Ready to Join?")}
               />
             </FieldRow>
 
-            <FieldRow label="Description" htmlFor="bottom_cta_description">
+            <FieldRow label={t("Description")} htmlFor="bottom_cta_description">
               <Textarea
                 id="bottom_cta_description"
                 value={tv("bottom_cta_description")}
                 onChange={(e) => { setT("bottom_cta_description", e.target.value); }}
-                placeholder="Don't miss out on this amazing experience."
+                placeholder={t("Don't miss out on this amazing experience.")}
                 rows={2}
               />
             </FieldRow>
@@ -242,7 +244,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             />
 
             <div className="space-y-2 border-t border-chrome-line pt-2">
-              <FieldRow label="Background style" htmlFor="bottom_cta_bg_type">
+              <FieldRow label={t("Background style")} htmlFor="bottom_cta_bg_type">
                 <Select
                   value={page.bottom_cta_bg_type ?? "default"}
                   onValueChange={(v) => { up({ bottom_cta_bg_type: v ?? undefined }); }}
@@ -251,10 +253,10 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="default">Default (Inherit)</SelectItem>
-                    <SelectItem value="solid">Solid Color</SelectItem>
-                    <SelectItem value="gradient">Gradient</SelectItem>
-                    <SelectItem value="image">Image</SelectItem>
+                    <SelectItem value="default">{t("Default (Inherit)")}</SelectItem>
+                    <SelectItem value="solid">{t("Solid Color")}</SelectItem>
+                    <SelectItem value="gradient">{t("Gradient")}</SelectItem>
+                    <SelectItem value="image">{t("Image")}</SelectItem>
                   </SelectContent>
                 </Select>
               </FieldRow>
@@ -272,13 +274,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               {page.bottom_cta_bg_type === "gradient" && (
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <ColorField
-                    label="Start"
+                    label={t("Start")}
                     value={page.bottom_cta_bg_gradient_start}
                     defaultValue={page.color_primary ?? "#3b82f6"}
                     onChange={(v) => { up({ bottom_cta_bg_gradient_start: v }); }}
                   />
                   <ColorField
-                    label="End"
+                    label={t("End")}
                     value={page.bottom_cta_bg_gradient_end}
                     defaultValue={page.color_gradient_end ?? "#8b5cf6"}
                     onChange={(v) => { up({ bottom_cta_bg_gradient_end: v }); }}
@@ -289,7 +291,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               {page.bottom_cta_bg_type === "image" && (
                 <div className="mt-2">
                   <ImageUpload
-                    label="Background image"
+                    label={t("Background image")}
                     value={page.bottom_cta_bg_image ?? ""}
                     onChange={(url) => { up({ bottom_cta_bg_image: url }); }}
                     pageId={page.id}
@@ -303,20 +305,20 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
       {/* Floating CTA */}
       <div data-testid="cta-floating" className="space-y-3 border-t border-chrome-line-strong pt-5">
-        <PanelEyebrow>Floating CTA Button</PanelEyebrow>
+        <PanelEyebrow>{t("Floating CTA Button")}</PanelEyebrow>
 
         <ChromeSwitchRow
-          label="Show floating CTA"
+          label={t("Show floating CTA")}
           checked={page.show_floating_cta ?? false}
           onChange={(v) => { up({ show_floating_cta: v }); }}
-          help="Fixed button in bottom-right corner"
+          help={t("Fixed button in bottom-right corner")}
         />
 
         {page.show_floating_cta && (
           <div className="space-y-3">
             {/* Only relevant once the CTA is on. */}
             <ChromeSwitchRow
-              label="Show on all pages"
+              label={t("Show on all pages")}
               checked={page.floating_cta_all_pages ?? false}
               onChange={(v) => { up({ floating_cta_all_pages: v }); }}
             />

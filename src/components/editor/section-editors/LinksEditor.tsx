@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "lucide-react";
 import type { LinkItem } from "@/types";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
@@ -13,6 +14,7 @@ interface LinksEditorProps {
 }
 
 export default function LinksEditor({ content, onContentChange, sections }: LinksEditorProps) {
+  const { t } = useTranslation("editor");
   const links: LinkItem[] = Array.isArray(content.links) ? (content.links as LinkItem[]) : [];
 
   const save = (updated: LinkItem[]) => { onContentChange({ links: updated }); };
@@ -29,21 +31,21 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
 
   return (
     <div className="space-y-2">
-      <PanelFieldLabel>Links</PanelFieldLabel>
+      <PanelFieldLabel>{t("Links")}</PanelFieldLabel>
       <ChromeItemList
         items={links}
         getKey={(link, i) => link.id ?? String(i)}
         reorderable={false}
         onAdd={addLink}
-        addLabel="Add link"
-        emptyLabel="No links yet."
+        addLabel={t("Add link")}
+        emptyLabel={t("No links yet.")}
         renderItem={(link, index) => ({
           icon: <Link />,
-          label: link.label || `Link ${String(index + 1)}`,
+          label: link.label || t("Link {{n}}", { n: index + 1 }),
           onDelete: () => { removeLink(index); },
           name: (
             <span className="text-[13px] font-semibold text-chrome-ink">
-              {`Link ${String(index + 1)}`}
+              {t("Link {{n}}", { n: index + 1 })}
             </span>
           ),
           control: (

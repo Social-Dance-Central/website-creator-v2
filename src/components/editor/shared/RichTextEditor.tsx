@@ -9,6 +9,7 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import { createRichTextExtensions } from "@/components/editor/shared/richtext-extensions";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { MAX_IMAGE_UPLOAD_SIZE } from "@/constants/limits";
 import { uploadErrorMessage } from "@/lib/media-upload";
@@ -53,6 +54,7 @@ const IMAGE_SIZES: { value: string; label: string }[] = [
 ];
 
 export function RichTextEditor({ content, onChange, minHeight = "200px", pageId, themeTextColor }: RichTextEditorProps) {
+  const { t } = useTranslation("editor");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -201,12 +203,12 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+      toast.error(t("Please select an image file"));
       event.target.value = "";
       return;
     }
     if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
-      toast.error(`Image must be less than ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB`);
+      toast.error(t("Image must be less than {{size}}MB", { size: String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024) }));
       event.target.value = "";
       return;
     }
@@ -218,9 +220,9 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       editor.chain().focus().setImage({ src: result.url }).run();
       // Fire-and-forget: precompute resized variants for the new upload.
       void enqueueImageVariants([result.url]);
-      toast.success("Image uploaded");
+      toast.success(t("Image uploaded"));
     } catch (error) {
-      toast.error(uploadErrorMessage(error, "Failed to upload image"));
+      toast.error(uploadErrorMessage(error, t("Failed to upload image")));
     } finally {
       setUploading(false);
       event.target.value = "";
@@ -244,16 +246,16 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       <div
         ref={toolbarRef}
         role="toolbar"
-        aria-label="Text formatting"
+        aria-label={t("Text formatting")}
         aria-orientation="horizontal"
         onKeyDown={onToolbarKeyDown}
         onFocus={onToolbarFocus}
         className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface-2 p-[4px_5px]"
       >
-        <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Undo" onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Undo")} onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
           <Undo className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Redo" onClick={() => { editor.chain().focus().redo().run(); }} disabled={!editor.can().redo()}>
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Redo")} onClick={() => { editor.chain().focus().redo().run(); }} disabled={!editor.can().redo()}>
           <Redo className="h-3.5 w-3.5" />
         </Button>
         <span aria-hidden className={sep} />
@@ -262,7 +264,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
             render={
               <Button type="button" variant="ghost" size="sm" className="h-[var(--chrome-icon-btn)] gap-1 rounded-[5px] px-2 text-chrome-ink-2 hover:bg-chrome-open">
                 <Type className="h-3.5 w-3.5" />
-                <span className="text-xs">{currentFontSizeLabel}</span>
+                <span className="text-xs">{t(currentFontSizeLabel)}</span>
               </Button>
             }
           />
@@ -272,73 +274,73 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
                 key={size.value}
                 onClick={() => { editor.chain().focus().setFontSize(size.value).run(); }}
               >
-                {size.label}
+                {t(size.label)}
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem
               onClick={() => { editor.chain().focus().unsetFontSize().run(); }}
             >
-              Reset
+              {t("Reset")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className={iconBtn} aria-label="Bold">
+        <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className={iconBtn} aria-label={t("Bold")}>
           <Bold className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("italic")} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className={iconBtn} aria-label="Italic">
+        <Toggle size="sm" pressed={editor.isActive("italic")} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className={iconBtn} aria-label={t("Italic")}>
           <Italic className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("underline")} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className={iconBtn} aria-label="Underline">
+        <Toggle size="sm" pressed={editor.isActive("underline")} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className={iconBtn} aria-label={t("Underline")}>
           <UnderlineIcon className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("strike")} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className={iconBtn} aria-label="Strikethrough">
+        <Toggle size="sm" pressed={editor.isActive("strike")} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className={iconBtn} aria-label={t("Strikethrough")}>
           <Strikethrough className="h-3.5 w-3.5" />
         </Toggle>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "left" })} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className={iconBtn} aria-label="Align left">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "left" })} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className={iconBtn} aria-label={t("Align left")}>
           <AlignLeft className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "center" })} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className={iconBtn} aria-label="Align center">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "center" })} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className={iconBtn} aria-label={t("Align center")}>
           <AlignCenter className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className={iconBtn} aria-label="Align right">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className={iconBtn} aria-label={t("Align right")}>
           <AlignRight className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className={iconBtn} aria-label="Justify">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className={iconBtn} aria-label={t("Justify")}>
           <AlignJustify className="h-3.5 w-3.5" />
         </Toggle>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className={iconBtn} aria-label="Bullet list">
+        <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className={iconBtn} aria-label={t("Bullet list")}>
           <List className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className={iconBtn} aria-label="Numbered list">
+        <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className={iconBtn} aria-label={t("Numbered list")}>
           <ListOrdered className="h-3.5 w-3.5" />
         </Toggle>
         {/* Nest / un-nest the current list item (also bound to Tab / Shift+Tab).
             Disabled outside a list, or when nesting further isn't possible. */}
-        <Button type="button" variant="ghost" size="sm" title="Outdent (Shift+Tab)" className={iconBtn} disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Outdent (Shift+Tab)")} className={iconBtn} disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
           <IndentDecrease className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" title="Indent (Tab)" className={iconBtn} disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Indent (Tab)")} className={iconBtn} disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
           <IndentIncrease className="h-3.5 w-3.5" />
         </Button>
         {/* Insert a soft line break (hardBreak / <br>) — drops to a new line
             inside the SAME paragraph or bullet, without starting a new one. */}
-        <Button type="button" variant="ghost" size="sm" title="Line break" className={iconBtn} onClick={() => { editor.chain().focus().setHardBreak().run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Line break")} className={iconBtn} onClick={() => { editor.chain().focus().setHardBreak().run(); }}>
           <WrapText className="h-3.5 w-3.5" />
         </Button>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className={iconBtn} aria-label="Quote">
+        <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className={iconBtn} aria-label={t("Quote")}>
           <Quote className="h-3.5 w-3.5" />
         </Toggle>
-        <Button type="button" variant="ghost" size="sm" title="Horizontal rule" className={iconBtn} onClick={() => { editor.chain().focus().setHorizontalRule().run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Horizontal rule")} className={iconBtn} onClick={() => { editor.chain().focus().setHorizontalRule().run(); }}>
           <Minus className="h-3.5 w-3.5" />
         </Button>
         <Popover open={linkPopoverOpen} onOpenChange={setLinkPopoverOpen}>
           <PopoverTrigger
             render={
-              <Toggle size="sm" pressed={editor.isActive("link")} onPressedChange={openLinkPopover} className={iconBtn} aria-label="Link" title="Add link — Markdown supported">
+              <Toggle size="sm" pressed={editor.isActive("link")} onPressedChange={openLinkPopover} className={iconBtn} aria-label={t("Link")} title={t("Add link — Markdown supported")}>
                 <LinkIcon className="h-3.5 w-3.5" />
               </Toggle>
             }
@@ -353,7 +355,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyLink(); } }}
               />
               <div className="flex gap-2">
-                <Button type="button" size="sm" className="h-8 flex-1" onClick={applyLink}>Apply</Button>
+                <Button type="button" size="sm" className="h-8 flex-1" onClick={applyLink}>{t("Apply")}</Button>
                 {editor.isActive("link") && (
                   <Button
                     type="button"
@@ -362,7 +364,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
                     className="h-8"
                     onClick={() => { editor.chain().focus().unsetLink().run(); setLinkPopoverOpen(false); }}
                   >
-                    Remove
+                    {t("Remove")}
                   </Button>
                 )}
               </div>
@@ -375,7 +377,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           variant="ghost"
           size="sm"
           className={iconBtn}
-          title="Upload image"
+          title={t("Upload image")}
           onClick={() => { fileInputRef.current?.click(); }}
           disabled={uploading}
         >
@@ -387,7 +389,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           accept="image/*"
           onChange={(e) => { void handleImageUpload(e); }}
           className="hidden"
-          aria-label="Upload image"
+          aria-label={t("Upload image")}
         />
         <ColorPickerPopover
           value={(editor.getAttributes("textStyle").color as string | undefined) || undefined}
@@ -401,13 +403,13 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
             }
           }}
           presetColors={SWATCH_PRESET_COLORS}
-          label="Text color"
+          label={t("Text color")}
           size="md"
         />
         {imageSelected && (
           <>
             <span aria-hidden className={sep} />
-            <span className="px-1 text-xs text-chrome-ink-3">Image:</span>
+            <span className="px-1 text-xs text-chrome-ink-3">{t("Image:")}</span>
             {IMAGE_SIZES.map((size) => (
               <Button
                 key={size.value}
@@ -418,7 +420,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
                 onMouseDown={(e) => { e.preventDefault(); }}
                 onClick={() => { editor.chain().focus().updateAttributes("image", { size: size.value }).run(); }}
               >
-                {size.label}
+                {t(size.label)}
               </Button>
             ))}
           </>

@@ -5,6 +5,7 @@
  * page's sections. Ported from v1 `AdvancedSettingsEditor.tsx`.
  */
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { hslToHex } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import type { Page, Section } from "@/types";
@@ -87,6 +88,7 @@ export function applyThemeColorToSections(sections: Section[], themeColor: strin
  * `style.color`, so HSL triplets are converted to hex first.
  */
 export function useThemeColorMaintenance(page: Page, storeApi: EditorStoreApi) {
+  const { t } = useTranslation("editor");
   const effectiveColors = useEffectiveColors(page);
   const themeTextColor = effectiveColors.text.startsWith("#")
     ? effectiveColors.text
@@ -99,7 +101,7 @@ export function useThemeColorMaintenance(page: Page, storeApi: EditorStoreApi) {
     storeApi.getState().updatePage((live) => ({
       sections: applyThemeColorToSections(live.sections ?? [], themeTextColor),
     }));
-    toast.success("Theme color applied to all uncolored text");
+    toast.success(t("Theme color applied to all uncolored text"));
   };
 
   return { themeTextColor, handleApplyThemeColors };

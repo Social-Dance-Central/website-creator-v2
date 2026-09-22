@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { fetchEditorPage, invalidateEditorData } from "@/lib/editor/server-state";
 import { toast } from "sonner";
+import { i18nextEditor } from "@/i18n/i18n";
 import { savePage as savePageQuery, SaveConflictError } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
@@ -297,19 +298,19 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         // the higher-priority edits win by policy. (Same/higher priority, e.g. the
         // owner's own tabs, never conflict — the RPC lets them overwrite.)
         if (err instanceof SaveConflictError && store.getState().page?.id === page.id) {
-          toast.warning("Reloaded — this page was updated in another session", {
+          toast.warning(i18nextEditor.t("Reloaded — this page was updated in another session"), {
             id: `save-conflict-${page.id}`,
-            description: "A higher-priority session (the owner or an editor) saved changes; the latest version was loaded.",
+            description: i18nextEditor.t("A higher-priority session (the owner or an editor) saved changes; the latest version was loaded."),
           });
           void loadPageById(page.id);
           return false;
         }
       if (err && typeof err === "object" && "recoveryData" in err) setRecoveryData(err.recoveryData);
-        const message = err instanceof Error ? err.message : "Couldn't save. Please try again.";
+        const message = err instanceof Error ? err.message : i18nextEditor.t("Couldn't save. Please try again.");
         if (store.getState().page?.id === page.id) {
           markError();
           store.setState({ saveError: message, saveConflict: err instanceof Error && err.name === "SaveConflictError" });
-          toast.error("Couldn't save", { description: message });
+          toast.error(i18nextEditor.t("Couldn't save"), { description: message });
         }
         return false;
       } finally { setIsSaving(false); }

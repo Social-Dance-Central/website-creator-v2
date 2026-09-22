@@ -16,6 +16,7 @@
  */
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import type * as Y from "yjs";
+import { i18nextEditor } from "@/i18n/i18n";
 import {
   buildAwarenessIdentity,
   derivePresenceList,
@@ -56,7 +57,7 @@ export async function resolveCollabToken(token: CollabToken): Promise<string> {
 function withAbortSignal<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   const abortError = (): Error => signal.reason instanceof Error
     ? signal.reason
-    : new Error(String(signal.reason ?? "Collaboration bootstrap aborted"));
+    : new Error(String(signal.reason ?? i18nextEditor.t("Collaboration bootstrap aborted")));
   if (signal.aborted) return Promise.reject(abortError());
   return new Promise<T>((resolve, reject) => {
     const abort = (): void => { reject(abortError()); };
@@ -90,7 +91,7 @@ export async function fetchCollabSession(options: {
   let response: Response;
   try {
     const accessToken = await withAbortSignal(resolveCollabToken(options.token), signal);
-    if (!accessToken) throw new Error("Collaboration authentication failed");
+    if (!accessToken) throw new Error(i18nextEditor.t("Collaboration authentication failed"));
     const request = options.fetchImpl ?? fetch;
     response = await request(
       `${resolveCollabHttpUrl(options.url)}/api/session?pageId=${encodeURIComponent(options.pageId)}`,
@@ -105,22 +106,22 @@ export async function fetchCollabSession(options: {
       ? String(error.name)
       : "";
     if (errorName === "AbortError" || errorName === "TimeoutError") {
-      throw new Error("The collaboration service did not respond. Check your connection and try again.");
+      throw new Error(i18nextEditor.t("The collaboration service did not respond. Check your connection and try again."));
     }
     throw error;
   }
   if (!response.ok) {
-    if (response.status === 503) throw new Error("Collaboration service is temporarily unavailable");
-    throw new Error("Collaboration authentication failed");
+    if (response.status === 503) throw new Error(i18nextEditor.t("Collaboration service is temporarily unavailable"));
+    throw new Error(i18nextEditor.t("Collaboration authentication failed"));
   }
   const body = await response.json() as { authorityEpoch?: unknown; schemaVersion?: unknown };
   if (typeof body.authorityEpoch !== "number"
     || !Number.isSafeInteger(body.authorityEpoch)
     || body.authorityEpoch < 1) {
-    throw new Error("Collaboration service returned an invalid generation");
+    throw new Error(i18nextEditor.t("Collaboration service returned an invalid generation"));
   }
   if (body.schemaVersion !== COLLAB_YDOC_SCHEMA_VERSION) {
-    throw new Error("This editor version is incompatible with the collaboration service. Reload to update.");
+    throw new Error(i18nextEditor.t("This editor version is incompatible with the collaboration service. Reload to update."));
   }
   return { authorityEpoch: body.authorityEpoch, schemaVersion: body.schemaVersion };
 }

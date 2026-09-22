@@ -10,6 +10,7 @@
  * standalone in tests, same pattern as `BackupIndicator`.
  */
 
+import { useTranslation } from "react-i18next";
 import {
   Tooltip,
   TooltipContent,
@@ -33,6 +34,7 @@ function initialFor(name: string): string {
 }
 
 export function PresenceStack({ users, max = 4, className }: PresenceStackProps) {
+  const { t } = useTranslation("editor");
   if (users.length === 0) return null;
 
   const visible = users.slice(0, max);
@@ -46,7 +48,7 @@ export function PresenceStack({ users, max = 4, className }: PresenceStackProps)
     <TooltipProvider>
       <div
         role="status"
-        aria-label={`Also editing: ${listLabel}`}
+        aria-label={t("Also editing: {{names}}", { names: listLabel })}
         className={cn("flex items-center -space-x-2", className)}
       >
         {visible.map((user) => (

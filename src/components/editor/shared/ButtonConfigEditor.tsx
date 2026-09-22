@@ -6,6 +6,7 @@
  * and the hero / Bottom / Floating CTAs so their button UIs can't drift. Reuse this
  * before hand-rolling button fields — see docs/editor-chrome-design-system.md.
  */
+import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -65,8 +66,9 @@ export function ButtonStyleField({
   onChange: (style: ButtonStyle | undefined) => void;
   idPrefix?: string;
 }) {
+  const { t } = useTranslation("editor");
   return (
-    <FieldRow label="Button style">
+    <FieldRow label={t("Button style")}>
       <RadioGroup
         value={value ?? PAGE_DEFAULT_STYLE}
         // "Page default" (or any non-canonical value) normalizes to undefined.
@@ -76,7 +78,7 @@ export function ButtonStyleField({
         {STYLE_OPTIONS.map((opt) => (
           <div key={opt.value} className="flex items-center space-x-2">
             <RadioGroupItem value={opt.value} id={`${idPrefix}-style-${opt.value}`} />
-            <Label htmlFor={`${idPrefix}-style-${opt.value}`} className="cursor-pointer">{opt.label}</Label>
+            <Label htmlFor={`${idPrefix}-style-${opt.value}`} className="cursor-pointer">{t(opt.label)}</Label>
           </div>
         ))}
       </RadioGroup>
@@ -97,21 +99,22 @@ export function ButtonConfigEditor({
   showAnimate = false,
   idPrefix = "btn",
 }: ButtonConfigEditorProps) {
+  const { t } = useTranslation("editor");
   const type = value.type ?? "url";
   const target = value.target ?? "";
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Button label" htmlFor={`${idPrefix}-label`}>
+      <FieldRow label={t("Button label")} htmlFor={`${idPrefix}-label`}>
         <Input
           id={`${idPrefix}-label`}
           value={value.label ?? ""}
           onChange={(e) => { onChange({ label: e.target.value }); }}
-          placeholder="e.g., Register Now"
+          placeholder={t("e.g., Register Now")}
         />
       </FieldRow>
 
-      <FieldRow label="Action">
+      <FieldRow label={t("Action")}>
         <LinkTargetField
           type={type}
           target={target}
@@ -133,25 +136,25 @@ export function ButtonConfigEditor({
       />
 
       {showAnimate && (
-        <FieldRow label="Button animation">
+        <FieldRow label={t("Button animation")}>
           <ChromeSegmented
             // "Default" (or any non on/off value) normalizes to undefined = follow
             // the page "Animate by default" setting.
-            options={ANIMATE_OPTIONS}
+            options={ANIMATE_OPTIONS.map((opt) => ({ ...opt, label: t(opt.label) }))}
             value={value.animate ?? DEFAULT_ANIMATE}
             onChange={(v) => { onChange({ animate: normalizeAnimate(v) }); }}
-            ariaLabel="Button animation"
+            ariaLabel={t("Button animation")}
           />
         </FieldRow>
       )}
 
       {showSubtitle && (
-        <FieldRow label="Subtitle (optional)" htmlFor={`${idPrefix}-subtitle`}>
+        <FieldRow label={t("Subtitle (optional)")} htmlFor={`${idPrefix}-subtitle`}>
           <Textarea
             id={`${idPrefix}-subtitle`}
             value={value.subtitle ?? ""}
             onChange={(e) => { onChange({ subtitle: e.target.value }); }}
-            placeholder="e.g., Ready to get started?"
+            placeholder={t("e.g., Ready to get started?")}
             rows={2}
           />
         </FieldRow>

@@ -5,6 +5,7 @@
  * clone that follows the cursor. Pure render — all drag state/handlers come from
  * `usePageDnd`, all row-action callbacks from `usePageActions`.
  */
+import { useTranslation } from "react-i18next";
 import {
   DndContext,
   DragOverlay,
@@ -55,6 +56,7 @@ export function PageTreeList({
   onOutdent: (id: string) => void;
   onDuplicate: (id: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   const { activeDragId, projected, sensors, resetDrag, handleDragStart, handleDragMove, handleDragOver, handleDragEnd } = dnd;
 
   return (
@@ -72,7 +74,7 @@ export function PageTreeList({
           <>
             <div className="mt-3 mb-1 flex items-center gap-1.5 px-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-chrome-ink-3">
-                Pages &amp; submenus
+                {t("Pages & submenus")}
               </span>
               <span className="ml-1 h-px flex-1 bg-chrome-line" />
             </div>
@@ -103,7 +105,7 @@ export function PageTreeList({
           <>
             <div className="mt-3 mb-1 flex items-center gap-1.5 px-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-chrome-ink-3">
-                Hidden pages
+                {t("Hidden pages")}
               </span>
               <span className="ml-1 h-px flex-1 bg-chrome-line" />
             </div>
@@ -157,7 +159,7 @@ export function PageTreeList({
           })()}
         </DragOverlay>
       </DndContext>
-      <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">Drag to reorder — sideways to nest — or use the indent arrows on each row</p>
+      <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">{t("Drag to reorder — sideways to nest — or use the indent arrows on each row")}</p>
     </>
   );
 }

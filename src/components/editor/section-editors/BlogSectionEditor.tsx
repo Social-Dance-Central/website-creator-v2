@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
@@ -10,6 +11,7 @@ interface BlogSectionEditorProps {
 }
 
 export default function BlogSectionEditor({ content, onContentChange }: BlogSectionEditorProps) {
+  const { t } = useTranslation("editor");
   const blogLayout = typeof content.blogLayout === "string" ? content.blogLayout : "grid";
   const title = typeof content.title === "string" ? content.title : "";
   const postCount = typeof content.postCount === "number" ? content.postCount : 6;
@@ -18,18 +20,18 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
   return (
     <div className="space-y-4">
       <div className="rounded-lg bg-chrome-surface-2 border border-chrome-line p-4 text-sm text-chrome-ink-3">
-        Blog posts are managed in the <strong className="text-chrome-ink">Blog tab</strong>. Use this section to configure how posts are displayed on the page.
+        {t("Blog posts are managed in the")} <strong className="text-chrome-ink">{t("Blog tab")}</strong>. {t("Use this section to configure how posts are displayed on the page.")}
       </div>
 
-      <FieldRow label="Section title">
+      <FieldRow label={t("Section title")}>
         <Input
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
-          placeholder="e.g. Latest News"
+          placeholder={t("e.g. Latest News")}
         />
       </FieldRow>
 
-      <FieldRow label="Display mode">
+      <FieldRow label={t("Display mode")}>
         <Select
           value={blogLayout}
           onValueChange={(v) => {
@@ -40,14 +42,14 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="grid">Grid (3 columns)</SelectItem>
-            <SelectItem value="list">List (full width)</SelectItem>
-            <SelectItem value="featured">Featured (1 large + 2 small)</SelectItem>
+            <SelectItem value="grid">{t("Grid (3 columns)")}</SelectItem>
+            <SelectItem value="list">{t("List (full width)")}</SelectItem>
+            <SelectItem value="featured">{t("Featured (1 large + 2 small)")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Number of posts to show">
+      <FieldRow label={t("Number of posts to show")}>
         <Input
           type="number"
           min={1}
@@ -63,7 +65,7 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
       </FieldRow>
 
       <ChromeSwitchRow
-        label='Show "View All" link'
+        label={t('Show "View All" link')}
         checked={showViewAll}
         onChange={(checked) => { onContentChange({ showViewAll: checked }); }}
       />

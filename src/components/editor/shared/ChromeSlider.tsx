@@ -11,6 +11,7 @@
  */
 
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { Slider } from "@base-ui/react/slider";
 import { FieldRow } from "./FieldRow";
 
@@ -42,9 +43,11 @@ export function ChromeSlider({
   format,
   help,
 }: ChromeSliderProps) {
+  const { t } = useTranslation("editor");
   const id = useId();
   const shown = format ? format(value) : `${String(value)}${unit}`;
-  const spoken = `${String(value)} ${SPOKEN[unit] ?? unit}`.trim();
+  const spokenWord = SPOKEN[unit];
+  const spoken = `${String(value)} ${spokenWord ? t(spokenWord) : unit}`.trim();
 
   return (
     <FieldRow label={label} help={help} htmlFor={id}>

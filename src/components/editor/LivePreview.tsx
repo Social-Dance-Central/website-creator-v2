@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowLeft, Focus, Globe, Laptop, Smartphone, Tablet } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useUIStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
@@ -64,6 +65,7 @@ export function LivePreview({
   onAddSectionAfter,
   onCardSpanChange,
 }: LivePreviewProps) {
+  const { t } = useTranslation("editor");
   const { previewSlug, setPreviewSlug } = useUIStore();
   const { data: blogPosts = [], isError: blogLoadFailed } = useQuery({
     queryKey: editorQueryKey("blog", page?.id ?? ""),
@@ -80,7 +82,7 @@ export function LivePreview({
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const PreviewSizeIcon = SIZE_ICON[previewSize];
-  const previewSizeLabel = SIZE_LABEL[previewSize];
+  const previewSizeLabel = t(SIZE_LABEL[previewSize]);
 
   // Address shown in the preview's browser-chrome bar (mirrors the mock).
   const previewPath = previewSlug
@@ -136,14 +138,14 @@ export function LivePreview({
   // so it still re-fires; the delay lets the new page render before we look it up.
   useEffect(() => {
     if (!activeSectionId) return;
-    const t = setTimeout(scrollToSection, 160);
-    return () => { clearTimeout(t); };
+    const timer = setTimeout(scrollToSection, 160);
+    return () => { clearTimeout(timer); };
   }, [activeSectionId, scrollToSection]);
 
   if (!page) {
     return (
       <div className="flex-1 flex items-center justify-center bg-muted/20">
-        <p className="text-muted-foreground">Loading preview...</p>
+        <p className="text-muted-foreground">{t("Loading preview...")}</p>
       </div>
     );
   }
@@ -212,7 +214,7 @@ export function LivePreview({
                     className="h-7 text-xs rounded-full animate-in fade-in slide-in-from-right-2 duration-200"
                   >
                     <Focus className="h-3 w-3 mr-1" />
-                    Scroll to: {activeSection.label || "Section"}
+                    {t("Scroll to: {{label}}", { label: activeSection.label || t("Section") })}
                   </Button>
                 )}
 
@@ -223,7 +225,7 @@ export function LivePreview({
                     onClick={() => { setPreviewBlogSlug(null); }}
                     className="h-7 text-xs rounded-full"
                   >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                    <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
                   </Button>
                 )}
 
@@ -234,7 +236,7 @@ export function LivePreview({
                     onClick={() => { setPreviewSlug(null); }}
                     className="h-7 text-xs rounded-full"
                   >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                    <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
                   </Button>
                 )}
               </div>
@@ -248,7 +250,7 @@ export function LivePreview({
               style={{ isolation: "isolate" }}
             >
               <BlogPostsProvider value={blogPosts}>
-                {blogLoadFailed && <p role="status">Could not load blog posts. Please refresh to try again.</p>}
+                {blogLoadFailed && <p role="status">{t("Could not load blog posts. Please refresh to try again.")}</p>}
                 {previewSlug ? (
                   <SectionPagePreview
                     page={page}

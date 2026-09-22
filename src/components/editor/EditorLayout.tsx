@@ -14,6 +14,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Loader2, Menu, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
 import { useAutosave } from "@/hooks/editor/use-autosave";
@@ -33,6 +34,7 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { EditorI18nProvider } from "@/i18n/EditorI18nProvider";
 import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import type { EditorStore, EditorStoreApi } from "@/store";
 import type {
@@ -105,6 +107,7 @@ interface EditorLayoutProps {
 }
 
 export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSwitchingPage = false, skipBackupRecovery = false, onBackupRecoveryResolved }: EditorLayoutProps) {
+  const { t } = useTranslation("editor");
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
   // Chrome light/dark theme (§3.4D). Read synchronously from the persisted store so
@@ -229,12 +232,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   useEffect(() => {
     const pageTitle = page?.title?.trim();
     document.title = pageTitle
-      ? `Editing: ${pageTitle} — Social Dance Central`
-      : "Social Dance Central - Website Builder";
+      ? t("Editing: {{pageTitle}} — Social Dance Central", { pageTitle })
+      : t("Social Dance Central - Website Builder");
     return () => {
-      document.title = "Social Dance Central - Website Builder";
+      document.title = t("Social Dance Central - Website Builder");
     };
-  }, [page?.title]);
+  }, [page?.title, t]);
 
   // Undo/redo from the zundo temporal store (a zustand store of its own).
   const historyCount = useStore(storeApi.temporal, selectPastCount);
@@ -360,13 +363,16 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       key={page?.id ?? "new"}
       defaultLanguage={page?.default_language ?? "en"}
     >
+      <EditorI18nProvider>
       <div
         data-editor
-        // The editor chrome is a tool UI with no i18n — browser auto-translate
-        // (Chrome "Translate this page") mangles it: the brand becomes "Centro de
-        // baile social", Save → "Ahorrar" (save money, not "Guardar"), Owner →
-        // "DUEÑO". Mark the whole shell notranslate so the real English strings
-        // stand. The preview iframe is a separate document and is unaffected.
+        // The editor chrome is translated by our own i18n layer (Lingui, see
+        // src/i18n) — the user picks the language explicitly. `translate="no"`
+        // stays to block BROWSER auto-translate (Chrome "Translate this page"),
+        // which mangles the tool: the brand becomes "Centro de baile social",
+        // Save → "Ahorrar" (save money, not "Guardar"), Owner → "DUEÑO". Our
+        // runtime string swap is unaffected by it. The preview iframe is a
+        // separate document and is unaffected either way.
         translate="no"
         className={cn(
           "h-screen flex flex-col bg-background overflow-hidden",
@@ -375,18 +381,18 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       >
       {isMonitoringPaused && (
         <div role="status" className="flex items-center gap-3 border-b bg-muted px-4 py-2 text-sm">
-          <span>{exportError ?? "Publish monitoring paused."}</span>
-          <Button variant="outline" size="sm" onClick={checkAgain}>Check again</Button>
+          <span>{exportError ?? t("Publish monitoring paused.")}</span>
+          <Button variant="outline" size="sm" onClick={checkAgain}>{t("Check again")}</Button>
         </div>
       )}
       {staleDraft && (
         <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-warn bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-ink-2">
-          <span>An offline draft from an older editing session is available for recovery.</span>
+          <span>{t("An offline draft from an older editing session is available for recovery.")}</span>
           <Button variant="outline" size="sm" onClick={staleDraft.download}>
-            Download draft
+            {t("Download draft")}
           </Button>
           <Button variant="ghost" size="sm" onClick={staleDraft.discard}>
-            Dismiss
+            {t("Dismiss")}
           </Button>
         </div>
       )}
@@ -426,7 +432,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
           </SheetContent>
         </Sheet>
         <span className="text-sm text-chrome-ink-3 truncate">
-          {page?.title ?? "Loading..."}
+          {page?.title ?? t("Loading...")}
         </span>
       </div>
 
@@ -440,7 +446,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
           >
             <div className="flex items-center gap-3 text-sm text-chrome-ink-3">
               <Loader2 className="h-5 w-5 animate-spin" />
-              <span>Loading page…</span>
+              <span>{t("Loading page…")}</span>
             </div>
           </div>
         )}
@@ -531,7 +537,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
               variant="outline"
               size="icon"
               onClick={toggleFullScreenPreview}
-              aria-label="Exit full-screen preview"
+              aria-label={t("Exit full-screen preview")}
               className="bg-chrome-surface shadow-chrome-2 hover:shadow-chrome-2"
             >
               <X className="h-5 w-5" />
@@ -543,6 +549,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         </div>
       )}
       </div>
+      </EditorI18nProvider>
     </EditorLanguageProvider>
   );
 }

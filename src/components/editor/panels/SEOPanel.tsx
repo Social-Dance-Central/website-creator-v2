@@ -27,6 +27,7 @@ import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
+import { useTranslation } from "react-i18next";
 import type { Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
 
@@ -36,6 +37,7 @@ interface SEOPanelProps {
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {
+  const { t } = useTranslation("editor");
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
   // seo_title / seo_description are translatable — read/write through the
@@ -105,67 +107,74 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
   return (
     <PanelList scope="analytics" toolbar>
       <PanelGroup
-        title="SEO score & preview"
-        summary={`${String(seoScore)} / 100`}
+        title={t("SEO score & preview")}
+        summary={t("{{score}} / 100", { score: seoScore })}
         icon={TrendingUp}
       >
         <SEOScorePanel page={page} />
       </PanelGroup>
 
       <PanelGroup
-        title="Search engine optimization"
-        summary={`${String(seoTitle.length)} chars · ${seoDesc.trim() ? "description set" : "no description"}`}
+        title={t("Search engine optimization")}
+        summary={t("{{count}} chars · {{status}}", {
+          count: seoTitle.length,
+          status: seoDesc.trim() ? t("description set") : t("no description"),
+        })}
         icon={Search}
-        badge={seoGaps > 0 ? { label: `${String(seoGaps)} GAP${seoGaps === 1 ? "" : "S"}`, tone: "warning" } : undefined}
+        badge={
+          seoGaps > 0
+            ? { label: seoGaps === 1 ? t("{{count}} GAP", { count: seoGaps }) : t("{{count}} GAPS", { count: seoGaps }), tone: "warning" }
+            : undefined
+        }
       >
         <FieldRow
-          label="Page title"
+          label={t("Page title")}
           htmlFor="seo-title"
-          help={`${String(seoTitle.length)}/60 chars • Recommended: 50–60`}
+          help={t("{{count}}/60 chars • Recommended: 50–60", { count: seoTitle.length })}
         >
           <Input
             id="seo-title"
             value={seoTitle}
             onChange={(e) => { setT("seo_title", e.target.value); }}
-            placeholder={page.title ?? "Your Page Title"}
+            placeholder={page.title ?? t("Your Page Title")}
             maxLength={60}
           />
         </FieldRow>
 
         <FieldRow
-          label="Meta description"
+          label={t("Meta description")}
           htmlFor="seo-desc"
-          help={`${String(seoDesc.length)}/160 chars • Recommended: 150–160`}
+          help={t("{{count}}/160 chars • Recommended: 150–160", { count: seoDesc.length })}
         >
           <Textarea
             id="seo-desc"
             value={seoDesc}
             onChange={(e) => { setT("seo_description", e.target.value); }}
-            placeholder="Describe your page in 1–2 sentences"
+            placeholder={t("Describe your page in 1–2 sentences")}
             maxLength={160}
             rows={3}
           />
         </FieldRow>
 
         <FieldRow
-          label="Focus keyword"
+          label={t("Focus keyword")}
           htmlFor="focus-keyword"
-          help="Primary keyword to rank for — use it in the title, description and content."
+          help={t("Primary keyword to rank for — use it in the title, description and content.")}
         >
           <Input
             id="focus-keyword"
             value={page.focus_keyword ?? ""}
             onChange={(e) => { updatePage({ focus_keyword: e.target.value }); }}
-            placeholder="e.g. salsa dancing lessons"
+            placeholder={t("e.g. salsa dancing lessons")}
           />
         </FieldRow>
 
-        <FieldRow label="Keywords" htmlFor="seo-kw" help="Comma-separated keywords">
+        <FieldRow label={t("Keywords")} htmlFor="seo-kw" help={t("Comma-separated keywords")}>
           <Input
             id="seo-kw"
             value={page.seo_keywords ?? ""}
             onChange={(e) => { updatePage({ seo_keywords: e.target.value }); }}
-            placeholder="salsa dancing, latin dance, dance school"
+            placeholder={t("salsa dancing, latin dance, dance school")}
           />
         </FieldRow>
 
@@ -173,16 +182,16 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[11px] text-chrome-warn">
             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warn" />
             <div>
-              Canonical URL is recommended for sitemap and search-engine discovery.
-              <span className="block text-[10.5px] mt-1 opacity-80">Example: https://yourdomain.com</span>
+              {t("Canonical URL is recommended for sitemap and search-engine discovery.")}
+              <span className="block text-[10.5px] mt-1 opacity-80">{t("Example: https://yourdomain.com")}</span>
             </div>
           </div>
         )}
 
         <FieldRow
-          label="Canonical URL"
+          label={t("Canonical URL")}
           htmlFor="canonical-url"
-          help="Your site's full URL — used for sitemap and the canonical tag."
+          help={t("Your site's full URL — used for sitemap and the canonical tag.")}
         >
           <Input
             id="canonical-url"
@@ -203,59 +212,59 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       </PanelGroup>
 
       <PanelGroup
-        title="Search engine crawling"
-        summary={`${page.robots_index !== false ? "Index" : "No-index"} · ${page.robots_follow !== false ? "follow" : "nofollow"}`}
+        title={t("Search engine crawling")}
+        summary={`${page.robots_index !== false ? t("Index") : t("No-index")} · ${page.robots_follow !== false ? t("follow") : t("nofollow")}`}
         icon={Bot}
       >
         <ChromeSwitchRow
-          label="Allow indexing"
+          label={t("Allow indexing")}
           checked={page.robots_index !== false}
           onChange={(checked) => { updatePage({ robots_index: checked }); }}
-          help="Let search engines show this page in results."
+          help={t("Let search engines show this page in results.")}
         />
 
         <ChromeSwitchRow
-          label="Follow links"
+          label={t("Follow links")}
           checked={page.robots_follow !== false}
           onChange={(checked) => { updatePage({ robots_follow: checked }); }}
-          help="Let crawlers follow links on this page to discover others."
+          help={t("Let crawlers follow links on this page to discover others.")}
         />
       </PanelGroup>
 
       <PanelGroup
-        title="Social media sharing"
-        summary="OG + Twitter"
+        title={t("Social media sharing")}
+        summary={t("OG + Twitter")}
         icon={Share2}
       >
         <FieldRow
-          label="Social title"
+          label={t("Social title")}
           htmlFor="og-title"
-          help="Shown when shared on Facebook, LinkedIn, etc."
+          help={t("Shown when shared on Facebook, LinkedIn, etc.")}
         >
           <Input
             id="og-title"
             value={page.og_title ?? ""}
             onChange={(e) => { updatePage({ og_title: e.target.value }); }}
-            placeholder={page.title ?? "Your Page Title"}
+            placeholder={page.title ?? t("Your Page Title")}
           />
         </FieldRow>
 
         <FieldRow
-          label="Social description"
+          label={t("Social description")}
           htmlFor="og-desc"
-          help={`${String((page.og_description ?? "").length)}/200 chars`}
+          help={t("{{count}}/200 chars", { count: (page.og_description ?? "").length })}
         >
           <Textarea
             id="og-desc"
             value={page.og_description ?? ""}
             onChange={(e) => { updatePage({ og_description: e.target.value }); }}
-            placeholder="A compelling description for social shares"
+            placeholder={t("A compelling description for social shares")}
             maxLength={200}
             rows={2}
           />
         </FieldRow>
 
-        <FieldRow label="Twitter card type" htmlFor="twitter-card">
+        <FieldRow label={t("Twitter card type")} htmlFor="twitter-card">
           <Select
             value={page.twitter_card_type ?? "summary_large_image"}
             onValueChange={(value) => { updatePage({ twitter_card_type: value ?? undefined }); }}
@@ -264,23 +273,23 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="summary">Summary (small image)</SelectItem>
-              <SelectItem value="summary_large_image">Summary with large image</SelectItem>
+              <SelectItem value="summary">{t("Summary (small image)")}</SelectItem>
+              <SelectItem value="summary_large_image">{t("Summary with large image")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
-        <FieldRow label="Logo alt text" htmlFor="logo-alt">
+        <FieldRow label={t("Logo alt text")} htmlFor="logo-alt">
           <Input
             id="logo-alt"
             value={page.logo_alt ?? ""}
             onChange={(e) => { updatePage({ logo_alt: e.target.value }); }}
-            placeholder="Your logo description"
+            placeholder={t("Your logo description")}
           />
         </FieldRow>
 
         <ImageUpload
-          label="Favicon"
+          label={t("Favicon")}
           value={page.favicon ?? ""}
           onChange={(url) => { updatePage({ favicon: url }); }}
           pageId={page.id}
@@ -288,19 +297,19 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <FaviconDimensionHint url={page.favicon ?? ""} />
 
         <ImageUpload
-          label="Social / OG image"
+          label={t("Social / OG image")}
           value={page.seo_image ?? ""}
           onChange={(url) => { updatePage({ seo_image: url }); }}
           pageId={page.id}
         />
-        <p className="text-[11px] text-chrome-ink-3 -mt-1">Recommended: 1200×630px</p>
+        <p className="text-[11px] text-chrome-ink-3 -mt-1">{t("Recommended: 1200×630px")}</p>
 
-        <FieldRow label="Social image alt text" htmlFor="og-image-alt">
+        <FieldRow label={t("Social image alt text")} htmlFor="og-image-alt">
           <Input
             id="og-image-alt"
             value={page.og_image_alt ?? ""}
             onChange={(e) => { updatePage({ og_image_alt: e.target.value }); }}
-            placeholder="Describe the social image for accessibility"
+            placeholder={t("Describe the social image for accessibility")}
           />
         </FieldRow>
       </PanelGroup>

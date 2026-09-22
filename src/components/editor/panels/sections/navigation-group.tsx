@@ -6,13 +6,14 @@
  * `!isEmpty`.
  */
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 import { NavigationAssign, navSummary } from "./NavigationAssign";
 
 export function buildNavigationGroup(section: Section, page: Page, storeApi: EditorStoreApi) {
   return (
-    <PanelGroup key="navigation" title="Navigation" summary={navSummary(section, page)}>
+    <PanelGroup key="navigation" title={i18nextEditor.t("Navigation")} summary={navSummary(section, page)}>
       <NavigationAssign section={section} page={page} storeApi={storeApi} />
     </PanelGroup>
   );

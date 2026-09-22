@@ -6,6 +6,7 @@
  */
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { pluralize } from "@/lib/editor/format";
 import { saveBlogPost } from "@/lib/supabase/queries";
 import {
@@ -21,6 +22,7 @@ export function useFullPageTransfer(
   updatePage: (updates: Partial<Page>) => void,
   storeApi: EditorStoreApi,
 ) {
+  const { t } = useTranslation("editor");
   const importInputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ fileName: string; result: FullPageImportResult } | null>(
     null,
@@ -53,7 +55,11 @@ export function useFullPageTransfer(
         setPending({ fileName: file.name, result });
       })
       .catch((err: unknown) => {
-        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+        toast.error(
+          t("Import failed: {{message}}", {
+            message: err instanceof Error ? err.message : t("Unknown error"),
+          }),
+        );
       });
   };
 
@@ -62,10 +68,17 @@ export function useFullPageTransfer(
     const { result } = pending;
     updatePage(result.updates);
     toast.success(
-      `Imported full page — ${pluralize(result.sectionCount, "section")}. Review and Save.`,
+      t("Imported full page — {{sections}}. Review and Save.", {
+        sections: pluralize(result.sectionCount, "section"),
+      }),
     );
     if (result.warnings.length > 0) {
-      toast.warning(`${String(result.warnings.length)} field(s) skipped: ${result.warnings.join(", ")}`);
+      toast.warning(
+        t("{{count}} field(s) skipped: {{fields}}", {
+          count: result.warnings.length,
+          fields: result.warnings.join(", "),
+        }),
+      );
     }
     // Blog posts persist independently of the page (they don't ride save_full_page),
     // so bind them to this page id and upsert immediately (same-slug posts overwrite).
@@ -79,15 +92,17 @@ export function useFullPageTransfer(
         (results) => {
           const ok = results.filter(Boolean).length;
           const failed = results.length - ok;
-          if (ok > 0) toast.success(`Imported ${pluralize(ok, "blog post")}.`);
+          if (ok > 0) {
+            toast.success(t("Imported {{posts}}.", { posts: pluralize(ok, "blog post") }));
+          }
           if (failed > 0) {
-            toast.error(`${pluralize(failed, "blog post")} failed to import.`, {
-              description: "See the browser console for the reason.",
+            toast.error(t("{{posts}} failed to import.", { posts: pluralize(failed, "blog post") }), {
+              description: t("See the browser console for the reason."),
             });
           }
         },
         (err: unknown) => {
-          toast.error(err instanceof Error ? err.message : "Some blog posts failed to import.");
+          toast.error(err instanceof Error ? err.message : t("Some blog posts failed to import."));
         },
       );
     }

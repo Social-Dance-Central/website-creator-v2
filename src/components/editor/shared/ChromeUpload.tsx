@@ -16,6 +16,7 @@
  */
 
 import { useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ImageIcon, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ export function ChromeUpload({
   acceptAttr = "image/*",
   uploading,
 }: ChromeUploadProps) {
+  const { t } = useTranslation("editor");
   const inputRef = useRef<HTMLInputElement>(null);
   const urlId = useId();
   const [mode, setMode] = useState<"upload" | "url">("upload");
@@ -72,13 +74,13 @@ export function ChromeUpload({
       htmlFor={mode === "url" ? urlId : undefined}
       action={
         <ChromeSegmented
-          ariaLabel={`${label} source`}
+          ariaLabel={t("{{label}} source", { label })}
           variant="pill"
           value={mode}
           onChange={setMode}
           options={[
-            { value: "upload", label: "Upload" },
-            { value: "url", label: "URL" },
+            { value: "upload", label: t("Upload") },
+            { value: "url", label: t("URL") },
           ]}
         />
       }
@@ -95,7 +97,7 @@ export function ChromeUpload({
         <>
           <button
             type="button"
-            aria-label={`Upload ${label}`}
+            aria-label={t("Upload {{label}}", { label })}
             onClick={() => { inputRef.current?.click(); }}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => { setDragOver(false); }}
@@ -126,13 +128,13 @@ export function ChromeUpload({
               {value ? (
                 filenameOf(value)
               ) : (
-                <>Drop an image or <span className="font-medium text-chrome-accent">browse</span></>
+                <>{t("Drop an image or")} <span className="font-medium text-chrome-accent">{t("browse")}</span></>
               )}
             </span>
             {uploading ? (
               <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />
             ) : value ? (
-              <span className="shrink-0 text-[12.5px] font-semibold text-chrome-accent">Replace</span>
+              <span className="shrink-0 text-[12.5px] font-semibold text-chrome-accent">{t("Replace")}</span>
             ) : null}
           </button>
           <input

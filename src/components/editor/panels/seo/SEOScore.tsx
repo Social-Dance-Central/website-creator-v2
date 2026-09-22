@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 interface SEOScoreProps {
@@ -11,6 +12,8 @@ interface SEOScoreProps {
 }
 
 export const SEOScore = ({ score, breakdown }: SEOScoreProps) => {
+  const { t } = useTranslation("editor");
+
   const getScoreColor = (s: number) => {
     if (s >= 80) return "text-green-600";
     if (s >= 60) return "text-yellow-600";
@@ -26,10 +29,10 @@ export const SEOScore = ({ score, breakdown }: SEOScoreProps) => {
   };
 
   const categories = [
-    { label: "Title", score: breakdown.title, max: 25 },
-    { label: "Description", score: breakdown.description, max: 25 },
-    { label: "Content", score: breakdown.content, max: 25 },
-    { label: "Technical", score: breakdown.technical, max: 25 },
+    { label: t("Title"), score: breakdown.title, max: 25 },
+    { label: t("Description"), score: breakdown.description, max: 25 },
+    { label: t("Content"), score: breakdown.content, max: 25 },
+    { label: t("Technical"), score: breakdown.technical, max: 25 },
   ];
 
   const circumference = 220;

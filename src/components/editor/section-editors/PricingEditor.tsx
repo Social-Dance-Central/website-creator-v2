@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { PricingTier } from "@/types";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ const DEFAULT_TIER: PricingTier = {
 };
 
 export default function PricingEditor({ content, onContentChange, sections, pageId }: PricingEditorProps) {
+  const { t } = useTranslation("editor");
   const tiers = Array.isArray(content.tiers) ? (content.tiers as PricingTier[]) : [];
   const pricingColumns = typeof content.pricingColumns === "number" ? content.pricingColumns : 3;
 
@@ -76,7 +78,7 @@ export default function PricingEditor({ content, onContentChange, sections, page
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Columns per row">
+      <FieldRow label={t("Columns per row")}>
         <Select value={String(pricingColumns)} onValueChange={(v) => { onContentChange({ pricingColumns: Number(v) }); }}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -91,40 +93,40 @@ export default function PricingEditor({ content, onContentChange, sections, page
           bordered block, a row per tier (icon · "Tier N" · delete) with all of the
           tier's fields in its line-2 control, and an inline Add row. */}
       <div className="space-y-2">
-        <PanelFieldLabel>Pricing tiers</PanelFieldLabel>
+        <PanelFieldLabel>{t("Pricing tiers")}</PanelFieldLabel>
         <ChromeItemList
           items={tiers}
           getKey={(tier, i) => tier.id ?? String(i)}
           reorderable={false}
           onAdd={() => { updateTiers([...tiers, { ...DEFAULT_TIER, id: crypto.randomUUID() }]); }}
-          addLabel="Add pricing tier"
-          emptyLabel="No pricing tiers yet."
+          addLabel={t("Add pricing tier")}
+          emptyLabel={t("No pricing tiers yet.")}
           renderItem={(tier, index) => ({
             icon: <Tag />,
-            label: tier.name || `Tier ${String(index + 1)}`,
+            label: tier.name || t("Tier {{n}}", { n: index + 1 }),
             onDelete: () => { removeTier(index); },
             name: (
               <span className="text-[13px] font-semibold text-chrome-ink">
-                {`Tier ${String(index + 1)}`}
+                {t("Tier {{n}}", { n: index + 1 })}
               </span>
             ),
             control: (
               <div className="space-y-3">
                 <ChromeSwitchRow
-                  label="Featured"
+                  label={t("Featured")}
                   checked={tier.highlighted ?? false}
                   onChange={(v) => { updateTier(index, "highlighted", v); }}
                 />
 
                 <div className="grid grid-cols-2 gap-3">
-                  <FieldRow label="Plan name">
+                  <FieldRow label={t("Plan name")}>
                     <Input
                       value={tier.name}
                       onChange={(e) => { updateTier(index, "name", e.target.value); }}
-                      placeholder="Pro Plan"
+                      placeholder={t("Pro Plan")}
                     />
                   </FieldRow>
-                  <FieldRow label="Price">
+                  <FieldRow label={t("Price")}>
                     <div className="flex gap-1">
                       <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v ?? ""); }}>
                         <SelectTrigger className="w-16">
@@ -147,24 +149,24 @@ export default function PricingEditor({ content, onContentChange, sections, page
                   </FieldRow>
                 </div>
 
-                <FieldRow label="Billing period">
+                <FieldRow label={t("Billing period")}>
                   <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v ?? ""); }}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="one-time">One-time</SelectItem>
-                      <SelectItem value="month">Per Month</SelectItem>
-                      <SelectItem value="year">Per Year</SelectItem>
-                      <SelectItem value="event">Per Event</SelectItem>
+                      <SelectItem value="one-time">{t("One-time")}</SelectItem>
+                      <SelectItem value="month">{t("Per Month")}</SelectItem>
+                      <SelectItem value="year">{t("Per Year")}</SelectItem>
+                      <SelectItem value="event">{t("Per Event")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </FieldRow>
 
                 <div className="space-y-2">
-                  <PanelFieldLabel>Features</PanelFieldLabel>
+                  <PanelFieldLabel>{t("Features")}</PanelFieldLabel>
                   {tier.features.map((feature, fi) => (
                     <div key={fi} className="space-y-1 p-2 border border-chrome-line rounded-lg">
                       <div className="flex justify-between items-center">
-                        <Label className="text-[length:var(--chrome-help-size)] font-medium text-chrome-ink-3">Feature {fi + 1}</Label>
+                        <Label className="text-[length:var(--chrome-help-size)] font-medium text-chrome-ink-3">{t("Feature {{n}}", { n: fi + 1 })}</Label>
                         <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="text-chrome-danger hover:bg-chrome-danger-bg h-6 w-6">
                           <Trash2 className="h-3 w-3" />
                         </Button>
@@ -172,7 +174,7 @@ export default function PricingEditor({ content, onContentChange, sections, page
                       <RichTextEditor
                         content={feature}
                         onChange={(value) => { updateFeature(index, fi, value); }}
-                        placeholder="Feature description"
+                        placeholder={t("Feature description")}
                         minHeight="60px"
                         pageId={pageId}
                       />
@@ -180,7 +182,7 @@ export default function PricingEditor({ content, onContentChange, sections, page
                   ))}
                   <Button variant="outline" size="sm" onClick={() => { addFeature(index); }}>
                     <Plus className="h-3 w-3 mr-1" />
-                    Add feature
+                    {t("Add feature")}
                   </Button>
                 </div>
 

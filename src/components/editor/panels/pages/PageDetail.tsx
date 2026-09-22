@@ -9,6 +9,7 @@
  * field derivation and the PanelList assembly.
  */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -43,6 +44,7 @@ export function PageDetail({
   /** Duplicate this page and navigate to the copy. */
   onDuplicate: () => void;
 }) {
+  const { t } = useTranslation("editor");
   const kind = pageNodeKind(node);
   const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
     useEditorLanguage();
@@ -97,7 +99,7 @@ export function PageDetail({
           className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All pages
+          {t("All pages")}
         </button>
         <div className="mt-2 flex items-center gap-2.5">
           <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
@@ -106,14 +108,14 @@ export function PageDetail({
           <Input
             value={node.label}
             onChange={(e) => { update({ label: e.target.value }); }}
-            placeholder="Page name"
+            placeholder={t("Page name")}
             className="h-8 flex-1 text-[14px] font-bold"
           />
         </div>
         {/* Status / quick actions */}
         <div className="mt-2.5 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
           <span className="inline-flex items-center rounded-full bg-chrome-accent-bg px-2 py-0.5 text-[11px] font-semibold text-chrome-accent-ink">
-            {kindLabel}
+            {t(kindLabel)}
           </span>
           <div className="flex-1" />
           {hasUrl && node.page_slug && (
@@ -122,7 +124,7 @@ export function PageDetail({
               className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
             >
               <ExternalLink className="h-3 w-3" />
-              Preview
+              {t("Preview")}
             </button>
           )}
           <button
@@ -130,13 +132,13 @@ export function PageDetail({
             className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
           >
             <Copy className="h-3 w-3" />
-            Duplicate
+            {t("Duplicate")}
           </button>
           <button
             onClick={() => { setDeleteOpen(true); }}
             className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg"
           >
-            Delete
+            {t("Delete")}
           </button>
           <PageDeleteDialog
             open={deleteOpen}

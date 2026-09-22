@@ -4,6 +4,7 @@
  * expand/collapse-all, the Import/Export overflow menu, Add section) plus the
  * search field shown once there's content to search.
  */
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
@@ -32,10 +33,11 @@ export function SectionsListHeader({
   query: string;
   setQuery: (v: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <>
       <div className="flex items-center gap-2 pb-2.5">
-        <h2 className="text-[15px] font-bold text-chrome-ink">Sections</h2>
+        <h2 className="text-[15px] font-bold text-chrome-ink">{t("Sections")}</h2>
         <span className="rounded-full bg-chrome-surface-3 px-2 py-0.5 text-[11px] font-semibold text-chrome-ink-2">
           {contentCount}
         </span>
@@ -44,8 +46,8 @@ export function SectionsListHeader({
           <button
             onClick={toggleAllGroups}
             className="flex size-8 items-center justify-center rounded-chrome-sm text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
-            title={allExpanded ? "Collapse all" : "Expand all"}
-            aria-label={allExpanded ? "Collapse all groups" : "Expand all groups"}
+            title={allExpanded ? t("Collapse all") : t("Expand all")}
+            aria-label={allExpanded ? t("Collapse all groups") : t("Expand all groups")}
           >
             {allExpanded ? (
               <ChevronsDownUp className="h-4 w-4" />
@@ -60,7 +62,7 @@ export function SectionsListHeader({
               <button
                 type="button"
                 className="flex size-8 items-center justify-center rounded-chrome-sm text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
-                aria-label="More section actions"
+                aria-label={t("More section actions")}
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
@@ -68,22 +70,22 @@ export function SectionsListHeader({
           />
           <PopoverContent align="end" className="w-44 p-1">
             <ObjectRowMenuItem icon={Upload} onClick={() => { importInputRef.current?.click(); }}>
-              Import JSON
+              {t("Import JSON")}
             </ObjectRowMenuItem>
             <ObjectRowMenuItem icon={Download} onClick={handleExport} disabled={contentCount === 0}>
-              Export JSON
+              {t("Export JSON")}
             </ObjectRowMenuItem>
           </PopoverContent>
         </Popover>
         <Button size="sm" onClick={onAddClick}>
           <Plus className="mr-1 h-4 w-4" />
-          Add section
+          {t("Add section")}
         </Button>
       </div>
 
       {contentCount > 0 && (
         <div className="mb-2.5 flex">
-          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search sections by title" />
+          <ChromeSearchField value={query} onChange={setQuery} placeholder={t("Search sections by title")} />
         </div>
       )}
     </>

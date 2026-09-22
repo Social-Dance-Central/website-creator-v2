@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { ComponentType, LazyExoticComponent } from "react";
+import { useTranslation } from "react-i18next";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { SECTION_TYPE } from "@/constants/section-types";
 import type { SectionTypeValue } from "@/constants/section-types";
@@ -55,9 +56,10 @@ function EditorFallback() {
 }
 
 function UnknownEditor({ type }: { type: string }) {
+  const { t } = useTranslation("editor");
   return (
     <p className="text-sm text-chrome-ink-3 italic p-4">
-      No editor available for section type: {type}
+      {t("No editor available for section type: {{type}}", { type })}
     </p>
   );
 }

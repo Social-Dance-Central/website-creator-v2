@@ -1,4 +1,5 @@
 import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface ChecklistItem {
   label: string;
@@ -11,6 +12,8 @@ interface SEOChecklistProps {
 }
 
 export const SEOChecklist = ({ items }: SEOChecklistProps) => {
+  const { t } = useTranslation("editor");
+
   const getIcon = (status: ChecklistItem["status"]) => {
     switch (status) {
       case "pass":
@@ -35,11 +38,11 @@ export const SEOChecklist = ({ items }: SEOChecklistProps) => {
                   : "text-muted-foreground"
               }
             >
-              {item.label}
+              {t(item.label)}
             </span>
             {item.hint !== undefined && item.status !== "pass" && (
               <p className="text-xs text-muted-foreground mt-0.5">
-                {item.hint}
+                {t(item.hint)}
               </p>
             )}
           </div>

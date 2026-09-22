@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { toCSS } from "@/lib/colors";
 import { getGradientCss } from "@/hooks/public/use-public-styles";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -94,6 +95,7 @@ function EffectStyleSelect({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <FieldRow label={label} htmlFor={id} help={hint}>
       <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
@@ -102,7 +104,7 @@ function EffectStyleSelect({
         </SelectTrigger>
         <SelectContent>
           {BUTTON_EFFECT_OPTIONS.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+            <SelectItem key={opt.value} value={opt.value}>{t(opt.label)}</SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -111,6 +113,7 @@ function EffectStyleSelect({
 }
 
 export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps) {
+  const { t } = useTranslation("editor");
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
@@ -118,9 +121,9 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
   return (
     <div className="space-y-4">
       <FieldRow
-        label="Button style"
+        label={t("Button style")}
         htmlFor="button_style"
-        help='The default for every button ("Page default"); each button can override its own style.'
+        help={t('The default for every button ("Page default"); each button can override its own style.')}
       >
         <Select
           value={page.button_style ?? "solid"}
@@ -130,17 +133,17 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="solid">Solid — Filled background</SelectItem>
-            <SelectItem value="outline">Outline — Border only</SelectItem>
-            <SelectItem value="gradient">Gradient — Color blend</SelectItem>
+            <SelectItem value="solid">{t("Solid — Filled background")}</SelectItem>
+            <SelectItem value="outline">{t("Outline — Border only")}</SelectItem>
+            <SelectItem value="gradient">{t("Gradient — Color blend")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       <FieldRow
-        label="Gradient direction"
+        label={t("Gradient direction")}
         htmlFor="gradient_direction"
-        help="Applies when a button uses the gradient style. Gradient colors live in Colors → Effects."
+        help={t("Applies when a button uses the gradient style. Gradient colors live in Colors → Effects.")}
       >
         <Select
           value={page.gradient_direction ?? "diagonal"}
@@ -150,62 +153,62 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="diagonal">↘ Diagonal</SelectItem>
-            <SelectItem value="horizontal">→ Horizontal</SelectItem>
-            <SelectItem value="vertical">↓ Vertical</SelectItem>
-            <SelectItem value="radial">◉ Radial</SelectItem>
+            <SelectItem value="diagonal">{t("↘ Diagonal")}</SelectItem>
+            <SelectItem value="horizontal">{t("→ Horizontal")}</SelectItem>
+            <SelectItem value="vertical">{t("↓ Vertical")}</SelectItem>
+            <SelectItem value="radial">{t("◉ Radial")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       <EffectStyleSelect
         id="button_animation_type"
-        label="Button effect style"
-        hint="Attention animation + glow for section buttons (Button / Pricing / Links)."
+        label={t("Button effect style")}
+        hint={t("Attention animation + glow for section buttons (Button / Pricing / Links).")}
         value={page.button_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("button_animation_type", v); }}
       />
 
       <ChromeSwitchRow
-        label="Animate section buttons by default"
+        label={t("Animate section buttons by default")}
         checked={(page.button_animation_default ?? "on") !== "off"}
         onChange={(on) => { up("button_animation_default", on ? "on" : "off"); }}
-        help="Each section button can override this (Off / Default / On)."
+        help={t("Each section button can override this (Off / Default / On).")}
       />
 
       <EffectStyleSelect
         id="cta_animation_type"
-        label="Main CTA effect style"
-        hint="Animation for the hero call-to-action buttons."
+        label={t("Main CTA effect style")}
+        hint={t("Animation for the hero call-to-action buttons.")}
         value={page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("cta_animation_type", v); }}
       />
 
       <EffectStyleSelect
         id="bottom_cta_animation_type"
-        label="Footer CTA effect style"
-        hint="Animation for the bottom (footer) call-to-action."
+        label={t("Footer CTA effect style")}
+        hint={t("Animation for the bottom (footer) call-to-action.")}
         value={page.bottom_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("bottom_cta_animation_type", v); }}
       />
 
       <EffectStyleSelect
         id="floating_cta_animation_type"
-        label="Floating CTA effect style"
-        hint="Animation for the floating call-to-action."
+        label={t("Floating CTA effect style")}
+        hint={t("Animation for the floating call-to-action.")}
         value={page.floating_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("floating_cta_animation_type", v); }}
       />
 
       {/* CTA Preview — one button per effect style so all four can be compared. */}
       <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
-        <PanelEyebrow>CTA preview</PanelEyebrow>
+        <PanelEyebrow>{t("CTA preview")}</PanelEyebrow>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 justify-items-center">
           {([
-            { label: "Button", effect: page.button_animation_type ?? "pulse-glow" },
-            { label: "Main CTA", effect: page.cta_animation_type ?? "pulse-glow" },
-            { label: "Footer CTA", effect: page.bottom_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow" },
-            { label: "Floating CTA", effect: page.floating_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow" },
+            { label: t("Button"), effect: page.button_animation_type ?? "pulse-glow" },
+            { label: t("Main CTA"), effect: page.cta_animation_type ?? "pulse-glow" },
+            { label: t("Footer CTA"), effect: page.bottom_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow" },
+            { label: t("Floating CTA"), effect: page.floating_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow" },
           ] as const).map((item) => (
             <div key={item.label} className="flex flex-col items-center gap-1.5">
               <button
@@ -218,7 +221,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
               >
                 {item.label}
               </button>
-              <span className="text-[11px] text-chrome-ink-3">{item.effect === "none" ? "no animation" : item.effect}</span>
+              <span className="text-[11px] text-chrome-ink-3">{item.effect === "none" ? t("no animation") : item.effect}</span>
             </div>
           ))}
         </div>

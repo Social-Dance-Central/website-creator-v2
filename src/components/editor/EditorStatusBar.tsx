@@ -12,6 +12,7 @@
  */
 
 import { Keyboard, AlertTriangle, Check, CloudOff, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { CollabConnection, CollabStatus, SaveHealth } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
 
@@ -52,7 +53,8 @@ const SHORTCUTS = [
   { keys: "⌘⇧Z", label: "Redo" },
 ];
 
-// A right-aligned accent text button (11.5px/600) per §2.2.
+// A right-aligned accent text button (11.5px/600) per §2.2. Children are
+// pre-translated by the caller — this component renders whatever text it's given.
 function StripAction({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -76,6 +78,7 @@ export function EditorStatusBar({
   onUndo,
   onSaveNow,
 }: EditorStatusBarProps) {
+  const { t } = useTranslation("editor");
   const sync =
     syncStatus !== undefined
       ? syncStatusView({ status: syncStatus, saveHealth, connection, pendingChanges })
@@ -116,7 +119,7 @@ export function EditorStatusBar({
               <kbd className="rounded bg-chrome-surface-3 px-1 font-mono text-[10px] text-chrome-ink-2">
                 {s.keys}
               </kbd>
-              <span>{s.label}</span>
+              <span>{t(s.label)}</span>
             </span>
           ))}
         </div>
@@ -153,26 +156,29 @@ export function EditorStatusBar({
         )}
 
         {saveStatus === "saving" ? (
-          <span>{`Saving ${plural(n, "change", "changes")}…`}</span>
+          // TODO(i18n): plural — the plural() helper's "change"/"changes" word isn't localized
+          <span>{t("Saving {{changes}}…", { changes: plural(n, "change", "changes") })}</span>
         ) : failed ? (
           <>
-            <span>{`Couldn't save ${plural(n, "change", "changes")} — check your connection`}</span>
-            <StripAction onClick={onSaveNow}>Retry</StripAction>
+            {/* TODO(i18n): plural — the plural() helper's "change"/"changes" word isn't localized */}
+            <span>{t("Couldn't save {{changes}} — check your connection", { changes: plural(n, "change", "changes") })}</span>
+            <StripAction onClick={onSaveNow}>{t("Retry")}</StripAction>
           </>
         ) : saveStatus === "dirty" ? (
           <>
+            {/* TODO(i18n): plural — plural() output ("N unsaved change(s)") not yet localized */}
             <span>{plural(n, "unsaved change", "unsaved changes")}</span>
             <span aria-hidden className="text-chrome-line-strong">·</span>
-            <StripAction onClick={onUndo}>Undo</StripAction>
-            <StripAction onClick={onSaveNow}>Save now</StripAction>
+            <StripAction onClick={onUndo}>{t("Undo")}</StripAction>
+            <StripAction onClick={onSaveNow}>{t("Save now")}</StripAction>
           </>
         ) : (
           <>
-            <span>All changes saved</span>
+            <span>{t("All changes saved")}</span>
             {historyCount > 0 && (
               <>
                 <span aria-hidden className="text-chrome-line-strong">·</span>
-                <span className="text-chrome-ink-3">{`History · ${String(historyCount)}`}</span>
+                <span className="text-chrome-ink-3">{t("History · {{count}}", { count: historyCount })}</span>
               </>
             )}
           </>
@@ -186,7 +192,7 @@ export function EditorStatusBar({
             <kbd className="rounded bg-chrome-surface-3 px-1 font-mono text-[10px] text-chrome-ink-2">
               {s.keys}
             </kbd>
-            <span>{s.label}</span>
+            <span>{t(s.label)}</span>
           </span>
         ))}
       </div>

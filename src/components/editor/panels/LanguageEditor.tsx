@@ -33,6 +33,7 @@ import {
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 
 interface LanguageEditorProps {
@@ -41,6 +42,7 @@ interface LanguageEditorProps {
 }
 
 export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
+  const { t } = useTranslation("editor");
   const { currentLanguage, setLanguage } = useEditorLanguage();
   const [isAddingLanguage, setIsAddingLanguage] = useState(false);
   const [selectedNew, setSelectedNew] = useState("");
@@ -55,8 +57,10 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
   const handleAdd = () => {
     if (!selectedNew) return;
     updatePage({ enabled_languages: [...enabledLanguages, selectedNew] });
-    toast.success("Language added", {
-      description: `${getLanguageByCode(selectedNew)?.name ?? selectedNew} has been enabled.`,
+    toast.success(t("Language added"), {
+      description: t("{{name}} has been enabled.", {
+        name: getLanguageByCode(selectedNew)?.name ?? selectedNew,
+      }),
     });
     setSelectedNew("");
     setIsAddingLanguage(false);
@@ -72,15 +76,19 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
     if (currentLanguage === langCode) {
       setLanguage(defaultLanguage);
     }
-    toast.success("Language removed", {
-      description: `${getLanguageByCode(langCode)?.name ?? langCode} has been removed.`,
+    toast.success(t("Language removed"), {
+      description: t("{{name}} has been removed.", {
+        name: getLanguageByCode(langCode)?.name ?? langCode,
+      }),
     });
   };
 
   const handleSetDefault = (langCode: string) => {
     updatePage({ default_language: langCode });
-    toast.success("Default language changed", {
-      description: `${getLanguageByCode(langCode)?.name ?? langCode} is now the default language.`,
+    toast.success(t("Default language changed"), {
+      description: t("{{name}} is now the default language.", {
+        name: getLanguageByCode(langCode)?.name ?? langCode,
+      }),
     });
   };
 
@@ -102,10 +110,10 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
         <div className="flex w-full items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
-            {isDefault && <p className="text-[11px] text-chrome-ink-3">Default language</p>}
+            {isDefault && <p className="text-[11px] text-chrome-ink-3">{t("Default language")}</p>}
           </div>
           {isDefault ? (
-            <Badge variant="secondary">Default</Badge>
+            <Badge variant="secondary">{t("Default")}</Badge>
           ) : (
             <div className="flex shrink-0 items-center gap-1">
               <Button
@@ -114,14 +122,14 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
                 className="h-7 text-[11px]"
                 onClick={() => { handleSetDefault(langCode); }}
               >
-                Set default
+                {t("Set default")}
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger render={
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remove ${lang?.name ?? langCode}`}
+                    aria-label={t("Remove {{name}}", { name: lang?.name ?? langCode })}
                     className="size-7 text-chrome-danger hover:bg-chrome-danger-bg hover:text-chrome-danger"
                   >
                     <Trash2 className="size-4" />
@@ -129,18 +137,18 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
                 } />
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>
+                    <AlertDialogTitle>{t("Remove {{name}}?", { name: lang?.name ?? "" })}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will delete all translations for this language. This action cannot be undone.
+                      {t("This will delete all translations for this language. This action cannot be undone.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => { handleRemove(langCode); }}
                       className="bg-chrome-danger text-white hover:bg-chrome-danger/90"
                     >
-                      Remove
+                      {t("Remove")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -159,7 +167,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
         <div className="flex gap-2">
           <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
             <SelectTrigger className="flex-1">
-              <SelectValue placeholder="Select language" />
+              <SelectValue placeholder={t("Select language")} />
             </SelectTrigger>
             <SelectContent>
               {availableToAdd.map((lang) => (
@@ -192,8 +200,8 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
         getKey={(code) => code}
         renderItem={renderLangItem}
         onAdd={() => { setIsAddingLanguage(true); }}
-        addLabel="Add language"
-        emptyLabel="No languages"
+        addLabel={t("Add language")}
+        emptyLabel={t("No languages")}
         reorderable={false}
         canAdd={!isAddingLanguage && availableToAdd.length > 0}
       />

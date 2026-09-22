@@ -31,6 +31,7 @@ import { PageTreeList } from "./pages/PageTreeList";
 import { usePageTree } from "./pages/use-page-tree";
 import { usePageDnd } from "./pages/use-page-dnd";
 import { usePageActions } from "./pages/use-page-actions";
+import { useTranslation } from "react-i18next";
 
 interface PagesPanelProps {
   storeApi: EditorStoreApi;
@@ -38,6 +39,7 @@ interface PagesPanelProps {
 }
 
 export function PagesPanel({ storeApi }: PagesPanelProps) {
+  const { t } = useTranslation("editor");
   const [addOpen, setAddOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -84,18 +86,18 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <h2 className="text-[15px] font-bold text-chrome-ink">Pages</h2>
+        <h2 className="text-[15px] font-bold text-chrome-ink">{t("Pages")}</h2>
         <span className="rounded-full bg-chrome-surface-3 px-2 py-0.5 text-[11px] font-semibold text-chrome-ink-2">
           {pageNodes.length + 1}
         </span>
         <div className="flex-1" />
         <Button size="sm" onClick={() => { setAddOpen(true); }}>
           <Plus className="mr-1 h-4 w-4" />
-          Add page
+          {t("Add page")}
         </Button>
       </div>
       <p className="mt-1 text-[11px] text-chrome-ink-3">
-        Pages, submenus &amp; the navigation order. Assign sections to a page in the Sections tab.
+        {t("Pages, submenus & the navigation order. Assign sections to a page in the Sections tab.")}
       </p>
 
       {/* Main (home) page — virtual root, always present, never deletable. */}
@@ -104,42 +106,43 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           <Home className="size-3.5" />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-chrome-ink">Main page</p>
+          <p className="text-[13px] font-semibold text-chrome-ink">{t("Main page")}</p>
           <p className="text-[10.5px] text-chrome-ink-3">
             {grouped.main.length === 0
-              ? "No sections yet"
+              ? t("No sections yet")
+              // TODO(i18n): plural — pluralize() concatenates a raw English noun.
               : pluralize(grouped.main.length, "section")}
           </p>
         </div>
         <button
           onClick={() => { useUIStore.getState().setPreviewSlug(null); }}
           className="shrink-0 flex h-6 w-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent"
-          aria-label="Open the main page in the preview"
-          title="Open the main page in the preview"
+          aria-label={t("Open the main page in the preview")}
+          title={t("Open the main page in the preview")}
         >
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
         <span className="rounded-full bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
-          Home
+          {t("Home")}
         </span>
       </div>
 
       {pageNodes.length > 0 && (
         <div className="mt-3 flex">
-          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search pages by title or URL" />
+          <ChromeSearchField value={query} onChange={setQuery} placeholder={t("Search pages by title or URL")} />
         </div>
       )}
 
       {pageNodes.length === 0 ? (
         <Card className="mt-2 rounded-chrome-lg p-6 text-center">
-          <p className="text-sm text-chrome-ink-3 mb-1">No extra pages</p>
+          <p className="text-sm text-chrome-ink-3 mb-1">{t("No extra pages")}</p>
           <p className="text-xs text-chrome-ink-3/70">
-            Everything lives on the Main page. Add sub-pages, submenus, or hidden pages here.
+            {t("Everything lives on the Main page. Add sub-pages, submenus, or hidden pages here.")}
           </p>
         </Card>
       ) : filteredPageNodes.length === 0 ? (
         <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
-          <p className="text-sm text-chrome-ink-3">No pages match “{query}”.</p>
+          <p className="text-sm text-chrome-ink-3">{t("No pages match “{{query}}”.", { query })}</p>
         </div>
       ) : (
         <PageTreeList

@@ -6,6 +6,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Trash2, Copy, ArrowUpToLine, ArrowDownToLine, Eye, EyeOff } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { CSSProperties } from "react";
 import { ObjectRow, ObjectRowMenuItem, type ObjectRowRelationship } from "@/components/editor/shared/ObjectRow";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
@@ -28,6 +29,7 @@ export function SortableSectionRow({
   onSelect: (id: string) => void;
   onDuplicate: (id: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
   });
@@ -42,7 +44,7 @@ export function SortableSectionRow({
     section.navigation_mode === "hidden" &&
     section.hidden_location === "page" &&
     !!section.page_slug;
-  const layoutLabel = LAYOUT_LABELS[section.layout] ?? "Card";
+  const layoutLabel = LAYOUT_LABELS[section.layout] ?? t("Card");
   const meta = `${typeLabel} · ${layoutLabel}${
     isHiddenOnPage ? ` · /${section.page_slug ?? ""}` : ""
   }`;
@@ -67,25 +69,25 @@ export function SortableSectionRow({
             icon={section.show ? EyeOff : Eye}
             onClick={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
           >
-            {section.show ? "Hide" : "Show"}
+            {section.show ? t("Hide") : t("Show")}
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={Copy}
             onClick={() => { onDuplicate(section.id); }}
           >
-            Duplicate
+            {t("Duplicate")}
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={ArrowUpToLine}
             onClick={() => { moveTo(storeApi, section.id, "top"); }}
           >
-            Move to top
+            {t("Move to top")}
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={ArrowDownToLine}
             onClick={() => { moveTo(storeApi, section.id, "bottom"); }}
           >
-            Move to bottom
+            {t("Move to bottom")}
           </ObjectRowMenuItem>
           <div className="my-1 h-px bg-chrome-line" />
           <ObjectRowMenuItem
@@ -93,7 +95,7 @@ export function SortableSectionRow({
             destructive
             onClick={() => { storeApi.getState().removeSection(section.id); }}
           >
-            Delete
+            {t("Delete")}
           </ObjectRowMenuItem>
         </>
       }

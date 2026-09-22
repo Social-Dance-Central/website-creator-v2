@@ -36,6 +36,7 @@ import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
+import { useTranslation } from "react-i18next";
 import type { Page, Translation } from "@/types";
 import type { EditorStoreApi, UpdatePage } from "@/store";
 
@@ -100,19 +101,20 @@ function useHeroFields(page: Page, storeApi: EditorStoreApi) {
 /** The six hero display toggles (plus an optional media-card chip) as a wrapping
  *  chip set: on = accent chip, off = surface-3 chip. */
 function DisplayChips({ page, up }: { page: Page; up: UpdatePage }) {
+  const { t } = useTranslation("editor");
   const heroLayout = page.hero_layout ?? "centered";
   const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
 
   const chips: { label: string; checked: boolean; toggle: () => void }[] = [
-    { label: "Logo", checked: page.show_hero_logo ?? false, toggle: () => { up({ show_hero_logo: !(page.show_hero_logo ?? false) }); } },
-    { label: "Title", checked: page.show_hero_title ?? true, toggle: () => { up({ show_hero_title: !(page.show_hero_title ?? true) }); } },
-    { label: "Tagline", checked: page.show_hero_tagline ?? true, toggle: () => { up({ show_hero_tagline: !(page.show_hero_tagline ?? true) }); } },
-    { label: "Location", checked: page.show_hero_location ?? true, toggle: () => { up({ show_hero_location: !(page.show_hero_location ?? true) }); } },
-    { label: "Dates", checked: page.show_hero_dates ?? true, toggle: () => { up({ show_hero_dates: !(page.show_hero_dates ?? true) }); } },
-    { label: "Scroll arrow", checked: page.show_hero_scroll_indicator ?? true, toggle: () => { up({ show_hero_scroll_indicator: !(page.show_hero_scroll_indicator ?? true) }); } },
+    { label: t("Logo"), checked: page.show_hero_logo ?? false, toggle: () => { up({ show_hero_logo: !(page.show_hero_logo ?? false) }); } },
+    { label: t("Title"), checked: page.show_hero_title ?? true, toggle: () => { up({ show_hero_title: !(page.show_hero_title ?? true) }); } },
+    { label: t("Tagline"), checked: page.show_hero_tagline ?? true, toggle: () => { up({ show_hero_tagline: !(page.show_hero_tagline ?? true) }); } },
+    { label: t("Location"), checked: page.show_hero_location ?? true, toggle: () => { up({ show_hero_location: !(page.show_hero_location ?? true) }); } },
+    { label: t("Dates"), checked: page.show_hero_dates ?? true, toggle: () => { up({ show_hero_dates: !(page.show_hero_dates ?? true) }); } },
+    { label: t("Scroll arrow"), checked: page.show_hero_scroll_indicator ?? true, toggle: () => { up({ show_hero_scroll_indicator: !(page.show_hero_scroll_indicator ?? true) }); } },
   ];
   if (supportsMediaCard) {
-    chips.push({ label: "Media card", checked: page.show_media_card ?? false, toggle: () => { up({ show_media_card: !(page.show_media_card ?? false) }); } });
+    chips.push({ label: t("Media card"), checked: page.show_media_card ?? false, toggle: () => { up({ show_media_card: !(page.show_media_card ?? false) }); } });
   }
 
   return (
@@ -126,11 +128,12 @@ function DisplayChips({ page, up }: { page: Page; up: UpdatePage }) {
 
 // ── Main hero section ────────────────────────────────────────────────────────
 export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
+  const { t } = useTranslation("editor");
   const { up, tv, setT, effectiveColors, toHexDefault } = useHeroFields(page, storeApi);
 
   return (
     <>
-      <FieldRow label="Title" htmlFor="title" help="Markdown supported">
+      <FieldRow label={t("Title")} htmlFor="title" help={t("Markdown supported")}>
         {/* Colour control lives INSIDE the field at its right edge (turn 18d rule
             2), not floating in the gutter. Inline padding-right beats the scoped
             field-model padding-inline. */}
@@ -139,7 +142,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
             id="title"
             value={tv("title")}
             onChange={(e) => { setT("title", e.target.value); }}
-            placeholder="My Amazing Dance Event"
+            placeholder={t("My Amazing Dance Event")}
             className="w-full"
             style={{ paddingRight: 34 }}
           />
@@ -149,7 +152,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
               defaultColor={toHexDefault(effectiveColors.heading)}
               onChange={(color) => { up({ hero_title_color: color }); }}
               onReset={() => { up({ hero_title_color: "" }); }}
-              label="Title color"
+              label={t("Title color")}
               size="sm"
             />
           </span>
@@ -162,7 +165,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
           other field title. */}
       <div className="flex flex-col gap-[var(--chrome-label-gap)]">
         <Label className={fieldLabelClass}>
-          Tagline
+          {t("Tagline")}
         </Label>
         <RichTextEditor
           content={tv("tagline")}
@@ -173,13 +176,13 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
         />
       </div>
 
-      <FieldRow label="Location" htmlFor="location_text">
+      <FieldRow label={t("Location")} htmlFor="location_text">
         <div className="relative">
           <Input
             id="location_text"
             value={tv("location_text")}
             onChange={(e) => { setT("location_text", e.target.value); }}
-            placeholder="Barcelona, Spain"
+            placeholder={t("Barcelona, Spain")}
             className="w-full"
             style={{ paddingRight: 34 }}
           />
@@ -189,14 +192,14 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
               defaultColor="#FFFFFF"
               onChange={(color) => { up({ hero_info_color: color }); }}
               onReset={() => { up({ hero_info_color: "" }); }}
-              label="Location & dates color"
+              label={t("Location & dates color")}
               size="sm"
             />
           </span>
         </div>
       </FieldRow>
 
-      <FieldRow label="Event dates">
+      <FieldRow label={t("Event dates")}>
         <DatePair
           start={{
             value: toDateInputValue(page.start_date),
@@ -210,23 +213,23 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       </FieldRow>
 
       <FieldRow
-        label="Hero image alt text"
+        label={t("Hero image alt text")}
         htmlFor="hero_image_alt"
-        help="Used by search engines and screen readers"
+        help={t("Used by search engines and screen readers")}
       >
         <Input
           id="hero_image_alt"
           value={page.hero_image_alt ?? ""}
           onChange={(e) => { up({ hero_image_alt: e.target.value }); }}
-          placeholder="Describe the hero image for SEO and accessibility"
+          placeholder={t("Describe the hero image for SEO and accessibility")}
         />
       </FieldRow>
 
-      <PanelEyebrow>Display</PanelEyebrow>
+      <PanelEyebrow>{t("Display")}</PanelEyebrow>
       <DisplayChips page={page} up={up} />
 
       {(page.show_hero_scroll_indicator ?? true) && (
-        <FieldRow label="Scroll arrow icon" htmlFor="hero_scroll_icon">
+        <FieldRow label={t("Scroll arrow icon")} htmlFor="hero_scroll_icon">
           <Select
             items={HERO_SCROLL_ICONS}
             value={page.hero_scroll_icon ?? "chevron"}
@@ -237,7 +240,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
             </SelectTrigger>
             <SelectContent>
               {HERO_SCROLL_ICONS.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
+                <SelectItem key={value} value={value}>{t(label)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -249,12 +252,13 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
 
 // ── Layout & height ──────────────────────────────────────────────────────────
 export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
+  const { t } = useTranslation("editor");
   const { up } = useHeroFields(page, storeApi);
   const heroLayout = page.hero_layout ?? "centered";
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <FieldRow label="Layout style" htmlFor="hero_layout">
+      <FieldRow label={t("Layout style")} htmlFor="hero_layout">
         <Select
           items={HERO_LAYOUT_OPTIONS}
           value={heroLayout}
@@ -265,13 +269,13 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
           </SelectTrigger>
           <SelectContent>
             {HERO_LAYOUT_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              <SelectItem key={o.value} value={o.value}>{t(o.label)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Hero height" htmlFor="hero_height">
+      <FieldRow label={t("Hero height")} htmlFor="hero_height">
         <Select
           items={HERO_HEIGHT_OPTIONS}
           value={page.hero_height ?? "full"}
@@ -282,7 +286,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
           </SelectTrigger>
           <SelectContent>
             {HERO_HEIGHT_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              <SelectItem key={o.value} value={o.value}>{t(o.label)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -295,6 +299,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
 // ── Hero media (Hero effects merged in — control-set decision: they are one
 // object; the group summary reads e.g. "Image · 0px blur"). ──────────────────
 export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
+  const { t } = useTranslation("editor");
   const { up } = useHeroFields(page, storeApi);
   const bgType = page.hero_background_type ?? "image";
   const [uploading, setUploading] = useState<"main" | "mobile" | null>(null);
@@ -311,7 +316,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       up({ [field]: result.url });
       void enqueueImageVariants([result.url]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to upload image");
+      toast.error(error instanceof Error ? error.message : t("Failed to upload image"));
     } finally {
       setUploading(null);
     }
@@ -319,7 +324,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <>
-      <FieldRow label="Background type" htmlFor="hero_background_type">
+      <FieldRow label={t("Background type")} htmlFor="hero_background_type">
         <Select
           items={HERO_BG_TYPE_OPTIONS}
           value={page.hero_background_type ?? "image"}
@@ -330,7 +335,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           </SelectTrigger>
           <SelectContent>
             {HERO_BG_TYPE_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              <SelectItem key={o.value} value={o.value}>{t(o.label)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -338,7 +343,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
 
       {bgType === "video" ? (
         <VideoUpload
-          label="Hero video"
+          label={t("Hero video")}
           value={page.hero_video ?? ""}
           onChange={(url) => { up({ hero_video: url }); }}
           pageId={page.id}
@@ -346,37 +351,37 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       ) : (
         <>
           <ChromeUpload
-            label="Hero image"
+            label={t("Hero image")}
             value={page.hero_image ?? ""}
             onFile={(f) => { void uploadHero(f, "hero_image", "main"); }}
             onUrlChange={(url) => { up({ hero_image: url }); }}
-            help="JPEG, PNG, WebP, GIF or SVG · up to 5 MB"
+            help={t("JPEG, PNG, WebP, GIF or SVG · up to 5 MB")}
             uploading={uploading === "main"}
           />
           <ChromeUpload
-            label="Hero image (mobile)"
+            label={t("Hero image (mobile)")}
             value={page.hero_image_mobile ?? ""}
             onFile={(f) => { void uploadHero(f, "hero_image_mobile", "mobile"); }}
             onUrlChange={(url) => { up({ hero_image_mobile: url }); }}
-            help="Optional · used below 768px, falls back to the main image"
+            help={t("Optional · used below 768px, falls back to the main image")}
             uploading={uploading === "mobile"}
           />
         </>
       )}
 
       <ChromeSlider
-        label="Background blur"
+        label={t("Background blur")}
         value={page.hero_blur ?? 0}
         onChange={(v) => { up({ hero_blur: v }); }}
         min={0}
         max={20}
         step={1}
         unit="px"
-        help="Soften the hero background (0 = no blur)"
+        help={t("Soften the hero background (0 = no blur)")}
       />
 
       <ChromeSlider
-        label="Overlay opacity"
+        label={t("Overlay opacity")}
         value={page.hero_overlay_opacity ?? 50}
         onChange={(v) => { up({ hero_overlay_opacity: v }); }}
         min={0}
@@ -386,14 +391,14 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       />
 
       <ChromeSwitchRow
-        label="Bottom shadow"
+        label={t("Bottom shadow")}
         checked={page.hero_shadow_enabled ?? true}
         onChange={(v) => { up({ hero_shadow_enabled: v }); }}
-        help="Gradient fade at the bottom of the hero"
+        help={t("Gradient fade at the bottom of the hero")}
       />
 
       {(page.hero_shadow_enabled ?? true) && (
-        <FieldRow label="Shadow intensity" htmlFor="hero_shadow_intensity">
+        <FieldRow label={t("Shadow intensity")} htmlFor="hero_shadow_intensity">
           <Select
             items={HERO_SHADOW_OPTIONS}
             value={page.hero_shadow_intensity ?? "normal"}
@@ -404,7 +409,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             </SelectTrigger>
             <SelectContent>
               {HERO_SHADOW_OPTIONS.map((o) => (
-                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                <SelectItem key={o.value} value={o.value}>{t(o.label)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
