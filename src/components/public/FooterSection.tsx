@@ -8,6 +8,21 @@ import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
 import { toPlainText } from "@/lib/public/rich-text";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import { BackgroundMedia } from "./BackgroundMedia";
+import {
+  getFooterPaddingY,
+  getFooterMaxWidth,
+  getFooterBlockGap,
+  getFooterColumns,
+  getFooterJustifyClass,
+  getFooterTextAlignClass,
+  getFooterBottomAlignClass,
+  getFooterHeadingSize,
+  getFooterBodySize,
+  getFooterLinkClass,
+  getFooterSocialShapeRadius,
+  getFooterBackgroundStyle,
+} from "@/lib/public/footer-style";
 import type { Page, SocialLink, FooterLink } from "@/types";
 
 interface FooterSectionProps {
@@ -122,38 +137,71 @@ export function FooterSection({
     setCopyrightYear(new Date().getFullYear());
   }, []);
 
+  // Footbar — deep footer personalization. Every helper below defaults to
+  // today's hardcoded value (see src/lib/public/footer-style.ts), so an
+  // untouched page renders byte-identical. "image" bg type only takes effect
+  // once an image is actually set — otherwise it falls back to solid, mirroring
+  // the same "no image → no image layer" guard used by SectionWrapper.
+  const rawBgType = page.footer_bg_type ?? "solid";
+  const footerBgImage = rawBgType === "image" ? page.footer_bg_image : undefined;
+  const isImageBg = !!footerBgImage;
+  const effectiveBgType = rawBgType === "image" && !isImageBg ? "solid" : rawBgType;
+  const footerBgStyle = getFooterBackgroundStyle(
+    effectiveBgType,
+    page.footer_gradient_start,
+    page.footer_gradient_end,
+    effectiveColorFooterBg,
+  );
+  const showTopBorder = page.footer_show_top_border !== false;
+  const showBottomDivider = page.footer_show_bottom_divider !== false;
+  const linkClass = getFooterLinkClass(page.footer_link_style);
+  const blockGapClass = getFooterBlockGap(page.footer_block_gap);
+
   return (
     <footer
-      className="border-t py-12"
+      className={`${showTopBorder ? "border-t" : ""} ${getFooterPaddingY(page.footer_padding_y)} ${isImageBg ? "relative overflow-hidden" : ""}`}
       style={{
-        backgroundColor: effectiveColorFooterBg,
+        ...(isImageBg ? {} : footerBgStyle),
         borderColor: effectiveColorBorder,
       }}
     >
-      <div className="container mx-auto px-6">
+      {footerBgImage && (
+        <BackgroundMedia
+          image={footerBgImage}
+          imageMobile={page.footer_bg_image_mobile}
+          focal={page.footer_bg_focal}
+          overlayOpacity={(page.footer_overlay_opacity ?? 0) * 100}
+        />
+      )}
+      <div
+        className={`${getFooterMaxWidth(page.footer_max_width)} ${isImageBg ? "relative z-10" : ""}`}
+      >
         {/* Business info */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <div>
+        <div className={`grid ${getFooterColumns(page.footer_columns)} gap-8 ${blockGapClass}`}>
+          <div className={getFooterTextAlignClass(page.footer_business_align)}>
             <h3
-              className="font-bold text-lg mb-4"
+              className={`font-bold ${getFooterHeadingSize(page.footer_heading_size)} mb-4`}
               style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: footerHeadingColor }}
             >
               {page.business_name ?? toPlainText(page.title)}
             </h3>
             {page.business_description && (
-              <p style={{ color: footerBodyColor}} className="mb-4">
+              <p style={{ color: footerBodyColor}} className={`mb-4 ${getFooterBodySize(page.footer_body_size)}`}>
                 {page.business_description}
               </p>
             )}
           </div>
-          <div className="space-y-2 text-sm" style={{ color: footerBodyColor}}>
+          <div
+            className={`space-y-2 text-sm ${getFooterTextAlignClass(page.footer_business_align)}`}
+            style={{ color: footerBodyColor}}
+          >
             {page.business_address && <p>{page.business_address}</p>}
             {page.business_email && <p>{page.business_email}</p>}
             {page.business_phone &&
               (whatsappAnchor ? (
                 <a
                   {...whatsappAnchor}
-                  className="hover:underline"
+                  className={linkClass}
                   style={{ color: footerLinkColor }}
                 >
                   {page.business_phone}
@@ -166,7 +214,7 @@ export function FooterSection({
                 href={page.business_website.startsWith("http") ? page.business_website : `https://${page.business_website}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline"
+                className={linkClass}
                 style={{ color: footerLinkColor }}
               >
                 {page.business_website}
@@ -177,7 +225,7 @@ export function FooterSection({
 
         {/* Social links */}
         {page.social_links && page.social_links.length > 0 && (
-          <div className="flex justify-center gap-4 mb-8">
+          <div className={`flex ${getFooterJustifyClass(page.footer_social_align)} gap-4 ${blockGapClass}`}>
             {page.social_links.map((link: SocialLink) => {
               const icon = getSocialIcon(link.platform);
               if (!icon) return null;
@@ -187,7 +235,7 @@ export function FooterSection({
                   href={link.url.startsWith("http") ? link.url : `https://${link.url}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 rounded-full transition-colors hover:opacity-80"
+                  className={`p-3 ${getFooterSocialShapeRadius(page.footer_social_icon_shape)} transition-colors hover:opacity-80`}
                   style={{
                     backgroundColor: footerIconBg,
                     color: footerIconColor,
@@ -203,7 +251,7 @@ export function FooterSection({
 
         {/* Footer links */}
         {page.footer_links && page.footer_links.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-8">
+          <div className={`flex flex-wrap ${getFooterJustifyClass(page.footer_links_align)} gap-x-6 gap-y-2 ${blockGapClass}`}>
             {page.footer_links.map((link: FooterLink) => {
               if (!link.label || !link.target) return null;
               const itemKey = `${link.type}-${link.target}-${link.label}`;
@@ -220,7 +268,7 @@ export function FooterSection({
                     key={itemKey}
                     href={`/${link.target}`}
                     onClick={handleClick}
-                    className="text-sm hover:underline transition-colors"
+                    className={`text-sm ${linkClass} transition-colors`}
                     style={{ color: footerBodyColor}}
                   >
                     {link.label}
@@ -234,7 +282,7 @@ export function FooterSection({
                   href={link.target.startsWith("http") ? link.target : `https://${link.target}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm hover:underline transition-colors"
+                  className={`text-sm ${linkClass} transition-colors`}
                   style={{ color: footerBodyColor}}
                 >
                   {link.label}
@@ -246,12 +294,12 @@ export function FooterSection({
 
         {/* Language switcher slot */}
         {languageSwitcher && (
-          <div className="flex justify-center mb-8">{languageSwitcher}</div>
+          <div className={`flex justify-center ${blockGapClass}`}>{languageSwitcher}</div>
         )}
 
         {/* Bottom bar */}
         <div
-          className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t text-sm"
+          className={`flex flex-col md:flex-row items-center gap-4 text-sm ${getFooterBottomAlignClass(page.footer_bottom_align)} ${showBottomDivider ? "pt-8 border-t" : ""}`}
           style={{ borderColor: effectiveColorBorder, color: footerBodyColor}}
         >
           <p>© {copyrightYear} {page.business_name ?? toPlainText(page.title)}</p>

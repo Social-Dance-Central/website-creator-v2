@@ -61,6 +61,7 @@
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
+- <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
-- <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
-- …and 115 more — query the graph parts for the full list
+- …and 116 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

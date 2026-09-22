@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="medium" current_hash="4834f2383a6f" review_status="verified">
+<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="4834f2383a6f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,10 +53,12 @@ Replaces the two divergent mechanisms this repo used to carry an image backgroun
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
+- <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/SectionWrapper.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

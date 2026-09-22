@@ -185,6 +185,71 @@ describe("FooterSection — branding", () => {
   });
 });
 
+describe("FooterSection — Footbar", () => {
+  it("defaults to a border-top and a bottom divider", () => {
+    const page = makePage({});
+    const { container } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const footer = container.querySelector("footer");
+    expect(footer?.className).toContain("border-t");
+    expect(footer?.className).toContain("py-12");
+  });
+
+  it("hides the top border when footer_show_top_border is false", () => {
+    const page = makePage({ footer_show_top_border: false });
+    const { container } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const footer = container.querySelector("footer");
+    expect(footer?.className).not.toContain("border-t");
+  });
+
+  it("applies the solid footer background color by default", () => {
+    const page = makePage({});
+    const { container } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const footer = container.querySelector("footer") as HTMLElement;
+    expect(footer.style.backgroundColor).toBe("rgb(15, 23, 42)");
+  });
+
+  it("applies a gradient background when footer_bg_type is gradient", () => {
+    const page = makePage({
+      footer_bg_type: "gradient",
+      footer_gradient_start: "#111111",
+      footer_gradient_end: "#222222",
+    });
+    const { container } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const footer = container.querySelector("footer") as HTMLElement;
+    expect(footer.style.background).toContain("linear-gradient(135deg, #111111, #222222)");
+  });
+
+  it("falls back to solid when footer_bg_type is image but no image is set", () => {
+    const page = makePage({ footer_bg_type: "image" });
+    const { container } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const footer = container.querySelector("footer") as HTMLElement;
+    expect(footer.style.backgroundColor).toBe("rgb(15, 23, 42)");
+  });
+
+  it("respects footer_business_align for the business-info block", () => {
+    const page = makePage({ business_name: "Acme", footer_business_align: "center" });
+    const { getByText } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const heading = getByText("Acme").closest("div");
+    expect(heading?.className).toContain("text-center");
+  });
+
+  it("respects footer_bottom_align: left for the bottom bar", () => {
+    const page = makePage({ footer_bottom_align: "left" });
+    const { getByText } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const bottomBar = getByText(/©/).closest("div");
+    expect(bottomBar?.className).toContain("justify-start");
+    expect(bottomBar?.className).not.toContain("justify-between");
+  });
+
+  it("removes the bottom divider when footer_show_bottom_divider is false", () => {
+    const page = makePage({ footer_show_bottom_divider: false });
+    const { getByText } = render(<FooterSection page={page} {...BASE_COLORS} />);
+    const bottomBar = getByText(/©/).closest("div");
+    expect(bottomBar?.className).not.toContain("border-t");
+    expect(bottomBar?.className).not.toContain("pt-8");
+  });
+});
+
 describe("FooterSection — language switcher slot", () => {
   it("renders the language switcher node when provided", () => {
     const page = makePage({});

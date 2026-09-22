@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/DesignPanel.tsx",
-  "purpose": "Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.",
+  "purpose": "Render the Design tab accordion: Brand, Themes, Colors, Typography, Animations, Effects, CTA Effects, Footbar sub-editors + footer-branding toggle.",
   "confidence": "verified",
-  "reviewed_hash": "919c7cdf275f",
+  "reviewed_hash": "ed7b983cf1f3",
   "symbols": {
     "DesignPanel": {
       "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" blast_radius="medium" current_hash="919c7cdf275f" review_status="verified">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" blast_radius="medium" current_hash="ed7b983cf1f3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,6 +31,7 @@
 - [fn] animationSummary — e.g. [docstring]
 - [fn] cardEffectSummary — e.g. [docstring]
 - [fn] buttonStyleSummary — The page-wide default button style, e.g. [docstring]
+- [fn] footbarSummary — e.g. [docstring]
 - [fn] DesignPanel (exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -42,6 +43,7 @@
 - -> src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - -> src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
+- -> src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -63,6 +65,7 @@
 - -> src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx (imports, medium)
+- -> src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
@@ -94,6 +97,7 @@
 - The only page field written directly by this file is `show_footer_branding` (via `storeApi.getState().updatePage`). All other design fields are delegated to child sub-editors.
 - `show_footer_branding` defaults to `true` when absent (`page.show_footer_branding !== false`).
 - The Accordion opens `brand-media`, `themes`, and `colors` by default; other sections (typography, animations, effects, cta-effects) are collapsed on load.
+- The "Footbar" `PanelGroup` (icon `PanelBottom`) delegates all `footer_*` field writes to the child `src/components/editor/panels/FootbarEditor.tsx` sub-editor; this file only computes the collapsed-state summary via `footbarSummary(page)` (background type + vertical padding, e.g. "Solid · Large"), following the same pattern as the other `PanelGroup` summaries (`colourSummary`, `presetSummary`, `typographySummary`, `animationSummary`, `cardEffectSummary`, `buttonStyleSummary`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

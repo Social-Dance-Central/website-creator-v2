@@ -208,6 +208,13 @@ export const SETTINGS_JSONB_FIELDS = [
   "business_name", "business_tagline", "business_description", "business_email",
   "business_phone", "business_address", "business_website", "show_footer_branding",
   "color_footer_text",
+  // Footbar — deep footer personalization (background, spacing, layout, text/borders).
+  "footer_bg_type", "footer_gradient_start", "footer_gradient_end",
+  "footer_bg_image", "footer_bg_image_mobile", "footer_bg_focal", "footer_overlay_opacity",
+  "footer_padding_y", "footer_max_width", "footer_block_gap",
+  "footer_columns", "footer_business_align", "footer_links_align", "footer_social_align",
+  "footer_bottom_align", "footer_heading_size", "footer_body_size", "footer_link_style",
+  "footer_social_icon_shape", "footer_show_top_border", "footer_show_bottom_divider",
   // Local-SEO structured data (JSON-LD LocalBusiness).
   "business_type", "business_locality", "business_region", "business_postal_code",
   "business_country",
