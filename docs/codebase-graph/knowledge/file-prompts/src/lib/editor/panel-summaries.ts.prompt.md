@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "a8e2bd9b1f7a",
+  "reviewed_hash": "226d976b2ef8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="a8e2bd9b1f7a" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="226d976b2ef8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 - [fn] onOffSummary (exported) — A plain on/off summary, falling back to "Off". [docstring]
 - [fn] pageSettingsSummary (exported) — A page node's URL (e.g. [docstring]
 - [fn] advancedSeoSummary (exported) — Per-page Advanced SEO on/off state. [docstring]
+- [fn] floatingCtaOverrideSummary (exported) — Per-page floating-button override: "Custom" when the page owns its own floating button, else "Inherits site" (uses the site-wide floating CTA + gate). [docstring]
 - [fn] sectionTypeSummary (exported) — Type + layout summary for a content section, e.g. [docstring]
 - [fn] sectionContentSummary (exported) — Collapsed-state summary for a section's Content group. [docstring]
 - [fn] titleStyleSummary (exported) — Heading level + alignment, e.g. [docstring]
@@ -58,6 +59,7 @@
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
@@ -68,6 +70,7 @@
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)

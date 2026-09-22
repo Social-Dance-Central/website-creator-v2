@@ -48,6 +48,19 @@ export interface BottomCtaProps extends SharedCtaProps {
 
 export type FloatingCtaProps = SharedCtaProps;
 
+/**
+ * Per-sub-page floating-button override, read off the page-node section's content
+ * bag (see metadataContentSchema). When passed to {@link buildFloatingCtaProps} its
+ * label/type/target/style take precedence over the site-wide `floating_cta_*`
+ * fields; blanks still fall back through the site floating → main CTA chain.
+ */
+export interface FloatingCtaOverride {
+  label?: string;
+  type?: string;
+  target?: string;
+  style?: string;
+}
+
 /** The button look shared by both CTAs (colors, style, gradient, animation). */
 function buttonProps(
   page: Page,
@@ -102,20 +115,34 @@ export function buildBottomCtaProps(
   };
 }
 
-/** Display props for the floating CTA button (same rules as the bottom CTA). */
+/**
+ * Display props for the floating CTA button (same rules as the bottom CTA).
+ *
+ * `override` (a sub-page's own floating-button config from its page-node content)
+ * wins over the site-wide `floating_cta_*` fields when present; each blank override
+ * value still falls back through the site floating → main CTA chain, so an editor
+ * can override only what they want (e.g. just the label) and inherit the rest.
+ */
 export function buildFloatingCtaProps(
   page: Page,
   colors: EffectiveColors,
   styleSettings: StyleSettings,
+  override?: FloatingCtaOverride,
 ): FloatingCtaProps {
+  const type = override?.type || page.floating_cta_type;
+  const target = override?.target || page.floating_cta_target;
   const cta = resolveInheritedCta(
-    page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
+    type, target, page.main_cta_type, page.main_cta_target,
   );
   return {
-    label: page.floating_cta_label || page.main_cta_label || "",
+    label: override?.label || page.floating_cta_label || page.main_cta_label || "",
     ctaType: cta.type,
     ctaTarget: cta.target,
     sections: ctaResolutionSections(page),
-    ...buttonProps(page, colors, styleSettings, page.floating_cta_style, styleSettings.floatingCtaAnimationType),
+    ...buttonProps(
+      page, colors, styleSettings,
+      override?.style || page.floating_cta_style,
+      styleSettings.floatingCtaAnimationType,
+    ),
   };
 }

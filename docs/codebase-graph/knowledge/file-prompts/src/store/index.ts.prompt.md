@@ -130,6 +130,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/pages/__tests__/DevEditorPreview.test.tsx

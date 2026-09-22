@@ -140,6 +140,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
@@ -151,6 +152,7 @@
 - src/components/public/__tests__/PublicLanding.test.tsx
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
+- src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
