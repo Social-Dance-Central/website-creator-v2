@@ -130,7 +130,19 @@ describe("export import resolution guard", () => {
 
     stripped = await Promise.all(
       files
-        .filter((f) => f.encoding === "utf8" && /\.tsx?$/.test(f.path) && !f.path.endsWith(".d.ts"))
+        .filter(
+          (f) =>
+            f.encoding === "utf8" &&
+            /\.tsx?$/.test(f.path) &&
+            !f.path.endsWith(".d.ts") &&
+            // `.railway/*.ts` is Railway Config-as-Code (see EXPORT_RAILWAY_IAC),
+            // already .dockerignore'd and resolved only by the Railway CLI on a
+            // manual `railway config apply` — never by the Vite/rolldown build or
+            // the Docker runtime. Its `railway/iac` import is intentionally NOT in
+            // the exported package.json, so it must not be scanned by these
+            // runtime-import guards.
+            !f.path.startsWith(".railway/"),
+        )
         .map(stripTypes),
     );
   });
