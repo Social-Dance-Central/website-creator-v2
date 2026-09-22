@@ -66,6 +66,24 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
         </Select>
       </FieldRow>
 
+      {/* Footer colours — mirror the Colours panel (same page fields, no new schema). */}
+      <div className="grid grid-cols-2 gap-2">
+        <ColorField
+          id="footbar_color_footer"
+          label="Footer Background"
+          value={page.color_footer}
+          defaultValue="#1f2937"
+          onChange={(v) => { up({ color_footer: v }); }}
+        />
+        <ColorField
+          id="footbar_color_footer_text"
+          label="Footer Text"
+          value={page.color_footer_text}
+          defaultValue="#ffffff"
+          onChange={(v) => { up({ color_footer_text: v }); }}
+        />
+      </div>
+
       {bgType === "gradient" && (
         <div className="grid grid-cols-2 gap-2">
           <ColorField
@@ -306,26 +324,6 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
         checked={page.footer_show_bottom_divider !== false}
         onChange={(v) => { up({ footer_show_bottom_divider: v }); }}
       />
-
-      {/* Colours — mirrors the Colours panel; same page fields, no new schema. */}
-      <PanelEyebrow>Colours</PanelEyebrow>
-
-      <div className="grid grid-cols-2 gap-2">
-        <ColorField
-          id="footbar_color_footer"
-          label="Footer Background"
-          value={page.color_footer}
-          defaultValue="#1f2937"
-          onChange={(v) => { up({ color_footer: v }); }}
-        />
-        <ColorField
-          id="footbar_color_footer_text"
-          label="Footer Text"
-          value={page.color_footer_text}
-          defaultValue="#ffffff"
-          onChange={(v) => { up({ color_footer_text: v }); }}
-        />
-      </div>
     </div>
   );
 }
