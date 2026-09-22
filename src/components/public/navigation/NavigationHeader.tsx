@@ -568,7 +568,7 @@ export function NavigationHeader({
       {/* Optional custom link hover colour, scoped to this navbar's desktop links.
           Without it, links keep the default `hover:opacity-80` dim. */}
       {navLinkHoverColor && (
-        <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:${navLinkHoverColor};opacity:1}`}</style>
+        <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:${navLinkHoverColor} !important;opacity:1 !important}`}</style>
       )}
       <div className={navFullWidth ? "px-4" : "container mx-auto px-4"}>
         <div className="flex items-center justify-between" style={{ height: `${String(navHeight)}px` }}>
@@ -606,9 +606,12 @@ export function NavigationHeader({
             </Link>
           )}
 
-          {/* Desktop menu */}
-          <div data-nav-links className="hidden md:flex items-center gap-4">
-            {navItems.map((item) => renderDesktopNavItem(item))}
+          {/* Desktop menu. data-nav-links wraps ONLY the nav links so the custom
+              hover-colour rule can't recolour the CTA / language switcher. */}
+          <div className="hidden md:flex items-center gap-4">
+            <div data-nav-links className="flex items-center gap-4">
+              {navItems.map((item) => renderDesktopNavItem(item))}
+            </div>
             {langSwitcherNode}
             {ctaNode}
           </div>

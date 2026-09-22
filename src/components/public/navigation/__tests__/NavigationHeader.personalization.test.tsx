@@ -85,6 +85,25 @@ describe("NavigationHeader — personalisation props", () => {
     expect(link?.style.fontWeight).toBe("700");
   });
 
+  it("injects a scoped hover-colour rule with !important (beats inline link colour)", () => {
+    const { container } = wrap(
+      <NavigationHeader sections={SECTIONS} navLinkHoverColor="#ff0066" />,
+    );
+    const style = container.querySelector("nav style");
+    expect(style).not.toBeNull();
+    const css = style?.textContent ?? "";
+    expect(css).toContain("[data-nav-links]");
+    expect(css).toContain(":hover");
+    // Must be !important, else each link's inline `style={{color}}` wins and the
+    // hover colour never shows.
+    expect(css).toContain("#ff0066 !important");
+  });
+
+  it("injects no hover-colour style when none is set", () => {
+    const { container } = wrap(<NavigationHeader sections={SECTIONS} />);
+    expect(container.querySelector("nav style")).toBeNull();
+  });
+
   it("renders a CTA button when enabled with a label and target", () => {
     const { getAllByText } = wrap(
       <NavigationHeader
