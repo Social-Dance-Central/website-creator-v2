@@ -4,16 +4,16 @@
 ```json
 {
   "path": "server/collab/collab-server.ts",
-  "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (including a PRE-AUTH IP-keyed connect throttle ahead of the network-bound authorize() call), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
+  "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth, bounded HTTP/socket traffic (session/flush/socket-connect/socket-message quotas), durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "5973784b6293",
+  "reviewed_hash": "275db49a6c1c",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
       "confidence": "verified"
     },
     "createCollabRateLimiters": {
-      "purpose": "Create independent bounded quotas for session bootstrap, publish flush, PRE-AUTH IP-keyed websocket connects (preAuthConnections), authenticated room joins, and inbound socket messages.",
+      "purpose": "Create independent bounded quotas for session bootstrap, publish flush, authenticated websocket room joins (socketConnections), and inbound socket messages (socketMessages). No pre-auth/IP-keyed limiter — an H2 pre-auth IP-keyed connect throttle was tried and reverted (see makeRateLimitedAuthorize).",
       "confidence": "verified"
     },
     "createCollabServer": {
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "deriveClientKey": {
-      "purpose": "Derive a rate-limit key from an inbound connection/request's client IP: trust the Railway-edge-overwritten X-Real-IP header only when trustRailwayProxy is true, else use the socket peer, else fall back to a shared \"unknown\" bucket. Shared by makeOnRequest's HTTP session/flush rate limiting and makeRateLimitedAuthorize's pre-auth websocket connect throttle so the two can never drift.",
+      "purpose": "Derive a rate-limit key from an inbound connection/request's client IP: trust the Railway-edge-overwritten X-Real-IP header only when trustRailwayProxy is true, else use the socket peer, else fall back to a shared \"unknown\" bucket. Used ONLY by makeOnRequest's HTTP session/flush rate limiting; the websocket connect path is throttled per authenticated user (see makeRateLimitedAuthorize), not per IP.",
       "confidence": "verified"
     },
     "extractBearerToken": {
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "makeOnRequest": {
-      "purpose": "Build the onRequest hook serving /health/ready, /api/session, and POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. Session/flush rate-limit keys are derived via the shared deriveClientKey (same Railway-X-Real-IP trust rule as the pre-auth websocket throttle).",
+      "purpose": "Build the onRequest hook serving /health/ready, /api/session, and POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. Session/flush rate-limit keys are derived via deriveClientKey (Railway-X-Real-IP trust rule).",
       "confidence": "verified"
     },
     "makeOnStoreDocument": {
@@ -69,7 +69,7 @@
       "confidence": "verified"
     },
     "makeRateLimitedAuthorize": {
-      "purpose": "Apply a per-user/page room-join quota after fail-closed authentication and before room allocation. When a preAuth limiter is supplied, first consumes a PRE-AUTH IP-keyed quota (via deriveClientKey) BEFORE calling authorize(), so an unauthenticated/garbage-token connect flood is rejected cheaply instead of costing a Supabase auth.getUser round trip per attempt (H2); the authed per-user/page limiter still applies as defense in depth.",
+      "purpose": "Apply a per-user/page room-join quota AFTER fail-closed authentication and before room allocation, keyed by the authenticated `${userId}:${pageId}`. No pre-auth/IP-keyed gate — an H2 pre-auth IP-keyed throttle was tried and reverted because behind Cloudflare->Railway X-Real-IP collapses to the shared edge IP, starving all legitimate users of one shared bucket.",
       "confidence": "verified"
     },
     "parseCollabRoomName": {
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="5973784b6293" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="275db49a6c1c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,7 +106,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] createFixedWindowRateLimiter (exported) — Create a single-replica fixed-window limiter with bounded key memory and deterministic retry timing. [verified]
-- [fn] createCollabRateLimiters (exported) — Create independent bounded quotas for session bootstrap, publish flush, PRE-AUTH IP-keyed websocket connects (preAuthConnections), authenticated room joins, and inbound socket messages. [verified]
+- [fn] createCollabRateLimiters (exported) — Create independent bounded quotas for session bootstrap, publish flush, authenticated websocket room joins (socketConnections), and inbound socket messages (socketMessages). No pre-auth/IP-keyed limiter — an H2 pre-auth IP-keyed connect throttle was tried and reverted (see makeRateLimitedAuthorize). [verified]
 - [fn] sleep — Await one configured persistence retry delay; injectable in hook tests to avoid real timers. [verified]
 - [fn] withServerTimeout — Bound server-side probes without leaving a ref'ed timer behind on success. [docstring]
 - [fn] withServerDeadline — Bound and actively abort one data-plane operation when its deadline expires. [docstring]
@@ -121,8 +121,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [class] UnauthorizedError — Generic auth-failure error thrown by onAuthenticate/makeFlushHandler; carries no internal detail — the real reason is logged server-side only. [verified]
 - [fn] makeAuthorizePage (exported) — Build the `onAuthenticate` gate. [docstring]
 - [fn] makeOnAuthenticate (exported) — Build the onAuthenticate gate: validate the room UUID, validate the token via client.auth.getUser (never trust claims unvalidated), then authorize via the SECURITY DEFINER user_can_edit_page RPC. Fails closed on any step. [verified]
-- [fn] deriveClientKey (exported) — Derive a rate-limit key from an inbound connection/request's client IP: trust the Railway-edge-overwritten X-Real-IP header only when trustRailwayProxy is true, else use the socket peer, else fall back to a shared "unknown" bucket. Shared by makeOnRequest's HTTP session/flush rate limiting and makeRateLimitedAuthorize's pre-auth websocket connect throttle so the two can never drift. [verified]
-- [fn] makeRateLimitedAuthorize (exported) — Apply a per-user/page room-join quota after fail-closed authentication and before room allocation. When a preAuth limiter is supplied, first consumes a PRE-AUTH IP-keyed quota (via deriveClientKey) BEFORE calling authorize(), so an unauthenticated/garbage-token connect flood is rejected cheaply instead of costing a Supabase auth.getUser round trip per attempt (H2); the authed per-user/page limiter still applies as defense in depth. [verified]
+- [fn] deriveClientKey (exported) — Derive a rate-limit key from an inbound connection/request's client IP: trust the Railway-edge-overwritten X-Real-IP header only when trustRailwayProxy is true, else use the socket peer, else fall back to a shared "unknown" bucket. Used ONLY by makeOnRequest's HTTP session/flush rate limiting; the websocket connect path is throttled per authenticated user (see makeRateLimitedAuthorize), not per IP. [verified]
+- [fn] makeRateLimitedAuthorize (exported) — Apply a per-user/page room-join quota AFTER fail-closed authentication and before room allocation, keyed by the authenticated `${userId}:${pageId}`. No pre-auth/IP-keyed gate — an H2 pre-auth IP-keyed throttle was tried and reverted because behind Cloudflare->Railway X-Real-IP collapses to the shared edge IP, starving all legitimate users of one shared bucket. [verified]
 - [fn] makeBeforeHandleMessage (exported) — Periodically revalidate the authenticated token and user_can_edit_page grant before accepting another inbound message, closing revoked sessions fail-closed. [verified]
 - [fn] makeBeforeHandleAwareness (exported) — Sanitize inbound awareness so a connection can only ever present its OWN authenticated identity — WITHOUT closing the socket and WITHOUT dropping a legitimate presence frame. [docstring]
 - [fn] makeActiveConnectionReauthorization (exported) — Reauthorize idle sockets too, so revoked users cannot keep receiving peers' updates. [docstring]
@@ -134,7 +134,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
 - [fn] resolveLiveDoc — Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection. [verified]
-- [fn] makeOnRequest (exported) — Build the onRequest hook serving /health/ready, /api/session, and POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. Session/flush rate-limit keys are derived via the shared deriveClientKey (same Railway-X-Real-IP trust rule as the pre-auth websocket throttle). [verified]
+- [fn] makeOnRequest (exported) — Build the onRequest hook serving /health/ready, /api/session, and POST /api/flush (+ its OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. Session/flush rate-limit keys are derived via deriveClientKey (Railway-X-Real-IP trust rule). [verified]
 - [fn] sweepCollabKeepalive (exported) — One keepalive sweep: broadcast the no-op payload to every live room, never letting a room mid-teardown abort the rest of the sweep. [docstring]
 - [fn] createCollabServer (exported) — Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint. [verified]
 <!-- AUTO:END owns -->
@@ -178,8 +178,8 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - Authentication derives presence id/name/color from the validated Supabase user. `beforeHandleAwareness` SANITIZES rather than closes, and NEVER drops a legitimate frame — both failure modes were shipped and reverted. A thrown awareness hook makes Hocuspocus close the socket, and because the browser Y.Doc keeps its clientID across auto-reconnect a close loops into a connect→close→reconnect storm; and clients here emit MULTI-ID awareness frames as the steady state (a stable client ID plus a rotating one), so any "ambiguous ⇒ drop" heuristic drops every frame and the room never accumulates presence (empty collaborator banner). The hook therefore only strips client IDs owned by ANOTHER live connection (anti-hijack — a client can't overwrite a peer's presence) and OVERWRITES the client-supplied `user` on every remaining state with this connection's authenticated identity (anti-forge — a client can't present as a different user); it never throws and never drops a non-foreign state. It only delete()s or set()s keys already in the frame, so it can't add a meta-less key that would make `encodeAwarenessUpdate` throw. `derivePresenceList` dedupes by user id on the client, so the several client IDs one connection carries collapse to a single avatar. Deleting/replacing in the states map is honoured because Hocuspocus re-encodes the update from that map after the hook. Server-internal awareness writes with no connection context pass through.
 - The websocket server caps one inbound frame at 16 MiB by default (`DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES`); callers may lower or raise the explicit `maxPayloadBytes` option (index.ts wires it from `COLLAB_MAX_WEBSOCKET_PAYLOAD_BYTES`). If a page's initial full Y.Doc sync exceeds this, `ws` rejects the frame and closes the socket (1009) before anything persists — the page silently cannot save, so the cap must exceed the largest legitimate doc.
 - Keepalive: an `unref()`'d interval broadcasts a no-op stateless payload (`COLLAB_KEEPALIVE_PAYLOAD`, `{type:"keepalive"}` — deliberately NOT `sync-health`, so the client ignores it) to every live room every `COLLAB_KEEPALIVE_INTERVAL_MS` (20s). Hocuspocus sends no application ping, and a HocuspocusProvider force-reconnects after 30s of receiving nothing; the sub-30s keepalive keeps an idle/solo editor's socket from idle-reconnecting (a sync-status flicker + a fresh Y.Doc clientID each reconnect). `sweepCollabKeepalive` is a pure exported helper; a room throwing mid-teardown never aborts the sweep. (Independent: the server still reaps a client that has SENT nothing for `timeout`=60s.)
-- Single-replica in-memory quotas bound session bootstrap, publish flush, PRE-AUTH websocket connects, authenticated room joins, and inbound websocket messages. HTTP keys and the pre-auth socket key both use `deriveClientKey`: Railway's edge-overwritten `X-Real-IP` only in a Railway runtime, otherwise the direct socket peer (falls back to a shared "unknown" bucket if neither resolves). Authenticated socket quotas (room-join, message) use the authenticated user/page identity instead. A message overage closes that connection with code 4429.
-- `makeRateLimitedAuthorize`'s optional `preAuth` limiter is consumed FIRST, before the network-bound `authorize()` (Supabase `auth.getUser` + `user_can_edit_page`) — an unauthenticated/garbage-token connect flood would otherwise be unthrottled, since `authorize()` throws before the authed per-user/page limiter can even count the attempt, and each bogus connect still costs a round trip to shared Supabase GoTrue (H2). `createCollabServer` wires this with `rateLimiters.preAuthConnections` and the same `trustRailwayProxy` rule as the HTTP flush/session path, keyed via `deriveClientKey(payload.request, ...)`. A rejected pre-auth attempt throws `UnauthorizedError` WITHOUT ever calling `authorize()`.
+- Single-replica in-memory quotas bound session bootstrap, publish flush, authenticated websocket room joins, and inbound websocket messages. HTTP keys (session/flush) use `deriveClientKey`: Railway's edge-overwritten `X-Real-IP` only in a Railway runtime, otherwise the direct socket peer (falls back to a shared "unknown" bucket if neither resolves). Authenticated socket quotas (room-join via `socketConnections`, message via `socketMessages`) use the authenticated `${userId}:${pageId}` identity instead — never `deriveClientKey`. A message overage closes that connection with code 4429.
+- `makeRateLimitedAuthorize` applies ONLY the authed per-user/page room-join quota, keyed by `${userId}:${pageId}`, AFTER the network-bound `authorize()` (Supabase `auth.getUser` + `user_can_edit_page`) succeeds. There is no gate ahead of `authorize()`; `CollabRateLimiters` has no `preAuthConnections` field. Unauthenticated-flood protection, if needed, belongs at the edge (Cloudflare WS rate limiting) — see the source docstring on `makeRateLimitedAuthorize` for why an IP-keyed pre-auth gate doesn't work behind this deployment's proxy chain.
 - onStoreDocument order is load-bearing: repair server-owned authority metadata, capture one immutable snapshot, persist those exact bytes with the room epoch FIRST, THEN project that same snapshot. Persistence uses bounded in-hook backoff; exhaustion propagates so Hocuspocus retains the document and also schedules autonomous background recovery. Unload remains blocked until recovery persists the latest doc, and a successful persist broadcasts the snapshot state vector.
 - Background recovery unloads a newly durable retained document only when it still has zero connections; a client that reconnects during retry keeps the live room loaded.
 - Every auth/load/persist/project/flush operation is deadline-bounded. Persist/project/load callbacks receive the same abort signal used by their Supabase calls, so a timeout releases the page serializer only after cancellation has been requested; hung persistence still follows the normal retained-document recovery path. Hocuspocus signal handling is disabled because index.ts owns durability-aware shutdown.
