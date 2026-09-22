@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.",
   "confidence": "verified",
-  "reviewed_hash": "98ed710da8ff",
+  "reviewed_hash": "27e90710cc61",
   "symbols": {
     "CookieBanner": {
       "purpose": "Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="98ed710da8ff" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" blast_radius="medium" current_hash="27e90710cc61" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - -> src/lib/meta-pixel.ts::isMetaPixelConfigured (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/whatsapp-link-tracker.ts::initWhatsappLinkTracking (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
@@ -55,6 +56,7 @@
 - -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
+- -> src/lib/public/whatsapp-link-tracker.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

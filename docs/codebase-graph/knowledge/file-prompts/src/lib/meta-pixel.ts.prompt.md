@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/meta-pixel.ts" language="ts" blast_radius="medium" current_hash="64bdb517438d" review_status="verified">
+<file_context path="src/lib/meta-pixel.ts" language="ts" blast_radius="high" current_hash="64bdb517438d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,10 +52,12 @@
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- <- src/lib/public/whatsapp-link-tracker.ts::initWhatsappLinkTracking (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
+- <- src/lib/public/whatsapp-link-tracker.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -88,6 +90,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/meta-pixel.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
+- src/lib/public/__tests__/whatsapp-link-tracker.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
