@@ -21,6 +21,10 @@ function makeStore(initialDirty = false) {
   );
 }
 
+function beforeunloadCalls(spy: ReturnType<typeof vi.spyOn>) {
+  return spy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+}
+
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("useBeforeUnload", () => {
@@ -126,5 +130,89 @@ describe("useBeforeUnload", () => {
     window.dispatchEvent(event);
 
     expect(preventDefaultSpy).not.toHaveBeenCalled();
+  });
+});
+
+// ── Collab mode (M2: no false "discard changes?" prompt) ───────────────────────
+//
+// In collab mode `saveStatus` sits at "dirty" throughout active editing (it
+// only clears on the sync-health broadcast), so the guard must be driven by
+// the precise collab signal (pendingChanges / saveHealth) instead — matching
+// `isCollabPublishReady` in use-editor-publish.ts.
+describe("useBeforeUnload (collab mode)", () => {
+  let addSpy: ReturnType<typeof vi.spyOn>;
+  let removeSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.doMock("@/lib/editor/yjs/flag", () => ({ YJS_EDITOR_ENABLED: true }));
+    vi.doMock("@hocuspocus/provider", () => {
+      class HocuspocusProvider {
+        synced = false;
+        destroy = vi.fn();
+      }
+      return { HocuspocusProvider };
+    });
+    addSpy = vi.spyOn(window, "addEventListener");
+    removeSpy = vi.spyOn(window, "removeEventListener");
+  });
+
+  afterEach(() => {
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+    vi.doUnmock("@/lib/editor/yjs/flag");
+    vi.doUnmock("@hocuspocus/provider");
+    vi.resetModules();
+  });
+
+  async function makeCollabStore() {
+    const { createYjsEditorStore } = await import("@/store/editor-store.yjs");
+    const { getCollabStore } = await import("@/store/editor-store.shared");
+    const store = createYjsEditorStore();
+    // saveStatus stays "dirty" throughout collab editing — the pre-fix bug.
+    store.setState({ saveStatus: "dirty" });
+    getCollabStore(store)!.setState({ pendingChanges: 0, saveHealth: "ok" });
+    return { store, collabStore: getCollabStore(store)! };
+  }
+
+  it("does not warn on unload when collab has no pending changes and healthy sync (saveStatus is dirty)", async () => {
+    const { useBeforeUnload: useBeforeUnloadCollab } = await import("../use-before-unload");
+    const { store } = await makeCollabStore();
+    renderHook(() => { useBeforeUnloadCollab(store); });
+    expect(beforeunloadCalls(addSpy)).toHaveLength(0);
+  });
+
+  it("warns on unload when collab has pending changes", async () => {
+    const { useBeforeUnload: useBeforeUnloadCollab } = await import("../use-before-unload");
+    const { store, collabStore } = await makeCollabStore();
+    renderHook(() => { useBeforeUnloadCollab(store); });
+    addSpy.mockClear();
+
+    act(() => { collabStore.setState({ pendingChanges: 1 }); });
+
+    expect(beforeunloadCalls(addSpy).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("warns on unload when collab save health is error", async () => {
+    const { useBeforeUnload: useBeforeUnloadCollab } = await import("../use-before-unload");
+    const { store, collabStore } = await makeCollabStore();
+    renderHook(() => { useBeforeUnloadCollab(store); });
+    addSpy.mockClear();
+
+    act(() => { collabStore.setState({ saveHealth: "error" }); });
+
+    expect(beforeunloadCalls(addSpy).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("clears the warning once pending changes flush back to zero", async () => {
+    const { useBeforeUnload: useBeforeUnloadCollab } = await import("../use-before-unload");
+    const { store, collabStore } = await makeCollabStore();
+    act(() => { collabStore.setState({ pendingChanges: 1 }); });
+    renderHook(() => { useBeforeUnloadCollab(store); });
+    removeSpy.mockClear();
+
+    act(() => { collabStore.setState({ pendingChanges: 0 }); });
+
+    expect(beforeunloadCalls(removeSpy).length).toBeGreaterThanOrEqual(1);
   });
 });

@@ -12,9 +12,8 @@
  * its own field names). For a page/section target, `target` is the section id — the
  * same shape the runtime resolver (`resolveCtaLink`) already understands: it maps a
  * "page"-mode section id to `/<slug>` and any other section id to a page-aware
- * `#section` anchor. Hosts differ only in which token they store for that type
- * ("scroll" for section editors, "scroll-to-section" for CTA/Hero) — pass it via
- * `scrollType` so stored data stays byte-compatible (no migration).
+ * `#section` anchor. The stored token for a page/section target is
+ * "scroll-to-section".
  */
 import { sectionOwnsPageUrl, sectionRequiresValidSlug } from "@/lib/page-nodes";
 import { Input } from "@/components/ui/input";
@@ -42,14 +41,12 @@ export interface LinkTargetOption {
 const NO_LINK = "none";
 
 interface LinkTargetFieldProps {
-  /** Current link type: "" / undefined (no link), "url", "whatsapp", or the scroll token. */
+  /** Current link type: "" / undefined (no link), "url", "whatsapp", or "scroll-to-section". */
   type: string;
-  /** Current target: a URL, phone number, or (for the scroll type) a section id. */
+  /** Current target: a URL, phone number, or (for scroll-to-section) a section id. */
   target: string;
   /** All sections, used to build the page/section dropdown. */
   sections: LinkTargetOption[];
-  /** Token this host stores for a page/section target. Default "scroll". */
-  scrollType?: "scroll" | "scroll-to-section";
   /** Show a "No link" option (optional links, e.g. an image). Default false. */
   allowNone?: boolean;
   /** Unique-ish id prefix so multiple fields on one panel don't collide. */
@@ -61,14 +58,13 @@ export function LinkTargetField({
   type,
   target,
   sections,
-  scrollType = "scroll",
   allowNone = false,
   idPrefix = "link",
   onChange,
 }: LinkTargetFieldProps) {
   // Both scroll tokens mean "go to a page or section" — normalize for display.
-  const isScroll = type === "scroll" || type === "scroll-to-section";
-  const selectedType = isScroll ? scrollType : type === "" ? (allowNone ? NO_LINK : "url") : type;
+  const isScroll = type === "scroll-to-section";
+  const selectedType = isScroll ? "scroll-to-section" : type === "" ? (allowNone ? NO_LINK : "url") : type;
 
   // Split into three groups: visible pages, hidden pages (own a URL but absent
   // from nav), and everything else (in-page sections). Both page kinds resolve to
@@ -102,7 +98,7 @@ export function LinkTargetField({
           {allowNone && <SelectItem value={NO_LINK}>No link</SelectItem>}
           <SelectItem value="url">Open URL</SelectItem>
           <SelectItem value="whatsapp">WhatsApp</SelectItem>
-          <SelectItem value={scrollType}>Go to page or section</SelectItem>
+          <SelectItem value="scroll-to-section">Go to page or section</SelectItem>
         </SelectContent>
       </Select>
 

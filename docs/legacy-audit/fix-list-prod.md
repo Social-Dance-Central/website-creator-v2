@@ -1,6 +1,6 @@
 # Legacy-content fix list — prod
 
-Generated 2026-09-21T21:38:12.769199+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
+Generated 2026-09-21T22:15:56.916633+00:00 · 2a05:d019:cf3:6a02:ee4c:a808:f7cc:9b26/128/postgres
 Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count scanner).
 
 ## Summary
@@ -14,10 +14,10 @@ Source: read-only `scripts/list-legacy-occurrences.mjs` (companion to the count 
 | hero focal (mobile) | action | 0 |
 | card focal | action | 0 |
 | legacy card-grid background | autosave | 0 |
-| github_repo in settings jsonb | appendix | 8 |
+| github_repo in settings jsonb | appendix | 0 |
 | testimonial legacy author | appendix | 0 |
 | testimonial legacy photo | appendix | 0 |
-| **total occurrences** | | **8** |
+| **total occurrences** | | **0** |
 
 ## How to use
 
@@ -33,16 +33,9 @@ _None._
 
 ## Appendix — informational (no editor action)
 
-### github_repo in settings jsonb (8)
+### github_repo in settings jsonb (0)
 Plumbing only — backfills to the pages_v2 column on the next admin save. No editor action.
-- page-031fda9e · page `031fda9e` · `sdc-foguerasantblaidedalt`
-- page-43d84265 · page `037eead6` · `sdc-bachataczechrepublicfestival.com`
-- page-ccd3423b · page `23ae880b` · `sdc-polybachata.com`
-- page-e2c4f078 · page `24597493` · `sdc-felipeytiago.com`
-- page-18bd1065 · page `3e6f1cea` · `sdc-jorgemonica.com`
-- page-f3e418c9 · page `5e209790` · `sdc-bailandosonaras.com`
-- page-965fd70f · page `75971d15` · `sdc-webtest`
-- page-afadd4ac · page `d032934b` · `sdc-solblanc.cat`
+- _none_
 
 ### testimonial legacy author (0)
 Dead field (renderer ignores it). No editor action; code-only cleanup follow-up.

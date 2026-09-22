@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/LinkTargetField.tsx",
-  "purpose": "Edit URL, WhatsApp or page/section destinations while preserving each caller’s stored scroll-type token.",
+  "purpose": "Edit URL, WhatsApp or page/section destinations, always storing the canonical \"scroll-to-section\" token for a page/section target.",
   "confidence": "inferred",
-  "reviewed_hash": "6d655a72b779",
+  "reviewed_hash": "549740dc8bad",
   "symbols": {
     "LinkTargetField": {
       "purpose": "Render controlled link-type and destination fields, grouping visible pages, hidden pages and sections.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="6d655a72b779" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" blast_radius="medium" current_hash="549740dc8bad" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,7 +72,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Shared kit: the one "where does this link go?" control (Image, Button, Links, page CTA, Hero CTA). Reuse this before hand-rolling a link/CTA target input. See docs/editor-chrome-design-system.md.
 - Value is `{ type, target }`, controlled by the host. For a page/section target, `target` is the section id — the same shape `resolveCtaLink` understands (page-mode id → `/<slug>`, any other id → page-aware `#section` anchor).
-- Hosts differ only in the token stored for the "go to" type ("scroll" for section editors, "scroll-to-section" for CTA/Hero); pass it via `scrollType` so stored data stays byte-compatible (no migration).
+- Every host stores the same canonical token for the "go to" type, `"scroll-to-section"` — there is no per-host `scrollType` prop anymore; the legacy `"scroll"` token is no longer recognized or emitted.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

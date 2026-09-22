@@ -47,10 +47,9 @@ const EXPLICITLY_HANDLED = new Set<string>([
   // Own tables, packed/unpacked by their own adapters.
   "sections",
   "translations",
-  // Admin-guarded dedicated pages_v2 column, read/written directly by the shared
-  // adapter (server/shared/page-adapter.ts) — intentionally kept OUT of
-  // SETTINGS_JSONB_FIELDS so the projection can't re-mirror it into settings jsonb
-  // (the legacy duplicate retired in #506).
+  // Admin-guarded dedicated pages_v2 column, read by rpcResponseToAppPage and
+  // written via the set_page_github_repo_name RPC — deliberately NOT in the
+  // settings-jsonb registry (see the NOTE in server/shared/page-adapter.ts).
   "github_repo_name",
 ]);
 

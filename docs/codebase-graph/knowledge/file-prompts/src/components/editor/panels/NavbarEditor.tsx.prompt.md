@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/NavbarEditor.tsx",
   "purpose": "Branding→Navbar sub-editor: writes the flat nav_* personalization fields (layout/sizing, CTA button, link typography, colours) to the page via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "433e980dbb53",
+  "reviewed_hash": "185ea177fa7a",
   "symbols": {
     "NavbarEditor": {
       "purpose": "The Navbar PanelGroup body — renders every nav_* control grouped under PanelEyebrow headings and commits each change through storeApi.getState().updatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="433e980dbb53" review_status="verified">
+<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="185ea177fa7a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,9 +82,9 @@ resolves these fields into concrete style props.
 - Any new persisted field edited here must also be declared in `pageSchema`
   (src/schemas/page.ts) AND `SETTINGS_JSONB_FIELDS` (server/shared/page-adapter.ts),
   or the editor accepts it but save/load drops it (guarded by the round-trip tests).
-- The CTA target uses `LinkTargetField` with `scrollType="scroll-to-section"` so the
-  stored `{nav_cta_type, nav_cta_target}` pair stays compatible with the runtime
-  `resolveCtaLink`/`useCtaAnchorProps` used by NavigationHeader.
+- The CTA target uses the shared `LinkTargetField` (its scroll token is
+  `scroll-to-section`) so the stored `{nav_cta_type, nav_cta_target}` pair stays
+  compatible with the runtime `resolveCtaLink`/`useCtaAnchorProps` used by NavigationHeader.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

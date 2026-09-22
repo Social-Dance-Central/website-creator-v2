@@ -125,7 +125,6 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
               type={page.nav_cta_type ?? "url"}
               target={page.nav_cta_target ?? ""}
               sections={page.sections ?? []}
-              scrollType="scroll-to-section"
               onChange={({ type, target }) => { up({ nav_cta_type: type, nav_cta_target: target }); }}
             />
           </FieldRow>

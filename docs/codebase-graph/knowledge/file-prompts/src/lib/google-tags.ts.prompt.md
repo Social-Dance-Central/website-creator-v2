@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="medium" current_hash="d3fe55502fe5" review_status="verified">
+<file_context path="src/lib/google-tags.ts" language="ts" blast_radius="high" current_hash="d3fe55502fe5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,10 +55,12 @@
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- <- src/lib/public/whatsapp-link-tracker.ts::initWhatsappLinkTracking (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
+- <- src/lib/public/whatsapp-link-tracker.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -101,6 +103,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/lib/__tests__/google-tags.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
+- src/lib/public/__tests__/whatsapp-link-tracker.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/lib/__tests__/google-tags.test.ts` — covers: no load pre-consent, load + GA4/Ads

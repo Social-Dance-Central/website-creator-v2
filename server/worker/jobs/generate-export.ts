@@ -26,6 +26,15 @@ function getSupabaseServiceClient() {
   return createClient(url, key);
 }
 
+// 30s ceiling per Supabase call — mirrors server/collab/document-persistence.ts's
+// (and projection.ts's) DATA_PLANE_TIMEOUT_MS. Without it a stalled call never
+// resolves; pg-boss's expireInSeconds (3600s) would then dispatch a SECOND
+// concurrent generate-export for the same jobId (push is inline now, no
+// singleton), flapping export_jobs.status. A timeout here throws a plain
+// Error/AbortError, not NonRetryableJobError, so the catch below still treats
+// it as transient and requeues rather than dead-lettering.
+const DATA_PLANE_TIMEOUT_MS = 30_000;
+
 // ── Media handling ────────────────────────────────────────────────────────────
 // The R2/media single source of truth lives in webapp-generator.ts
 // (isR2Configured / shouldEmbedMedia): when R2 is configured the generator does
@@ -63,6 +72,7 @@ export async function handleGenerateExport(
       .from("export_jobs")
       .select("page_id, target_repo, user_id")
       .eq("id", jobId)
+      .abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))
       .single();
 
     if (!jobRow) {
@@ -96,7 +106,7 @@ export async function handleGenerateExport(
     const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
       p_page_id: pageId,
       p_user_id: userId,
-    })) as { data: boolean | null; error: { message: string } | null };
+    }).abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))) as { data: boolean | null; error: { message: string } | null };
 
     if (authzError) {
       throw new Error(`user_can_edit_page failed for ${pageId}: ${authzError.message}`);
@@ -113,7 +123,7 @@ export async function handleGenerateExport(
     //    (rpcResponseToAppPage). The service-role client bypasses RLS.
     const { data: fullPage, error: rpcError } = (await supabase.rpc("get_full_page_service", {
       p_page_id: pageId,
-    })) as { data: unknown; error: { message: string } | null };
+    }).abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))) as { data: unknown; error: { message: string } | null };
 
     if (rpcError) {
       throw new Error(`get_full_page_service failed for ${pageId}: ${rpcError.message}`);
@@ -145,7 +155,7 @@ export async function handleGenerateExport(
     // while the GitHub recovery JSON includes drafts too, matching the Admin
     // tab's full-page download/import contract.
     const { data: blogRows, error: blogError } = await supabase.from("blog_posts")
-      .select("*").eq("page_id", pageId);
+      .select("*").eq("page_id", pageId).abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS));
     if (blogError) throw new Error("Could not load blog posts");
     const allBlogData = blogRows as Array<Record<string, unknown>>;
     const blogData = allBlogData.filter((post) => post.published === true);

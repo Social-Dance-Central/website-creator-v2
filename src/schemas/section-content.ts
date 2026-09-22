@@ -73,10 +73,8 @@ export const imageContentSchema = z.object({
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-  // Optional on-click link (mirrors the Button section's link model). Accepts
-  // both legacy ("scroll") and canonical ("scroll-to-section") tokens; cta-link
-  // resolves either. The editor now writes the canonical token.
-  linkType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  // Optional on-click link (mirrors the Button section's link model).
+  linkType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   linkTarget: z.string().optional(),
 }).passthrough();
 
@@ -102,14 +100,10 @@ export const linksContentSchema = z.object({
 
 export const buttonContentSchema = z.object({
   buttonLabel: z.string().optional(),
-  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
-  // normalization to the canonical vocabulary happens in the adapter/renderer.
-  buttonType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  buttonType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   buttonTarget: z.string().optional(),
   buttonAlignment: z.enum(["left", "center", "right"]).optional(),
-  // Superset style + legacy "primary" (maps to "solid" on read). Never rejects
-  // old or new data.
-  buttonStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  buttonStyle: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   buttonSubtitle: z.string().optional(),
   /** Per-button attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by

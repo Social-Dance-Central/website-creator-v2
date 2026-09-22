@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "be0843828f3a",
+  "reviewed_hash": "27733aba5e63",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="be0843828f3a" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="27733aba5e63" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -132,9 +132,9 @@
 - `setPage` runs the same dependency-free `normalizePageForYDoc` as the Immer store and server hydration before writing into the document; legacy anchors, item IDs, and quarantine therefore have one flag-independent implementation.
 - `markSaved`'s clean/dirty decision uses page-REFERENCE identity (`state.page === snapshot`), not Immer's `original(page) === snapshot`; this only holds because the incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section.
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them without addressing the PRE-FLIP CAVEAT documented on `lenArray` (the parked History popover would degrade to generic summaries).
-- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches. Live-key and quarantine reads settle independently: a quarantine-index failure cannot discard a successfully loaded live draft, while a failed live-key read keeps writes fenced because absence was not proven. A stale draft is exposed as downloadable page JSON immediately, then atomically moved to an immutable quarantine key and rediscovered after reload. Quarantine is time-bounded; after failure or timeout explicit dismissal can clear the live key and resume durable writes.
+- `.collab.connect` first fetches the authenticated server session/authority epoch, then constructs the generation/schema-specific provider. The client never writes the server-owned authority map. A page or epoch change recreates the Y.Doc before sync; offline recovery replays only when its epoch matches. Live-key and quarantine reads settle independently: a quarantine-index failure cannot discard a successfully loaded live draft, while a failed live-key read keeps writes fenced because absence was not proven. A stale draft is exposed as downloadable page JSON immediately, then atomically moved to an immutable quarantine key and rediscovered after reload. Quarantine is time-bounded; after failure or timeout explicit dismissal can clear the live key and resume durable writes. Dismissal is idempotent (a single discard closure) and a successful quarantine only resumes writes — it never re-exposes the recovery banner, so one dismiss clears it permanently instead of looping.
 - If the durable snapshot fails, page switching rejects with a visible error and retains the prior provider/document. A transient initial live-key read failure installs an automatic and switch-time retry that reconciles same-epoch drafts or quarantines stale ones before releasing the write fence, so one failed read cannot trap the session. Both switch-time and unmount snapshots have a three-second cap: switching stays blocked on an actual unresolved storage failure, while route disconnect always destroys the provider after the best-effort attempt so a broken IndexedDB implementation cannot leak a socket.
-- Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record.
+- Session bootstrap, IndexedDB recovery, and initial provider sync share one 15-second connection deadline and report a visible retryable error rather than leaving the editor loading forever. A server authorization close marks the store disconnected, unsynced, and errored. Transport acknowledgement never clears recovery data: only a server state vector that covers the current document marks the page clean and deletes the IndexedDB record. Separately, a fully-synced clean teardown (disconnect or page switch, guarded by no pending changes, healthy save health, no unresolved stale-draft, and writes unblocked) deletes the redundant live-key draft so a leftover copy cannot be misread as a stale cross-epoch draft after the server bumps the authority epoch on the next reopen; it never touches quarantine rows and never runs while edits are pending.
 - Reorder changes only each existing section map's `sort_order`; ordinary structural insert/delete/duplicate operations never renumber surviving maps. Inserts allocate fractional ranks between logical neighbours; at the IEEE-754 no-midpoint boundary only, the current logical order is re-spaced before allocation. Materialization and projection expose dense integer `sort_order` values. Whole-section, translation, and nested array updates reconcile maps in place. Section and stable array-item Y.Map identities must survive reconciliation so concurrent field edits are not discarded.
 - Every provider lifecycle callback checks its connection generation before changing state; a superseded provider's late sync event must be inert.
 - Lifecycle request generation is separate from provider generation: switching/unmounting immediately makes old callbacks inert, while the outgoing provider generation remains valid long enough to resolve its recovery fence and snapshot the exact current document. Disconnect marks the slice idle synchronously so an immediate same-page remount cannot mistake a retiring provider for an active synced binding.
@@ -157,10 +157,12 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
 - src/hooks/editor/__tests__/use-autosave.collab.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts

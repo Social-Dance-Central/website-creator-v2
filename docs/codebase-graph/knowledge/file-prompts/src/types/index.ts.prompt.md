@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
-- …and 117 more — query the graph parts for the full list
+- …and 116 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

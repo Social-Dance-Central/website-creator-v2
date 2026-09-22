@@ -18,7 +18,9 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/hooks/editor/use-before-unload.ts
+- src/store/editor-store.shared.ts
 - src/store/editor-store.ts
+- src/store/editor-store.yjs.ts
 <!-- AUTO:END covers -->
 </covers>
 

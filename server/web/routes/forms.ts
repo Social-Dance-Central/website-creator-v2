@@ -30,6 +30,24 @@ const submitFormSchema = z.object({
 
 
 const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
+// Undici's default fetch timeout is ~300s; without a bound, a stalled Resend
+// response would hold this request (and its rate-limit slot) open that long.
+const RESEND_SEND_TIMEOUT_MS = 10_000;
+
+/**
+ * Reject if `p` doesn't settle within `ms` (mirrors the `withDeadline` helper in
+ * server/shared/pg-boss-lifecycle.ts). The Resend SDK's per-request options
+ * don't accept an AbortSignal, so the send is raced against a timer instead;
+ * the timer is unref'd so it never keeps the process alive on its own.
+ */
+function withDeadline<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => { reject(new Error(`${label} timed out after ${String(ms)}ms`)); }, ms);
+    timer.unref();
+  });
+  return Promise.race([p, deadline]).finally(() => { clearTimeout(timer); });
+}
 
 /**
  * Build the field-row HTML for the notification email.
@@ -184,12 +202,16 @@ router.post(
 
       getLogger().info({ pageId }, "sending submission email");
 
-      const { error } = await resend.emails.send({
-        from: `Form Notification <${fromEmail}>`,
-        to: [notificationEmail],
-        subject,
-        html: htmlContent,
-      });
+      const { error } = await withDeadline(
+        resend.emails.send({
+          from: `Form Notification <${fromEmail}>`,
+          to: [notificationEmail],
+          subject,
+          html: htmlContent,
+        }),
+        RESEND_SEND_TIMEOUT_MS,
+        "resend.emails.send",
+      );
 
       if (error) {
         getLogger().error({ err: error }, "resend returned an error");

@@ -749,6 +749,113 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     expect(store.getState().saveStatus).toBe("clean");
   });
 
+  it("does not resurrect the recovery banner after Dismiss (quarantine succeeds)", async () => {
+    // A cross-epoch draft with real content is preserved for recovery.
+    const staleDoc = new Y.Doc();
+    staleDoc.getMap("meta").set("id", "page-A");
+    staleDoc.getMap("meta").set("title", "Recover me");
+    staleDoc.getMap("__collab_authority").set("epoch", 1);
+    mocks.snapshots.set("user-1:page-A", {
+      update: Y.encodeStateAsUpdate(staleDoc),
+      authorityEpoch: 1,
+    });
+
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 2);
+    provider.onSynced({ state: true });
+    await connection;
+
+    await vi.waitFor(() => { expect(collab.getState().staleDraft).not.toBeNull(); });
+    // Let the quarantine settle — under the old code this is where the banner
+    // was re-exposed (exposeQuarantinedDraft) and would resurrect after Dismiss.
+    await Promise.resolve();
+    await Promise.resolve();
+
+    collab.getState().staleDraft!.discard();
+    // Flush every microtask the discard + quarantine chain can schedule.
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    await Promise.resolve();
+
+    expect(collab.getState().staleDraft).toBeNull();
+    expect(collab.getState().saveHealth).toBe("ok");
+    // The quarantine row is gone, so a later reconnect finds nothing to recover.
+    expect(mocks.quarantined.size).toBe(0);
+  });
+
+  it("clears the live offline draft on a clean disconnect", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 1);
+    provider.onSynced({ state: true });
+    await connection;
+
+    store.getState().updatePage({ title: "Saved title" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+    // Server acknowledges the edit → back to a clean, healthy resting state.
+    provider.onUnsyncedChanges({ number: 0 });
+    await Promise.resolve();
+
+    collab.getState().disconnect();
+    await Promise.resolve();
+    // The redundant live draft is removed so it can't be misread as a stale
+    // cross-epoch draft on the next reopen.
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(false);
+  });
+
+  it("keeps the live offline draft when disconnecting with pending edits", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const connection = collab.getState().connect({
+      pageId: "page-A",
+      token: "t",
+      user: { id: "user-1" },
+    });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      document: Y.Doc;
+      onSynced: (payload: { state: boolean }) => void;
+      onUnsyncedChanges: (payload: { number: number }) => void;
+    };
+    provider.document.getMap("__collab_authority").set("epoch", 1);
+    provider.onSynced({ state: true });
+    await connection;
+
+    store.getState().updatePage({ title: "Unsent title" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await Promise.resolve();
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+
+    // Disconnect while an edit is still pending: those bytes are the only copy
+    // of unsynced work and must survive the teardown.
+    collab.getState().disconnect();
+    await Promise.resolve();
+    expect(mocks.snapshots.has("user-1:page-A")).toBe(true);
+  });
+
   it("preserves an item edit concurrent with a gallery reorder through real store actions", async () => {
     const leftStore = createYjsEditorStore();
     const rightStore = createYjsEditorStore();
