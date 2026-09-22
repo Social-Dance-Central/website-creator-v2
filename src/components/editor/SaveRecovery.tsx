@@ -1,8 +1,9 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { UNSAFE_DataRouterContext, useBlocker } from "react-router";
 import { Button } from "@/components/ui/button";
 import type { EditorStoreApi } from "@/store/editor-store";
+import { getCollabStore, isCollabEditor, type CollabState } from "@/store/editor-store.shared";
 
 function downloadDraft(store: EditorStoreApi): void {
   const { page, blogPosts } = store.getState();
@@ -12,8 +13,26 @@ function downloadDraft(store: EditorStoreApi): void {
   setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
 }
 
+/** Precise collab "unsaved" signal — mirrors `isCollabPublishReady`'s gating
+ *  fields in `use-editor-publish.ts`. The coarse `saveStatus` sits at "dirty"
+ *  throughout active collab editing (only clears on the sync-health
+ *  broadcast), so it would fire this warning continuously in collab mode. */
+function hasUnsyncedCollabChanges(state: CollabState): boolean {
+  return state.pendingChanges > 0 || state.saveHealth === "error";
+}
+
 function NavigationGuard({ store }: { store: EditorStoreApi }) {
-  const dirty = useStore(store, state => state.saveStatus !== "clean");
+  const inCollab = isCollabEditor(store);
+  const collabStore = getCollabStore(store);
+  const saveStatusDirty = useStore(store, state => state.saveStatus !== "clean");
+  const [collabDirty, setCollabDirty] = useState(() =>
+    collabStore ? hasUnsyncedCollabChanges(collabStore.getState()) : false);
+  useEffect(() => {
+    if (!collabStore) return;
+    setCollabDirty(hasUnsyncedCollabChanges(collabStore.getState()));
+    return collabStore.subscribe((state) => { setCollabDirty(hasUnsyncedCollabChanges(state)); });
+  }, [collabStore]);
+  const dirty = inCollab ? collabDirty : saveStatusDirty;
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty &&
     currentLocation.pathname + currentLocation.search !== nextLocation.pathname + nextLocation.search);
   useEffect(() => {

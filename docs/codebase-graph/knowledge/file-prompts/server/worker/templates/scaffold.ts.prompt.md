@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "591ee747af5f",
+  "reviewed_hash": "7a0d82879b52",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -49,7 +49,7 @@
       "confidence": "verified"
     },
     "generateLlmsTxt": {
-      "purpose": "Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit.",
+      "purpose": "Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. When pageData.robots_index === false, returns only the H1 (+ description, if any) — no Pages/Blog link lists — so the doc stays a valid non-empty Markdown file without handing LLM crawlers URLs the owner opted out of indexing.",
       "confidence": "verified"
     },
     "generatePackageJson": {
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "generateRobotsTxt": {
-      "purpose": "Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url).",
+      "purpose": "Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). When pageData.robots_index === false, short-circuits (checked before domain resolution) to `User-agent: *\\nDisallow: /\\n` with no Sitemap line, so crawlers are not pointed at an intentionally empty sitemap.",
       "confidence": "verified"
     },
     "generateServerJs": {
@@ -65,7 +65,7 @@
       "confidence": "verified"
     },
     "generateSitemapXml": {
-      "purpose": "Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence.",
+      "purpose": "Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. Also emits the empty urlset when pageData.robots_index === false (site-wide noindex toggle) — advertising URLs there would trip Search Console's \"Submitted URL marked noindex\" warning, since route-head.ts already bakes a page-level noindex meta tag into every route in that case.",
       "confidence": "verified"
     },
     "INDEX_PAGE": {
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="591ee747af5f" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="7a0d82879b52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -174,9 +174,9 @@
 - [fn] normalizeFaviconPath (exported) — Ensures favicon path starts with '/' or is absolute. [verified]
 - [fn] normalizeSiteBaseUrl — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
 - [fn] faviconMimeType — Infer the favicon MIME type from its URL extension. [verified]
-- [fn] generateSitemapXml (exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. [verified]
-- [fn] generateRobotsTxt (exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). [verified]
-- [fn] generateLlmsTxt (exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. [verified]
+- [fn] generateSitemapXml (exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. Also emits the empty urlset when pageData.robots_index === false (site-wide noindex toggle) — advertising URLs there would trip Search Console's "Submitted URL marked noindex" warning, since route-head.ts already bakes a page-level noindex meta tag into every route in that case. [verified]
+- [fn] generateRobotsTxt (exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). When pageData.robots_index === false, short-circuits (checked before domain resolution) to `User-agent: *\nDisallow: /\n` with no Sitemap line, so crawlers are not pointed at an intentionally empty sitemap. [verified]
+- [fn] generateLlmsTxt (exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. When pageData.robots_index === false, returns only the H1 (+ description, if any) — no Pages/Blog link lists — so the doc stays a valid non-empty Markdown file without handing LLM crawlers URLs the owner opted out of indexing. [verified]
 - [fn] generateJsonLdSchemas — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
@@ -233,6 +233,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - HARD 404 (no soft-404s): unknown paths on a published site must return HTTP 404, not the homepage shell. Three cooperating layers keep this consistent: (1) `generateServerJs`'s `app.get("*")` catch-all serves the nested prerendered `dist/<path>/index.html` for known routes (200) and otherwise `res.status(404).sendFile("404.html")` (last-resort `res.status(404).send("Not found")`) — it must NOT fall back to the root `index.html` or `res.redirect("/")`. (2) `PRERENDER_MJS` writes `dist/404.html` by rendering a multi-segment sentinel path (`render("/__404__/__")`) that falls through to the `<Route path="*">` NotFound route (falls back to the CSR template on error). (3) SECTION_PAGE gates `slug` against `pageData.child_pages` and BLOG_POST_PAGE gates against `blogPosts` — an unknown slug renders `<NotFound/>` (imported from `./NotFound`), matching the server's 404 body so hydration of `404.html` at an unknown URL does not mismatch. This relies on `getRoutes()` prerendering EXACTLY the valid routes (no valid client-only route lacks a prerendered file), so the catch-all's file-miss branch only ever fires for genuine 404s. Note: `express.static` still 301-redirects a directory URL like `/about` → `/about/` before the catch-all runs (pre-existing canonicalization, unrelated to the 404 path).
 - JSON-LD embedded inside HTML escapes `<` as `\u003c`; preserve both script-element boundaries and the real ROUTE_HEAD markers even when metadata contains closing scripts or marker text.
 - Keep the exported PRERENDER_MJS name compatible for webapp-generator/tests. Edit native prerender.mjs directly, lint it as JavaScript, and copy it to server-dist/worker/templates/prerender.mjs during production builds.
+- SITE-WIDE NOINDEX (`pageData.robots_index === false`, the SEO panel's global index toggle): `generateSitemapXml`, `generateRobotsTxt`, and `generateLlmsTxt` each check this flag and short-circuit to a minimal, non-indexable form — empty urlset, `Disallow: /` (no Sitemap line), and an H1-only Markdown doc respectively — instead of their normal per-route output. `generateRobotsTxt` checks the flag BEFORE resolving `domain` since the short-circuit applies regardless of whether a canonical_url is configured. All three exist so a site owner's global "don't index this site" toggle isn't undermined by crawlers/LLM agents still being handed URLs or Sitemap pointers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -72,6 +72,7 @@ done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-route-rules.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/security.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/clone-page.sql"
 
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
   >"$db_test_root/concurrent-writer.log" 2>&1 &
