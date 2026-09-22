@@ -57,6 +57,14 @@ export const COLOR_TOKENS = [
   { eff: "footerBg", db: "color_footer", def: "footerBg" },
   { eff: "nav", db: "color_nav", def: "nav", fb: ["color_background"] },
   { eff: "navText", db: "color_nav_text", def: "navText", fb: ["color_text"] },
+  // Navbar personalisation colours (Branding → Navbar). Their fallback chains
+  // reproduce the runtime defaults the navbar used before promotion: the CTA and
+  // progress bar track the primary colour, CTA text tracks the nav background, and
+  // the link hover colour tracks the nav text colour.
+  { eff: "navHover", db: "color_nav_hover", def: "navHover", fb: ["color_nav_text", "color_text"] },
+  { eff: "navCta", db: "color_nav_cta", def: "navCta", fb: ["color_primary"] },
+  { eff: "navCtaText", db: "color_nav_cta_text", def: "navCtaText", fb: ["color_nav", "color_background"] },
+  { eff: "navProgress", db: "color_nav_progress", def: "navProgress", fb: ["color_primary"] },
   { eff: "glow", db: "color_glow", def: "glow", fb: ["color_primary"] },
   { eff: "border", db: "color_border", def: "border" },
 ] as const satisfies readonly ColorTokenDescriptor[];

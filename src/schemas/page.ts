@@ -278,12 +278,11 @@ export const pageSchema = z.object({
   nav_link_size: z.number().min(11).max(24).optional(),
   nav_link_uppercase: z.boolean().optional(),
   nav_link_letter_spacing: z.number().min(0).max(4).optional(),
-  // Extra colours & states (hex; blank falls back as noted in buildNavbarProps).
-  nav_link_hover_color: z.string().optional(),
-  nav_cta_bg_color: z.string().optional(),
-  nav_cta_text_color: z.string().optional(),
   nav_show_progress: z.boolean().optional(),
-  nav_progress_color: z.string().optional(),
+  // Navbar colours (link hover, CTA bg/text, progress) are colour-token registry
+  // fields — declared via `...colorFields` above as color_nav_hover / color_nav_cta
+  // / color_nav_cta_text / color_nav_progress — so they participate in
+  // EffectiveColors, theme-vars, and colour presets. Not repeated here.
 
   // GitHub
   github_repo_name: z.string().optional(),

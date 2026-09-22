@@ -143,21 +143,21 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
 
           <div className="grid grid-cols-2 gap-2">
             <ColorField
-              id="nav_cta_bg_color"
+              id="color_nav_cta"
               label={page.nav_cta_style === "outline" ? "CTA colour" : "CTA background"}
-              value={page.nav_cta_bg_color}
+              value={page.color_nav_cta}
               defaultValue={page.color_primary ?? "#1B62F3"}
-              onChange={(v) => { up({ nav_cta_bg_color: v }); }}
+              onChange={(v) => { up({ color_nav_cta: v }); }}
               allowUnset
               placeholder="Auto (primary)"
             />
             {page.nav_cta_style !== "outline" && (
               <ColorField
-                id="nav_cta_text_color"
+                id="color_nav_cta_text"
                 label="CTA text"
-                value={page.nav_cta_text_color}
+                value={page.color_nav_cta_text}
                 defaultValue={page.color_nav ?? "#0F172A"}
-                onChange={(v) => { up({ nav_cta_text_color: v }); }}
+                onChange={(v) => { up({ color_nav_cta_text: v }); }}
                 allowUnset
                 placeholder="Auto (nav bg)"
               />
@@ -226,11 +226,11 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       <PanelEyebrow>Colours & states</PanelEyebrow>
 
       <ColorField
-        id="nav_link_hover_color"
+        id="color_nav_hover"
         label="Link hover colour"
-        value={page.nav_link_hover_color}
+        value={page.color_nav_hover}
         defaultValue={page.color_nav_text ?? "#FFFFFF"}
-        onChange={(v) => { up({ nav_link_hover_color: v }); }}
+        onChange={(v) => { up({ color_nav_hover: v }); }}
         allowUnset
         placeholder="Auto (dim on hover)"
       />
@@ -244,11 +244,11 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
 
       {page.nav_show_progress !== false && (
         <ColorField
-          id="nav_progress_color"
+          id="color_nav_progress"
           label="Progress bar colour"
-          value={page.nav_progress_color}
+          value={page.color_nav_progress}
           defaultValue={page.color_primary ?? "#1B62F3"}
-          onChange={(v) => { up({ nav_progress_color: v }); }}
+          onChange={(v) => { up({ color_nav_progress: v }); }}
           allowUnset
           placeholder="Auto (primary)"
         />

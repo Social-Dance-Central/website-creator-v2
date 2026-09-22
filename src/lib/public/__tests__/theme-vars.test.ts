@@ -59,7 +59,9 @@ describe("buildThemeVars", () => {
       [
         "--background", "--foreground", "--card", "--card-foreground",
         "--heading-color", "--text-color", "--border-color", "--card-text-color",
-        "--surface-color", "--nav-color", "--nav-text-color", "--primary",
+        "--surface-color", "--nav-color", "--nav-text-color",
+        "--nav-hover-color", "--nav-cta-color", "--nav-cta-text-color", "--nav-progress-color",
+        "--primary",
         "--primary-foreground", "--muted", "--muted-foreground", "--secondary",
         "--secondary-foreground", "--accent", "--accent-foreground", "--gradient-end", "--border",
         "--input", "--ring", "--glow-color", "--border-radius-card",

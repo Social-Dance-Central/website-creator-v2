@@ -217,9 +217,9 @@ export const SETTINGS_JSONB_FIELDS = [
   "nav_show_border", "nav_width",
   "nav_show_cta", "nav_cta_label", "nav_cta_target", "nav_cta_type", "nav_cta_style",
   "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",
-  "nav_link_letter_spacing",
-  "nav_link_hover_color", "nav_cta_bg_color", "nav_cta_text_color",
-  "nav_show_progress", "nav_progress_color",
+  "nav_link_letter_spacing", "nav_show_progress",
+  // Navbar colours (color_nav_hover / color_nav_cta / color_nav_cta_text /
+  // color_nav_progress) come from COLOR_DB_KEYS above — not repeated here.
   // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
   // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
   // it out of this registry stops the projection from re-mirroring it into the
