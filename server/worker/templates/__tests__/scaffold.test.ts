@@ -28,7 +28,7 @@ import {
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
-  RAILPACK_JSON,
+  EXPORT_RAILWAY_IAC,
   PACKAGE_JSON,
   MAIN_TSX,
   ENTRY_SERVER_TSX,
@@ -256,10 +256,20 @@ describe("TSCONFIG_NODE", () => {
   });
 });
 
-describe("RAILPACK_JSON", () => {
-  it("is valid JSON with a node provider", () => {
-    const railpack = JSON.parse(RAILPACK_JSON) as { provider: string };
-    expect(railpack.provider).toBe("node");
+describe("EXPORT_RAILWAY_IAC", () => {
+  it("is a railway/iac Infrastructure-as-Code definition, not legacy Config-as-Code", () => {
+    expect(EXPORT_RAILWAY_IAC).toContain('from "railway/iac"');
+    expect(EXPORT_RAILWAY_IAC).toContain("defineRailway");
+    expect(EXPORT_RAILWAY_IAC).toContain('service("web"');
+    expect(EXPORT_RAILWAY_IAC).toContain('healthcheck: "/"');
+  });
+
+  it("leaves the source (repo) and domains dashboard-managed", () => {
+    // No per-customer templating: the GitHub source stays dashboard-managed so the
+    // static definition needs no owner/repo, and nothing here builds via Railpack.
+    expect(EXPORT_RAILWAY_IAC).not.toContain("github(");
+    expect(EXPORT_RAILWAY_IAC).not.toContain("source:");
+    expect(EXPORT_RAILWAY_IAC).not.toContain("railpack");
   });
 });
 
