@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "dd6b24f5ceb9",
+  "reviewed_hash": "328622b330be",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="dd6b24f5ceb9" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="328622b330be" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -126,6 +126,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
+- src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/__tests__/cta-parity.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx

@@ -310,6 +310,24 @@ export const metadataContentSchema = z.object({
    *  page canonical to a specific URL (e.g. a cross-domain duplicate). Blank falls back
    *  to the derived canonical — see resolveSubPageCanonical in lib/public/subpage-head. */
   canonical_url: z.string().optional(),
+  /** Master opt-in for a per-sub-page floating CTA button. When true, this page
+   *  renders its OWN floating button (from the floating_cta_* fields below) instead
+   *  of the site-wide one, with its own visibility (floating_cta_show) — independent
+   *  of the site `show_floating_cta` / `floating_cta_all_pages` gate. When falsy the
+   *  page inherits the site-wide floating button and gate (unchanged behaviour). */
+  floating_cta_override: z.boolean().optional(),
+  /** Per-page show/hide for the overridden floating button. Defaults to shown when
+   *  the override is on; set false to suppress the floating button on this page only. */
+  floating_cta_show: z.boolean().optional(),
+  /** Overridden floating-button label (translatable — merged per-language via
+   *  getTranslatedPage). Blank falls back to the site floating / main CTA label. */
+  floating_cta_label: z.string().optional(),
+  /** Overridden action type (scroll-to-section / url / whatsapp / …). */
+  floating_cta_type: z.string().optional(),
+  /** Overridden link target (translatable). */
+  floating_cta_target: z.string().optional(),
+  /** Overridden visual style (solid/outline/secondary/gradient). Unset → site default. */
+  floating_cta_style: z.string().optional(),
 }).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());
