@@ -170,6 +170,32 @@ export const pageSchema = z.object({
   /** Explicit footer text color. When unset, footer text auto-contrasts against the footer background. */
   color_footer_text: z.string().optional(),
 
+  // Footbar — deep footer personalization (background, spacing, layout, text/borders).
+  // All optional; every default matches today's hardcoded footer look exactly (see
+  // src/lib/public/footer-style.ts for the concrete mappings).
+  footer_bg_type: z.enum(["solid", "gradient", "image"]).optional(),
+  footer_gradient_start: z.string().optional(),
+  footer_gradient_end: z.string().optional(),
+  footer_bg_image: z.string().optional(),
+  footer_bg_image_mobile: z.string().optional(),
+  /** Crop focus for footer_bg_image (0–1, top-left origin). Unset → center. */
+  footer_bg_focal: focalPointSchema,
+  footer_overlay_opacity: z.number().optional(),
+  footer_padding_y: z.enum(["none", "small", "medium", "large", "xlarge"]).optional(),
+  footer_max_width: z.enum(["narrow", "normal", "wide", "full"]).optional(),
+  footer_block_gap: z.enum(["tight", "normal", "loose"]).optional(),
+  footer_columns: z.enum(["1", "2"]).optional(),
+  footer_business_align: z.enum(["left", "center", "right"]).optional(),
+  footer_links_align: z.enum(["left", "center", "right"]).optional(),
+  footer_social_align: z.enum(["left", "center", "right"]).optional(),
+  footer_bottom_align: z.enum(["split", "center", "left"]).optional(),
+  footer_heading_size: z.enum(["sm", "md", "lg", "xl"]).optional(),
+  footer_body_size: z.enum(["sm", "base"]).optional(),
+  footer_link_style: z.enum(["underline", "hover-underline", "plain"]).optional(),
+  footer_social_icon_shape: z.enum(["circle", "square", "rounded"]).optional(),
+  footer_show_top_border: z.boolean().optional(),
+  footer_show_bottom_divider: z.boolean().optional(),
+
   // SEO
   seo_title: z.string().optional(),
   seo_description: z.string().optional(),

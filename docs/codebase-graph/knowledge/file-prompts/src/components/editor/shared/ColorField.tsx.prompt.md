@@ -51,6 +51,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
@@ -58,6 +59,7 @@
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)

@@ -53,6 +53,7 @@
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
+- <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
 - <- src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
-- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
-- …and 24 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

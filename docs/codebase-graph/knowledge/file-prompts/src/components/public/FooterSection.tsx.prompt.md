@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "c7930296bda8",
+  "reviewed_hash": "f04a8fa6e939",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="c7930296bda8" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="f04a8fa6e939" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,11 +39,26 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterBlockGap (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterBodySize (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterBottomAlignClass (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterColumns (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterHeadingSize (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterJustifyClass (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterLinkClass (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterMaxWidth (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterPaddingY (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterSocialShapeRadius (calls, medium)
+- -> src/lib/public/footer-style.ts::getFooterTextAlignClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/footer-style.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -75,6 +90,19 @@
   `src/lib/public/color-contrast.ts` (`page.color_footer_text` override → else auto-contrast vs the
   footer background → else theme token). This helper is SHARED with `CookieBanner`; keep the logic in
   one place so the banner (which sits on the same footer background) can't drift from the footer.
+  `resolveFooterTextColors` itself is untouched by Footbar — only the layout/spacing classes around it changed.
+- Footbar: all background/spacing/layout/text classes and the background CSS come from the
+  `src/lib/public/footer-style.ts` helpers (`getFooterPaddingY`, `getFooterMaxWidth`, `getFooterBlockGap`,
+  `getFooterColumns`, `getFooterJustifyClass`, `getFooterTextAlignClass`, `getFooterBottomAlignClass`,
+  `getFooterHeadingSize`, `getFooterBodySize`, `getFooterLinkClass`, `getFooterSocialShapeRadius`,
+  `getFooterBackgroundStyle`) driven by the page's `footer_*` fields; every helper's default branch
+  reproduces the pre-Footbar hardcoded value, so a page that never touches a Footbar control renders
+  byte-identical to before this feature.
+- Image background only engages when `footer_bg_type === "image"` AND `footer_bg_image` is actually set
+  (`isImageBg`); when the type is "image" but no image is set, `effectiveBgType` falls back to "solid" so
+  the footer never renders blank. The image itself is painted by an absolute `BackgroundMedia` layer (with
+  `footer_bg_image_mobile` / `footer_bg_focal` / `footer_overlay_opacity` × 100) behind `relative z-10`
+  content, not via `getFooterBackgroundStyle`'s inline `style` (which returns `{}` for "image").
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -83,6 +111,7 @@
 - Lines 130–150 (social links): `getSocialIcon` returns `null` for unknown platforms and the map skips them. Adding a new platform requires a new case in `getSocialIcon`; failing to do so silently drops the link without error.
 - Lines 160–193 (footer links): the `internal` branch's click handler only calls `onPreviewNavigate` when both `isPreview` and `onPreviewNavigate` are truthy. On the published site these are both absent, so native browser navigation happens — do not add an `e.preventDefault()` outside the guard.
 - Line 207 (`© {new Date().getFullYear()}`): the copyright year is evaluated at render time, not build time, so it updates automatically but requires JS to be running (SSR safe since it's client-rendered).
+- `footer_overlay_opacity` is stored on `Page` as 0–1 but is multiplied by 100 here (`(page.footer_overlay_opacity ?? 0) * 100`) before being passed to `BackgroundMedia`'s `overlayOpacity` prop, which expects 0–100. `FootbarEditor.tsx` separately does the inverse ×100/÷100 conversion for its slider — all conversions must stay in sync or the overlay darkness silently drifts by a factor of 100.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -67,6 +67,10 @@ const keys = new Set([
   "Dropdown", "Flags", "Names", "Compact",
   // TypographyEditor POPULAR_PAIRINGS label not also present as a `style` value.
   "Bold Impact",
+  // DesignPanel.tsx summary functions consume these via i18nextEditor.t(var):
+  // SECTION_ANIMATION_LABELS (Record) + navbar/footbar/card capitalized enums.
+  "Fade Up", "Fade In", "Slide from Left", "Slide from Right", "Zoom In",
+  "Static", "Sticky", "no progress", "Medium",
 ]);
 
 for (const [file, fields] of TARGETS) {
