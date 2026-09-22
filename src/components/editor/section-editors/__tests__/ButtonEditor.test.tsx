@@ -125,20 +125,20 @@ describe("ButtonEditor", () => {
     });
   });
 
-  describe("action type — scroll with sections", () => {
-    it("shows a section selector (combobox) when buttonType is scroll and sections are provided", () => {
+  describe("action type — scroll-to-section with sections", () => {
+    it("shows a section selector (combobox) when buttonType is scroll-to-section and sections are provided", () => {
       setup(
-        { buttonType: "scroll" },
+        { buttonType: "scroll-to-section" },
         [{ id: "sec-1", label: "About Us" }],
       );
-      // When scroll + sections, a Select replaces the plain input; the Action Type
-      // select is already a combobox, and the target section select adds a second.
+      // When scroll-to-section + sections, a Select replaces the plain input; the Action
+      // Type select is already a combobox, and the target section select adds a second.
       expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
 
-    it("shows the empty page/section select state when buttonType is scroll but no sections provided", async () => {
+    it("shows the empty page/section select state when buttonType is scroll-to-section but no sections provided", async () => {
       const user = userEvent.setup();
-      setup({ buttonType: "scroll" });
+      setup({ buttonType: "scroll-to-section" });
       const comboboxes = screen.getAllByRole("combobox");
       await user.click(comboboxes[comboboxes.length - 1]!);
       expect(await screen.findByText("No pages or sections")).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("ButtonEditor", () => {
   describe("button style selection", () => {
     it("calls onContentChange with buttonStyle=outline when Outline label is clicked", async () => {
       const user = userEvent.setup();
-      const { onContentChange } = setup({ buttonStyle: "primary" });
+      const { onContentChange } = setup({ buttonStyle: "solid" });
       const outlineLabels = screen.getAllByText("Outline");
       await user.click(outlineLabels[0]!);
       expect(onContentChange).toHaveBeenCalledWith(
@@ -174,8 +174,8 @@ describe("ButtonEditor", () => {
       expect(screen.getByRole("radio", { name: "Page default" })).toBeChecked();
     });
 
-    it("shows Solid selected for a legacy buttonStyle=primary value", () => {
-      setup({ buttonStyle: "primary" });
+    it("shows Solid selected for a stored buttonStyle=solid value", () => {
+      setup({ buttonStyle: "solid" });
       expect(screen.getByRole("radio", { name: "Solid" })).toBeChecked();
     });
 

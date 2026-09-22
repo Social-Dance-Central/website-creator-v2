@@ -111,6 +111,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/__tests__/logger.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/queue-policy.ts",
-  "purpose": "Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row.",
+  "purpose": "Own the canonical queue names and the one retry/expiry/dead-letter policy, applied both at send time and onto the queue row; also owns the DEAD_LETTER_QUEUE sink's own explicit row policy (deadLetterQueueRowPolicy).",
   "confidence": "verified",
-  "reviewed_hash": "fc24c1d82c68",
+  "reviewed_hash": "9f7f48a14a13",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/queue-policy.ts" language="ts" blast_radius="high" current_hash="fc24c1d82c68" review_status="verified">
+<file_context path="server/shared/queue-policy.ts" language="ts" blast_radius="high" current_hash="9f7f48a14a13" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,6 +25,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] queuePolicy (exported) — Send-side options are essential: worker constructor defaults cannot affect web enqueues. [docstring]
 - [fn] queueRowPolicy (exported) — The same policy shaped for `createQueue`/`updateQueue`, plus the one setting that CANNOT be sent per job: `policy`. [docstring]
+- [fn] deadLetterQueueRowPolicy (exported) — Row policy for the dead-letter SINK itself. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,6 +67,7 @@ Every supported queue sends with three retries, exponential 60-second delay, one
 - `QUEUES` is the only place a queue name is spelled. Producers and consumers import it; a bare literal creates a queue nothing drains.
 - `queueRowPolicy` must speak `expireInSeconds` + `retentionMinutes`: pg-boss's `createQueue`/`updateQueue` read those exact keys off the raw options object, so `retentionDays`/`expireInMinutes` (valid for `send`) would be dropped to a NULL queue row.
 - `push-to-github` runs under the `short` queue policy so a `singletonKey` actually dedupes; `policy` cannot be passed per job, only on the queue row.
+- `deadLetterQueueRowPolicy()` gives the DEAD_LETTER_QUEUE sink its OWN explicit row policy (same retry/expiry/retention numbers as `queueRowPolicy`, `policy: "standard"`), distinct from `queueRowPolicy` because the sink is not a `QueueName`/`JOB_QUEUES` member. The worker `work()`s this queue too (to mark exhausted jobs failed), so an explicit policy is required — an uncreated/NULL-policy queue row falls back to pg-boss's built-in `retryLimit: 2`, silently diverging from this app's `RETRY_LIMIT`. It deliberately omits `deadLetter`: this is the terminal sink and must never dead-letter onto itself.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -74,7 +76,7 @@ Every supported queue sends with three retries, exponential 60-second delay, one
 Worker constructor defaults do not govern web or CLI senders; all producers must use this policy.
 - The `short` policy's unique index keys on `COALESCE(singleton_key, '')`, so on `push-to-github` a send WITHOUT a `singletonKey` collapses onto a single queued slot and extra sends are silently dropped. Always pass `singletonKey: jobId`.
 - `updateQueue` COALESCEs a non-null policy in and pg-boss defaults an absent `policy` to "standard" — always pass the FULL `queueRowPolicy()` object or an existing queue's policy is reset.
-- `DEAD_LETTER_QUEUE` must exist before any queue that names it (FK from the job table onto `queue(name)`); it is deliberately absent from `JOB_QUEUES` and carries no policy of its own.
+- `DEAD_LETTER_QUEUE` must exist before any queue that names it (FK from the job table onto `queue(name)`); it is deliberately absent from `JOB_QUEUES` but is now `createQueue`'d with its OWN explicit row policy (`deadLetterQueueRowPolicy()`, see server/worker/index.ts) rather than left policy-less — an implicit/NULL policy would silently fall back to pg-boss's built-in `retryLimit: 2`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

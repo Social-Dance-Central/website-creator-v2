@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "cd84838a0614",
+  "reviewed_hash": "34535eb576d2",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="cd84838a0614" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="34535eb576d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,6 +56,7 @@
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/queue-policy.ts::deadLetterQueueRowPolicy (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
@@ -107,6 +108,7 @@
 Retain bounded connection pools, fresh-instance startup retries and release on startup failure from main. Create failed-jobs before other queues, register all five handlers before readiness, propagate retryable errors and recheck media authorization. Export and push handlers acknowledge NonRetryableJobError after the job records terminal failure. Artifact references and legacy inline export files remain accepted.
 - Queue names come from `QUEUES` (server/shared/queue-policy.ts), never from literals.
 - Every boot applies `queueRowPolicy()` to each job queue with BOTH `createQueue` and `updateQueue`: `create_queue` is ON CONFLICT DO NOTHING and returns early for an existing queue, so only `updateQueue` migrates a pre-existing deployment's row.
+- `connectBoss()` creates/updates `DEAD_LETTER_QUEUE` FIRST, before any `WORKER_QUEUES` loop iteration, using `deadLetterQueueRowPolicy()` with the SAME both-calls pattern (`createQueue` then `updateQueue`) as `applyQueuePolicy`. Required ordering: every other job queue's policy names `DEAD_LETTER_QUEUE` as an FK target (`deadLetter`), so it must exist before them; and the worker also `work()`s this queue directly (to mark exhausted jobs failed), so — unlike before — it now gets an EXPLICIT row policy instead of relying on an implicit/NULL row that pg-boss would default to `retryLimit: 2`.
 - The pg-boss constructor deliberately carries NO retryLimit/retryDelay/expireInSeconds: those only default jobs this instance sends, so they never governed the web service's enqueues.
 - Shutdown races `boss.stop()` against a hard deadline; a wedged in-flight query must not hold the process open until SIGKILL.
 - `VARIANT_WORKER_CONCURRENCY` is read via `env.VARIANT_WORKER_CONCURRENCY` (declared as a raw optional string on `workerEnvSchema`, not coerced) so an unset/invalid value still falls back to `1` through the existing `Number(...) || 1` parsing, matching pre-existing behavior exactly.
@@ -117,6 +119,7 @@ Retain bounded connection pools, fresh-instance startup retries and release on s
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 Old inline export payloads remain readable; old media jobs without authorization context are skipped. Dead-letter handling must persist failure before acknowledging.
+- The `DEAD_LETTER_QUEUE` `work()` handler wraps its `updateJobStatus` call in its OWN try/catch with a DISTINCT Sentry tag (`source: "dead-letter-status-update-failed"`) and does NOT rethrow. `updateJobStatus` re-throws on a Supabase error; letting that propagate out of the dead-letter handler would make pg-boss re-run the same dead-letter job (re-firing the generic `Background job exhausted retries` capture) while the underlying export job stays stuck in a non-terminal state — log + report under the distinct tag, then swallow so the dead-letter job completes exactly once.
 - `createBoss()` / `connectBoss()` (inside the env-valid branch): never reuse a PgBoss instance across attempts and never skip `releasePgBoss()` on the failure path — a leaked pool during a crash-loop is exactly what amplified the EMAXCONNSESSION incident.
 - Lazy imports of job handlers inside `startWorker()` use `.js` extensions (ESM). Adding a new job handler must follow the same pattern (and add its queue to `WORKER_QUEUES`) or the module will fail to resolve / the queue will silently no-op.
 - The `jobs` array passed to each `work()` callback is processed in a sequential `for` loop with individual try/catch. A slow job blocks the next job in the same batch; consider this when increasing batch sizes.

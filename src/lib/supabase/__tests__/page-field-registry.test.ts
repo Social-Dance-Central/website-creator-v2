@@ -47,6 +47,10 @@ const EXPLICITLY_HANDLED = new Set<string>([
   // Own tables, packed/unpacked by their own adapters.
   "sections",
   "translations",
+  // Admin-guarded dedicated pages_v2 column, read by rpcResponseToAppPage and
+  // written via the set_page_github_repo_name RPC — deliberately NOT in the
+  // settings-jsonb registry (see the NOTE in server/shared/page-adapter.ts).
+  "github_repo_name",
 ]);
 
 const REGISTERED = new Set<string>([...HERO_CONTENT_FIELDS, ...SETTINGS_JSONB_FIELDS]);

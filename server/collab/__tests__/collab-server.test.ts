@@ -30,6 +30,10 @@ import {
   SESSION_PATH,
   READINESS_PATH,
   DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES,
+  DEFAULT_PERSIST_RETRY_DELAYS_MS,
+  worstCasePersistBudgetMs,
+  deriveShutdownDurabilityTimeoutMs,
+  SHUTDOWN_DURABILITY_MARGIN_MS,
   sweepCollabKeepalive,
   COLLAB_KEEPALIVE_PAYLOAD,
   type AuthorizePageFn,
@@ -291,6 +295,46 @@ describe("collaboration rate limiting", () => {
     expect(limiter.consume("editor").allowed).toBe(true);
   });
 
+  // L2: at capacity with only LIVE (in-window) buckets, a new key must be
+  // DENIED rather than evicting a live bucket — evicting one would hand that
+  // key a fresh quota and soften the limiter under a >maxKeys-key flood.
+  it("denies a new key when full of live buckets instead of evicting one", () => {
+    let now = 1_000;
+    const limiter = createFixedWindowRateLimiter({
+      max: 5,
+      windowMs: 10_000,
+      maxKeys: 2,
+      now: () => now,
+    });
+    // Fill both bucket slots with live, in-window keys.
+    expect(limiter.consume("a").allowed).toBe(true);
+    expect(limiter.consume("b").allowed).toBe(true);
+    // A third distinct key is rejected — memory bound holds, no live bucket reset.
+    expect(limiter.consume("c").allowed).toBe(false);
+    // The evicted-candidate "a" must NOT have been reset: its window still counts.
+    expect(limiter.consume("a").allowed).toBe(true);
+    // Once a live bucket expires, its slot is reclaimable by a new key.
+    now += 10_000;
+    expect(limiter.consume("c").allowed).toBe(true);
+  });
+
+  // H2: graceful-shutdown durability budget must strictly exceed the worst-case
+  // persist + retry sequence, or server.destroy() is force-timed-out mid-write.
+  it("derives a shutdown timeout that exceeds the worst-case persist budget", () => {
+    const operationTimeoutMs = 30_000;
+    const budget = worstCasePersistBudgetMs(operationTimeoutMs, DEFAULT_PERSIST_RETRY_DELAYS_MS);
+    // (retryDelays.length + 1) attempts * timeout + sum(retryDelays).
+    expect(budget).toBe(
+      operationTimeoutMs * (DEFAULT_PERSIST_RETRY_DELAYS_MS.length + 1) +
+        DEFAULT_PERSIST_RETRY_DELAYS_MS.reduce((sum, d) => sum + d, 0),
+    );
+    const derived = deriveShutdownDurabilityTimeoutMs(operationTimeoutMs, DEFAULT_PERSIST_RETRY_DELAYS_MS);
+    expect(derived).toBe(budget + SHUTDOWN_DURABILITY_MARGIN_MS);
+    expect(derived).toBeGreaterThan(budget);
+    // A single persist attempt alone already outruns the old hardcoded 25_000.
+    expect(derived).toBeGreaterThan(25_000);
+  });
+
   it("limits authenticated room joins per user and page", async () => {
     const authorize = vi.fn(async () => ({
       userId: USER_ID,
@@ -309,6 +353,7 @@ describe("collaboration rate limiting", () => {
     await expect(limited({ token: "token", documentName: ROOM_NAME }))
       .rejects.toThrow("Unauthorized");
   });
+
 });
 
 describe("makeBeforeHandleAwareness — authenticated presence", () => {

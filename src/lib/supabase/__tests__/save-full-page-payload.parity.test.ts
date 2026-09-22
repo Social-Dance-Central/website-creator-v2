@@ -177,4 +177,57 @@ describe("buildSaveFullPagePayload digest-parity (client injected vs server defa
       expect(payload.deletions.sections).not.toContain(UUID_BAD_SORT);
     }
   });
+
+  it("drops translation overrides for held-out (non-enum AND non-UUID) sections but keeps a live section's override (H1)", () => {
+    // Held-out sections stay in `page.sections` (only held OUT of p_sections), so
+    // appPageToDbWrites' orphan filter keeps their overrides. But the RPC casts
+    // `(v->>'section_id')::uuid` in its foreign-section guard (a non-UUID id RAISEs
+    // 22P02) and requires a live p_sections target — so a held-out section's override
+    // rolls back the WHOLE save. buildSaveFullPagePayload must drop those overrides
+    // once the hold-out set is finalized, symmetrically with the p_sections hold-out.
+    const NON_UUID_ID = "legacy-non-uuid"; // held out by isSaveSafeDbSection (would 22P02)
+    const pageWithHeldOutOverrides = {
+      ...page,
+      sections: [
+        ...page.sections, // includes UUID_1 (live) + UUID_BAD_ENUM (non-enum, held out)
+        // Valid enum type/layout but a non-UUID id → held out by save-safety.
+        { id: NON_UUID_ID, type: "about", layout: "card", sort_order: 5, show: true, label: "Legacy", content: {} },
+      ],
+      translations: {
+        fr: {
+          title: "Accueil",
+          sections: {
+            [UUID_1]: { label: "À propos", content: { body: "salut" } }, // live → kept
+            [UUID_BAD_ENUM]: { label: "Mauvais", content: {} }, // non-enum held-out → dropped
+            [NON_UUID_ID]: { label: "Hérité", content: {} }, // non-UUID held-out → dropped
+          },
+        },
+      },
+    };
+
+    const serverPayload = buildSaveFullPagePayload(pageWithHeldOutOverrides, baseline);
+    const clientPayload = buildSaveFullPagePayload(pageWithHeldOutOverrides, baseline, (p) =>
+      appPageToDbWrites(p as never),
+    );
+    expect(serverPayload).toEqual(clientPayload);
+
+    for (const payload of [serverPayload, clientPayload]) {
+      const overrideIds = payload.translations.sections.map((t) => t.section_id);
+      // The live section's override survives.
+      expect(overrideIds).toContain(UUID_1);
+      // Held-out sections' overrides are removed (would 22P02 / roll back the save).
+      expect(overrideIds).not.toContain(UUID_BAD_ENUM);
+      expect(overrideIds).not.toContain(NON_UUID_ID);
+      // Both sections are confirmed held out of p_sections.
+      expect(payload.heldOutIds.has(UUID_BAD_ENUM)).toBe(true);
+      expect(payload.heldOutIds.has(NON_UUID_ID)).toBe(true);
+      // A held-out override must never be tombstoned either.
+      expect(
+        payload.deletions.sectionTranslations.map((t) => t.section_id),
+      ).not.toContain(NON_UUID_ID);
+      expect(
+        payload.deletions.sectionTranslations.map((t) => t.section_id),
+      ).not.toContain(UUID_BAD_ENUM);
+    }
+  });
 });

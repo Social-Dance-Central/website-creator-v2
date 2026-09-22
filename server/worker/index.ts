@@ -1,4 +1,4 @@
-import { DEAD_LETTER_QUEUE, QUEUES, queueRowPolicy, type QueueName } from "../shared/queue-policy.js";
+import { DEAD_LETTER_QUEUE, QUEUES, queueRowPolicy, deadLetterQueueRowPolicy, type QueueName } from "../shared/queue-policy.js";
 import { authorizeMediaJob, type MediaJob } from "./services/media-job-access.js";
 // Startup commands preload this with node --import before the ESM graph loads.
 // Keep the import for direct callers; a static import alone cannot instrument ESM.
@@ -235,8 +235,12 @@ if (!envResult.success) {
     try {
       await boss.start();
       // The dead-letter sink is an FK target for every job queue's policy, so
-      // it must exist first. It carries no policy of its own (nothing works it).
-      await boss.createQueue(DEAD_LETTER_QUEUE);
+      // it must exist first. The worker also work()s it, so give it an EXPLICIT
+      // policy (both calls, like applyQueuePolicy) instead of inheriting pg-boss's
+      // default retryLimit of 2 — see deadLetterQueueRowPolicy.
+      const deadLetterPolicy = deadLetterQueueRowPolicy();
+      await boss.createQueue(DEAD_LETTER_QUEUE, deadLetterPolicy);
+      await boss.updateQueue(DEAD_LETTER_QUEUE, deadLetterPolicy);
       for (const queue of WORKER_QUEUES) {
         await applyQueuePolicy(boss, queue);
       }
@@ -279,7 +283,24 @@ if (!envResult.success) {
           const error = new Error("Background job exhausted retries");
           getLogger().error({ jobId: data.jobId, queueJobId: job.id }, error.message);
           Sentry.captureException(error, { tags: { queue: DEAD_LETTER_QUEUE } });
-          if (data.jobId) await updateJobStatus(data.jobId, "failed", { error: "Publishing failed after automatic retries. Please retry publishing." });
+          if (data.jobId) {
+            try {
+              await updateJobStatus(data.jobId, "failed", { error: "Publishing failed after automatic retries. Please retry publishing." });
+            } catch (statusErr) {
+              // updateJobStatus RE-THROWS on a Supabase error. Do NOT let that
+              // propagate: pg-boss would re-run this dead-letter job and re-fire
+              // the generic capture above, while the export job stays stuck
+              // non-terminal. Report it under a DISTINCT tag so a persistent
+              // dead-letter write failure is diagnosable, then swallow.
+              getLogger().error(
+                { jobId: data.jobId, queueJobId: job.id, err: statusErr },
+                "dead-letter status update failed — export job left non-terminal",
+              );
+              Sentry.captureException(statusErr, {
+                tags: { queue: DEAD_LETTER_QUEUE, source: "dead-letter-status-update-failed" },
+              });
+            }
+          }
         }
       });
       // Register job handlers

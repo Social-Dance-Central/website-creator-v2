@@ -43,9 +43,9 @@ describe("ImageSection: on-click link", () => {
     expect(anchor?.querySelector("img")).not.toBeNull();
   });
 
-  it("builds a root-anchored fragment href for a scroll link", () => {
+  it("builds a root-anchored fragment href for a scroll-to-section link", () => {
     const { container } = render(
-      <ImageSection image={IMG} linkType="scroll" linkTarget="sec-1" />,
+      <ImageSection image={IMG} linkType="scroll-to-section" linkTarget="sec-1" />,
     );
     expect(container.querySelector("a")?.getAttribute("href")).toBe("/#section-sec-1");
   });

@@ -192,3 +192,28 @@ describe("usePageCrud — provider mode (flag ON)", () => {
     timeout.mockRestore();
   });
 });
+
+// M1: savePage must stay a silent no-op while collab is genuinely active (the
+// projection is the writer) — only the flag-off/misconfigured case (covered in
+// use-page-crud.test.ts) should reject. Connect the provider first so
+// getCollabStore(store) resolves non-null, matching how callers (handleSave /
+// useAutosave) only ever reach savePage once collab is confirmed active.
+describe("usePageCrud — savePage stays a silent no-op while collab is active", () => {
+  it("resolves true without rejecting once the collab store is connected", async () => {
+    mockSession("token-abc");
+    const store = createYjsEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+    await act(async () => {
+      await result.current.loadPageById(PAGE_ID);
+    });
+    expect(getCollabStore(store)).not.toBeNull();
+
+    let outcome: boolean | undefined;
+    await act(async () => {
+      outcome = await result.current.savePage();
+    });
+
+    expect(outcome).toBe(true);
+  });
+});

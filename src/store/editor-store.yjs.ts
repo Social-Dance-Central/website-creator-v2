@@ -831,6 +831,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       cancelPendingConnect?.();
       cancelPendingConnect = null;
       const pageBeingLeft = collabPageId ?? requestedPageId;
+      // Mirror the disconnect cleanup for page switches: when leaving a DIFFERENT
+      // page that is fully synced, its live-key draft is redundant and would
+      // trip stale detection on a later revisit. Captured before teardown.
+      const leavingKey = offlineKey;
+      const leavingClean = !!leavingKey
+        && pageBeingLeft !== null
+        && pageBeingLeft !== pageId
+        && getCollab().pendingChanges === 0
+        && getCollab().saveHealth === "ok"
+        && getCollab().staleDraft === null
+        && !offlineWritesBlocked;
       requestedPageId = pageId;
       const previousOfflineSave = getCollab().pendingChanges > 0
         ? withTimeout(persistCurrentDocOffline(), COLLAB_OFFLINE_SAVE_TIMEOUT_MS)
@@ -856,6 +867,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           throw new Error(message);
         }
         if (lifecycle !== lifecycleGeneration) return;
+        if (leavingClean && leavingKey) {
+          void clearOfflineUpdate(leavingKey).catch(() => undefined);
+        }
         const generation = ++connectGeneration;
         const isCurrentProviderGeneration = (): boolean => generation === connectGeneration;
         const isCurrentConnection = (): boolean => isCurrentProviderGeneration()
@@ -972,7 +986,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const exposeQuarantinedDraft = (
           record: QuarantinedOfflineDocumentRecord,
         ): void => {
+          let discarded = false;
           exposeRecoverableDraft(record, record.quarantinedAt, () => {
+            if (discarded) return;
+            discarded = true;
             void clearQuarantinedOfflineUpdate(record.quarantineKey).then(() => {
               if (!isCurrentConnection()) return;
               setCollab({
@@ -1002,6 +1019,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             if (discardRequested) void clearQuarantinedOfflineUpdate(record.quarantineKey);
           }).catch(() => undefined);
           exposeRecoverableDraft(staleRecord, Date.now(), () => {
+            if (discardRequested) return;
             discardRequested = true;
             void quarantineAttempt.then(
               (record) => clearQuarantinedOfflineUpdate(record.quarantineKey),
@@ -1027,11 +1045,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             saveHealthReason: "stale-offline-draft",
             error: "An offline draft belongs to an older collaboration session and is being preserved for recovery.",
           });
-          void quarantineAttempt.then((record) => {
-            exposeQuarantinedDraft(record);
+          // Quarantine moved the stale draft off the live key, so new edits can
+          // resume writing to it. Do NOT re-expose the banner here: the recovery
+          // banner above is still shown and its discard already resolves the
+          // quarantine key. Re-exposing was the source of the dismiss→reappear
+          // loop (it re-set staleDraft after the user had dismissed).
+          void quarantineAttempt.then(() => {
+            if (discardRequested || !isCurrentConnection()) return;
             resumeOfflineWrites();
           }).catch(() => {
-            if (!isCurrentConnection()) return;
+            if (discardRequested || !isCurrentConnection()) return;
             setCollab({
               error: "An offline draft could not be quarantined. Keep this page open and download it before editing.",
             });
@@ -1284,6 +1307,19 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       cancelPendingConnect?.();
       cancelPendingConnect = null;
       requestedPageId = null;
+      // On a fully-synced clean teardown (no pending edits, server persist
+      // healthy, no unresolved recovery) the live-key offline draft is
+      // redundant with what the server already holds. Leaving it behind is what
+      // trips stale-offline-draft detection on the NEXT reopen once the server
+      // bumps the authority epoch — so clear it. Captured before teardown nulls
+      // `offlineKey`. Never clears when pendingChanges>0: those bytes are the
+      // only copy of unsynced work (that path buffers them below).
+      const liveKey = offlineKey;
+      const canClearLiveDraft = getCollab().pendingChanges === 0
+        && getCollab().saveHealth === "ok"
+        && getCollab().staleDraft === null
+        && !offlineWritesBlocked
+        && !!liveKey;
       // Make a same-page remount start a real connection immediately. The old
       // provider stays alive only while its exact document is snapshotted.
       setCollab({ status: "idle", synced: false, connection: "disconnected" });
@@ -1297,6 +1333,9 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         collabPageId = null;
         collabAuthorityEpoch = null;
         requestedPageId = null;
+        if (canClearLiveDraft && liveKey) {
+          void clearOfflineUpdate(liveKey).catch(() => undefined);
+        }
         offlineKey = null;
         retryOfflineFence = null;
         setCollab({

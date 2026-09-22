@@ -21,14 +21,17 @@ describe("pricingTierSchema", () => {
     expect(typeof result.price).toBe("number");
   });
 
-  it("accepts the legacy 'scroll' ctaType", () => {
+  it("accepts the canonical 'scroll-to-section' ctaType and rejects the retired 'scroll'", () => {
     const result = pricingTierSchema.parse({
       name: "Basic",
       price: 10,
       features: [],
-      ctaType: "scroll",
+      ctaType: "scroll-to-section",
     });
-    expect(result.ctaType).toBe("scroll");
+    expect(result.ctaType).toBe("scroll-to-section");
+    expect(
+      pricingTierSchema.safeParse({ name: "Basic", price: 10, features: [], ctaType: "scroll" }).success,
+    ).toBe(false);
   });
 
   it("rejects a price that cannot be coerced to a number", () => {

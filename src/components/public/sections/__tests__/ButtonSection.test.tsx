@@ -116,23 +116,6 @@ describe("ButtonSection — style variants (through base Button)", () => {
   });
 });
 
-describe("ButtonSection — legacy value normalization", () => {
-  it("renders a legacy buttonStyle=primary + buttonType=scroll button", () => {
-    const { container } = renderButton({
-      buttonStyle: "primary",
-      buttonType: "scroll",
-      buttonTarget: "section-abc",
-    });
-    const a = container.querySelector("a");
-    expect(a).not.toBeNull();
-    // scroll (legacy) → scroll-to-section → root-anchored in-page scroll link.
-    expect(a?.getAttribute("href")).toContain("#section-");
-    // primary (legacy) → solid → default base variant (bg-chrome-accent, which
-    // falls back to the site --primary on public pages — see index.css).
-    expect(a?.className).toContain("bg-chrome-accent");
-  });
-});
-
 describe("ButtonSection — subtitle", () => {
   it("renders the subtitle when buttonSubtitle is provided", () => {
     const { getByText } = renderButton({ buttonSubtitle: "Get your ticket now!" });

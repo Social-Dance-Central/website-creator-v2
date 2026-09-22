@@ -123,7 +123,9 @@ function getClient(): S3Client {
  * across all pollers/jobs in the process (the per-job IO_BATCH_SIZE in the
  * variant job cannot), which is the actual saturation source during bulk
  * backfills. Default 48 leaves headroom for the ungated direct R2 callers
- * (export / push-to-github / zip / manifests / streaming legs).
+ * (export / push-to-github / zip / manifests) — the transcode streaming legs
+ * (getMediaObjectStream/putMediaObjectStream below) are gated too, just not
+ * via a plain withR2Slot wrap; see their own docs for why.
  */
 const R2_MAX_INFLIGHT = Math.min(64, Math.max(1, sharedEnv.R2_MAX_INFLIGHT ?? 48));
 
@@ -378,9 +380,65 @@ export function mediaKeyFromPublicUrl(url: string): string | null {
 
 // ── Get / overwrite a single object ──────────────────────────────────────────
 
-/** Download a media object into memory. */
+/**
+ * Thrown by {@link getMediaObject} when a fetched object exceeds the caller's
+ * `maxBytes` ceiling. A distinct type (mirroring the byte-cap message style of
+ * {@link migrateUrlsToR2}) so callers can tell an oversized object — a PERMANENT
+ * condition that must never be retried — apart from a transient R2 error.
+ */
+export class MediaObjectTooLargeError extends Error {
+  readonly key: string;
+  readonly size: number;
+  readonly maxBytes: number;
+  constructor(key: string, size: number, maxBytes: number) {
+    super(
+      `R2 object ${key} is ${(size / 1024 / 1024).toFixed(1)}MB, exceeding the ` +
+        `${(maxBytes / 1024 / 1024).toFixed(1)}MB limit`,
+    );
+    this.name = "MediaObjectTooLargeError";
+    this.key = key;
+    this.size = size;
+    this.maxBytes = maxBytes;
+  }
+}
+
+/**
+ * HEAD a media object and return its stored size (`ContentLength`) and content
+ * type WITHOUT downloading the body. Used as a pre-flight size guard before a
+ * buffering GET (see the image-variant job). Unlike {@link mediaObjectExists}
+ * (which maps a 404 → `false`), a missing object / transient error propagates
+ * here so callers can decide how to treat it. Dispatches through the same
+ * concurrency slot as the other single-object ops.
+ */
+export async function headMediaObject(
+  key: string,
+): Promise<{ contentLength?: number; contentType?: string }> {
+  const s3 = getClient();
+  return withR2Slot(async () => {
+    const response = await s3.send(
+      new HeadObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+    );
+    return {
+      contentLength: response.ContentLength,
+      contentType: response.ContentType,
+    };
+  });
+}
+
+/**
+ * Download a media object into memory.
+ *
+ * @param key      Object key to fetch.
+ * @param maxBytes Optional ceiling on the object size. When set, the fetch
+ *   rejects with {@link MediaObjectTooLargeError} if either the response's
+ *   declared `ContentLength` (checked before the body is drained) or the actual
+ *   buffered length exceeds it — a defence-in-depth guard against an oversized
+ *   upload OOM-ing a buffering caller. Omitting it preserves the prior
+ *   unbounded behaviour for existing callers.
+ */
 export async function getMediaObject(
   key: string,
+  maxBytes?: number,
 ): Promise<{ body: Buffer; contentType?: string }> {
   const s3 = getClient();
   // Hold the slot across BOTH send() and the body drain: the socket stays busy
@@ -392,8 +450,20 @@ export async function getMediaObject(
     if (!response.Body) {
       throw new Error(`R2 object has no body: ${key}`);
     }
+    // Fail fast on a declared ContentLength before draining the body into RAM.
+    if (
+      maxBytes !== undefined &&
+      typeof response.ContentLength === "number" &&
+      response.ContentLength > maxBytes
+    ) {
+      throw new MediaObjectTooLargeError(key, response.ContentLength, maxBytes);
+    }
     // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
     const bytes = await response.Body.transformToByteArray();
+    // Belt-and-suspenders: a lying/absent ContentLength still can't overrun RAM.
+    if (maxBytes !== undefined && bytes.byteLength > maxBytes) {
+      throw new MediaObjectTooLargeError(key, bytes.byteLength, maxBytes);
+    }
     return {
       body: Buffer.from(bytes),
       contentType: response.ContentType,
@@ -406,26 +476,52 @@ export async function getMediaObject(
  * `getMediaObject` (which buffers the whole object), this returns the SDK body
  * as a Node `Readable` so callers can pipe it straight to disk. Used by the
  * transcode job to avoid holding the full video (often tens of MB) in RAM.
+ *
+ * Unlike the other gated ops, the concurrency slot can't be released via
+ * `withR2Slot`'s try/finally — the socket stays open for as long as the
+ * *caller* drains the returned stream, which happens after this function has
+ * already returned. Instead the slot is acquired up front and released
+ * exactly once, on the stream's `close` or `error` event (whichever fires
+ * first), or immediately on an early failure before the stream is handed
+ * back. Callers (currently only transcode-video.ts, which pipes the body to
+ * disk immediately and awaits that pipeline before issuing any further R2
+ * call) MUST actually consume or destroy the stream — an abandoned,
+ * never-read stream would leak its slot for the life of the process.
  */
 export async function getMediaObjectStream(
   key: string,
 ): Promise<{ body: Readable; contentType?: string; contentLength?: number }> {
   const s3 = getClient();
-  const response = await s3.send(
-    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
-  );
-  if (!response.Body) {
-    throw new Error(`R2 object has no body: ${key}`);
-  }
-  // Convert the SDK v3 web stream body to a Node Readable (runtime-agnostic;
-  // mirrors media-embedder.ts's Readable.fromWeb pattern). The SDK returns a DOM
-  // ReadableStream; cast to the node:stream/web type Readable.fromWeb expects.
-  const webStream = response.Body.transformToWebStream() as unknown as WebReadableStream;
-  return {
-    body: Readable.fromWeb(webStream),
-    contentType: response.ContentType,
-    contentLength: response.ContentLength,
+  await acquireR2Slot();
+  let released = false;
+  const release = (): void => {
+    if (released) return;
+    released = true;
+    releaseR2Slot();
   };
+  try {
+    const response = await s3.send(
+      new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+    );
+    if (!response.Body) {
+      throw new Error(`R2 object has no body: ${key}`);
+    }
+    // Convert the SDK v3 web stream body to a Node Readable (runtime-agnostic;
+    // mirrors media-embedder.ts's Readable.fromWeb pattern). The SDK returns a DOM
+    // ReadableStream; cast to the node:stream/web type Readable.fromWeb expects.
+    const webStream = response.Body.transformToWebStream() as unknown as WebReadableStream;
+    const body = Readable.fromWeb(webStream);
+    body.once("close", release);
+    body.once("error", release);
+    return {
+      body,
+      contentType: response.ContentType,
+      contentLength: response.ContentLength,
+    };
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 
 /**
@@ -487,6 +583,11 @@ export async function putMediaObject(
  * reading it back into a Buffer. A single PUT with an explicit `ContentLength`
  * streams the body to R2 — no multipart / `@aws-sdk/lib-storage` needed. Unlike
  * `putMediaObject`, this has no SVG-sanitize branch (video-only path).
+ *
+ * Gated the same way as `putMediaObject`: unlike the streaming GET above,
+ * `s3.send()` for a PutObjectCommand doesn't resolve until the whole request
+ * body (here, the full stream) has been sent, so `withR2Slot` already holds
+ * the slot for the socket's entire lifetime — no event-based release needed.
  */
 export async function putMediaObjectStream(
   key: string,
@@ -495,15 +596,17 @@ export async function putMediaObjectStream(
   contentLength: number,
 ): Promise<void> {
   const s3 = getClient();
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: R2_MEDIA_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-      ContentLength: contentLength,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
+  await withR2Slot(() =>
+    s3.send(
+      new PutObjectCommand({
+        Bucket: R2_MEDIA_BUCKET,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        ContentLength: contentLength,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    ),
   );
 }
 

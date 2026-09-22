@@ -16,10 +16,6 @@ import {
 } from "../button";
 
 describe("normalizeButtonStyle", () => {
-  it("maps legacy 'primary' to 'solid'", () => {
-    expect(normalizeButtonStyle("primary")).toBe("solid");
-  });
-
   it("passes through the canonical superset", () => {
     expect(normalizeButtonStyle("solid")).toBe("solid");
     expect(normalizeButtonStyle("outline")).toBe("outline");
@@ -27,7 +23,8 @@ describe("normalizeButtonStyle", () => {
     expect(normalizeButtonStyle("gradient")).toBe("gradient");
   });
 
-  it("returns undefined for unrecognized / empty / non-string input", () => {
+  it("returns undefined for unrecognized / empty / non-string input (incl. retired 'primary')", () => {
+    expect(normalizeButtonStyle("primary")).toBeUndefined();
     expect(normalizeButtonStyle("bogus")).toBeUndefined();
     expect(normalizeButtonStyle("")).toBeUndefined();
     expect(normalizeButtonStyle(undefined)).toBeUndefined();
@@ -37,17 +34,14 @@ describe("normalizeButtonStyle", () => {
 });
 
 describe("normalizeActionType", () => {
-  it("maps legacy 'scroll' to 'scroll-to-section'", () => {
-    expect(normalizeActionType("scroll")).toBe("scroll-to-section");
-  });
-
   it("passes through the canonical vocabulary", () => {
     expect(normalizeActionType("url")).toBe("url");
     expect(normalizeActionType("whatsapp")).toBe("whatsapp");
     expect(normalizeActionType("scroll-to-section")).toBe("scroll-to-section");
   });
 
-  it("returns undefined for unrecognized / non-string input", () => {
+  it("returns undefined for unrecognized / non-string input (incl. retired 'scroll')", () => {
+    expect(normalizeActionType("scroll")).toBeUndefined();
     expect(normalizeActionType("bogus")).toBeUndefined();
     expect(normalizeActionType(undefined)).toBeUndefined();
     expect(normalizeActionType(null)).toBeUndefined();
@@ -56,13 +50,13 @@ describe("normalizeActionType", () => {
 });
 
 describe("buttonConfigFromButtonSection", () => {
-  it("reads flat button* keys and normalizes legacy values", () => {
+  it("reads flat button* keys", () => {
     expect(
       buttonConfigFromButtonSection({
         buttonLabel: "Go",
-        buttonType: "scroll",
+        buttonType: "scroll-to-section",
         buttonTarget: "sec-1",
-        buttonStyle: "primary",
+        buttonStyle: "solid",
         buttonSubtitle: "sub",
       }),
     ).toEqual({
@@ -159,13 +153,13 @@ describe("per-button animate round-trips (section surfaces)", () => {
 });
 
 describe("pricing tier adapters", () => {
-  it("reads a tier's flat cta* keys with normalization (legacy type)", () => {
+  it("reads a tier's flat cta* keys", () => {
     expect(
       buttonConfigFromPricingTier({
         ctaLabel: "Buy",
-        ctaType: "scroll",
+        ctaType: "scroll-to-section",
         ctaTarget: "sec-1",
-        ctaStyle: "primary",
+        ctaStyle: "solid",
       }),
     ).toEqual({ label: "Buy", type: "scroll-to-section", target: "sec-1", style: "solid" });
   });
@@ -225,16 +219,16 @@ describe("link item adapters", () => {
 });
 
 describe("hero slot adapters", () => {
-  it("reads the four hero slots (main/secondary/cta3/cta4) with normalization", () => {
+  it("reads the four hero slots (main/secondary/cta3/cta4)", () => {
     const page = {
       main_cta_label: "Main",
       main_cta_type: "url",
       main_cta_target: "https://a.example",
       main_cta_style: "gradient",
       secondary_cta_label: "Second",
-      secondary_cta_type: "scroll",
+      secondary_cta_type: "scroll-to-section",
       secondary_cta_target: "sec-2",
-      secondary_cta_style: "primary",
+      secondary_cta_style: "solid",
       cta3_label: "Three",
       cta4_label: "Four",
     };
@@ -246,7 +240,6 @@ describe("hero slot adapters", () => {
       target: "https://a.example",
       style: "gradient",
     });
-    // legacy "scroll" → "scroll-to-section", legacy "primary" → "solid"
     expect(buttons[1]).toEqual({
       label: "Second",
       type: "scroll-to-section",

@@ -13,11 +13,9 @@
  * runtime. See `src/lib/public/section-fields.ts` for why the narrowing is done this way
  * (and why a render-time `sectionSchema.safeParse` would break exported sites).
  *
- * Consequences for the two escape hatches that remain:
+ * Consequences for the escape hatch that remains:
  *  - `readRaw(...)` = a declared key deliberately read without its schema type (an object
  *    handed straight to a normalizer).
- *  - `readLegacy(...)` = a key the schema never declared but stored data still carries
- *    (content schemas are `.passthrough()`), e.g. the pre-rename gallery `images` key.
  *
  * List props are normalized ONCE here (`src/lib/public/section-items.ts`) so the section
  * components receive typed items and never parse content themselves.
@@ -25,11 +23,10 @@
 
 import { Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
-import { arr, toStringArray } from "@/lib/public/coerce";
+import { toStringArray } from "@/lib/public/coerce";
 import {
   readArr,
   readBool,
-  readLegacy,
   readNum,
   readRaw,
   readStr,
@@ -295,9 +292,7 @@ export function SectionRenderer({
 
       case SECTION_TYPE.ENHANCED_GALLERY: {
         const c = sectionFields(section, type);
-        const rawImages = readArr(c, "enhancedGalleryImages");
-        // Legacy fallback: galleries saved before the key rename still store `images`.
-        const images = rawImages?.length ? rawImages : arr(readLegacy(c, "images"));
+        const images = readArr(c, "enhancedGalleryImages") ?? [];
         return (
           <EnhancedGallerySection
             images={images}

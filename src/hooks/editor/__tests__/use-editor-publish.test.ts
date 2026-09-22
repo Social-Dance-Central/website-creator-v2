@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { toast } from "sonner";
 import { useEditorPublish } from "../use-editor-publish";
-import { usePageCrud } from "../use-page-crud";
 import { createEditorStore } from "@/store/editor-store";
 import type { UseExportResult } from "../use-export";
 import type { Page } from "@/types";
@@ -48,13 +47,16 @@ describe("useEditorPublish", () => {
   });
 
   it("aborts with the existing message when edits supersede the save", async () => {
+    // This exercises useEditorPublish's own "page moved on since save" conflict
+    // check, so it drives it with a directly-controlled mock `savePage` (like
+    // the sibling tests above/below) rather than usePageCrud's real
+    // implementation — usePageCrud.savePage is a collab-only no-op (M1: it now
+    // rejects when collab isn't active), which is unrelated to this test's
+    // conflict-detection concern.
     let resolve!: (value: boolean) => void;
-    mockSave.mockReturnValue(new Promise<boolean>((r) => { resolve = r; }));
+    const savePage = vi.fn(() => new Promise<boolean>((r) => { resolve = r; }));
     const store = makeStore();
-    const { result } = renderHook(() => {
-      const { savePage } = usePageCrud(store);
-      return useEditorPublish(store, savePage);
-    });
+    const { result } = renderHook(() => useEditorPublish(store, savePage));
     let publishing!: Promise<void>;
     act(() => { publishing = result.current.handlePublish(); });
     act(() => { store.getState().updatePage({ title: "Newer content" }); });

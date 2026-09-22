@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/hooks/editor/use-page-crud.ts
+- src/lib/logger.ts
 - src/lib/supabase/client.ts
 - src/lib/supabase/queries.ts
 - src/store/editor-store.ts

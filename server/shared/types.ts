@@ -31,12 +31,6 @@ export interface MediaMapping {
   originalUrl: string;
   filename: string;
   localPath: string;
-  /** Supabase transform URL for downloading a thumbnail version */
-  thumbnailDownloadUrl?: string;
-  /** Local path for the thumbnail (e.g. /media/t/filename.jpg) */
-  thumbnailLocalPath?: string;
-  /** Gallery image: downloads both thumbnail and full-size locally */
-  galleryImage?: boolean;
 }
 
 export interface GenerateWebappInput {
