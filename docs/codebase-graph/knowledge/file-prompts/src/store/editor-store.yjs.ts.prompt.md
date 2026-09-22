@@ -157,10 +157,12 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.collab.test.ts
 - src/hooks/editor/__tests__/use-autosave.collab.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.collab.test.ts
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts

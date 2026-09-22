@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Generate authorized site artifacts and publish an Admin-import-compatible full-page recovery JSON alongside GitHub site files.",
   "confidence": "verified",
-  "reviewed_hash": "755ef53e3355",
+  "reviewed_hash": "16d4778e832b",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if not configured",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="755ef53e3355" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" blast_radius="high" current_hash="16d4778e832b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,6 +106,7 @@ Reauthorize the queued page/user pair before reading. A failed blog read aborts 
 - Blog posts are fetched once after the RPC. Only published rows feed the public webapp, while a repository publish writes all rows, including drafts, into root `full-page.json` using the same serializer as the Admin download/import flow.
 - `full-page.json` is added only to repository-bound push files. Generate-only exports (no target repo) retain the public-site file set and do not acquire draft blog content.
 - Parse any queued target_repo using the shared repository-name schema, then compare it to fullPage.page.github_repo_name BEFORE adapting/generating. The shared adapter's settings JSONB fallback is not trusted. Null target_repo produces a generate-only export (terminal at `generated`); legacy JSONB-only targets require admin configuration.
+- Every Supabase call (job-row fetch, `user_can_edit_page`, `get_full_page_service`, blog_posts select) chains `.abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))` (30s), mirroring `server/collab/document-persistence.ts`/`projection.ts`'s `DATA_PLANE_TIMEOUT_MS`. Without it a stalled data-plane call never resolves and pg-boss's 3600s `expireInSeconds` would eventually dispatch a second concurrent `generate-export` for the same jobId. A timeout throws a plain `Error`/`AbortError`, NOT a `NonRetryableJobError`, so `isNonRetryableJobError` returns false and the catch block treats it as transient — status goes back to `queued` and pg-boss retries, rather than dead-lettering on a slow-but-recoverable DB.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

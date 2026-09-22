@@ -123,7 +123,9 @@ function getClient(): S3Client {
  * across all pollers/jobs in the process (the per-job IO_BATCH_SIZE in the
  * variant job cannot), which is the actual saturation source during bulk
  * backfills. Default 48 leaves headroom for the ungated direct R2 callers
- * (export / push-to-github / zip / manifests / streaming legs).
+ * (export / push-to-github / zip / manifests) — the transcode streaming legs
+ * (getMediaObjectStream/putMediaObjectStream below) are gated too, just not
+ * via a plain withR2Slot wrap; see their own docs for why.
  */
 const R2_MAX_INFLIGHT = Math.min(64, Math.max(1, sharedEnv.R2_MAX_INFLIGHT ?? 48));
 
@@ -474,26 +476,52 @@ export async function getMediaObject(
  * `getMediaObject` (which buffers the whole object), this returns the SDK body
  * as a Node `Readable` so callers can pipe it straight to disk. Used by the
  * transcode job to avoid holding the full video (often tens of MB) in RAM.
+ *
+ * Unlike the other gated ops, the concurrency slot can't be released via
+ * `withR2Slot`'s try/finally — the socket stays open for as long as the
+ * *caller* drains the returned stream, which happens after this function has
+ * already returned. Instead the slot is acquired up front and released
+ * exactly once, on the stream's `close` or `error` event (whichever fires
+ * first), or immediately on an early failure before the stream is handed
+ * back. Callers (currently only transcode-video.ts, which pipes the body to
+ * disk immediately and awaits that pipeline before issuing any further R2
+ * call) MUST actually consume or destroy the stream — an abandoned,
+ * never-read stream would leak its slot for the life of the process.
  */
 export async function getMediaObjectStream(
   key: string,
 ): Promise<{ body: Readable; contentType?: string; contentLength?: number }> {
   const s3 = getClient();
-  const response = await s3.send(
-    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
-  );
-  if (!response.Body) {
-    throw new Error(`R2 object has no body: ${key}`);
-  }
-  // Convert the SDK v3 web stream body to a Node Readable (runtime-agnostic;
-  // mirrors media-embedder.ts's Readable.fromWeb pattern). The SDK returns a DOM
-  // ReadableStream; cast to the node:stream/web type Readable.fromWeb expects.
-  const webStream = response.Body.transformToWebStream() as unknown as WebReadableStream;
-  return {
-    body: Readable.fromWeb(webStream),
-    contentType: response.ContentType,
-    contentLength: response.ContentLength,
+  await acquireR2Slot();
+  let released = false;
+  const release = (): void => {
+    if (released) return;
+    released = true;
+    releaseR2Slot();
   };
+  try {
+    const response = await s3.send(
+      new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+    );
+    if (!response.Body) {
+      throw new Error(`R2 object has no body: ${key}`);
+    }
+    // Convert the SDK v3 web stream body to a Node Readable (runtime-agnostic;
+    // mirrors media-embedder.ts's Readable.fromWeb pattern). The SDK returns a DOM
+    // ReadableStream; cast to the node:stream/web type Readable.fromWeb expects.
+    const webStream = response.Body.transformToWebStream() as unknown as WebReadableStream;
+    const body = Readable.fromWeb(webStream);
+    body.once("close", release);
+    body.once("error", release);
+    return {
+      body,
+      contentType: response.ContentType,
+      contentLength: response.ContentLength,
+    };
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 
 /**
@@ -555,6 +583,11 @@ export async function putMediaObject(
  * reading it back into a Buffer. A single PUT with an explicit `ContentLength`
  * streams the body to R2 — no multipart / `@aws-sdk/lib-storage` needed. Unlike
  * `putMediaObject`, this has no SVG-sanitize branch (video-only path).
+ *
+ * Gated the same way as `putMediaObject`: unlike the streaming GET above,
+ * `s3.send()` for a PutObjectCommand doesn't resolve until the whole request
+ * body (here, the full stream) has been sent, so `withR2Slot` already holds
+ * the slot for the socket's entire lifetime — no event-based release needed.
  */
 export async function putMediaObjectStream(
   key: string,
@@ -563,15 +596,17 @@ export async function putMediaObjectStream(
   contentLength: number,
 ): Promise<void> {
   const s3 = getClient();
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: R2_MEDIA_BUCKET,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-      ContentLength: contentLength,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
+  await withR2Slot(() =>
+    s3.send(
+      new PutObjectCommand({
+        Bucket: R2_MEDIA_BUCKET,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        ContentLength: contentLength,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    ),
   );
 }
 

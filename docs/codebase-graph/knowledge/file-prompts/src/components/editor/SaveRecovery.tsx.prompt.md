@@ -6,14 +6,18 @@
   "path": "src/components/editor/SaveRecovery.tsx",
   "purpose": "Show a hard save-error banner or a passive, non-blocking advisory for quarantined sections, plus draft download and unsaved in-app navigation protection.",
   "confidence": "verified",
-  "reviewed_hash": "2de77aaf0e0e",
+  "reviewed_hash": "9344fe4b1cd5",
   "symbols": {
     "downloadDraft": {
       "purpose": "Download the current page and blog posts as a JSON file for backup/support.",
       "confidence": "verified"
     },
+    "hasUnsyncedCollabChanges": {
+      "purpose": "Precise collab \"unsaved\" signal — mirrors isCollabPublishReady's gating fields in use-editor-publish.ts: true when pendingChanges>0 or saveHealth===\"error\". Exists because the coarse saveStatus sits at \"dirty\" throughout active collab editing (only clears on the sync-health broadcast), so gating the navigation guard off saveStatus in collab mode fired the confirm() prompt continuously with no Save action to resolve it.",
+      "confidence": "verified"
+    },
     "NavigationGuard": {
-      "purpose": "Block unsaved in-app navigation pending user confirmation.",
+      "purpose": "Block unsaved in-app navigation pending user confirmation. In non-collab mode, dirty = store.saveStatus !== \"clean\". In collab mode (isCollabEditor(store)), dirty instead tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe), ignoring saveStatus entirely.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="2de77aaf0e0e" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="9344fe4b1cd5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +37,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] downloadDraft — Download the current page and blog posts as a JSON file for backup/support. [verified]
-- [fn] NavigationGuard — Block unsaved in-app navigation pending user confirmation. [verified]
+- [fn] hasUnsyncedCollabChanges — Precise collab "unsaved" signal — mirrors isCollabPublishReady's gating fields in use-editor-publish.ts: true when pendingChanges>0 or saveHealth==="error". Exists because the coarse saveStatus sits at "dirty" throughout active collab editing (only clears on the sync-health broadcast), so gating the navigation guard off saveStatus in collab mode fired the confirm() prompt continuously with no Save action to resolve it. [verified]
+- [fn] NavigationGuard — Block unsaved in-app navigation pending user confirmation. In non-collab mode, dirty = store.saveStatus !== "clean". In collab mode (isCollabEditor(store)), dirty instead tracks hasUnsyncedCollabChanges over the collab sub-store's live state (initialized eagerly, then kept in sync via collabStore.subscribe), ignoring saveStatus entirely. [verified]
 - [fn] SaveRecovery (exported) — Keep save/load failures visible and make the untouched draft downloadable. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -41,7 +46,10 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
+- -> src/store/editor-store.shared.ts::isCollabEditor (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -63,6 +71,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 A hard `saveError` renders the alert banner with Download/Reload actions. Absent a save error, a non-zero `loadDiagnostics.quarantinedSectionIds.length` (from the store, set by `setPage`) renders the SAME banner shape but as a passive advisory (D4): it never blocks saving/publishing, and the quarantined sections stay editable — they render read-only and are preserved as-is on save. Use the data-router blocker only when available; guard dirty/error/saving states.
+- `NavigationGuard`'s dirty signal is mode-dependent: in collab mode it MUST be driven by `hasUnsyncedCollabChanges` (the collab sub-store's `pendingChanges`/`saveHealth`), not the coarse `saveStatus`, which stays "dirty" for the entire collab session (M2 fix — the previous saveStatus-only guard produced a near-continuous, unresolvable "unsaved changes" confirm() prompt in collab mode).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -74,7 +83,7 @@ Reload discards the local draft only after the user chooses it. A router guard m
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/__tests__/SaveRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

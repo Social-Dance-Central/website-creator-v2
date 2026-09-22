@@ -21,6 +21,7 @@ vi.mock("../safe-download.js", () => ({ safeFetch: (url: string, options?: Reque
  * a separate import using vi.doMock + a dynamic import in that one describe block.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { Readable } from "node:stream";
 
 // Set env vars via vi.hoisted so they run before module initialization.
 // vi.mock factories and static imports are hoisted above normal top-level code,
@@ -98,9 +99,11 @@ import {
   deleteMediaObjects,
   checkR2Connection,
   getMediaObject,
+  getMediaObjectStream,
   headMediaObject,
   mediaObjectExists,
   putMediaObject,
+  putMediaObjectStream,
   MediaObjectTooLargeError,
 } from "../r2-media.js";
 
@@ -533,6 +536,78 @@ describe("R2 concurrency gate", () => {
       Bucket: "test-bucket",
       Key: "pages/p/img.jpg",
     });
+  });
+
+  it("gates putMediaObjectStream the same way as putMediaObject (cap holds, releases on resolve)", async () => {
+    const sends: Array<Deferred<unknown>> = [];
+    s3SendMock.mockImplementation(() => {
+      const d = deferred<unknown>();
+      sends.push(d);
+      return d.promise;
+    });
+
+    const puts = Array.from({ length: 3 }, (_, i) =>
+      putMediaObjectStream(`pages/p/s${String(i)}.mp4`, Readable.from([BUF]), "video/mp4", 1),
+    );
+
+    await flush();
+    // Only 2 (the cap) reached smithy; the 3rd is queued in the gate.
+    expect(sends.length).toBe(2);
+
+    sends[0]?.resolve({});
+    await flush();
+    expect(sends.length).toBe(3); // queued 3rd admitted once a slot frees
+
+    sends[1]?.resolve({});
+    sends[2]?.resolve({});
+    await Promise.all(puts);
+  });
+
+  /** Flow-mode drain: resolves once the stream fully ends (and thus closes). */
+  function drain(stream: Readable): Promise<void> {
+    return new Promise((resolve, reject) => {
+      stream.on("data", () => undefined);
+      stream.on("end", resolve);
+      stream.on("error", reject);
+    });
+  }
+
+  it("holds getMediaObjectStream's slot until the returned stream closes, not just until send() resolves", async () => {
+    const streamedResponse = (chunk: string) => ({
+      Body: { transformToWebStream: () => Readable.toWeb(Readable.from([Buffer.from(chunk)])) },
+      ContentType: "video/mp4",
+      ContentLength: chunk.length,
+    });
+    s3SendMock
+      .mockResolvedValueOnce(streamedResponse("a"))
+      .mockResolvedValueOnce(streamedResponse("b"));
+
+    // Fill the cap (2) with two open (unread) streams — both send()s already
+    // resolved, but neither slot should be released yet.
+    const r0 = await getMediaObjectStream("pages/p/0.mp4");
+    const r1 = await getMediaObjectStream("pages/p/1.mp4");
+    expect(s3SendMock).toHaveBeenCalledTimes(2);
+
+    let dispatchedThird = false;
+    s3SendMock.mockImplementationOnce(() => {
+      dispatchedThird = true;
+      return Promise.resolve(streamedResponse("c"));
+    });
+    const p2 = getMediaObjectStream("pages/p/2.mp4");
+    await flush();
+    // A 3rd request queues despite both prior send()s having already resolved —
+    // proof the slot outlives send() and is tied to the stream's lifetime.
+    expect(dispatchedThird).toBe(false);
+
+    // Draining (and thus closing) r0's stream frees its slot, admitting the queue.
+    await drain(r0.body);
+    await flush();
+    expect(dispatchedThird).toBe(true);
+
+    // Cleanup: drain remaining streams.
+    await drain(r1.body);
+    const r2 = await p2;
+    await drain(r2.body);
   });
 });
 
