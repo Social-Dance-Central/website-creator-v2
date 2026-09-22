@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "a3a7e55bd033",
+  "reviewed_hash": "bf0af446f4c0",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="a3a7e55bd033" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" blast_radius="high" current_hash="bf0af446f4c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -103,6 +103,7 @@
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
@@ -116,6 +117,7 @@
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)

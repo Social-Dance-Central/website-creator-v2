@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/schemas/button.ts",
-  "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
+  "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), normalizers narrowing any stored value to the canonical vocabulary, and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "a4343a24fb47",
+  "reviewed_hash": "5193ee05f226",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="a4343a24fb47" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" blast_radius="high" current_hash="5193ee05f226" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,8 +23,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeButtonStyle (exported) — Map any stored style value to the canonical superset. [docstring]
-- [fn] normalizeActionType (exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
+- [fn] normalizeButtonStyle (exported) — Narrow any stored style value to the canonical superset. [docstring]
+- [fn] normalizeActionType (exported) — Narrow any stored action-type value to the canonical vocabulary. [docstring]
 - [fn] normalizeAnimate (exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
 - [fn] shouldAnimateButton (exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
 - [fn] buttonConfigFromButtonSection (exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
@@ -50,6 +50,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
@@ -63,6 +64,7 @@
 - <- src/lib/public/cta-props.ts::buttonProps (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
@@ -87,7 +89,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The write adapters (`buttonConfigToButtonSection`, `heroButtonToPageFields`) use key-PRESENCE (`"x" in cfg`) semantics: absent keys are omitted (patch stays a patch), but a key explicitly set to undefined IS emitted as undefined — that's the "clear this field" signal (e.g. "Page default" style → `style: undefined` → stored `*_style`/`buttonStyle` field is dropped, button follows the global button_style). Do not "simplify" these back to `!== undefined` checks.
-- Normalizers are the only legacy-token mapping point: `"primary"` → `"solid"`, `"scroll"` → `"scroll-to-section"`; unknown values → undefined (= fall back to global style / url).
+- Normalizers narrow any stored value to the canonical vocabulary (solid/outline/secondary/gradient; url/whatsapp/scroll-to-section); unknown values → undefined (= fall back to global style / url). There is no legacy-token mapping anymore ("primary" and "scroll" were dropped from the vocabulary).
 - Section adapters follow the same read/write shape as the Button-section pair: pricing tiers use `buttonConfigFromPricingTier` ⇄ `pricingTierFromButtonConfig` (flat `ctaLabel/ctaType/ctaTarget/ctaStyle/ctaAnimate`); Links-section items use `buttonConfigFromLinkItem` ⇄ `linkItemFromButtonConfig` (keys `label/type/target/style/animate`). Both write adapters use the same key-presence/explicit-undefined clear semantics.
 - Per-button ANIMATE (tri-state Off/Default/On) is a SECTION-ONLY concept: `animate` lives on `buttonConfigSchema` and the section adapters (buttonAnimate/ctaAnimate/link.animate — all section CONTENT, no JSONB allow-list), but NOT on the hero adapters (hero/Bottom/Floating disable via their effect style instead). `normalizeAnimate` keeps only `"on"/"off"`; `shouldAnimateButton(animate, defaultOn)` is the single resolver (on→true, off→false, undefined→page default).
 <!-- SEMANTIC:END invariants -->

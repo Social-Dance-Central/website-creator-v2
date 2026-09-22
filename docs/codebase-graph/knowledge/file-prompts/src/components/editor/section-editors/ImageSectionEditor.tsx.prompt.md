@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "d5ce7319c956",
+  "reviewed_hash": "9736b06691f6",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="d5ce7319c956" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="9736b06691f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional string), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. Paired renderer: `src/components/public/sections/ImageSection.tsx`.
+Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional string), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll-to-section"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll-to-section` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. `LinkTargetField` always stores the canonical "scroll-to-section" token (no `scrollType` prop). Paired renderer: `src/components/public/sections/ImageSection.tsx`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

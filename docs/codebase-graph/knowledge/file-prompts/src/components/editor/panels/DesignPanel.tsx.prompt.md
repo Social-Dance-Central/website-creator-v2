@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/DesignPanel.tsx",
   "purpose": "Render the Design tab accordion: Brand, Themes, Colors, Typography, Animations, Effects, CTA Effects, Footbar sub-editors + footer-branding toggle.",
   "confidence": "verified",
-  "reviewed_hash": "ed7b983cf1f3",
+  "reviewed_hash": "3c189a9467a1",
   "symbols": {
     "DesignPanel": {
       "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" blast_radius="medium" current_hash="ed7b983cf1f3" review_status="verified">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" blast_radius="medium" current_hash="3c189a9467a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 - [fn] cardEffectSummary — e.g. [docstring]
 - [fn] buttonStyleSummary — The page-wide default button style, e.g. [docstring]
 - [fn] footbarSummary — e.g. [docstring]
+- [fn] navbarSummary — e.g. [docstring]
 - [fn] DesignPanel (exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -44,6 +45,7 @@
 - -> src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - -> src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
+- -> src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -66,6 +68,7 @@
 - -> src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/FootbarEditor.tsx (imports, medium)
+- -> src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)

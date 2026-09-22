@@ -18,7 +18,6 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/lib/section-transfer.ts
-- src/lib/v1-import.ts
 <!-- AUTO:END covers -->
 </covers>
 

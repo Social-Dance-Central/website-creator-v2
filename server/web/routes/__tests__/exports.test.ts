@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { makeSupabaseClient } from "../../../test/supabase-mock.js";
+import { makeSupabaseClient, makeQueryBuilder } from "../../../test/supabase-mock.js";
 
 const { envMock } = vi.hoisted(() => ({
   envMock: {
@@ -365,6 +365,123 @@ describe("GET /exports/:id", () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to fetch export job" });
+  });
+});
+
+describe("GET /exports/:id: stuck-`queued` age-out (L1)", () => {
+  const OLD_TIMESTAMP = new Date(Date.now() - 6 * 60 * 1000).toISOString(); // 6 min ago (> 5 min threshold)
+  const FRESH_TIMESTAMP = new Date(Date.now() - 60 * 1000).toISOString(); // 1 min ago
+
+  it("flips a queued row stuck for >5min to failed and persists the transition", async () => {
+    const staleRow = {
+      id: JOB_UUID,
+      status: "queued",
+      metadata: {},
+      error_message: null,
+      updated_at: OLD_TIMESTAMP,
+      created_at: OLD_TIMESTAMP,
+    };
+    const selectBuilder = makeQueryBuilder({ data: staleRow, error: null });
+    const updateBuilder = makeQueryBuilder({ data: { id: JOB_UUID }, error: null });
+    const client = makeSupabaseClient();
+    client.from.mockImplementationOnce(() => selectBuilder).mockImplementationOnce(() => updateBuilder);
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("failed");
+    expect(res.body.error).toBe("Publish did not start — please try again.");
+    expect(updateBuilder.update).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "failed" }),
+    );
+    expect(updateBuilder.eq).toHaveBeenCalledWith("status", "queued");
+  });
+
+  it("leaves a fresh queued row untouched", async () => {
+    const freshRow = {
+      id: JOB_UUID,
+      status: "queued",
+      metadata: {},
+      error_message: null,
+      updated_at: FRESH_TIMESTAMP,
+      created_at: FRESH_TIMESTAMP,
+    };
+    const selectBuilder = makeQueryBuilder({ data: freshRow, error: null });
+    const client = makeSupabaseClient();
+    client.from.mockImplementationOnce(() => selectBuilder);
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("queued");
+    expect(client.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves an in-progress row untouched even if old", async () => {
+    const generatingRow = {
+      id: JOB_UUID,
+      status: "generating",
+      metadata: {},
+      error_message: null,
+      updated_at: OLD_TIMESTAMP,
+      created_at: OLD_TIMESTAMP,
+    };
+    const selectBuilder = makeQueryBuilder({ data: generatingRow, error: null });
+    const client = makeSupabaseClient();
+    client.from.mockImplementationOnce(() => selectBuilder);
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("generating");
+    expect(client.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a terminal row untouched even if old", async () => {
+    const doneRow = {
+      id: JOB_UUID,
+      status: "done",
+      metadata: { url: "https://example.com" },
+      error_message: null,
+      updated_at: OLD_TIMESTAMP,
+      created_at: OLD_TIMESTAMP,
+    };
+    const selectBuilder = makeQueryBuilder({ data: doneRow, error: null });
+    const client = makeSupabaseClient();
+    client.from.mockImplementationOnce(() => selectBuilder);
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("done");
+    expect(client.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the freshly-read status when the conditional update races and matches 0 rows", async () => {
+    const staleRow = {
+      id: JOB_UUID,
+      status: "queued",
+      metadata: {},
+      error_message: null,
+      updated_at: OLD_TIMESTAMP,
+      created_at: OLD_TIMESTAMP,
+    };
+    const selectBuilder = makeQueryBuilder({ data: staleRow, error: null });
+    // 0 rows matched: the job legitimately transitioned between the SELECT
+    // and this UPDATE (e.g. the worker picked it up just in time).
+    const updateBuilder = makeQueryBuilder({ data: null, error: null });
+    const client = makeSupabaseClient();
+    client.from.mockImplementationOnce(() => selectBuilder).mockImplementationOnce(() => updateBuilder);
+    createClientMock.mockReturnValue(client);
+
+    const res = await request(makeApp()).get(`/api/v1/exports/${JOB_UUID}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("queued");
   });
 });
 

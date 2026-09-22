@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useId } from "react";
 import { Link } from "react-router";
 import { Menu, X, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,14 +8,16 @@ import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { goToSection, sectionHref } from "@/lib/public/section-navigation";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
 import type { NavItem } from "./navigation-types";
+import type { NavbarStyleProps } from "@/lib/public/navbar-config";
 
 export type { NavItem } from "./navigation-types";
 
-interface NavigationHeaderProps {
+interface NavigationHeaderProps extends NavbarStyleProps {
   logo?: string;
   logoAlt?: string;
   sections: Section[];
@@ -117,10 +119,66 @@ export function NavigationHeader({
   languageSwitcherStyle = "dropdown",
   languageSwitcherTextColor,
   languageSwitcherBgColor,
+  // Navbar personalisation — defaults reproduce the pre-personalisation look, so
+  // callers that don't spread buildNavbarProps() still get today's navbar.
+  navSticky = true,
+  navBackgroundOpacity = 90,
+  navHeight = 64,
+  navLogoHeight = 40,
+  navShowBorder = true,
+  navFullWidth = false,
+  navFont,
+  navLinkWeight = 500,
+  navLinkSize = 16,
+  navLinkUppercase = false,
+  navLinkLetterSpacing = 0,
+  navLinkHoverColor,
+  navShowProgress = true,
+  navProgressColor,
+  navShowCta = false,
+  navCtaLabel,
+  navCtaTarget,
+  navCtaType,
+  navCtaStyle = "solid",
+  navCtaBgColor,
+  navCtaTextColor,
 }: NavigationHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLDivElement>(null);
+  // Scopes the optional hover-colour <style> to this navbar's links only.
+  const hoverScopeId = useId().replace(/[^a-zA-Z0-9]/g, "");
+
+  // Nav-specific link typography, merged into every link's inline style so it
+  // beats the `font-medium` utility class on the anchors/buttons.
+  const navLinkStyle: React.CSSProperties = {
+    fontWeight: navLinkWeight,
+    fontSize: `${String(navLinkSize)}px`,
+    ...(navFont ? { fontFamily: `'${navFont}', system-ui, sans-serif` } : {}),
+    ...(navLinkUppercase ? { textTransform: "uppercase" as const } : {}),
+    ...(navLinkLetterSpacing ? { letterSpacing: `${String(navLinkLetterSpacing)}px` } : {}),
+  };
+
+  // Navbar CTA anchor (resolved once — this is not inside a .map, so the hook is
+  // safe here). Returns null when no target is set.
+  const ctaAnchor = useCtaAnchorProps(navCtaType, navCtaTarget, sections);
+  const ctaColor = navCtaBgColor ?? toCSS(primaryColor);
+  const ctaTextColor = navCtaTextColor ?? toCSS(backgroundColor);
+  const ctaStyle: React.CSSProperties =
+    navCtaStyle === "outline"
+      ? { backgroundColor: "transparent", border: `1.5px solid ${ctaColor}`, color: ctaColor }
+      : { backgroundColor: ctaColor, color: ctaTextColor };
+  const showCtaButton = navShowCta && !!(navCtaLabel?.trim()) && ctaAnchor !== null;
+  const ctaNode = showCtaButton ? (
+    <Button
+      size="sm"
+      render={<a {...ctaAnchor} />}
+      className="font-medium"
+      style={ctaStyle}
+    >
+      {navCtaLabel}
+    </Button>
+  ) : null;
   // In the editor preview the page renders inside an <iframe>; scroll targets
   // must be resolved in that document, not the parent `document`.
   const previewDoc = usePreviewDocument();
@@ -325,7 +383,7 @@ export function NavigationHeader({
     if (hasChildren) {
       const triggerClassName =
         "flex items-center gap-1 hover:opacity-80 transition-opacity font-medium px-2 py-1";
-      const triggerStyle = { color: toCSS(textColor) };
+      const triggerStyle = { color: toCSS(textColor), ...navLinkStyle };
       const chevron = isTopLevel ? (
         <ChevronDown className="h-4 w-4 transition-transform group-hover/nav:rotate-180" />
       ) : (
@@ -403,7 +461,7 @@ export function NavigationHeader({
           key={item.id}
           onClick={(e) => { handleNavClick(item, e); }}
           className="hover:opacity-80 transition-opacity font-medium px-2 py-1"
-          style={{ color: toCSS(textColor) }}
+          style={{ color: toCSS(textColor), ...navLinkStyle }}
         >
           {item.label}
         </button>
@@ -413,7 +471,7 @@ export function NavigationHeader({
           to="/"
           onClick={(e) => { handleNavClick(item, e); }}
           className="hover:opacity-80 transition-opacity font-medium px-2 py-1"
-          style={{ color: toCSS(textColor) }}
+          style={{ color: toCSS(textColor), ...navLinkStyle }}
         >
           {item.label}
         </Link>
@@ -429,7 +487,7 @@ export function NavigationHeader({
           rel={newTab ? "noopener noreferrer" : undefined}
           onClick={() => { setMobileMenuOpen(false); }}
           className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
-          style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
+          style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1, ...navLinkStyle }}
         >
           {item.label}
         </a>
@@ -445,7 +503,7 @@ export function NavigationHeader({
               setMobileMenuOpen(false);
             }}
             className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
-            style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
+            style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1, ...navLinkStyle }}
           >
             {item.label}
           </button>
@@ -457,7 +515,7 @@ export function NavigationHeader({
           to={item.target}
           onClick={() => { setMobileMenuOpen(false); }}
           className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
-          style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
+          style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1, ...navLinkStyle }}
         >
           {item.label}
         </Link>
@@ -470,7 +528,7 @@ export function NavigationHeader({
         href={sectionHref(item.target, sections)}
         onClick={(e) => { handleNavClick(item, e); }}
         className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
-        style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
+        style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1, ...navLinkStyle }}
       >
         {item.label}
       </a>
@@ -496,18 +554,24 @@ export function NavigationHeader({
   return (
     <nav
       ref={navRef}
-      className="sticky top-0 z-50 border-b"
+      data-nav-scope={hoverScopeId}
+      className={`${navSticky ? "sticky top-0 " : ""}z-50${navShowBorder ? " border-b" : ""}`}
       style={{
         // Near-opaque background instead of a live `backdrop-filter` blur: the blur
         // forced the browser to re-composite everything behind the sticky header on
         // every scroll frame (measured worst frame ~424ms → ~245ms once removed).
-        backgroundColor: withAlpha(backgroundColor, 90),
+        backgroundColor: withAlpha(backgroundColor, navBackgroundOpacity),
         color: toCSS(textColor),
-        borderBottomColor: withAlpha(textColor, 13),
+        ...(navShowBorder ? { borderBottomColor: withAlpha(textColor, 13) } : {}),
       }}
     >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+      {/* Optional custom link hover colour, scoped to this navbar's desktop links.
+          Without it, links keep the default `hover:opacity-80` dim. */}
+      {navLinkHoverColor && (
+        <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:${navLinkHoverColor} !important;opacity:1 !important}`}</style>
+      )}
+      <div className={navFullWidth ? "px-4" : "container mx-auto px-4"}>
+        <div className="flex items-center justify-between" style={{ height: `${String(navHeight)}px` }}>
           {/* Logo */}
           {isPreview && onPreviewNavigate ? (
             <button
@@ -518,7 +582,7 @@ export function NavigationHeader({
               className="flex-shrink-0"
             >
               {logo ? (
-                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="w-auto object-contain" style={{ height: `${String(navLogoHeight)}px` }} />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
@@ -535,21 +599,26 @@ export function NavigationHeader({
               }}
             >
               {logo ? (
-                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="w-auto object-contain" style={{ height: `${String(navLogoHeight)}px` }} />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
             </Link>
           )}
 
-          {/* Desktop menu */}
+          {/* Desktop menu. data-nav-links wraps ONLY the nav links so the custom
+              hover-colour rule can't recolour the CTA / language switcher. */}
           <div className="hidden md:flex items-center gap-4">
-            {navItems.map((item) => renderDesktopNavItem(item))}
+            <div data-nav-links className="flex items-center gap-4">
+              {navItems.map((item) => renderDesktopNavItem(item))}
+            </div>
             {langSwitcherNode}
+            {ctaNode}
           </div>
 
           {/* Mobile controls */}
           <div className="md:hidden flex items-center gap-2">
+            {ctaNode}
             {langSwitcherNode}
             <Button
               variant="ghost"
@@ -575,17 +644,20 @@ export function NavigationHeader({
             onPreviewNavigate={onPreviewNavigate}
             onClose={() => { setMobileMenuOpen(false); }}
             sections={sections}
+            linkStyle={navLinkStyle}
           />
         )}
       </div>
 
       {/* Scroll progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-        <div
-          className="h-full transition-all duration-150"
-          style={{ width: `${String(scrollProgress)}%`, backgroundColor: toCSS(primaryColor) }}
-        />
-      </div>
+      {navShowProgress && (
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
+          <div
+            className="h-full transition-all duration-150"
+            style={{ width: `${String(scrollProgress)}%`, backgroundColor: navProgressColor ?? toCSS(primaryColor) }}
+          />
+        </div>
+      )}
     </nav>
   );
 }

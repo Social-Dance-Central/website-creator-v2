@@ -130,12 +130,3 @@ export function readArr<C>(
 export function readRaw<C>(bag: ContentBag<C>, key: DeclaredKeys<C>): unknown {
   return value(bag, key);
 }
-
-/**
- * Read a key the content schema does NOT declare. Content schemas are `.passthrough()`,
- * so legacy keys survive in stored data; this is the documented escape hatch for them
- * (e.g. the pre-rename `images` key of the enhanced gallery).
- */
-export function readLegacy<C>(bag: ContentBag<C>, key: string): unknown {
-  return value(bag, key);
-}

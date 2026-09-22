@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "8d671b65ff31",
+  "reviewed_hash": "9d9c52473067",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="8d671b65ff31" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="9d9c52473067" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,11 +49,9 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
-- -> src/lib/public/coerce.ts::arr (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
 - -> src/lib/public/section-fields.ts::readBool (calls, medium)
-- -> src/lib/public/section-fields.ts::readLegacy (calls, medium)
 - -> src/lib/public/section-fields.ts::readNum (calls, medium)
 - -> src/lib/public/section-fields.ts::readRaw (calls, medium)
 - -> src/lib/public/section-fields.ts::readStr (calls, medium)
@@ -104,7 +102,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - `SECTION_TYPE.EMPTY` renders null (spacer card).
 - Content is read through `sectionFields(section, type)` + `readStr`/`readNum`/`readBool`/`readArr`, which check the KEY and its DECLARED schema type at compile time and the VALUE at runtime. `case`s must switch on the local `const type = section.type` (not `section.type` directly) — that is what narrows the literal and selects the content schema.
 - The narrowing is compile-time only and stays sound because every reader re-checks the value; a section whose content would fail `sectionSchema` renders exactly as before. Do NOT swap this for a render-time `sectionSchema.safeParse` (see the invariants of `src/lib/public/section-fields.ts` — it would break exported sites).
-- `readRaw` / `readLegacy` are the two escape hatches and each call must justify itself. Only two remain: `readLegacy(c, "images")` keeps an undeclared-but-stored key alive (the enhanced gallery's pre-rename key), and `readRaw(c, "spamProtection")` hands a declared object straight to its normalizer. `buttonAnimate` is now a declared `buttonContentSchema` key and reads via `readStr`, not `readLegacy` — there is no longer a deliberate schema/renderer type disagreement in this file — do not reintroduce one.
+- `readRaw` is the one remaining escape hatch and each call must justify itself: `readRaw(c, "spamProtection")` hands a declared object straight to its normalizer. The `readLegacy` fallback for the enhanced gallery's pre-rename `images` key was removed — galleries now read only the declared `enhancedGalleryImages` key via `readArr`. `buttonAnimate` is a declared `buttonContentSchema` key and reads via `readStr` — there is no deliberate schema/renderer type disagreement in this file — do not reintroduce one.
 - List props are normalized ONCE here via `src/lib/public/section-items.ts`; section components must not re-parse them.
 - The remaining `str`/`arr`/`toStringArray` coercer calls are pure type-narrowing utilities used only on values that come through an escape hatch; they never throw.
 - Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.

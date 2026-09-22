@@ -6,7 +6,7 @@
   "path": "server/collab/index.ts",
   "purpose": "Entrypoint for the collab service: starts Hocuspocus, wires structured logging, and performs durability-bounded graceful shutdown with failure telemetry.",
   "confidence": "verified",
-  "reviewed_hash": "a35cdef7092e",
+  "reviewed_hash": "650e981311d9",
   "symbols": {
     "main": {
       "purpose": "Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="a35cdef7092e" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="650e981311d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/collab/collab-server.ts::createCollabServer (calls, medium)
+- -> server/collab/collab-server.ts::deriveShutdownDurabilityTimeoutMs (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/collab/collab-server.ts (imports, medium)
@@ -61,7 +62,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `import "./instrument.js"` MUST stay the first import (before `@sentry/node` and every other module) — Sentry v9 auto-instrumentation needs to patch Node internals before the rest of the ESM graph loads. Startup commands ALSO preload it with `node --import` because a static import alone cannot instrument the ESM graph in time.
-- Shutdown races `server.destroy()` against a ref'ed 25-second durability deadline. Successful unload exits 0; a timeout/failure is fatal, captured in Sentry, and exits 1 so orchestration does not mistake possible data loss for a clean stop. Both SIGTERM and SIGINT share the same path.
+- Shutdown races `server.destroy()` against a ref'ed durability deadline, `SHUTDOWN_DURABILITY_TIMEOUT_MS = deriveShutdownDurabilityTimeoutMs(env.COLLAB_OPERATION_TIMEOUT_MS)` — NOT a hardcoded constant. It is derived from `collab-server.ts`'s persist-retry budget (`worstCasePersistBudgetMs` + `SHUTDOWN_DURABILITY_MARGIN_MS`, using the SAME `DEFAULT_PERSIST_RETRY_DELAYS_MS` `makeOnStoreDocument` retries with) so it can never silently drift shorter than the persist loop's actual worst case; a previous hardcoded `25_000` was SHORTER than even one 30s persist attempt (audit H2). OPERATIONAL: this durability guarantee only holds if the platform's SIGTERM stop-grace period is configured to exceed this derived value (Railway's is not set in-repo). Successful unload exits 0; a timeout/failure is fatal, captured in Sentry, and exits 1 so orchestration does not mistake possible data loss for a clean stop. Both SIGTERM and SIGINT share the same path.
 - The parsed operation deadline is passed into the server, and Hocuspocus's built-in signal handlers are disabled there so these durability-aware SIGTERM/SIGINT handlers are the sole shutdown owner.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

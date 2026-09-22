@@ -4,17 +4,44 @@ import sharp from "sharp";
 
 // r2-media: mock at the path relative to THIS test file
 // (../../../shared/r2-media.js → server/shared/r2-media.js)
-const { getMediaObjectMock, putMediaObjectMock, mediaObjectExistsMock } =
-  vi.hoisted(() => ({
+const {
+  getMediaObjectMock,
+  putMediaObjectMock,
+  mediaObjectExistsMock,
+  headMediaObjectMock,
+  MediaObjectTooLargeErrorMock,
+} = vi.hoisted(() => {
+  // A real error class the mock exports so `err instanceof
+  // MediaObjectTooLargeError` in the job resolves against the same constructor
+  // the job imports. Defined inside vi.hoisted so it exists before the (hoisted)
+  // vi.mock factory below references it.
+  class MediaObjectTooLargeError extends Error {
+    readonly key: string;
+    readonly size: number;
+    readonly maxBytes: number;
+    constructor(key: string, size: number, maxBytes: number) {
+      super(`R2 object ${key} too large (${String(size)} > ${String(maxBytes)})`);
+      this.name = "MediaObjectTooLargeError";
+      this.key = key;
+      this.size = size;
+      this.maxBytes = maxBytes;
+    }
+  }
+  return {
     getMediaObjectMock: vi.fn(),
     putMediaObjectMock: vi.fn(),
     mediaObjectExistsMock: vi.fn(),
-  }));
+    headMediaObjectMock: vi.fn(),
+    MediaObjectTooLargeErrorMock: MediaObjectTooLargeError,
+  };
+});
 
 vi.mock("../../../shared/r2-media.js", () => ({
   getMediaObject: getMediaObjectMock,
   putMediaObject: putMediaObjectMock,
   mediaObjectExists: mediaObjectExistsMock,
+  headMediaObject: headMediaObjectMock,
+  MediaObjectTooLargeError: MediaObjectTooLargeErrorMock,
 }));
 
 import { handleGenerateImageVariants } from "../generate-image-variants.js";
@@ -81,6 +108,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mediaObjectExistsMock.mockResolvedValue(false);
   putMediaObjectMock.mockResolvedValue(undefined);
+  // Default: HEAD reports a small, in-bounds object so the size guard is a no-op.
+  headMediaObjectMock.mockResolvedValue({ contentLength: 1024, contentType: "image/jpeg" });
 });
 
 describe("handleGenerateImageVariants", () => {
@@ -345,6 +374,70 @@ describe("handleGenerateImageVariants", () => {
     await expect(
       handleGenerateImageVariants("pages/old/gone.jpg"),
     ).resolves.toBeUndefined();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  // H1 (worker OOM DoS): the presigned PUT binds no ContentLength, so the 10 MB
+  // client cap is not server-enforced — an editor can upload a multi-GB object to
+  // their own page prefix and trigger this job. HEAD the key first; an oversized
+  // object is a PERMANENT skip (no throw → pg-boss won't retry a poison job 3×),
+  // and the buffering getMediaObject + sharp decode are NEVER reached.
+  it("permanently skips (no throw, never downloads) an object over the size limit", async () => {
+    headMediaObjectMock.mockResolvedValue({
+      contentLength: 2 * 1024 * 1024 * 1024, // 2 GB
+      contentType: "image/jpeg",
+    });
+
+    await expect(
+      handleGenerateImageVariants("pages/attacker/huge.jpg"),
+    ).resolves.toBeUndefined();
+
+    expect(headMediaObjectMock).toHaveBeenCalledWith("pages/attacker/huge.jpg");
+    expect(getMediaObjectMock).not.toHaveBeenCalled();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("passes maxBytes to getMediaObject as belt-and-suspenders", async () => {
+    const body = await makeImage(600, 400);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/pic.jpg");
+
+    expect(getMediaObjectMock).toHaveBeenCalledWith(
+      "pages/abc/pic.jpg",
+      expect.any(Number),
+    );
+  });
+
+  it("permanently skips when getMediaObject rejects with MediaObjectTooLargeError (HEAD reported no size)", async () => {
+    headMediaObjectMock.mockResolvedValue({ contentLength: undefined });
+    getMediaObjectMock.mockRejectedValue(
+      new MediaObjectTooLargeErrorMock("pages/attacker/huge.jpg", 2 ** 31, 25 * 1024 * 1024),
+    );
+
+    await expect(
+      handleGenerateImageVariants("pages/attacker/huge.jpg"),
+    ).resolves.toBeUndefined();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("permanently skips (no retry) when HEAD reports the object is missing (404)", async () => {
+    headMediaObjectMock.mockRejectedValue(Object.assign(new Error("not found"), { name: "NoSuchKey" }));
+
+    await expect(
+      handleGenerateImageVariants("pages/abc/pic.jpg"),
+    ).resolves.toBeUndefined();
+    expect(getMediaObjectMock).not.toHaveBeenCalled();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("rethrows a TRANSIENT HEAD failure so pg-boss retries (does not permanently skip)", async () => {
+    headMediaObjectMock.mockRejectedValue(new Error("R2 HEAD failed"));
+
+    await expect(
+      handleGenerateImageVariants("pages/abc/pic.jpg"),
+    ).rejects.toThrow("R2 HEAD failed");
+    expect(getMediaObjectMock).not.toHaveBeenCalled();
     expect(putMediaObjectMock).not.toHaveBeenCalled();
   });
 });

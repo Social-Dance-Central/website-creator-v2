@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export and import the canonical full-page JSON envelope, regenerating identities and remapping section references on import.",
   "confidence": "verified",
-  "reviewed_hash": "53c9862c4d46",
+  "reviewed_hash": "a3cd3f8271fa",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="53c9862c4d46" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="a3cd3f8271fa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,7 +56,6 @@ export format is supported — the legacy v1 full-page importer was removed.
 - -> src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> src/lib/section-transfer.ts (imports, medium)
-- -> src/lib/v1-import.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)
 - -> src/schemas/page.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

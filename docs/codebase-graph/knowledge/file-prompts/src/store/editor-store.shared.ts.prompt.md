@@ -56,6 +56,7 @@
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts::moveTo (calls, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
@@ -75,12 +76,11 @@
 - <- src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
+- <- src/components/editor/SaveRecovery.tsx::NavigationGuard (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
 - <- src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
-- <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
-- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -110,6 +110,8 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/PresenceStack.test.tsx
+- src/components/editor/__tests__/SaveRecovery.test.tsx
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts

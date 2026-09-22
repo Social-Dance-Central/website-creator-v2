@@ -15,7 +15,7 @@ vi.mock("../services/media-job-access.js", () => ({ authorizeMediaJob: vi.fn().m
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NonRetryableJobError } from "../../shared/job-errors.js";
-import { queueRowPolicy } from "../../shared/queue-policy.js";
+import { queueRowPolicy, deadLetterQueueRowPolicy } from "../../shared/queue-policy.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -89,6 +89,18 @@ vi.mock("pg-boss", () => ({
     work = pgBossWorkMock;
     getDb = () => ({ opened: true, close: pgBossDbCloseMock });
   },
+}));
+
+// @sentry/node — capture the exception tags so the dead-letter swallow test can
+// assert the DISTINCT source tag. initSentry no-ops without a DSN, so init is
+// never called here; only captureException/flush are exercised.
+const { sentryCaptureExceptionMock } = vi.hoisted(() => ({
+  sentryCaptureExceptionMock: vi.fn(),
+}));
+vi.mock("@sentry/node", () => ({
+  init: vi.fn(),
+  captureException: sentryCaptureExceptionMock,
+  flush: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("../jobs/generate-export.js", () => ({
@@ -260,8 +272,14 @@ describe("worker/index: full mode (valid env)", () => {
     await import("../index.js");
     await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
 
-    // The dead-letter queue is an FK target for every other queue's policy.
-    expect(pgBossCreateQueueMock.mock.calls[0]).toEqual(["failed-jobs"]);
+    // The dead-letter queue is an FK target for every other queue's policy, and
+    // now carries an EXPLICIT policy of its own (both create + update) so its
+    // retryLimit doesn't silently fall back to pg-boss's default of 2.
+    const deadLetterPolicy = deadLetterQueueRowPolicy();
+    expect(pgBossCreateQueueMock.mock.calls[0]).toEqual(["failed-jobs", deadLetterPolicy]);
+    expect(pgBossUpdateQueueMock).toHaveBeenCalledWith("failed-jobs", deadLetterPolicy);
+    expect(deadLetterPolicy.retryLimit).toBe(3);
+    expect(deadLetterPolicy.deadLetter).toBeUndefined();
 
     for (const queue of ["generate-export", "push-to-github", "transcode-video", "generate-image-variants"]) {
       const expected = queueRowPolicy(queue as Parameters<typeof queueRowPolicy>[0]);
@@ -360,6 +378,29 @@ describe("worker/index: full mode (valid env)", () => {
     await handler([{ data: { jobId: "exhausted-job" } }]);
     const { updateJobStatus } = await import("../services/job-status.js");
     expect(updateJobStatus).toHaveBeenCalledWith("exhausted-job", "failed", expect.objectContaining({ error: expect.any(String) }));
+  });
+
+  // M3: updateJobStatus re-throws on a Supabase error. The dead-letter handler
+  // must swallow that (never rethrow — pg-boss would just re-run the dead-letter
+  // job and re-fire the generic capture) and report it under a DISTINCT tag.
+  it("swallows a throwing dead-letter status update and reports it distinctly", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    const { updateJobStatus } = await import("../services/job-status.js");
+    (updateJobStatus as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("supabase unavailable"));
+
+    const handler = pgBossWorkMock.mock.calls.find(c => c[0] === "failed-jobs")?.[1] as (jobs: unknown[]) => Promise<void>;
+    // Handler resolves (does NOT rethrow) despite updateJobStatus rejecting.
+    await expect(handler([{ data: { jobId: "exhausted-job" } }])).resolves.toBeUndefined();
+
+    // The failure is reported under the distinct dead-letter-status-update tag,
+    // separate from the generic "exhausted retries" capture.
+    expect(sentryCaptureExceptionMock).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({
+        tags: expect.objectContaining({ source: "dead-letter-status-update-failed" }),
+      }),
+    );
   });
 
   it("calls boss.stop with graceful:true when SIGTERM handler is triggered", async () => {

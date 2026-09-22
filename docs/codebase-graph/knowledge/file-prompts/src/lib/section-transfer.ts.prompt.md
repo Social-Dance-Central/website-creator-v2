@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/section-transfer.ts",
-  "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
+  "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references for the v2-native payload format.",
   "confidence": "verified",
-  "reviewed_hash": "a1def564f7e5",
+  "reviewed_hash": "7157d969dc4f",
   "symbols": {
     "dedupeImportedSections": {
       "purpose": "Drop imported sections whose content already exists on the page (and within the batch).",
@@ -26,6 +26,10 @@
     },
     "parseSectionsFromJson": {
       "purpose": "fn",
+      "confidence": "verified"
+    },
+    "RawSection": {
+      "purpose": "Loosely-typed raw section (pre-validation) — Record<string, unknown>; values come straight from JSON.",
       "confidence": "verified"
     },
     "remapReferences": {
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="a1def564f7e5" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" blast_radius="medium" current_hash="7157d969dc4f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,12 +79,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/card-background-migration.ts::migrateAppSectionCardBackground (calls, medium)
-- -> src/lib/v1-import.ts::convertV1Export (calls, medium)
-- -> src/lib/v1-import.ts::isV1Export (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
-- -> src/lib/card-background-migration.ts (imports, medium)
-- -> src/lib/v1-import.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -106,11 +105,10 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Pure functions — no side effects, no network calls, no localStorage.
 - Export format: `{ version: 1, sections: Section[] }` — pretty-printed JSON (2-space indent).
-- Import accepts three shapes: v1 export (`{ exportVersion, sections }` with numeric ids), bare array, or `{ sections: [...] }` object. Unknown shapes throw a descriptive Error.
-- ID re-assignment: every imported section gets a fresh `crypto.randomUUID()`. Reference fields `hidden_parent_id` and `parent_section_id` are rewritten through the old→new id map. Numeric ids from v1 exports are coerced to string via `idToString` before map lookup.
+- Import accepts two shapes: bare array, or `{ sections: [...] }` object (the v2-native export). Unknown shapes throw a descriptive Error. The legacy v1 importer (`isV1Export`/`convertV1Export`, formerly `src/lib/v1-import.ts`) was removed; `RawSection` is now defined and exported directly here.
+- ID re-assignment: every imported section gets a fresh `crypto.randomUUID()`. Reference fields `hidden_parent_id` and `parent_section_id` are rewritten through the old→new id map. Ids are coerced to string via `idToString` before map lookup (older exports may still carry numeric ids).
 - References that don't resolve to a known section id are dropped (set to `undefined`), not kept as stale ids.
 - `sort_order` is re-indexed from 0 by emission order in `finalizeSections` — input `sort_order` values are ignored.
-- Card-background migration: after validation + re-index, each section runs through `migrateAppSectionCardBackground` (`src/lib/card-background-migration.ts`) so re-imported pre-split pages keep the old look (card-grid in-line backgrounds move to the card slot). Mirrors the DB-side shim in `server/shared/page-adapter.ts`.
 - Validation: each section is run through `parseSection` (Zod schema); any failure collects an error message and throws a single combined Error after processing all sections.
 - `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
 - Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).
@@ -133,7 +131,7 @@
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/lib/__tests__/section-transfer.test.ts` — run with `npx vitest run src/lib/__tests__/section-transfer.test.ts`.
-- Key cases: v1 export accepted and converted; bare array accepted; object-with-sections accepted; unknown shape throws; empty sections throws; fresh UUIDs assigned; reference fields remapped; stale references dropped; sort_order re-indexed; invalid section shape throws combined error message.
+- Key cases: bare array accepted; object-with-sections accepted; unknown shape throws; empty sections throws; fresh UUIDs assigned; reference fields remapped; stale references dropped; sort_order re-indexed; invalid section shape throws combined error message.
 - `crypto.randomUUID()` available in Node 19+; vitest jsdom environment provides it.
 <!-- SEMANTIC:END testing-notes -->
 </testing>

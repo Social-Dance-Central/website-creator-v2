@@ -38,10 +38,6 @@ export function serializeFullPageExport(
   }, null, 2);
 }
 
-// Card-grid layouts (2/3/4 cards per row). Kept as a local literal set so this
-// worker-safe module needs no `@/`-aliased import of section-layout-matrix.
-const CARD_GRID_LAYOUTS = new Set(["card-half", "card-third", "card-quarter"]);
-
 // ---------------------------------------------------------------------------
 // DB-side types (raw rows returned by Supabase / RPCs)
 // ---------------------------------------------------------------------------
@@ -222,6 +218,15 @@ export const SETTINGS_JSONB_FIELDS = [
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label",
+  // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
+  // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
+  "nav_sticky", "nav_background_opacity", "nav_height", "nav_logo_height",
+  "nav_show_border", "nav_width",
+  "nav_show_cta", "nav_cta_label", "nav_cta_target", "nav_cta_type", "nav_cta_style",
+  "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",
+  "nav_link_letter_spacing", "nav_show_progress",
+  // Navbar colours (color_nav_hover / color_nav_cta / color_nav_cta_text /
+  // color_nav_progress) come from COLOR_DB_KEYS above — not repeated here.
   // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
   // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
   // it out of this registry stops the projection from re-mirroring it into the
@@ -315,69 +320,6 @@ export interface SectionBackgroundSlots {
   card_overlay_opacity: unknown;
 }
 
-/**
- * Legacy card-grid background migration.
- *
- * Historically a card-grid section (`card-half` / `card-third` / `card-quarter`)
- * had no separate card background, so its `background_*` fields were painted
- * onto the CARD box. The current model splits the two, so a legacy row read
- * as-is would paint its background on the line BEHIND the cards instead — a
- * visible restyle. This moves such a background into the card slot and resets
- * the line background to default, preserving the exact legacy look.
- *
- * Contract:
- * - PURE. Takes and returns a plain {@link SectionBackgroundSlots}; never
- *   mutates its argument and never touches the DB.
- * - IDEMPOTENT. The guard requires `card_background_type` to be unset, so a
- *   second pass over already-migrated slots is a no-op. Migrating clears the
- *   line background, so re-running on this function's own output is also a no-op.
- * - READ-TIME ONLY — NOT PERSISTED. Nothing writes the migrated shape back to
- *   `sections.design`; it is recomputed on EVERY read, in BOTH the editor
- *   (src/lib/supabase/adapters.ts) and the export worker. The stored row keeps
- *   its legacy shape until a user edits and saves the section.
- * - Because it is not persisted, REMOVING IT RESTYLES EVERY LEGACY CARD-GRID
- *   SECTION still in the database (their background jumps from the card box to
- *   the band behind the cards). It cannot be deleted as dead code; retiring it
- *   requires a real data migration first.
- *
- * @param layout the section's `layout` column (only card-grid layouts migrate)
- * @param slots  background slots resolved straight from the DB row
- */
-export function migrateCardGridBackground(
-  layout: string,
-  slots: SectionBackgroundSlots,
-): SectionBackgroundSlots {
-  const needsMigration =
-    CARD_GRID_LAYOUTS.has(layout) &&
-    slots.card_background_type == null &&
-    slots.background_type != null &&
-    slots.background_type !== "default";
-
-  if (!needsMigration) return { ...slots };
-
-  return {
-    ...slots,
-    // Line background moves onto the card box...
-    card_background_type: slots.background_type,
-    card_background_color: slots.background_color,
-    card_background_image: slots.background_image,
-    card_background_image_focal: slots.background_image_focal,
-    card_background_video: slots.background_video,
-    card_gradient_start: slots.gradient_start,
-    card_gradient_end: slots.gradient_end,
-    card_overlay_opacity: slots.overlay_opacity,
-    // ...and the line background becomes default (nothing behind the card, as before).
-    background_type: undefined,
-    background_color: undefined,
-    background_image: undefined,
-    background_image_focal: undefined,
-    background_video: undefined,
-    gradient_start: undefined,
-    gradient_end: undefined,
-    overlay_opacity: undefined,
-  };
-}
-
 export function dbSectionToApp(db: DbSection): Record<string, unknown> {
   const design: Record<string, unknown> = db.design;
   const bgValue = db.bg_value ?? undefined;
@@ -399,7 +341,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_background_image_focal,
     card_background_video,
     card_overlay_opacity,
-  } = migrateCardGridBackground(db.layout, {
+  }: SectionBackgroundSlots = {
     // Section (line) background resolved from bg_type + bg_value.
     background_type: db.bg_type === "default" ? undefined : db.bg_type,
     background_color: db.bg_type === "solid" || db.bg_type === "gradient" ? bgValue : undefined,
@@ -419,7 +361,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_background_image_focal: design["card_background_image_focal"],
     card_background_video: design["card_background_video"],
     card_overlay_opacity: design["card_overlay_opacity"],
-  });
+  };
 
   const candidate: Record<string, unknown> = {
     id: db.id,

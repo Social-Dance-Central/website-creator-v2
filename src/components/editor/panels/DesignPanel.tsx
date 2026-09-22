@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick, PanelBottom } from "lucide-react";
+import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick, PanelTop, PanelBottom } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -28,6 +28,7 @@ import {
   typographySummary,
 } from "@/lib/editor/panel-summaries";
 import { BrandMediaEditor } from "./BrandMediaEditor";
+import { NavbarEditor } from "./NavbarEditor";
 import { COLOR_PRESETS, PRESET_COLOR_KEYS, type ColorPreset } from "@/lib/editor/color-presets";
 import { ColorsEditor } from "./ColorsEditor";
 import { TypographyEditor } from "./TypographyEditor";
@@ -97,6 +98,14 @@ function footbarSummary(page: Page): string {
   return `${bgLabel} · ${paddingLabel}`;
 }
 
+/** e.g. "Sticky · CTA" — the headline navbar choices at a glance. */
+function navbarSummary(page: Page): string {
+  const parts = [page.nav_sticky === false ? "Static" : "Sticky"];
+  if (page.nav_show_cta === true) parts.push("CTA");
+  if (page.nav_show_progress === false) parts.push("no progress");
+  return parts.join(" · ");
+}
+
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   const [pendingPreset, setPendingPreset] = useState<ColorPreset | null>(null);
 
@@ -128,6 +137,10 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         summary={page.logo ? "Logo set" : "No logo"}
       >
         <BrandMediaEditor page={page} storeApi={storeApi} />
+      </PanelGroup>
+
+      <PanelGroup title="Navbar" icon={PanelTop} summary={navbarSummary(page)}>
+        <NavbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
       <PanelGroup title="Colour presets" icon={Paintbrush} summary={presetSummary(page)}>

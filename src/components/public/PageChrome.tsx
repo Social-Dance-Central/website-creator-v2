@@ -31,6 +31,7 @@ import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { NavigationHeader } from "./navigation/NavigationHeader";
+import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
@@ -111,6 +112,7 @@ export function PageChrome({
           primaryColor={toCSS(colors.primary)}
           showHomeNavLink={page.show_home_nav_link === true}
           homeNavLabel={page.home_nav_label}
+          {...buildNavbarProps(page)}
           {...(langSlots.navbarProps ?? {})}
           isPreview={isPreview}
           onPreviewNavigate={onPreviewNavigate}

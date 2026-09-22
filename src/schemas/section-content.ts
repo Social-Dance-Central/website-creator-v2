@@ -73,10 +73,8 @@ export const imageContentSchema = z.object({
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-  // Optional on-click link (mirrors the Button section's link model). Accepts
-  // both legacy ("scroll") and canonical ("scroll-to-section") tokens; cta-link
-  // resolves either. The editor now writes the canonical token.
-  linkType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  // Optional on-click link (mirrors the Button section's link model).
+  linkType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   linkTarget: z.string().optional(),
 }).passthrough();
 
@@ -102,14 +100,10 @@ export const linksContentSchema = z.object({
 
 export const buttonContentSchema = z.object({
   buttonLabel: z.string().optional(),
-  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
-  // normalization to the canonical vocabulary happens in the adapter/renderer.
-  buttonType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
+  buttonType: z.enum(["url", "whatsapp", "scroll-to-section"]).optional(),
   buttonTarget: z.string().optional(),
   buttonAlignment: z.enum(["left", "center", "right"]).optional(),
-  // Superset style + legacy "primary" (maps to "solid" on read). Never rejects
-  // old or new data.
-  buttonStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
+  buttonStyle: z.enum(["solid", "outline", "secondary", "gradient"]).optional(),
   buttonSubtitle: z.string().optional(),
   /** Per-button attention-animation override ("Off / Default / On"); absent =
    *  follow the page's `button_animation_default`. Written by
@@ -316,6 +310,24 @@ export const metadataContentSchema = z.object({
    *  page canonical to a specific URL (e.g. a cross-domain duplicate). Blank falls back
    *  to the derived canonical — see resolveSubPageCanonical in lib/public/subpage-head. */
   canonical_url: z.string().optional(),
+  /** Master opt-in for a per-sub-page floating CTA button. When true, this page
+   *  renders its OWN floating button (from the floating_cta_* fields below) instead
+   *  of the site-wide one, with its own visibility (floating_cta_show) — independent
+   *  of the site `show_floating_cta` / `floating_cta_all_pages` gate. When falsy the
+   *  page inherits the site-wide floating button and gate (unchanged behaviour). */
+  floating_cta_override: z.boolean().optional(),
+  /** Per-page show/hide for the overridden floating button. Defaults to shown when
+   *  the override is on; set false to suppress the floating button on this page only. */
+  floating_cta_show: z.boolean().optional(),
+  /** Overridden floating-button label (translatable — merged per-language via
+   *  getTranslatedPage). Blank falls back to the site floating / main CTA label. */
+  floating_cta_label: z.string().optional(),
+  /** Overridden action type (scroll-to-section / url / whatsapp / …). */
+  floating_cta_type: z.string().optional(),
+  /** Overridden link target (translatable). */
+  floating_cta_target: z.string().optional(),
+  /** Overridden visual style (solid/outline/secondary/gradient). Unset → site default. */
+  floating_cta_style: z.string().optional(),
 }).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());

@@ -6,7 +6,7 @@
   "path": "server/worker/services/job-status.ts",
   "purpose": "Persist export job state, timestamps, result metadata, and errors with visible failures.",
   "confidence": "verified",
-  "reviewed_hash": "5e26f17e92c6",
+  "reviewed_hash": "0233e995a64c",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "updateJobStatus": {
-      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error",
+      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), bounded by a 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open indefinitely; logs the DB error but still rethrows so callers can't falsely believe a status change was persisted.",
       "confidence": "verified"
     }
   },
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="5e26f17e92c6" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="0233e995a64c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getSupabaseServiceClient — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
+- [fn] updateJobStatus (exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), bounded by a 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open indefinitely; logs the DB error but still rethrows so callers can't falsely believe a status change was persisted. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,6 +88,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Generating/pushing set start time; done/failed set completion time. Clear stale errors when advancing successfully. Database failures reject instead of falsely acknowledging status changes.
+- The `export_jobs` update chains `.abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))` (30s), the same ceiling used by `server/collab/document-persistence.ts` and `server/worker/jobs/generate-export.ts`'s own data-plane calls, so a stalled write can't hold a caller's pg-boss job slot open indefinitely.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -219,8 +219,8 @@ describe("dbSectionToApp", () => {
 // Card-background migration (read-time shim in dbSectionToApp)
 // ---------------------------------------------------------------------------
 
-describe("dbSectionToApp card-grid background migration", () => {
-  it("moves an in-line card-grid image background into the card slot", () => {
+describe("dbSectionToApp card-grid background (line bg and card bg are independent)", () => {
+  it("reads a card-grid image line background as a line background (no card-slot move)", () => {
     const db = makeDbSection({
       layout: "card-third",
       bg_type: "image",
@@ -228,41 +228,37 @@ describe("dbSectionToApp card-grid background migration", () => {
       design: { overlay_opacity: 30 },
     });
     const app = dbSectionToApp(db);
-    // Card background now holds the migrated values...
-    expect(app.card_background_type).toBe("image");
-    expect(app.card_background_image).toBe("https://bg.example/img.jpg");
-    expect(app.card_overlay_opacity).toBe(30);
-    // ...and the line background is reset to default.
-    expect(app.background_type).toBeUndefined();
-    expect(app.background_image).toBeUndefined();
-    expect(app.overlay_opacity).toBeUndefined();
+    // The line background is read as a line background, not moved onto the card.
+    expect(app.background_type).toBe("image");
+    expect(app.background_image).toBe("https://bg.example/img.jpg");
+    expect(app.overlay_opacity).toBe(30);
+    expect(app.card_background_type).toBeUndefined();
   });
 
-  it("moves a solid card-grid background (color) into the card slot", () => {
+  it("reads a solid card-grid line background as a line background", () => {
     const db = makeDbSection({
       layout: "card-half",
       bg_type: "solid",
       bg_value: "#abcdef",
     });
     const app = dbSectionToApp(db);
-    expect(app.card_background_type).toBe("solid");
-    expect(app.card_background_color).toBe("#abcdef");
-    expect(app.background_type).toBeUndefined();
-    expect(app.background_color).toBeUndefined();
+    expect(app.background_type).toBe("solid");
+    expect(app.background_color).toBe("#abcdef");
+    expect(app.card_background_type).toBeUndefined();
   });
 
-  it("is idempotent: a section already migrated is left unchanged", () => {
+  it("reads the card background from the design jsonb alongside a line background", () => {
     const db = makeDbSection({
       layout: "card-third",
       bg_type: "solid",
-      bg_value: "#111111", // stale line value should be honored as the line band now
+      bg_value: "#111111",
       design: { card_background_type: "image", card_background_image: "https://c.img" },
     });
     const app = dbSectionToApp(db);
-    // Existing card background is preserved (not overwritten by the line bg).
+    // Card background comes straight from the design jsonb...
     expect(app.card_background_type).toBe("image");
     expect(app.card_background_image).toBe("https://c.img");
-    // The line background survives because migration already ran.
+    // ...and the line background comes from bg_type/bg_value, independently.
     expect(app.background_type).toBe("solid");
     expect(app.background_color).toBe("#111111");
   });

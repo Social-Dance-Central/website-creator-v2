@@ -34,30 +34,41 @@ USER node
 EXPOSE 8080
 CMD ["node", "server.js"]
 `;
-export const EXPORT_RAILWAY_TOML = `[build]
-builder = "DOCKERFILE"
-dockerfilePath = "Dockerfile"
-[deploy]
-startCommand = "node server.js"
-healthcheckPath = "/"
-`;
+// Railway Infrastructure-as-Code for the exported site. Replaces the deprecated
+// Config-as-Code `railway.toml` (+ vestigial `railpack.json`), which Railway stops
+// reading at the 2026-12-01 cutoff. Written to `.railway/railway.ts` in the export.
+//
+// This is a STATIC definition — no per-customer values. The GitHub source and any
+// custom domains stay DASHBOARD-managed (customer projects are connected by hand;
+// nothing in the pipeline runs `railway config apply`), so `source` is intentionally
+// omitted (it is optional in `railway/iac`). Build correctness does NOT depend on this
+// file being applied: Railway auto-detects the root `Dockerfile` as the builder and its
+// `CMD ["node", "server.js"]` is the start command, so the site builds even with no
+// config file present. Applying this file (from the export repo root:
+// `npm install railway && railway config apply`) additionally pins the healthcheck and
+// preserves the operator-set canonical-host env — it is the forward-compatible
+// replacement an operator adopts per project.
+export const EXPORT_RAILWAY_IAC = `import { defineRailway, preserve, project, service } from "railway/iac";
 
-export const RAILPACK_JSON = JSON.stringify(
-  {
-    $schema: "https://schema.railpack.com",
-    provider: "node",
-    packages: {
-      node: "24",
+// Infrastructure-as-Code for this exported site (replaces the deprecated railway.toml
+// Config-as-Code, which Railway stops reading 2026-12-01). Railway auto-detects the
+// root Dockerfile as the builder (its CMD \`node server.js\` is the start command), so
+// the build works even before this file is applied. Source repo + custom domains stay
+// DASHBOARD-managed. To adopt this file as the source of truth run, from the repo root:
+//   npm install railway && railway config apply
+export default defineRailway(() => {
+  const web = service("web", {
+    healthcheck: "/",
+    env: {
+      // Operator-set canonical-host redirect overrides — preserved on apply.
+      CANONICAL_HOST: preserve(),
+      CANONICAL_HOST_EXCLUDE: preserve(),
     },
-    steps: {
-      build: {
-        commands: ["npm run build", "npm prune --omit=dev"],
-      },
-    },
-  },
-  null,
-  2,
-);
+  });
+
+  return project("exported-site", { resources: [web] });
+});
+`;
 
 export const VITE_CONFIG = `import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -697,16 +708,27 @@ export function generateSitemapXml(
     siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
   );
 
+  const emptyUrlset = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>
+`;
+
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
     getLogger().warn(
       "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-</urlset>
-`;
+    return emptyUrlset;
+  }
+
+  // Site-wide noindex (SEO panel's global index toggle, off) — route-head.ts
+  // already bakes <meta name="robots" content="noindex"> into every route when
+  // this is set, so advertising URLs here would trip Google Search Console's
+  // "Submitted URL marked noindex" warning. Mirrors generateRobotsTxt's
+  // `Disallow: /` and generateLlmsTxt's H1-only form below.
+  if (pageData.robots_index === false) {
+    return emptyUrlset;
   }
 
   const urls: Array<{ loc: string; priority: string }> = [];
@@ -745,6 +767,15 @@ export function generateRobotsTxt(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string } = {},
 ): string {
+  // Site-wide noindex (SEO panel's global index toggle, off) — discourage
+  // crawling entirely and omit the Sitemap line: pointing crawlers at a
+  // (now-empty, see generateSitemapXml) sitemap.xml still invites them to
+  // fetch it for nothing. Checked before domain resolution since it applies
+  // regardless of whether a canonical_url is configured.
+  if (pageData.robots_index === false) {
+    return `User-agent: *\nDisallow: /\n`;
+  }
+
   const domain = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
   );
@@ -793,6 +824,18 @@ export function generateLlmsTxt(
   // generateIndexHtml's siteConfig.canonicalUrl ?? pageData.canonical_url precedence.
   const domain = normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined));
   const home = domain || "/";
+
+  // Site-wide noindex (SEO panel's global index toggle, off) — suppress the
+  // Pages/Blog link lists so LLM crawlers aren't handed URLs the site owner
+  // opted out of indexing. Mirrors generateSitemapXml's empty urlset and
+  // generateRobotsTxt's `Disallow: /`. Keep the H1 (+ description, if any) so
+  // llms.txt stays a valid non-empty Markdown doc for Lighthouse's
+  // agentic-browsing audit.
+  if (pageData.robots_index === false) {
+    const lines: string[] = [`# ${title}`];
+    if (description) lines.push("", `> ${description}`);
+    return lines.join("\n") + "\n";
+  }
 
   const lines: string[] = [`# ${title}`, ""];
   if (description) lines.push(`> ${description}`, "");

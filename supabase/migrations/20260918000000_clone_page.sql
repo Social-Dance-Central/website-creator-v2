@@ -19,8 +19,8 @@
 -- (clone_page_remap_ids). Media URLs embed the *page* id, not section ids, so
 -- they are correctly left shared with the source.
 --
--- Idempotent: safe to re-run. APPLY MANUALLY (supabase db push or the SQL editor)
--- against the project — migrations do NOT auto-apply on deploy.
+-- Idempotent: safe to re-run. Migrations auto-apply on deploy via the Supabase GitHub
+-- integration (watches supabase/migrations/); no manual apply step. See supabase/README.md.
 BEGIN;
 
 -- 1. Pure helper: fold a text-replace of every old->new id over a jsonb document.

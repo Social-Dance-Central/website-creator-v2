@@ -28,6 +28,13 @@ export const SDC_DEFAULTS = {
     footerBg: "220 13% 18%",      // Dark gray #1F2937
     nav: "0 0% 100%",             // Nav background — white by default
     navText: "0 0% 20%",          // Nav text — defaults to main text
+    // Navbar personalisation colours. These are final fallbacks only — each token's
+    // registry `fb` chain resolves to primary / nav / navText first, so untouched
+    // pages keep tracking the theme exactly as before.
+    navHover: "0 0% 20%",         // Link hover — defaults to nav text
+    navCta: "222 90% 53%",        // CTA — defaults to primary
+    navCtaText: "0 0% 100%",      // CTA text — defaults to nav background (white)
+    navProgress: "222 90% 53%",   // Progress bar — defaults to primary
     glow: "222 90% 53%",          // Energy Blue (same as primary)
   },
 } as const;

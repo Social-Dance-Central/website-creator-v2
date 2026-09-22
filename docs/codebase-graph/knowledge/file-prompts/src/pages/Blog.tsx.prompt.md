@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Load the full adapted page and articles, rendering its editable blog landing or the native index with visible load errors.",
   "confidence": "verified",
-  "reviewed_hash": "ba0b124234ef",
+  "reviewed_hash": "abd3122bab9d",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="ba0b124234ef" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" blast_radius="medium" current_hash="abd3122bab9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
+- -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
@@ -60,6 +61,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
+- -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
