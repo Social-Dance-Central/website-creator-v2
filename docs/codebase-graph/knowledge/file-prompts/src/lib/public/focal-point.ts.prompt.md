@@ -61,6 +61,7 @@ A focal point is a normalized `{x,y}` in 0-1 with the origin at the image's top-
 - <- src/components/public/BackgroundMedia.tsx::BackgroundImageLayer (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 - <- src/components/editor/shared/FocalPointPicker.tsx (imports, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)

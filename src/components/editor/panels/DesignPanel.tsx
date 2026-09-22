@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick, PanelTop } from "lucide-react";
+import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick, PanelTop, PanelBottom } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -35,6 +35,7 @@ import { TypographyEditor } from "./TypographyEditor";
 import { AnimationEditor } from "./AnimationEditor";
 import { EffectsEditor } from "./EffectsEditor";
 import { ButtonEffectsEditor } from "./ButtonEffectsEditor";
+import { FootbarEditor } from "./FootbarEditor";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -86,6 +87,15 @@ function cardEffectSummary(page: Page): string {
 function buttonStyleSummary(page: Page): string {
   const style = page.button_style ?? "solid";
   return style.charAt(0).toUpperCase() + style.slice(1);
+}
+
+/** e.g. "Solid · Large" — footer background type + vertical padding (mirrors FootbarEditor). */
+function footbarSummary(page: Page): string {
+  const bgType = page.footer_bg_type ?? "solid";
+  const bgLabel = bgType.charAt(0).toUpperCase() + bgType.slice(1);
+  const padding = page.footer_padding_y ?? "large";
+  const paddingLabel = padding.charAt(0).toUpperCase() + padding.slice(1);
+  return `${bgLabel} · ${paddingLabel}`;
 }
 
 /** e.g. "Sticky · CTA" — the headline navbar choices at a glance. */
@@ -208,6 +218,10 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
 
       <PanelGroup title="Button effects" icon={MousePointerClick} summary={buttonStyleSummary(page)}>
         <ButtonEffectsEditor page={page} storeApi={storeApi} />
+      </PanelGroup>
+
+      <PanelGroup title="Footbar" icon={PanelBottom} summary={footbarSummary(page)}>
+        <FootbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
     </PanelList>
 
