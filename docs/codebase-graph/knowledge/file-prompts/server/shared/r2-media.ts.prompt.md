@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Manage authorized media storage, safe remote migration, sanitized SVG writes, and CDN maintenance.",
   "confidence": "verified",
-  "reviewed_hash": "53b998c96a0a",
+  "reviewed_hash": "d4ad9d732e4a",
   "symbols": {
     "acquireR2Slot": {
       "purpose": "Acquire one process-wide R2 in-flight slot: resolve immediately when under R2_MAX_INFLIGHT, else queue a waiter resolved on a later release.",
@@ -25,11 +25,15 @@
       "confidence": "verified"
     },
     "getMediaObject": {
-      "purpose": "Download an R2 object into memory as a Buffer plus optional content-type.",
+      "purpose": "Download an R2 object into memory as a Buffer plus optional content-type; an optional maxBytes ceiling rejects with MediaObjectTooLargeError on either the declared ContentLength (checked before draining the body) or the actual buffered length.",
       "confidence": "verified"
     },
     "getMediaObjectStream": {
       "purpose": "Download an R2 object as a Node Readable (no in-memory Buffer) plus optional content-type and content-length; used by the transcode job to stream to disk.",
+      "confidence": "verified"
+    },
+    "headMediaObject": {
+      "purpose": "HEAD a media object and return its ContentLength/ContentType without downloading the body; used as a pre-flight size guard ahead of a buffering GET. Unlike mediaObjectExists, a missing object or transient error propagates rather than mapping to false.",
       "confidence": "verified"
     },
     "isR2MediaConfigured": {
@@ -42,6 +46,10 @@
     },
     "mediaKeyFromPublicUrl": {
       "purpose": "Extract the R2 object key from a public media URL, returning null for non-R2 URLs.",
+      "confidence": "verified"
+    },
+    "MediaObjectTooLargeError": {
+      "purpose": "Error thrown by getMediaObject (and used by callers of headMediaObject) when an object's size exceeds a caller-supplied maxBytes ceiling; a distinct type so an oversized object (permanent, must not be retried) can be told apart from a transient R2 error.",
       "confidence": "verified"
     },
     "mediaPublicUrlForKey": {
@@ -87,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="53b998c96a0a" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" blast_radius="high" current_hash="d4ad9d732e4a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,7 +119,9 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - [fn] migrateUrlsToR2 (exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
 - [fn] mediaPublicUrlForKey (exported) — Construct the public CDN URL for a given R2 object key. [verified]
 - [fn] mediaKeyFromPublicUrl (exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
-- [fn] getMediaObject (exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
+- [class] MediaObjectTooLargeError (exported) — Error thrown by getMediaObject (and used by callers of headMediaObject) when an object's size exceeds a caller-supplied maxBytes ceiling; a distinct type so an oversized object (permanent, must not be retried) can be told apart from a transient R2 error. [verified]
+- [fn] headMediaObject (exported) — HEAD a media object and return its ContentLength/ContentType without downloading the body; used as a pre-flight size guard ahead of a buffering GET. Unlike mediaObjectExists, a missing object or transient error propagates rather than mapping to false. [verified]
+- [fn] getMediaObject (exported) — Download an R2 object into memory as a Buffer plus optional content-type; an optional maxBytes ceiling rejects with MediaObjectTooLargeError on either the declared ContentLength (checked before draining the body) or the actual buffered length. [verified]
 - [fn] getMediaObjectStream (exported) — Download an R2 object as a Node Readable (no in-memory Buffer) plus optional content-type and content-length; used by the transcode job to stream to disk. [verified]
 - [fn] mediaObjectExists (exported) — True when an object exists at `key`. [docstring]
 - [fn] putMediaObject (exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
@@ -183,7 +193,8 @@ Reads env vars at module-load time into module-level consts, sourced from `share
 - Migration writes under `mediaUploadPathForPage(pageId)` from `server/shared/media-keys.ts`; keep every `pages/{pageId}/…` string derived from that module so the tenant prefix cannot drift.
 - `generateMediaUploadUrl(path, …)` takes a path WITHOUT a trailing slash and appends `/{uuid}-{filename}` itself.
 - Only `ContentType` may be bound on the presigned PutObjectCommand: every signed header must be replayed exactly by the browser PUT, which sends only `Content-Type`.
-- All object-level reads/writes (`getMediaObject`, `mediaObjectExists`, `putMediaObject`) dispatch through `withR2Slot`, a process-wide semaphore capped at `R2_MAX_INFLIGHT` (default 48) held BELOW the client's `maxSockets` (64, r2-client.ts). This must stay below the pool: smithy's `connectionTimeout` starts when a request is queued in the https.Agent, so an ungated caller that exhausts the pool trips a bogus "did not establish a connection" timeout on socket acquisition. The streaming/list/delete helpers are intentionally ungated and rely on that headroom.
+- All object-level reads/writes (`getMediaObject`, `headMediaObject`, `mediaObjectExists`, `putMediaObject`) dispatch through `withR2Slot`, a process-wide semaphore capped at `R2_MAX_INFLIGHT` (default 48) held BELOW the client's `maxSockets` (64, r2-client.ts). This must stay below the pool: smithy's `connectionTimeout` starts when a request is queued in the https.Agent, so an ungated caller that exhausts the pool trips a bogus "did not establish a connection" timeout on socket acquisition. The streaming/list/delete helpers are intentionally ungated and rely on that headroom.
+- `getMediaObject`'s optional `maxBytes` guard is defense-in-depth, not primary: it checks the declared `ContentLength` before draining the body (fail-fast) AND re-checks the actual buffered length after (belt-and-suspenders, since `ContentLength` can be absent or lie). Callers doing their own pre-flight sizing (e.g. `generate-image-variants.ts`'s `headMediaObject` check) still pass `maxBytes` here rather than relying solely on the HEAD, since the object can grow between the HEAD and the GET.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

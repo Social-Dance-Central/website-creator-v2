@@ -6,10 +6,10 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Authorize and enqueue export jobs and expose owner-scoped status polling.",
   "confidence": "verified",
-  "reviewed_hash": "1c0515d291fa",
+  "reviewed_hash": "262f540c98be",
   "symbols": {
     "GET /api/v1/exports/:id": {
-      "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
+      "purpose": "Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error. A row still `queued` more than STUCK_QUEUED_TIMEOUT_MS (5min) after created_at is conditionally aged out to `failed` (update guarded by .eq(\"status\",\"queued\") so a job that legitimately started between the SELECT and this UPDATE isn't clobbered) so an L1-class web-crash-between-insert-and-enqueue row can't poll forever.",
       "confidence": "verified"
     },
     "POST /api/v1/exports": {
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="1c0515d291fa" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" blast_radius="medium" current_hash="262f540c98be" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -96,7 +96,7 @@
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
 - POST /api/v1/exports — Create export job: requireAuth → exportLimiter → authorizeOwnership (shared user_can_edit_page gate) → validated(createExportSchema) → insert export_jobs row at INITIAL_JOB_STATUS → enqueue pg-boss generate-export job → best-effort/non-fatal enqueue a generate-image-variants(nearLossless:true) job for the page's logo (hero_content.logo → R2 key); returns 202 {jobId, hasTargetRepo}
-- GET /api/v1/exports/:id — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- GET /api/v1/exports/:id — Poll export job status: requireAuth → reject a non-uuid id with 404 → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error. A row still `queued` more than STUCK_QUEUED_TIMEOUT_MS (5min) after created_at is conditionally aged out to `failed` (update guarded by .eq("status","queued") so a job that legitimately started between the SELECT and this UPDATE isn't clobbered) so an L1-class web-crash-between-insert-and-enqueue row can't poll forever.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -110,6 +110,7 @@
 - Success shapes are fixed: 202 `{ jobId, hasTargetRepo }` and the `id/status/result/error/updated_at` polling body. `hasTargetRepo` tells the client whether `generated` is intermediate or terminal.
 - Enqueues via `QUEUES.generateExport` (server/shared/queue-policy.ts), not the `"generate-export"` string literal — import `QUEUES` rather than re-declaring queue name strings.
 - After enqueuing generate-export, the handler best-effort enqueues a `QUEUES.generateImageVariants` job with `nearLossless: true` for the page's logo (from `hero_content.logo`, resolved via `mediaKeyFromPublicUrl`, raster keys only). This is the ONLY producer of near-lossless logo variants; the general image-variant paths omit them. It is wrapped so a queue failure NEVER fails the publish, and the worker's `authorizeMediaJob` still gates the job (non-page-scoped/foreign logos are safely dropped).
+- `GET /exports/:id` age-out (L1 audit fix): if the web process dies between the `export_jobs` INSERT commit and `enqueue()` resolving in the POST handler, no pg-boss job is ever created and the row stays `queued` forever with nothing to reconcile it. On poll, a `queued` row older than `STUCK_QUEUED_TIMEOUT_MS` (5 minutes, measured from `created_at`) is flipped to `failed` with `STUCK_QUEUED_MESSAGE`. The UPDATE is conditioned on `status = 'queued'` and checked via `.select("id").maybeSingle()` so a job that legitimately transitions between the SELECT and this UPDATE (0 rows matched) is left alone and the freshly-read `data` is reported instead — never clobber a real in-flight/terminal status.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

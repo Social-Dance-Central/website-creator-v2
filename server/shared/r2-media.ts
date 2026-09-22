@@ -378,9 +378,65 @@ export function mediaKeyFromPublicUrl(url: string): string | null {
 
 // ── Get / overwrite a single object ──────────────────────────────────────────
 
-/** Download a media object into memory. */
+/**
+ * Thrown by {@link getMediaObject} when a fetched object exceeds the caller's
+ * `maxBytes` ceiling. A distinct type (mirroring the byte-cap message style of
+ * {@link migrateUrlsToR2}) so callers can tell an oversized object — a PERMANENT
+ * condition that must never be retried — apart from a transient R2 error.
+ */
+export class MediaObjectTooLargeError extends Error {
+  readonly key: string;
+  readonly size: number;
+  readonly maxBytes: number;
+  constructor(key: string, size: number, maxBytes: number) {
+    super(
+      `R2 object ${key} is ${(size / 1024 / 1024).toFixed(1)}MB, exceeding the ` +
+        `${(maxBytes / 1024 / 1024).toFixed(1)}MB limit`,
+    );
+    this.name = "MediaObjectTooLargeError";
+    this.key = key;
+    this.size = size;
+    this.maxBytes = maxBytes;
+  }
+}
+
+/**
+ * HEAD a media object and return its stored size (`ContentLength`) and content
+ * type WITHOUT downloading the body. Used as a pre-flight size guard before a
+ * buffering GET (see the image-variant job). Unlike {@link mediaObjectExists}
+ * (which maps a 404 → `false`), a missing object / transient error propagates
+ * here so callers can decide how to treat it. Dispatches through the same
+ * concurrency slot as the other single-object ops.
+ */
+export async function headMediaObject(
+  key: string,
+): Promise<{ contentLength?: number; contentType?: string }> {
+  const s3 = getClient();
+  return withR2Slot(async () => {
+    const response = await s3.send(
+      new HeadObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+    );
+    return {
+      contentLength: response.ContentLength,
+      contentType: response.ContentType,
+    };
+  });
+}
+
+/**
+ * Download a media object into memory.
+ *
+ * @param key      Object key to fetch.
+ * @param maxBytes Optional ceiling on the object size. When set, the fetch
+ *   rejects with {@link MediaObjectTooLargeError} if either the response's
+ *   declared `ContentLength` (checked before the body is drained) or the actual
+ *   buffered length exceeds it — a defence-in-depth guard against an oversized
+ *   upload OOM-ing a buffering caller. Omitting it preserves the prior
+ *   unbounded behaviour for existing callers.
+ */
 export async function getMediaObject(
   key: string,
+  maxBytes?: number,
 ): Promise<{ body: Buffer; contentType?: string }> {
   const s3 = getClient();
   // Hold the slot across BOTH send() and the body drain: the socket stays busy
@@ -392,8 +448,20 @@ export async function getMediaObject(
     if (!response.Body) {
       throw new Error(`R2 object has no body: ${key}`);
     }
+    // Fail fast on a declared ContentLength before draining the body into RAM.
+    if (
+      maxBytes !== undefined &&
+      typeof response.ContentLength === "number" &&
+      response.ContentLength > maxBytes
+    ) {
+      throw new MediaObjectTooLargeError(key, response.ContentLength, maxBytes);
+    }
     // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
     const bytes = await response.Body.transformToByteArray();
+    // Belt-and-suspenders: a lying/absent ContentLength still can't overrun RAM.
+    if (maxBytes !== undefined && bytes.byteLength > maxBytes) {
+      throw new MediaObjectTooLargeError(key, bytes.byteLength, maxBytes);
+    }
     return {
       body: Buffer.from(bytes),
       contentType: response.ContentType,

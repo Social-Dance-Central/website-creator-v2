@@ -98,8 +98,10 @@ import {
   deleteMediaObjects,
   checkR2Connection,
   getMediaObject,
+  headMediaObject,
   mediaObjectExists,
   putMediaObject,
+  MediaObjectTooLargeError,
 } from "../r2-media.js";
 
 beforeEach(() => {
@@ -531,5 +533,89 @@ describe("R2 concurrency gate", () => {
       Bucket: "test-bucket",
       Key: "pages/p/img.jpg",
     });
+  });
+});
+
+// ── headMediaObject ───────────────────────────────────────────────────────────
+
+describe("headMediaObject", () => {
+  it("returns the object's ContentLength and ContentType via a HEAD request", async () => {
+    s3SendMock.mockResolvedValueOnce({ ContentLength: 12345, ContentType: "image/png" });
+
+    const head = await headMediaObject("pages/p/img.png");
+
+    expect(head.contentLength).toBe(12345);
+    expect(head.contentType).toBe("image/png");
+    expect(s3SendMock).toHaveBeenCalledWith({
+      _cmd: "HeadObject",
+      Bucket: "test-bucket",
+      Key: "pages/p/img.png",
+    });
+  });
+
+  it("propagates a missing-object error (unlike mediaObjectExists's 404→false)", async () => {
+    s3SendMock.mockRejectedValueOnce(
+      Object.assign(new Error("not found"), {
+        name: "NotFound",
+        $metadata: { httpStatusCode: 404 },
+      }),
+    );
+
+    await expect(headMediaObject("pages/p/gone.png")).rejects.toThrow("not found");
+  });
+});
+
+// ── getMediaObject maxBytes ceiling ───────────────────────────────────────────
+
+describe("getMediaObject maxBytes", () => {
+  it("rejects with MediaObjectTooLargeError when the declared ContentLength exceeds maxBytes (before draining the body)", async () => {
+    const transformToByteArray = vi.fn();
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray },
+      ContentLength: 100,
+      ContentType: "image/jpeg",
+    });
+
+    await expect(getMediaObject("pages/p/big.jpg", 10)).rejects.toBeInstanceOf(
+      MediaObjectTooLargeError,
+    );
+    // The body must NOT be drained into RAM once the declared size is over cap.
+    expect(transformToByteArray).not.toHaveBeenCalled();
+  });
+
+  it("rejects when the buffered length exceeds maxBytes even if ContentLength is absent", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: {
+        transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3, 4, 5])),
+      },
+      // No ContentLength (R2 can omit it) — the post-drain check must still trip.
+      ContentType: "image/jpeg",
+    });
+
+    await expect(getMediaObject("pages/p/big.jpg", 3)).rejects.toBeInstanceOf(
+      MediaObjectTooLargeError,
+    );
+  });
+
+  it("returns the object normally when within maxBytes", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+      ContentLength: 3,
+      ContentType: "image/jpeg",
+    });
+
+    const { body } = await getMediaObject("pages/p/ok.jpg", 1024);
+    expect(Array.from(body)).toEqual([1, 2, 3]);
+  });
+
+  it("stays unbounded (no size check) when maxBytes is omitted", async () => {
+    s3SendMock.mockResolvedValueOnce({
+      Body: { transformToByteArray: () => Promise.resolve(new Uint8Array([1, 2, 3])) },
+      ContentLength: 999_999_999,
+      ContentType: "image/jpeg",
+    });
+
+    const { body } = await getMediaObject("pages/p/huge-but-allowed.jpg");
+    expect(Array.from(body)).toEqual([1, 2, 3]);
   });
 });
