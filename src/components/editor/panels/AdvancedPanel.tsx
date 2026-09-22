@@ -1,6 +1,6 @@
 /**
  * @file AdvancedPanel.tsx
- * @description Advanced tab panel (admin-only): full-page v1 import, GitHub,
+ * @description Advanced tab panel (admin-only): full-page import, GitHub,
  * Cookie consent, Media, Export placeholder.
  *
  * Responsibility split: this file only wires hooks (state + handlers) from

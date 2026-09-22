@@ -14,8 +14,8 @@
 -- EXECUTE grants, SECURITY DEFINER, and search_path; grants re-asserted at the tail to match the
 -- original migration.
 --
--- Idempotent: safe to re-run. APPLY MANUALLY (supabase db push or the SQL editor) against the
--- project — migrations do NOT auto-apply on deploy.
+-- Idempotent: safe to re-run. Migrations auto-apply on deploy via the Supabase GitHub
+-- integration (watches supabase/migrations/); no manual apply step. See supabase/README.md.
 BEGIN;
 
 CREATE OR REPLACE FUNCTION public.clone_page(p_source_page_id uuid)

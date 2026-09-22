@@ -117,9 +117,46 @@ export type SerializePageOperation = <T>(pageId: string, operation: () => Promis
 export type ReadinessFn = () => Promise<void>;
 
 /** Bounded persistence retries before Hocuspocus is told the store failed. */
-const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
+export const DEFAULT_PERSIST_RETRY_DELAYS_MS = [250, 1_000] as const;
 const DEFAULT_RECOVERY_RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 const DEFAULT_OPERATION_TIMEOUT_MS = 30_000;
+
+/**
+ * Worst-case wall-clock a single onStoreDocument persist may consume before it
+ * either succeeds or exhausts its retries and rejects. Every attempt can burn a
+ * full operationTimeoutMs, and between attempts we sleep the retry delays:
+ *
+ *   attempts        = retryDelays.length + 1
+ *   worst-case time = operationTimeoutMs * attempts + sum(retryDelays)
+ *
+ * Graceful shutdown must OUTLAST this — see deriveShutdownDurabilityTimeoutMs.
+ */
+export function worstCasePersistBudgetMs(
+  operationTimeoutMs: number,
+  retryDelaysMs: readonly number[] = DEFAULT_PERSIST_RETRY_DELAYS_MS,
+): number {
+  const attempts = retryDelaysMs.length + 1;
+  const retrySleepMs = retryDelaysMs.reduce((sum, delay) => sum + delay, 0);
+  return operationTimeoutMs * attempts + retrySleepMs;
+}
+
+/** Headroom over the worst-case persist so shutdown never races the final attempt. */
+export const SHUTDOWN_DURABILITY_MARGIN_MS = 5_000;
+
+/**
+ * Derive the graceful-shutdown durability budget from the persist budget so the
+ * two can never drift apart.
+ *
+ * INVARIANT: shutdown must outlast a full persist + retry sequence in
+ * onStoreDocument. If it does not, server.destroy() is force-timed-out mid-write
+ * and the in-flight edit is lost on redeploy during a DB slowdown (audit H2).
+ */
+export function deriveShutdownDurabilityTimeoutMs(
+  operationTimeoutMs: number,
+  retryDelaysMs: readonly number[] = DEFAULT_PERSIST_RETRY_DELAYS_MS,
+): number {
+  return worstCasePersistBudgetMs(operationTimeoutMs, retryDelaysMs) + SHUTDOWN_DURABILITY_MARGIN_MS;
+}
 export const DEFAULT_MAX_WEBSOCKET_PAYLOAD_BYTES = 16 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_KEYS = 10_000;
@@ -161,13 +198,16 @@ export function createFixedWindowRateLimiter(options: {
       }
       if (!entry) {
         if (entries.size >= maxKeys) {
+          // Reclaim only EXPIRED buckets. Evicting a still-in-window bucket to
+          // admit a new key would hand the evicted key a fresh quota, softening
+          // the limiter under a >maxKeys-distinct-key flood (audit L2). If every
+          // bucket is live, REJECT the new key instead — the memory bound holds
+          // and no in-window bucket is reset.
           for (const [candidate, value] of entries) {
             if (value.resetsAt <= checkedAt) entries.delete(candidate);
           }
-          while (entries.size >= maxKeys) {
-            const oldest = entries.keys().next().value;
-            if (!oldest) break;
-            entries.delete(oldest);
+          if (entries.size >= maxKeys) {
+            return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1_000)) };
           }
         }
         entry = { count: 0, resetsAt: checkedAt + windowMs };
@@ -563,12 +603,44 @@ export function makeOnAuthenticate(deps: {
   };
 }
 
-/** Bound authenticated websocket joins per user/page before a room is allocated. */
+/**
+ * Derive a rate-limit key from an inbound connection/request's client IP.
+ *
+ * Railway overwrites X-Real-IP at its edge, so trust it ONLY when the platform
+ * marker confirms that runtime; local/direct deployments use the socket peer and
+ * cannot spoof their way into a fresh quota. Falls back to a single shared
+ * "unknown" bucket when no IP can be derived, so even undeliverable-IP traffic
+ * stays collectively bounded. Used by the HTTP flush/session paths
+ * (`makeOnRequest`); the websocket connect path is throttled per authenticated
+ * user, not per IP (see makeRateLimitedAuthorize).
+ */
+export function deriveClientKey(
+  request: Pick<IncomingMessage, "headers" | "socket"> | undefined,
+  trustRailwayProxy: boolean,
+): string {
+  const railwayIpHeader = request?.headers["x-real-ip"];
+  const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
+  if (trustRailwayProxy && isIP(railwayIp)) return railwayIp;
+  return request?.socket.remoteAddress ?? "unknown";
+}
+
+/**
+ * Bound authenticated websocket joins per user/page before a room is allocated.
+ *
+ * Keyed by the authenticated `${userId}:${pageId}` so it throttles a genuine
+ * per-user reconnect storm without punishing unrelated users.
+ *
+ * NOTE: a pre-auth, IP-keyed connect throttle was tried (H2) but reverted — behind
+ * the Cloudflare→Railway proxy chain `X-Real-IP` is the shared Cloudflare edge IP,
+ * so every user collapsed into one bucket and legitimate collab connects were
+ * rejected (editor showed "Failed to load page"). Re-add unauthenticated-flood
+ * protection at the edge (Cloudflare WS rate limiting), where the per-IP key is real.
+ */
 export function makeRateLimitedAuthorize(
   authorize: AuthorizeFn,
   limiter: CollabRateLimiter,
 ): AuthorizeFn {
-  return async (payload) => {
+  return async (payload: { token: string; documentName: string; request?: IncomingMessage }) => {
     const context = await authorize(payload);
     const decision = limiter.consume(`${context.userId}:${context.pageId}`);
     if (decision.allowed) return context;
@@ -1275,11 +1347,7 @@ export function makeOnRequest(deps: {
     // Railway overwrites X-Real-IP at its edge. Trust it only when the platform
     // marker confirms that runtime; local/direct deployments use the socket
     // peer and cannot spoof their way into a fresh quota.
-    const railwayIpHeader = request.headers["x-real-ip"];
-    const railwayIp = typeof railwayIpHeader === "string" ? railwayIpHeader.trim() : "";
-    const clientKey = trustRailwayProxy && isIP(railwayIp)
-      ? railwayIp
-      : request.socket.remoteAddress ?? "unknown";
+    const clientKey = deriveClientKey(request, trustRailwayProxy);
     const rateLimit = (isSession ? rateLimiters.session : rateLimiters.flush)
       .consume(clientKey);
     if (!rateLimit.allowed) {
@@ -1490,7 +1558,10 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
     operationTimeoutMs,
   });
   const rateLimiters = createCollabRateLimiters();
-  const rateLimitedAuthorize = makeRateLimitedAuthorize(authorize, rateLimiters.socketConnections);
+  const rateLimitedAuthorize = makeRateLimitedAuthorize(
+    authorize,
+    rateLimiters.socketConnections,
+  );
   const reauthorizeMs = options.reauthorizeMs ?? 5_000;
   const reauthorize = makeBeforeHandleMessage({
     client,

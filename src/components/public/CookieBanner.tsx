@@ -26,6 +26,7 @@ import {
 } from "@/lib/cookie-consent";
 import { isMetaPixelConfigured, applyMetaPixelConsent } from "@/lib/meta-pixel";
 import { isGoogleTagsConfigured, applyGoogleTagsConsent } from "@/lib/google-tags";
+import { initWhatsappLinkTracking } from "@/lib/public/whatsapp-link-tracker";
 
 interface CookieBannerProps {
   effectiveColorPrimary: string;
@@ -75,6 +76,11 @@ export function CookieBanner({
   const acceptAll = useCallback(() => { decide(true, true); }, [decide]);
   // Escape / "Necessary only" declines both — a safe, recorded reject that stops the re-prompt.
   const necessaryOnly = useCallback(() => { decide(false, false); }, [decide]);
+
+  // Install the global hand-written-`wa.me` link tracker on every public surface (this
+  // banner mounts on landing pages via PageChrome and directly on Blog/BlogPost). It is
+  // idempotent and consent-safe, so it runs independent of whether a tag is configured.
+  useEffect(() => { initWhatsappLinkTracking(); }, []);
 
   useEffect(() => {
     // Only meaningful on the exported site (a tracker is present). Reconcile any existing

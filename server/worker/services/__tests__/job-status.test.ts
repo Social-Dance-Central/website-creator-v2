@@ -70,4 +70,26 @@ describe("updateJobStatus", () => {
     await expect(updateJobStatus("job-4", "queued")).rejects.toThrow();
     expect(createClientMock).not.toHaveBeenCalled();
   });
+
+  // M4: the export_jobs update must be bounded by a real AbortSignal
+  // (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold the job handler open
+  // indefinitely.
+  it("chains a real AbortSignal onto the export_jobs update and rejects (does not hang) once it fires", async () => {
+    const client = makeSupabaseClient();
+    const builder = makeQueryBuilder({ data: null, error: null });
+    // Simulate a stalled update: it never resolves on its own, only once its
+    // AbortSignal deadline fires — the same shape a real hung Postgres write
+    // rejects with.
+    builder.abortSignal = vi.fn((signal: AbortSignal) => {
+      expect(signal).toBeInstanceOf(AbortSignal);
+      return new Promise((_resolve, reject) => {
+        setTimeout(() => { reject(new Error("The operation was aborted")); }, 10);
+      });
+    });
+    client.from.mockReturnValue(builder);
+    createClientMock.mockReturnValue(client);
+
+    await expect(updateJobStatus("job-5", "failed")).rejects.toThrow(/aborted/);
+    expect(builder.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+  });
 });

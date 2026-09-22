@@ -18,8 +18,7 @@
 import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import type { BlogPost, Page, Section } from "@/types";
-import type { RawSection } from "@/lib/v1-import";
-import { finalizeSectionsWithIdMap } from "@/lib/section-transfer";
+import { finalizeSectionsWithIdMap, type RawSection } from "@/lib/section-transfer";
 import {
   FULL_PAGE_EXPORT_KIND,
   serializeFullPageExport,
@@ -125,7 +124,7 @@ function remapSectionIdReferences(
     if (section.type !== "button") continue;
     const content = section.content as Record<string, unknown>;
     const target = content.buttonTarget;
-    if (content.buttonType === "scroll" && typeof target === "string" && idMap.has(target)) {
+    if (content.buttonType === "scroll-to-section" && typeof target === "string" && idMap.has(target)) {
       content.buttonTarget = idMap.get(target);
     }
   }

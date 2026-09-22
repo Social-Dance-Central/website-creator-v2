@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Validate form submissions against saved section configuration and send escaped notification emails.",
   "confidence": "verified",
-  "reviewed_hash": "084af331ccb5",
+  "reviewed_hash": "ca0df6723f8f",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -17,7 +17,11 @@
       "confidence": "verified"
     },
     "POST /api/v1/submit-form": {
-      "purpose": "Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send",
+      "purpose": "Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send bounded by a 10s (RESEND_SEND_TIMEOUT_MS) withDeadline, timeout falling into the existing catch → 500 path",
+      "confidence": "verified"
+    },
+    "withDeadline": {
+      "purpose": "Race a promise against an unref'd setTimeout and reject with a labeled timeout error if it fires first; used to bound the Resend `emails.send()` call since the Resend SDK doesn't accept an AbortSignal and undici's default fetch timeout (~300s) would otherwise hold the request (and its rate-limit slot) open far too long.",
       "confidence": "verified"
     }
   },
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="084af331ccb5" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" blast_radius="medium" current_hash="ca0df6723f8f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +40,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] withDeadline — Race a promise against an unref'd setTimeout and reject with a labeled timeout error if it fires first; used to bound the Resend `emails.send()` call since the Resend SDK doesn't accept an AbortSignal and undici's default fetch timeout (~300s) would otherwise hold the request (and its rate-limit slot) open far too long. [verified]
 - [fn] buildFieldRows — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
 - [fn] buildEmailHtml — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
@@ -73,7 +78,7 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form — Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send
+- POST /api/v1/submit-form — Email a published form submission: formLimiter → validated(submitFormSchema) → resolve the section's stored config → Resend send bounded by a 10s (RESEND_SEND_TIMEOUT_MS) withDeadline, timeout falling into the existing catch → 500 path
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -81,6 +86,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Resolve saved published visible forms through loadPublishedFormConfig. Ignore client delivery metadata. Bound values, validate configured required/unknown fields and escape HTML. Legacy forms without field definitions retain bounded key fallback; configured delivery without a mail provider returns 503.
 - `RESEND_API_KEY`/`RESEND_FROM_EMAIL` are read via `env` (server/web/config/env.ts), not `process.env` directly — tests must mutate the mocked `env` object, not `process.env`.
+- The `resend.emails.send()` call is wrapped in `withDeadline(…, RESEND_SEND_TIMEOUT_MS, "resend.emails.send")` (10s). A timeout rejects with a plain `Error` that is indistinguishable from any other send failure once it reaches the surrounding `try`/`catch` — it falls through the existing generic-error path, not a new one.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -36,6 +36,13 @@ const INITIAL_JOB_STATUS: JobStatus = "queued";
 /** Job ids are the primary key of `export_jobs`; reject anything not a uuid. */
 const exportIdSchema = z.string().uuid();
 
+// L1 audit finding: if the web process dies between the `export_jobs` INSERT
+// commit and `enqueue()` resolving (see the POST handler below), no pg-boss
+// job is ever created — the row stays `queued` forever and nothing
+// reconciles it, so a poller would hang indefinitely. Age it out here.
+const STUCK_QUEUED_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+const STUCK_QUEUED_MESSAGE = "Publish did not start — please try again.";
+
 router.post(
   "/exports",
   requireAuth,
@@ -141,10 +148,11 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
     const supabase = getServiceRoleClient();
 
     // DB columns are `metadata`/`error_message`; the API contract exposes them
-    // as `result`/`error` (what the frontend hook expects).
+    // as `result`/`error` (what the frontend hook expects). `created_at` drives
+    // the stuck-`queued` age-out below (see STUCK_QUEUED_TIMEOUT_MS).
     const { data, error } = await supabase
       .from("export_jobs")
-      .select("id, status, metadata, error_message, updated_at")
+      .select("id, status, metadata, error_message, updated_at, created_at")
       .eq("id", jobId)
       .eq("user_id", userId)
       .single();
@@ -155,12 +163,48 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
       return;
     }
 
+    let responseData = data;
+
+    // Only rows that never advanced out of `queued` are candidates — anything
+    // in-progress or terminal is left alone.
+    if (data.status === "queued") {
+      const queuedAt = new Date(data.created_at as string).getTime();
+      if (Number.isFinite(queuedAt) && Date.now() - queuedAt > STUCK_QUEUED_TIMEOUT_MS) {
+        // Conditional on status = 'queued' so a job that legitimately starts
+        // between the SELECT above and this UPDATE isn't clobbered. `.select("id")`
+        // + `.maybeSingle()` tells us whether a row actually matched (0 rows on a
+        // race is not an error).
+        const agedOutAt = new Date().toISOString();
+        const { data: claimed, error: updateError } = await supabase
+          .from("export_jobs")
+          .update({ status: "failed", error_message: STUCK_QUEUED_MESSAGE, completed_at: agedOutAt })
+          .eq("id", jobId)
+          .eq("status", "queued")
+          .select("id")
+          .maybeSingle();
+
+        if (updateError) {
+          getLogger().warn({ err: updateError, jobId }, "failed to age out stuck-queued export job");
+        } else if (claimed) {
+          responseData = {
+            ...data,
+            status: "failed",
+            error_message: STUCK_QUEUED_MESSAGE,
+            updated_at: agedOutAt,
+          };
+        }
+        // If `claimed` is null, the update raced and matched 0 rows (the job
+        // legitimately transitioned concurrently) — fall through and report
+        // the freshly-read `data` from the SELECT above.
+      }
+    }
+
     res.json({
-      id: data.id as string,
-      status: data.status as string,
-      result: data.metadata as unknown,
-      error: data.error_message as string | null,
-      updated_at: data.updated_at as string,
+      id: responseData.id as string,
+      status: responseData.status as string,
+      result: responseData.metadata as unknown,
+      error: responseData.error_message as string | null,
+      updated_at: responseData.updated_at as string,
     });
   } catch (error) {
     getLogger().error({ err: error }, "error fetching export job");

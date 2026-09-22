@@ -26,9 +26,8 @@ interface ButtonSectionProps {
  * it offers the same style vocabulary as the hero CTAs (solid/outline/secondary/
  * gradient) and shares the global button-gradient + animation settings.
  *
- * Legacy values normalize on read (`buttonStyle: "primary"` → "solid",
- * `buttonType: "scroll"` → "scroll-to-section"). When `buttonStyle` is unset the
- * shared style helper falls back to the page's global button style.
+ * When `buttonStyle` is unset the shared style helper falls back to the page's
+ * global button style.
  *
  * NOTE: the old auto-icon (external-link / whatsapp / arrow-down) is dropped here
  * to unify with the hero CTAs, which never rendered an icon.

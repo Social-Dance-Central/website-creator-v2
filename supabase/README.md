@@ -9,7 +9,13 @@ Everything here is derived from the migration text with the `rg` commands quoted
 it is regenerable. **It is a map, not the source.** Confirm any behavioral claim against the owning
 migration and, for anything security-relevant, against `supabase/tests/`.
 
-Current as of migration `20260921020000_clone_page_drop_password_hash.sql` (48 migrations).
+**Migrations auto-apply on deploy** via the Supabase GitHub integration (watches
+`supabase/migrations/`) — there is no manual `supabase db push` step in the pipeline, and a merged
+migration runs against the environment automatically. A handful of older migration file headers say
+"APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
+for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
+
+Current as of migration `20260922000000_clone_page_copy_translation_labels.sql` (49 migrations).
 
 ---
 

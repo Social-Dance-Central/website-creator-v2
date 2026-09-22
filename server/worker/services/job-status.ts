@@ -19,6 +19,11 @@ function getSupabaseServiceClient() {
   return createClient(url, key);
 }
 
+// 30s ceiling — mirrors server/collab/document-persistence.ts's
+// DATA_PLANE_TIMEOUT_MS, so a stalled status write can never hold a job
+// handler (and its pg-boss slot) open indefinitely.
+const DATA_PLANE_TIMEOUT_MS = 30_000;
+
 export async function updateJobStatus(
   jobId: string,
   status: JobStatus,
@@ -40,7 +45,8 @@ export async function updateJobStatus(
     const { error } = await supabase
       .from("export_jobs")
       .update(update)
-      .eq("id", jobId);
+      .eq("id", jobId)
+      .abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS));
 
     if (error) {
       throw new Error("Failed to persist job status", { cause: error });

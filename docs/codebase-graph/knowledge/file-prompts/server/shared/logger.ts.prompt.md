@@ -84,7 +84,7 @@
 - <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- …and 36 more — query the graph parts for the full list
+- …and 34 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -122,13 +122,17 @@ function makeDefaultSupabase({
       blog_posts: { data: blogRows, error: null },
     },
   });
-  supabase.rpc.mockImplementation((...args: unknown[]) =>
-    Promise.resolve(
+  // Production code always chains `.abortSignal(...)` on the rpc() builder (see
+  // DATA_PLANE_TIMEOUT_MS in generate-export.ts); mirror the shape used by
+  // server/worker/services/media-job-access.ts's test double. `abortSignal`
+  // itself is a spy so tests can assert it was called with a real AbortSignal.
+  supabase.rpc.mockImplementation((...args: unknown[]) => ({
+    abortSignal: vi.fn(() => Promise.resolve(
       args[0] === "user_can_edit_page"
         ? { data: authzData, error: authzError }
         : { data: rpcData, error: rpcError },
-    ),
-  );
+    )),
+  }));
   return supabase;
 }
 
@@ -531,6 +535,63 @@ describe("handleGenerateExport: media files handled", () => {
     expect(media!.encoding).toBe("base64");
     // The node:fs mock returns Buffer.from("media-bytes"); read as base64.
     expect(media!.content).toBe(Buffer.from("media-bytes").toString("base64"));
+  });
+});
+
+// M4: every Supabase query/RPC in this job must be bounded by a real
+// AbortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled Postgres/PostgREST call
+// fails fast instead of holding the job open until pg-boss's 3600s
+// expireInSeconds dispatches a second concurrent run of the same jobId.
+describe("handleGenerateExport: data-plane timeout wiring", () => {
+  it("chains a real AbortSignal onto the job-row fetch, both RPCs, and the blog_posts select", async () => {
+    const supabase = makeDefaultSupabase();
+    createClientMock.mockReturnValue(supabase);
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-abort-wiring");
+
+    const fromCalls = supabase.from.mock.calls as unknown[][];
+    const fromResults = supabase.from.mock.results as { value: { abortSignal: ReturnType<typeof vi.fn> } }[];
+    const builderFor = (table: string) =>
+      fromResults[fromCalls.findIndex((args) => args[0] === table)]?.value;
+
+    expect(builderFor("export_jobs")!.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+    expect(builderFor("blog_posts")!.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+
+    const rpcResults = supabase.rpc.mock.results as { value: { abortSignal: ReturnType<typeof vi.fn> } }[];
+    for (const { value } of rpcResults) {
+      expect(value.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+    }
+  });
+
+  it("treats a stalled get_full_page_service call as retryable (queued), not permanent", async () => {
+    const supabase = makeDefaultSupabase();
+    // Simulate a stalled RPC: it never resolves on its own, only once its
+    // AbortSignal deadline (DATA_PLANE_TIMEOUT_MS in production) fires — the
+    // same shape a real hung Postgres/PostgREST call rejects with.
+    supabase.rpc.mockImplementation((...args: unknown[]) => ({
+      abortSignal: vi.fn((signal: AbortSignal) => {
+        expect(signal).toBeInstanceOf(AbortSignal);
+        if (args[0] === "user_can_edit_page") {
+          return Promise.resolve({ data: true, error: null });
+        }
+        return new Promise((_resolve, reject) => {
+          setTimeout(() => { reject(new Error("The operation was aborted")); }, 10);
+        });
+      }),
+    }));
+    createClientMock.mockReturnValue(supabase);
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await expect(handleGenerateExport("job-stalled-rpc")).rejects.toThrow(/aborted/);
+
+    const caught = await handleGenerateExport("job-stalled-rpc-2").catch((err: unknown) => err);
+    expect(isNonRetryableJobError(caught)).toBe(false);
+
+    const calls = updateJobStatusMock.mock.calls;
+    const last = calls[calls.length - 1];
+    expect(last?.[1]).toBe("queued");
+    expect(last?.[2]).toMatchObject({ error: userFacingJobError(false) });
   });
 });
 

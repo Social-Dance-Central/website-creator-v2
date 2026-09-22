@@ -5,7 +5,7 @@ import { awaitWithSignal } from "@/lib/operation-timeout";
 import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
-import { getCollabStore } from "@/store/editor-store.shared";
+import { getCollabStore, isCollabEditor } from "@/store/editor-store.shared";
 import { YJS_EDITOR_ENABLED } from "@/lib/editor/yjs/flag";
 import type { Page } from "@/types";
 
@@ -270,8 +270,21 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   // save_full_page_service). The legacy authenticated write path
   // (save_full_page_v2) was removed, so the explicit-save affordances
   // (Cmd+S / onSaveNow) have nothing to write here — collab persists everything.
-  // No-op, report success.
-  const savePage = useCallback((): Promise<boolean> => Promise.resolve(true), []);
+  // No-op, report success — but ONLY while collab is actually active. Callers
+  // (handleSave/useAutosave) already gate on `inCollab`/`isCollabEditor` and
+  // skip calling this when collab IS active, so in a correctly configured prod
+  // build (VITE_YJS_EDITOR="true") this function is effectively never invoked.
+  // A flag-off/misconfigured build has no such guard, so `savePage` WOULD be
+  // invoked with genuinely nowhere to write — resolving `true` there would
+  // silently discard the user's edits. Fail loudly instead so the
+  // misconfiguration surfaces instead of quietly eating data.
+  const savePage = useCallback((): Promise<boolean> => {
+    if (isCollabEditor(store)) return Promise.resolve(true);
+    const message =
+      "savePage called without an active collab session — no write path exists (VITE_YJS_EDITOR is off)";
+    logger.error(message);
+    return Promise.reject(new Error(message));
+  }, [store]);
 
   return { isLoading, isSaving: false, error, recoveryData, loadPage, loadPageById, savePage };
 }

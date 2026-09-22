@@ -708,16 +708,27 @@ export function generateSitemapXml(
     siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
   );
 
+  const emptyUrlset = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>
+`;
+
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
     getLogger().warn(
       "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-</urlset>
-`;
+    return emptyUrlset;
+  }
+
+  // Site-wide noindex (SEO panel's global index toggle, off) — route-head.ts
+  // already bakes <meta name="robots" content="noindex"> into every route when
+  // this is set, so advertising URLs here would trip Google Search Console's
+  // "Submitted URL marked noindex" warning. Mirrors generateRobotsTxt's
+  // `Disallow: /` and generateLlmsTxt's H1-only form below.
+  if (pageData.robots_index === false) {
+    return emptyUrlset;
   }
 
   const urls: Array<{ loc: string; priority: string }> = [];
@@ -756,6 +767,15 @@ export function generateRobotsTxt(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string } = {},
 ): string {
+  // Site-wide noindex (SEO panel's global index toggle, off) — discourage
+  // crawling entirely and omit the Sitemap line: pointing crawlers at a
+  // (now-empty, see generateSitemapXml) sitemap.xml still invites them to
+  // fetch it for nothing. Checked before domain resolution since it applies
+  // regardless of whether a canonical_url is configured.
+  if (pageData.robots_index === false) {
+    return `User-agent: *\nDisallow: /\n`;
+  }
+
   const domain = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
   );
@@ -804,6 +824,18 @@ export function generateLlmsTxt(
   // generateIndexHtml's siteConfig.canonicalUrl ?? pageData.canonical_url precedence.
   const domain = normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined));
   const home = domain || "/";
+
+  // Site-wide noindex (SEO panel's global index toggle, off) — suppress the
+  // Pages/Blog link lists so LLM crawlers aren't handed URLs the site owner
+  // opted out of indexing. Mirrors generateSitemapXml's empty urlset and
+  // generateRobotsTxt's `Disallow: /`. Keep the H1 (+ description, if any) so
+  // llms.txt stays a valid non-empty Markdown doc for Lighthouse's
+  // agentic-browsing audit.
+  if (pageData.robots_index === false) {
+    const lines: string[] = [`# ${title}`];
+    if (description) lines.push("", `> ${description}`);
+    return lines.join("\n") + "\n";
+  }
 
   const lines: string[] = [`# ${title}`, ""];
   if (description) lines.push(`> ${description}`, "");

@@ -123,6 +123,7 @@ This browser-only adapter serializes IndexedDB transactions behind one promise c
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/editor/yjs/__tests__/offline-update-store.io.test.ts
 - src/lib/editor/yjs/__tests__/offline-update-store.test.ts
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 <!-- AUTO:END test-files -->

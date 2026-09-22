@@ -4,6 +4,7 @@ import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { createEditorStore } from "@/store/editor-store";
 import { createPage, fetchPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { logger } from "@/lib/logger";
 import { useAuthStore, useUIStore } from "@/store";
 import type { Page } from "@/types";
 
@@ -22,7 +23,9 @@ const { mockToast } = vi.hoisted(() => ({
 vi.mock("sonner", () => ({ toast: mockToast }));
 
 // The legacy authenticated write path (save_full_page_v2 / savePage) was removed;
-// collab owns persistence, so usePageCrud.savePage is a pure no-op. Only the
+// collab owns persistence, so usePageCrud.savePage is a no-op ONLY while collab
+// is active. This suite pins the flag off, so collab is never active here —
+// savePage must fail loudly instead of silently discarding edits (M1). Only the
 // load-path query surface is still mocked here.
 vi.mock("@/lib/supabase/queries", () => ({
   fetchPage: vi.fn(),
@@ -84,38 +87,37 @@ function deferred<T>() {
 // ── Tests ─────────────────────────────────────────────────────────────────
 
 // The legacy authenticated write path (save_full_page_v2) was removed: collab
-// owns persistence via the server-side projection, so savePage is a pure no-op
-// that always reports success. The load path below is unchanged.
+// owns persistence via the server-side projection, so savePage is a no-op that
+// reports success ONLY while collab is active. This suite runs with the flag
+// off (collab never active), so savePage must reject loudly (M1) rather than
+// silently discarding the caller's edits. The load path below is unchanged.
 describe("usePageCrud.savePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("is a no-op that resolves true (collab owns persistence)", async () => {
+  it("rejects loudly when collab is not active (flag off) instead of silently discarding edits", async () => {
     const store = createEditorStore();
     store.getState().setPage(createTestPage());
+    const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
     const { result } = renderHook(() => usePageCrud(store));
 
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(true);
+    await expect(result.current.savePage()).rejects.toThrow(
+      /no write path exists/i,
+    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringMatching(/no write path exists/i));
   });
 
-  it("resolves true even when there is no page", async () => {
+  it("rejects loudly even when there is no page", async () => {
     const store = createEditorStore();
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
     const { result } = renderHook(() => usePageCrud(store));
 
-    let outcome: boolean | undefined;
-    await act(async () => {
-      outcome = await result.current.savePage();
-    });
-
-    expect(outcome).toBe(true);
+    await expect(result.current.savePage()).rejects.toThrow(
+      /no write path exists/i,
+    );
   });
 });
 

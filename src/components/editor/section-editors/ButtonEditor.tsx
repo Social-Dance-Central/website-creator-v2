@@ -35,8 +35,8 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
           // own boundary rather than being parameterized per call site. Every key it
           // writes HERE (buttonLabel/buttonType/buttonTarget/buttonStyle/
           // buttonSubtitle/buttonAnimate) is a declared buttonContentSchema key — this
-          // cast documents that bridge, mirroring the writeRaw/writeLegacy escape
-          // hatches (section-write.ts) for a declared-but-unchecked-here write.
+          // cast documents that bridge, mirroring the writeRaw escape hatch
+          // (section-write.ts) for a declared-but-unchecked-here write.
           onContentChange(buttonConfigToButtonSection(patch) as SectionContentPatch<"button">);
         }}
         sections={sections}

@@ -116,6 +116,7 @@ Do not copy stale revision values out of undo history or mark edits made during 
 - src/components/editor/__tests__/EditorErrorBoundary.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/EditorRecovery.test.tsx
+- src/components/editor/__tests__/SaveRecovery.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
