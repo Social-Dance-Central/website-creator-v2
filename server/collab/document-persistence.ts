@@ -260,11 +260,14 @@ function decodeBytea(value: unknown): Uint8Array {
 /**
  * Return the durable Y.Doc state bytes for `pageId`, hydrating on first open.
  *
- * - If a `page_ydoc` row exists, return its bytes verbatim (no re-hydrate).
- * - Otherwise HYDRATE from the normalized data, INSERT with
- *   `ON CONFLICT (page_id) DO NOTHING` (via upsert + `ignoreDuplicates`) so two
- *   concurrent first-opens can't split-brain, then re-SELECT and return the
- *   authoritative row's bytes — both racers converge on ONE hydration.
+ * - If an ACTIVE `page_ydoc` row exists, return its bytes verbatim (no re-hydrate).
+ *   An INACTIVE row (after `deactivate_page_collaboration`) falls through and re-hydrates.
+ * - Otherwise HYDRATE from the normalized data and establish authority via
+ *   `activate_page_collaboration`, which serializes on `pages_v2 … FOR UPDATE` and
+ *   early-returns the existing epoch when another racer already activated (its upsert is
+ *   `ON CONFLICT DO UPDATE`, but that branch is gated behind the `IF FOUND AND active`
+ *   early return, so it can never overwrite an already-active doc). Both concurrent
+ *   first-opens then re-SELECT and converge on ONE authoritative hydration.
  */
 export async function loadOrHydrateYDoc(
   pageId: string,

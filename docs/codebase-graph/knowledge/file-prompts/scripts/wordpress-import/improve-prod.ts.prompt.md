@@ -6,7 +6,7 @@
   "path": "scripts/wordpress-import/improve-prod.ts",
   "purpose": "In-place fixer for an already-seeded page: set Terra Livre title+branding, migrate external media to R2 and rewrite references, save via save_full_page_service, then reset the collab Y.Doc (deactivate_page_collaboration) so the changes surface. Dry-run by default.",
   "confidence": "verified",
-  "reviewed_hash": "206fc35a5acc",
+  "reviewed_hash": "d34861187bd4",
   "symbols": {
     "main": {
       "purpose": "Load the page (get_full_page_service -> rpcResponseToAppPage), apply branding+title, migrate+rewrite media when R2 is configured, save, update blog bodies, and deactivate the collab doc.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/wordpress-import/improve-prod.ts" language="ts" blast_radius="low" current_hash="206fc35a5acc" review_status="verified">
+<file_context path="scripts/wordpress-import/improve-prod.ts" language="ts" blast_radius="low" current_hash="d34861187bd4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

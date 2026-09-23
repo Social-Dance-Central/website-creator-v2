@@ -6,8 +6,12 @@
   "path": "server/collab/index.ts",
   "purpose": "Entrypoint for the collab service: starts Hocuspocus, wires structured logging, and performs durability-bounded graceful shutdown with failure telemetry.",
   "confidence": "verified",
-  "reviewed_hash": "650e981311d9",
+  "reviewed_hash": "c66c05e03c67",
   "symbols": {
+    "assertShutdownGrace": {
+      "purpose": "Log/verify at boot that the platform SIGTERM stop-grace (COLLAB_SHUTDOWN_GRACE_MS) is >= the shutdown durability budget; warns if unset, errors loudly if too low, never throws.",
+      "confidence": "verified"
+    },
     "main": {
       "purpose": "Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting.",
       "confidence": "verified"
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="650e981311d9" review_status="verified">
+<file_context path="server/collab/index.ts" language="ts" blast_radius="low" current_hash="c66c05e03c67" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +33,7 @@ Mirrors server/web/index.ts and server/worker/index.ts's shape (instrument impor
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] assertShutdownGrace — Log/verify at boot that the platform SIGTERM stop-grace (COLLAB_SHUTDOWN_GRACE_MS) is >= the shutdown durability budget; warns if unset, errors loudly if too low, never throws. [verified]
 - [fn] main — Build + start the collab server on env.COLLAB_PORT, log the listening line, and register SIGTERM/SIGINT handlers that destroy the server and flush Sentry before exiting. [verified]
 <!-- AUTO:END owns -->
 </owns>

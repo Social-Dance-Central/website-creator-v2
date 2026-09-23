@@ -27,6 +27,38 @@ const SHUTDOWN_DURABILITY_TIMEOUT_MS = deriveShutdownDurabilityTimeoutMs(
 setRootLogger("collab");
 getLogger().info("starting collab service");
 
+// Make the operational shutdown-durability requirement VISIBLE and CHECKABLE at boot
+// rather than a silent code comment. The durability guarantee only holds if the
+// platform's SIGTERM stop-grace >= SHUTDOWN_DURABILITY_TIMEOUT_MS; declare that grace in
+// COLLAB_SHUTDOWN_GRACE_MS so we can verify it. When it is set too low we log FATAL-level
+// (loud, Sentry-visible) but do NOT refuse to boot — a misconfigured grace should page an
+// operator, not take the whole collab service down; when unset we log the required minimum.
+function assertShutdownGrace(): void {
+  const required = SHUTDOWN_DURABILITY_TIMEOUT_MS;
+  const configured = env.COLLAB_SHUTDOWN_GRACE_MS;
+  if (configured === undefined) {
+    getLogger().warn(
+      { requiredPlatformGraceMs: required },
+      "COLLAB_SHUTDOWN_GRACE_MS is unset — set the platform SIGTERM stop-grace AND this var " +
+        ">= requiredPlatformGraceMs, or a redeploy can SIGKILL mid-persist and lose an in-flight edit",
+    );
+    return;
+  }
+  if (configured < required) {
+    getLogger().error(
+      { configuredGraceMs: configured, requiredPlatformGraceMs: required },
+      "COLLAB_SHUTDOWN_GRACE_MS is SHORTER than the shutdown durability budget — the platform " +
+        "will SIGKILL before the final persist completes; raise the platform stop-grace to >= requiredPlatformGraceMs",
+    );
+    return;
+  }
+  getLogger().info(
+    { configuredGraceMs: configured, requiredPlatformGraceMs: required },
+    "shutdown durability budget is within the configured SIGTERM stop-grace",
+  );
+}
+assertShutdownGrace();
+
 // env is parsed at import of ./config/env.js and THROWS on invalid env (missing
 // SUPABASE_SERVICE_ROLE_KEY / project URL). That is deliberate: this process
 // holds the service-role key and gates every tenant's documents, so it must not

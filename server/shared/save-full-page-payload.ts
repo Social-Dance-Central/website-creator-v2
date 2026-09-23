@@ -147,6 +147,12 @@ export function isSaveSafeDbSection(s: {
   visible: boolean | null | undefined;
 }): boolean {
   // id: null/undefined → RPC gen_random_uuid() (safe); else must be a UUID string.
+  // NOTE: `id == null` is CAST-safe (COALESCE substitutes a fresh uuid) but IDENTITY-
+  // unsafe — an id-less section would be INSERTed with a new random id every projection,
+  // then tombstoned by the next deletion diff and re-inserted, churning its id and
+  // orphaning its section_translations. This is defense-in-depth only: `yDocToPage`
+  // always carries an id, so an id-less section is never produced in practice; if that
+  // ever changes, hold id-less sections OUT here instead of letting them churn.
   const idSafe = s.id == null || (typeof s.id === "string" && UUID_RE.test(s.id));
   // sort_order: null/undefined → RPC 0 (safe); else must be an int4-range integer
   // (a finite integer outside int4 casts to 22003 and rolls the save back too).
@@ -372,6 +378,13 @@ export interface SaveFullPagePayload {
   liveSectionCount: number;
   /** Sections the serializer produced BEFORE the enum-safety filter (A-21 floor). */
   serializedSectionCount: number;
+  /** A-21 destructive-outcome tripwire: how many ids the deletion diff would tombstone
+   *  that are STILL live (non-quarantined) sections in the doc — i.e., sections the user
+   *  did NOT delete. With a total serializer this is always 0; a non-zero value means an
+   *  upstream serializer/diff regression is about to wipe a live row and the projection
+   *  MUST abort. Unlike liveSectionCount/serializedSectionCount (which only catch the
+   *  serializer dropping sections), this guards the actual DELETE. */
+  wrongfulDeletionCount: number;
 }
 
 /**
@@ -473,6 +486,15 @@ export function buildSaveFullPagePayload(
     sections: translations.sections.filter((t) => !heldOutIds.has(String(t.section_id))),
   };
 
+  // A-21 destructive-outcome tripwire. A live (non-quarantined) section that the deletion
+  // diff would tombstone is a section the user did NOT delete — only a serializer/diff
+  // regression puts a still-live id into `deletions.sections`. Guard the actual DELETE
+  // (not just a section count) so a future regression can never silently wipe a live row.
+  const liveSectionIds = new Set(
+    pageSections.filter((s) => !isQuarantinedSection(s)).map((s) => s.id as string),
+  );
+  const wrongfulDeletionCount = deletions.sections.filter((id) => liveSectionIds.has(id)).length;
+
   return {
     pagePayload,
     settings,
@@ -484,5 +506,6 @@ export function buildSaveFullPagePayload(
     saveUnsafeHeldOutSections,
     liveSectionCount,
     serializedSectionCount,
+    wrongfulDeletionCount,
   };
 }

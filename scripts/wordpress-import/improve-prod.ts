@@ -114,11 +114,26 @@ async function main() {
   // (document-persistence.ts:288). P0002 = "no active doc" (never opened / already reset):
   // benign, ignore. Close the editor tab BEFORE running so a live session can't re-persist
   // the stale doc after this.
-  const { error: deErr } = await supabase.rpc("deactivate_page_collaboration", { p_page_id: pageId });
-  if (deErr && !/no active collaboration/i.test(deErr.message)) {
-    console.warn(`  deactivate_page_collaboration failed (${deErr.message}) — reset the Y.Doc manually`);
+  const { data: drainedEpoch, error: deErr } = await supabase.rpc("deactivate_page_collaboration", {
+    p_page_id: pageId,
+  });
+  if (deErr) {
+    // P0002 is the RPC's "no active collaboration document" signal (idle page). Prefer the
+    // stable error CODE; fall back to the message text for older PostgREST error shapes.
+    if (deErr.code === "P0002" || /no active collaboration/i.test(deErr.message)) {
+      // P0002 — no active doc (never opened / already reset). Nothing to drain: the
+      // editor will hydrate the corrected rows fresh on next open. Fully safe.
+      console.log(`  no active collab session — editor will hydrate corrected data on next open`);
+    } else {
+      console.warn(`  deactivate_page_collaboration failed (${deErr.message}) — reset the Y.Doc manually`);
+    }
   } else {
-    console.log(`  reset collab Y.Doc → editor re-hydrates from corrected data on next open`);
+    // A new epoch came back ⇒ we drained a LIVE session. deactivate discards whatever was
+    // unflushed in that room's Y.Doc, so surface it instead of dropping edits silently.
+    console.warn(
+      `  ⚠ drained a LIVE collab session (authority epoch → ${String(drainedEpoch)}) — any UNSAVED edits ` +
+        `open in an editor tab were discarded. Reopen the editor to load the corrected data.`,
+    );
   }
 
   // 4) Update blog-post bodies with rewritten media (if any changed).

@@ -6,7 +6,7 @@
   "path": "server/collab/config/env.ts",
   "purpose": "Zod-validated boot-time environment for the Hocuspocus collab service; parsed eagerly at import (throws on invalid env) since this process holds the service-role key and gates every tenant's documents.",
   "confidence": "verified",
-  "reviewed_hash": "b1b45c8b2e55",
+  "reviewed_hash": "3e69626a371c",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against envSchema, throwing a formatted multi-field error on failure; on success, mirrors SUPABASE_URL onto VITE_SUPABASE_URL when only the former is set (document-persistence.ts's service-role factory reads VITE_SUPABASE_URL).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="b1b45c8b2e55" review_status="verified">
+<file_context path="server/collab/config/env.ts" language="ts" blast_radius="medium" current_hash="3e69626a371c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
