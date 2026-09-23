@@ -59,27 +59,27 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 127,
-      "edge_count": 111
+      "node_count": 142,
+      "edge_count": 136
     }
   ],
   "stats": {
-    "files": 855,
+    "files": 859,
     "nodes_by_type": {
       "api_endpoint": 18,
       "class": 9,
-      "file": 855,
-      "function": 1324
+      "file": 859,
+      "function": 1335
     },
     "edges_by_relationship": {
-      "calls": 2174,
-      "imports": 2514,
+      "calls": 2188,
+      "imports": 2521,
       "instantiates": 2,
-      "shares_data_with": 103
+      "shares_data_with": 107
     },
     "review_status": {
       "untracked": 363,
-      "verified": 492
+      "verified": 496
     },
     "semantic_debt": {
       "empty_purposes": 0,
