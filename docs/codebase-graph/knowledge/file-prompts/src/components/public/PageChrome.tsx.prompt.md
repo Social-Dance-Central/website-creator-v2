@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "ae8ef2363cbe",
+  "reviewed_hash": "f3eb74af5a99",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="ae8ef2363cbe" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="f3eb74af5a99" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
@@ -53,6 +54,7 @@
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/theme-vars.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

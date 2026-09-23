@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-props.ts",
   "purpose": "Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.",
   "confidence": "verified",
-  "reviewed_hash": "f1c6bc33b134",
+  "reviewed_hash": "a42f482f629c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="f1c6bc33b134" review_status="verified">
+<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="a42f482f629c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,7 +65,8 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 - Defaults are THEME TOKENS (`var(--primary)` / `var(--accent)`), never a literal palette. A hardcoded hex here re-introduces the "blue CTA band on a non-blue site" bug.
 - `animationType` collapses to `"none"` whenever `styleSettings.animationStyle === "none"` — the page-wide animation switch must silence the CTAs.
 - `label` falls back main-CTA-first with `||` (a stored empty string counts as unset). Callers use a truthy `label` as part of their visibility gate.
-- Visibility is NOT decided here: sub-pages additionally require `bottom_cta_all_pages` / `floating_cta_all_pages`, and the home page does not. `onCTAClick` also stays with the caller (it comes from `useCTAHandlers`).
+- Visibility is NOT decided here: sub-pages additionally require `bottom_cta_all_pages` / `floating_cta_all_pages` (or a per-sub-page floating override, see below), and the home page does not. `onCTAClick` also stays with the caller (it comes from `useCTAHandlers`).
+- `buildFloatingCtaProps` takes an optional `FloatingCtaOverride` (a sub-page's own floating-button config from its page-node content). Its label/type/target/style win over the site `floating_cta_*`; each blank override value still falls back through the site floating → main CTA chain. Omitting it is byte-identical to the old behaviour.
 - The returned shape must stay assignable to `BottomCTA` / `FloatingCTA` props; TypeScript catches drift at the spread site.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

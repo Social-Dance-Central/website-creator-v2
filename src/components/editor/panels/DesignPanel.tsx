@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick } from "lucide-react";
+import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick, PanelTop, PanelBottom } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -28,12 +28,14 @@ import {
   typographySummary,
 } from "@/lib/editor/panel-summaries";
 import { BrandMediaEditor } from "./BrandMediaEditor";
+import { NavbarEditor } from "./NavbarEditor";
 import { COLOR_PRESETS, PRESET_COLOR_KEYS, type ColorPreset } from "@/lib/editor/color-presets";
 import { ColorsEditor } from "./ColorsEditor";
 import { TypographyEditor } from "./TypographyEditor";
 import { AnimationEditor } from "./AnimationEditor";
 import { EffectsEditor } from "./EffectsEditor";
 import { ButtonEffectsEditor } from "./ButtonEffectsEditor";
+import { FootbarEditor } from "./FootbarEditor";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -87,6 +89,23 @@ function buttonStyleSummary(page: Page): string {
   return style.charAt(0).toUpperCase() + style.slice(1);
 }
 
+/** e.g. "Solid · Large" — footer background type + vertical padding (mirrors FootbarEditor). */
+function footbarSummary(page: Page): string {
+  const bgType = page.footer_bg_type ?? "solid";
+  const bgLabel = bgType.charAt(0).toUpperCase() + bgType.slice(1);
+  const padding = page.footer_padding_y ?? "large";
+  const paddingLabel = padding.charAt(0).toUpperCase() + padding.slice(1);
+  return `${bgLabel} · ${paddingLabel}`;
+}
+
+/** e.g. "Sticky · CTA" — the headline navbar choices at a glance. */
+function navbarSummary(page: Page): string {
+  const parts = [page.nav_sticky === false ? "Static" : "Sticky"];
+  if (page.nav_show_cta === true) parts.push("CTA");
+  if (page.nav_show_progress === false) parts.push("no progress");
+  return parts.join(" · ");
+}
+
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   const [pendingPreset, setPendingPreset] = useState<ColorPreset | null>(null);
 
@@ -118,6 +137,10 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         summary={page.logo ? "Logo set" : "No logo"}
       >
         <BrandMediaEditor page={page} storeApi={storeApi} />
+      </PanelGroup>
+
+      <PanelGroup title="Navbar" icon={PanelTop} summary={navbarSummary(page)}>
+        <NavbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
 
       <PanelGroup title="Colour presets" icon={Paintbrush} summary={presetSummary(page)}>
@@ -195,6 +218,10 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
 
       <PanelGroup title="Button effects" icon={MousePointerClick} summary={buttonStyleSummary(page)}>
         <ButtonEffectsEditor page={page} storeApi={storeApi} />
+      </PanelGroup>
+
+      <PanelGroup title="Footbar" icon={PanelBottom} summary={footbarSummary(page)}>
+        <FootbarEditor page={page} storeApi={storeApi} />
       </PanelGroup>
     </PanelList>
 

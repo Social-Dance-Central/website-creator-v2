@@ -204,6 +204,13 @@ export const SETTINGS_JSONB_FIELDS = [
   "business_name", "business_tagline", "business_description", "business_email",
   "business_phone", "business_address", "business_website", "show_footer_branding",
   "color_footer_text",
+  // Footbar — deep footer personalization (background, spacing, layout, text/borders).
+  "footer_bg_type", "footer_gradient_start", "footer_gradient_end",
+  "footer_bg_image", "footer_bg_image_mobile", "footer_bg_focal", "footer_overlay_opacity",
+  "footer_padding_y", "footer_max_width", "footer_block_gap",
+  "footer_columns", "footer_business_align", "footer_links_align", "footer_social_align",
+  "footer_bottom_align", "footer_heading_size", "footer_body_size", "footer_link_style",
+  "footer_social_icon_shape", "footer_show_top_border", "footer_show_bottom_divider",
   // Local-SEO structured data (JSON-LD LocalBusiness).
   "business_type", "business_locality", "business_region", "business_postal_code",
   "business_country",
@@ -211,6 +218,15 @@ export const SETTINGS_JSONB_FIELDS = [
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label",
+  // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
+  // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
+  "nav_sticky", "nav_background_opacity", "nav_height", "nav_logo_height",
+  "nav_show_border", "nav_width",
+  "nav_show_cta", "nav_cta_label", "nav_cta_target", "nav_cta_type", "nav_cta_style",
+  "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",
+  "nav_link_letter_spacing", "nav_show_progress",
+  // Navbar colours (color_nav_hover / color_nav_cta / color_nav_cta_text /
+  // color_nav_progress) come from COLOR_DB_KEYS above — not repeated here.
   // NOTE: github_repo_name intentionally NOT here — it lives on the dedicated
   // admin-guarded pages_v2.github_repo_name column (read/written directly). Keeping
   // it out of this registry stops the projection from re-mirroring it into the

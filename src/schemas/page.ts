@@ -170,6 +170,32 @@ export const pageSchema = z.object({
   /** Explicit footer text color. When unset, footer text auto-contrasts against the footer background. */
   color_footer_text: z.string().optional(),
 
+  // Footbar — deep footer personalization (background, spacing, layout, text/borders).
+  // All optional; every default matches today's hardcoded footer look exactly (see
+  // src/lib/public/footer-style.ts for the concrete mappings).
+  footer_bg_type: z.enum(["solid", "gradient", "image"]).optional(),
+  footer_gradient_start: z.string().optional(),
+  footer_gradient_end: z.string().optional(),
+  footer_bg_image: z.string().optional(),
+  footer_bg_image_mobile: z.string().optional(),
+  /** Crop focus for footer_bg_image (0–1, top-left origin). Unset → center. */
+  footer_bg_focal: focalPointSchema,
+  footer_overlay_opacity: z.number().optional(),
+  footer_padding_y: z.enum(["none", "small", "medium", "large", "xlarge"]).optional(),
+  footer_max_width: z.enum(["narrow", "normal", "wide", "full"]).optional(),
+  footer_block_gap: z.enum(["tight", "normal", "loose"]).optional(),
+  footer_columns: z.enum(["1", "2"]).optional(),
+  footer_business_align: z.enum(["left", "center", "right"]).optional(),
+  footer_links_align: z.enum(["left", "center", "right"]).optional(),
+  footer_social_align: z.enum(["left", "center", "right"]).optional(),
+  footer_bottom_align: z.enum(["split", "center", "left"]).optional(),
+  footer_heading_size: z.enum(["sm", "md", "lg", "xl"]).optional(),
+  footer_body_size: z.enum(["sm", "base"]).optional(),
+  footer_link_style: z.enum(["underline", "hover-underline", "plain"]).optional(),
+  footer_social_icon_shape: z.enum(["circle", "square", "rounded"]).optional(),
+  footer_show_top_border: z.boolean().optional(),
+  footer_show_bottom_divider: z.boolean().optional(),
+
   // SEO
   seo_title: z.string().optional(),
   seo_description: z.string().optional(),
@@ -250,6 +276,39 @@ export const pageSchema = z.object({
   // `home_nav_label` is the editable text (falls back to "Home" when blank).
   show_home_nav_link: z.boolean().optional(),
   home_nav_label: z.string().optional(),
+
+  // Navbar personalisation (Branding → Navbar). All optional; every field has a
+  // back-compatible default in buildNavbarProps (src/lib/public/navbar-config.ts)
+  // so a page with none of these set renders exactly as before. Nav Background /
+  // Text colours stay in the colour registry (color_nav / color_nav_text); the
+  // hex fields here are navbar-only extras (hover / CTA / progress) kept out of the
+  // registry to stay purely additive.
+  // Layout & sizing
+  nav_sticky: z.boolean().optional(),
+  nav_background_opacity: z.number().min(0).max(100).optional(),
+  nav_height: z.enum(["compact", "normal", "tall"]).optional(),
+  nav_logo_height: z.number().min(16).max(96).optional(),
+  nav_show_border: z.boolean().optional(),
+  nav_width: z.enum(["contained", "full"]).optional(),
+  // CTA button (navbar-only call-to-action; type/target resolve via cta-link).
+  nav_show_cta: z.boolean().optional(),
+  nav_cta_label: z.string().optional(),
+  nav_cta_target: z.string().optional(),
+  nav_cta_type: z.string().optional(),
+  nav_cta_style: z.enum(["solid", "outline"]).optional(),
+  // Nav typography (navbar-specific; the Typography section still owns the site
+  // heading/body fonts). `nav_font` is an optional family override — blank inherits
+  // the body font.
+  nav_font: z.string().optional(),
+  nav_link_weight: z.enum(["normal", "medium", "semibold", "bold"]).optional(),
+  nav_link_size: z.number().min(11).max(24).optional(),
+  nav_link_uppercase: z.boolean().optional(),
+  nav_link_letter_spacing: z.number().min(0).max(4).optional(),
+  nav_show_progress: z.boolean().optional(),
+  // Navbar colours (link hover, CTA bg/text, progress) are colour-token registry
+  // fields — declared via `...colorFields` above as color_nav_hover / color_nav_cta
+  // / color_nav_cta_text / color_nav_progress — so they participate in
+  // EffectiveColors, theme-vars, and colour presets. Not repeated here.
 
   // GitHub
   github_repo_name: z.string().optional(),
