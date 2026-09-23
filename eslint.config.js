@@ -295,8 +295,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/*.mjs", "server/worker/templates/prerender.mjs", "server/worker/templates/express-server.mjs"],
-    rules: { "no-console": "off" },
+    files: ["scripts/*.mjs", "scripts/wordpress-import/**/*.{mjs,ts}", "server/worker/templates/prerender.mjs", "server/worker/templates/express-server.mjs"],
+    // Operational one-off tooling that runs offline over trusted local inputs (the
+    // WordPress export files) — the ReDoS / non-literal-RegExp heuristics are false
+    // positives here (no untrusted runtime input).
+    rules: {
+      "no-console": "off",
+      "security/detect-unsafe-regex": "off",
+      "security/detect-non-literal-regexp": "off",
+    },
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node, parserOptions: { projectService: false } },
   },
