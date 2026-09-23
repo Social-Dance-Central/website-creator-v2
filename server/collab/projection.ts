@@ -104,12 +104,27 @@ export async function projectYDocToNormalized(
   // 3. Build the SAME payload the client save would (single-sourced serializer + guards).
   const payload = buildSaveFullPagePayload(page, baseline, serialize);
 
-  // 4. A-21: never wipe sections. If the doc still has real (non-quarantined) sections
-  //    but they serialized to none, something is wrong upstream — ABORT, do NOT write.
-  if (payload.liveSectionCount > 0 && payload.serializedSectionCount === 0) {
+  // 4. A-21: never wipe live sections. Abort (do NOT write) if an upstream regression is
+  //    about to destroy a section the user did NOT delete — detected two ways:
+  //      a) the serializer dropped one or more live sections (serializedSectionCount <
+  //         liveSectionCount) — catches a total OR partial serializer failure; and
+  //      b) the deletion diff would tombstone an id that is STILL a live doc section
+  //         (wrongfulDeletionCount > 0) — catches a bad diff even with a total serializer.
+  //    A legitimately-emptied page (liveSectionCount === 0) passes. With a correct
+  //    serializer both are 0, so this only fires on a real defect — unlike the previous
+  //    `serializedSectionCount === 0` check, which (because appSectionToDb is total) could
+  //    never fire and was a false safety net. It guards the destructive OUTCOME, not a proxy.
+  const serializerDroppedLive =
+    payload.liveSectionCount > 0 && payload.serializedSectionCount < payload.liveSectionCount;
+  if (serializerDroppedLive || payload.wrongfulDeletionCount > 0) {
     log.error(
-      { pageId, liveSectionCount: payload.liveSectionCount },
-      "collab projection ABORTED (A-21): sections serialized to none — refusing to wipe normalized rows",
+      {
+        pageId,
+        liveSectionCount: payload.liveSectionCount,
+        serializedSectionCount: payload.serializedSectionCount,
+        wrongfulDeletionCount: payload.wrongfulDeletionCount,
+      },
+      "collab projection ABORTED (A-21): would wipe live section(s) — refusing to write normalized rows",
     );
     return { status: "aborted", reason: "empty-sections" };
   }
