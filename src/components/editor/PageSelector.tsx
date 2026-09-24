@@ -119,7 +119,7 @@ export function PageSelector({
             </Button>
           }
         />
-        <DropdownMenuContent align="start" className="min-w-56 max-w-[min(90vw,32rem)] w-auto">
+        <DropdownMenuContent align="start" className="min-w-56 max-w-[min(92vw,36rem)] w-auto">
           {showSearch && (
             <div className="relative px-1.5 pt-1 pb-1.5">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-chrome-ink-3" />
@@ -136,12 +136,12 @@ export function PageSelector({
               />
             </div>
           )}
-          <div className="max-h-72 overflow-y-auto">
+          <div className="max-h-72 overflow-y-auto overflow-x-hidden">
             {filteredPages.map((page) => (
               <DropdownMenuItem
                 key={page.id}
                 onClick={() => { handleSelect(page.id); }}
-                className="gap-2"
+                className="gap-2 min-w-0"
               >
                 <Check
                   className={
@@ -150,7 +150,7 @@ export function PageSelector({
                       : "h-4 w-4 shrink-0 opacity-0"
                   }
                 />
-                <span className="whitespace-nowrap">{titleFor(page)}</span>
+                <span className="truncate min-w-0 flex-1">{titleFor(page)}</span>
                 <RoleBadge role={page.userRole} className="ml-auto" />
               </DropdownMenuItem>
             ))}

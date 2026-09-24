@@ -175,6 +175,24 @@ describe("PublicLanding — main hero visibility toggle", () => {
     expect(h1s[0]?.className).not.toContain("sr-only");
     expect(h1s[0]?.textContent).toContain("About Us");
   });
+
+  it("collapses the first section's top padding (flush under navbar) when the hero is hidden", () => {
+    const hiddenHeroPage = {
+      ...MINIMAL_PAGE,
+      show_hero_section: false,
+    } as unknown as Page;
+    const { container } = wrap(<PublicLanding page={hiddenHeroPage} />);
+    const firstSection = container.querySelector("#section-about");
+    expect(firstSection?.className).toContain("pt-0");
+    expect(firstSection?.className).not.toContain("pt-8");
+  });
+
+  it("keeps the first section's default top padding when the hero is shown", () => {
+    const { container } = wrap(<PublicLanding page={MINIMAL_PAGE} />);
+    const firstSection = container.querySelector("#section-about");
+    expect(firstSection?.className).toContain("pt-8");
+    expect(firstSection?.className).not.toContain("pt-0");
+  });
 });
 
 describe("PublicLanding — CTA visibility", () => {

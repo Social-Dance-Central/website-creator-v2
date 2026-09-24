@@ -47,6 +47,11 @@ export interface BuildSectionBlocksDeps {
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
   /** Extra fields applied to a section inserted via a gap (see `onAddSectionAfter`). */
   childOverrides?: Partial<Section>;
+  /** Collapse the FIRST block's top padding so it sits flush with whatever is
+   *  above `<main>` (the navbar). Used by the home page when the main hero is
+   *  hidden (`show_hero_section === false`), otherwise the first section's default
+   *  top padding reads as an empty band under the navbar. */
+  collapseFirstTop?: boolean;
 }
 
 /** Pack `sections` (already ordered/filtered by the caller) into the body blocks. */
@@ -69,6 +74,7 @@ export function buildSectionBlocks(
     onAddSectionAfter,
     onCardSpanChange,
     childOverrides,
+    collapseFirstTop,
   } = deps;
 
   const elements: ReactNode[] = [];
@@ -98,7 +104,13 @@ export function buildSectionBlocks(
       i++;
       continue;
     }
-    const collapseTop = prevControlling?.spacing_to_next === "minimal";
+    // The first emitted block collapses its top padding when `collapseFirstTop`
+    // is set (home page with the main hero hidden), so it sits flush under the
+    // navbar instead of leaving an empty band. Otherwise it collapses only after
+    // a "minimal"-spacing previous block.
+    const collapseTop =
+      (prevControlling === null && collapseFirstTop === true) ||
+      prevControlling?.spacing_to_next === "minimal";
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];
