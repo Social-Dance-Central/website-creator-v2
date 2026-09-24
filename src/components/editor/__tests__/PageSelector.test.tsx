@@ -104,4 +104,42 @@ describe("PageSelector", () => {
     await user.click(within(menu).getByText("Home"));
     expect(onSelectPage).not.toHaveBeenCalled();
   });
+
+  it("shows the live currentTitle for the current page's row (not the stale list title)", async () => {
+    const user = userEvent.setup();
+    // The list still has the old title for p1; the live edit renamed it.
+    setup({
+      pages: [{ ...PAGES[0]!, title: "Old Home" }, PAGES[1]!],
+      currentPageId: "p1",
+      currentTitle: "Terra Livre Resort",
+    });
+    await user.click(screen.getByRole("button", { name: /Terra Livre Resort/ }));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText("Terra Livre Resort")).toBeInTheDocument();
+    expect(within(menu).queryByText("Old Home")).not.toBeInTheDocument();
+  });
+
+  it("shows a search box for long lists and filters by title/slug", async () => {
+    const user = userEvent.setup();
+    const many: PageSummary[] = Array.from({ length: 12 }, (_, i) => ({
+      id: `p${String(i)}`, title: `Page ${String(i)}`, slug: `page-${String(i)}`,
+      status: "draft", updated_at: "2024-01-01T00:00:00Z", userRole: "admin",
+    }));
+    many[3] = { ...many[3]!, title: "Terra Livre Resort" };
+    setup({ pages: many, currentPageId: "p0", currentTitle: "Page 0" });
+    await user.click(screen.getByRole("button", { name: /Page 0/ }));
+    const search = await screen.findByLabelText("Search pages");
+    await user.type(search, "terra");
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByText("Terra Livre Resort")).toBeInTheDocument();
+    expect(within(menu).queryByText("Page 5")).not.toBeInTheDocument();
+  });
+
+  it("does not show the search box for short lists", async () => {
+    const user = userEvent.setup();
+    setup(); // 2 pages
+    await user.click(screen.getByRole("button", { name: /Home/ }));
+    await screen.findByRole("menu");
+    expect(screen.queryByLabelText("Search pages")).not.toBeInTheDocument();
+  });
 });

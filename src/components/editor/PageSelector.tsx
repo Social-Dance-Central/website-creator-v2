@@ -4,9 +4,10 @@
  * creating new ones. Guards against losing unsaved changes when switching.
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,8 +25,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, Search } from "lucide-react";
 import type { PageSummary } from "@/lib/supabase/queries";
+
+/** Show the search box once the list gets long (in practice: admins, who see every page). */
+const SEARCH_THRESHOLD = 8;
 
 interface PageSelectorProps {
   pages: PageSummary[];
@@ -51,6 +55,19 @@ export function PageSelector({
   canCreatePage,
 }: PageSelectorProps) {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [query, setQuery] = useState("");
+
+  const showSearch = pages.length > SEARCH_THRESHOLD;
+  // Title-in-list can lag the live edit (the list is fetched once); render the CURRENT
+  // page's row from the live `currentTitle` so a rename shows immediately without reload.
+  const titleFor = (page: PageSummary) =>
+    (page.id === currentPageId ? currentTitle : "") || page.title || page.slug || "Untitled";
+  const filteredPages = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return pages;
+    return pages.filter((p) => `${titleFor(p)} ${p.slug}`.toLowerCase().includes(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages, query, currentPageId, currentTitle]);
 
   const runAction = (action: PendingAction) => {
     if (action.type === "create") {
@@ -101,23 +118,44 @@ export function PageSelector({
           }
         />
         <DropdownMenuContent align="start" className="min-w-56 max-w-[min(90vw,32rem)] w-auto">
-          {pages.map((page) => (
-            <DropdownMenuItem
-              key={page.id}
-              onClick={() => { handleSelect(page.id); }}
-              className="gap-2"
-            >
-              <Check
-                className={
-                  page.id === currentPageId
-                    ? "h-4 w-4 shrink-0 opacity-100"
-                    : "h-4 w-4 shrink-0 opacity-0"
-                }
+          {showSearch && (
+            <div className="relative px-1.5 pt-1 pb-1.5">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-chrome-ink-3" />
+              <Input
+                autoFocus
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); }}
+                // Keep keystrokes in the field — stop the menu's typeahead from stealing them,
+                // and don't let Enter/Space bubble to a menu item.
+                onKeyDown={(e) => { e.stopPropagation(); }}
+                placeholder={`Search ${String(pages.length)} pages…`}
+                className="h-8 pl-8 text-sm"
+                aria-label="Search pages"
               />
-              <span className="whitespace-nowrap">{page.title || page.slug || "Untitled"}</span>
-              <RoleBadge role={page.userRole} className="ml-auto" />
-            </DropdownMenuItem>
-          ))}
+            </div>
+          )}
+          <div className="max-h-72 overflow-y-auto">
+            {filteredPages.map((page) => (
+              <DropdownMenuItem
+                key={page.id}
+                onClick={() => { handleSelect(page.id); }}
+                className="gap-2"
+              >
+                <Check
+                  className={
+                    page.id === currentPageId
+                      ? "h-4 w-4 shrink-0 opacity-100"
+                      : "h-4 w-4 shrink-0 opacity-0"
+                  }
+                />
+                <span className="whitespace-nowrap">{titleFor(page)}</span>
+                <RoleBadge role={page.userRole} className="ml-auto" />
+              </DropdownMenuItem>
+            ))}
+            {showSearch && filteredPages.length === 0 && (
+              <div className="px-3 py-2 text-sm text-chrome-ink-3">No pages match “{query}”.</div>
+            )}
+          </div>
           {pages.length > 0 && canCreatePage && <DropdownMenuSeparator />}
           {canCreatePage && (
             <DropdownMenuItem onClick={handleCreate} className="gap-2">
