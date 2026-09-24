@@ -34,6 +34,7 @@ import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, RefreshCw, Wrench } from "lucide-react";
 import { scanExternalMediaUrls } from "@/lib/media/external-media-urls";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -50,6 +51,7 @@ interface MigrateResponse {
 }
 
 export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionProps) {
+  const { t } = useTranslation("editor");
   const { savePage } = usePageCrud(storeApi);
   const [urls, setUrls] = useState<string[]>(() => scanExternalMediaUrls(page).urls);
   const [isMigrating, setIsMigrating] = useState(false);
@@ -69,7 +71,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        toast.error("You must be signed in to migrate media");
+        toast.error(t("You must be signed in to migrate media"));
         return;
       }
 
@@ -90,7 +92,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       const result = (await res.json()) as MigrateResponse;
 
       if (!result.configured) {
-        toast.error("R2 is not configured — set the R2 env vars first");
+        toast.error(t("R2 is not configured — set the R2 env vars first"));
         return;
       }
 
@@ -124,23 +126,29 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
 
       if (errorCount > 0) {
         toast.warning(
-          `Migrated ${String(migrated)} file(s) to R2, ${String(errorCount)} failed${firstError ? ` — ${firstError}` : ""}`,
-          { description: "See the browser console for all failures." },
+          firstError
+            ? t("Migrated {{migrated}} file(s) to R2, {{errorCount}} failed — {{firstError}}", {
+                migrated,
+                errorCount,
+                firstError,
+              })
+            : t("Migrated {{migrated}} file(s) to R2, {{errorCount}} failed", { migrated, errorCount }),
+          { description: t("See the browser console for all failures.") },
         );
       } else if (migrated > 0) {
-        toast.success(`Migrated ${String(migrated)} file(s) to R2`);
+        toast.success(t("Migrated {{migrated}} file(s) to R2", { migrated }));
       } else {
-        toast.info("No media was migrated");
+        toast.info(t("No media was migrated"));
       }
 
       rescan();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Migration failed";
+      const message = err instanceof Error ? err.message : t("Migration failed");
       toast.error(message);
     } finally {
       setIsMigrating(false);
     }
-  }, [urls, isMigrating, page, storeApi, savePage, rescan]);
+  }, [urls, isMigrating, page, storeApi, savePage, rescan, t]);
 
   const handleRepair = useCallback(async () => {
     if (isMigrating || isRepairing) return;
@@ -151,7 +159,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        toast.error("You must be signed in to repair media links");
+        toast.error(t("You must be signed in to repair media links"));
         return;
       }
 
@@ -165,7 +173,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       const base = (health.r2Media?.publicUrl ?? "").replace(/\/+$/, "");
       if (!/^https?:\/\//.test(base)) {
         toast.error(
-          "Server R2 public URL isn't a valid URL — set R2_MEDIA_BUCKET_PUBLIC_URL first",
+          t("Server R2 public URL isn't a valid URL — set R2_MEDIA_BUCKET_PUBLIC_URL first"),
         );
         return;
       }
@@ -188,7 +196,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       });
 
       if (count === 0) {
-        toast.info("No media links needed fixing");
+        toast.info(t("No media links needed fixing"));
         return;
       }
 
@@ -196,35 +204,32 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       // the save actually lands.
       storeApi.getState().replacePage(JSON.parse(fixed) as Page);
       await savePage();
-      toast.success(`Re-pointed ${String(count)} media link(s) to ${base}`);
+      toast.success(t("Re-pointed {{count}} media link(s) to {{base}}", { count, base }));
       rescan();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Repair failed");
+      toast.error(err instanceof Error ? err.message : t("Repair failed"));
     } finally {
       setIsRepairing(false);
     }
-  }, [isMigrating, isRepairing, page, storeApi, savePage, rescan]);
+  }, [isMigrating, isRepairing, page, storeApi, savePage, rescan, t]);
 
   return (
     <Card size="sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CloudUpload className="h-4 w-4 text-chrome-ink-3" />
-          Media Migration
+          {t("Media Migration")}
         </CardTitle>
         <CardDescription>
-          Move this page&apos;s third-party media (Supabase, external CDNs,
-          copied-from sites) into Cloudflare R2 and rewrite its URLs, so the page
-          never depends on outside hosts. Requires R2 to be configured on the
-          server.
+          {t("Move this page's third-party media (Supabase, external CDNs, copied-from sites) into Cloudflare R2 and rewrite its URLs, so the page never depends on outside hosts. Requires R2 to be configured on the server.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-chrome-ink-3">
             {urls.length > 0
-              ? `${String(urls.length)} external media file(s) found`
-              : "No external media found"}
+              ? t("{{count}} external media file(s) found", { count: urls.length })
+              : t("No external media found")}
           </p>
           <Button
             type="button"
@@ -234,7 +239,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
             disabled={isMigrating}
           >
             <RefreshCw className="h-4 w-4 mr-1.5" />
-            Scan
+            {t("Scan")}
           </Button>
         </div>
 
@@ -250,20 +255,19 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
           {isMigrating ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Migrating…
+              {t("Migrating…")}
             </>
           ) : (
             <>
               <CloudUpload className="h-4 w-4 mr-2" />
-              Migrate to R2
+              {t("Migrate to R2")}
             </>
           )}
         </Button>
 
         <div className="space-y-1.5 border-t pt-3">
           <p className="text-xs text-chrome-ink-3">
-            Already-migrated images broken? Re-point this page&apos;s R2 media
-            links to the current public URL (the files stay put).
+            {t("Already-migrated images broken? Re-point this page's R2 media links to the current public URL (the files stay put).")}
           </p>
           <Button
             type="button"
@@ -277,12 +281,12 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
             {isRepairing ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Fixing…
+                {t("Fixing…")}
               </>
             ) : (
               <>
                 <Wrench className="h-4 w-4 mr-2" />
-                Fix media links
+                {t("Fix media links")}
               </>
             )}
           </Button>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/SortableSectionRow.tsx",
   "purpose": "Sortable content-section row (useSortable + ObjectRow) for the Sections tab list.",
   "confidence": "verified",
-  "reviewed_hash": "d6fcba594fea",
+  "reviewed_hash": "bc092fb55817",
   "symbols": {
     "SortableSectionRow": {
       "purpose": "Sortable content-section row (useSortable + ObjectRow) for the Sections tab list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/SortableSectionRow.tsx" language="tsx" blast_radius="medium" current_hash="d6fcba594fea" review_status="verified">
+<file_context path="src/components/editor/panels/sections/SortableSectionRow.tsx" language="tsx" blast_radius="medium" current_hash="bc092fb55817" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

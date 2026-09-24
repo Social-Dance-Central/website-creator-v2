@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/use-clone-page.ts",
   "purpose": "Admin-only hook backing AdvancedPanel's 'Clone this page' action: holds confirm-dialog/loading state and, on confirm, clones the current page via the clonePage RPC wrapper and hard-navigates to the new page's editor.",
   "confidence": "verified",
-  "reviewed_hash": "aff8516f9214",
+  "reviewed_hash": "ce0076714b42",
   "symbols": {
     "useClonePage": {
       "purpose": "Manage clone dialog + in-flight state; on confirm call clonePage(pageId), toast, and window.location.assign('/edit/{newId}') so the copy loads with a fresh editor store and page list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-clone-page.ts" language="ts" blast_radius="medium" current_hash="aff8516f9214" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-clone-page.ts" language="ts" blast_radius="medium" current_hash="ce0076714b42" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/supabase/queries.ts::clonePage (calls, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

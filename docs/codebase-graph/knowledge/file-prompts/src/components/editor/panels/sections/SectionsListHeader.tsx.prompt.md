@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/SectionsListHeader.tsx",
   "purpose": "SectionsPanel LIST view's header row + search field.",
   "confidence": "verified",
-  "reviewed_hash": "66e0799f0bb9",
+  "reviewed_hash": "e5c77a50ebbe",
   "symbols": {
     "SectionsListHeader": {
       "purpose": "SectionsPanel LIST view's header row (title/count/expand-collapse/import-export/add) + search field.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/SectionsListHeader.tsx" language="tsx" blast_radius="medium" current_hash="66e0799f0bb9" review_status="verified">
+<file_context path="src/components/editor/panels/sections/SectionsListHeader.tsx" language="tsx" blast_radius="medium" current_hash="e5c77a50ebbe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -10,6 +10,7 @@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertCircle } from "lucide-react";
+import { i18nextEditor } from "@/i18n/i18n";
 import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { pageSettingsSummary } from "@/lib/editor/panel-summaries";
@@ -37,19 +38,19 @@ export function buildPageSettingsGroup({
   update: (updates: Partial<Omit<Section, "type" | "id">>) => void;
   updateContent: (patch: Record<string, unknown>) => void;
 }) {
+  const t = i18nextEditor.t.bind(i18nextEditor);
   return (
-    <PanelGroup key="page-settings" title="Page settings" summary={pageSettingsSummary(node)}>
+    <PanelGroup key="page-settings" title={t("Page settings")} summary={pageSettingsSummary(node)}>
       {kind === "hidden" && (
         <p className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2 text-[11px] text-chrome-ink-3">
-          A hidden page isn’t shown in the navigation — it’s only reachable by its
-          own direct URL below.
+          {t("A hidden page isn’t shown in the navigation — it’s only reachable by its own direct URL below.")}
         </p>
       )}
 
       {kind === "external" && (
         <>
           <div>
-            <PanelFieldLabel>Link URL</PanelFieldLabel>
+            <PanelFieldLabel>{t("Link URL")}</PanelFieldLabel>
             <Input
               value={(content.external_url as string | undefined) ?? ""}
               onChange={(e) => { updateContent({ external_url: e.target.value }); }}
@@ -68,17 +69,16 @@ export function buildPageSettingsGroup({
               ) && (
                 <p className="mt-1 flex items-center gap-1 text-[11px] text-chrome-danger">
                   <AlertCircle className="h-3 w-3 shrink-0" />
-                  Enter a valid web address, e.g. example.com or https://example.com
+                  {t("Enter a valid web address, e.g. example.com or https://example.com")}
                 </p>
               )}
             <p className="mt-1 text-[11px] text-chrome-ink-3">
-              Shown in the navigation menu. Opens this address instead of a page on
-              your site.
+              {t("Shown in the navigation menu. Opens this address instead of a page on your site.")}
             </p>
           </div>
           <ChromeSwitchRow
-            label="Open in a new tab"
-            help="Open the linked website in a separate browser tab."
+            label={t("Open in a new tab")}
+            help={t("Open the linked website in a separate browser tab.")}
             checked={content.external_new_tab !== false}
             onChange={(v) => { updateContent({ external_new_tab: v }); }}
           />
@@ -101,10 +101,7 @@ export function buildPageSettingsGroup({
           />
           {node.page_slug === "blog" && (
             <p className="text-[11.5px] text-chrome-ink-3">
-              This is your blog homepage. Articles open at /blog/article-slug.
-              Set its search title and description in Advanced SEO below. To customize
-              the article list, click Preview above, then open Sections and add a Blog section;
-              it replaces the default list. Manage articles in the Blog tab.
+              {t("This is your blog homepage. Articles open at /blog/article-slug. Set its search title and description in Advanced SEO below. To customize the article list, click Preview above, then open Sections and add a Blog section; it replaces the default list. Manage articles in the Blog tab.")}
             </p>
           )}
         </>
@@ -112,7 +109,7 @@ export function buildPageSettingsGroup({
 
       {(kind === "submenu" || kind === "page" || kind === "external") && (
         <div>
-          <PanelFieldLabel>{kind === "submenu" ? "Parent" : "Nest under (optional)"}</PanelFieldLabel>
+          <PanelFieldLabel>{kind === "submenu" ? t("Parent") : t("Nest under (optional)")}</PanelFieldLabel>
           <Select
             value={node.parent_section_id ?? "__none__"}
             onValueChange={(value) => {
@@ -123,13 +120,13 @@ export function buildPageSettingsGroup({
               <SelectValue>
                 {(value) => {
                   const parent = parentCandidates.find((s) => s.id === value);
-                  return parent ? parent.label : "Top level (none)";
+                  return parent ? parent.label : t("Top level (none)");
                 }}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__none__">
-                <span className="text-chrome-ink-3">Top level (none)</span>
+                <span className="text-chrome-ink-3">{t("Top level (none)")}</span>
               </SelectItem>
               {parentCandidates.map((s) => (
                 <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
@@ -144,14 +141,14 @@ export function buildPageSettingsGroup({
         <>
           <div className="h-px bg-chrome-line" />
           <ChromeSwitchRow
-            label="Hide navigation header"
-            help="Remove the top navigation bar on this page."
+            label={t("Hide navigation header")}
+            help={t("Remove the top navigation bar on this page.")}
             checked={content.hide_nav === true}
             onChange={(v) => { updateContent({ hide_nav: v }); }}
           />
           <ChromeSwitchRow
-            label="Hide footer"
-            help="Remove the site footer on this page."
+            label={t("Hide footer")}
+            help={t("Remove the site footer on this page.")}
             checked={content.hide_footer === true}
             onChange={(v) => { updateContent({ hide_footer: v }); }}
           />

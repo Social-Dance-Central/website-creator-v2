@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { PreviewDocumentProvider } from "@/components/public/PreviewDocumentContext";
 
 export type PreviewSize = "desktop" | "tablet" | "mobile";
@@ -79,6 +80,7 @@ function IframePortal({
   children,
   iframeRef,
 }: PreviewIframeProps) {
+  const { t } = useTranslation("editor");
   const innerRef = useRef<HTMLIFrameElement>(null);
   useImperativeHandle(iframeRef, () => innerRef.current as HTMLIFrameElement);
   const [mountNode, setMountNode] = useState<HTMLElement | null>(null);
@@ -134,7 +136,7 @@ function IframePortal({
     <>
       <iframe
         ref={setIframeRef}
-        title="Page preview"
+        title={t("Page preview")}
         src="about:blank"
         className={`${widthClass} max-w-full h-full border-0 bg-background mx-auto block`}
       />

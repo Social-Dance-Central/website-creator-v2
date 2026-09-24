@@ -8,6 +8,7 @@
  * panel, not new fields — same page keys, same `ColorField`.
  */
 
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -32,25 +33,27 @@ interface FootbarEditorProps {
   storeApi: EditorStoreApi;
 }
 
-const ALIGN_OPTIONS: { value: "left" | "center" | "right"; label: string }[] = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-
 export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
+  const { t } = useTranslation("editor");
+
   const up = (patch: Partial<Page>) => {
     storeApi.getState().updatePage(patch);
   };
 
   const bgType = page.footer_bg_type ?? "solid";
 
+  const ALIGN_OPTIONS: { value: "left" | "center" | "right"; label: string }[] = [
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Background */}
-      <PanelEyebrow>Background</PanelEyebrow>
+      <PanelEyebrow>{t("Background")}</PanelEyebrow>
 
-      <FieldRow label="Background type" htmlFor="footer_bg_type">
+      <FieldRow label={t("Background type")} htmlFor="footer_bg_type">
         <Select
           value={bgType}
           onValueChange={(v) => { up({ footer_bg_type: v as Page["footer_bg_type"] }); }}
@@ -59,9 +62,9 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="solid">Solid color</SelectItem>
-            <SelectItem value="gradient">Gradient</SelectItem>
-            <SelectItem value="image">Image</SelectItem>
+            <SelectItem value="solid">{t("Solid color")}</SelectItem>
+            <SelectItem value="gradient">{t("Gradient")}</SelectItem>
+            <SelectItem value="image">{t("Image")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
@@ -70,14 +73,14 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       <div className="grid grid-cols-2 gap-2">
         <ColorField
           id="footbar_color_footer"
-          label="Footer Background"
+          label={t("Footer Background")}
           value={page.color_footer}
           defaultValue="#1f2937"
           onChange={(v) => { up({ color_footer: v }); }}
         />
         <ColorField
           id="footbar_color_footer_text"
-          label="Footer Text"
+          label={t("Footer Text")}
           value={page.color_footer_text}
           defaultValue="#ffffff"
           onChange={(v) => { up({ color_footer_text: v }); }}
@@ -87,13 +90,13 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       {bgType === "gradient" && (
         <div className="grid grid-cols-2 gap-2">
           <ColorField
-            label="Gradient start"
+            label={t("Gradient start")}
             value={page.footer_gradient_start}
             defaultValue={page.color_primary ?? "#3b82f6"}
             onChange={(v) => { up({ footer_gradient_start: v }); }}
           />
           <ColorField
-            label="Gradient end"
+            label={t("Gradient end")}
             value={page.footer_gradient_end}
             defaultValue={page.color_gradient_end ?? "#8b5cf6"}
             onChange={(v) => { up({ footer_gradient_end: v }); }}
@@ -104,7 +107,7 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       {bgType === "image" && (
         <div className="space-y-3">
           <ImageUpload
-            label="Background image"
+            label={t("Background image")}
             value={page.footer_bg_image ?? ""}
             onChange={(url) => {
               up(
@@ -123,14 +126,14 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             />
           )}
           <ImageUpload
-            label="Background image (mobile)"
+            label={t("Background image (mobile)")}
             value={page.footer_bg_image_mobile ?? ""}
             onChange={(url) => { up({ footer_bg_image_mobile: url }); }}
             pageId={page.id}
           />
           <ChromeSlider
-            label="Overlay darkness"
-            help="Adjust the dark overlay to improve text readability over the image"
+            label={t("Overlay darkness")}
+            help={t("Adjust the dark overlay to improve text readability over the image")}
             value={Math.round((page.footer_overlay_opacity ?? 0) * 100)}
             onChange={(v) => { up({ footer_overlay_opacity: v / 100 }); }}
             min={0}
@@ -142,9 +145,9 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       )}
 
       {/* Spacing & width */}
-      <PanelEyebrow>Spacing & width</PanelEyebrow>
+      <PanelEyebrow>{t("Spacing & width")}</PanelEyebrow>
 
-      <FieldRow label="Vertical padding" htmlFor="footer_padding_y">
+      <FieldRow label={t("Vertical padding")} htmlFor="footer_padding_y">
         <Select
           value={page.footer_padding_y ?? "large"}
           onValueChange={(v) => { up({ footer_padding_y: v as Page["footer_padding_y"] }); }}
@@ -153,16 +156,16 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None</SelectItem>
-            <SelectItem value="small">Small</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="large">Large</SelectItem>
-            <SelectItem value="xlarge">Extra large</SelectItem>
+            <SelectItem value="none">{t("None")}</SelectItem>
+            <SelectItem value="small">{t("Small")}</SelectItem>
+            <SelectItem value="medium">{t("Medium")}</SelectItem>
+            <SelectItem value="large">{t("Large")}</SelectItem>
+            <SelectItem value="xlarge">{t("Extra large")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Max width" htmlFor="footer_max_width">
+      <FieldRow label={t("Max width")} htmlFor="footer_max_width">
         <Select
           value={page.footer_max_width ?? "normal"}
           onValueChange={(v) => { up({ footer_max_width: v as Page["footer_max_width"] }); }}
@@ -171,15 +174,15 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="narrow">Narrow</SelectItem>
-            <SelectItem value="normal">Normal</SelectItem>
-            <SelectItem value="wide">Wide</SelectItem>
-            <SelectItem value="full">Full width</SelectItem>
+            <SelectItem value="narrow">{t("Narrow")}</SelectItem>
+            <SelectItem value="normal">{t("Normal")}</SelectItem>
+            <SelectItem value="wide">{t("Wide")}</SelectItem>
+            <SelectItem value="full">{t("Full width")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Block spacing" htmlFor="footer_block_gap">
+      <FieldRow label={t("Block spacing")} htmlFor="footer_block_gap">
         <Select
           value={page.footer_block_gap ?? "normal"}
           onValueChange={(v) => { up({ footer_block_gap: v as Page["footer_block_gap"] }); }}
@@ -188,62 +191,62 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="tight">Tight</SelectItem>
-            <SelectItem value="normal">Normal</SelectItem>
-            <SelectItem value="loose">Loose</SelectItem>
+            <SelectItem value="tight">{t("Tight")}</SelectItem>
+            <SelectItem value="normal">{t("Normal")}</SelectItem>
+            <SelectItem value="loose">{t("Loose")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       {/* Layout & alignment */}
-      <PanelEyebrow>Layout & alignment</PanelEyebrow>
+      <PanelEyebrow>{t("Layout & alignment")}</PanelEyebrow>
 
-      <FieldRow label="Business info columns" htmlFor="footer_columns">
+      <FieldRow label={t("Business info columns")} htmlFor="footer_columns">
         <ChromeSegmented
-          ariaLabel="Business info columns"
+          ariaLabel={t("Business info columns")}
           options={[
-            { value: "1", label: "1 column" },
-            { value: "2", label: "2 columns" },
+            { value: "1", label: t("1 column") },
+            { value: "2", label: t("2 columns") },
           ]}
           value={page.footer_columns ?? "2"}
           onChange={(v) => { up({ footer_columns: v }); }}
         />
       </FieldRow>
 
-      <FieldRow label="Business info alignment" htmlFor="footer_business_align">
+      <FieldRow label={t("Business info alignment")} htmlFor="footer_business_align">
         <ChromeSegmented
-          ariaLabel="Business info alignment"
+          ariaLabel={t("Business info alignment")}
           options={ALIGN_OPTIONS}
           value={page.footer_business_align ?? "left"}
           onChange={(v) => { up({ footer_business_align: v }); }}
         />
       </FieldRow>
 
-      <FieldRow label="Social links alignment" htmlFor="footer_social_align">
+      <FieldRow label={t("Social links alignment")} htmlFor="footer_social_align">
         <ChromeSegmented
-          ariaLabel="Social links alignment"
+          ariaLabel={t("Social links alignment")}
           options={ALIGN_OPTIONS}
           value={page.footer_social_align ?? "center"}
           onChange={(v) => { up({ footer_social_align: v }); }}
         />
       </FieldRow>
 
-      <FieldRow label="Footer links alignment" htmlFor="footer_links_align">
+      <FieldRow label={t("Footer links alignment")} htmlFor="footer_links_align">
         <ChromeSegmented
-          ariaLabel="Footer links alignment"
+          ariaLabel={t("Footer links alignment")}
           options={ALIGN_OPTIONS}
           value={page.footer_links_align ?? "center"}
           onChange={(v) => { up({ footer_links_align: v }); }}
         />
       </FieldRow>
 
-      <FieldRow label="Bottom bar alignment" htmlFor="footer_bottom_align">
+      <FieldRow label={t("Bottom bar alignment")} htmlFor="footer_bottom_align">
         <ChromeSegmented
-          ariaLabel="Bottom bar alignment"
+          ariaLabel={t("Bottom bar alignment")}
           options={[
-            { value: "split", label: "Split" },
-            { value: "center", label: "Center" },
-            { value: "left", label: "Left" },
+            { value: "split", label: t("Split") },
+            { value: "center", label: t("Center") },
+            { value: "left", label: t("Left") },
           ]}
           value={page.footer_bottom_align ?? "split"}
           onChange={(v) => { up({ footer_bottom_align: v }); }}
@@ -251,9 +254,9 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       </FieldRow>
 
       {/* Text & borders */}
-      <PanelEyebrow>Text & borders</PanelEyebrow>
+      <PanelEyebrow>{t("Text & borders")}</PanelEyebrow>
 
-      <FieldRow label="Heading size" htmlFor="footer_heading_size">
+      <FieldRow label={t("Heading size")} htmlFor="footer_heading_size">
         <Select
           value={page.footer_heading_size ?? "lg"}
           onValueChange={(v) => { up({ footer_heading_size: v as Page["footer_heading_size"] }); }}
@@ -262,27 +265,27 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="sm">Small</SelectItem>
-            <SelectItem value="md">Medium</SelectItem>
-            <SelectItem value="lg">Large</SelectItem>
-            <SelectItem value="xl">Extra large</SelectItem>
+            <SelectItem value="sm">{t("Small")}</SelectItem>
+            <SelectItem value="md">{t("Medium")}</SelectItem>
+            <SelectItem value="lg">{t("Large")}</SelectItem>
+            <SelectItem value="xl">{t("Extra large")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Body text size" htmlFor="footer_body_size">
+      <FieldRow label={t("Body text size")} htmlFor="footer_body_size">
         <ChromeSegmented
-          ariaLabel="Body text size"
+          ariaLabel={t("Body text size")}
           options={[
-            { value: "sm", label: "Small" },
-            { value: "base", label: "Base" },
+            { value: "sm", label: t("Small") },
+            { value: "base", label: t("Base") },
           ]}
           value={page.footer_body_size ?? "base"}
           onChange={(v) => { up({ footer_body_size: v }); }}
         />
       </FieldRow>
 
-      <FieldRow label="Link style" htmlFor="footer_link_style">
+      <FieldRow label={t("Link style")} htmlFor="footer_link_style">
         <Select
           value={page.footer_link_style ?? "hover-underline"}
           onValueChange={(v) => { up({ footer_link_style: v as Page["footer_link_style"] }); }}
@@ -291,20 +294,20 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="underline">Always underlined</SelectItem>
-            <SelectItem value="hover-underline">Underline on hover</SelectItem>
-            <SelectItem value="plain">Plain (no underline)</SelectItem>
+            <SelectItem value="underline">{t("Always underlined")}</SelectItem>
+            <SelectItem value="hover-underline">{t("Underline on hover")}</SelectItem>
+            <SelectItem value="plain">{t("Plain (no underline)")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Social icon shape" htmlFor="footer_social_icon_shape">
+      <FieldRow label={t("Social icon shape")} htmlFor="footer_social_icon_shape">
         <ChromeSegmented
-          ariaLabel="Social icon shape"
+          ariaLabel={t("Social icon shape")}
           options={[
-            { value: "circle", label: "Circle" },
-            { value: "square", label: "Square" },
-            { value: "rounded", label: "Rounded" },
+            { value: "circle", label: t("Circle") },
+            { value: "square", label: t("Square") },
+            { value: "rounded", label: t("Rounded") },
           ]}
           value={page.footer_social_icon_shape ?? "circle"}
           onChange={(v) => { up({ footer_social_icon_shape: v }); }}
@@ -312,15 +315,15 @@ export function FootbarEditor({ page, storeApi }: FootbarEditorProps) {
       </FieldRow>
 
       <ChromeSwitchRow
-        label="Top border"
-        help="Border along the top edge of the footer"
+        label={t("Top border")}
+        help={t("Border along the top edge of the footer")}
         checked={page.footer_show_top_border !== false}
         onChange={(v) => { up({ footer_show_top_border: v }); }}
       />
 
       <ChromeSwitchRow
-        label="Bottom divider"
-        help="Divider line above the copyright row"
+        label={t("Bottom divider")}
+        help={t("Divider line above the copyright row")}
         checked={page.footer_show_bottom_divider !== false}
         onChange={(v) => { up({ footer_show_bottom_divider: v }); }}
       />

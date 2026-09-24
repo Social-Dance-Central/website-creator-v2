@@ -6,20 +6,15 @@
   "path": "src/store/chrome-theme.ts",
   "purpose": "Zustand store for the editor chrome theme (light | dark, default light, persisted to localStorage 'sdc-chrome-theme'). Never reads prefers-color-scheme; drives the `.dark` class on the [data-editor] shell. Independent of any customer/site theme.",
   "confidence": "heuristic",
-  "reviewed_hash": "f8a47439d5f3",
-  "symbols": {
-    "makeSafeStorage": {
-      "purpose": "Provide localStorage when available or a compatible in-memory fallback for persisted chrome theme state.",
-      "confidence": "inferred"
-    }
-  },
+  "reviewed_hash": "3e466774b463",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/chrome-theme.ts" language="ts" blast_radius="high" current_hash="f8a47439d5f3" review_status="verified">
+<file_context path="src/store/chrome-theme.ts" language="ts" blast_radius="high" current_hash="3e466774b463" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +23,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeSafeStorage — Provide localStorage when available or a compatible in-memory fallback for persisted chrome theme state. [inferred]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/store/safe-storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

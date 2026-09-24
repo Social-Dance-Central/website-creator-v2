@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate editor saving, backup recovery, publishing, persistent recovery controls, and (C4c/C4d) the collab sync-status + presence indicators.",
   "confidence": "verified",
-  "reviewed_hash": "16eba6dcec7a",
+  "reviewed_hash": "b1ac682092b2",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="16eba6dcec7a" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="high" current_hash="b1ac682092b2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -67,6 +67,7 @@
 - -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
 - -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- -> src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -83,8 +84,7 @@
 - -> src/components/editor/EditorToolbar.tsx (imports, medium)
 - -> src/components/editor/LivePreview.tsx (imports, medium)
 - -> src/components/editor/SaveRecovery.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- …and 16 more — query the graph parts for the full list
+- …and 18 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

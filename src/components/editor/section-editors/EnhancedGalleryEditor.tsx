@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { GalleryImage } from "@/types";
 import { GalleryUploadTile } from "./GalleryUploadTile";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
 };
 
 export default function EnhancedGalleryEditor({ sectionId, content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
+  const { t } = useTranslation("editor");
   const [urlInput, setUrlInput] = useState("");
 
   const images = useMemo(() => normalizeImages(content.enhancedGalleryImages), [content.enhancedGalleryImages]);
@@ -78,21 +80,21 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
 
   return (
     <div>
-      <PanelDivision title="Gallery settings" defaultOpen>
-        <FieldRow label="Layout">
+      <PanelDivision title={t("Gallery settings")} defaultOpen>
+        <FieldRow label={t("Layout")}>
           <Select value={layout} onValueChange={(v) => { onContentChange({ enhancedGalleryLayout: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="strip">Strip</SelectItem>
-              <SelectItem value="masonry">Masonry</SelectItem>
-              <SelectItem value="grid">Grid</SelectItem>
-              <SelectItem value="justified">Justified</SelectItem>
+              <SelectItem value="strip">{t("Strip")}</SelectItem>
+              <SelectItem value="masonry">{t("Masonry")}</SelectItem>
+              <SelectItem value="grid">{t("Grid")}</SelectItem>
+              <SelectItem value="justified">{t("Justified")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
         {showColumns && (
-          <FieldRow label="Columns">
+          <FieldRow label={t("Columns")}>
             <Select value={String(columns)} onValueChange={(v) => { onContentChange({ enhancedGalleryColumns: Number(v) }); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -105,71 +107,71 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
           </FieldRow>
         )}
 
-        <FieldRow label="Gap">
+        <FieldRow label={t("Gap")}>
           <Select value={gap} onValueChange={(v) => { onContentChange({ enhancedGalleryGap: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="tight">Tight</SelectItem>
-              <SelectItem value="normal">Normal</SelectItem>
-              <SelectItem value="wide">Wide</SelectItem>
+              <SelectItem value="tight">{t("Tight")}</SelectItem>
+              <SelectItem value="normal">{t("Normal")}</SelectItem>
+              <SelectItem value="wide">{t("Wide")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
-        <FieldRow label="Image fit">
+        <FieldRow label={t("Image fit")}>
           <Select value={imageFit} onValueChange={(v) => { onContentChange({ enhancedGalleryImageFit: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="cover">Cover</SelectItem>
-              <SelectItem value="contain">Contain</SelectItem>
+              <SelectItem value="cover">{t("Cover")}</SelectItem>
+              <SelectItem value="contain">{t("Contain")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
-        <FieldRow label="Hover effect">
+        <FieldRow label={t("Hover effect")}>
           <Select value={hoverEffect} onValueChange={(v) => { onContentChange({ enhancedGalleryHoverEffect: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="zoom">Zoom</SelectItem>
-              <SelectItem value="lift">Lift</SelectItem>
-              <SelectItem value="glow">Glow</SelectItem>
-              <SelectItem value="overlay">Overlay</SelectItem>
+              <SelectItem value="zoom">{t("Zoom")}</SelectItem>
+              <SelectItem value="lift">{t("Lift")}</SelectItem>
+              <SelectItem value="glow">{t("Glow")}</SelectItem>
+              <SelectItem value="overlay">{t("Overlay")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
         {hoverEffect === "overlay" && (
-          <FieldRow label="Overlay text">
+          <FieldRow label={t("Overlay text")}>
             <Input
               value={overlayText}
               onChange={(e) => { onContentChange({ enhancedGalleryOverlayText: e.target.value }); }}
-              placeholder="View Photo"
+              placeholder={t("View Photo")}
             />
           </FieldRow>
         )}
 
-        <FieldRow label="Roundness">
+        <FieldRow label={t("Roundness")}>
           <Select value={roundness} onValueChange={(v) => { onContentChange({ enhancedGalleryRoundness: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">None</SelectItem>
-              <SelectItem value="sm">Small</SelectItem>
-              <SelectItem value="md">Medium</SelectItem>
-              <SelectItem value="lg">Large</SelectItem>
-              <SelectItem value="full">Extra Large</SelectItem>
+              <SelectItem value="none">{t("None")}</SelectItem>
+              <SelectItem value="sm">{t("Small")}</SelectItem>
+              <SelectItem value="md">{t("Medium")}</SelectItem>
+              <SelectItem value="lg">{t("Large")}</SelectItem>
+              <SelectItem value="full">{t("Extra Large")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
 
         <ChromeSwitchRow
-          label="Show captions"
+          label={t("Show captions")}
           checked={showCaptions}
           onChange={(v) => { onContentChange({ enhancedGalleryShowCaptions: v }); }}
         />
 
         <div className="space-y-2">
           <ChromeSwitchRow
-            label="Border"
+            label={t("Border")}
             checked={borderEnabled}
             onChange={(v) => { onContentChange({ enhancedGalleryBorderEnabled: v }); }}
           />
@@ -185,7 +187,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
 
         <div className="space-y-2">
           <ChromeSwitchRow
-            label="Glow"
+            label={t("Glow")}
             checked={glowEnabled}
             onChange={(v) => { onContentChange({ enhancedGalleryGlowEnabled: v }); }}
           />
@@ -200,12 +202,12 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
         </div>
       </PanelDivision>
 
-      <PanelDivision title="Images" defaultOpen>
+      <PanelDivision title={t("Images")} defaultOpen>
         {images.length > pageSize && (
-          <div className="flex items-center justify-between gap-2 text-sm text-chrome-ink-2" aria-label="Gallery image pages">
-            <Button type="button" variant="outline" size="sm" disabled={currentImagePage === 0} onClick={() => { setImagePage(currentImagePage - 1); }}>Previous</Button>
-            <span>{String(firstImage + 1)}–{String(Math.min(firstImage + pageSize, images.length))} of {String(images.length)}</span>
-            <Button type="button" variant="outline" size="sm" disabled={firstImage + pageSize >= images.length} onClick={() => { setImagePage(currentImagePage + 1); }}>Next</Button>
+          <div className="flex items-center justify-between gap-2 text-sm text-chrome-ink-2" aria-label={t("Gallery image pages")}>
+            <Button type="button" variant="outline" size="sm" disabled={currentImagePage === 0} onClick={() => { setImagePage(currentImagePage - 1); }}>{t("Previous")}</Button>
+            <span>{String(firstImage + 1)}–{String(Math.min(firstImage + pageSize, images.length))} {t("of")} {String(images.length)}</span>
+            <Button type="button" variant="outline" size="sm" disabled={firstImage + pageSize >= images.length} onClick={() => { setImagePage(currentImagePage + 1); }}>{t("Next")}</Button>
           </div>
         )}
         {images.slice(firstImage, firstImage + pageSize).map((image, offset) => {
@@ -214,7 +216,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
           <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
             <div className="flex items-start gap-2">
               {image.url && (
-                <img loading="lazy" decoding="async" src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
+                <img loading="lazy" decoding="async" src={image.url} alt={image.altText ?? t("Gallery {{n}}", { n: index + 1 })} className="w-14 h-14 object-cover rounded flex-shrink-0" />
               )}
               <div className="flex flex-col gap-1 flex-shrink-0">
                 <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "up"); }} disabled={index === 0} className="h-6 w-6">
@@ -225,9 +227,9 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
                 </Button>
               </div>
               <div className="flex-1 space-y-1 min-w-0">
-                <Input value={image.url} onChange={(e) => { handleUpdateImage(index, "url", e.target.value); }} placeholder="Image URL" className="text-sm h-7" />
-                <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder="Alt text" className="text-sm h-7" />
-                <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder="Caption" className="text-sm h-7" />
+                <Input value={image.url} onChange={(e) => { handleUpdateImage(index, "url", e.target.value); }} placeholder={t("Image URL")} className="text-sm h-7" />
+                <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder={t("Alt text")} className="text-sm h-7" />
+                <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder={t("Caption")} className="text-sm h-7" />
               </div>
               <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-chrome-danger hover:text-chrome-danger flex-shrink-0">
                 <Trash2 className="h-4 w-4" />
@@ -255,7 +257,7 @@ export default function EnhancedGalleryEditor({ sectionId, content, onContentCha
           existing={images}
           apply={(next) => { onContentChange({ enhancedGalleryImages: next }); }}
           logLabel="Enhanced gallery image upload failed"
-          idleLabel="Upload images"
+          idleLabel={t("Upload images")}
         />
       </PanelDivision>
     </div>

@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -46,6 +47,7 @@ function isGlowStyle(style: string): boolean {
 }
 
 export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
+  const { t } = useTranslation("editor");
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
@@ -61,7 +63,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Card Corner Radius" htmlFor="card_border_radius">
+      <FieldRow label={t("Card Corner Radius")} htmlFor="card_border_radius">
         <Select
           value={page.card_border_radius ?? "large"}
           onValueChange={(v) => { up("card_border_radius", v ?? ""); }}
@@ -70,15 +72,15 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">Sharp — No rounding</SelectItem>
-            <SelectItem value="small">Small — 4px</SelectItem>
-            <SelectItem value="medium">Medium — 8px</SelectItem>
-            <SelectItem value="large">Large — 16px</SelectItem>
+            <SelectItem value="none">{t("Sharp — No rounding")}</SelectItem>
+            <SelectItem value="small">{t("Small — 4px")}</SelectItem>
+            <SelectItem value="medium">{t("Medium — 8px")}</SelectItem>
+            <SelectItem value="large">{t("Large — 16px")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
-      <FieldRow label="Card Effect Style" htmlFor="card_effect_style">
+      <FieldRow label={t("Card Effect Style")} htmlFor="card_effect_style">
         <Select
           value={effectStyle}
           onValueChange={(v) => { up("card_effect_style", v ?? ""); }}
@@ -87,20 +89,20 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None — Flat design</SelectItem>
-            <SelectItem value="shadow-subtle">Shadow — Subtle</SelectItem>
-            <SelectItem value="shadow-medium">Shadow — Medium</SelectItem>
-            <SelectItem value="shadow-strong">Shadow — Strong</SelectItem>
-            <SelectItem value="glow-subtle">Glow — Subtle</SelectItem>
-            <SelectItem value="glow-medium">Glow — Medium</SelectItem>
-            <SelectItem value="glow-strong">Glow — Strong</SelectItem>
+            <SelectItem value="none">{t("None — Flat design")}</SelectItem>
+            <SelectItem value="shadow-subtle">{t("Shadow — Subtle")}</SelectItem>
+            <SelectItem value="shadow-medium">{t("Shadow — Medium")}</SelectItem>
+            <SelectItem value="shadow-strong">{t("Shadow — Strong")}</SelectItem>
+            <SelectItem value="glow-subtle">{t("Glow — Subtle")}</SelectItem>
+            <SelectItem value="glow-medium">{t("Glow — Medium")}</SelectItem>
+            <SelectItem value="glow-strong">{t("Glow — Strong")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
 
       {/* Effects Preview */}
       <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
-        <p className="text-sm font-medium mb-3">Effects Preview</p>
+        <p className="text-sm font-medium mb-3">{t("Effects Preview")}</p>
         <div
           className={`p-4 bg-chrome-surface text-chrome-ink transition-all duration-300${isGlowStyle(effectStyle) ? ` card-glow-${effectStyle.replace("glow-", "")}` : ""}`}
           style={{
@@ -109,9 +111,9 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             ["--glow-color" as string]: page.color_glow ?? page.color_primary ?? "#6366f1",
           }}
         >
-          <p className="text-sm font-medium">Sample Card</p>
+          <p className="text-sm font-medium">{t("Sample Card")}</p>
           <p className="text-xs text-chrome-ink-3 mt-1">
-            {isGlowStyle(effectStyle) ? "Hover to see glow effect" : "Preview of radius and shadow"}
+            {isGlowStyle(effectStyle) ? t("Hover to see glow effect") : t("Preview of radius and shadow")}
           </p>
         </div>
       </div>

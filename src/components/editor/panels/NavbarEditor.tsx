@@ -10,6 +10,7 @@
  * color_nav_text) and the site fonts in Typography — this section only ADDS the
  * navbar-specific knobs, it doesn't relocate those.
  */
+import { useTranslation } from "react-i18next";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
@@ -27,6 +28,8 @@ interface NavbarEditorProps {
 }
 
 export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
+  const { t } = useTranslation("editor");
+
   const up = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
   };
@@ -36,49 +39,49 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
   return (
     <div className="space-y-4">
       {/* ── Layout & sizing ─────────────────────────────────────────────── */}
-      <PanelEyebrow>Layout & sizing</PanelEyebrow>
+      <PanelEyebrow>{t("Layout & sizing")}</PanelEyebrow>
 
       <ChromeSwitchRow
-        label="Sticky navbar"
+        label={t("Sticky navbar")}
         checked={page.nav_sticky !== false}
         onChange={(on) => { up({ nav_sticky: on }); }}
-        help="Keep the navbar pinned to the top as the visitor scrolls."
+        help={t("Keep the navbar pinned to the top as the visitor scrolls.")}
       />
 
       <ChromeSwitchRow
-        label="Bottom border"
+        label={t("Bottom border")}
         checked={page.nav_show_border !== false}
         onChange={(on) => { up({ nav_show_border: on }); }}
-        help="A subtle hairline separating the navbar from the page."
+        help={t("A subtle hairline separating the navbar from the page.")}
       />
 
-      <FieldRow label="Bar height" htmlFor="nav_height">
+      <FieldRow label={t("Bar height")} htmlFor="nav_height">
         <ChromeSegmented
-          ariaLabel="Bar height"
+          ariaLabel={t("Bar height")}
           value={page.nav_height ?? "normal"}
           onChange={(v) => { up({ nav_height: v }); }}
           options={[
-            { value: "compact", label: "Compact" },
-            { value: "normal", label: "Normal" },
-            { value: "tall", label: "Tall" },
+            { value: "compact", label: t("Compact") },
+            { value: "normal", label: t("Normal") },
+            { value: "tall", label: t("Tall") },
           ]}
         />
       </FieldRow>
 
-      <FieldRow label="Width" htmlFor="nav_width">
+      <FieldRow label={t("Width")} htmlFor="nav_width">
         <ChromeSegmented
-          ariaLabel="Navbar width"
+          ariaLabel={t("Navbar width")}
           value={page.nav_width ?? "contained"}
           onChange={(v) => { up({ nav_width: v }); }}
           options={[
-            { value: "contained", label: "Contained" },
-            { value: "full", label: "Full width" },
+            { value: "contained", label: t("Contained") },
+            { value: "full", label: t("Full width") },
           ]}
         />
       </FieldRow>
 
       <ChromeSlider
-        label="Logo height"
+        label={t("Logo height")}
         value={page.nav_logo_height ?? 40}
         onChange={(v) => { up({ nav_logo_height: v }); }}
         min={16}
@@ -88,38 +91,38 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       />
 
       <ChromeSlider
-        label="Background opacity"
+        label={t("Background opacity")}
         value={page.nav_background_opacity ?? 90}
         onChange={(v) => { up({ nav_background_opacity: v }); }}
         min={0}
         max={100}
         step={5}
         unit="%"
-        help="Lower it for a see-through navbar over the hero."
+        help={t("Lower it for a see-through navbar over the hero.")}
       />
 
       {/* ── CTA button ──────────────────────────────────────────────────── */}
-      <PanelEyebrow>CTA button</PanelEyebrow>
+      <PanelEyebrow>{t("CTA button")}</PanelEyebrow>
 
       <ChromeSwitchRow
-        label="Show CTA button"
+        label={t("Show CTA button")}
         checked={ctaEnabled}
         onChange={(on) => { up({ nav_show_cta: on }); }}
-        help="Adds a call-to-action button on the right of the navbar."
+        help={t("Adds a call-to-action button on the right of the navbar.")}
       />
 
       {ctaEnabled && (
         <>
-          <FieldRow label="CTA label" htmlFor="nav_cta_label">
+          <FieldRow label={t("CTA label")} htmlFor="nav_cta_label">
             <Input
               id="nav_cta_label"
               value={page.nav_cta_label ?? ""}
               onChange={(e) => { up({ nav_cta_label: e.target.value }); }}
-              placeholder="Get tickets"
+              placeholder={t("Get tickets")}
             />
           </FieldRow>
 
-          <FieldRow label="CTA link" htmlFor="nav_cta_target">
+          <FieldRow label={t("CTA link")} htmlFor="nav_cta_target">
             <LinkTargetField
               idPrefix="nav_cta"
               type={page.nav_cta_type ?? "url"}
@@ -129,14 +132,14 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
             />
           </FieldRow>
 
-          <FieldRow label="CTA style" htmlFor="nav_cta_style">
+          <FieldRow label={t("CTA style")} htmlFor="nav_cta_style">
             <ChromeSegmented
-              ariaLabel="CTA style"
+              ariaLabel={t("CTA style")}
               value={page.nav_cta_style ?? "solid"}
               onChange={(v) => { up({ nav_cta_style: v }); }}
               options={[
-                { value: "solid", label: "Solid" },
-                { value: "outline", label: "Outline" },
+                { value: "solid", label: t("Solid") },
+                { value: "outline", label: t("Outline") },
               ]}
             />
           </FieldRow>
@@ -144,22 +147,22 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
           <div className="grid grid-cols-2 gap-2">
             <ColorField
               id="color_nav_cta"
-              label={page.nav_cta_style === "outline" ? "CTA colour" : "CTA background"}
+              label={page.nav_cta_style === "outline" ? t("CTA colour") : t("CTA background")}
               value={page.color_nav_cta}
               defaultValue={page.color_primary ?? "#1B62F3"}
               onChange={(v) => { up({ color_nav_cta: v }); }}
               allowUnset
-              placeholder="Auto (primary)"
+              placeholder={t("Auto (primary)")}
             />
             {page.nav_cta_style !== "outline" && (
               <ColorField
                 id="color_nav_cta_text"
-                label="CTA text"
+                label={t("CTA text")}
                 value={page.color_nav_cta_text}
                 defaultValue={page.color_nav ?? "#0F172A"}
                 onChange={(v) => { up({ color_nav_cta_text: v }); }}
                 allowUnset
-                placeholder="Auto (nav bg)"
+                placeholder={t("Auto (nav bg)")}
               />
             )}
           </div>
@@ -167,37 +170,37 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       )}
 
       {/* ── Typography ──────────────────────────────────────────────────── */}
-      <PanelEyebrow>Link typography</PanelEyebrow>
+      <PanelEyebrow>{t("Link typography")}</PanelEyebrow>
 
       <FieldRow
-        label="Link font"
+        label={t("Link font")}
         htmlFor="nav_font"
-        help="Optional. Leave blank to inherit the site body font (Typography)."
+        help={t("Optional. Leave blank to inherit the site body font (Typography).")}
       >
         <Input
           id="nav_font"
           value={page.nav_font ?? ""}
           onChange={(e) => { up({ nav_font: e.target.value }); }}
-          placeholder="Inherit body font"
+          placeholder={t("Inherit body font")}
         />
       </FieldRow>
 
-      <FieldRow label="Link weight" htmlFor="nav_link_weight">
+      <FieldRow label={t("Link weight")} htmlFor="nav_link_weight">
         <ChromeSegmented
-          ariaLabel="Link weight"
+          ariaLabel={t("Link weight")}
           value={page.nav_link_weight ?? "medium"}
           onChange={(v) => { up({ nav_link_weight: v }); }}
           options={[
-            { value: "normal", label: "Regular" },
-            { value: "medium", label: "Medium" },
-            { value: "semibold", label: "Semibold" },
-            { value: "bold", label: "Bold" },
+            { value: "normal", label: t("Regular") },
+            { value: "medium", label: t("Medium") },
+            { value: "semibold", label: t("Semibold") },
+            { value: "bold", label: t("Bold") },
           ]}
         />
       </FieldRow>
 
       <ChromeSlider
-        label="Link size"
+        label={t("Link size")}
         value={page.nav_link_size ?? 16}
         onChange={(v) => { up({ nav_link_size: v }); }}
         min={11}
@@ -207,7 +210,7 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       />
 
       <ChromeSlider
-        label="Letter spacing"
+        label={t("Letter spacing")}
         value={page.nav_link_letter_spacing ?? 0}
         onChange={(v) => { up({ nav_link_letter_spacing: v }); }}
         min={0}
@@ -217,40 +220,40 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       />
 
       <ChromeSwitchRow
-        label="Uppercase links"
+        label={t("Uppercase links")}
         checked={page.nav_link_uppercase === true}
         onChange={(on) => { up({ nav_link_uppercase: on }); }}
       />
 
       {/* ── Colours & states ────────────────────────────────────────────── */}
-      <PanelEyebrow>Colours & states</PanelEyebrow>
+      <PanelEyebrow>{t("Colours & states")}</PanelEyebrow>
 
       <ColorField
         id="color_nav_hover"
-        label="Link hover colour"
+        label={t("Link hover colour")}
         value={page.color_nav_hover}
         defaultValue={page.color_nav_text ?? "#FFFFFF"}
         onChange={(v) => { up({ color_nav_hover: v }); }}
         allowUnset
-        placeholder="Auto (dim on hover)"
+        placeholder={t("Auto (dim on hover)")}
       />
 
       <ChromeSwitchRow
-        label="Scroll progress bar"
+        label={t("Scroll progress bar")}
         checked={page.nav_show_progress !== false}
         onChange={(on) => { up({ nav_show_progress: on }); }}
-        help="The thin reading-progress line along the bottom of the navbar."
+        help={t("The thin reading-progress line along the bottom of the navbar.")}
       />
 
       {page.nav_show_progress !== false && (
         <ColorField
           id="color_nav_progress"
-          label="Progress bar colour"
+          label={t("Progress bar colour")}
           value={page.color_nav_progress}
           defaultValue={page.color_primary ?? "#1B62F3"}
           onChange={(v) => { up({ color_nav_progress: v }); }}
           allowUnset
-          placeholder="Auto (primary)"
+          placeholder={t("Auto (primary)")}
         />
       )}
     </div>

@@ -8,6 +8,7 @@
  * header, like every other section.
  */
 
+import { useTranslation } from "react-i18next";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { Input } from "@/components/ui/input";
 import { toStr } from "@/lib/public/coerce";
@@ -47,22 +48,22 @@ const EXTRA_CTA_SLOTS = [
 ] as const;
 type ExtraCtaSlot = (typeof EXTRA_CTA_SLOTS)[number];
 
-/** The hero-section display toggles, as a chip set matching the page hero's DISPLAY. */
-const HERO_DISPLAY_CHIPS: { key: string; label: string; def: boolean }[] = [
-  { key: "show_hero_logo", label: "Logo", def: false },
-  { key: "show_hero_title", label: "Title", def: true },
-  { key: "show_hero_tagline", label: "Tagline", def: true },
-  { key: "show_hero_location", label: "Location", def: true },
-  { key: "show_hero_dates", label: "Dates", def: true },
-  { key: "show_hero_scroll_indicator", label: "Scroll arrow", def: false },
-];
-
 export default function HeroSectionEditor({
   content,
   onContentChange,
   pageId,
   sections = [],
 }: HeroSectionEditorProps) {
+  const { t } = useTranslation("editor");
+  /** The hero-section display toggles, as a chip set matching the page hero's DISPLAY. */
+  const HERO_DISPLAY_CHIPS: { key: string; label: string; def: boolean }[] = [
+    { key: "show_hero_logo", label: t("Logo"), def: false },
+    { key: "show_hero_title", label: t("Title"), def: true },
+    { key: "show_hero_tagline", label: t("Tagline"), def: true },
+    { key: "show_hero_location", label: t("Location"), def: true },
+    { key: "show_hero_dates", label: t("Dates"), def: true },
+    { key: "show_hero_scroll_indicator", label: t("Scroll arrow"), def: false },
+  ];
   // Uploads must be scoped to the PAGE, never the section — a section id is not a
   // pages_v2 row, so it fails user_can_edit_page and 404s for non-admin owners.
   const uploadPageId = pageId;
@@ -81,29 +82,29 @@ export default function HeroSectionEditor({
   return (
     <div>
       {/* Layout & Height */}
-      <PanelDivision title="Layout & Height" defaultOpen>
+      <PanelDivision title={t("Layout & Height")} defaultOpen>
           <div className="grid grid-cols-2 gap-3">
-            <FieldRow label="Layout style">
+            <FieldRow label={t("Layout style")}>
               <Select value={heroLayout} onValueChange={(v) => { set({ hero_layout: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="centered">Centered (Classic)</SelectItem>
-                  <SelectItem value="split">Split (Text Left)</SelectItem>
-                  <SelectItem value="left">Left Aligned</SelectItem>
-                  <SelectItem value="right">Right Aligned</SelectItem>
-                  <SelectItem value="stacked">Stacked</SelectItem>
-                  <SelectItem value="minimal">Minimal (No Media)</SelectItem>
+                  <SelectItem value="centered">{t("Centered (Classic)")}</SelectItem>
+                  <SelectItem value="split">{t("Split (Text Left)")}</SelectItem>
+                  <SelectItem value="left">{t("Left Aligned")}</SelectItem>
+                  <SelectItem value="right">{t("Right Aligned")}</SelectItem>
+                  <SelectItem value="stacked">{t("Stacked")}</SelectItem>
+                  <SelectItem value="minimal">{t("Minimal (No Media)")}</SelectItem>
                 </SelectContent>
               </Select>
             </FieldRow>
-            <FieldRow label="Height">
+            <FieldRow label={t("Height")}>
               <Select value={str("hero_height") || "large"} onValueChange={(v) => { set({ hero_height: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="full">Full Screen</SelectItem>
-                  <SelectItem value="large">Large (85%)</SelectItem>
-                  <SelectItem value="medium">Medium (70%)</SelectItem>
-                  <SelectItem value="small">Compact (50%)</SelectItem>
+                  <SelectItem value="full">{t("Full Screen")}</SelectItem>
+                  <SelectItem value="large">{t("Large (85%)")}</SelectItem>
+                  <SelectItem value="medium">{t("Medium (70%)")}</SelectItem>
+                  <SelectItem value="small">{t("Compact (50%)")}</SelectItem>
                 </SelectContent>
               </Select>
             </FieldRow>
@@ -111,7 +112,7 @@ export default function HeroSectionEditor({
       </PanelDivision>
 
       {/* Display Toggles */}
-      <PanelDivision title="Display">
+      <PanelDivision title={t("Display")}>
           {/* Same chip set as the page hero's DISPLAY (ContentPanel) — a compact
               wrapping ToggleChip row, not stacked switches. */}
           <div className="flex flex-wrap gap-1.5">
@@ -125,7 +126,7 @@ export default function HeroSectionEditor({
             ))}
           </div>
           {boolV("show_hero_scroll_indicator", false) && (
-            <FieldRow label="Scroll arrow icon">
+            <FieldRow label={t("Scroll arrow icon")}>
               <Select value={str("hero_scroll_icon") || "chevron"} onValueChange={(v) => { set({ hero_scroll_icon: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -139,32 +140,32 @@ export default function HeroSectionEditor({
       </PanelDivision>
 
       {/* Text Content */}
-      <PanelDivision title="Text Content" defaultOpen>
-          <FieldRow label="Title" help="**bold**, *italic*, [link](url)">
+      <PanelDivision title={t("Text Content")} defaultOpen>
+          <FieldRow label={t("Title")} help={t("**bold**, *italic*, [link](url)")}>
             <div className="flex items-center gap-2">
               <Input value={str("title")} className="flex-1"
                 onChange={(e) => { set({ title: e.target.value }); }}
-                placeholder="Section hero title" />
+                placeholder={t("Section hero title")} />
               <ColorPickerPopover
                 value={str("hero_title_color") || undefined}
                 defaultColor="#FFFFFF"
                 onChange={(color) => { set({ hero_title_color: color }); }}
                 onReset={() => { set({ hero_title_color: undefined }); }}
-                label="Title color"
+                label={t("Title color")}
                 size="md"
               />
             </div>
           </FieldRow>
 
           <FieldRow
-            label="Tagline"
+            label={t("Tagline")}
             action={
               <ColorPickerPopover
                 value={str("hero_tagline_color") || undefined}
                 defaultColor="#FFFFFF"
                 onChange={(color) => { set({ hero_tagline_color: color }); }}
                 onReset={() => { set({ hero_tagline_color: undefined }); }}
-                label="Tagline color"
+                label={t("Tagline color")}
                 size="md"
               />
             }
@@ -177,23 +178,23 @@ export default function HeroSectionEditor({
             />
           </FieldRow>
 
-          <FieldRow label="Location">
+          <FieldRow label={t("Location")}>
             <div className="flex items-center gap-2">
               <Input value={str("location_text")} className="flex-1"
                 onChange={(e) => { set({ location_text: e.target.value }); }}
-                placeholder="Barcelona, Spain" />
+                placeholder={t("Barcelona, Spain")} />
               <ColorPickerPopover
                 value={str("hero_info_color") || undefined}
                 defaultColor="#FFFFFF"
                 onChange={(color) => { set({ hero_info_color: color }); }}
                 onReset={() => { set({ hero_info_color: undefined }); }}
-                label="Location & dates color"
+                label={t("Location & dates color")}
                 size="md"
               />
             </div>
           </FieldRow>
 
-          <FieldRow label="Event dates">
+          <FieldRow label={t("Event dates")}>
             <DatePair
               start={{
                 value: toDateInputValue(str("start_date")),
@@ -208,8 +209,8 @@ export default function HeroSectionEditor({
       </PanelDivision>
 
       {/* CTA Buttons */}
-      <PanelDivision title="Buttons">
-          <ChromeSwitchRow label="Show buttons" help="Hide both hero buttons at once"
+      <PanelDivision title={t("Buttons")}>
+          <ChromeSwitchRow label={t("Show buttons")} help={t("Hide both hero buttons at once")}
             checked={showButtons} onChange={(v) => { set({ show_hero_buttons: v }); }} />
 
           {showButtons && (
@@ -227,8 +228,8 @@ export default function HeroSectionEditor({
                 return (
                   <div key={slot.label} className="space-y-3 pt-3 border-t border-chrome-line">
                     <div className="flex items-center justify-between">
-                      <Label className={fieldLabelClass}>{slot.ordinal} Button</Label>
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
+                      <Label className={fieldLabelClass}>{t("{{ordinal}} Button", { ordinal: t(slot.ordinal) })}</Label>
+                      <Button type="button" variant="ghost" size="icon" aria-label={t("Remove {{ordinal}} button", { ordinal: t(slot.ordinal).toLowerCase() })}
                         className="text-chrome-danger hover:text-chrome-danger"
                         onClick={() => { set({ [slot.label]: undefined, [slot.type]: undefined, [slot.target]: undefined, [`${prefix}_style`]: undefined }); }}>
                         <Trash2 className="h-4 w-4" />
@@ -249,7 +250,7 @@ export default function HeroSectionEditor({
                 <Button type="button" variant="secondary" size="sm"
                   onClick={() => { set({ [nextSlot.type]: "url", [nextSlot.label]: "" }); }}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Add button
+                  {t("Add button")}
                 </Button>
               )}
             </div>

@@ -7,6 +7,7 @@
  * `content-group.tsx`'s header comment for why PanelGroup itself must stay a
  * direct, unwrapped PanelList child).
  */
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import type { Section, SectionLayout } from "@/types";
@@ -21,10 +22,13 @@ export function LayoutPicker({
   allowedLayouts: readonly SectionLayout[];
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <div>
-      <PanelFieldLabel>Layout</PanelFieldLabel>
+      <PanelFieldLabel>{t("Layout")}</PanelFieldLabel>
       <div className="grid grid-cols-5 gap-1.5">
+        {/* i18n: lo.label is a dynamic option label from ./detail-defs LAYOUT_DEFS
+            (Card, 2 Cards, 3 Cards, 4 Cards, Full) — see the Phase 2 report. */}
         {LAYOUT_DEFS.map((lo) => {
           const on = section.layout === lo.value;
           const enabled = allowedLayouts.includes(lo.value) || on;
@@ -40,7 +44,7 @@ export function LayoutPicker({
                   : "border-chrome-line hover:border-chrome-accent/60",
                 !enabled && "cursor-not-allowed opacity-35 hover:border-chrome-line",
               )}
-              title={lo.label}
+              title={t(lo.label)}
             >
               <span className="flex h-3.5 items-end gap-[2px]">
                 {lo.bars.map((w, i) => (
@@ -57,7 +61,7 @@ export function LayoutPicker({
                   on ? "text-chrome-accent" : "text-chrome-ink-3",
                 )}
               >
-                {lo.label}
+                {t(lo.label)}
               </span>
             </button>
           );
@@ -74,10 +78,13 @@ export function SpacingPicker({
   section: Section;
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <div>
-      <PanelFieldLabel>Spacing to next section</PanelFieldLabel>
+      <PanelFieldLabel>{t("Spacing to next section")}</PanelFieldLabel>
       <div className="grid grid-cols-3 gap-1.5">
+        {/* i18n: sp.label is a dynamic option label from ./detail-defs SPACING_DEFS
+            (Minimal, Default, Large) — see the Phase 2 report. */}
         {SPACING_DEFS.map((sp) => {
           const on = (section.spacing_to_next ?? "default") === sp.value;
           return (
@@ -92,7 +99,7 @@ export function SpacingPicker({
                   ? "border-chrome-accent bg-chrome-accent-bg"
                   : "border-chrome-line hover:border-chrome-accent/60",
               )}
-              title={sp.label}
+              title={t(sp.label)}
             >
               <span className="flex h-3.5 w-6 flex-col justify-center" style={{ gap: sp.gap }}>
                 <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")} />
@@ -104,14 +111,14 @@ export function SpacingPicker({
                   on ? "text-chrome-accent" : "text-chrome-ink-3",
                 )}
               >
-                {sp.label}
+                {t(sp.label)}
               </span>
             </button>
           );
         })}
       </div>
       <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
-        Minimal merges this with the next section; Large adds a big gap.
+        {t("Minimal merges this with the next section; Large adds a big gap.")}
       </p>
     </div>
   );
@@ -124,10 +131,13 @@ export function InsetPicker({
   section: Section;
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
+  const { t } = useTranslation("editor");
   return (
     <div>
-      <PanelFieldLabel>Side margins</PanelFieldLabel>
+      <PanelFieldLabel>{t("Side margins")}</PanelFieldLabel>
       <div className="grid grid-cols-3 gap-1.5">
+        {/* i18n: io.label is a dynamic option label from ./detail-defs INSET_DEFS
+            (None, Small, Large) — see the Phase 2 report. */}
         {INSET_DEFS.map((io) => {
           const on = (section.full_width_inset ?? "small") === io.value;
           return (
@@ -144,7 +154,7 @@ export function InsetPicker({
                   ? "border-chrome-accent bg-chrome-accent-bg"
                   : "border-chrome-line hover:border-chrome-accent/60",
               )}
-              title={io.label}
+              title={t(io.label)}
             >
               <span className="flex h-3.5 w-6 items-center justify-center">
                 <span
@@ -158,14 +168,14 @@ export function InsetPicker({
                   on ? "text-chrome-accent" : "text-chrome-ink-3",
                 )}
               >
-                {io.label}
+                {t(io.label)}
               </span>
             </button>
           );
         })}
       </div>
       <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
-        Keeps full-width content off the screen edges. Large stays wider than a card.
+        {t("Keeps full-width content off the screen edges. Large stays wider than a card.")}
       </p>
     </div>
   );

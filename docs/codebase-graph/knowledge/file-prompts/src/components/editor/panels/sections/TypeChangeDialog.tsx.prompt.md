@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/TypeChangeDialog.tsx",
   "purpose": "The destructive section type-change confirmation dialog, rendered as a PanelList sibling in DetailView.",
   "confidence": "verified",
-  "reviewed_hash": "015ef3ae6fcd",
+  "reviewed_hash": "bd5c960a2345",
   "symbols": {
     "TypeChangeDialog": {
       "purpose": "The destructive section type-change confirmation dialog, rendered as a PanelList sibling in DetailView.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/TypeChangeDialog.tsx" language="tsx" blast_radius="medium" current_hash="015ef3ae6fcd" review_status="verified">
+<file_context path="src/components/editor/panels/sections/TypeChangeDialog.tsx" language="tsx" blast_radius="medium" current_hash="bd5c960a2345" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

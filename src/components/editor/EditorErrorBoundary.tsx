@@ -16,6 +16,7 @@
  */
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { reportError } from "@/lib/report-error";
@@ -152,19 +153,20 @@ function EditorErrorFallback({
   onRetry,
   onReload,
 }: EditorErrorFallbackProps): React.ReactElement {
+  const { t } = useTranslation("editor");
   const isDark = useChromeThemeStore((s) => s.chromeTheme) === "dark";
-  const where = label ? `the ${label}` : "the editor";
+  const where = label ? t("the {{label}}", { label }) : t("the editor");
 
   const actions = (
     <div className="flex items-center justify-center gap-2">
       <Button variant="default" onClick={onRetry}>
-        Try again
+        {t("Try again")}
       </Button>
       <Button
         variant="secondary"
         onClick={onReload}
       >
-        Reload page
+        {t("Reload page")}
       </Button>
     </div>
   );
@@ -193,10 +195,12 @@ function EditorErrorFallback({
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
       </div>
-      <p className="text-sm font-medium text-chrome-ink">Something went wrong</p>
+      <p className="text-sm font-medium text-chrome-ink">{t("Something went wrong")}</p>
       <p className="mt-1 text-sm text-chrome-ink-3">
-        {where} hit an unexpected error. Try again to keep editing, or reload
-        after backing up your latest changes.
+        {t(
+          "{{where}} hit an unexpected error. Try again to keep editing, or reload after backing up your latest changes.",
+          { where },
+        )}
       </p>
       {error.message && (
         <p className="mt-2 break-words text-xs text-chrome-danger">

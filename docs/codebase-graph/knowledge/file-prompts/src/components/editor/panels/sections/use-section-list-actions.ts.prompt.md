@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/use-section-list-actions.ts",
   "purpose": "Add/export/import handlers for SectionsPanel's LIST view.",
   "confidence": "verified",
-  "reviewed_hash": "0e9fadf4b98e",
+  "reviewed_hash": "0891332b861d",
   "symbols": {
     "useSectionListActions": {
       "purpose": "Hook: add/export/import handlers for SectionsPanel's LIST view.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/use-section-list-actions.ts" language="ts" blast_radius="medium" current_hash="0e9fadf4b98e" review_status="verified">
+<file_context path="src/components/editor/panels/sections/use-section-list-actions.ts" language="ts" blast_radius="medium" current_hash="0891332b861d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { clonePage } from "@/lib/supabase/queries";
+import { i18nextEditor } from "@/i18n/i18n";
 
 export function useClonePage(pageId: string) {
   const [cloning, setCloning] = useState(false);
@@ -18,13 +19,13 @@ export function useClonePage(pageId: string) {
     setCloning(true);
     void clonePage(pageId)
       .then((newId) => {
-        toast.success("Page cloned. Opening the copy…");
+        toast.success(i18nextEditor.t("Page cloned. Opening the copy…"));
         // Full-page navigation so the new page loads with a fresh editor store
         // and an up-to-date page list (the sidebar switcher re-fetches on load).
         window.location.assign(`/edit/${newId}`);
       })
       .catch((err: unknown) => {
-        toast.error(err instanceof Error ? err.message : "Couldn't clone the page.");
+        toast.error(err instanceof Error ? err.message : i18nextEditor.t("Couldn't clone the page."));
         setCloning(false);
       });
   };

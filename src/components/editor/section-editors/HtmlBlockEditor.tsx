@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,14 +14,14 @@ interface HtmlBlockEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
-  { value: "none", label: "Original" },
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-
 export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockEditorProps) {
+  const { t } = useTranslation("editor");
+  const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
+    { value: "none", label: t("Original") },
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
   const title = typeof content.title === "string" ? content.title : "";
   const htmlContent = typeof content.htmlContent === "string" ? content.htmlContent : "";
   const alignment: BlockAlignment = content.htmlBlockAlignment === "none" || content.htmlBlockAlignment === "left" || content.htmlBlockAlignment === "right" ? content.htmlBlockAlignment : "center";
@@ -30,34 +31,34 @@ export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockE
       <Alert variant="destructive" className="bg-chrome-danger/10 border-chrome-danger/30">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription className="text-sm">
-          Only paste HTML from trusted sources. Malicious code can compromise your site.
+          {t("Only paste HTML from trusted sources. Malicious code can compromise your site.")}
         </AlertDescription>
       </Alert>
 
-      <FieldRow label="Title (optional)">
+      <FieldRow label={t("Title (optional)")}>
         <Input
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
-          placeholder="Section title"
+          placeholder={t("Section title")}
         />
       </FieldRow>
 
       <FieldRow
-        label="HTML Content"
-        help="Paste embed codes from Eventbrite, YouTube, Vimeo, or Google Maps. Iframes only display for these trusted providers; embeds from other sources are removed for security."
+        label={t("HTML Content")}
+        help={t("Paste embed codes from Eventbrite, YouTube, Vimeo, or Google Maps. Iframes only display for these trusted providers; embeds from other sources are removed for security.")}
       >
         <Textarea
           value={htmlContent}
           onChange={(e) => { onContentChange({ htmlContent: e.target.value }); }}
-          placeholder="<div>Your HTML here...</div>"
+          placeholder={t("<div>Your HTML here...</div>")}
           className="min-h-[200px] font-mono text-sm"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
       </FieldRow>
 
-      <FieldRow label="Content Alignment">
+      <FieldRow label={t("Content Alignment")}>
         <ChromeSegmented
-          ariaLabel="Content alignment"
+          ariaLabel={t("Content alignment")}
           value={alignment}
           onChange={(v) => { onContentChange({ htmlBlockAlignment: v }); }}
           options={ALIGNMENTS}

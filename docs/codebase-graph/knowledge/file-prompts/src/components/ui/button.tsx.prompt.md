@@ -50,9 +50,10 @@
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
+- <- src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/PanelErrorBoundary.tsx::PanelErrorBoundary (calls, medium)
+- <- src/components/editor/PanelErrorBoundary.tsx::PanelErrorFallback (calls, medium)
 - <- src/components/editor/panels/advanced/clone-page-group.tsx::buildClonePageGroup (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
@@ -85,8 +86,7 @@
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
-- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- …and 67 more — query the graph parts for the full list
+- …and 69 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

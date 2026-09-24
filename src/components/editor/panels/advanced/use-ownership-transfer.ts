@@ -6,10 +6,12 @@
  */
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { getPageOwnerEmail, transferPageOwnership } from "@/lib/supabase/queries";
 import type { Page } from "@/types";
 
 export function useOwnershipTransfer(pageId: string, updatePage: (updates: Partial<Page>) => void) {
+  const { t } = useTranslation("editor");
   const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [ownerLoading, setOwnerLoading] = useState(true);
   const [newOwnerEmail, setNewOwnerEmail] = useState("");
@@ -43,26 +45,26 @@ export function useOwnershipTransfer(pageId: string, updatePage: (updates: Parti
       .then((result) => {
         switch (result.status) {
           case "ok":
-            toast.success(`Ownership transferred to ${result.email ?? email}.`);
+            toast.success(t("Ownership transferred to {{email}}.", { email: result.email ?? email }));
             setOwnerEmail(result.email ?? email);
             if (result.user_id) updatePage({ owner_id: result.user_id });
             setNewOwnerEmail("");
             break;
           case "user_not_found":
-            toast.error("No registered user with that email.");
+            toast.error(t("No registered user with that email."));
             break;
           case "already_owner":
-            toast.info("That user already owns this page.");
+            toast.info(t("That user already owns this page."));
             break;
           case "slug_conflict":
-            toast.error("That user already has a page with this URL slug. Change the slug first.");
+            toast.error(t("That user already has a page with this URL slug. Change the slug first."));
             break;
           default:
-            toast.error("Couldn't transfer ownership. Please try again.");
+            toast.error(t("Couldn't transfer ownership. Please try again."));
         }
       })
       .catch((err: unknown) => {
-        toast.error(err instanceof Error ? err.message : "Couldn't transfer ownership.");
+        toast.error(err instanceof Error ? err.message : t("Couldn't transfer ownership."));
       })
       .finally(() => {
         setTransferring(false);

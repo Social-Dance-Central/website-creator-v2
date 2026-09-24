@@ -1,4 +1,5 @@
 import { Target, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface KeywordAnalysisProps {
   keyword: string;
@@ -16,41 +17,43 @@ export const KeywordAnalysis = ({
   occurrences,
   density,
 }: KeywordAnalysisProps) => {
+  const { t } = useTranslation("editor");
+
   if (!keyword) {
     return (
       <div className="text-sm text-muted-foreground flex items-center gap-2">
         <Target className="w-4 h-4" />
-        <span>Set a focus keyword to see analysis</span>
+        <span>{t("Set a focus keyword to see analysis")}</span>
       </div>
     );
   }
 
   const getDensityStatus = () => {
     if (density < 0.5)
-      return { color: "text-yellow-600", label: "Low", icon: AlertTriangle };
+      return { color: "text-yellow-600", label: t("Low"), icon: AlertTriangle };
     if (density > 3)
-      return { color: "text-red-500", label: "High", icon: AlertTriangle };
-    return { color: "text-green-600", label: "Optimal", icon: CheckCircle2 };
+      return { color: "text-red-500", label: t("High"), icon: AlertTriangle };
+    return { color: "text-green-600", label: t("Optimal"), icon: CheckCircle2 };
   };
 
   const densityStatus = getDensityStatus();
   const DensityIcon = densityStatus.icon;
 
   const locations = [
-    { key: "title", label: "Keyword in Title", found: occurrences.title },
+    { key: "title", label: t("Keyword in Title"), found: occurrences.title },
     {
       key: "description",
-      label: "Keyword in Description",
+      label: t("Keyword in Description"),
       found: occurrences.description,
     },
     {
       key: "heroTitle",
-      label: "Keyword in Hero",
+      label: t("Keyword in Hero"),
       found: occurrences.heroTitle,
     },
     {
       key: "tagline",
-      label: "Keyword in Tagline",
+      label: t("Keyword in Tagline"),
       found: occurrences.tagline,
     },
   ];

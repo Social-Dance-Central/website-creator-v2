@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Info } from "lucide-react";
@@ -13,14 +14,14 @@ interface TicketTailorEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
-  { value: "none", label: "Original" },
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-
 export default function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
+  const { t } = useTranslation("editor");
+  const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
+    { value: "none", label: t("Original") },
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
   const shortcodeFromContent = typeof content.ticketTailorShortcode === "string" ? content.ticketTailorShortcode : "";
   const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "center" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
 
@@ -80,29 +81,29 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
       <Alert className="bg-chrome-surface-2">
         <Info className="h-4 w-4" />
         <AlertDescription className="text-sm">
-          Paste your TicketTailor embed code. Get it from your TicketTailor dashboard &rarr; Event &rarr; Embed.
+          {t("Paste your TicketTailor embed code. Get it from your TicketTailor dashboard → Event → Embed.")}
         </AlertDescription>
       </Alert>
 
       <FieldRow
-        label="TicketTailor embed code"
+        label={t("TicketTailor embed code")}
         htmlFor="tt-shortcode"
-        help="Supports shortcodes like [tt-event url='...'] or full HTML embeds."
+        help={t("Supports shortcodes like [tt-event url='...'] or full HTML embeds.")}
       >
         <Textarea
           id="tt-shortcode"
           value={localShortcode}
           onChange={(e) => { handleChange(e.target.value); }}
           onBlur={handleBlur}
-          placeholder="Paste your TicketTailor shortcode or HTML embed here"
+          placeholder={t("Paste your TicketTailor shortcode or HTML embed here")}
           className="font-mono text-sm min-h-[120px]"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
       </FieldRow>
 
-      <FieldRow label="Widget Alignment">
+      <FieldRow label={t("Widget Alignment")}>
         <ChromeSegmented
-          ariaLabel="Widget alignment"
+          ariaLabel={t("Widget alignment")}
           value={alignment}
           onChange={(v) => { onContentChange({ ticketTailorAlignment: v }); }}
           options={ALIGNMENTS}

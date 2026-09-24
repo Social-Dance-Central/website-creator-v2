@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/CountdownEditor.tsx",
   "purpose": "Render the editor panel for countdown sections, writing target date/time, expired message, display style, and alignment into section content.",
   "confidence": "verified",
-  "reviewed_hash": "8e87ac069912",
+  "reviewed_hash": "936d59d1ce85",
   "symbols": {
     "CountdownEditor": {
       "purpose": "Default-exported editor component for the countdown section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" blast_radius="medium" current_hash="8e87ac069912" review_status="verified">
+<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" blast_radius="medium" current_hash="936d59d1ce85" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -12,6 +12,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { BUSINESS_TYPE_OPTIONS } from "@/lib/public/schema-org";
+import { useTranslation } from "react-i18next";
 import type { Page, Translation } from "@/types";
 import type { UpdatePage } from "@/store";
 
@@ -24,6 +25,7 @@ interface FooterInfoEditorProps {
 }
 
 export function FooterInfoEditor({ page, updatePage, hideHeading = false }: FooterInfoEditorProps) {
+  const { t } = useTranslation("editor");
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
   const tv = (field: keyof Translation) =>
@@ -46,31 +48,31 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
 
   return (
     <div className="space-y-4">
-      {!hideHeading && <PanelFieldLabel>Footer Information</PanelFieldLabel>}
+      {!hideHeading && <PanelFieldLabel>{t("Footer Information")}</PanelFieldLabel>}
       <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4"}>
-        <FieldRow label="Business name" htmlFor="business_name">
+        <FieldRow label={t("Business name")} htmlFor="business_name">
           <Input
             id="business_name"
             value={tv("business_name")}
             onChange={(e) => { setT("business_name", e.target.value); }}
-            placeholder="Your Dance Studio"
+            placeholder={t("Your Dance Studio")}
           />
         </FieldRow>
 
-        <FieldRow label="Description" htmlFor="business_description">
+        <FieldRow label={t("Description")} htmlFor="business_description">
           <Textarea
             id="business_description"
             value={tv("business_description")}
             onChange={(e) => { setT("business_description", e.target.value); }}
-            placeholder="A brief description of your business"
+            placeholder={t("A brief description of your business")}
             rows={3}
           />
         </FieldRow>
 
         <FieldRow
-          label="Business type"
+          label={t("Business type")}
           htmlFor="business_type"
-          help="Sets the structured-data type search engines use for local SEO."
+          help={t("Sets the structured-data type search engines use for local SEO.")}
         >
           <Select
             value={page.business_type ?? "organization"}
@@ -86,43 +88,43 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
             <SelectContent>
               {BUSINESS_TYPE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {t(opt.label)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </FieldRow>
 
-        <FieldRow label="Street address" htmlFor="business_address">
+        <FieldRow label={t("Street address")} htmlFor="business_address">
           <Input
             id="business_address"
             value={page.business_address ?? ""}
             onChange={(e) => { updatePage({ business_address: e.target.value }); }}
-            placeholder="123 Dance Street"
+            placeholder={t("123 Dance Street")}
           />
         </FieldRow>
 
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow label="City" htmlFor="business_locality">
+          <FieldRow label={t("City")} htmlFor="business_locality">
             <Input
               id="business_locality"
               value={page.business_locality ?? ""}
               onChange={(e) => { updatePage({ business_locality: e.target.value }); }}
-              placeholder="City"
+              placeholder={t("City")}
             />
           </FieldRow>
-          <FieldRow label="Region / state" htmlFor="business_region">
+          <FieldRow label={t("Region / state")} htmlFor="business_region">
             <Input
               id="business_region"
               value={page.business_region ?? ""}
               onChange={(e) => { updatePage({ business_region: e.target.value }); }}
-              placeholder="Region"
+              placeholder={t("Region")}
             />
           </FieldRow>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow label="Postal code" htmlFor="business_postal_code">
+          <FieldRow label={t("Postal code")} htmlFor="business_postal_code">
             <Input
               id="business_postal_code"
               value={page.business_postal_code ?? ""}
@@ -130,17 +132,17 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
               placeholder="00000"
             />
           </FieldRow>
-          <FieldRow label="Country" htmlFor="business_country">
+          <FieldRow label={t("Country")} htmlFor="business_country">
             <Input
               id="business_country"
               value={page.business_country ?? ""}
               onChange={(e) => { updatePage({ business_country: e.target.value }); }}
-              placeholder="Country"
+              placeholder={t("Country")}
             />
           </FieldRow>
         </div>
 
-        <FieldRow label="Email" htmlFor="business_email">
+        <FieldRow label={t("Email")} htmlFor="business_email">
           <Input
             id="business_email"
             type="email"
@@ -150,7 +152,7 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
           />
         </FieldRow>
 
-        <FieldRow label="Phone" htmlFor="business_phone">
+        <FieldRow label={t("Phone")} htmlFor="business_phone">
           <Input
             id="business_phone"
             type="tel"
@@ -160,7 +162,7 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
           />
         </FieldRow>
 
-        <FieldRow label="Website" htmlFor="business_website">
+        <FieldRow label={t("Website")} htmlFor="business_website">
           <Input
             id="business_website"
             type="url"

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,22 +16,23 @@ interface CountdownEditorProps {
 type CountdownStyle = "cards" | "simple" | "flip" | "minimal" | "circles" | "underline";
 type Alignment = "left" | "center" | "right";
 
-const STYLES: Array<{ value: CountdownStyle; label: string }> = [
-  { value: "cards", label: "Cards" },
-  { value: "simple", label: "Simple" },
-  { value: "flip", label: "Flip" },
-  { value: "minimal", label: "Minimal" },
-  { value: "circles", label: "Circles" },
-  { value: "underline", label: "Underline" },
-];
-
-const ALIGNMENTS: Array<{ value: Alignment; label: string }> = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-
 export default function CountdownEditor({ content, onContentChange }: CountdownEditorProps) {
+  const { t } = useTranslation("editor");
+  const STYLES: Array<{ value: CountdownStyle; label: string }> = [
+    { value: "cards", label: t("Cards") },
+    { value: "simple", label: t("Simple") },
+    { value: "flip", label: t("Flip") },
+    { value: "minimal", label: t("Minimal") },
+    { value: "circles", label: t("Circles") },
+    { value: "underline", label: t("Underline") },
+  ];
+
+  const ALIGNMENTS: Array<{ value: Alignment; label: string }> = [
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
+
   const targetDate = typeof content.countdownTargetDate === "string" ? content.countdownTargetDate : "";
   const targetTime = typeof content.countdownTargetTime === "string" ? content.countdownTargetTime : "00:00";
   const expiredText = typeof content.countdownExpiredText === "string" ? content.countdownExpiredText : "Event Started!";
@@ -39,9 +41,9 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Target date">
+      <FieldRow label={t("Target date")}>
         <DateBox
-          label="Target date"
+          label={t("Target date")}
           value={toDateInputValue(targetDate)}
           onChange={(v) => {
             onContentChange({ countdownTargetDate: v });
@@ -49,7 +51,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Target time" help="Optional — defaults to midnight (00:00)">
+      <FieldRow label={t("Target time")} help={t("Optional — defaults to midnight (00:00)")}>
         <Input
           type="time"
           value={targetTime}
@@ -59,7 +61,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Expired message" help="Shown when the countdown reaches zero">
+      <FieldRow label={t("Expired message")} help={t("Shown when the countdown reaches zero")}>
         <Textarea
           value={expiredText}
           onChange={(e) => {
@@ -70,7 +72,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Display style">
+      <FieldRow label={t("Display style")}>
         <RadioGroup
           value={style}
           onValueChange={(v) => {
@@ -89,9 +91,9 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         </RadioGroup>
       </FieldRow>
 
-      <FieldRow label="Alignment">
+      <FieldRow label={t("Alignment")}>
         <ChromeSegmented
-          ariaLabel="Alignment"
+          ariaLabel={t("Alignment")}
           value={alignment}
           onChange={(v) => {
             onContentChange({ countdownAlignment: v });

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
+import { i18nextEditor } from "@/i18n/i18n";
 
 // =============================================================================
 // Types
@@ -47,10 +48,10 @@ async function getAuthHeader(signal: AbortSignal): Promise<string> {
   const { data } = await awaitWithSignal(
     supabase.auth.getSession(),
     signal,
-    "Authentication timed out. Please try again.",
+    i18nextEditor.t("Authentication timed out. Please try again."),
   );
   const token = data.session?.access_token;
-  if (!token) throw new Error("Not authenticated");
+  if (!token) throw new Error(i18nextEditor.t("Not authenticated"));
   return `Bearer ${token}`;
 }
 
@@ -84,7 +85,7 @@ export function useExport(): UseExportResult {
   const { data: jobData, error: jobError, refetch } = useQuery({
     queryKey: ["export-job", jobId],
     queryFn: async ({ signal }): Promise<ExportJobResponse> => {
-      if (!jobId) throw new Error("No job ID");
+      if (!jobId) throw new Error(i18nextEditor.t("No job ID"));
       const deadline = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
       const authHeader = await getAuthHeader(deadline);
       const res = await fetch(`/api/v1/exports/${jobId}`, {
@@ -141,7 +142,7 @@ export function useExport(): UseExportResult {
     if (!jobId || !isInProgress(status) || isMonitoringPaused) return;
     const timer = setTimeout(() => {
       setMonitoringPaused(true);
-      setError("Monitoring paused. Your publish may still be running; check again for its latest status.");
+      setError(i18nextEditor.t("Monitoring paused. Your publish may still be running; check again for its latest status."));
     }, Math.max(0, 10 * 60_000 - (Date.now() - monitoringStartedAt)));
     return () => { clearTimeout(timer); };
   }, [jobId, status, isMonitoringPaused, monitoringStartedAt]);

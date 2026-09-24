@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ShortcodeEditor.tsx",
   "purpose": "Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "5958387d2606",
+  "reviewed_hash": "275bc558c680",
   "symbols": {
     "ShortcodeEditor": {
       "purpose": "Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" blast_radius="medium" current_hash="5958387d2606" review_status="verified">
+<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" blast_radius="medium" current_hash="275bc558c680" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

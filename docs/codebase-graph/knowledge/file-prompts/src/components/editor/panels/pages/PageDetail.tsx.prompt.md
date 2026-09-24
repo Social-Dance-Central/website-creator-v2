@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
   "confidence": "verified",
-  "reviewed_hash": "9e3da69a072f",
+  "reviewed_hash": "da57ea2773e2",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="9e3da69a072f" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="da57ea2773e2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

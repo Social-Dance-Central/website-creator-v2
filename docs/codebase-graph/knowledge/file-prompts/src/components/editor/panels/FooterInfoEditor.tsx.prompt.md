@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "d5a48607cff1",
+  "reviewed_hash": "6e39abab0fd3",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="d5a48607cff1" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" blast_radius="medium" current_hash="6e39abab0fd3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Link, FileText } from "lucide-react";
 import { sectionOwnsPageUrl } from "@/lib/page-nodes";
+import { useTranslation } from "react-i18next";
 import type { Page, FooterLink, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -31,6 +32,7 @@ interface FooterLinksEditorProps {
 }
 
 export function FooterLinksEditor({ page, storeApi, hideHeading = false }: FooterLinksEditorProps) {
+  const { t } = useTranslation("editor");
   const links: FooterLink[] = page.footer_links ?? [];
 
   // Sections available as internal link targets: any section that owns its own
@@ -70,10 +72,10 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
 
   return (
     <div className="space-y-3">
-      {!hideHeading && <PanelFieldLabel>Footer Links</PanelFieldLabel>}
+      {!hideHeading && <PanelFieldLabel>{t("Footer Links")}</PanelFieldLabel>}
 
       <p className="text-xs text-chrome-ink-3">
-        Add links like Terms &amp; Conditions or Privacy Policy to your footer.
+        {t("Add links like Terms & Conditions or Privacy Policy to your footer.")}
       </p>
 
       <ChromeItemList
@@ -81,18 +83,18 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
         getKey={(_, i) => String(i)}
         onReorder={reorder}
         onAdd={addLink}
-        addLabel="Add link"
-        emptyLabel="No footer links added yet."
+        addLabel={t("Add link")}
+        emptyLabel={t("No footer links added yet.")}
         renderItem={(link, index) => ({
           icon: link.type === "url" ? <Link /> : <FileText />,
-          label: link.label || `Footer link ${String(index + 1)}`,
+          label: link.label || t("Footer link {{n}}", { n: index + 1 }),
           onDelete: () => { removeLink(index); },
           name: (
             <InlineTitleInput
               value={link.label}
               onChange={(e) => { updateLink(index, "label", e.target.value); }}
-              placeholder="e.g., Terms & Conditions"
-              aria-label={`Footer link ${String(index + 1)} label`}
+              placeholder={t("e.g., Terms & Conditions")}
+              aria-label={t("Footer link {{n}} label", { n: index + 1 })}
             />
           ),
           control: (
@@ -103,13 +105,13 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
               >
                 <SelectTrigger
                   size="sm"
-                  aria-label={`Footer link ${String(index + 1)} type`}
+                  aria-label={t("Footer link {{n}} type", { n: index + 1 })}
                 >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="url">External URL</SelectItem>
-                  <SelectItem value="internal">Internal Page</SelectItem>
+                  <SelectItem value="url">{t("External URL")}</SelectItem>
+                  <SelectItem value="internal">{t("Internal Page")}</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -118,7 +120,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
                   value={link.target}
                   onChange={(e) => { updateLink(index, "target", e.target.value); }}
                   placeholder="https://example.com/terms"
-                  aria-label={`Footer link ${String(index + 1)} URL`}
+                  aria-label={t("Footer link {{n}} URL", { n: index + 1 })}
                   className="h-[30px]"
                 />
               ) : (
@@ -129,28 +131,28 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
                 >
                   <SelectTrigger
                     size="sm"
-                    aria-label={`Footer link ${String(index + 1)} page`}
+                    aria-label={t("Footer link {{n}} page", { n: index + 1 })}
                   >
-                    <SelectValue placeholder="Select a page">
+                    <SelectValue placeholder={t("Select a page")}>
                       {(v) => {
                         // base-ui renders the raw stored value (slug or
                         // section-<uuid>); resolve it to the page's label.
                         const target = pageSections.find(
                           (s) => (s.page_slug ?? `section-${s.id}`) === v,
                         );
-                        return target ? target.label : "Select a page";
+                        return target ? target.label : t("Select a page");
                       }}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {pageSections.length === 0 && (
                       <SelectItem value="__none__" disabled>
-                        No pages available
+                        {t("No pages available")}
                       </SelectItem>
                     )}
                     {visiblePages.length > 0 && (
                       <SelectGroup>
-                        <SelectLabel>Pages</SelectLabel>
+                        <SelectLabel>{t("Pages")}</SelectLabel>
                         {visiblePages.map((s) => (
                           <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
                             {s.label}
@@ -160,7 +162,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
                     )}
                     {hiddenPages.length > 0 && (
                       <SelectGroup>
-                        <SelectLabel>Hidden pages</SelectLabel>
+                        <SelectLabel>{t("Hidden pages")}</SelectLabel>
                         {hiddenPages.map((s) => (
                           <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
                             {s.label}
@@ -173,7 +175,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
               )}
               {link.type === "internal" && pageSections.length === 0 && (
                 <p className="text-xs text-amber-600">
-                  Create a section with "Separate Page" navigation mode to link to it
+                  {t('Create a section with "Separate Page" navigation mode to link to it')}
                 </p>
               )}
             </div>

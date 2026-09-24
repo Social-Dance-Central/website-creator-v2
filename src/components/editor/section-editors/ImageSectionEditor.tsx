@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
@@ -13,34 +14,35 @@ interface ImageSectionEditorProps {
 }
 
 export default function ImageSectionEditor({ pageId, content, onContentChange, sections }: ImageSectionEditorProps) {
+  const { t } = useTranslation("editor");
   const str = (key: string): string => toStr(content[key]);
 
   return (
     <div className="space-y-4">
       <ImageUpload
-        label="Image"
+        label={t("Image")}
         value={str("image")}
         onChange={(url) => { onContentChange({ image: url }); }}
         pageId={pageId}
       />
 
-      <FieldRow label="Caption (optional)">
+      <FieldRow label={t("Caption (optional)")}>
         <Input
           value={str("caption")}
           onChange={(e) => { onContentChange({ caption: e.target.value }); }}
-          placeholder="Add a caption..."
+          placeholder={t("Add a caption...")}
         />
       </FieldRow>
 
-      <FieldRow label="Alt Text">
+      <FieldRow label={t("Alt Text")}>
         <Input
           value={str("altText")}
           onChange={(e) => { onContentChange({ altText: e.target.value }); }}
-          placeholder="Describe the image for accessibility..."
+          placeholder={t("Describe the image for accessibility...")}
         />
       </FieldRow>
 
-      <FieldRow label="Link on Click (optional)">
+      <FieldRow label={t("Link on Click (optional)")}>
         <LinkTargetField
           type={str("linkType")}
           target={str("linkTarget")}

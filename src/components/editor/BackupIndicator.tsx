@@ -7,6 +7,8 @@
 
 import { useState, useEffect } from "react";
 import { Cloud, CloudOff } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { i18nextEditor } from "@/i18n/i18n";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -22,15 +24,16 @@ interface BackupIndicatorProps {
 
 function relativeTime(from: Date): string {
   const seconds = Math.floor((Date.now() - from.getTime()) / 1000);
-  if (seconds < 45) return "just now";
+  if (seconds < 45) return i18nextEditor.t("just now");
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${String(minutes)}m ago`;
+  if (minutes < 60) return i18nextEditor.t("{{minutes}}m ago", { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${String(hours)}h ago`;
-  return `${String(Math.floor(hours / 24))}d ago`;
+  if (hours < 24) return i18nextEditor.t("{{hours}}h ago", { hours });
+  return i18nextEditor.t("{{days}}d ago", { days: Math.floor(hours / 24) });
 }
 
 export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorProps) {
+  const { t } = useTranslation("editor");
   const [, setTick] = useState(0);
 
   // Refresh the relative-time label periodically.
@@ -41,8 +44,8 @@ export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorPr
   }, [lastBackupTime]);
 
   const statusText = lastBackupTime
-    ? `Backed up ${relativeTime(lastBackupTime)}`
-    : "No local backup";
+    ? t("Backed up {{time}}", { time: relativeTime(lastBackupTime) })
+    : t("No local backup");
 
   return (
     <TooltipProvider>
@@ -59,7 +62,7 @@ export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorPr
         </TooltipTrigger>
         <TooltipContent side="bottom">
           <p>{statusText}</p>
-          <p className="text-xs text-muted-foreground">Auto-saved to browser storage</p>
+          <p className="text-xs text-muted-foreground">{t("Auto-saved to browser storage")}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

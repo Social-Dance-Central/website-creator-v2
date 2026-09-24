@@ -6,7 +6,7 @@
   "path": "src/components/editor/PresenceStack.tsx",
   "purpose": "Page-level collaborator-presence avatar stack (C4d), rendered in the editor toolbar only in collab mode: overlapping colored initial-avatars for other connected collaborators, collapsing overflow into a +K chip, with per-avatar tooltips.",
   "confidence": "verified",
-  "reviewed_hash": "4265e8e44110",
+  "reviewed_hash": "81699122431b",
   "symbols": {
     "initialFor": {
       "purpose": "Return the uppercased first character of a trimmed name, or \"?\" for an empty/whitespace name — the glyph shown inside each avatar.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PresenceStack.tsx" language="tsx" blast_radius="medium" current_hash="4265e8e44110" review_status="verified">
+<file_context path="src/components/editor/PresenceStack.tsx" language="tsx" blast_radius="medium" current_hash="81699122431b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ScriptEditor.tsx",
   "purpose": "Render the editor panel for script sections, writing scriptContent and scriptAlignment content fields.",
   "confidence": "verified",
-  "reviewed_hash": "9e2ea4a97dc0",
+  "reviewed_hash": "a4c677268377",
   "symbols": {
     "ScriptEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" blast_radius="medium" current_hash="9e2ea4a97dc0" review_status="verified">
+<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" blast_radius="medium" current_hash="a4c677268377" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

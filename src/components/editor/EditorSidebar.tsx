@@ -7,6 +7,8 @@
  */
 
 import { useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -64,18 +66,18 @@ const HERO_HEIGHT_LABELS: Record<string, string> = {
 
 function heroDisplaySummary(page: Page): string {
   const parts: string[] = [];
-  if (page.show_hero_logo ?? false) parts.push("Logo");
-  if (page.show_hero_title ?? true) parts.push("Title");
-  if (page.show_hero_tagline ?? true) parts.push("Tagline");
-  if (page.show_hero_location ?? true) parts.push("Location");
-  if (page.show_hero_dates ?? true) parts.push("Dates");
-  if (page.show_hero_scroll_indicator ?? true) parts.push("Scroll arrow");
-  return parts.length > 0 ? parts.join(" · ") : "Nothing shown";
+  if (page.show_hero_logo ?? false) parts.push(i18nextEditor.t("Logo"));
+  if (page.show_hero_title ?? true) parts.push(i18nextEditor.t("Title"));
+  if (page.show_hero_tagline ?? true) parts.push(i18nextEditor.t("Tagline"));
+  if (page.show_hero_location ?? true) parts.push(i18nextEditor.t("Location"));
+  if (page.show_hero_dates ?? true) parts.push(i18nextEditor.t("Dates"));
+  if (page.show_hero_scroll_indicator ?? true) parts.push(i18nextEditor.t("Scroll arrow"));
+  return parts.length > 0 ? parts.join(" · ") : i18nextEditor.t("Nothing shown");
 }
 
 function heroLayoutSummary(page: Page): string {
-  const layout = HERO_LAYOUT_LABELS[page.hero_layout ?? "centered"] ?? "Centered";
-  const height = HERO_HEIGHT_LABELS[page.hero_height ?? "full"] ?? "Full";
+  const layout = i18nextEditor.t(HERO_LAYOUT_LABELS[page.hero_layout ?? "centered"] ?? "Centered");
+  const height = i18nextEditor.t(HERO_HEIGHT_LABELS[page.hero_height ?? "full"] ?? "Full");
   return `${layout} · ${height}`;
 }
 
@@ -83,10 +85,13 @@ function heroMediaSummary(page: Page): string {
   // Hero effects merged into Hero media — the summary carries both (e.g.
   // "Image · 0px blur"), per the control-set decision.
   const type = page.hero_background_type ?? "image";
-  const base = type === "video" ? (page.hero_video ? "Video" : "None") : (page.hero_image ? "Image" : "None");
-  return `${base} · ${String(page.hero_blur ?? 0)}px blur`;
+  const base = type === "video"
+    ? (page.hero_video ? i18nextEditor.t("Video") : i18nextEditor.t("None"))
+    : (page.hero_image ? i18nextEditor.t("Image") : i18nextEditor.t("None"));
+  return i18nextEditor.t("{{base}} · {{blur}}px blur", { base, blur: page.hero_blur ?? 0 });
 }
 
+// TODO(i18n): plural — pluralize() output ("N button(s)" / "None") not yet localized
 function ctaSummary(page: Page): string {
   let count = 0;
   if (page.show_hero_buttons !== false) count += 1;
@@ -95,6 +100,7 @@ function ctaSummary(page: Page): string {
   return pluralize(count, "button", { zero: "None" });
 }
 
+// TODO(i18n): plural — pluralize() output ("N link(s)" / "None") not yet localized
 function socialSummary(page: Page): string {
   const n = page.social_links?.length ?? 0;
   return pluralize(n, "link", { zero: "None" });
@@ -111,10 +117,11 @@ interface EditorSidebarProps {
 }
 
 function PlaceholderPanel({ name }: { name: string }) {
+  const { t } = useTranslation("editor");
   return (
     <EmptyState
-      title="No page loaded"
-      description={`Select or create a page to edit its ${name.toLowerCase()}.`}
+      title={t("No page loaded")}
+      description={t("Select or create a page to edit its {{name}}.", { name: name.toLowerCase() })}
     />
   );
 }
@@ -125,6 +132,7 @@ export function EditorSidebar({
   focusSectionId,
   onFocusHandled,
 }: EditorSidebarProps) {
+  const { t } = useTranslation("editor");
   const { activeTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -179,7 +187,7 @@ export function EditorSidebar({
                   value={tab.value}
                   className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                 >
-                  {tab.label}
+                  {t(tab.label)}
                 </TabsTrigger>
               ))}
               {isAdmin && (
@@ -193,7 +201,7 @@ export function EditorSidebar({
                     value={EDITOR_ADMIN_TAB.value}
                     className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
-                    {EDITOR_ADMIN_TAB.label}
+                    {t(EDITOR_ADMIN_TAB.label)}
                   </TabsTrigger>
                 </>
               )}
@@ -214,47 +222,47 @@ export function EditorSidebar({
                     language={<EditorLanguageChip page={page} storeApi={storeApi} />}
                   >
                     <PanelGroup
-                      title="Main hero section"
+                      title={t("Main hero section")}
                       summary={heroDisplaySummary(page)}
                       icon={LayoutTemplate}
                     >
                       <HeroMainFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Main hero layout & height"
+                      title={t("Main hero layout & height")}
                       summary={heroLayoutSummary(page)}
                       icon={Rows3}
                     >
                       <HeroLayoutFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Main hero media"
+                      title={t("Main hero media")}
                       summary={heroMediaSummary(page)}
                       icon={ImageIcon}
                     >
                       <HeroMediaFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Call to action"
+                      title={t("Call to action")}
                       summary={ctaSummary(page)}
                       icon={MousePointerClick}
                     >
                       <CTAPanel page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Social links"
+                      title={t("Social links")}
                       summary={socialSummary(page)}
                       icon={Share2}
                     >
                       <SocialLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>
-                    <PanelGroup title="Footer" summary="Info + links" icon={PanelBottom}>
+                    <PanelGroup title={t("Footer")} summary={t("Info + links")} icon={PanelBottom}>
                       <FooterInfoEditor page={page} updatePage={updatePage} hideHeading />
                       <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>
                   </PanelList>
               ) : (
-                <PlaceholderPanel name="Personalise" />
+                <PlaceholderPanel name={t("Personalise")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -266,7 +274,7 @@ export function EditorSidebar({
               {page ? (
                 <PagesPanel storeApi={storeApi} pageId={page.id} />
               ) : (
-                <PlaceholderPanel name="Pages" />
+                <PlaceholderPanel name={t("Pages")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -278,7 +286,7 @@ export function EditorSidebar({
               {page ? (
                 <SectionsPanel storeApi={storeApi} pageId={page.id} />
               ) : (
-                <PlaceholderPanel name="Sections" />
+                <PlaceholderPanel name={t("Sections")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -290,7 +298,7 @@ export function EditorSidebar({
               {page ? (
                 <BlogPanel pageId={page.id} />
               ) : (
-                <PlaceholderPanel name="Blog" />
+                <PlaceholderPanel name={t("Blog")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -302,7 +310,7 @@ export function EditorSidebar({
               {page ? (
                 <DesignPanel page={page} storeApi={storeApi} />
               ) : (
-                <PlaceholderPanel name="Branding" />
+                <PlaceholderPanel name={t("Branding")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -314,7 +322,7 @@ export function EditorSidebar({
               {page ? (
                 <SEOPanel page={page} updatePage={updatePage} />
               ) : (
-                <PlaceholderPanel name="Analytics" />
+                <PlaceholderPanel name={t("Analytics")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -326,7 +334,7 @@ export function EditorSidebar({
               {page ? (
                 <SettingsPanel page={page} updatePage={updatePage} />
               ) : (
-                <PlaceholderPanel name="Settings" />
+                <PlaceholderPanel name={t("Settings")} />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -339,7 +347,7 @@ export function EditorSidebar({
                 {page ? (
                   <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />
                 ) : (
-                  <PlaceholderPanel name="Advanced" />
+                  <PlaceholderPanel name={t("Advanced")} />
                 )}
               </PanelErrorBoundary>
             </TabsContent>

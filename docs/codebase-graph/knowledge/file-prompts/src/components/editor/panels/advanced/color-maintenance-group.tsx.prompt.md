@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/color-maintenance-group.tsx",
   "purpose": "Builds AdvancedPanel's Colour maintenance PanelGroup (bulk theme-color apply with confirmation).",
   "confidence": "verified",
-  "reviewed_hash": "762a6905d5d0",
+  "reviewed_hash": "b5b0b056c236",
   "symbols": {
     "buildColorMaintenanceGroup": {
       "purpose": "Builds AdvancedPanel's Colour maintenance PanelGroup, with the apply-theme-color confirmation dialog nested inside.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/color-maintenance-group.tsx" language="tsx" blast_radius="medium" current_hash="762a6905d5d0" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/color-maintenance-group.tsx" language="tsx" blast_radius="medium" current_hash="b5b0b056c236" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

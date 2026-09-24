@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { logger } from "@/lib/logger";
 import {
   listCollaborators,
@@ -24,6 +25,7 @@ import {
 export type CollaboratorRole = "viewer" | "editor";
 
 export function useCollaborators(pageId: string) {
+  const { t } = useTranslation("editor");
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -41,10 +43,10 @@ export function useCollaborators(pageId: string) {
       .then(setCollaborators)
       .catch((err: unknown) => {
         logger.error("Failed to reload collaborators", { pageId, error: err });
-        setLoadError("Could not load collaborators. Please try again.");
-        toast.error("Could not load collaborators. Please try again.");
+        setLoadError(t("Could not load collaborators. Please try again."));
+        toast.error(t("Could not load collaborators. Please try again."));
       });
-  }, [pageId]);
+  }, [pageId, t]);
 
   useEffect(() => {
     // Skip while `pageId` is transiently undefined during a collab page-switch
@@ -61,8 +63,8 @@ export function useCollaborators(pageId: string) {
       .catch((err: unknown) => {
         if (cancelled) return;
         logger.error("Failed to load collaborators", { pageId, error: err });
-        setLoadError("Could not load collaborators. Please try again.");
-        toast.error("Could not load collaborators. Please try again.");
+        setLoadError(t("Could not load collaborators. Please try again."));
+        toast.error(t("Could not load collaborators. Please try again."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -70,7 +72,7 @@ export function useCollaborators(pageId: string) {
     return () => {
       cancelled = true;
     };
-  }, [pageId]);
+  }, [pageId, t]);
 
   const handleAdd = (): void => {
     const email = newEmail.trim();
@@ -80,22 +82,26 @@ export function useCollaborators(pageId: string) {
       .then((result) => {
         switch (result.status) {
           case "ok":
-            toast.success(`${email} can now ${newRole === "editor" ? "edit" : "view"} this page.`);
+            toast.success(
+              newRole === "editor"
+                ? t("{{email}} can now edit this page.", { email })
+                : t("{{email}} can now view this page.", { email }),
+            );
             setNewEmail("");
             reload();
             break;
           case "user_not_found":
-            toast.error("No registered user with that email.");
+            toast.error(t("No registered user with that email."));
             break;
           case "is_owner":
-            toast.info("That user already owns this page.");
+            toast.info(t("That user already owns this page."));
             break;
           default:
-            toast.error("Couldn't add collaborator. Please try again.");
+            toast.error(t("Couldn't add collaborator. Please try again."));
         }
       })
       .catch((err: unknown) => {
-        toast.error(err instanceof Error ? err.message : "Couldn't add collaborator.");
+        toast.error(err instanceof Error ? err.message : t("Couldn't add collaborator."));
       })
       .finally(() => {
         setAdding(false);
@@ -112,12 +118,12 @@ export function useCollaborators(pageId: string) {
       .then((ok) => {
         if (!ok) {
           setCollaborators(previous);
-          toast.error("Couldn't change role. Please try again.");
+          toast.error(t("Couldn't change role. Please try again."));
         }
       })
       .catch(() => {
         setCollaborators(previous);
-        toast.error("Couldn't change role. Please try again.");
+        toast.error(t("Couldn't change role. Please try again."));
       });
   };
 
@@ -127,15 +133,15 @@ export function useCollaborators(pageId: string) {
     void removeCollaborator(collaboratorId)
       .then((ok) => {
         if (ok) {
-          toast.success("Collaborator removed.");
+          toast.success(t("Collaborator removed."));
         } else {
           setCollaborators(previous);
-          toast.error("Couldn't remove collaborator. Please try again.");
+          toast.error(t("Couldn't remove collaborator. Please try again."));
         }
       })
       .catch(() => {
         setCollaborators(previous);
-        toast.error("Couldn't remove collaborator. Please try again.");
+        toast.error(t("Couldn't remove collaborator. Please try again."));
       });
   };
 

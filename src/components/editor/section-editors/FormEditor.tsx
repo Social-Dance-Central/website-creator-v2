@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { FormField } from "@/types";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,7 @@ interface SortableFieldProps {
 }
 
 function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdateOption, onRemoveOption, onOptionPaste }: SortableFieldProps) {
+  const { t } = useTranslation("editor");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
   const hasOptions = field.type === "select" || field.type === "checkbox";
@@ -69,7 +71,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
           <GripVertical className="h-4 w-4 text-chrome-ink-3" />
         </div>
         <span className="text-xs text-chrome-ink-3 truncate">
-          {field.label !== "" ? field.label : `Field ${String(index + 1)}`}
+          {field.label !== "" ? field.label : t("Field {{n}}", { n: index + 1 })}
         </span>
         <div className="flex-1" />
         <Button
@@ -83,57 +85,57 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <FieldRow label="Label">
+        <FieldRow label={t("Label")}>
           <Input
             value={field.label}
             onChange={(e) => { onUpdate(index, "label", e.target.value); }}
-            placeholder="Field label"
+            placeholder={t("Field label")}
           />
         </FieldRow>
-        <FieldRow label="Type">
+        <FieldRow label={t("Type")}>
           <Select value={field.type} onValueChange={(v) => { onUpdate(index, "type", v as FieldType); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="text">Text</SelectItem>
-              <SelectItem value="email">Email</SelectItem>
-              <SelectItem value="phone">Phone</SelectItem>
-              <SelectItem value="textarea">Long Text</SelectItem>
-              <SelectItem value="select">Dropdown</SelectItem>
-              <SelectItem value="date">Date Picker</SelectItem>
-              <SelectItem value="checkbox">Checkbox</SelectItem>
-              <SelectItem value="file">File Upload</SelectItem>
+              <SelectItem value="text">{t("Text")}</SelectItem>
+              <SelectItem value="email">{t("Email")}</SelectItem>
+              <SelectItem value="phone">{t("Phone")}</SelectItem>
+              <SelectItem value="textarea">{t("Long Text")}</SelectItem>
+              <SelectItem value="select">{t("Dropdown")}</SelectItem>
+              <SelectItem value="date">{t("Date Picker")}</SelectItem>
+              <SelectItem value="checkbox">{t("Checkbox")}</SelectItem>
+              <SelectItem value="file">{t("File Upload")}</SelectItem>
             </SelectContent>
           </Select>
         </FieldRow>
       </div>
 
       <ChromeSwitchRow
-        label="Required"
+        label={t("Required")}
         checked={field.required ?? false}
         onChange={(v) => { onUpdate(index, "required", v); }}
       />
 
       {hasOptions && (
         <div className="space-y-2">
-          <PanelFieldLabel>Options</PanelFieldLabel>
+          <PanelFieldLabel>{t("Options")}</PanelFieldLabel>
           <ChromeItemList
             items={field.options ?? []}
             getKey={(_, oi) => String(oi)}
             reorderable={false}
             onAdd={() => { onAddOption(index); }}
-            addLabel="Add option"
-            emptyLabel="No options yet."
+            addLabel={t("Add option")}
+            emptyLabel={t("No options yet.")}
             renderItem={(option, oi) => ({
               icon: <CircleDot />,
-              label: option || `Option ${String(oi + 1)}`,
+              label: option || t("Option {{n}}", { n: oi + 1 }),
               onDelete: () => { onRemoveOption(index, oi); },
               name: (
                 <InlineTitleInput
                   value={option}
                   onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
                   onPaste={(e) => { onOptionPaste(index, oi, e); }}
-                  placeholder={`Option ${String(oi + 1)}`}
-                  aria-label={`Option ${String(oi + 1)}`}
+                  placeholder={t("Option {{n}}", { n: oi + 1 })}
+                  aria-label={t("Option {{n}}", { n: oi + 1 })}
                   onKeyDown={(e) => {
                     e.stopPropagation();
                     if (e.key === "Enter") {
@@ -159,7 +161,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
       )}
 
       {field.type === "file" && (
-        <FieldRow label="Accepted file types" help="Leave empty to accept all types">
+        <FieldRow label={t("Accepted file types")} help={t("Leave empty to accept all types")}>
           <Input
             value={field.acceptedFileTypes ?? ""}
             onChange={(e) => { onUpdate(index, "acceptedFileTypes", e.target.value); }}
@@ -172,6 +174,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
 }
 
 export default function FormEditor({ content, onContentChange }: FormEditorProps) {
+  const { t } = useTranslation("editor");
   const fields = Array.isArray(content.fields) ? (content.fields as FormField[]) : [];
   const formTitle = typeof content.formTitle === "string" ? content.formTitle : "";
   const formDescription = typeof content.formDescription === "string" ? content.formDescription : "";
@@ -255,26 +258,26 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Form title (optional)">
+      <FieldRow label={t("Form title (optional)")}>
         <Input
           value={formTitle}
           onChange={(e) => { onContentChange({ formTitle: e.target.value }); }}
-          placeholder="Contact Us"
+          placeholder={t("Contact Us")}
         />
       </FieldRow>
 
-      <FieldRow label="Description (optional)">
+      <FieldRow label={t("Description (optional)")}>
         <Textarea
           value={formDescription}
           onChange={(e) => { onContentChange({ formDescription: e.target.value }); }}
-          placeholder="Fill out the form below..."
+          placeholder={t("Fill out the form below...")}
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
       </FieldRow>
 
       <div className="space-y-2">
-        <PanelFieldLabel>Form fields</PanelFieldLabel>
+        <PanelFieldLabel>{t("Form fields")}</PanelFieldLabel>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-3">
@@ -296,11 +299,11 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         </DndContext>
         <Button variant="secondary" size="sm" onClick={addField}>
           <Plus className="h-4 w-4 mr-2" />
-          Add Field
+          {t("Add Field")}
         </Button>
       </div>
 
-      <FieldRow label="Submit button label">
+      <FieldRow label={t("Submit button label")}>
         <Input
           value={submitLabel}
           onChange={(e) => { onContentChange({ submitLabel: e.target.value }); }}
@@ -308,7 +311,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         />
       </FieldRow>
 
-      <FieldRow label="Success message">
+      <FieldRow label={t("Success message")}>
         <Textarea
           value={successMessage}
           onChange={(e) => { onContentChange({ successMessage: e.target.value }); }}
@@ -319,8 +322,8 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
       </FieldRow>
 
       <FieldRow
-        label="Notification email *"
-        error={notificationEmail === "" ? "Required for form submissions to work" : undefined}
+        label={t("Notification email *")}
+        error={notificationEmail === "" ? t("Required for form submissions to work") : undefined}
       >
         <Input
           type="email"
@@ -332,34 +335,34 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
       </FieldRow>
 
       {notificationEmail !== "" && (
-        <FieldRow label="Email subject (optional)">
+        <FieldRow label={t("Email subject (optional)")}>
           <Input
             value={emailSubject}
             onChange={(e) => { onContentChange({ emailSubject: e.target.value }); }}
-            placeholder="New Form Submission"
+            placeholder={t("New Form Submission")}
           />
         </FieldRow>
       )}
 
       <div className="space-y-4 pt-4 border-t border-chrome-line">
-        <PanelFieldLabel>Spam protection</PanelFieldLabel>
+        <PanelFieldLabel>{t("Spam protection")}</PanelFieldLabel>
 
         <ChromeSwitchRow
-          label="Honeypot field"
-          help="Hidden field that catches bots"
+          label={t("Honeypot field")}
+          help={t("Hidden field that catches bots")}
           checked={spamProtection.enableHoneypot !== false}
           onChange={(v) => { setSpam({ enableHoneypot: v }); }}
         />
 
         <ChromeSwitchRow
-          label="Time-based check"
-          help="Reject submissions that are too fast"
+          label={t("Time-based check")}
+          help={t("Reject submissions that are too fast")}
           checked={spamProtection.enableTimeCheck !== false}
           onChange={(v) => { setSpam({ enableTimeCheck: v }); }}
         />
 
         {spamProtection.enableTimeCheck !== false && (
-          <FieldRow label="Minimum time (seconds)">
+          <FieldRow label={t("Minimum time (seconds)")}>
             <Input
               type="number"
               min={1}
@@ -370,7 +373,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           </FieldRow>
         )}
 
-        <FieldRow label="Max submissions per hour" help="Limit submissions per visitor per hour">
+        <FieldRow label={t("Max submissions per hour")} help={t("Limit submissions per visitor per hour")}>
           <Input
             type="number"
             min={1}

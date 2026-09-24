@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AnimationEditor.tsx",
   "purpose": "Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "55bf2cc61f55",
+  "reviewed_hash": "1cbe23e2b841",
   "symbols": {
     "AnimationEditor": {
       "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" blast_radius="medium" current_hash="55bf2cc61f55" review_status="verified">
+<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" blast_radius="medium" current_hash="1cbe23e2b841" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

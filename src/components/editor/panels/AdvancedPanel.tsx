@@ -18,6 +18,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { buildTrackingSettingsGroups } from "./advanced/tracking-settings-groups";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
@@ -55,6 +56,7 @@ interface AdvancedPanelProps {
 }
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
+  const { t } = useTranslation("editor");
   const collabMode = isCollabEditor(storeApi);
   const userId = useAuthStore((state) => state.user?.id ?? "");
   const [protectedRepository, setProtectedRepository] = useState("");
@@ -90,12 +92,12 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       })
       .catch((error: unknown) => {
         if (!active || !isCurrentRepositoryRequest(operation)) return;
-        toast.error("Couldn't load the repository setting", {
-          description: error instanceof Error ? error.message : "Please try again.",
+        toast.error(t("Couldn't load the repository setting"), {
+          description: error instanceof Error ? error.message : t("Please try again."),
         });
       });
     return () => { active = false; };
-  }, [beginRepositoryRequest, collabMode, isCurrentRepositoryRequest, page.id, userId]);
+  }, [beginRepositoryRequest, collabMode, isCurrentRepositoryRequest, page.id, userId, t]);
   const githubPage = collabMode
     ? { ...page, github_repo_name: protectedRepository }
     : page;
@@ -111,15 +113,15 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     const operationPageId = page.id;
     const save = userId
       ? flushPageGithubRepository(operationUserId, operationPageId)
-      : Promise.reject(new Error("Not authenticated"));
+      : Promise.reject(new Error(t("Not authenticated")));
     void save.then(() => {
       if (!isCurrentRepositoryRequest(operation)) return;
       setRepositoryError(null);
     }).catch(async (error: unknown) => {
       if (!isCurrentRepositoryRequest(operation)) return;
-      const message = error instanceof Error ? error.message : "Please try again.";
+      const message = error instanceof Error ? error.message : t("Please try again.");
       setRepositoryError(message);
-      toast.error("Couldn't save the repository setting", { description: message });
+      toast.error(t("Couldn't save the repository setting"), { description: message });
       try {
         if (!operationUserId) return;
         const current = await reloadPageGithubRepository(operationUserId, operationPageId, name);
@@ -141,9 +143,9 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       setRepositoryError(null);
     }).catch((error: unknown) => {
       if (!isCurrentRepositoryRequest(operation)) return;
-      const message = error instanceof Error ? error.message : "Please try again.";
+      const message = error instanceof Error ? error.message : t("Please try again.");
       setRepositoryError(message);
-      toast.error("Couldn't reload the repository setting", { description: message });
+      toast.error(t("Couldn't reload the repository setting"), { description: message });
     });
   };
 
@@ -168,7 +170,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               setProtectedRepository(name);
               setRepositoryError(null);
               if (userId && !stagePageGithubRepository(userId, page.id, name)) {
-                setRepositoryError("This draft could not be stored in the browser. Saving it now…");
+                setRepositoryError(t("This draft could not be stored in the browser. Saving it now…"));
                 persistProtectedRepository(name);
               }
             }
@@ -183,7 +185,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildTrackingSettingsGroups(page, updatePage)}
 
         {/* Media */}
-        <PanelGroup title="Media" summary="Migrate external images" icon={ImageIcon}>
+        <PanelGroup title={t("Media")} summary={t("Migrate external images")} icon={ImageIcon}>
           <MediaMigrationSection page={page} storeApi={storeApi} />
         </PanelGroup>
 

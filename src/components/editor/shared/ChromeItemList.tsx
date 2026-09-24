@@ -31,6 +31,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
 import {
   DndContext,
@@ -117,6 +118,7 @@ export function ChromeItem({
   dragHandleProps,
   setActivatorNodeRef,
 }: ChromeItemProps) {
+  const { t } = useTranslation("editor");
   const { icon, name, control, label, onDelete, deletable = true } = content;
 
   const onKeyDown = (e: KeyboardEvent<HTMLLIElement>) => {
@@ -146,7 +148,7 @@ export function ChromeItem({
             type="button"
             data-grip
             ref={setActivatorNodeRef}
-            aria-label={`Reorder ${label}`}
+            aria-label={t("Reorder {{label}}", { label })}
             {...dragHandleProps}
             className="flex shrink-0 cursor-grab items-center justify-center rounded-chrome-sm text-chrome-ink-3 transition-colors outline-none hover:text-chrome-ink-2 focus-visible:ring-2 focus-visible:ring-chrome-ring active:cursor-grabbing touch-none"
           >
@@ -161,7 +163,7 @@ export function ChromeItem({
           <button
             type="button"
             onClick={onDelete}
-            aria-label={`Remove ${label}`}
+            aria-label={t("Remove {{label}}", { label })}
             className="ml-auto flex size-[26px] shrink-0 items-center justify-center rounded-chrome-sm text-chrome-danger transition-colors outline-none hover:bg-chrome-danger-bg focus-visible:bg-chrome-danger-bg focus-visible:ring-2 focus-visible:ring-chrome-ring"
           >
             <Trash2 className="size-4" />
@@ -230,6 +232,7 @@ export function ChromeItemList<T>({
   reorderable = true,
   canAdd = true,
 }: ChromeItemListProps<T>) {
+  const { t } = useTranslation("editor");
   const [announcement, setAnnouncement] = useState("");
   const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
   // After add/keyboard-reorder, focus a control in the affected row once items re-render.
@@ -263,7 +266,11 @@ export function ChromeItemList<T>({
     if (to < 0 || to >= items.length) return;
     onReorder?.(from, to);
     setAnnouncement(
-      `Moved ${rendered[from]?.content.label ?? ""} to position ${String(to + 1)} of ${String(items.length)}`,
+      t("Moved {{label}} to position {{to}} of {{total}}", {
+        label: rendered[from]?.content.label ?? "",
+        to: to + 1,
+        total: items.length,
+      }),
     );
     focusTargetRef.current = { index: to, grip: true };
   };
@@ -327,7 +334,7 @@ export function ChromeItemList<T>({
           <li className="p-2">
             <Button type="button" variant="secondary" size="sm" onClick={add} className="gap-1.5">
               <Plus className="size-3.5" />
-              {addLabel}
+              {t(addLabel)}
             </Button>
           </li>
         )}

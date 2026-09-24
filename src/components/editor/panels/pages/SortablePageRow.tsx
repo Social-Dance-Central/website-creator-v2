@@ -10,6 +10,7 @@
  * measured box, which is what previously fought dnd-kit's transform and flickered.
  */
 import { memo, useState, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Copy, Trash2, ArrowUpToLine, ArrowDownToLine } from "lucide-react";
@@ -50,6 +51,7 @@ export const SortablePageRow = memo(function SortablePageRow({
   onOutdent?: (id: string) => void;
   onDuplicate: (id: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
   });
@@ -95,19 +97,19 @@ export const SortablePageRow = memo(function SortablePageRow({
             icon={ArrowUpToLine}
             onClick={() => { moveTo(storeApi, node.id, "top"); }}
           >
-            Move to top
+            {t("Move to top")}
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={ArrowDownToLine}
             onClick={() => { moveTo(storeApi, node.id, "bottom"); }}
           >
-            Move to bottom
+            {t("Move to bottom")}
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={Copy}
             onClick={() => { onDuplicate(node.id); }}
           >
-            Duplicate
+            {t("Duplicate")}
           </ObjectRowMenuItem>
           <div className="my-1 h-px bg-chrome-line" />
           <ObjectRowMenuItem
@@ -115,7 +117,7 @@ export const SortablePageRow = memo(function SortablePageRow({
             destructive
             onClick={() => { setConfirmOpen(true); }}
           >
-            Delete
+            {t("Delete")}
           </ObjectRowMenuItem>
         </>
       }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
@@ -7,12 +8,6 @@ import type { EditorProps } from "@/components/editor/section-editors/section-ed
 import type { ContentOf } from "@/lib/public/section-fields";
 import { writeStr, type SectionContentPatch } from "@/lib/public/section-write";
 
-const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-];
-
 // Tier 4 (sections type-safety hardening): typed per section type so onContentChange
 // is checked against SectionContentPatch<"button"> instead of a loose Record — a
 // typo'd/unknown key here is now a compile error.
@@ -20,6 +15,12 @@ type ButtonEditorProps = EditorProps<"button">;
 type ButtonContent = ContentOf<"button">;
 
 export default function ButtonEditor({ content, onContentChange, sections }: ButtonEditorProps) {
+  const { t } = useTranslation("editor");
+  const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
+    { value: "left", label: t("Left") },
+    { value: "center", label: t("Center") },
+    { value: "right", label: t("Right") },
+  ];
   const str = (key: string, fallback = "") => toStr(content[key], fallback);
 
   const buttonAlignment = str("buttonAlignment", "center");
@@ -44,9 +45,9 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
       />
 
       {/* Alignment stays section-level (not part of the shared per-button config). */}
-      <FieldRow label="Alignment">
+      <FieldRow label={t("Alignment")}>
         <ChromeSegmented
-          ariaLabel="Alignment"
+          ariaLabel={t("Alignment")}
           value={buttonAlignment}
           onChange={(v) => { onContentChange(writeStr<ButtonContent>("buttonAlignment", v)); }}
           options={ALIGNMENT_OPTIONS}

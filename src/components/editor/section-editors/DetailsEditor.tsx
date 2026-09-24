@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import type { CustomDetail } from "@/types";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
@@ -69,6 +70,7 @@ function StringList({
 }
 
 export default function DetailsEditor({ content, onContentChange }: DetailsEditorProps) {
+  const { t } = useTranslation("editor");
   const danceStyles = Array.isArray(content.danceStyles) ? (content.danceStyles as string[]) : [];
   const instructors = Array.isArray(content.instructors) ? (content.instructors as string[]) : [];
   const djs = Array.isArray(content.djs) ? (content.djs as string[]) : [];
@@ -78,48 +80,48 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
   return (
     <div className="space-y-6">
       <StringList
-        label="Dance styles"
+        label={t("Dance styles")}
         icon={Music}
         items={danceStyles}
-        placeholder="e.g., Salsa"
-        addLabel="Add style"
-        emptyLabel="No dance styles added yet."
-        itemNoun="Dance style"
+        placeholder={t("e.g., Salsa")}
+        addLabel={t("Add style")}
+        emptyLabel={t("No dance styles added yet.")}
+        itemNoun={t("Dance style")}
         onChange={(items) => { onContentChange({ danceStyles: items }); }}
       />
 
       <StringList
-        label="Instructors"
+        label={t("Instructors")}
         icon={Users}
         items={instructors}
-        placeholder="Instructor name"
-        addLabel="Add instructor"
-        emptyLabel="No instructors added yet."
-        itemNoun="Instructor"
+        placeholder={t("Instructor name")}
+        addLabel={t("Add instructor")}
+        emptyLabel={t("No instructors added yet.")}
+        itemNoun={t("Instructor")}
         onChange={(items) => { onContentChange({ instructors: items }); }}
       />
 
       <StringList
-        label="DJs"
+        label={t("DJs")}
         icon={Disc3}
         items={djs}
-        placeholder="DJ name"
-        addLabel="Add DJ"
-        emptyLabel="No DJs added yet."
-        itemNoun="DJ"
+        placeholder={t("DJ name")}
+        addLabel={t("Add DJ")}
+        emptyLabel={t("No DJs added yet.")}
+        itemNoun={t("DJ")}
         onChange={(items) => { onContentChange({ djs: items }); }}
       />
 
-      <FieldRow label="Dress code">
+      <FieldRow label={t("Dress code")}>
         <Input
           value={dressCode}
           onChange={(e) => { onContentChange({ dressCode: e.target.value }); }}
-          placeholder="e.g., Smart casual"
+          placeholder={t("e.g., Smart casual")}
         />
       </FieldRow>
 
       <div className="space-y-2">
-        <PanelFieldLabel>Custom details</PanelFieldLabel>
+        <PanelFieldLabel>{t("Custom details")}</PanelFieldLabel>
         <ChromeItemList
           items={customDetails}
           getKey={(_, i) => String(i)}
@@ -132,11 +134,11 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
               ],
             });
           }}
-          addLabel="Add detail"
-          emptyLabel="No custom details added yet."
+          addLabel={t("Add detail")}
+          emptyLabel={t("No custom details added yet.")}
           renderItem={(detail, index) => ({
             icon: <FileText />,
-            label: detail.title || `Detail ${String(index + 1)}`,
+            label: detail.title || t("Detail {{n}}", { n: index + 1 }),
             onDelete: () => { onContentChange({ customDetails: customDetails.filter((_, i) => i !== index) }); },
             name: (
               <InlineTitleInput
@@ -146,8 +148,8 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
                   updated[index] = { ...detail, title: e.target.value };
                   onContentChange({ customDetails: updated });
                 }}
-                placeholder="Detail title"
-                aria-label={`Detail ${String(index + 1)} title`}
+                placeholder={t("Detail title")}
+                aria-label={t("Detail {{n}} title", { n: index + 1 })}
               />
             ),
             control: (
@@ -158,8 +160,8 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
                   updated[index] = { ...detail, description: e.target.value };
                   onContentChange({ customDetails: updated });
                 }}
-                placeholder="Detail description"
-                aria-label={`Detail ${String(index + 1)} description`}
+                placeholder={t("Detail description")}
+                aria-label={t("Detail {{n}} description", { n: index + 1 })}
                 rows={2}
               />
             ),

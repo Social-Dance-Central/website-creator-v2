@@ -14,6 +14,7 @@
  */
 
 import { useId, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ export function DateBox({
   max,
   className,
 }: DateBoxProps) {
+  const { t } = useTranslation("editor");
   const reactId = useId();
   const inputId = id ?? `date-${reactId}`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ export function DateBox({
         min={min}
         max={max}
         onChange={(e) => { onChange(e.target.value); }}
-        aria-label={label}
+        aria-label={t(label)}
         data-empty={empty || undefined}
         className={cn(
           // pr-9 clears the calendar-icon button on the right.
@@ -106,7 +108,7 @@ export function DateBox({
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-[var(--chrome-control-px)] flex items-center text-[13px] text-chrome-ink-3 peer-focus:hidden"
         >
-          {placeholder}
+          {t(placeholder)}
         </span>
       )}
       {/* The single open affordance: a calendar icon on the right. Not a tab stop
@@ -115,7 +117,7 @@ export function DateBox({
         type="button"
         tabIndex={-1}
         onClick={openPicker}
-        aria-label={`Open ${label} calendar`}
+        aria-label={t("Open {{label}} calendar", { label: t(label) })}
         className="absolute inset-y-0 right-0 flex items-center pr-[10px] pl-1 text-chrome-ink-3 outline-none transition-colors hover:text-chrome-ink-2"
       >
         <CalendarDays aria-hidden className="size-4" />

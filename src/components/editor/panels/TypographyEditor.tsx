@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -56,6 +57,7 @@ interface TypographyEditorProps {
 }
 
 export function TypographyEditor({ page, storeApi, hideHeading = false }: TypographyEditorProps) {
+  const { t } = useTranslation("editor");
   const headingFont = page.font_heading ?? "Outfit";
   const bodyFont = page.font_body ?? "Inter";
 
@@ -64,14 +66,14 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
       {!hideHeading && (
         <div className="flex items-center gap-2">
           <Type className="h-5 w-5 text-chrome-ink-3" />
-          <h3 className="text-base font-semibold">Typography Settings</h3>
+          <h3 className="text-base font-semibold">{t("Typography Settings")}</h3>
         </div>
       )}
 
       <FieldRow
-        label="Heading Font"
+        label={t("Heading Font")}
         htmlFor="font_heading"
-        help="Used for titles, section headers, and important text"
+        help={t("Used for titles, section headers, and important text")}
       >
         <Select
           value={headingFont}
@@ -83,8 +85,9 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
           <SelectContent>
             {HEADING_FONTS.map((f) => (
               <SelectItem key={f.value} value={f.value}>
+                {/* f.label is a font-family name — never translated. */}
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
-                <span className="text-chrome-ink-3 ml-2 text-xs">— {f.style}</span>
+                <span className="text-chrome-ink-3 ml-2 text-xs">— {t(f.style)}</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -92,9 +95,9 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
       </FieldRow>
 
       <FieldRow
-        label="Body Font"
+        label={t("Body Font")}
         htmlFor="font_body"
-        help="Used for paragraphs, descriptions, and general text"
+        help={t("Used for paragraphs, descriptions, and general text")}
       >
         <Select
           value={bodyFont}
@@ -106,8 +109,9 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
           <SelectContent>
             {BODY_FONTS.map((f) => (
               <SelectItem key={f.value} value={f.value}>
+                {/* f.label is a font-family name — never translated. */}
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
-                <span className="text-chrome-ink-3 ml-2 text-xs">— {f.style}</span>
+                <span className="text-chrome-ink-3 ml-2 text-xs">— {t(f.style)}</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -115,20 +119,20 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
       </FieldRow>
 
       <div className="p-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 space-y-2">
-        <p className="text-xs font-medium">Typography Preview</p>
-        <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>Heading Example</h2>
-        <h3 className="text-lg font-semibold" style={{ fontFamily: headingFont }}>Section Header</h3>
+        <p className="text-xs font-medium">{t("Typography Preview")}</p>
+        <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>{t("Heading Example")}</h2>
+        <h3 className="text-lg font-semibold" style={{ fontFamily: headingFont }}>{t("Section Header")}</h3>
         <p className="text-sm" style={{ fontFamily: bodyFont }}>
-          Body text in {bodyFont}. Good typography creates hierarchy and improves readability.
+          {t("Body text in {{font}}. Good typography creates hierarchy and improves readability.", { font: bodyFont })}
         </p>
         <p className="text-xs text-chrome-ink-3" style={{ fontFamily: bodyFont }}>
-          Secondary text — captions, helper text, and supporting copy.
+          {t("Secondary text — captions, helper text, and supporting copy.")}
         </p>
       </div>
 
       {/* Popular Pairings */}
       <div className="p-3 bg-chrome-surface-2 rounded-chrome-lg">
-        <p className="text-xs font-medium mb-2">Popular Pairings</p>
+        <p className="text-xs font-medium mb-2">{t("Popular Pairings")}</p>
         <ul className="space-y-1">
           {POPULAR_PAIRINGS.map((pair) => (
             <li key={`${pair.heading}+${pair.body}`}>
@@ -139,7 +143,8 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
                   storeApi.getState().updatePage({ font_heading: pair.heading, font_body: pair.body });
                 }}
               >
-                • {pair.heading} + {pair.body} ({pair.label})
+                {/* pair.heading/pair.body are font-family names — never translated. */}
+                • {pair.heading} + {pair.body} ({t(pair.label)})
               </button>
             </li>
           ))}

@@ -6,6 +6,7 @@
  * independent of whether the "Import" group is expanded or collapsed
  * (PanelGroup unmounts its children entirely while closed).
  */
+import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +24,7 @@ export function ImportConfirmDialog({
   setPending,
   applyImport,
 }: Pick<ReturnType<typeof useFullPageTransfer>, "pending" | "setPending" | "applyImport">) {
+  const { t } = useTranslation("editor");
   return (
     <AlertDialog
       open={pending !== null}
@@ -30,20 +32,31 @@ export function ImportConfirmDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Overwrite this page with the imported file?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Overwrite this page with the imported file?")}</AlertDialogTitle>
           <AlertDialogDescription>
             {pending
-              ? `"${pending.fileName}" will overwrite this page's settings, hero, theme and typography, and replace all ${String(pending.result.sectionCount)} section(s). The page URL slug is kept.${
-                  pending.result.blogPosts.length > 0
-                    ? ` ${String(pending.result.blogPosts.length)} blog post(s) will be imported and saved immediately (same-slug posts overwritten).`
-                    : ""
-                } You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.`
+              ? pending.result.blogPosts.length > 0
+                ? t(
+                    "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. {{blogCount}} blog post(s) will be imported and saved immediately (same-slug posts overwritten). You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.",
+                    {
+                      fileName: pending.fileName,
+                      sectionCount: pending.result.sectionCount,
+                      blogCount: pending.result.blogPosts.length,
+                    },
+                  )
+                : t(
+                    "\"{{fileName}}\" will overwrite this page's settings, hero, theme and typography, and replace all {{sectionCount}} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.",
+                    {
+                      fileName: pending.fileName,
+                      sectionCount: pending.result.sectionCount,
+                    },
+                  )
               : ""}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={applyImport}>Import &amp; overwrite</AlertDialogAction>
+          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={applyImport}>{t("Import & overwrite")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

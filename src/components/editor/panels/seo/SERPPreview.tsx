@@ -1,4 +1,5 @@
 import { Globe } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface SERPPreviewProps {
   title: string;
@@ -13,10 +14,11 @@ export const SERPPreview = ({
   url,
   favicon,
 }: SERPPreviewProps) => {
-  const displayTitle = title || "Your Page Title";
+  const { t } = useTranslation("editor");
+  const displayTitle = title || t("Your Page Title");
   const displayDescription =
     description ||
-    "Add a meta description to see how your page will appear in search results...";
+    t("Add a meta description to see how your page will appear in search results...");
 
   // Google truncates title at ~60 chars and description at ~160 chars
   const truncatedTitle =
@@ -33,7 +35,7 @@ export const SERPPreview = ({
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground font-medium">
-        Google Search Preview
+        {t("Google Search Preview")}
       </p>
       {/* Intentionally a LIGHT sheet in both themes — it is a picture of Google's
           result UI (the #1a0dab title, grey url + favicon are Google's own colours),
@@ -52,7 +54,7 @@ export const SERPPreview = ({
             </>
           ) : (
             <span className="text-xs text-amber-600 italic">
-              Set a canonical URL in SEO settings to preview
+              {t("Set a canonical URL in SEO settings to preview")}
             </span>
           )}
         </div>
@@ -66,7 +68,7 @@ export const SERPPreview = ({
 
       <div className="flex gap-4 text-xs">
         <div className="flex items-center gap-1">
-          <span className="text-muted-foreground">Title:</span>
+          <span className="text-muted-foreground">{t("Title:")}</span>
           <span
             className={`font-medium ${
               displayTitle.length >= 50 && displayTitle.length <= 60
@@ -80,7 +82,7 @@ export const SERPPreview = ({
           </span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-muted-foreground">Description:</span>
+          <span className="text-muted-foreground">{t("Description:")}</span>
           <span
             className={`font-medium ${
               displayDescription.length >= 120 &&

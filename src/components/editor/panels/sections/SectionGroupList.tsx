@@ -5,6 +5,7 @@
  * rows. Pure render — dnd state/handlers come from `useSectionsDnd`, group
  * open/close from `useSectionGroupToggle`.
  */
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronDown, ChevronRight } from "lucide-react";
@@ -46,20 +47,21 @@ export function SectionGroupList({
   onCreateFirst: () => void;
   onImportFirst: () => void;
 }) {
+  const { t } = useTranslation("editor");
   const q = query.trim();
 
   if (contentCount === 0 && groupsLength === 1) {
     return (
       <Card className="p-8 text-center">
-        <p className="mb-4 text-chrome-ink-3">No sections yet</p>
+        <p className="mb-4 text-chrome-ink-3">{t("No sections yet")}</p>
         <div className="flex flex-col items-center gap-2">
           <Button variant="secondary" size="sm" onClick={onCreateFirst}>
             <Plus className="mr-2 h-4 w-4" />
-            Create your first section
+            {t("Create your first section")}
           </Button>
           <Button variant="secondary" size="sm" onClick={onImportFirst}>
             <Plus className="mr-2 h-4 w-4" />
-            Import from JSON
+            {t("Import from JSON")}
           </Button>
         </div>
       </Card>
@@ -69,7 +71,7 @@ export function SectionGroupList({
   if (q && filteredGroups.length === 0) {
     return (
       <div className="rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
-        <p className="text-sm text-chrome-ink-3">No sections match “{query}”.</p>
+        <p className="text-sm text-chrome-ink-3">{t("No sections match “{{query}}”.", { query })}</p>
       </div>
     );
   }
@@ -105,8 +107,8 @@ export function SectionGroupList({
                   {g.sections.length === 0 ? (
                     <p className="px-2 py-1.5 text-[11px] text-chrome-ink-3">
                       {g.key === "main"
-                        ? "No sections on the main page yet."
-                        : "No sections yet — preview this page, then Add section."}
+                        ? t("No sections on the main page yet.")
+                        : t("No sections yet — preview this page, then Add section.")}
                     </p>
                   ) : (
                     g.sections.map((s) => (

@@ -5,6 +5,7 @@
  */
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { pluralize } from "@/lib/editor/format";
 import {
   dedupeImportedSections,
@@ -18,6 +19,7 @@ import type { EditorStoreApi } from "@/store";
 import type { SectionType } from "@/types";
 
 export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) {
+  const { t } = useTranslation("editor");
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = useCallback(
@@ -87,16 +89,24 @@ export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) 
             ...accepted.map((s, i) => ({ ...s, sort_order: existing.length + i })),
           ],
         });
+        // TODO(i18n): plural — pluralize() nouns stay English (format.ts helper).
         toast.success(
           skipped > 0
-            ? `Imported ${pluralize(accepted.length, "section")} (${String(skipped)} duplicate${skipped === 1 ? "" : "s"} skipped)`
-            : `Imported ${pluralize(accepted.length, "section")}`,
+            ? t("Imported {{sections}} ({{skipped}} skipped)", {
+                sections: pluralize(accepted.length, "section"),
+                skipped: `${String(skipped)} duplicate${skipped === 1 ? "" : "s"}`,
+              })
+            : t("Imported {{sections}}", { sections: pluralize(accepted.length, "section") }),
         );
       }).catch((err: unknown) => {
-        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+        toast.error(
+          t("Import failed: {{message}}", {
+            message: err instanceof Error ? err.message : t("Unknown error"),
+          }),
+        );
       });
     },
-    [storeApi],
+    [storeApi, t],
   );
 
   return { importInputRef, handleAdd, handleExport, handleImportFile };

@@ -17,6 +17,7 @@ import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { floatingCtaOverrideSummary } from "@/lib/editor/panel-summaries";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 
 export function buildFloatingCtaGroup({
@@ -42,19 +43,19 @@ export function buildFloatingCtaGroup({
   return (
     <PanelGroup
       key="floating-cta"
-      title="Floating button"
+      title={i18nextEditor.t("Floating button")}
       summary={floatingCtaOverrideSummary(enabled)}
       toggle={{
         checked: enabled,
         onChange: (v) => { updateContent({ floating_cta_override: v }); },
-        label: "Custom floating button for this page",
+        label: i18nextEditor.t("Custom floating button for this page"),
       }}
     >
       {/* Per-page visibility. Defaults to shown once the override is on; turn off to
           suppress the floating button on this page only (site default is ignored). */}
       <ChromeSwitchRow
-        label="Show floating button on this page"
-        help="This page uses its own floating button, independent of the site setting."
+        label={i18nextEditor.t("Show floating button on this page")}
+        help={i18nextEditor.t("This page uses its own floating button, independent of the site setting.")}
         checked={content.floating_cta_show !== false}
         onChange={(v) => { updateContent({ floating_cta_show: v }); }}
       />

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "226d976b2ef8",
+  "reviewed_hash": "f85fff52f9ae",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="226d976b2ef8" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="f85fff52f9ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeLabel (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/color-presets.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)

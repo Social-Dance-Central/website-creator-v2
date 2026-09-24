@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Quote, Star } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
@@ -23,6 +24,7 @@ interface TestimonialsEditorProps {
 }
 
 export default function TestimonialsEditor({ pageId, content, onContentChange }: TestimonialsEditorProps) {
+  const { t } = useTranslation("editor");
   const testimonials: Testimonial[] = Array.isArray(content.testimonials)
     ? (content.testimonials as Testimonial[])
     : [];
@@ -54,23 +56,23 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
       getKey={(testimonial, i) => testimonial.id ?? String(i)}
       onReorder={reorder}
       onAdd={addTestimonial}
-      addLabel="Add testimonial"
-      emptyLabel="No testimonials yet"
+      addLabel={t("Add testimonial")}
+      emptyLabel={t("No testimonials yet")}
       renderItem={(testimonial, index) => ({
         icon: <Quote />,
-        label: testimonial.authorName || `Testimonial ${String(index + 1)}`,
+        label: testimonial.authorName || t("Testimonial {{n}}", { n: index + 1 }),
         onDelete: () => { removeTestimonial(index); },
         name: (
           <InlineTitleInput
             value={testimonial.authorName}
             onChange={(e) => { updateTestimonial(index, "authorName", e.target.value); }}
-            placeholder="Author name"
-            aria-label={`Testimonial ${String(index + 1)} author name`}
+            placeholder={t("Author name")}
+            aria-label={t("Testimonial {{n}} author name", { n: index + 1 })}
           />
         ),
         control: (
           <div className="space-y-3">
-            <FieldRow label="Quote">
+            <FieldRow label={t("Quote")}>
               <RichTextEditor
                 content={testimonial.quote}
                 onChange={(v) => { updateTestimonial(index, "quote", v); }}
@@ -79,21 +81,22 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
               />
             </FieldRow>
 
-            <FieldRow label="Title / role">
+            <FieldRow label={t("Title / role")}>
               <Input
                 value={testimonial.authorTitle ?? ""}
                 onChange={(e) => { updateTestimonial(index, "authorTitle", e.target.value); }}
-                placeholder="Dance Instructor"
+                placeholder={t("Dance Instructor")}
               />
             </FieldRow>
 
-            <FieldRow label="Rating" help="Click a star to set, click it again to clear">
+            <FieldRow label={t("Rating")} help={t("Click a star to set, click it again to clear")}>
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
-                    aria-label={`${String(star)} star${star === 1 ? "" : "s"}`}
+                    // TODO(i18n): plural
+                    aria-label={t("{{n}} star{{plural}}", { n: star, plural: star === 1 ? "" : "s" })}
                     onClick={() => { updateTestimonial(index, "rating", testimonial.rating === star ? undefined : star); }}
                     className="p-1 transition-transform hover:scale-110"
                   >
@@ -104,7 +107,7 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
             </FieldRow>
 
             <ImageUpload
-              label="Author photo"
+              label={t("Author photo")}
               value={testimonial.authorImage ?? ""}
               onChange={(url) => { updateTestimonial(index, "authorImage", url); }}
               pageId={pageId}

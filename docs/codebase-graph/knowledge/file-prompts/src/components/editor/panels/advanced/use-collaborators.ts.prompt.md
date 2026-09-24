@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/use-collaborators.ts",
   "purpose": "List/add/change-role/remove page collaborators (owner-only) hook for AdvancedPanel's Collaborators group.",
   "confidence": "verified",
-  "reviewed_hash": "366e9a9c5626",
+  "reviewed_hash": "6d8873c5bb75",
   "symbols": {
     "useCollaborators": {
       "purpose": "Hook: loads collaborators and owns add-by-email (viewer/editor), optimistic role-change and remove, mapping add_collaborator statuses to toasts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-collaborators.ts" language="ts" blast_radius="medium" current_hash="366e9a9c5626" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-collaborators.ts" language="ts" blast_radius="medium" current_hash="6d8873c5bb75" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

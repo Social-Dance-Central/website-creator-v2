@@ -4,6 +4,7 @@
  * Restored from v1 oldeditor/src/components/editor/section-editors/DividerSelector.tsx.
  */
 
+import { useTranslation } from "react-i18next";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -105,6 +106,7 @@ export function DividerSelector({
   pageBackgroundColor,
   sectionId,
 }: DividerSelectorProps) {
+  const { t } = useTranslation("editor");
   const safeValue = value;
   const safeIntensity = dividerIntensity;
 
@@ -115,7 +117,7 @@ export function DividerSelector({
 
   return (
     <div className="space-y-3">
-      <FieldRow label="Bottom divider">
+      <FieldRow label={t("Bottom divider")}>
         <RadioGroup
           value={safeValue}
           onValueChange={onChange}
@@ -140,7 +142,7 @@ export function DividerSelector({
                 <div className="h-4 w-full flex items-end justify-center text-foreground">
                   {option.preview}
                 </div>
-                <span className="text-xs">{option.label}</span>
+                <span className="text-xs">{t(option.label)}</span>
               </label>
             </div>
           ))}
@@ -148,10 +150,10 @@ export function DividerSelector({
       </FieldRow>
 
       {/* Live Preview */}
-      <FieldRow label="Preview" className="pt-2 border-t min-h-[100px]">
+      <FieldRow label={t("Preview")} className="pt-2 border-t min-h-[100px]">
         {safeValue === "none" ? (
           <div className="rounded-md border h-20 flex items-center justify-center text-xs text-chrome-ink-3">
-            Select a divider to preview
+            {t("Select a divider to preview")}
           </div>
         ) : (
           <div className="rounded-md border overflow-hidden">
@@ -168,7 +170,7 @@ export function DividerSelector({
                     : "hsl(var(--background))",
               }}
             >
-              Section Above
+              {t("Section Above")}
             </div>
             <div className="relative">
               <SectionDivider
@@ -197,7 +199,7 @@ export function DividerSelector({
                     : "hsl(var(--background))",
               }}
             >
-              Next Section
+              {t("Next Section")}
             </div>
           </div>
         )}
@@ -214,7 +216,7 @@ export function DividerSelector({
           ].join(" ")}
         >
           <FieldRow
-            label="Divider color"
+            label={t("Divider color")}
             action={
               dividerColor && showColorPicker ? (
                 <Button
@@ -224,7 +226,7 @@ export function DividerSelector({
                   className="h-7 px-2 text-xs"
                 >
                   <RotateCcw className="h-3 w-3 mr-1" />
-                  Auto
+                  {t("Auto")}
                 </Button>
               ) : undefined
             }
@@ -237,19 +239,19 @@ export function DividerSelector({
                   onChange={(v) => { onColorChange(v || undefined); }}
                   size="md"
                   allowUnset
-                  placeholder="Auto (page background)"
+                  placeholder={t("Auto (page background)")}
                 />
                 <p className="text-xs text-chrome-ink-3">
                   {dividerColor
-                    ? "Custom color"
-                    : "Matches page background automatically"}
+                    ? t("Custom color")
+                    : t("Matches page background automatically")}
                 </p>
               </div>
             ) : (
               <p className="text-xs text-chrome-ink-3">
                 {safeValue === "none"
-                  ? "Select a divider first"
-                  : "Shadow uses automatic gradient"}
+                  ? t("Select a divider first")
+                  : t("Shadow uses automatic gradient")}
               </p>
             )}
           </FieldRow>
@@ -266,7 +268,7 @@ export function DividerSelector({
               : "opacity-50 pointer-events-none",
           ].join(" ")}
         >
-          <FieldRow label="Intensity" htmlFor="divider-intensity">
+          <FieldRow label={t("Intensity")} htmlFor="divider-intensity">
             {showIntensityOptions ? (
               <Select
                 value={safeIntensity}
@@ -277,13 +279,13 @@ export function DividerSelector({
                 </SelectTrigger>
                 <SelectContent>
                   {intensityOptions.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>{t(o.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             ) : (
               <p className="text-xs text-chrome-ink-3">
-                Available for Glow and Shadow dividers
+                {t("Available for Glow and Shadow dividers")}
               </p>
             )}
           </FieldRow>

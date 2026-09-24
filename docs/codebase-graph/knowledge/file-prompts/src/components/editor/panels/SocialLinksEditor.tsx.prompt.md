@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SocialLinksEditor.tsx",
   "purpose": "Render an editor panel that adds, removes, and updates page.social_links entries with platform selector and URL input.",
   "confidence": "verified",
-  "reviewed_hash": "81539185c3dd",
+  "reviewed_hash": "574edcc49330",
   "symbols": {
     "platformIcon": {
       "purpose": "Return a lucide icon for tiktok/threads/pinterest/whatsapp; all other platforms fall back to Share2.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="81539185c3dd" review_status="verified">
+<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="574edcc49330" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

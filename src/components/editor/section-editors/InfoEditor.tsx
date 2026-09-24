@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Info } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
@@ -21,6 +22,7 @@ interface InfoEditorProps {
 }
 
 export default function InfoEditor({ content, onContentChange, pageId }: InfoEditorProps) {
+  const { t } = useTranslation("editor");
   const items: InfoItem[] = Array.isArray(content.items) ? (content.items as InfoItem[]) : [];
 
   const update = (updated: InfoItem[]) => { onContentChange({ items: updated }); };
@@ -40,34 +42,34 @@ export default function InfoEditor({ content, onContentChange, pageId }: InfoEdi
 
   return (
     <div className="space-y-2">
-      <PanelFieldLabel>Information Items (Accordion)</PanelFieldLabel>
+      <PanelFieldLabel>{t("Information Items (Accordion)")}</PanelFieldLabel>
       <ChromeItemList
         items={items}
         getKey={(item, i) => item.id ?? String(i)}
         reorderable={false}
         onAdd={addItem}
-        addLabel="Add item"
-        emptyLabel="No items yet."
+        addLabel={t("Add item")}
+        emptyLabel={t("No items yet.")}
         renderItem={(item, index) => ({
           icon: <Info />,
-          label: item.title || `Item ${String(index + 1)}`,
+          label: item.title || t("Item {{n}}", { n: index + 1 }),
           onDelete: () => { removeItem(index); },
           name: (
             <span className="text-[13px] font-semibold text-chrome-ink">
-              {`Item ${String(index + 1)}`}
+              {t("Item {{n}}", { n: index + 1 })}
             </span>
           ),
           control: (
             <div className="space-y-3">
-              <FieldRow label="Title">
+              <FieldRow label={t("Title")}>
                 <Input
                   value={item.title}
                   onChange={(e) => { updateItem(index, "title", e.target.value); }}
-                  placeholder="e.g., What should I bring?"
+                  placeholder={t("e.g., What should I bring?")}
                 />
               </FieldRow>
 
-              <FieldRow label="Content">
+              <FieldRow label={t("Content")}>
                 <RichTextEditor
                   content={item.content}
                   onChange={(v) => { updateItem(index, "content", v); }}
@@ -77,7 +79,7 @@ export default function InfoEditor({ content, onContentChange, pageId }: InfoEdi
               </FieldRow>
 
               <ChromeSwitchRow
-                label="Open by default"
+                label={t("Open by default")}
                 checked={item.openByDefault ?? false}
                 onChange={(v) => { setDefaultOpen(index, v); }}
               />

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Edit enhanced-gallery content and display settings with a paginated image list and bulk uploads.",
   "confidence": "verified",
-  "reviewed_hash": "8e3b30132d2e",
+  "reviewed_hash": "93a51498b929",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="8e3b30132d2e" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" blast_radius="medium" current_hash="93a51498b929" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/BlogSectionEditor.tsx",
   "purpose": "Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "6b986feb83f8",
+  "reviewed_hash": "e88e6e4e75ce",
   "symbols": {
     "BlogSectionEditor": {
       "purpose": "Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="6b986feb83f8" review_status="verified">
+<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="e88e6e4e75ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

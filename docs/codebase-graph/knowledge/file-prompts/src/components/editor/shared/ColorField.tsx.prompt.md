@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorField.tsx",
   "purpose": "Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.",
   "confidence": "verified",
-  "reviewed_hash": "59a3aba1a893",
+  "reviewed_hash": "17f85a32e4ab",
   "symbols": {
     "ColorField": {
       "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" blast_radius="high" current_hash="59a3aba1a893" review_status="verified">
+<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" blast_radius="high" current_hash="17f85a32e4ab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

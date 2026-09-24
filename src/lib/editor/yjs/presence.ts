@@ -14,6 +14,7 @@
  * Guardrail: {@link deriveDisplayName} never surfaces a collaborator's raw email —
  * a `user_metadata` name wins, else only the email's local-part (before `@`).
  */
+import { i18nextEditor } from "@/i18n/i18n";
 
 /** Small, chrome-legible avatar palette — 8 hues, distinct at a glance. */
 const PRESENCE_COLORS = [
@@ -53,7 +54,7 @@ export function deriveDisplayName(
   if (trimmedName) return trimmedName;
   const localPart = email?.split("@")[0]?.trim();
   if (localPart) return localPart;
-  return "Editor";
+  return i18nextEditor.t("Editor");
 }
 
 /** The local awareness identity, written once per connection. */
@@ -113,7 +114,7 @@ export function derivePresenceList(
     result.push({
       clientId: state.clientId,
       id: user.id,
-      name: typeof user.name === "string" && user.name.length > 0 ? user.name : "Editor",
+      name: typeof user.name === "string" && user.name.length > 0 ? user.name : i18nextEditor.t("Editor"),
       color:
         typeof user.color === "string" && user.color.length > 0
           ? user.color

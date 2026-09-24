@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Loader2, UserCog } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { useOwnershipTransfer } from "./use-ownership-transfer";
 
 export function buildOwnershipGroup({
@@ -34,32 +35,33 @@ export function buildOwnershipGroup({
   setTransferDialogOpen,
   handleTransferOwnership,
 }: ReturnType<typeof useOwnershipTransfer>) {
+  const newOwnerEmailTrimmed = newOwnerEmail.trim();
   return (
-    <PanelGroup key="ownership" title="Ownership" summary="Transfer to another account" icon={UserCog}>
+    <PanelGroup key="ownership" title={i18nextEditor.t("Ownership")} summary={i18nextEditor.t("Transfer to another account")} icon={UserCog}>
       <div className="flex flex-col gap-[var(--chrome-label-gap)]">
-        <Label className={fieldLabelClass}>Current owner</Label>
+        <Label className={fieldLabelClass}>{i18nextEditor.t("Current owner")}</Label>
         <p className="text-sm text-chrome-ink-3">
           {ownerLoading ? (
             <span className="flex items-center gap-1.5">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Loading…
+              {i18nextEditor.t("Loading…")}
             </span>
           ) : (
-            ownerEmail ?? "Unknown"
+            ownerEmail ?? i18nextEditor.t("Unknown")
           )}
         </p>
       </div>
       <FieldRow
-        label="Transfer to (email)"
+        label={i18nextEditor.t("Transfer to (email)")}
         htmlFor="transfer-owner-email"
-        help="The email must belong to a registered user. The current owner loses access once the page is transferred."
+        help={i18nextEditor.t("The email must belong to a registered user. The current owner loses access once the page is transferred.")}
       >
         <Input
           id="transfer-owner-email"
           type="email"
           value={newOwnerEmail}
           onChange={(e) => { setNewOwnerEmail(e.target.value); }}
-          placeholder="new-owner@example.com"
+          placeholder={i18nextEditor.t("new-owner@example.com")}
           autoComplete="off"
         />
       </FieldRow>
@@ -72,22 +74,30 @@ export function buildOwnershipGroup({
             disabled={newOwnerEmail.trim() === "" || transferring}
           >
             {transferring && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Transfer ownership
+            {i18nextEditor.t("Transfer ownership")}
           </Button>
         } />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Transfer this page to {newOwnerEmail.trim()}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {i18nextEditor.t("Transfer this page to {{email}}?", { email: newOwnerEmailTrimmed })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {ownerEmail ? `${ownerEmail} will lose access to this page. ` : ""}
-              If {newOwnerEmail.trim()} is a registered user, they become the new
-              owner. This takes effect immediately.
+              {ownerEmail
+                ? i18nextEditor.t(
+                    "{{ownerEmail}} will lose access to this page. If {{newOwnerEmail}} is a registered user, they become the new owner. This takes effect immediately.",
+                    { ownerEmail, newOwnerEmail: newOwnerEmailTrimmed },
+                  )
+                : i18nextEditor.t(
+                    "If {{newOwnerEmail}} is a registered user, they become the new owner. This takes effect immediately.",
+                    { newOwnerEmail: newOwnerEmailTrimmed },
+                  )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{i18nextEditor.t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleTransferOwnership}>
-              Transfer
+              {i18nextEditor.t("Transfer")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

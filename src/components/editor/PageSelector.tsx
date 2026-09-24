@@ -5,6 +5,7 @@
  */
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,7 @@ export function PageSelector({
   hasUnsavedChanges,
   canCreatePage,
 }: PageSelectorProps) {
+  const { t } = useTranslation("editor");
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [query, setQuery] = useState("");
 
@@ -61,7 +63,7 @@ export function PageSelector({
   // Title-in-list can lag the live edit (the list is fetched once); render the CURRENT
   // page's row from the live `currentTitle` so a rename shows immediately without reload.
   const titleFor = (page: PageSummary) =>
-    (page.id === currentPageId ? currentTitle : "") || page.title || page.slug || "Untitled";
+    (page.id === currentPageId ? currentTitle : "") || page.title || page.slug || t("Untitled");
   const filteredPages = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return pages;
@@ -108,10 +110,10 @@ export function PageSelector({
               variant="ghost"
               size="sm"
               className="h-auto min-w-0 max-w-[12rem] sm:max-w-[20rem] lg:max-w-[28rem] xl:max-w-[40rem] px-1.5 py-0.5 -ml-1.5"
-              title={currentTitle || "Untitled"}
+              title={currentTitle || t("Untitled")}
             >
               <span className="font-heading font-semibold truncate text-sm sm:text-base leading-tight">
-                {currentTitle || "Untitled"}
+                {currentTitle || t("Untitled")}
               </span>
               <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 text-chrome-ink-3" />
             </Button>
@@ -128,9 +130,9 @@ export function PageSelector({
                 // Keep keystrokes in the field — stop the menu's typeahead from stealing them,
                 // and don't let Enter/Space bubble to a menu item.
                 onKeyDown={(e) => { e.stopPropagation(); }}
-                placeholder={`Search ${String(pages.length)} pages…`}
+                placeholder={t("Search {{count}} pages…", { count: pages.length })}
                 className="h-8 pl-8 text-sm"
-                aria-label="Search pages"
+                aria-label={t("Search pages")}
               />
             </div>
           )}
@@ -153,14 +155,14 @@ export function PageSelector({
               </DropdownMenuItem>
             ))}
             {showSearch && filteredPages.length === 0 && (
-              <div className="px-3 py-2 text-sm text-chrome-ink-3">No pages match “{query}”.</div>
+              <div className="px-3 py-2 text-sm text-chrome-ink-3">{t("No pages match “{{query}}”.", { query })}</div>
             )}
           </div>
           {pages.length > 0 && canCreatePage && <DropdownMenuSeparator />}
           {canCreatePage && (
             <DropdownMenuItem onClick={handleCreate} className="gap-2">
               <Plus className="h-4 w-4 shrink-0" />
-              <span>New Page</span>
+              <span>{t("New Page")}</span>
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -172,15 +174,15 @@ export function PageSelector({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>You have unsaved changes</AlertDialogTitle>
+            <AlertDialogTitle>{t("You have unsaved changes")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Switch pages anyway? Your changes will be lost unless you save.
+              {t("Switch pages anyway? Your changes will be lost unless you save.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirm}>
-              Discard &amp; switch
+              {t("Discard & switch")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

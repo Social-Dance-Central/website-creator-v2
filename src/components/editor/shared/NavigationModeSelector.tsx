@@ -5,6 +5,7 @@
  * validation. The single place a section's nav placement is edited — reuse it rather
  * than re-deriving nav_mode logic. See docs/editor-chrome-design-system.md.
  */
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -39,6 +40,7 @@ function PageSlugInput({
   placeholder?: string;
   onChange: (slug: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   // Same rules as the DB trigger (src/lib/slug.ts is the single source of truth).
   // An empty slug is allowed (draft page) and only gets a neutral hint.
   const slugError = getPageSlugError(value, otherSlugs);
@@ -56,7 +58,7 @@ function PageSlugInput({
   };
 
   return (
-    <FieldRow label="Page URL slug" htmlFor="page-slug">
+    <FieldRow label={t("Page URL slug")} htmlFor="page-slug">
       <div className="flex items-center gap-1">
         <span className="text-xs text-chrome-ink-3">/</span>
         <Input
@@ -64,7 +66,7 @@ function PageSlugInput({
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           className={`h-9 ${slugError ? "border-destructive focus-visible:ring-destructive" : ""}`}
         />
       </div>
@@ -86,6 +88,7 @@ export function NavigationModeSelector({
   allSections,
   onUpdate,
 }: NavigationModeSelectorProps) {
+  const { t } = useTranslation("editor");
   const navigationMode = section.navigation_mode ?? "menu";
 
   // Sections that can act as parents: not the current section, not a submenu, and
@@ -118,7 +121,7 @@ export function NavigationModeSelector({
   return (
     <div className="space-y-2">
       {/* Main mode select */}
-      <FieldRow label="Navigation" htmlFor="nav-mode">
+      <FieldRow label={t("Navigation")} htmlFor="nav-mode">
         <Select value={navigationMode} onValueChange={handleModeChange}>
           <SelectTrigger id="nav-mode" className="h-9">
             <SelectValue>
@@ -128,10 +131,10 @@ export function NavigationModeSelector({
                 {navigationMode === "page" && <FileText className="h-3.5 w-3.5" />}
                 {navigationMode === "hidden" && <EyeOff className="h-3.5 w-3.5" />}
                 <span>
-                  {navigationMode === "menu" && "Menu Item"}
-                  {navigationMode === "submenu" && "Submenu"}
-                  {navigationMode === "page" && "Separate Page"}
-                  {navigationMode === "hidden" && "Hidden"}
+                  {navigationMode === "menu" && t("Menu Item")}
+                  {navigationMode === "submenu" && t("Submenu")}
+                  {navigationMode === "page" && t("Separate Page")}
+                  {navigationMode === "hidden" && t("Hidden")}
                 </span>
               </div>
             </SelectValue>
@@ -140,29 +143,29 @@ export function NavigationModeSelector({
             <SelectItem value="menu">
               <div className="flex items-center gap-2">
                 <Navigation className="h-4 w-4" />
-                <span>Menu Item</span>
-                <span className="text-xs text-muted-foreground">- Scroll to section</span>
+                <span>{t("Menu Item")}</span>
+                <span className="text-xs text-muted-foreground">{t("- Scroll to section")}</span>
               </div>
             </SelectItem>
             <SelectItem value="submenu">
               <div className="flex items-center gap-2">
                 <ChevronRight className="h-4 w-4" />
-                <span>Submenu</span>
-                <span className="text-xs text-muted-foreground">- Under parent</span>
+                <span>{t("Submenu")}</span>
+                <span className="text-xs text-muted-foreground">{t("- Under parent")}</span>
               </div>
             </SelectItem>
             <SelectItem value="page">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                <span>Separate Page</span>
-                <span className="text-xs text-muted-foreground">- Own URL</span>
+                <span>{t("Separate Page")}</span>
+                <span className="text-xs text-muted-foreground">{t("- Own URL")}</span>
               </div>
             </SelectItem>
             <SelectItem value="hidden">
               <div className="flex items-center gap-2">
                 <EyeOff className="h-4 w-4" />
-                <span>Hidden</span>
-                <span className="text-xs text-muted-foreground">- Not in nav</span>
+                <span>{t("Hidden")}</span>
+                <span className="text-xs text-muted-foreground">{t("- Not in nav")}</span>
               </div>
             </SelectItem>
           </SelectContent>
@@ -172,7 +175,7 @@ export function NavigationModeSelector({
       {/* Parent section — shown for submenu + page modes */}
       {(navigationMode === "submenu" || navigationMode === "page") && (
         <FieldRow
-          label={navigationMode === "page" ? "Nest under (optional)" : "Parent section"}
+          label={navigationMode === "page" ? t("Nest under (optional)") : t("Parent section")}
           htmlFor="nav-parent-section"
         >
           <Select
@@ -183,14 +186,14 @@ export function NavigationModeSelector({
           >
             <SelectTrigger id="nav-parent-section" className="h-9">
               <SelectValue
-                placeholder={navigationMode === "page" ? "Top level (none)" : "Select parent..."}
+                placeholder={navigationMode === "page" ? t("Top level (none)") : t("Select parent...")}
               >
                 {(value) => {
                   // base-ui renders the raw value by default; resolve it to the
                   // parent section's name so the trigger shows a label, not a UUID.
                   const parent = parentCandidates.find((s) => s.id === value);
                   if (!parent) {
-                    return navigationMode === "page" ? "Top level (none)" : "Select parent...";
+                    return navigationMode === "page" ? t("Top level (none)") : t("Select parent...");
                   }
                   return parent.label;
                 }}
@@ -199,7 +202,7 @@ export function NavigationModeSelector({
             <SelectContent>
               {navigationMode === "page" && (
                 <SelectItem value="__none__">
-                  <span className="text-muted-foreground">Top level (no parent)</span>
+                  <span className="text-muted-foreground">{t("Top level (no parent)")}</span>
                 </SelectItem>
               )}
               {parentCandidates.map((s) => (
@@ -232,7 +235,7 @@ export function NavigationModeSelector({
       {/* Hidden mode controls */}
       {navigationMode === "hidden" && (
         <div className="space-y-2">
-          <FieldRow label="Display location" htmlFor="nav-hidden-location">
+          <FieldRow label={t("Display location")} htmlFor="nav-hidden-location">
             <Select
               value={section.hidden_location ?? "main"}
               onValueChange={(value) => {
@@ -250,22 +253,22 @@ export function NavigationModeSelector({
                 <SelectItem value="main">
                   <div className="flex items-center gap-2">
                     <Navigation className="h-4 w-4" />
-                    <span>On Main Page</span>
-                    <span className="text-xs text-muted-foreground">- Without nav link</span>
+                    <span>{t("On Main Page")}</span>
+                    <span className="text-xs text-muted-foreground">{t("- Without nav link")}</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="page">
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4" />
-                    <span>On Separate URL</span>
-                    <span className="text-xs text-muted-foreground">- Direct link only</span>
+                    <span>{t("On Separate URL")}</span>
+                    <span className="text-xs text-muted-foreground">{t("- Direct link only")}</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="parent">
                   <div className="flex items-center gap-2">
                     <ChevronRight className="h-4 w-4" />
-                    <span>On Another Page</span>
-                    <span className="text-xs text-muted-foreground">- Below parent</span>
+                    <span>{t("On Another Page")}</span>
+                    <span className="text-xs text-muted-foreground">{t("- Below parent")}</span>
                   </div>
                 </SelectItem>
               </SelectContent>
@@ -282,7 +285,7 @@ export function NavigationModeSelector({
           )}
 
           {section.hidden_location === "parent" && (
-            <FieldRow label="Parent page" htmlFor="nav-hidden-parent">
+            <FieldRow label={t("Parent page")} htmlFor="nav-hidden-parent">
               <Select
                 value={section.hidden_parent_id ?? ""}
                 onValueChange={(value) => {
@@ -290,12 +293,12 @@ export function NavigationModeSelector({
                 }}
               >
                 <SelectTrigger id="nav-hidden-parent" className="h-9">
-                  <SelectValue placeholder="Select parent page...">
+                  <SelectValue placeholder={t("Select parent page...")}>
                     {(value) => {
                       // Resolve the stored UUID to the parent page's name + slug
                       // (base-ui would otherwise show the raw value/UUID).
                       const parent = hiddenParentCandidates.find((s) => s.id === value);
-                      if (!parent) return "Select parent page...";
+                      if (!parent) return t("Select parent page...");
                       return `${parent.label} (/${parent.page_slug ?? ""})`;
                     }}
                   </SelectValue>

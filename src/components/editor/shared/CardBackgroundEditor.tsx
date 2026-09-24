@@ -7,6 +7,7 @@
  * color, and omits the divider (dividers are a line-level concern).
  */
 
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -68,15 +69,16 @@ export function CardBackgroundEditor({
   hideHeading = false,
   onChange,
 }: CardBackgroundEditorProps) {
+  const { t } = useTranslation("editor");
   const Wrapper = hideHeading ? "div" : Card;
   return (
     <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
-      {!hideHeading && <PanelEyebrow>Card background</PanelEyebrow>}
+      {!hideHeading && <PanelEyebrow>{t("Card background")}</PanelEyebrow>}
 
       <FieldRow
-        label="Card background"
+        label={t("Card background")}
         htmlFor="card-bg-type"
-        help="Paints the card only. “Transparent” lets the background behind the card show through."
+        help={t("Paints the card only. “Transparent” lets the background behind the card show through.")}
       >
         <Select
           value={backgroundType}
@@ -86,12 +88,12 @@ export function CardBackgroundEditor({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="default">Theme card color</SelectItem>
-            <SelectItem value="transparent">Transparent</SelectItem>
-            <SelectItem value="solid">Solid Color</SelectItem>
-            <SelectItem value="gradient">Gradient</SelectItem>
-            <SelectItem value="image">Image</SelectItem>
-            <SelectItem value="video">Video</SelectItem>
+            <SelectItem value="default">{t("Theme card color")}</SelectItem>
+            <SelectItem value="transparent">{t("Transparent")}</SelectItem>
+            <SelectItem value="solid">{t("Solid Color")}</SelectItem>
+            <SelectItem value="gradient">{t("Gradient")}</SelectItem>
+            <SelectItem value="image">{t("Image")}</SelectItem>
+            <SelectItem value="video">{t("Video")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
@@ -99,7 +101,7 @@ export function CardBackgroundEditor({
       {backgroundType === "solid" && (
         <ColorField
           id="card-bg-color"
-          label="Color"
+          label={t("Color")}
           value={backgroundColor}
           defaultValue="#ffffff"
           onChange={(v) => { onChange({ card_background_color: v }); }}
@@ -111,7 +113,7 @@ export function CardBackgroundEditor({
       {backgroundType === "gradient" && (
         <div className="space-y-3">
           <ColorField
-            label="Gradient start"
+            label={t("Gradient start")}
             value={gradientStart}
             defaultValue={gradientStartDefault}
             onChange={(v) => { onChange({ card_gradient_start: v }); }}
@@ -119,7 +121,7 @@ export function CardBackgroundEditor({
             className="space-y-2"
           />
           <ColorField
-            label="Gradient end"
+            label={t("Gradient end")}
             value={gradientEnd}
             defaultValue={gradientEndDefault}
             onChange={(v) => { onChange({ card_gradient_end: v }); }}
@@ -138,7 +140,7 @@ export function CardBackgroundEditor({
       {backgroundType === "image" && (
         <div className="space-y-3">
           <ImageUpload
-            label="Card image"
+            label={t("Card image")}
             value={backgroundImage}
             onChange={(url) => {
               onChange(
@@ -158,8 +160,8 @@ export function CardBackgroundEditor({
           )}
           <div className="space-y-3">
             <ChromeSlider
-              label="Overlay darkness"
-              help="Adjust the dark overlay to improve text readability"
+              label={t("Overlay darkness")}
+              help={t("Adjust the dark overlay to improve text readability")}
               value={overlayOpacity}
               onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
               min={0}
@@ -181,7 +183,7 @@ export function CardBackgroundEditor({
                   style={{ opacity: overlayOpacity / 100 }}
                 />
                 <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-sm">
-                  Preview Text
+                  {t("Preview Text")}
                 </div>
               </div>
             )}
@@ -192,15 +194,15 @@ export function CardBackgroundEditor({
       {backgroundType === "video" && (
         <div className="space-y-3">
           <VideoUpload
-            label="Card video"
+            label={t("Card video")}
             value={backgroundVideo}
             onChange={(url) => { onChange({ card_background_video: url }); }}
             pageId={pageId}
           />
           <div className="space-y-3">
             <ChromeSlider
-              label="Overlay darkness"
-              help="Adjust the dark overlay to improve text readability over the video"
+              label={t("Overlay darkness")}
+              help={t("Adjust the dark overlay to improve text readability over the video")}
               value={overlayOpacity}
               onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
               min={0}
@@ -216,10 +218,10 @@ export function CardBackgroundEditor({
           (keeps the fill + padding). */}
       <div className="border-t pt-3">
         <ChromeSwitchRow
-          label="Transparent card border"
+          label={t("Transparent card border")}
           checked={hideBorder}
           onChange={(v) => { onChange({ card_hide_border: v }); }}
-          help="Removes the border and shadow/glow effect."
+          help={t("Removes the border and shadow/glow effect.")}
         />
       </div>
     </Wrapper>

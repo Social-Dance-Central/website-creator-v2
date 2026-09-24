@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Copy, Loader2 } from "lucide-react";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { useClonePage } from "./use-clone-page";
 
 export function buildClonePageGroup({
@@ -28,29 +29,31 @@ export function buildClonePageGroup({
   handleClonePage,
 }: ReturnType<typeof useClonePage>) {
   return (
-    <PanelGroup key="clone-page" title="Clone page" summary="Duplicate into a new site" icon={Copy}>
+    <PanelGroup key="clone-page" title={i18nextEditor.t("Clone page")} summary={i18nextEditor.t("Duplicate into a new site")} icon={Copy}>
       <p className="text-sm text-chrome-ink-3">
-        Create a full copy of this page as a new site you own. The original is left
-        untouched; the copy gets a fresh URL slug and no linked repository.
+        {i18nextEditor.t(
+          "Create a full copy of this page as a new site you own. The original is left untouched; the copy gets a fresh URL slug and no linked repository.",
+        )}
       </p>
       <AlertDialog open={cloneDialogOpen} onOpenChange={setCloneDialogOpen}>
         <AlertDialogTrigger render={
           <Button variant="secondary" size="sm" className="w-full" disabled={cloning}>
             {cloning && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Clone this page
+            {i18nextEditor.t("Clone this page")}
           </Button>
         } />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clone this page?</AlertDialogTitle>
+            <AlertDialogTitle>{i18nextEditor.t("Clone this page?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This creates a new site owned by you with a copy of every section and
-              setting. The original page is not changed. You'll be taken to the copy.
+              {i18nextEditor.t(
+                "This creates a new site owned by you with a copy of every section and setting. The original page is not changed. You'll be taken to the copy.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleClonePage}>Clone page</AlertDialogAction>
+            <AlertDialogCancel>{i18nextEditor.t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleClonePage}>{i18nextEditor.t("Clone page")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

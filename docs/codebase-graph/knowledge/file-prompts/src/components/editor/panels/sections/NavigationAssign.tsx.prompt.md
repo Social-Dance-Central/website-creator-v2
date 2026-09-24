@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/NavigationAssign.tsx",
   "purpose": "Page-assignment radio list + navSummary helper for DetailView's Navigation group.",
   "confidence": "verified",
-  "reviewed_hash": "080282fe156e",
+  "reviewed_hash": "66309e1954f8",
   "symbols": {
     "NavigationAssign": {
       "purpose": "Radio list that assigns a content section to a page (Main, or a page node with a URL).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/NavigationAssign.tsx" language="tsx" blast_radius="medium" current_hash="080282fe156e" review_status="verified">
+<file_context path="src/components/editor/panels/sections/NavigationAssign.tsx" language="tsx" blast_radius="medium" current_hash="66309e1954f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)

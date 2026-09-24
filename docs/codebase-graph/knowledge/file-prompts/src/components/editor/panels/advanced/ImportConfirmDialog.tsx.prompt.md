@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/ImportConfirmDialog.tsx",
   "purpose": "The destructive full-page-import confirmation dialog, rendered as a PanelList sibling in AdvancedPanel.",
   "confidence": "verified",
-  "reviewed_hash": "3f34ad976392",
+  "reviewed_hash": "5a47657d9a07",
   "symbols": {
     "ImportConfirmDialog": {
       "purpose": "The destructive full-page-import confirmation dialog, rendered as a PanelList sibling in AdvancedPanel.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ImportConfirmDialog.tsx" language="tsx" blast_radius="medium" current_hash="3f34ad976392" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ImportConfirmDialog.tsx" language="tsx" blast_radius="medium" current_hash="5a47657d9a07" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

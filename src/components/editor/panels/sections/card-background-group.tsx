@@ -7,6 +7,7 @@
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { CardBackgroundEditor } from "@/components/editor/shared/CardBackgroundEditor";
 import { cardBackgroundSummary } from "@/lib/editor/panel-summaries";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { EffectiveColors, Section } from "@/types";
 
 export function buildCardBackgroundGroup({
@@ -23,7 +24,7 @@ export function buildCardBackgroundGroup({
   upSection: (updates: Partial<Omit<Section, "type" | "id">>) => void;
 }) {
   return (
-    <PanelGroup key="card-background" title="Card background" summary={cardBackgroundSummary(section)}>
+    <PanelGroup key="card-background" title={i18nextEditor.t("Card background")} summary={cardBackgroundSummary(section)}>
       <CardBackgroundEditor
         hideHeading
         backgroundType={section.card_background_type ?? "default"}

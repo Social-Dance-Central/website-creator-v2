@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { toStr } from "@/lib/public/coerce";
@@ -9,40 +10,41 @@ interface LocationEditorProps {
 }
 
 export default function LocationEditor({ content, onContentChange }: LocationEditorProps) {
+  const { t } = useTranslation("editor");
   const str = (key: string): string => toStr(content[key]);
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Venue Name">
+      <FieldRow label={t("Venue Name")}>
         <Input
           value={str("venueName")}
           onChange={(e) => { onContentChange({ venueName: e.target.value }); }}
-          placeholder="e.g., Dance Studio XYZ"
+          placeholder={t("e.g., Dance Studio XYZ")}
         />
       </FieldRow>
 
-      <FieldRow label="Address">
+      <FieldRow label={t("Address")}>
         <Input
           value={str("address")}
           onChange={(e) => { onContentChange({ address: e.target.value }); }}
-          placeholder="123 Main Street"
+          placeholder={t("123 Main Street")}
         />
       </FieldRow>
 
       <div className="grid grid-cols-2 gap-4">
-        <FieldRow label="City">
+        <FieldRow label={t("City")}>
           <Input
             value={str("city")}
             onChange={(e) => { onContentChange({ city: e.target.value }); }}
-            placeholder="City"
+            placeholder={t("City")}
           />
         </FieldRow>
 
-        <FieldRow label="Country">
+        <FieldRow label={t("Country")}>
           <Input
             value={str("country")}
             onChange={(e) => { onContentChange({ country: e.target.value }); }}
-            placeholder="Country"
+            placeholder={t("Country")}
           />
         </FieldRow>
       </div>

@@ -4,6 +4,7 @@
  */
 
 import { useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { pluralize } from "@/lib/editor/format";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -57,6 +58,7 @@ export function BackupRecoveryDialog({
   onRestore,
   onDiscard,
 }: BackupRecoveryDialogProps) {
+  const { t } = useTranslation("editor");
   const changedCount = useMemo(() => {
     if (!backup) return 0;
     if (!currentSections) return backup.sectionCount;
@@ -84,12 +86,11 @@ export function BackupRecoveryDialog({
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <RotateCcw className="h-5 w-5 text-chrome-accent" />
-            Unsaved Work Found
+            {t("Unsaved Work Found")}
           </AlertDialogTitle>
           <AlertDialogDescription render={<div className="space-y-3" />}>
               <p>
-                A local backup was found that may contain unsaved work from a
-                previous session.
+                {t("A local backup was found that may contain unsaved work from a previous session.")}
               </p>
               <div className="flex items-center gap-4 p-3 bg-muted rounded-lg text-sm">
                 <div className="flex items-center gap-2">
@@ -97,23 +98,23 @@ export function BackupRecoveryDialog({
                   <span className="font-medium">{timeAgo}</span>
                 </div>
                 <div className="text-muted-foreground">
+                  {/* TODO(i18n): plural — pluralize() output ("N section(s)") not yet localized */}
                   {pluralize(changedCount, "section")}
                 </div>
               </div>
               <p className="text-sm">
-                Would you like to restore this backup or discard it and use the
-                last saved version?
+                {t("Would you like to restore this backup or discard it and use the last saved version?")}
               </p>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">
           <AlertDialogCancel variant="outline" onClick={onDiscard} className="gap-2">
             <Trash2 className="h-4 w-4" />
-            Discard Backup
+            {t("Discard Backup")}
           </AlertDialogCancel>
           <AlertDialogAction onClick={onRestore} className="gap-2">
             <RotateCcw className="h-4 w-4" />
-            Restore Backup
+            {t("Restore Backup")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

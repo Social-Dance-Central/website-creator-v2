@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
@@ -22,6 +23,7 @@ interface HighlightsEditorProps {
 }
 
 export default function HighlightsEditor({ content, onContentChange, pageId }: HighlightsEditorProps) {
+  const { t } = useTranslation("editor");
   const [editingIconIndex, setEditingIconIndex] = useState<number | null>(null);
 
   const highlights: Highlight[] = Array.isArray(content.highlights)
@@ -49,40 +51,40 @@ export default function HighlightsEditor({ content, onContentChange, pageId }: H
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Display Style">
+      <FieldRow label={t("Display Style")}>
         <ChromeSegmented
-          ariaLabel="Display style"
+          ariaLabel={t("Display style")}
           value={displayMode}
           onChange={(v) => { onContentChange({ highlightsDisplayMode: v }); }}
           options={[
-            { value: "grid", label: "Grid" },
-            { value: "lines", label: "Lines" },
+            { value: "grid", label: t("Grid") },
+            { value: "lines", label: t("Lines") },
           ]}
         />
       </FieldRow>
 
-      <FieldRow label="Alignment">
+      <FieldRow label={t("Alignment")}>
         <ChromeSegmented
-          ariaLabel="Alignment"
+          ariaLabel={t("Alignment")}
           value={alignment}
           onChange={(v) => { onContentChange({ highlightsAlignment: v }); }}
           options={[
-            { value: "left", label: "Left" },
-            { value: "center", label: "Center" },
-            { value: "right", label: "Right" },
+            { value: "left", label: t("Left") },
+            { value: "center", label: t("Center") },
+            { value: "right", label: t("Right") },
           ]}
         />
       </FieldRow>
 
       <div className="space-y-2">
-        <PanelFieldLabel>Highlights</PanelFieldLabel>
+        <PanelFieldLabel>{t("Highlights")}</PanelFieldLabel>
         <ChromeItemList
           items={highlights}
           getKey={(highlight, i) => highlight.id ?? String(i)}
           reorderable={false}
           onAdd={addHighlight}
-          addLabel="Add highlight"
-          emptyLabel="No highlights yet."
+          addLabel={t("Add highlight")}
+          emptyLabel={t("No highlights yet.")}
           renderItem={(highlight, index) => {
             const IconComponent = getIconComponent(highlight.icon ?? "sparkles");
             return {
@@ -92,7 +94,7 @@ export default function HighlightsEditor({ content, onContentChange, pageId }: H
                     render={
                       <button
                         type="button"
-                        aria-label={`Highlight ${String(index + 1)} icon`}
+                        aria-label={t("Highlight {{n}} icon", { n: index + 1 })}
                         className="flex size-full items-center justify-center"
                       />
                     }
@@ -111,18 +113,18 @@ export default function HighlightsEditor({ content, onContentChange, pageId }: H
                   </PopoverContent>
                 </Popover>
               ),
-              label: `Highlight ${String(index + 1)}`,
+              label: t("Highlight {{n}}", { n: index + 1 }),
               onDelete: () => { removeHighlight(index); },
               name: (
                 <span className="text-[13px] font-semibold text-chrome-ink">
-                  {`Highlight ${String(index + 1)}`}
+                  {t("Highlight {{n}}", { n: index + 1 })}
                 </span>
               ),
               control: (
                 <RichTextEditor
                   content={highlight.text}
                   onChange={(v) => { updateText(index, v); }}
-                  placeholder="e.g., Live DJ Performance"
+                  placeholder={t("e.g., Live DJ Performance")}
                   minHeight="80px"
                   pageId={pageId}
                 />

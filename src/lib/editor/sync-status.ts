@@ -12,6 +12,7 @@ import type {
   CollabStatus,
   SaveHealth,
 } from "@/store/editor-store.shared";
+import { i18nextEditor } from "@/i18n/i18n";
 
 /** The visible sync states the indicator collapses the collab state into. */
 export type SyncTone = "synced" | "syncing" | "offline" | "error";
@@ -54,11 +55,11 @@ export function syncStatusView(input: SyncStatusInput): SyncStatusView {
   const { status, saveHealth = "ok", connection = "connected", pendingChanges = 0 } = input;
 
   if (status === "synced") {
-    if (saveHealth === "error") return { label: "Not saved — retrying", tone: "error" };
-    if (connection !== "connected") return { label: "Offline — reconnecting", tone: "offline" };
-    if (pendingChanges > 0) return { label: "Saving…", tone: "syncing" };
-    return { label: "Autosaved", tone: "synced" };
+    if (saveHealth === "error") return { label: i18nextEditor.t("Not saved — retrying"), tone: "error" };
+    if (connection !== "connected") return { label: i18nextEditor.t("Offline — reconnecting"), tone: "offline" };
+    if (pendingChanges > 0) return { label: i18nextEditor.t("Saving…"), tone: "syncing" };
+    return { label: i18nextEditor.t("Autosaved"), tone: "synced" };
   }
-  if (status === "error") return { label: "Offline — reconnecting", tone: "offline" };
-  return { label: "Saving…", tone: "syncing" };
+  if (status === "error") return { label: i18nextEditor.t("Offline — reconnecting"), tone: "offline" };
+  return { label: i18nextEditor.t("Saving…"), tone: "syncing" };
 }

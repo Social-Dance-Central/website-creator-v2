@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, backup indicator or collab presence/sync status (C4c/C4d), save, publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "9e2ab677a13b",
+  "reviewed_hash": "ff9d287e5987",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props. When `collabStatus` is provided (COLLAB MODE, C4c), retires the Save button + BackupIndicator in favour of a passive sync-status indicator (via syncStatusView) and, when `presence` is non-empty, renders PresenceStack (C4d) instead.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="9e2ab677a13b" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="ff9d287e5987" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
+- -> src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - -> src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
 - -> src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
@@ -65,6 +66,7 @@
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/BackupIndicator.tsx (imports, medium)
+- -> src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/editor/PageSelector.tsx (imports, medium)
 - -> src/components/editor/PresenceStack.tsx (imports, medium)
 - -> src/components/editor/shared/RoleBadge.tsx (imports, medium)

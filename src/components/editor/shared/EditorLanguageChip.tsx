@@ -17,6 +17,7 @@
  * inside [data-editor]); the menu uses the shared dropdown primitive.
  */
 
+import { useTranslation } from "react-i18next";
 import { ChevronDown, Check, Copy } from "lucide-react";
 import {
   DropdownMenu,
@@ -39,6 +40,7 @@ interface EditorLanguageChipProps {
 }
 
 export function EditorLanguageChip({ page, storeApi }: EditorLanguageChipProps) {
+  const { t } = useTranslation("editor");
   const { currentLanguage, setLanguage, isDefaultLanguage, copyFromDefault } =
     useEditorLanguage();
 
@@ -68,8 +70,12 @@ export function EditorLanguageChip({ page, storeApi }: EditorLanguageChipProps) 
           <Button
             variant="ghost"
             size="sm"
-            title={`Editing in ${currentLang.nativeName}`}
-            aria-label={`Editing language: ${currentLang.nativeName}${isDefaultLanguage ? " (default)" : " (translation)"}`}
+            title={t("Editing in {{name}}", { name: currentLang.nativeName })}
+            aria-label={
+              isDefaultLanguage
+                ? t("Editing language: {{name}} (default)", { name: currentLang.nativeName })
+                : t("Editing language: {{name}} (translation)", { name: currentLang.nativeName })
+            }
             className={cn(
               "flex h-9 shrink-0 items-center gap-1.5 rounded-chrome-sm border px-2.5 outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
               isDefaultLanguage
@@ -106,7 +112,7 @@ export function EditorLanguageChip({ page, storeApi }: EditorLanguageChipProps) 
               <span className="whitespace-nowrap">{lang.nativeName}</span>
               {code === defaultLanguage && (
                 <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Default
+                  {t("Default")}
                 </span>
               )}
             </DropdownMenuItem>
@@ -117,7 +123,7 @@ export function EditorLanguageChip({ page, storeApi }: EditorLanguageChipProps) 
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleCopyFromDefault} className="gap-2">
               <Copy className="size-4 shrink-0" />
-              <span>Copy from {defaultLang?.nativeName ?? defaultLanguage}</span>
+              <span>{t("Copy from {{name}}", { name: defaultLang?.nativeName ?? defaultLanguage })}</span>
             </DropdownMenuItem>
           </>
         )}

@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupIndicator.tsx",
   "purpose": "Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.",
   "confidence": "verified",
-  "reviewed_hash": "65eceeccdf3b",
+  "reviewed_hash": "9eaef9b22e9f",
   "symbols": {
     "BackupIndicator": {
       "purpose": "Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" blast_radius="medium" current_hash="65eceeccdf3b" review_status="verified">
+<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" blast_radius="medium" current_hash="9eaef9b22e9f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 - -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/tooltip.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BrandMediaEditor.tsx",
   "purpose": "Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "3e3edd36ce9d",
+  "reviewed_hash": "a51fa4661298",
   "symbols": {
     "BrandMediaEditor": {
       "purpose": "Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" blast_radius="medium" current_hash="3e3edd36ce9d" review_status="verified">
+<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" blast_radius="medium" current_hash="a51fa4661298" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

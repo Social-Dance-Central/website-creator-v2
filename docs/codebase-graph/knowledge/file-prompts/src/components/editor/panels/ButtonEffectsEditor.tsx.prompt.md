@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
   "purpose": "Edit page-wide button styling, per-placement attention effects and gradient direction with live CTA previews.",
   "confidence": "verified",
-  "reviewed_hash": "2f09ee7cceec",
+  "reviewed_hash": "d0ca4e9da396",
   "symbols": {
     "ButtonEffectsEditor": {
       "purpose": "Render button-style and animation controls that update page defaults and preview the four CTA placements.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="2f09ee7cceec" review_status="verified">
+<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="d0ca4e9da396" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

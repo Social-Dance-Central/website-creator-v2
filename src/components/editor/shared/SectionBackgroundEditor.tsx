@@ -6,6 +6,7 @@
  * text, and DividerSelector visual radio-grid.
  */
 
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -91,12 +92,13 @@ export function SectionBackgroundEditor({
   hideHeading = false,
   onChange,
 }: SectionBackgroundEditorProps) {
+  const { t } = useTranslation("editor");
   const Wrapper = hideHeading ? "div" : Card;
   return (
     <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
-      {!hideHeading && <PanelEyebrow>Background</PanelEyebrow>}
+      {!hideHeading && <PanelEyebrow>{t("Background")}</PanelEyebrow>}
 
-      <FieldRow label="Background type" htmlFor="bg-type">
+      <FieldRow label={t("Background type")} htmlFor="bg-type">
         <Select
           value={backgroundType}
           onValueChange={(v) => { onChange({ background_type: v }); }}
@@ -105,11 +107,11 @@ export function SectionBackgroundEditor({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="default">Default (Transparent)</SelectItem>
-            <SelectItem value="solid">Solid Color</SelectItem>
-            <SelectItem value="gradient">Gradient</SelectItem>
-            <SelectItem value="image">Image</SelectItem>
-            <SelectItem value="video">Video</SelectItem>
+            <SelectItem value="default">{t("Default (Transparent)")}</SelectItem>
+            <SelectItem value="solid">{t("Solid Color")}</SelectItem>
+            <SelectItem value="gradient">{t("Gradient")}</SelectItem>
+            <SelectItem value="image">{t("Image")}</SelectItem>
+            <SelectItem value="video">{t("Video")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
@@ -117,7 +119,7 @@ export function SectionBackgroundEditor({
       {backgroundType === "solid" && (
         <ColorField
           id="bg-color"
-          label="Color"
+          label={t("Color")}
           value={backgroundColor}
           defaultValue="#000000"
           onChange={(v) => { onChange({ background_color: v }); }}
@@ -129,7 +131,7 @@ export function SectionBackgroundEditor({
       {backgroundType === "gradient" && (
         <div className="space-y-3">
           <ColorField
-            label="Gradient start"
+            label={t("Gradient start")}
             value={gradientStart}
             defaultValue={gradientStartDefault}
             onChange={(v) => { onChange({ gradient_start: v }); }}
@@ -137,7 +139,7 @@ export function SectionBackgroundEditor({
             className="space-y-2"
           />
           <ColorField
-            label="Gradient end"
+            label={t("Gradient end")}
             value={gradientEnd}
             defaultValue={gradientEndDefault}
             onChange={(v) => { onChange({ gradient_end: v }); }}
@@ -157,7 +159,7 @@ export function SectionBackgroundEditor({
       {backgroundType === "image" && (
         <div className="space-y-3">
           <ImageUpload
-            label="Background image"
+            label={t("Background image")}
             value={backgroundImage}
             onChange={(url) => {
               onChange(
@@ -178,7 +180,7 @@ export function SectionBackgroundEditor({
           )}
 
           <ImageUpload
-            label="Background image (mobile)"
+            label={t("Background image (mobile)")}
             value={backgroundImageMobile}
             onChange={(url) => {
               onChange(
@@ -190,7 +192,7 @@ export function SectionBackgroundEditor({
             pageId={pageId}
           />
           <p className="text-xs text-chrome-ink-3">
-            Optional. Shown below 768px; falls back to the main image.
+            {t("Optional. Shown below 768px; falls back to the main image.")}
           </p>
 
           {backgroundImageMobile && (
@@ -204,8 +206,8 @@ export function SectionBackgroundEditor({
 
           <div className="space-y-3">
             <ChromeSlider
-              label="Overlay darkness"
-              help="Adjust the dark overlay to improve text readability"
+              label={t("Overlay darkness")}
+              help={t("Adjust the dark overlay to improve text readability")}
               value={overlayOpacity}
               onChange={(v) => { onChange({ overlay_opacity: v }); }}
               min={0}
@@ -229,7 +231,7 @@ export function SectionBackgroundEditor({
                   style={{ opacity: overlayOpacity / 100 }}
                 />
                 <div className="absolute inset-0 flex items-center justify-center text-white font-semibold text-sm">
-                  Preview Text
+                  {t("Preview Text")}
                 </div>
               </div>
             )}
@@ -240,7 +242,7 @@ export function SectionBackgroundEditor({
       {backgroundType === "video" && (
         <div className="space-y-3">
           <VideoUpload
-            label="Background video"
+            label={t("Background video")}
             value={backgroundVideo}
             onChange={(url) => { onChange({ background_video: url }); }}
             pageId={pageId}
@@ -248,8 +250,8 @@ export function SectionBackgroundEditor({
 
           <div className="space-y-3">
             <ChromeSlider
-              label="Overlay darkness"
-              help="Adjust the dark overlay to improve text readability over the video"
+              label={t("Overlay darkness")}
+              help={t("Adjust the dark overlay to improve text readability over the video")}
               value={overlayOpacity}
               onChange={(v) => { onChange({ overlay_opacity: v }); }}
               min={0}

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { reportError } from "@/lib/report-error";
 
@@ -31,19 +32,34 @@ export class PanelErrorBoundary extends React.Component<
   render() {
     if (this.state.error) {
       return (
-        <div className="p-4 text-sm">
-          <p className="text-destructive">Panel error: {this.state.error.message}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="mt-2"
-            onClick={this.handleRetry}
-          >
-            Try again
-          </Button>
-        </div>
+        <PanelErrorFallback message={this.state.error.message} onRetry={this.handleRetry} />
       );
     }
     return this.props.children;
   }
+}
+
+// Class components can't use hooks, so the error fallback is a separate
+// functional component (mirrors EditorErrorBoundary's EditorErrorFallback).
+function PanelErrorFallback({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation("editor");
+  return (
+    <div className="p-4 text-sm">
+      <p className="text-destructive">{t("Panel error: {{message}}", { message })}</p>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="mt-2"
+        onClick={onRetry}
+      >
+        {t("Try again")}
+      </Button>
+    </div>
+  );
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/EffectsEditor.tsx",
   "purpose": "Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.",
   "confidence": "verified",
-  "reviewed_hash": "f20840bed9fd",
+  "reviewed_hash": "f176c868e22d",
   "symbols": {
     "EffectsEditor": {
       "purpose": "Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="f20840bed9fd" review_status="verified">
+<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" blast_radius="medium" current_hash="f176c868e22d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

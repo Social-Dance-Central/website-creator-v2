@@ -11,6 +11,7 @@
  */
 
 import { useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Image as ImageIcon, Film, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,7 @@ function filenameOf(url: string): string {
 }
 
 export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploadProps) {
+  const { t } = useTranslation("editor");
   const cfg = KIND[kind];
   const resolvedLabel = label ?? cfg.defaultLabel;
   const [isUploading, setIsUploading] = useState(false);
@@ -92,7 +94,7 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
       }
     } catch (error) {
       // Surface a friendly reason (size/type/rate-limit) rather than failing silently.
-      setUploadError(uploadErrorMessage(error, cfg.errorFallback));
+      setUploadError(uploadErrorMessage(error, t(cfg.errorFallback)));
       logger.error(cfg.logLabel, { error });
     } finally {
       setIsUploading(false);
@@ -115,18 +117,18 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
 
   return (
     <FieldRow
-      label={resolvedLabel}
-      help={cfg.help}
+      label={t(resolvedLabel)}
+      help={t(cfg.help)}
       htmlFor={mode === "url" ? urlId : undefined}
       action={
         <ChromeSegmented
-          ariaLabel={`${resolvedLabel} source`}
+          ariaLabel={t("{{label}} source", { label: t(resolvedLabel) })}
           variant="pill"
           value={mode}
           onChange={setMode}
           options={[
-            { value: "upload", label: "Upload" },
-            { value: "url", label: "URL" },
+            { value: "upload", label: t("Upload") },
+            { value: "url", label: t("URL") },
           ]}
         />
       }
@@ -144,7 +146,7 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
           <div
             role="button"
             tabIndex={0}
-            aria-label={`Upload ${resolvedLabel}`}
+            aria-label={t("Upload {{label}}", { label: t(resolvedLabel) })}
             onClick={() => { inputRef.current?.click(); }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -182,21 +184,21 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
               {value_ ? (
                 filenameOf(value_)
               ) : (
-                <>{cfg.dropPrompt}<span className="font-medium text-chrome-accent">browse</span></>
+                <>{t(cfg.dropPrompt)}<span className="font-medium text-chrome-accent">{t("browse")}</span></>
               )}
             </span>
             {isUploading ? (
               <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />
             ) : value_ ? (
               <span className="flex shrink-0 items-center gap-2">
-                <span className="text-[12.5px] font-semibold text-chrome-accent">Replace</span>
+                <span className="text-[12.5px] font-semibold text-chrome-accent">{t("Replace")}</span>
                 <button
                   type="button"
-                  aria-label={`Remove ${resolvedLabel}`}
+                  aria-label={t("Remove {{label}}", { label: t(resolvedLabel) })}
                   onClick={(e) => { e.stopPropagation(); handleRemove(); }}
                   className="text-[12.5px] text-chrome-ink-3 outline-none transition-colors hover:text-chrome-danger focus-visible:text-chrome-danger"
                 >
-                  Remove
+                  {t("Remove")}
                 </button>
               </span>
             ) : null}

@@ -4,6 +4,7 @@
  * PageDetail's "Page settings" group.
  */
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ export function NodeSlugInput({
   otherSlugs: string[];
   onChange: (slug: string) => void;
 }) {
+  const { t } = useTranslation("editor");
   // Same rules as the DB trigger (src/lib/slug.ts is the single source of truth).
   // An empty slug is allowed (draft page) and only gets a neutral hint.
   const error = useMemo(() => getPageSlugError(value, otherSlugs), [value, otherSlugs]);
@@ -26,7 +28,7 @@ export function NodeSlugInput({
 
   return (
     <div>
-      <PanelFieldLabel>Page URL</PanelFieldLabel>
+      <PanelFieldLabel>{t("Page URL")}</PanelFieldLabel>
       <div className="flex items-center gap-1">
         <span className="text-xs text-chrome-ink-3">/</span>
         <Input

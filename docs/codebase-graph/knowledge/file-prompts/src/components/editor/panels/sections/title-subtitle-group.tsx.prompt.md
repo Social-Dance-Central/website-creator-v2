@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/title-subtitle-group.tsx",
   "purpose": "Builds DetailView's Title & subtitle PanelGroup (title input, style popover, subtitle editor).",
   "confidence": "verified",
-  "reviewed_hash": "92f69b4595fb",
+  "reviewed_hash": "729a88b83ed0",
   "symbols": {
     "buildTitleSubtitleGroup": {
       "purpose": "Builds DetailView's Title & subtitle PanelGroup: title input, style popover, subtitle editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/title-subtitle-group.tsx" language="tsx" blast_radius="medium" current_hash="92f69b4595fb" review_status="verified">
+<file_context path="src/components/editor/panels/sections/title-subtitle-group.tsx" language="tsx" blast_radius="medium" current_hash="729a88b83ed0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

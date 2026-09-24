@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { UNSAFE_DataRouterContext, useBlocker } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { getCollabStore, isCollabEditor, type CollabState } from "@/store/editor-store.shared";
@@ -22,6 +23,7 @@ function hasUnsyncedCollabChanges(state: CollabState): boolean {
 }
 
 function NavigationGuard({ store }: { store: EditorStoreApi }) {
+  const { t } = useTranslation("editor");
   const inCollab = isCollabEditor(store);
   const collabStore = getCollabStore(store);
   const saveStatusDirty = useStore(store, state => state.saveStatus !== "clean");
@@ -37,9 +39,9 @@ function NavigationGuard({ store }: { store: EditorStoreApi }) {
     currentLocation.pathname + currentLocation.search !== nextLocation.pathname + nextLocation.search);
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (window.confirm("This page has unsaved changes. Leave and discard them?")) blocker.proceed();
+    if (window.confirm(t("This page has unsaved changes. Leave and discard them?"))) blocker.proceed();
     else blocker.reset();
-  }, [blocker]);
+  }, [blocker, t]);
   return null;
 }
 
@@ -50,18 +52,23 @@ function NavigationGuard({ store }: { store: EditorStoreApi }) {
  * shown read-only and preserved as-is on save.
  */
 export function SaveRecovery({ store }: { store: EditorStoreApi }) {
+  const { t } = useTranslation("editor");
   const router = useContext(UNSAFE_DataRouterContext);
   const saveError = useStore(store, state => state.saveError);
   const quarantinedCount = useStore(store, state => state.loadDiagnostics?.quarantinedSectionIds.length ?? 0);
+  // TODO(i18n): plural — "section"/"sections" word choice isn't localized
   const message = saveError ?? (quarantinedCount > 0
-    ? `${String(quarantinedCount)} ${quarantinedCount === 1 ? "section" : "sections"} couldn't be fully loaded; shown read-only and preserved as-is when you save.`
+    ? t("{{count}} {{noun}} couldn't be fully loaded; shown read-only and preserved as-is when you save.", {
+        count: quarantinedCount,
+        noun: quarantinedCount === 1 ? t("section") : t("sections"),
+      })
     : null);
   return <>
     {router && <NavigationGuard store={store} />}
     {message && <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-line bg-chrome-surface px-4 py-2 text-sm text-chrome-ink">
       <span>{message}</span>
-      <Button variant="outline" size="sm" onClick={() => { downloadDraft(store); }}>Download draft</Button>
-      <Button variant="outline" size="sm" onClick={() => { window.location.reload(); }}>Reload saved page</Button>
+      <Button variant="outline" size="sm" onClick={() => { downloadDraft(store); }}>{t("Download draft")}</Button>
+      <Button variant="outline" size="sm" onClick={() => { window.location.reload(); }}>{t("Reload saved page")}</Button>
     </div>}
   </>;
 }

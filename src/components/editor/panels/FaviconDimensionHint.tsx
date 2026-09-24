@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { i18nextEditor } from "@/i18n/i18n";
 
 // A favicon is displayed as a small SQUARE (browsers/Google render it at ~16–64px).
 // A non-square source gets distorted or cropped — the #1 cause of a "broken" favicon
@@ -20,26 +22,36 @@ export function assessFavicon(width: number, height: number): FaviconAssessment 
   if (ratio > 1 + SQUARE_TOLERANCE || ratio < 1 - SQUARE_TOLERANCE) {
     return {
       level: "warning",
-      message: `This favicon is ${String(width)}×${String(height)} — not square. Browsers and Google show favicons as a small square (16–64px), so a non-square image is distorted or cropped. Upload a square image (e.g. 512×512).`,
+      message: i18nextEditor.t(
+        "This favicon is {{width}}×{{height}} — not square. Browsers and Google show favicons as a small square (16–64px), so a non-square image is distorted or cropped. Upload a square image (e.g. 512×512).",
+        { width, height },
+      ),
     };
   }
   const side = Math.min(width, height);
   if (side < MIN_SIDE) {
     return {
       level: "info",
-      message: `This favicon is ${String(width)}×${String(height)} — a little small. Use 48×48px or larger (square) to stay crisp on high-resolution screens.`,
+      message: i18nextEditor.t(
+        "This favicon is {{width}}×{{height}} — a little small. Use 48×48px or larger (square) to stay crisp on high-resolution screens.",
+        { width, height },
+      ),
     };
   }
   if (side > MAX_REASONABLE) {
     return {
       level: "info",
-      message: `This favicon is ${String(width)}×${String(height)} — larger than needed. A square 512×512 (or smaller) is plenty.`,
+      message: i18nextEditor.t(
+        "This favicon is {{width}}×{{height}} — larger than needed. A square 512×512 (or smaller) is plenty.",
+        { width, height },
+      ),
     };
   }
-  return { level: "ok", message: `Favicon looks good — ${String(width)}×${String(height)}, square.` };
+  return {
+    level: "ok",
+    message: i18nextEditor.t("Favicon looks good — {{width}}×{{height}}, square.", { width, height }),
+  };
 }
-
-const RECOMMENDATION = "Recommended: a square image, at least 48×48px (e.g. 512×512).";
 
 function isSvg(url: string): boolean {
   return /\.svg(?:[?#]|$)/i.test(url) || url.startsWith("data:image/svg");
@@ -58,6 +70,7 @@ type State =
  * no CORS), so it works for remote R2/media URLs.
  */
 export function FaviconDimensionHint({ url }: { url: string }) {
+  const { t } = useTranslation("editor");
   const [state, setState] = useState<State>({ kind: "idle" });
 
   useEffect(() => {
@@ -105,8 +118,8 @@ export function FaviconDimensionHint({ url }: { url: string }) {
     );
   }
 
-  let text = RECOMMENDATION;
-  if (state.kind === "svg") text = "SVG favicon — scales cleanly to any size.";
+  let text = t("Recommended: a square image, at least 48×48px (e.g. 512×512).");
+  if (state.kind === "svg") text = t("SVG favicon — scales cleanly to any size.");
   else if (state.kind === "assessed") text = state.assessment.message;
 
   return <p className="-mt-3 text-xs text-chrome-ink-3">{text}</p>;

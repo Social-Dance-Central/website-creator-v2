@@ -6,6 +6,7 @@ import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { consentDependentSummary } from "@/lib/editor/panel-summaries";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { Page } from "@/types";
 
 /** Keep tracker toggles and the cookie-banner dependency together. No state or effects. */
@@ -14,13 +15,13 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
 
         <PanelGroup
           key="consent"
-          title="Cookie Consent"
+          title={i18nextEditor.t("Cookie Consent")}
           summary={
             page.cookie_consent_enabled === false
-              ? "Banner off"
+              ? i18nextEditor.t("Banner off")
               : page.privacy_policy_url
-                ? "Banner on · privacy URL set"
-                : "Banner on"
+                ? i18nextEditor.t("Banner on · privacy URL set")
+                : i18nextEditor.t("Banner on")
           }
           icon={Cookie}
           toggle={{
@@ -38,13 +39,13 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                     },
               );
             },
-            label: "Enable cookie banner",
+            label: i18nextEditor.t("Enable cookie banner"),
           }}
         >
           <FieldRow
-            label="Privacy policy URL (optional)"
+            label={i18nextEditor.t("Privacy policy URL (optional)")}
             htmlFor="privacy_policy_url"
-            help="Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog."
+            help={i18nextEditor.t("Linked from the banner and the “Manage Cookies” dialog.")}
           >
             <Input
               id="privacy_policy_url"
@@ -52,13 +53,13 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
               onChange={(e) => {
                 updatePage({ privacy_policy_url: e.target.value });
               }}
-              placeholder="https://example.com/privacy"
+              placeholder={i18nextEditor.t("https://example.com/privacy")}
             />
           </FieldRow>
           <FieldRow
-            label="Banner text (optional)"
+            label={i18nextEditor.t("Banner text (optional)")}
             htmlFor="cookie_banner_text"
-            help="Overrides the default notice for all languages. Leave blank to keep the translated default."
+            help={i18nextEditor.t("Overrides the default notice for all languages. Leave blank to keep the translated default.")}
           >
             <Textarea
               id="cookie_banner_text"
@@ -67,13 +68,13 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                 updatePage({ cookie_banner_text: e.target.value });
               }}
               rows={3}
-              placeholder="Leave blank to use the built-in, language-aware notice."
+              placeholder={i18nextEditor.t("Leave blank to use the built-in, language-aware notice.")}
             />
           </FieldRow>
         </PanelGroup>,
         <PanelGroup
           key="posthog"
-          title="PostHog"
+          title={i18nextEditor.t("PostHog")}
           summary={consentDependentSummary(page, page.posthog_enabled === true)}
           icon={BarChart3}
           toggle={{
@@ -85,31 +86,31 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                 updatePage({ posthog_enabled: checked });
               }
             },
-            label: "Enable PostHog",
+            label: i18nextEditor.t("Enable PostHog"),
           }}
         >
-          <FieldRow label="Project API key" htmlFor="posthog_api_key">
+          <FieldRow label={i18nextEditor.t("Project API key")} htmlFor="posthog_api_key">
             <Input
               id="posthog_api_key"
               value={page.posthog_api_key ?? ""}
               onChange={(e) => {
                 updatePage({ posthog_api_key: e.target.value });
               }}
-              placeholder="phc_..."
+              placeholder={i18nextEditor.t("phc_...")}
             />
           </FieldRow>
-          <FieldRow label="API host (optional)" htmlFor="posthog_api_host">
+          <FieldRow label={i18nextEditor.t("API host (optional)")} htmlFor="posthog_api_host">
             <Input
               id="posthog_api_host"
               value={page.posthog_api_host ?? ""}
               onChange={(e) => {
                 updatePage({ posthog_api_host: e.target.value });
               }}
-              placeholder="https://eu.i.posthog.com"
+              placeholder={i18nextEditor.t("https://eu.i.posthog.com")}
             />
           </FieldRow>
           <ChromeSwitchRow
-            label="Require consent before tracking"
+            label={i18nextEditor.t("Require consent before tracking")}
             checked={page.posthog_consent_mode === "consent-first"}
             onChange={(checked) => {
               updatePage({
@@ -118,14 +119,14 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
             }}
             help={
               page.posthog_consent_mode === "consent-first"
-                ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
-                : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."
+                ? i18nextEditor.t("No analytics load until a visitor accepts (strictest; recommended for the EU).")
+                : i18nextEditor.t("Runs cookieless/anonymous immediately and upgrades to cookies on consent.")
             }
           />
         </PanelGroup>,
         <PanelGroup
           key="meta"
-          title="Meta Pixel"
+          title={i18nextEditor.t("Meta Pixel")}
           summary={consentDependentSummary(page, page.meta_pixel_enabled === true)}
           icon={Megaphone}
           toggle={{
@@ -136,26 +137,26 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                 updatePage({ meta_pixel_enabled: checked });
               }
             },
-            label: "Enable Meta Pixel",
+            label: i18nextEditor.t("Enable Meta Pixel"),
           }}
         >
-          <FieldRow label="Pixel ID" htmlFor="meta_pixel_id">
+          <FieldRow label={i18nextEditor.t("Pixel ID")} htmlFor="meta_pixel_id">
             <Input
               id="meta_pixel_id"
               value={page.meta_pixel_id ?? ""}
               onChange={(e) => {
                 updatePage({ meta_pixel_id: e.target.value });
               }}
-              placeholder="1234567890"
+              placeholder={i18nextEditor.t("1234567890")}
             />
           </FieldRow>
         </PanelGroup>,
         <PanelGroup
           key="google"
-          title="Google tags"
+          title={i18nextEditor.t("Google tags")}
           summary={
             page.google_tags_enabled === true && page.cookie_consent_enabled !== false
-              ? "GA4 · Ads"
+              ? i18nextEditor.t("GA4 · Ads")
               : consentDependentSummary(page, page.google_tags_enabled === true)
           }
           icon={LineChart}
@@ -167,34 +168,34 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                 updatePage({ google_tags_enabled: checked });
               }
             },
-            label: "Enable Google tags",
+            label: i18nextEditor.t("Enable Google tags"),
           }}
         >
-          <FieldRow label="GA4 measurement ID" htmlFor="ga4_measurement_id">
+          <FieldRow label={i18nextEditor.t("GA4 measurement ID")} htmlFor="ga4_measurement_id">
             <Input
               id="ga4_measurement_id"
               value={page.ga4_measurement_id ?? ""}
               onChange={(e) => {
                 updatePage({ ga4_measurement_id: e.target.value });
               }}
-              placeholder="G-XXXXXXXXXX"
+              placeholder={i18nextEditor.t("G-XXXXXXXXXX")}
             />
           </FieldRow>
-          <FieldRow label="Google Ads ID (optional)" htmlFor="google_ads_id">
+          <FieldRow label={i18nextEditor.t("Google Ads ID (optional)")} htmlFor="google_ads_id">
             <Input
               id="google_ads_id"
               value={page.google_ads_id ?? ""}
               onChange={(e) => {
                 updatePage({ google_ads_id: e.target.value });
               }}
-              placeholder="AW-XXXXXXXXX"
+              placeholder={i18nextEditor.t("AW-XXXXXXXXX")}
             />
           </FieldRow>
           {(page.google_ads_id ?? "").trim() !== "" && (
             <FieldRow
-              label="Ads conversion label"
+              label={i18nextEditor.t("Ads conversion label")}
               htmlFor="google_ads_conversion_label"
-              help="The label from your conversion action (the part after the slash in &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp clicks and form submits."
+              help={i18nextEditor.t("The label from your conversion action (the part after the slash in “AW-XXXX/label”). One conversion fires on booking / WhatsApp clicks and form submits.")}
             >
               <Input
                 id="google_ads_conversion_label"
@@ -202,7 +203,7 @@ export function buildTrackingSettingsGroups(page: Page, updatePage: (updates: Pa
                 onChange={(e) => {
                   updatePage({ google_ads_conversion_label: e.target.value });
                 }}
-                placeholder="abcDEFGhiJ"
+                placeholder={i18nextEditor.t("abcDEFGhiJ")}
               />
             </FieldRow>
           )}

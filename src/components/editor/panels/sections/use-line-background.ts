@@ -6,6 +6,7 @@
  * stay on the current section (the row divider is driven by the row's last card
  * at render).
  */
+import { useTranslation } from "react-i18next";
 import { isCardGridLayout, getLineSectionIds } from "@/lib/section-layout-matrix";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
@@ -13,6 +14,7 @@ import type { Page, Section } from "@/types";
 const DIVIDER_KEYS = new Set(["divider_type", "divider_color", "divider_intensity"]);
 
 export function useLineBackground(section: Section, page: Page, storeApi: EditorStoreApi) {
+  const { t } = useTranslation("editor");
   const layoutHasCard = section.layout === "card" || isCardGridLayout(section.layout);
   const isGridLine = isCardGridLayout(section.layout);
   const lineSectionIds = isGridLine
@@ -39,8 +41,10 @@ export function useLineBackground(section: Section, page: Page, storeApi: Editor
 
   const lineBgSummary =
     lineFirst.background_type && lineFirst.background_type !== "default"
+      // i18n: capitalized background_type is a runtime enum value (solid/gradient/image/
+      // video…), not a static label from a discoverable constant — skipped, see report.
       ? lineFirst.background_type.charAt(0).toUpperCase() + lineFirst.background_type.slice(1)
-      : "Theme default";
+      : t("Theme default");
 
   return { layoutHasCard, isGridLine, lineFirst, onLineBackgroundChange, lineBgSummary };
 }

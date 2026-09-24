@@ -15,6 +15,7 @@ import {
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { Music, MessageCircle, Pin, AtSign, Share2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Page, SocialLink } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -37,6 +38,7 @@ function platformIcon(platform: string) {
 }
 
 export function SocialLinksEditor({ page, storeApi, hideHeading = false }: SocialLinksEditorProps) {
+  const { t } = useTranslation("editor");
   const links: SocialLink[] = page.social_links ?? [];
 
   const save = (updated: SocialLink[]) => {
@@ -65,15 +67,15 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
 
   return (
     <div className="space-y-3">
-      {!hideHeading && <PanelFieldLabel>Social Media Links</PanelFieldLabel>}
+      {!hideHeading && <PanelFieldLabel>{t("Social Media Links")}</PanelFieldLabel>}
 
       <ChromeItemList
         items={links}
         getKey={(_, i) => String(i)}
         onReorder={reorder}
         onAdd={addLink}
-        addLabel="Add link"
-        emptyLabel="No social links yet"
+        addLabel={t("Add link")}
+        emptyLabel={t("No social links yet")}
         renderItem={(link, index) => ({
           icon: platformIcon(link.platform),
           label: link.platform,
@@ -84,21 +86,21 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
               onValueChange={(v) => { updateLink(index, "platform", v ?? ""); }}
             >
               <SelectTrigger
-                aria-label={`Social link ${String(index + 1)} platform`}
+                aria-label={t("Social link {{n}} platform", { n: index + 1 })}
                 className="h-auto w-auto gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-chrome-ink shadow-none hover:text-chrome-accent focus-visible:ring-2 focus-visible:ring-chrome-ring data-[size=default]:h-auto"
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="facebook">Facebook</SelectItem>
-                <SelectItem value="instagram">Instagram</SelectItem>
-                <SelectItem value="twitter">Twitter / X</SelectItem>
-                <SelectItem value="youtube">YouTube</SelectItem>
-                <SelectItem value="tiktok">TikTok</SelectItem>
-                <SelectItem value="linkedin">LinkedIn</SelectItem>
-                <SelectItem value="threads">Threads</SelectItem>
-                <SelectItem value="pinterest">Pinterest</SelectItem>
-                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                <SelectItem value="facebook">{t("Facebook")}</SelectItem>
+                <SelectItem value="instagram">{t("Instagram")}</SelectItem>
+                <SelectItem value="twitter">{t("Twitter / X")}</SelectItem>
+                <SelectItem value="youtube">{t("YouTube")}</SelectItem>
+                <SelectItem value="tiktok">{t("TikTok")}</SelectItem>
+                <SelectItem value="linkedin">{t("LinkedIn")}</SelectItem>
+                <SelectItem value="threads">{t("Threads")}</SelectItem>
+                <SelectItem value="pinterest">{t("Pinterest")}</SelectItem>
+                <SelectItem value="whatsapp">{t("WhatsApp")}</SelectItem>
               </SelectContent>
             </Select>
           ),
@@ -107,7 +109,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
               value={link.url}
               onChange={(e) => { updateLink(index, "url", e.target.value); }}
               placeholder="https://..."
-              aria-label={`Social link ${String(index + 1)} URL`}
+              aria-label={t("Social link {{n}} URL", { n: index + 1 })}
               className="h-[30px]"
             />
           ),

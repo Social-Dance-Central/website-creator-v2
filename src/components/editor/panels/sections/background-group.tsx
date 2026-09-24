@@ -7,6 +7,7 @@
  */
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
+import { i18nextEditor } from "@/i18n/i18n";
 import type { EffectiveColors, Section } from "@/types";
 
 export function buildBackgroundGroup({
@@ -29,10 +30,14 @@ export function buildBackgroundGroup({
   onLineBackgroundChange: (updates: Record<string, unknown>) => void;
 }) {
   return (
-    <PanelGroup key="background" title={isGridLine ? "Background (line)" : "Background"} summary={lineBgSummary}>
+    <PanelGroup
+      key="background"
+      title={isGridLine ? i18nextEditor.t("Background (line)") : i18nextEditor.t("Background")}
+      summary={lineBgSummary}
+    >
       {isGridLine && (
         <p className="text-[11px] text-chrome-ink-3">
-          Shared by every card in this row.
+          {i18nextEditor.t("Shared by every card in this row.")}
         </p>
       )}
       <SectionBackgroundEditor

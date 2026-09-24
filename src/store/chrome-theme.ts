@@ -12,26 +12,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-
-// Graceful storage: falls back to in-memory when localStorage is unavailable (e.g. test envs)
-function makeSafeStorage(): Storage {
-  try {
-    const test = "__sdc_test__";
-    localStorage.setItem(test, test);
-    localStorage.removeItem(test);
-    return localStorage;
-  } catch {
-    const map = new Map<string, string>();
-    return {
-      getItem: (key) => map.get(key) ?? null,
-      setItem: (key, value) => { map.set(key, value); },
-      removeItem: (key) => { map.delete(key); },
-      clear: () => { map.clear(); },
-      key: (index) => [...map.keys()][index] ?? null,
-      get length() { return map.size; },
-    };
-  }
-}
+import { makeSafeStorage } from "./safe-storage";
 
 export type ChromeTheme = "light" | "dark";
 

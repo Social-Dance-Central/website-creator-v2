@@ -5,6 +5,7 @@
  * title/subtitle pickers and the rich-text color control share one UX.
  */
 
+import { useTranslation } from "react-i18next";
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ export function ColorPickerPopover({
   label = "Color",
   size = "sm",
 }: ColorPickerPopoverProps) {
+  const { t } = useTranslation("editor");
   const effectiveColor = value || defaultColor;
   const isCustom = Boolean(value);
   const buttonSize = size === "sm" ? "h-7 w-7" : "h-8 w-8";
@@ -47,8 +49,8 @@ export function ColorPickerPopover({
             variant="ghost"
             size="sm"
             className={`${buttonSize} p-0 relative shrink-0`}
-            title={label}
-            aria-label={label}
+            title={t(label)}
+            aria-label={t(label)}
           >
             <Palette className="h-4 w-4" />
             <span
@@ -68,7 +70,7 @@ export function ColorPickerPopover({
                 className="w-6 h-6 rounded border border-border hover:scale-110 transition-transform"
                 style={{ backgroundColor: color }}
                 onClick={() => { onChange(color); }}
-                aria-label={`Set color ${color}`}
+                aria-label={t("Set color {{color}}", { color })}
               />
             ))}
           </div>
@@ -78,7 +80,7 @@ export function ColorPickerPopover({
               value={sanitizeHex(effectiveColor) ?? "#000000"}
               onChange={(e) => { onChange(e.target.value); }}
               className="w-8 h-8 p-0 border-0 cursor-pointer"
-              aria-label={`${label} picker`}
+              aria-label={t("{{label}} picker", { label })}
             />
             <Input
               type="text"
@@ -95,7 +97,7 @@ export function ColorPickerPopover({
               size="sm"
               onClick={onReset}
             >
-              Reset to default
+              {t("Reset to default")}
             </Button>
           )}
         </div>

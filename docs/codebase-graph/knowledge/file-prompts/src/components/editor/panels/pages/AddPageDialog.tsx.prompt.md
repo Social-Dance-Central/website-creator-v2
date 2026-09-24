@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/AddPageDialog.tsx",
   "purpose": "Dialog to choose a page/submenu/hidden-page kind to create.",
   "confidence": "verified",
-  "reviewed_hash": "133a9a9f1d8a",
+  "reviewed_hash": "0af2ed21884f",
   "symbols": {
     "AddPageDialog": {
       "purpose": "Dialog to choose a page/submenu/hidden-page kind to create.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/AddPageDialog.tsx" language="tsx" blast_radius="medium" current_hash="133a9a9f1d8a" review_status="verified">
+<file_context path="src/components/editor/panels/pages/AddPageDialog.tsx" language="tsx" blast_radius="medium" current_hash="0af2ed21884f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

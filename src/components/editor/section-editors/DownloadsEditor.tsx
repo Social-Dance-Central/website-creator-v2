@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import type { DownloadFile } from "@/types";
 import { Input } from "@/components/ui/input";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
@@ -37,6 +38,7 @@ function formatFileSize(bytes: number): string {
 }
 
 export default function DownloadsEditor({ pageId, content, onContentChange }: DownloadsEditorProps) {
+  const { t } = useTranslation("editor");
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"upload" | "url">("upload");
@@ -68,7 +70,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
       }]);
     } catch (error) {
       // Surface a friendly reason (size/type/rate-limit) rather than failing silently.
-      setUploadError(uploadErrorMessage(error, "We couldn't upload your file. Please try again."));
+      setUploadError(uploadErrorMessage(error, t("We couldn't upload your file. Please try again.")));
       logger.error("File upload failed", { error });
     } finally {
       setIsUploading(false);
@@ -94,24 +96,24 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <PanelFieldLabel>Downloadable files</PanelFieldLabel>
+        <PanelFieldLabel>{t("Downloadable files")}</PanelFieldLabel>
         <ChromeItemList
           items={files}
           getKey={(_, i) => String(i)}
           reorderable={false}
           onAdd={() => { /* files are appended via the upload/URL picker below */ }}
           canAdd={false}
-          emptyLabel="No files added yet."
+          emptyLabel={t("No files added yet.")}
           renderItem={(file, index) => ({
             icon: <FileText />,
-            label: file.fileName || file.name || `File ${String(index + 1)}`,
+            label: file.fileName || file.name || t("File {{n}}", { n: index + 1 }),
             onDelete: () => { removeFile(index); },
             name: (
               <InlineTitleInput
                 value={file.name}
                 onChange={(e) => { updateFile(index, { name: e.target.value }); }}
-                placeholder="Display name"
-                aria-label={`File ${String(index + 1)} display name`}
+                placeholder={t("Display name")}
+                aria-label={t("File {{n}} display name", { n: index + 1 })}
               />
             ),
             control: (
@@ -123,8 +125,8 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
                 <Textarea
                   value={file.description ?? ""}
                   onChange={(e) => { updateFile(index, { description: e.target.value }); }}
-                  placeholder="Optional description..."
-                  aria-label={`File ${String(index + 1)} description`}
+                  placeholder={t("Optional description...")}
+                  aria-label={t("File {{n}} description", { n: index + 1 })}
                   className="text-sm min-h-[60px]"
                 />
               </div>
@@ -134,17 +136,17 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
       </div>
 
       <FieldRow
-        label="Add a file"
-        help={addMode === "upload" ? "PDF, ZIP, audio, video, images accepted" : "Link to an external file URL"}
+        label={t("Add a file")}
+        help={addMode === "upload" ? t("PDF, ZIP, audio, video, images accepted") : t("Link to an external file URL")}
         action={
           <ChromeSegmented
-            ariaLabel="Add file source"
+            ariaLabel={t("Add file source")}
             variant="pill"
             value={addMode}
             onChange={setAddMode}
             options={[
-              { value: "upload", label: "Upload" },
-              { value: "url", label: "URL" },
+              { value: "upload", label: t("Upload") },
+              { value: "url", label: t("URL") },
             ]}
           />
         }
@@ -156,7 +158,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
                 the list above. */}
             <button
               type="button"
-              aria-label="Upload a file"
+              aria-label={t("Upload a file")}
               onClick={() => { inputRef.current?.click(); }}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => { setDragOver(false); }}
@@ -177,7 +179,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
                 <FileText className="size-3.5 text-white" aria-hidden />
               </span>
               <span className="min-w-0 flex-1 truncate text-[13px] text-chrome-ink-2">
-                Drop a file or <span className="font-medium text-chrome-accent">browse</span>
+                {t("Drop a file or")} <span className="font-medium text-chrome-accent">{t("browse")}</span>
               </span>
               {isUploading && (
                 <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />
@@ -207,7 +209,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
             <Input
               value={urlName}
               onChange={(e) => { setUrlName(e.target.value); }}
-              placeholder="File name (optional)"
+              placeholder={t("File name (optional)")}
               className="text-sm"
             />
             <div className="flex gap-2">

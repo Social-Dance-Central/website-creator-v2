@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ColorsEditor.tsx",
   "purpose": "Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "dc2e2a2038fb",
+  "reviewed_hash": "8cc2b4460da3",
   "symbols": {
     "ColorsEditor": {
       "purpose": "Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" blast_radius="medium" current_hash="dc2e2a2038fb" review_status="verified">
+<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" blast_radius="medium" current_hash="8cc2b4460da3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
