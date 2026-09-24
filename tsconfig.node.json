@@ -17,5 +17,9 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "scripts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "scripts"],
+  // One-off WordPress-import migration tooling: mixes .ts DB glue with untyped .mjs
+  // converter modules and runs via tsx (no typecheck). Behavior is covered by vitest;
+  // excluded from the project typecheck like other operational scripts.
+  "exclude": ["scripts/wordpress-import"]
 }

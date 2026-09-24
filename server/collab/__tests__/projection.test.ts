@@ -190,6 +190,38 @@ describe("projectYDocToNormalized", () => {
     expect(saveArgs).toHaveLength(0);
   });
 
+  it("aborts (A-21) when a serializer MIS-MAPS a live section id (would tombstone it) even with an equal count", async () => {
+    // The doc holds SEC_1; the baseline (DB) holds SEC_1. A serializer regression emits a
+    // DIFFERENT id for the doc's section (same COUNT), so the deletion diff would tombstone
+    // the still-live SEC_1. serializedSectionCount === liveSectionCount here, so ONLY the
+    // wrongfulDeletionCount guard catches it — the old `serializedSectionCount === 0` check
+    // would have let this wipe SEC_1.
+    const doc = makeDoc([appSection(SEC_1)]);
+    const baseline: RpcFullPage = { ...makeBaseline(), sections: [dbSection(SEC_1, "about", 0)] };
+    const { client, saveArgs } = makeClient({ fullPage: baseline });
+
+    const mkSec = (id: string): PageDbWrites["sections"][number] => ({
+      id, type: "about", layout: "card", sort_order: 0, visible: true,
+      label: "", description: null, bg_type: "default", bg_value: null, content: {}, design: {},
+    });
+    // buildSaveFullPagePayload serializes the DOC first, then the BASELINE. Corrupt only
+    // the doc's id (SEC_1 → SEC_2); keep the count at 1 so the drop-count guard stays quiet.
+    let call = 0;
+    const misMapSerialize: SerializePageFn = () => {
+      call += 1;
+      return {
+        page: {}, settings: {},
+        sections: [mkSec(call === 1 ? SEC_2 : SEC_1)],
+        translations: { page: [], sections: [] },
+      } satisfies PageDbWrites;
+    };
+
+    const result = await projectYDocToNormalized(PAGE_ID, doc, client, misMapSerialize);
+
+    expect(result).toEqual({ status: "aborted", reason: "empty-sections" });
+    expect(saveArgs).toHaveLength(0);
+  });
+
   it("holds a quarantined doc section OUT of the payload and never tombstones it", async () => {
     // Baseline has sec-1 (normal) + sec-q (a normal row). The doc carries sec-q as a
     // quarantined opaque blob → it must be neither upserted nor deleted (preserved).

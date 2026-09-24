@@ -6,7 +6,7 @@
   "path": "server/collab/projection.ts",
   "purpose": "C4a: project the authoritative Y.Doc BACK into the normalized pages_v2/sections/*_translations rows via the shared buildSaveFullPagePayload + service-role save_full_page_service RPC, so get_full_page_service (publish/preview/export) stays current with collaborative edits. Called by collab-server.ts's onStoreDocument (best-effort) and the C4b flush barrier (synchronous).",
   "confidence": "verified",
-  "reviewed_hash": "e1f67f19005b",
+  "reviewed_hash": "d8cdd34e29cb",
   "symbols": {
     "ProjectionResult": {
       "purpose": "Discriminated outcome of a projection: {status:'written',version} | {status:'aborted',reason:'empty-sections'|'page-not-found'} | {status:'error',reason:'load-failed'|'save-failed',message} — lets the C4b flush barrier distinguish success from a retry-worthy or alarm-worthy failure.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="e1f67f19005b" review_status="verified">
+<file_context path="server/collab/projection.ts" language="ts" blast_radius="medium" current_hash="d8cdd34e29cb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,11 +42,13 @@ Both baseline and save RPCs share one abort signal supplied by the collab operat
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/collab/document-persistence.ts::createServiceRoleClient (calls, medium)
+- -> server/collab/telemetry.ts::captureCollabOnce (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/save-full-page-payload.ts::buildSaveFullPagePayload (calls, medium)
 - -> server/collab/document-persistence.ts (imports, medium)
+- -> server/collab/telemetry.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/page-ydoc.ts (imports, medium)

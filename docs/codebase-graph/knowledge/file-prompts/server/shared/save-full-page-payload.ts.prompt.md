@@ -6,7 +6,7 @@
   "path": "server/shared/save-full-page-payload.ts",
   "purpose": "SINGLE SOURCE OF TRUTH for the save_full_page_service write payload: the App Page -> normalized-DB serialization PLUS the save-time guards (save-safety [enum + castability] + quarantine hold-out applied symmetrically to sections AND their translation overrides, A-21 empty-sections counts, baseline-vs-payload deletion diff). Shared by the editor client (src/lib/supabase/adapters.ts) and the server collab projection (server/collab/projection.ts, now the sole writer) so the two can never fork.",
   "confidence": "verified",
-  "reviewed_hash": "79176383bca8",
+  "reviewed_hash": "539390a69bcb",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose an app Page into page/settings/sections/translations DB write payloads for save_full_page: packs hero_content via HERO_CONTENT_FIELDS, settings jsonb via SETTINGS_JSONB_FIELDS, per-locale translations (page + section overrides), and filters out quarantined sections before mapping via appSectionToDb.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="79176383bca8" review_status="verified">
+<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="high" current_hash="539390a69bcb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,9 +68,17 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- scripts/wordpress-import/apply-page-json.ts::main (calls, medium)
+- <- scripts/wordpress-import/diagnose-save.ts::main (calls, medium)
+- <- scripts/wordpress-import/improve-prod.ts::main (calls, medium)
+- <- scripts/wordpress-import/seed.ts::main (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
+- <- scripts/wordpress-import/apply-page-json.ts (imports, medium)
+- <- scripts/wordpress-import/diagnose-save.ts (imports, medium)
+- <- scripts/wordpress-import/improve-prod.ts (imports, medium)
+- <- scripts/wordpress-import/seed.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- src/lib/supabase/adapters.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

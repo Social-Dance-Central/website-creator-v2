@@ -53,6 +53,15 @@ const rawEnvSchema = z
     // pages_v2 stale (see the balloon incident on the Terra Livre page).
     COLLAB_OPERATION_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
 
+    // The platform's configured SIGTERM stop-grace period, in ms, mirrored here so
+    // the process can VERIFY at boot that it is >= the shutdown durability budget
+    // (deriveShutdownDurabilityTimeoutMs). The graceful-shutdown guarantee (finish the
+    // in-flight persist before exit, audit H2) only holds if the platform waits at
+    // least that long before SIGKILL — and that period is NOT expressible in
+    // .railway/railway.ts, so it must be set on the service AND declared here. Optional:
+    // when unset, index.ts logs the required minimum instead of asserting.
+    COLLAB_SHUTDOWN_GRACE_MS: z.coerce.number().int().positive().optional(),
+
     // Max size (bytes) of a single inbound websocket frame. The initial full
     // Y.Doc sync of a large page arrives as one frame; if it exceeds this the
     // `ws` library rejects it and closes the socket (code 1009) BEFORE the doc is

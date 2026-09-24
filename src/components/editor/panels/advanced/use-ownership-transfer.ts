@@ -19,6 +19,10 @@ export function useOwnershipTransfer(pageId: string, updatePage: (updates: Parti
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
 
   useEffect(() => {
+    // Skip while `pageId` is transiently undefined during a collab page-switch;
+    // the effect re-runs once the real id arrives. `getPageOwnerEmail` also
+    // backstops a falsy id by returning null.
+    if (!pageId) return;
     let cancelled = false;
     setOwnerLoading(true);
     void getPageOwnerEmail(pageId)

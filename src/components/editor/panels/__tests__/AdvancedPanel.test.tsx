@@ -497,6 +497,34 @@ describe("AdvancedPanel", () => {
 
       expect(input).toHaveValue("owner/page-b");
     });
+
+    it("does not load the repository while page.id is transiently undefined mid-switch", async () => {
+      const queries = await import("@/lib/supabase/queries");
+      const getRepository = vi.mocked(queries.getPageGithubRepository);
+      getRepository.mockResolvedValue("owner/real-page");
+      useAuthStore.setState({ user: { id: "admin-1" } as never });
+      const storeApi = createYjsEditorStore();
+      const updatePage = vi.fn();
+      // Collab page-switch first materializes an empty page (no id) before the
+      // room hydrates; the load effect must skip it rather than query undefined.
+      const emptyPage = makePage({ id: undefined as unknown as string });
+      const view = render(
+        <AdvancedPanel page={emptyPage} updatePage={updatePage} storeApi={storeApi} />,
+      );
+      await act(async () => { await Promise.resolve(); });
+      expect(getRepository).not.toHaveBeenCalled();
+
+      // Once the real id arrives, the effect runs exactly once.
+      view.rerender(
+        <AdvancedPanel
+          page={makePage({ id: "real-page" })}
+          updatePage={updatePage}
+          storeApi={storeApi}
+        />,
+      );
+      await waitFor(() => { expect(getRepository).toHaveBeenCalledTimes(1); });
+      expect(getRepository).toHaveBeenCalledWith("admin-1", "real-page");
+    });
   });
 
   describe("color maintenance", () => {

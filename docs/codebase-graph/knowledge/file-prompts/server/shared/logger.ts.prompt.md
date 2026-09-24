@@ -55,6 +55,7 @@
 - <- server/collab/collab-server.ts::makePersistenceRecoveryScheduler (calls, medium)
 - <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
 - <- server/collab/index.ts (calls, medium)
+- <- server/collab/index.ts::assertShutdownGrace (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/shared/github-auth.ts::exchangeInstallationAccessToken (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - <- server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
-- <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
-- …and 34 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -76,7 +76,11 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     && repositoryRequestRef.current === operation.request
   ), []);
   useEffect(() => {
-    if (!collabMode || !userId) return;
+    // `page.id` is transiently undefined while a collab page-switch rebuilds the
+    // Y.Doc (the empty doc materializes to a page with no id until the room
+    // hydrates). Skipping the load then avoids a doomed `id=eq.undefined` query
+    // that Postgres rejects as `invalid input syntax for type uuid: "undefined"`.
+    if (!collabMode || !userId || !page.id) return;
     let active = true;
     const operation = beginRepositoryRequest();
     setProtectedRepository("");
