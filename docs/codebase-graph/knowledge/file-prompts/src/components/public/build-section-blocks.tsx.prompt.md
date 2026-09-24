@@ -6,7 +6,7 @@
   "path": "src/components/public/build-section-blocks.tsx",
   "purpose": "Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.",
   "confidence": "verified",
-  "reviewed_hash": "560efa447ad0",
+  "reviewed_hash": "999c71ec3fb6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="560efa447ad0" review_status="verified">
+<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="999c71ec3fb6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

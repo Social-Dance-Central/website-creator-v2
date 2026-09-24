@@ -19,6 +19,8 @@ export function renderSectionContent(
   isPreview: boolean,
   cardColumns?: number,
   onBlogNavigate?: (slug: string) => void,
+  /** Full-bleed hero-replacement block: media renders with square corners. */
+  bleed?: boolean,
 ) {
   return (
     <SectionRenderer
@@ -30,6 +32,7 @@ export function renderSectionContent(
       isPreview={isPreview}
       cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
+      bleed={bleed}
     />
   );
 }

@@ -61,6 +61,10 @@ interface CardGridRowProps {
   /** True when the PREVIOUS block chose "minimal" spacing → collapse this row's
    *  top padding so it sits flush with the section above. */
   collapseTop?: boolean;
+  /** First block with the main hero hidden → drop the row's horizontal inset so
+   *  it spans edge-to-edge under the navbar (secondary case; the common single
+   *  image is a `card` layout handled by SectionBlock/SectionWrapper). */
+  flushToNav?: boolean;
 }
 
 export function CardGridRow({
@@ -80,6 +84,7 @@ export function CardGridRow({
   onSectionClick,
   onCardSpanChange,
   collapseTop = false,
+  flushToNav = false,
 }: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
   // Live drag feedback: while a handle is dragged we render its draft span
@@ -139,7 +144,7 @@ export function CardGridRow({
             overlayOpacity={imageBand.overlay_opacity ?? 50}
           />
         )}
-        <div className={`container mx-auto px-4 ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
+        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ImageSection.tsx",
   "purpose": "Render a section image with optional CTA link, hover scale effect, alt text, and caption.",
   "confidence": "verified",
-  "reviewed_hash": "511cf9d9a016",
+  "reviewed_hash": "59b89dabdc38",
   "symbols": {
     "ImageSection": {
       "purpose": "default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" blast_radius="medium" current_hash="511cf9d9a016" review_status="verified">
+<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" blast_radius="medium" current_hash="59b89dabdc38" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

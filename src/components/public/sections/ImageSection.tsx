@@ -11,9 +11,11 @@ interface ImageSectionProps {
   linkTarget?: string;
   /** All sections — needed so a section/page target resolves to the right route. */
   sections?: Section[];
+  /** Full-bleed hero-replacement block: square the image corners (drop rounding). */
+  bleed?: boolean;
 }
 
-export default function ImageSection({ image, caption, altText, linkType, linkTarget, sections }: ImageSectionProps) {
+export default function ImageSection({ image, caption, altText, linkType, linkTarget, sections, bleed = false }: ImageSectionProps) {
   // Real anchor (scroll / external / internal); editor preview intercepts the click.
   const anchor = useCtaAnchorProps(linkType, linkTarget, sections);
 
@@ -26,7 +28,7 @@ export default function ImageSection({ image, caption, altText, linkType, linkTa
   }
 
   const imageBox = (
-    <div className="relative overflow-hidden rounded-lg group">
+    <div className={`relative overflow-hidden group ${bleed ? "" : "rounded-lg"}`}>
       <CdnPicture
         url={image}
         displayWidth={1200}
