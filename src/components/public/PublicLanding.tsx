@@ -181,6 +181,8 @@ export function PublicLanding({
       onBlogNavigate,
       onAddSectionAfter,
       onCardSpanChange,
+      // Hero hidden → first section sits flush under the navbar (no empty band).
+      collapseFirstTop: page.show_hero_section === false,
     });
   }, [
     page,
