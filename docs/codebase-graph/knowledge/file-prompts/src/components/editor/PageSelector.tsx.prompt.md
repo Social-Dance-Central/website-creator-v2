@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
   "confidence": "verified",
-  "reviewed_hash": "54291498712d",
+  "reviewed_hash": "ecebbddc7629",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="54291498712d" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="ecebbddc7629" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,10 +49,12 @@
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuItem (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuSeparator (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuTrigger (calls, medium)
+- -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
+- -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
