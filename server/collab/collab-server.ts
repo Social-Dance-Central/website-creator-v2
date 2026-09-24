@@ -41,6 +41,7 @@ import {
   resolveSessionAuthority,
 } from "./document-persistence.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
+import { captureCollabOnce } from "./telemetry.js";
 import { getLogger } from "../shared/logger.js";
 
 /** Context attached to an authenticated connection (returned by onAuthenticate). */
@@ -901,11 +902,24 @@ export function makeOnLoadDocument(deps: {
     const { documentName, document } = payload;
     const room = parseCollabRoomName(documentName);
     if (!room) throw new UnauthorizedError();
-    const bytes = await withServerDeadline(
-      (signal) => load(room.pageId, signal),
-      operationTimeoutMs,
-      "document load",
-    );
+    let bytes: Uint8Array;
+    try {
+      bytes = await withServerDeadline(
+        (signal) => load(room.pageId, signal),
+        operationTimeoutMs,
+        "document load",
+      );
+    } catch (err) {
+      // A real hydrate/activate failure = the page WON'T OPEN. Rare + terminal + currently
+      // invisible; surface it (deduped per page). UnauthorizedError (bad room/epoch) never
+      // reaches here — it's thrown around this block, not by load().
+      captureCollabOnce(`hydrate:${room.pageId}`, err, {
+        source: "collab-hydrate",
+        pageId: room.pageId,
+        reason: "hydrate-failed",
+      });
+      throw err;
+    }
     const snapshot = new Y.Doc();
     Y.applyUpdate(snapshot, bytes);
     if (getYDocAuthorityEpoch(snapshot) !== room.authorityEpoch) {
