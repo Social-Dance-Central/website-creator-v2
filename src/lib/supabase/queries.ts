@@ -7,6 +7,19 @@ import { rpcResponseToAppPage } from "./adapters";
 import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
 
+/**
+ * Backstop against a transiently-undefined page id reaching PostgREST. In collab
+ * mode the store briefly materializes an empty page (no `id`) mid page-switch;
+ * without this a `.eq("id", undefined)` / RPC arg serializes as the literal
+ * `"undefined"` and Postgres rejects it with
+ * `invalid input syntax for type uuid: "undefined"`. Callers should also guard
+ * their effects so this never fires in practice — it just fails fast and locally.
+ */
+function requirePageId(pageId: string | undefined | null): string {
+  if (!pageId) throw new Error("Missing page id.");
+  return pageId;
+}
+
 /** The current user's effective role on a page, surfaced as a tag in the selector. */
 export type PageRole = "owner" | "admin" | "editor" | "viewer";
 
@@ -176,6 +189,7 @@ export class IncompletePageError extends Error {
 }
 
 export async function fetchPage(pageId: string): Promise<Page | null> {
+  if (!pageId) return null; // matches the "null on failure" contract below
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("get_full_page", { p_page_id: pageId });
 
@@ -357,6 +371,7 @@ async function writePageGithubRepository(
   expectedRepoName: string,
   signal?: AbortSignal,
 ): Promise<void> {
+  requirePageId(pageId);
   const query = getSupabaseClient().rpc("set_page_github_repo_name", {
     p_page_id: pageId,
     p_repo_name: repoName,
@@ -457,6 +472,7 @@ async function readPageGithubRepository(
   draftKey?: string,
   signal?: AbortSignal,
 ): Promise<string> {
+  requirePageId(pageId);
   let query = getSupabaseClient()
     .from("pages_v2")
     .select("github_repo_name")
@@ -554,6 +570,7 @@ export async function revertPageGithubRepository(
 }
 
 export async function fetchBlogPosts(pageId: string): Promise<BlogPost[]> {
+  requirePageId(pageId);
   const supabase = getSupabaseClient();
   const response = await supabase
     .from("blog_posts")
@@ -658,6 +675,7 @@ export interface AddCollaboratorResult {
  * their own pages' collaborator rows directly under RLS. Returns [] on error.
  */
 export async function listCollaborators(pageId: string): Promise<Collaborator[]> {
+  if (!pageId) return []; // matches the "[] on failure" contract below
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("page_collaborators")
@@ -715,6 +733,7 @@ export async function addCollaborator(
   email: string,
   role: string,
 ): Promise<AddCollaboratorResult> {
+  requirePageId(pageId);
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("add_collaborator", {
     p_page_id: pageId,
@@ -790,6 +809,7 @@ export interface TransferOwnershipResult {
  * owner email, or null if missing / on error.
  */
 export async function getPageOwnerEmail(pageId: string): Promise<string | null> {
+  if (!pageId) return null; // matches the "null on failure" contract below
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("get_page_owner_email", {
     p_page_id: pageId,
@@ -814,6 +834,7 @@ export async function transferPageOwnership(
   pageId: string,
   email: string,
 ): Promise<TransferOwnershipResult> {
+  requirePageId(pageId);
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("transfer_page_ownership", {
     p_page_id: pageId,
@@ -835,6 +856,7 @@ export async function transferPageOwnership(
  * rejects (e.g. caller is not an admin) so the caller can surface a toast.
  */
 export async function clonePage(sourcePageId: string): Promise<string> {
+  requirePageId(sourcePageId);
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("clone_page", {
     p_source_page_id: sourcePageId,

@@ -47,6 +47,10 @@ export function useCollaborators(pageId: string) {
   }, [pageId]);
 
   useEffect(() => {
+    // Skip while `pageId` is transiently undefined during a collab page-switch
+    // (empty materialized page before the room hydrates); it re-runs with the
+    // real id. `listCollaborators` also backstops a falsy id with an empty list.
+    if (!pageId) return;
     let cancelled = false;
     setLoading(true);
     setLoadError(null);
