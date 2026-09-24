@@ -132,6 +132,13 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <>
+      <ChromeSwitchRow
+        label="Show main hero"
+        help="Turn off to hide the built-in hero when you build a custom one. The SEO heading, structured data and meta tags are kept."
+        checked={page.show_hero_section ?? true}
+        onChange={(v) => { up({ show_hero_section: v }); }}
+      />
+
       <FieldRow label="Title" htmlFor="title" help="Markdown supported">
         {/* Colour control lives INSIDE the field at its right edge (turn 18d rule
             2), not floating in the gutter. Inline padding-right beats the scoped

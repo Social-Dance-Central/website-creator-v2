@@ -44,6 +44,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
-  "reviewed_hash": "fd7391309222",
+  "reviewed_hash": "60bed0523729",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="fd7391309222" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="60bed0523729" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -107,7 +107,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Translatable page fields written: `title`, `tagline`, `location_text` (via `setT`). Non-translatable page fields written: `hero_layout`, `hero_height`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_media_card`, `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `start_date`, `end_date`, `hero_image_alt`, `hero_background_type`, `hero_image`, `hero_video`, `hero_blur`, `hero_overlay_opacity`, `hero_shadow_enabled`, `hero_shadow_intensity` (all via `up`). Hero per-text color pickers (`hero_title_color`, `hero_tagline_color`, `hero_info_color`) write non-empty hex strings or empty string on reset — they do NOT map to `color_*` columns consumed by `useEffectiveColors`; they are separate per-hero override fields read directly by the hero renderer. The color-no-op rule does not apply to these hero-specific override fields.
+Translatable page fields written: `title`, `tagline`, `location_text` (via `setT`). Non-translatable page fields written: `hero_layout`, `hero_height`, `show_hero_section` (master toggle that hides the whole main hero — the visible hero is not rendered, but PublicLanding keeps the canonical page `<h1>` as sr-only for SEO), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_media_card`, `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `start_date`, `end_date`, `hero_image_alt`, `hero_background_type`, `hero_image`, `hero_video`, `hero_blur`, `hero_overlay_opacity`, `hero_shadow_enabled`, `hero_shadow_intensity` (all via `up`). Hero per-text color pickers (`hero_title_color`, `hero_tagline_color`, `hero_info_color`) write non-empty hex strings or empty string on reset — they do NOT map to `color_*` columns consumed by `useEffectiveColors`; they are separate per-hero override fields read directly by the hero renderer. The color-no-op rule does not apply to these hero-specific override fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
