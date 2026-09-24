@@ -231,6 +231,16 @@ describe("PublicLanding — first section full-bleed when the hero is hidden", (
     expect(cardBox?.className).toContain("max-w-4xl");
     expect(cardBox?.getAttribute("style") ?? "").toContain("16px");
   });
+
+  it("drops the navbar's bottom border when the hero is hidden (no seam line)", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(false)} />);
+    expect(container.querySelector("nav")?.className).not.toContain("border-b");
+  });
+
+  it("keeps the navbar's bottom border when the hero is shown", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(true)} />);
+    expect(container.querySelector("nav")?.className).toContain("border-b");
+  });
 });
 
 describe("PublicLanding — CTA visibility", () => {
