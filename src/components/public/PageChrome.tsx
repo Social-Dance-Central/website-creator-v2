@@ -114,6 +114,9 @@ export function PageChrome({
           homeNavLabel={page.home_nav_label}
           {...buildNavbarProps(page)}
           {...(langSlots.navbarProps ?? {})}
+          {/* Hero hidden → first section is flush under the navbar, so drop the
+              navbar's bottom border to avoid a seam line between them. */
+          ...(page.show_hero_section === false ? { navShowBorder: false } : {})}
           isPreview={isPreview}
           onPreviewNavigate={onPreviewNavigate}
         />

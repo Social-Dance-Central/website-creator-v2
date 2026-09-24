@@ -231,6 +231,42 @@ describe("PublicLanding — first section full-bleed when the hero is hidden", (
     expect(cardBox?.className).toContain("max-w-4xl");
     expect(cardBox?.getAttribute("style") ?? "").toContain("16px");
   });
+
+  it("does not render an empty title heading (its collapsing margin would gap the flush section)", () => {
+    const page = {
+      ...MINIMAL_PAGE,
+      show_hero_section: false,
+      sections: [
+        makeSection({
+          id: "img",
+          type: "image",
+          layout: "full-width",
+          label: "",
+          sort_order: 0,
+          content: { image: "https://cdn.example/x.jpg" },
+        }),
+        PAGE_SECTION,
+      ],
+    } as unknown as Page;
+    const { container } = wrap(<PublicLanding page={page} />);
+    expect(container.querySelector("#section-img h2")).toBeNull();
+  });
+
+  it("still renders the heading for a section that has a label", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(false)} />);
+    // imagePage's first section keeps makeSection's default label.
+    expect(container.querySelector("#section-hero-img h2")).not.toBeNull();
+  });
+
+  it("drops the navbar's bottom border when the hero is hidden (no seam line)", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(false)} />);
+    expect(container.querySelector("nav")?.className).not.toContain("border-b");
+  });
+
+  it("keeps the navbar's bottom border when the hero is shown", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(true)} />);
+    expect(container.querySelector("nav")?.className).toContain("border-b");
+  });
 });
 
 describe("PublicLanding — CTA visibility", () => {
