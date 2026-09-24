@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="medium" current_hash="539390a69bcb" review_status="verified">
+<file_context path="server/shared/save-full-page-payload.ts" language="ts" blast_radius="high" current_hash="539390a69bcb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,11 +68,13 @@ Intentionally loosely typed (Record<string, unknown> for Page/Section inputs) so
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- scripts/wordpress-import/diagnose-save.ts::main (calls, medium)
 - <- scripts/wordpress-import/improve-prod.ts::main (calls, medium)
 - <- scripts/wordpress-import/seed.ts::main (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/supabase/adapters.ts::appPageToDbWrites (calls, medium)
 - <- src/lib/supabase/adapters.ts::appSectionToDb (calls, medium)
+- <- scripts/wordpress-import/diagnose-save.ts (imports, medium)
 - <- scripts/wordpress-import/improve-prod.ts (imports, medium)
 - <- scripts/wordpress-import/seed.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
