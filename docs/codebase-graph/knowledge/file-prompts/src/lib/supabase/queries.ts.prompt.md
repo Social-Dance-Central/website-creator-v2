@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Read and save pages, and safely stage protected GitHub repository changes with durable drafts and database compare-and-swap conflict detection.",
   "confidence": "verified",
-  "reviewed_hash": "ef600f608c8a",
+  "reviewed_hash": "959b6e39f8de",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -83,7 +83,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="ef600f608c8a" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" blast_radius="high" current_hash="959b6e39f8de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -92,6 +92,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] requirePageId — Backstop against a transiently-undefined page id reaching PostgREST. [docstring]
 - [fn] mapRowToPageSummary (exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
 - [fn] resolvePageRole — Resolve the current user's role on a page. [docstring]
 - [fn] listMyPages (exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]

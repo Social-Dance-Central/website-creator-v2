@@ -200,4 +200,15 @@ describe("protected GitHub repository write queue", () => {
     expect(stagePageGithubRepository(userId, "storage-disabled", "owner/draft")).toBe(false);
     setItem.mockRestore();
   });
+
+  // Regression: during a collab page-switch the store transiently materializes a
+  // page with no id. Loading the repository setting then must fail fast and
+  // locally instead of sending `id=eq.undefined` to Postgres (which rejects it as
+  // `invalid input syntax for type uuid: "undefined"`).
+  it("rejects a missing page id without touching Supabase", async () => {
+    await expect(getPageGithubRepository(userId, undefined as unknown as string))
+      .rejects.toThrow("Missing page id.");
+    expect(single).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });

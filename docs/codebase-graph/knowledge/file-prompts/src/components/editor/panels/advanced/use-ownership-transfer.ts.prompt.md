@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/use-ownership-transfer.ts",
   "purpose": "Owner lookup + transfer-to-email hook for AdvancedPanel's Ownership group.",
   "confidence": "verified",
-  "reviewed_hash": "54bd6e537604",
+  "reviewed_hash": "032f236c85f9",
   "symbols": {
     "useOwnershipTransfer": {
       "purpose": "Hook: owner lookup + transfer-to-email state and handler for AdvancedPanel's Ownership group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-ownership-transfer.ts" language="ts" blast_radius="medium" current_hash="54bd6e537604" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-ownership-transfer.ts" language="ts" blast_radius="medium" current_hash="032f236c85f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
