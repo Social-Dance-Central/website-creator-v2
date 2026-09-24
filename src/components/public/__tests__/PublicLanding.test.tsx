@@ -133,6 +133,50 @@ describe("PublicLanding — with a minimal page", () => {
   });
 });
 
+describe("PublicLanding — main hero visibility toggle", () => {
+  it("renders the hero by default (show_hero_section absent)", () => {
+    const { getByTestId } = wrap(<PublicLanding page={MINIMAL_PAGE} />);
+    expect(getByTestId("hero-section")).toBeTruthy();
+  });
+
+  it("hides the hero but keeps a canonical sr-only <h1> when show_hero_section is false", () => {
+    const hiddenHeroPage = {
+      ...MINIMAL_PAGE,
+      show_hero_section: false,
+    } as unknown as Page;
+    const { queryByTestId, container } = wrap(<PublicLanding page={hiddenHeroPage} />);
+    // Visual hero is gone…
+    expect(queryByTestId("hero-section")).toBeNull();
+    // …but the canonical page <h1> stays in the DOM (visually hidden) for SEO.
+    const h1s = container.querySelectorAll("h1");
+    expect(h1s.length).toBe(1);
+    expect(h1s[0]?.className).toContain("sr-only");
+    expect(h1s[0]?.textContent).toContain("My Event");
+  });
+
+  it("suppresses the fallback h1 when a content section already renders a visible h1", () => {
+    const h1Section = makeSection({
+      id: "about",
+      label: "About Us",
+      sort_order: 0,
+      title_heading_level: "h1",
+    });
+    const hiddenHeroPage = {
+      ...MINIMAL_PAGE,
+      show_hero_section: false,
+      sections: [h1Section, PAGE_SECTION],
+    } as unknown as Page;
+    const { queryByTestId, container } = wrap(<PublicLanding page={hiddenHeroPage} />);
+    expect(queryByTestId("hero-section")).toBeNull();
+    // The section renders a real visible <h1>, so PublicLanding drops the sr-only
+    // fallback → the page keeps exactly ONE H1 (the section's), never two.
+    const h1s = container.querySelectorAll("h1");
+    expect(h1s.length).toBe(1);
+    expect(h1s[0]?.className).not.toContain("sr-only");
+    expect(h1s[0]?.textContent).toContain("About Us");
+  });
+});
+
 describe("PublicLanding — CTA visibility", () => {
   it("renders BottomCTA when page has a main_cta_label", () => {
     const pageWithCta = {

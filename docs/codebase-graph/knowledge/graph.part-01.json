@@ -1298,6 +1298,7 @@
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields", "target": "src/components/ui/select.tsx::SelectItem", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields", "target": "src/components/ui/select.tsx::SelectTrigger", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields", "target": "src/components/ui/select.tsx::SelectValue", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/panels/ContentPanel.tsx::HeroMainFields", "target": "src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroMainFields", "target": "src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroMainFields", "target": "src/components/editor/shared/DatePair.tsx::DatePair", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/ContentPanel.tsx::HeroMainFields", "target": "src/components/editor/shared/DatePair.tsx::toDateInputValue", "relationship": "calls", "criticality": "medium"},

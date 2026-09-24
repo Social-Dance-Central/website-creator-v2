@@ -22,6 +22,9 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { HeroSection } from "./hero/HeroSection";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { pageHasVisibleH1 } from "@/lib/public/page-h1";
 import type { Page, Section } from "@/types";
 
 
@@ -227,16 +230,31 @@ export function PublicLanding({
       getShadowValue={getShadowValue}
       mainChildren={
         <>
-          <HeroSection
-            page={page}
-            effectiveColors={colors}
-            styleSettings={styleSettings}
-            sortedSections={sortedSections}
-            showScrollIndicator={page.show_hero_scroll_indicator ?? true}
-            scrollIcon={page.hero_scroll_icon}
-            isPreview={isPreview}
-            languageSwitcher={langSlots.heroNode}
-          />
+          {page.show_hero_section === false ? (
+            // Main hero hidden (e.g. a custom hero is built as a content section).
+            // Keep the canonical page <h1> for SEO — visually hidden (sr-only) — but
+            // skip it when a content section already renders a visible h1, so the page
+            // never ends up with two H1s. JSON-LD and meta tags are page-level and
+            // therefore unaffected. Mirrors the fallback in SectionPagePreview.tsx.
+            !pageHasVisibleH1(sortedSections) && page.title && (
+              <SafeHtml
+                as="h1"
+                html={parseSimpleMarkdown(page.title)}
+                className="sr-only"
+              />
+            )
+          ) : (
+            <HeroSection
+              page={page}
+              effectiveColors={colors}
+              styleSettings={styleSettings}
+              sortedSections={sortedSections}
+              showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+              scrollIcon={page.hero_scroll_icon}
+              isPreview={isPreview}
+              languageSwitcher={langSlots.heroNode}
+            />
+          )}
 
           {sectionElements}
 
