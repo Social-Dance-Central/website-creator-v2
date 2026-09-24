@@ -100,6 +100,11 @@ interface SectionWrapperProps {
   /** True when the PREVIOUS section chose "minimal" spacing → collapse this
    *  section's top padding so the two sit flush. */
   collapseTop?: boolean;
+  /** First block with the main hero hidden → render full-bleed & flush under the
+   *  navbar: edge-to-edge (no container inset / max-width), no card padding,
+   *  border, or radius, so this section acts as the hero replacement. Implies
+   *  `collapseTop` (top padding is already zeroed). */
+  flushToNav?: boolean;
   children: ReactNode;
 }
 
@@ -239,6 +244,7 @@ export function SectionWrapper({
   spacingToNext,
   fullWidthInset,
   collapseTop = false,
+  flushToNav = false,
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
@@ -417,25 +423,29 @@ export function SectionWrapper({
         {videoEl}
         {sectionBgMediaEl}
         <div
-          className={`${layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${
+          className={`${flushToNav ? "w-full" : layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${
             backgroundType === "video" || hasSectionImageLayer ? "relative z-[2]" : ""
           }`}
         >
           {layout === "card" ? (
             <div
-              className={`${cardMaxWidthClass} mx-auto ${
-                isBorderless
-                  ? "p-4 sm:p-6 md:p-8"
-                  : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
-              } ${entranceAnim} scroll-mt-24 ${suppressCardEffect ? "" : effectClass} relative overflow-hidden ${groupClass}`}
+              className={`${
+                flushToNav
+                  ? "w-full"
+                  : `${cardMaxWidthClass} mx-auto ${
+                      isBorderless
+                        ? "p-4 sm:p-6 md:p-8"
+                        : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
+                    }`
+              } ${entranceAnim} scroll-mt-24 ${suppressCardEffect || flushToNav ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {
                   color: cardHasImageBg ? "white" : toCSS(textColor),
                   "--glow-color": glowColor ?? primaryColor,
                   animationDelay: "0s",
-                  borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-                  ...(showCardBorder ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
-                  ...(suppressCardEffect || !effectShadow ? {} : { boxShadow: effectShadow }),
+                  borderRadius: flushToNav || isBorderless ? "0" : (borderRadius ?? "16px"),
+                  ...(showCardBorder && !flushToNav ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
+                  ...(suppressCardEffect || !effectShadow || flushToNav ? {} : { boxShadow: effectShadow }),
                   // Card box fill only; the section background sits on the <section>.
                   ...cardFillStyle,
                 } as React.CSSProperties

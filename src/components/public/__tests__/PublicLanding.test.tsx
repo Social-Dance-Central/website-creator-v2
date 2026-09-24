@@ -195,6 +195,44 @@ describe("PublicLanding — main hero visibility toggle", () => {
   });
 });
 
+describe("PublicLanding — first section full-bleed when the hero is hidden", () => {
+  // A single image is `layout: "card"` → routes through SectionBlock/SectionWrapper.
+  const imagePage = (showHero: boolean) =>
+    ({
+      ...MINIMAL_PAGE,
+      show_hero_section: showHero,
+      sections: [
+        makeSection({
+          id: "hero-img",
+          type: "image",
+          layout: "card",
+          sort_order: 0,
+          content: { image: "https://cdn.example/x.jpg" },
+        }),
+        PAGE_SECTION,
+      ],
+    }) as unknown as Page;
+
+  it("renders the first image card full-bleed (no inset/max-width/radius) when the hero is hidden", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(false)} />);
+    const firstSection = container.querySelector("#section-hero-img");
+    expect(firstSection?.className).toContain("pt-0");
+    // The inner card box drops its centering inset and rounding to sit flush.
+    const cardBox = firstSection?.querySelector("div.overflow-hidden");
+    expect(cardBox?.className).toContain("w-full");
+    expect(cardBox?.className).not.toContain("max-w-4xl");
+    expect(cardBox?.getAttribute("style") ?? "").not.toContain("16px");
+  });
+
+  it("keeps the card chrome (inset + radius) for the same image when the hero is shown", () => {
+    const { container } = wrap(<PublicLanding page={imagePage(true)} />);
+    const firstSection = container.querySelector("#section-hero-img");
+    const cardBox = firstSection?.querySelector("div.overflow-hidden");
+    expect(cardBox?.className).toContain("max-w-4xl");
+    expect(cardBox?.getAttribute("style") ?? "").toContain("16px");
+  });
+});
+
 describe("PublicLanding — CTA visibility", () => {
   it("renders BottomCTA when page has a main_cta_label", () => {
     const pageWithCta = {

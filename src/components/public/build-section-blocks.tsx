@@ -111,6 +111,12 @@ export function buildSectionBlocks(
     const collapseTop =
       (prevControlling === null && collapseFirstTop === true) ||
       prevControlling?.spacing_to_next === "minimal";
+    // Stronger signal than `collapseTop`: only the FIRST block, and only when the
+    // main hero is hidden. Renders that block full-bleed (edge-to-edge, no card
+    // inset/padding/radius) so it acts as the hero replacement flush under the
+    // navbar. Deliberately narrower than `collapseTop`, which also fires after any
+    // "minimal"-spacing section and must keep its padding-only behavior.
+    const flushToNav = prevControlling === null && collapseFirstTop === true;
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];
@@ -145,6 +151,7 @@ export function buildSectionBlocks(
           onSectionClick={onSectionClick}
           onCardSpanChange={onCardSpanChange}
           collapseTop={collapseTop}
+          flushToNav={flushToNav}
         />,
       );
       pushGap(group[group.length - 1] ?? section);
@@ -160,6 +167,7 @@ export function buildSectionBlocks(
           styleSettings={styleSettings}
           isPreview={isPreview}
           collapseTop={collapseTop}
+          flushToNav={flushToNav}
           getBorderRadiusValue={getBorderRadiusValue}
           getShadowValue={getShadowValue}
           getSectionAnimationClass={getSectionAnimationClass}

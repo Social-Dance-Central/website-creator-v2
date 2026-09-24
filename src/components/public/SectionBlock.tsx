@@ -27,6 +27,9 @@ export interface SectionBlockProps {
   styleSettings: StyleSettings;
   isPreview: boolean;
   collapseTop?: boolean;
+  /** First block with the main hero hidden: render full-bleed & flush under the
+   *  navbar (edge-to-edge, no card inset/padding/radius). */
+  flushToNav?: boolean;
   getBorderRadiusValue: () => string;
   getShadowValue: () => string;
   getSectionAnimationClass: () => string;
@@ -42,6 +45,7 @@ export function SectionBlock({
   styleSettings,
   isPreview,
   collapseTop = false,
+  flushToNav = false,
   getBorderRadiusValue,
   getShadowValue,
   getSectionAnimationClass,
@@ -95,6 +99,7 @@ export function SectionBlock({
         spacingToNext={section.spacing_to_next}
         fullWidthInset={section.full_width_inset}
         collapseTop={collapseTop}
+        flushToNav={flushToNav}
       >
         {!isEmpty && (
           <>
@@ -119,7 +124,7 @@ export function SectionBlock({
               className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
               style={{ animationDelay: "0.1s" }}
             >
-              {renderSectionContent(section, page, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
+              {renderSectionContent(section, page, colors, styleSettings, isPreview, undefined, onBlogNavigate, flushToNav)}
             </div>
           </>
         )}

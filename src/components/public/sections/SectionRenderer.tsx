@@ -83,6 +83,8 @@ interface SectionRendererProps {
   /** Cards per row when this section is inside a card-grid row (2/3/4); undefined when full-width. */
   cardColumns?: number;
   onBlogNavigate?: (slug: string) => void;
+  /** Full-bleed hero-replacement block: media renders with square corners. */
+  bleed?: boolean;
 }
 
 function UnknownSectionFallback({ type }: { type: string }) {
@@ -110,6 +112,7 @@ export function SectionRenderer({
   isPreview = false,
   cardColumns,
   onBlogNavigate,
+  bleed = false,
 }: SectionRendererProps) {
   // Prefetch the remaining section chunks at idle so a later client-side (SPA)
   // navigation renders its sections without the skeleton → full-height jump.
@@ -238,6 +241,7 @@ export function SectionRenderer({
             linkType={readStr(c, "linkType")}
             linkTarget={readStr(c, "linkTarget")}
             sections={page?.sections}
+            bleed={bleed}
           />
         );
       }
