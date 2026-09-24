@@ -103,16 +103,23 @@ export function SectionBlock({
       >
         {!isEmpty && (
           <>
-            <SafeHtml
-              as={section.title_heading_level ?? "h2"}
-              html={parseSimpleMarkdown(section.label)}
-              className={`${getTitleSizeClasses(section.title_heading_level, "default")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-              style={{
-                animationDelay: "0s",
-                fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-                color: toCSS(section.title_color || colors.heading),
-              }}
-            />
+            {/* Only render the heading when it carries text, or when it is the
+                hidden (sr-only) SEO heading. An empty *visible* heading still
+                had `mb-6`, and an empty block self-collapses its top+bottom
+                margins into one 24px margin that escapes upward through a
+                `pt-0` (flush) section — leaving a gap under the navbar. */}
+            {(section.label.trim() || section.show_title === false) && (
+              <SafeHtml
+                as={section.title_heading_level ?? "h2"}
+                html={parseSimpleMarkdown(section.label)}
+                className={`${getTitleSizeClasses(section.title_heading_level, "default")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+                style={{
+                  animationDelay: "0s",
+                  fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                  color: toCSS(section.title_color || colors.heading),
+                }}
+              />
+            )}
             {section.description && (
               <RichTextContent
                 html={section.description}
