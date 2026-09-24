@@ -85,12 +85,14 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, high)
+- <- scripts/wordpress-import/diagnose-save.ts::main (calls, medium)
 - <- scripts/wordpress-import/improve-prod.ts::main (calls, medium)
 - <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
 - <- src/lib/supabase/adapters.ts::dbSectionToApp (calls, medium)
 - <- src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
+- <- scripts/wordpress-import/diagnose-save.ts (imports, medium)
 - <- scripts/wordpress-import/improve-prod.ts (imports, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
