@@ -6,10 +6,14 @@
   "path": "src/components/editor/PanelErrorBoundary.tsx",
   "purpose": "Provide a React class error boundary that catches panel render errors and displays an inline error message instead of crashing the editor.",
   "confidence": "verified",
-  "reviewed_hash": "1b491c71af79",
+  "reviewed_hash": "a0a0dcb5db37",
   "symbols": {
     "PanelErrorBoundary": {
       "purpose": "React.Component error boundary; renders destructive-styled error message on uncaught panel error",
+      "confidence": "verified"
+    },
+    "PanelErrorFallback": {
+      "purpose": "Functional fallback UI (message + retry button) rendered by PanelErrorBoundary; separate component because class components can't use hooks (useTranslation).",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="1b491c71af79" review_status="verified">
+<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="a0a0dcb5db37" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [class] PanelErrorBoundary (exported) — React.Component error boundary; renders destructive-styled error message on uncaught panel error [verified]
+- [fn] PanelErrorFallback — Functional fallback UI (message + retry button) rendered by PanelErrorBoundary; separate component because class components can't use hooks (useTranslation). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/background-group.tsx",
   "purpose": "Builds DetailView's Background / Background (line) PanelGroup.",
   "confidence": "verified",
-  "reviewed_hash": "196530ce8f8b",
+  "reviewed_hash": "c85f0561b7d5",
   "symbols": {
     "buildBackgroundGroup": {
       "purpose": "Builds DetailView's Background / Background (line) PanelGroup.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/background-group.tsx" language="tsx" blast_radius="medium" current_hash="196530ce8f8b" review_status="verified">
+<file_context path="src/components/editor/panels/sections/background-group.tsx" language="tsx" blast_radius="medium" current_hash="c85f0561b7d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

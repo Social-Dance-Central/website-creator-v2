@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/import-group.tsx",
   "purpose": "Builds AdvancedPanel's Import PanelGroup (full-page JSON download/upload).",
   "confidence": "verified",
-  "reviewed_hash": "18c8382987dd",
+  "reviewed_hash": "18a0fca5ebcb",
   "symbols": {
     "buildImportGroup": {
       "purpose": "Builds AdvancedPanel's Import PanelGroup: full-page JSON download/upload controls.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/import-group.tsx" language="tsx" blast_radius="medium" current_hash="18c8382987dd" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/import-group.tsx" language="tsx" blast_radius="medium" current_hash="18a0fca5ebcb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

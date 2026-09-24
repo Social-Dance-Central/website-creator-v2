@@ -6,7 +6,7 @@
   "path": "src/lib/editor/yjs/presence.ts",
   "purpose": "Pure, page-level presence helpers (C4d): derive a collaborator's avatar color + display name, and reduce raw Yjs Awareness states into the de-duped, self-excluded list of OTHER connected collaborators the UI renders. No Yjs/Hocuspocus/store/Supabase imports — plain data-in/data-out, unit-testable without a running provider.",
   "confidence": "verified",
-  "reviewed_hash": "cb4fa6c18ca8",
+  "reviewed_hash": "0e90dfa57b68",
   "symbols": {
     "AwarenessIdentity": {
       "purpose": "The local awareness identity shape written once per connection: { id, name, color }.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/yjs/presence.ts" language="ts" blast_radius="medium" current_hash="cb4fa6c18ca8" review_status="verified">
+<file_context path="src/lib/editor/yjs/presence.ts" language="ts" blast_radius="medium" current_hash="0e90dfa57b68" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,7 @@ PAGE-level presence, not in-text cursors — rich text is opaque/section-level i
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/i18n/i18n.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

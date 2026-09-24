@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FootbarEditor.tsx",
   "purpose": "Editor sub-form for the Footbar group: footer background/spacing/layout/text/social controls, writing footer_* fields + mirrored footer colors via storeApi.",
   "confidence": "verified",
-  "reviewed_hash": "f75b038e809d",
+  "reviewed_hash": "0d8978fd43e0",
   "symbols": {
     "FootbarEditor": {
       "purpose": "Renders the Footbar Branding sub-editor (Background / Spacing & width / Layout & alignment / Text & borders / Colours groups); writes footer_* fields and mirrors color_footer/color_footer_text onto the page via storeApi.getState().updatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FootbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="f75b038e809d" review_status="verified">
+<file_context path="src/components/editor/panels/FootbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="0d8978fd43e0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

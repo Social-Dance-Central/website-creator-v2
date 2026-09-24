@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/SortablePageRow.tsx",
   "purpose": "Sortable page-node row (useSortable + ObjectRow) for the Pages tab list.",
   "confidence": "verified",
-  "reviewed_hash": "ee4d323f55d5",
+  "reviewed_hash": "27efdf03dee3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/SortablePageRow.tsx" language="tsx" blast_radius="medium" current_hash="ee4d323f55d5" review_status="verified">
+<file_context path="src/components/editor/panels/pages/SortablePageRow.tsx" language="tsx" blast_radius="medium" current_hash="27efdf03dee3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

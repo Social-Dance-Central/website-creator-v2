@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/NodeSlugInput.tsx",
   "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
   "confidence": "verified",
-  "reviewed_hash": "33f4735729a3",
+  "reviewed_hash": "6e61d6d2f650",
   "symbols": {
     "NodeSlugInput": {
       "purpose": "Slug input with reserved + duplicate validation for PageDetail's Page settings group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="33f4735729a3" review_status="verified">
+<file_context path="src/components/editor/panels/pages/NodeSlugInput.tsx" language="tsx" blast_radius="medium" current_hash="6e61d6d2f650" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

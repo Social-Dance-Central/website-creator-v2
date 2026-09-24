@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorErrorBoundary.tsx",
   "purpose": "Catch editor render errors and provide retry or reload recovery that preserves the surviving session and backs up unsaved edits.",
   "confidence": "verified",
-  "reviewed_hash": "1d091fc7c907",
+  "reviewed_hash": "2ae211945191",
   "symbols": {
     "EditorErrorBoundary": {
       "purpose": "React.Component error boundary; catches child render errors, reports them via reportError, and renders EditorErrorFallback with a soft-reset ('Try again') that re-mounts children",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="1d091fc7c907" review_status="verified">
+<file_context path="src/components/editor/EditorErrorBoundary.tsx" language="tsx" blast_radius="medium" current_hash="2ae211945191" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

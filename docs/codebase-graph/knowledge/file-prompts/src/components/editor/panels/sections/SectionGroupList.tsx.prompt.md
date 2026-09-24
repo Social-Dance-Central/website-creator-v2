@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/SectionGroupList.tsx",
   "purpose": "SectionsPanel LIST view's body: empty states or the DndContext-wrapped grouped rows.",
   "confidence": "verified",
-  "reviewed_hash": "1900332a8fd1",
+  "reviewed_hash": "c0010326aad4",
   "symbols": {
     "SectionGroupList": {
       "purpose": "SectionsPanel LIST view's body: empty states, or the DndContext-wrapped, per-page-grouped rows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/SectionGroupList.tsx" language="tsx" blast_radius="medium" current_hash="1900332a8fd1" review_status="verified">
+<file_context path="src/components/editor/panels/sections/SectionGroupList.tsx" language="tsx" blast_radius="medium" current_hash="c0010326aad4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

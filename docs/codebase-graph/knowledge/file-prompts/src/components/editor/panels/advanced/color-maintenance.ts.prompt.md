@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/color-maintenance.ts",
   "purpose": "Pure theme-color recolor helpers + the useThemeColorMaintenance hook for AdvancedPanel's Colour maintenance action.",
   "confidence": "verified",
-  "reviewed_hash": "15dac1edfab5",
+  "reviewed_hash": "ce3af0587be6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/color-maintenance.ts" language="ts" blast_radius="medium" current_hash="15dac1edfab5" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/color-maintenance.ts" language="ts" blast_radius="medium" current_hash="ce3af0587be6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

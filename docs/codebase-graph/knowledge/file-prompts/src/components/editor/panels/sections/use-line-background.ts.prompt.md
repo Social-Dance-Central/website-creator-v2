@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/use-line-background.ts",
   "purpose": "Card-vs-line background wiring hook for DetailView.",
   "confidence": "verified",
-  "reviewed_hash": "d5c0eb2d11a2",
+  "reviewed_hash": "db197f097451",
   "symbols": {
     "useLineBackground": {
       "purpose": "Hook: card-vs-line background wiring (row-first-card reads/writes, divider fields) for DetailView.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/use-line-background.ts" language="ts" blast_radius="medium" current_hash="d5c0eb2d11a2" review_status="verified">
+<file_context path="src/components/editor/panels/sections/use-line-background.ts" language="ts" blast_radius="medium" current_hash="db197f097451" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

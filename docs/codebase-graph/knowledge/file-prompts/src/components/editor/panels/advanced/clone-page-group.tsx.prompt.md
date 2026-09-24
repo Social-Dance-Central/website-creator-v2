@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/clone-page-group.tsx",
   "purpose": "Builds AdvancedPanel's admin-only 'Clone page' PanelGroup: a single confirming action (AlertDialog) that duplicates the whole page into a new admin-owned site, mirroring ownership-group.tsx's element-returning shape.",
   "confidence": "verified",
-  "reviewed_hash": "33838d92da73",
+  "reviewed_hash": "95c2aab74792",
   "symbols": {
     "buildClonePageGroup": {
       "purpose": "Render the Clone page PanelGroup from useClonePage state: a confirming AlertDialog whose action invokes handleClonePage; copy notes the original is untouched and the clone gets a fresh slug and no linked repository.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/clone-page-group.tsx" language="tsx" blast_radius="medium" current_hash="33838d92da73" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/clone-page-group.tsx" language="tsx" blast_radius="medium" current_hash="95c2aab74792" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

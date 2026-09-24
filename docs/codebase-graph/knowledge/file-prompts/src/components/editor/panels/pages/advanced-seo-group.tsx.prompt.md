@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/advanced-seo-group.tsx",
   "purpose": "Builds PageDetail's Advanced SEO PanelGroup (per-page title/description/canonical).",
   "confidence": "verified",
-  "reviewed_hash": "1755f8a368e9",
+  "reviewed_hash": "cd713d53b531",
   "symbols": {
     "buildAdvancedSeoGroup": {
       "purpose": "Builds PageDetail's Advanced SEO PanelGroup: per-page title/description/noindex/canonical.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="1755f8a368e9" review_status="verified">
+<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="cd713d53b531" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->

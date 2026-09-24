@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/EditorLanguageChip.tsx",
   "purpose": "Show the editor’s active language, switch among enabled languages and copy default content into a translation.",
   "confidence": "inferred",
-  "reviewed_hash": "ab077490b9f7",
+  "reviewed_hash": "7bdb88bc5536",
   "symbols": {
     "EditorLanguageChip": {
       "purpose": "Render the multilingual editing menu and write copied default translations through the editor store.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" blast_radius="medium" current_hash="ab077490b9f7" review_status="verified">
+<file_context path="src/components/editor/shared/EditorLanguageChip.tsx" language="tsx" blast_radius="medium" current_hash="7bdb88bc5536" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

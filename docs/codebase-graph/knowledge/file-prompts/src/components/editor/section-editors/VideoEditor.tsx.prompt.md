@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/VideoEditor.tsx",
   "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.",
   "confidence": "verified",
-  "reviewed_hash": "c9b365970eee",
+  "reviewed_hash": "54ccb390ab9a",
   "symbols": {
     "VideoEditor": {
       "purpose": "Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" blast_radius="medium" current_hash="c9b365970eee" review_status="verified">
+<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" blast_radius="medium" current_hash="54ccb390ab9a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

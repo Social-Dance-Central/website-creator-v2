@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/type-layout-group.tsx",
   "purpose": "Builds DetailView's Type & layout PanelGroup (type select + layout/spacing/inset pickers).",
   "confidence": "verified",
-  "reviewed_hash": "22e8038d6733",
+  "reviewed_hash": "de8e8ba5612f",
   "symbols": {
     "buildTypeLayoutGroup": {
       "purpose": "Builds DetailView's Type & layout PanelGroup: section-type select + the layout/spacing/inset pickers.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="22e8038d6733" review_status="verified">
+<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="de8e8ba5612f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

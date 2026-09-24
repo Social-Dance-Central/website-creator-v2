@@ -56,6 +56,7 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - <- src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
+- <- src/i18n/config.ts::editorLocaleLanguage (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
@@ -64,6 +65,7 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
 - <- src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
+- <- src/i18n/config.ts (imports, medium)
 - <- src/lib/public/LanguageFlag.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

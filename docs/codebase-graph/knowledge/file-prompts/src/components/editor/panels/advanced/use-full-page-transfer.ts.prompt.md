@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/use-full-page-transfer.ts",
   "purpose": "Full-page JSON export/import hook (with pending-import state) for AdvancedPanel's Import group.",
   "confidence": "verified",
-  "reviewed_hash": "074ca9a7bbbb",
+  "reviewed_hash": "bd78ba1ebfbb",
   "symbols": {
     "useFullPageTransfer": {
       "purpose": "Hook: full-page JSON export/import state (pending result) + handlers for AdvancedPanel's Import group.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/use-full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="074ca9a7bbbb" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/use-full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="bd78ba1ebfbb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

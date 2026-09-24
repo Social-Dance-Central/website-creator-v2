@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/floating-cta-group.tsx",
   "purpose": "Builds PageDetail's 'Floating button' PanelGroup — a per-sub-page override for the site-wide floating CTA, stored in the page-node section's content bag.",
   "confidence": "verified",
-  "reviewed_hash": "f10df25514cb",
+  "reviewed_hash": "7d4e43846a7d",
   "symbols": {
     "buildFloatingCtaGroup": {
       "purpose": "Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch + ButtonConfigEditor) writes the floating_cta_* override fields into the page-node content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="f10df25514cb" review_status="verified">
+<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="7d4e43846a7d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +49,7 @@ content keys. The render side (SectionPagePreview) reads these back.
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->

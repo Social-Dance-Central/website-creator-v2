@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/collaborators-group.tsx",
   "purpose": "Builds AdvancedPanel's Collaborators PanelGroup: current-collaborator list with role switch + remove, plus add-by-email form.",
   "confidence": "verified",
-  "reviewed_hash": "5518a0eadbaa",
+  "reviewed_hash": "478def3971b3",
   "symbols": {
     "buildCollaboratorsGroup": {
       "purpose": "Factory returning the Collaborators <PanelGroup>: list rows (email + viewer/editor ChromeSegmented or read-only RoleBadge + remove) and an add-by-email form.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/collaborators-group.tsx" language="tsx" blast_radius="medium" current_hash="5518a0eadbaa" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/collaborators-group.tsx" language="tsx" blast_radius="medium" current_hash="478def3971b3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,6 +57,7 @@
 - -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/page-settings-group.tsx",
   "purpose": "Builds PageDetail's Page settings PanelGroup (slug, parent, hide-nav/footer toggles).",
   "confidence": "verified",
-  "reviewed_hash": "dee6be5b34cc",
+  "reviewed_hash": "566fbe267c81",
   "symbols": {
     "buildPageSettingsGroup": {
       "purpose": "Builds PageDetail's Page settings PanelGroup: slug, parent select, hide-nav/footer toggles.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="dee6be5b34cc" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="566fbe267c81" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)

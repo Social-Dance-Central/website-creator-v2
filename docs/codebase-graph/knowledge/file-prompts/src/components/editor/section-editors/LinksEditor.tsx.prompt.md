@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
   "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "3d7f90959891",
+  "reviewed_hash": "ed6c39e49019",
   "symbols": {
     "LinksEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="3d7f90959891" review_status="verified">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" blast_radius="medium" current_hash="ed6c39e49019" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

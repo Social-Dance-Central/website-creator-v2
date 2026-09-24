@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryUploadTile.tsx",
   "purpose": "Upload large gallery selections with four workers, immediate ordered commits, failed-file retries, and batched image processing.",
   "confidence": "verified",
-  "reviewed_hash": "57b0b8bc54b4",
+  "reviewed_hash": "d04d2a345fc8",
   "symbols": {
     "GalleryUploadTile": {
       "purpose": "Upload selections with bounded parallelism, stable order and failed-file retry.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="57b0b8bc54b4" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryUploadTile.tsx" language="tsx" blast_radius="medium" current_hash="d04d2a345fc8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

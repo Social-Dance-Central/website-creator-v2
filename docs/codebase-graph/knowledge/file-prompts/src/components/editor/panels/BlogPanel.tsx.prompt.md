@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
   "confidence": "verified",
-  "reviewed_hash": "42e56e5238a5",
+  "reviewed_hash": "9419fc6b5972",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="42e56e5238a5" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="9419fc6b5972" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

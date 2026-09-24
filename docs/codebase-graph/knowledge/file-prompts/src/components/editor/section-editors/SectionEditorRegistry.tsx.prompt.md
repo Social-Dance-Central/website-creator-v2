@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "4b79b492b99d",
+  "reviewed_hash": "9d302cb7f11a",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="4b79b492b99d" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="9d302cb7f11a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/DatePair.tsx",
   "purpose": "The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.",
   "confidence": "heuristic",
-  "reviewed_hash": "d50700254a3d",
+  "reviewed_hash": "cf6cc74486fc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" blast_radius="medium" current_hash="d50700254a3d" review_status="verified">
+<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" blast_radius="medium" current_hash="cf6cc74486fc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSlider.tsx",
   "purpose": "The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.",
   "confidence": "heuristic",
-  "reviewed_hash": "395ddfce846d",
+  "reviewed_hash": "f9004f870b43",
   "symbols": {
     "ChromeSlider": {
       "purpose": "Render a labeled numeric slider with configurable bounds, visible formatting and spoken units.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" blast_radius="high" current_hash="395ddfce846d" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" blast_radius="high" current_hash="f9004f870b43" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

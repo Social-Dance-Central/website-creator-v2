@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/navigation-group.tsx",
   "purpose": "Builds DetailView's Navigation PanelGroup (wraps NavigationAssign).",
   "confidence": "verified",
-  "reviewed_hash": "5af08d458128",
+  "reviewed_hash": "e8dbb40fc357",
   "symbols": {
     "buildNavigationGroup": {
       "purpose": "Builds DetailView's Navigation PanelGroup (wraps NavigationAssign).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/navigation-group.tsx" language="tsx" blast_radius="medium" current_hash="5af08d458128" review_status="verified">
+<file_context path="src/components/editor/panels/sections/navigation-group.tsx" language="tsx" blast_radius="medium" current_hash="e8dbb40fc357" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/panels/sections/NavigationAssign.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorStatusBar.tsx",
   "purpose": "Render a slim footer bar showing live save status (dot + text) — or, in COLLAB MODE (C4c), a passive sync-status strip — plus hardwired keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "3b3644ebb631",
+  "reviewed_hash": "1eb89464458b",
   "symbols": {
     "EditorStatusBar": {
       "purpose": "Footer bar component; when `syncStatus` is provided (COLLAB MODE, C4c) renders the passive sync-based strip via `syncStatusView`, else the four-state dirty/saving/error save strip driven by `saveStatus`/`unsavedCount`/`historyCount`.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="3b3644ebb631" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" blast_radius="medium" current_hash="1eb89464458b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

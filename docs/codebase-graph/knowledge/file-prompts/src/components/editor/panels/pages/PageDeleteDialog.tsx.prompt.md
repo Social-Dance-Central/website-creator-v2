@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDeleteDialog.tsx",
   "purpose": "Controlled delete-confirmation dialog shared by the page list row and PageDetail.",
   "confidence": "verified",
-  "reviewed_hash": "51e76e591a05",
+  "reviewed_hash": "31a352e68384",
   "symbols": {
     "PageDeleteDialog": {
       "purpose": "Controlled delete-confirmation dialog shared by the page list row's kebab and PageDetail.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDeleteDialog.tsx" language="tsx" blast_radius="medium" current_hash="51e76e591a05" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDeleteDialog.tsx" language="tsx" blast_radius="medium" current_hash="31a352e68384" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

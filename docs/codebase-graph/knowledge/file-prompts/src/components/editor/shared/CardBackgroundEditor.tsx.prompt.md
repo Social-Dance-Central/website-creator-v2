@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "9e4e967f4bb0",
+  "reviewed_hash": "cea08ad8af1c",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="9e4e967f4bb0" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="cea08ad8af1c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

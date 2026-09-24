@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish, export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "90b5d509ae31",
+  "reviewed_hash": "012825a77249",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate snapshot-safe save-before-export, publishing busy state, and sanitized actionable outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="90b5d509ae31" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="012825a77249" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/store/editor-store.shared.ts::getCollabStore (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/editor/yjs/flag.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LocationEditor.tsx",
   "purpose": "Render the editor panel for location sections, writing venueName, address, city, and country content fields.",
   "confidence": "verified",
-  "reviewed_hash": "ea888c67a8ef",
+  "reviewed_hash": "f4e2135ecc02",
   "symbols": {
     "LocationEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" blast_radius="medium" current_hash="ea888c67a8ef" review_status="verified">
+<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" blast_radius="medium" current_hash="f4e2135ecc02" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

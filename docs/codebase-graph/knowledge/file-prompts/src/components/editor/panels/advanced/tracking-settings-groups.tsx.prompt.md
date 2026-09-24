@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/tracking-settings-groups.tsx",
   "purpose": "Compose cookie consent and tracker settings groups with their shared consent dependency.",
   "confidence": "verified",
-  "reviewed_hash": "ccd5f8671eab",
+  "reviewed_hash": "e2de09ecbff8",
   "symbols": {
     "buildTrackingSettingsGroups": {
       "purpose": "Build direct PanelGroup elements for cookie consent, PostHog, Meta Pixel and Google tags with immutable page updates.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/tracking-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="ccd5f8671eab" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/tracking-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="e2de09ecbff8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

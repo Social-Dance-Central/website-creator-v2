@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageTreeList.tsx",
   "purpose": "The DndContext-wrapped page-node tree list + drag overlay for PagesPanel.",
   "confidence": "verified",
-  "reviewed_hash": "3837dc4f496d",
+  "reviewed_hash": "190b3df2fcfb",
   "symbols": {
     "PageTreeList": {
       "purpose": "The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="3837dc4f496d" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="190b3df2fcfb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

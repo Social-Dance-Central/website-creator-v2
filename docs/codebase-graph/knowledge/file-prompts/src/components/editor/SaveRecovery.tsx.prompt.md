@@ -6,7 +6,7 @@
   "path": "src/components/editor/SaveRecovery.tsx",
   "purpose": "Show a hard save-error banner or a passive, non-blocking advisory for quarantined sections, plus draft download and unsaved in-app navigation protection.",
   "confidence": "verified",
-  "reviewed_hash": "9344fe4b1cd5",
+  "reviewed_hash": "9822bd7e680d",
   "symbols": {
     "downloadDraft": {
       "purpose": "Download the current page and blog posts as a JSON file for backup/support.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="9344fe4b1cd5" review_status="verified">
+<file_context path="src/components/editor/SaveRecovery.tsx" language="tsx" blast_radius="medium" current_hash="9822bd7e680d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
