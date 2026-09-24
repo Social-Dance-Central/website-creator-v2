@@ -34,6 +34,7 @@ import {
 import { yDocToPage } from "../shared/page-ydoc.js";
 import { createServiceRoleClient } from "./document-persistence.js";
 import { getLogger } from "../shared/logger.js";
+import { captureCollabOnce } from "./telemetry.js";
 
 // 30s so a large page's normalized projection (upserting many sections) can
 // finish; a tighter deadline aborted mid-write and left pages_v2 silently stale.
@@ -126,6 +127,14 @@ export async function projectYDocToNormalized(
       },
       "collab projection ABORTED (A-21): would wipe live section(s) — refusing to write normalized rows",
     );
+    // Surface a data-loss-prevention (serializer/diff regression) to Sentry — rare and
+    // high-signal. Deduped per page so a persistently-regressing page alerts once.
+    captureCollabOnce(`a21:${pageId}`, new Error("collab projection A-21 abort: would wipe live sections"), {
+      source: "collab-projection",
+      pageId,
+      reason: "a21-wipe-guard",
+      wrongfulDeletionCount: String(payload.wrongfulDeletionCount),
+    });
     return { status: "aborted", reason: "empty-sections" };
   }
   for (const s of payload.enumHeldOutSections) {
@@ -162,6 +171,12 @@ export async function projectYDocToNormalized(
       { pageId, code: saveError.code, err: saveError.message },
       "collab projection FAILED: save_full_page_service rejected — normalized rows are stale until the next store",
     );
+    // Surface a save-wedge to Sentry (the projection retries every store, so this is
+    // deduped per page+PG-code — a wedged page emits ONE event with the exact code,
+    // e.g. 23514/42501, until it clears or the process restarts).
+    captureCollabOnce(`save:${pageId}:${saveError.code ?? "unknown"}`, new Error(
+      `save_full_page_service rejected (${saveError.code ?? "?"}): ${saveError.message}`,
+    ), { source: "collab-projection", pageId, pg_code: saveError.code, reason: "save-rejected" });
     return { status: "error", reason: "save-failed", message: saveError.message };
   }
   const version = typeof data === "number" ? data : -1;
