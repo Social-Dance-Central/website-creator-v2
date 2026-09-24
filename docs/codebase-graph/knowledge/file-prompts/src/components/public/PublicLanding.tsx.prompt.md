@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "d609ff1e1b2e",
+  "reviewed_hash": "682d69c9c200",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="d609ff1e1b2e" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="682d69c9c200" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +42,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - -> src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
+- -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
@@ -53,6 +54,8 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
+- -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
+- -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -60,6 +63,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/PageChrome.tsx (imports, medium)
 - -> src/components/public/section-render-content.tsx (imports, medium)
+- -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/hooks/public/use-cta-handlers.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/hooks/public/use-hash-scroll.ts (imports, medium)
@@ -70,7 +74,8 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/hooks/public/use-theme-fonts.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-props.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/lib/public/page-h1.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -92,6 +97,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `show_hero_section === false` hides the entire main hero (used when the site builds a custom hero as a content section). In that case the visible `HeroSection` is NOT rendered, but a canonical page `<h1>` (from `page.title`, via `SafeHtml`+`parseSimpleMarkdown`, `sr-only`) is emitted in its place as an SEO fallback — and only when `pageHasVisibleH1(sortedSections)` is false, so the page never ends up with two H1s. JSON-LD (`useSchemaOrg`) and meta/OG tags are page-level and therefore unaffected by hiding the hero. Mirrors the sr-only-`<h1>` fallback in `SectionPagePreview`.
 - Sections with `navigation_mode === "page"` are excluded from the main page render (line 146). They are rendered by `SectionPagePreview` / `SectionPage` on their own route. Sections with `navigation_mode === "hidden"` and `hidden_location === "main"` (or no `hidden_location`) are shown on the main page.
 - Card-grid sections (those whose `layout` returns a non-null column count from `getCardGridColumns`) are grouped into `CardGridRow` spans — consecutive same-layout sections are packed until the row is full by span units. Non-grid sections are wrapped individually in `SectionWrapper`.
 - `PreviewNavProvider` and `PublicLanguageProvider` are both wrapped at the root of the JSX. Consumers of either context anywhere in the tree rely on these providers being present. Do not remove either wrapper.
