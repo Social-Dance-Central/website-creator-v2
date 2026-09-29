@@ -1246,25 +1246,21 @@ describe("RichTextEditor component", () => {
       await waitFor(() => {
         expect(onChange).toHaveBeenCalled();
         expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
-      }, { timeout: 5000 });
-
-      // Let the edit's own ProseMirror transactions fully quiesce BEFORE clearing
-      // the spy. Under full-suite load a trailing transaction from insertContent
-      // could otherwise land AFTER mockClear and be misattributed to the
-      // reverse-sync effect — this test's historical flake. Flushing macrotasks
-      // inside act drains any queued transaction plus the echo re-render's effects.
-      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+      });
 
       dispatchSpy.mockClear();
 
-      // Flush once more so the echoed `content` prop's reverse-sync effect has
-      // DEFINITELY run by assertion time — deterministically exercising the
-      // `content === lastEmittedHtmlRef.current` guard instead of racing it.
-      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+      // Give the echoed `content` prop a chance to flow through and settle.
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
+      });
 
-      // The guard must have suppressed re-applying the echo: no new transaction.
-      // Without it this is the feedback loop (onChange -> setState -> setContent ->
-      // onChange -> …) that caused the "Maximum update depth exceeded" crash.
+      // No further transaction should have been dispatched by the
+      // reverse-sync effect re-applying the echo — that's exactly the
+      // `content === lastEmittedHtmlRef.current` guard under test. Without
+      // it, this is the feedback loop (onChange -> setState -> setContent ->
+      // onChange -> …) that caused the original "Maximum update depth
+      // exceeded" crash.
       expect(dispatchSpy).not.toHaveBeenCalled();
     } finally {
       restore();

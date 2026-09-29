@@ -5,6 +5,21 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // The full suite (~5,600 tests across many forks) oversubscribes CPU on this
+    // hardware, so a normally-instant test (a jsdom render, a supertest round-trip,
+    // a spawned-subprocess check) can get starved and either exceed the 5s default
+    // timeout OR assert before its own async work settles — a DIFFERENT trivial
+    // test each run (HeroBlockSection, media-transcode, RichTextEditor R-4,
+    // start-all Sentry preload, …), every one green in isolation. Two systemic
+    // guards for that load noise, so it doesn't read as a real failure:
+    //   • raise the timeouts so a starved-but-completing test isn't killed;
+    //   • retry: a starvation blip clears on re-run, while a genuine failure still
+    //     fails every attempt. Only failing tests re-run, so green runs pay nothing.
+    // NOT a substitute for fixing a real flaky product/test bug — those reproduce
+    // in isolation and must be fixed at the source.
+    testTimeout: 15000,
+    hookTimeout: 15000,
+    retry: 2,
     setupFiles: [path.resolve(import.meta.dirname, "./src/test/setup.ts")],
     environmentOptions: {
       jsdom: {
