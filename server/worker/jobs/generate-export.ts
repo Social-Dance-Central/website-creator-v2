@@ -35,6 +35,15 @@ function getSupabaseServiceClient() {
 // it as transient and requeues rather than dead-lettering.
 const DATA_PLANE_TIMEOUT_MS = 30_000;
 
+// The full-page assembly (get_full_page_service) is heavier than the small
+// job-row/authz/blog reads above, and export is a background job (pg-boss
+// expireInSeconds is 3600s), so it gets a longer ceiling. The RPC itself carries a
+// server-side statement_timeout of 85s (see
+// 20260929000000_full_page_service_skip_blog.sql) — kept just under this — so a
+// genuinely slow assembly returns a clean server error before this AbortSignal
+// fires, rather than orphaning a query on the DB.
+const PAGE_ASSEMBLY_TIMEOUT_MS = 90_000;
+
 // ── Media handling ────────────────────────────────────────────────────────────
 // The R2/media single source of truth lives in webapp-generator.ts
 // (isR2Configured / shouldEmbedMedia): when R2 is configured the generator does
@@ -123,7 +132,7 @@ export async function handleGenerateExport(
     //    (rpcResponseToAppPage). The service-role client bypasses RLS.
     const { data: fullPage, error: rpcError } = (await supabase.rpc("get_full_page_service", {
       p_page_id: pageId,
-    }).abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))) as { data: unknown; error: { message: string } | null };
+    }).abortSignal(AbortSignal.timeout(PAGE_ASSEMBLY_TIMEOUT_MS))) as { data: unknown; error: { message: string } | null };
 
     if (rpcError) {
       throw new Error(`get_full_page_service failed for ${pageId}: ${rpcError.message}`);

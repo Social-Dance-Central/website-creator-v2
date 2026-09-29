@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import { initSentryClient } from "./sentry.client.ts";
 import { installChunkReloadListener } from "./lib/lazy-with-reload.ts";
+import { installLockRejectionSuppressor } from "./install-lock-rejection-suppressor.ts";
 import { getEditorCanonicalOrigin } from "./lib/editor/canonical-origin.ts";
 import "./index.css";
 // Editor chrome (Layer A) tokens — scoped to [data-editor], never exported. See src/chrome.css.
@@ -40,6 +41,12 @@ if (!isRedirectingToCanonical) {
   // Recover from stale chunk hashes after a deploy: reload once (guarded) when a
   // modulepreload/dynamic import fails, instead of surfacing an unhandled error.
   installChunkReloadListener();
+
+  // Silence the benign Supabase auth Web Locks "steal" rejection (background
+  // token-refresh lock contention) so it stops polluting the console. Registered
+  // before mount so it catches refresh-triggered rejections. See
+  // install-lock-rejection-suppressor.ts.
+  installLockRejectionSuppressor();
 
   const root = document.getElementById("root");
   if (!root) throw new Error("Root element not found");

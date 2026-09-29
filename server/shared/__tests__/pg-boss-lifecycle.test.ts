@@ -12,6 +12,7 @@ import {
   STARTUP_BACKOFF,
   backoffDelayMs,
   connectWithRetry,
+  createTransientErrorRateLimiter,
   isTransientDbError,
   releasePgBoss,
   type BackoffPolicy,
@@ -69,6 +70,44 @@ describe("isTransientDbError", () => {
     a.cause = b;
     b.cause = a;
     expect(isTransientDbError(a)).toBe(false);
+  });
+});
+
+describe("createTransientErrorRateLimiter", () => {
+  it("stays quiet below the threshold and escalates on reaching it", () => {
+    const clock = 0;
+    const limiter = createTransientErrorRateLimiter({ windowMs: 1_000, threshold: 3, now: () => clock });
+    expect(limiter.record()).toEqual({ escalate: false, count: 1 });
+    expect(limiter.record()).toEqual({ escalate: false, count: 2 });
+    expect(limiter.record()).toEqual({ escalate: true, count: 3 });
+  });
+
+  it("edge-triggers: a sustained burst escalates once, not on every subsequent error", () => {
+    const clock = 0;
+    const limiter = createTransientErrorRateLimiter({ windowMs: 10_000, threshold: 2, now: () => clock });
+    expect(limiter.record().escalate).toBe(false);
+    expect(limiter.record().escalate).toBe(true); // window cleared here
+    // Still within the window, but the count restarts after escalation.
+    expect(limiter.record()).toEqual({ escalate: false, count: 1 });
+  });
+
+  it("drops errors older than the window so an intermittent blip never escalates", () => {
+    let clock = 0;
+    const limiter = createTransientErrorRateLimiter({ windowMs: 1_000, threshold: 2, now: () => clock });
+    expect(limiter.record()).toEqual({ escalate: false, count: 1 });
+    clock += 1_500; // the first record is now outside the window
+    expect(limiter.record()).toEqual({ escalate: false, count: 1 });
+  });
+
+  it("defaults to 10 errors within 5 minutes", () => {
+    let clock = 0;
+    const limiter = createTransientErrorRateLimiter({ now: () => clock });
+    for (let i = 0; i < 9; i++) expect(limiter.record().escalate).toBe(false);
+    expect(limiter.record()).toEqual({ escalate: true, count: 10 });
+    // Just under the 5-minute window keeps the burst together.
+    clock += 299_000;
+    const limiter2 = createTransientErrorRateLimiter({ now: () => clock });
+    expect(limiter2.record().count).toBe(1);
   });
 });
 

@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "34535eb576d2",
+  "reviewed_hash": "bec9945a5b8e",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="34535eb576d2" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="bec9945a5b8e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,7 +54,10 @@
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::runWithLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts::createTransientErrorRateLimiter (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts::isTransientDbError (calls, medium)
 - -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/queue-policy.ts::deadLetterQueueRowPolicy (calls, medium)
 - -> server/shared/queue-policy.ts::queueRowPolicy (calls, medium)
