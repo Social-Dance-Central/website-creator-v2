@@ -292,7 +292,7 @@ export const pageSchema = z.object({
   nav_sticky: z.boolean().optional(),
   nav_background_opacity: z.number().min(0).max(100).optional(),
   nav_height: z.enum(["compact", "normal", "tall"]).optional(),
-  nav_logo_height: z.number().min(16).max(96).optional(),
+  nav_logo_height: z.number().min(16).max(128).optional(),
   nav_show_border: z.boolean().optional(),
   nav_width: z.enum(["contained", "full"]).optional(),
   // CTA button (navbar-only call-to-action; type/target resolve via cta-link).

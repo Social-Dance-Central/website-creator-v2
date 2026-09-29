@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/NavbarEditor.tsx",
   "purpose": "Branding→Navbar sub-editor: writes the flat nav_* personalization fields (layout/sizing, CTA button, link typography, colours) to the page via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "78537c25eed4",
+  "reviewed_hash": "a098dc61ff52",
   "symbols": {
     "NavbarEditor": {
       "purpose": "The Navbar PanelGroup body — renders every nav_* control grouped under PanelEyebrow headings and commits each change through storeApi.getState().updatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="78537c25eed4" review_status="verified">
+<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="a098dc61ff52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
