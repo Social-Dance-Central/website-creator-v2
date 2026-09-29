@@ -6,7 +6,7 @@
  * `.rich-text` class so editor and published output match. Reuse this rather than
  * wiring Tiptap directly — see docs/editor-chrome-design-system.md.
  */
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
 import { createRichTextExtensions } from "@/components/editor/shared/richtext-extensions";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,6 +65,13 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   // (tabIndex 0) at a time; ← → / Home / End move between them.
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [rovingIdx, setRovingIdx] = useState(0);
+  // Guards for the reverse-sync effect below: the HTML we last emitted through
+  // onChange (so an echo of our own value back into `content` is ignored) and
+  // the last `content` value we pushed into the editor via setContent (so we
+  // never re-apply the same string). Keeps store→editor idempotent, including
+  // for async Yjs remote updates that mutate `content` with no local keystroke.
+  const lastEmittedHtmlRef = useRef<string | null>(null);
+  const lastAppliedContentRef = useRef<string | null>(null);
 
   const editor = useEditor({
     // Shared schema factory — the SAME extension set the Yjs round-trip harness
@@ -72,13 +79,24 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     // drift and silently drop or normalize stored markup.
     extensions: createRichTextExtensions(),
     content,
+    // Do NOT re-render this React component on every ProseMirror transaction.
+    // Tiptap's default couples one React render to each transaction; a paste (or
+    // any burst / short cycle of transactions) then amplifies into a render storm
+    // that trips React's "Maximum update depth exceeded" invariant. Toolbar
+    // active/disabled state is instead read through the `useEditorState` selector
+    // below, which re-renders only when a relevant value actually changes.
+    shouldRerenderOnTransaction: false,
     // Preserve runs of spaces and newlines at the ProseMirror model level.
     // Without this, HTML content is parsed with preserveWhitespace: false, so
     // multiple spaces collapse (and newlines drop) on the initial load and on
     // the setContent round-trip below — before the HTML is re-serialized, which
     // is why the render-side `white-space: pre-wrap` alone couldn't save them.
     parseOptions: { preserveWhitespace: "full" },
-    onUpdate: ({ editor: e }) => { onChange(e.getHTML()); },
+    onUpdate: ({ editor: e }) => {
+      const html = e.getHTML();
+      lastEmittedHtmlRef.current = html;
+      onChange(html);
+    },
     editorProps: {
       attributes: {
         // `rich-text` picks up the same list-marker + whitespace rules from
@@ -104,13 +122,55 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     },
   });
 
+  // All render-time editor reads (toolbar active/disabled states, current font
+  // size / color / image size) come from this ONE selector. Because useEditor has
+  // shouldRerenderOnTransaction: false, direct `editor.isActive(...)` reads in the
+  // render body would go stale — everything the toolbar shows must be selected
+  // here. The selected value is a flat object of primitives, so the hook's default
+  // deepEqual is cheap and stable and suppresses re-renders during transaction
+  // bursts. `editor.can()` is a dry run (dispatch=undefined) and safe here.
+  const ui = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      if (!e) return null;
+      return {
+        bold: e.isActive("bold"),
+        italic: e.isActive("italic"),
+        underline: e.isActive("underline"),
+        strike: e.isActive("strike"),
+        alignLeft: e.isActive({ textAlign: "left" }),
+        alignCenter: e.isActive({ textAlign: "center" }),
+        alignRight: e.isActive({ textAlign: "right" }),
+        alignJustify: e.isActive({ textAlign: "justify" }),
+        bulletList: e.isActive("bulletList"),
+        orderedList: e.isActive("orderedList"),
+        blockquote: e.isActive("blockquote"),
+        link: e.isActive("link"),
+        image: e.isActive("image"),
+        canUndo: e.can().undo(),
+        canRedo: e.can().redo(),
+        canLift: e.can().liftListItem("listItem"),
+        canSink: e.can().sinkListItem("listItem"),
+        fontSize: (e.getAttributes("textStyle").fontSize as string | undefined) ?? null,
+        color: (e.getAttributes("textStyle").color as string | undefined) ?? null,
+        imageSize: (e.getAttributes("image").size as string | undefined) ?? null,
+      };
+    },
+  });
+
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
-      // preserveWhitespace: "full" so reloading a stored value keeps its runs of
-      // spaces / newlines (matches the parseOptions on useEditor above). The
-      // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
-      editor.commands.setContent(content, false, { preserveWhitespace: "full" });
-    }
+    if (!editor) return;
+    // Ignore an echo of our own emitted HTML, and never re-apply the same string:
+    // this keeps store→editor idempotent (incl. async Yjs remote updates) and
+    // stops us re-parsing our own onChange output on every content change.
+    if (content === lastEmittedHtmlRef.current) return;
+    if (content === lastAppliedContentRef.current) return;
+    if (content === editor.getHTML()) return;
+    // preserveWhitespace: "full" so reloading a stored value keeps its runs of
+    // spaces / newlines (matches the parseOptions on useEditor above). The
+    // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
+    editor.commands.setContent(content, false, { preserveWhitespace: "full" });
+    lastAppliedContentRef.current = content;
   }, [content, editor]);
 
   // Theme-color tracking: when the page's theme text color changes, re-color any
@@ -121,23 +181,33 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   useEffect(() => {
     if (!editor || !themeTextColor) return;
     const oldColor = prevThemeColorRef.current;
-    const textStyleMarkType = editor.schema.marks.textStyle;
-    if (oldColor && oldColor !== themeTextColor && textStyleMarkType) {
-      const { doc, tr } = editor.state;
-      const newColorMark = textStyleMarkType.create({ color: themeTextColor });
-      doc.descendants((node, pos) => {
-        if (!node.isText) return;
-        const colorMark = node.marks.find((m) => m.type.name === "textStyle" && m.attrs.color);
-        if (colorMark && colorMark.attrs.color === oldColor) {
-          tr.removeMark(pos, pos + node.nodeSize, colorMark.type);
-          tr.addMark(pos, pos + node.nodeSize, newColorMark);
-        }
-      });
-      editor.view.dispatch(tr);
-    }
-    const { from, to } = editor.state.selection;
-    if (from === to) {
-      editor.commands.setColor(themeTextColor);
+    // Only touch the document when the theme color ACTUALLY changed. On mount
+    // prevThemeColorRef already equals themeTextColor, and re-renders that don't
+    // change the color must dispatch nothing — a gratuitous transaction here
+    // feeds the render loop this component is guarding against.
+    if (oldColor && oldColor !== themeTextColor) {
+      const textStyleMarkType = editor.schema.marks.textStyle;
+      if (textStyleMarkType) {
+        const { doc, tr } = editor.state;
+        const newColorMark = textStyleMarkType.create({ color: themeTextColor });
+        doc.descendants((node, pos) => {
+          if (!node.isText) return;
+          const colorMark = node.marks.find((m) => m.type.name === "textStyle" && m.attrs.color);
+          if (colorMark && colorMark.attrs.color === oldColor) {
+            tr.removeMark(pos, pos + node.nodeSize, colorMark.type);
+            tr.addMark(pos, pos + node.nodeSize, newColorMark);
+          }
+        });
+        // Dispatch only if some text actually re-colored — never a no-op tr.
+        if (tr.steps.length > 0) editor.view.dispatch(tr);
+      }
+      // Set the new theme color as the stored mark for future typing, but only
+      // when there is no active selection so we never overwrite a highlighted run
+      // the user is about to recolor.
+      const { from, to } = editor.state.selection;
+      if (from === to) {
+        editor.commands.setColor(themeTextColor);
+      }
     }
     prevThemeColorRef.current = themeTextColor;
   }, [themeTextColor, editor]);
@@ -153,7 +223,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     items.forEach((el, i) => { el.tabIndex = i === active ? 0 : -1; });
   });
 
-  if (!editor) return null;
+  if (!editor || !ui) return null;
 
   const rovingItems = () =>
     Array.from(
@@ -230,10 +300,10 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   };
 
   const currentFontSizeLabel =
-    FONT_SIZES.find((s) => s.value === editor.getAttributes("textStyle").fontSize)?.label ?? "Size";
+    FONT_SIZES.find((s) => s.value === ui.fontSize)?.label ?? "Size";
 
-  const imageSelected = editor.isActive("image");
-  const currentImageSize = (editor.getAttributes("image").size as string | undefined) ?? "medium";
+  const imageSelected = ui.image;
+  const currentImageSize = ui.imageSize ?? "medium";
 
   // Field-model toolbar glyph (§9.4): 26px square, 5px radius, quiet ink-2 glyph,
   // `--chrome-open` hover, accent fill + aria-pressed when active (Toggle sets both).
@@ -252,10 +322,10 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         onFocus={onToolbarFocus}
         className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface-2 p-[4px_5px]"
       >
-        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Undo")} onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Undo")} onClick={() => { editor.chain().focus().undo().run(); }} disabled={!ui.canUndo}>
           <Undo className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Redo")} onClick={() => { editor.chain().focus().redo().run(); }} disabled={!editor.can().redo()}>
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title={t("Redo")} onClick={() => { editor.chain().focus().redo().run(); }} disabled={!ui.canRedo}>
           <Redo className="h-3.5 w-3.5" />
         </Button>
         <span aria-hidden className={sep} />
@@ -285,44 +355,44 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           </DropdownMenuContent>
         </DropdownMenu>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className={iconBtn} aria-label={t("Bold")}>
+        <Toggle size="sm" pressed={ui.bold} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className={iconBtn} aria-label={t("Bold")}>
           <Bold className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("italic")} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className={iconBtn} aria-label={t("Italic")}>
+        <Toggle size="sm" pressed={ui.italic} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className={iconBtn} aria-label={t("Italic")}>
           <Italic className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("underline")} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className={iconBtn} aria-label={t("Underline")}>
+        <Toggle size="sm" pressed={ui.underline} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className={iconBtn} aria-label={t("Underline")}>
           <UnderlineIcon className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("strike")} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className={iconBtn} aria-label={t("Strikethrough")}>
+        <Toggle size="sm" pressed={ui.strike} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className={iconBtn} aria-label={t("Strikethrough")}>
           <Strikethrough className="h-3.5 w-3.5" />
         </Toggle>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "left" })} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className={iconBtn} aria-label={t("Align left")}>
+        <Toggle size="sm" pressed={ui.alignLeft} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className={iconBtn} aria-label={t("Align left")}>
           <AlignLeft className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "center" })} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className={iconBtn} aria-label={t("Align center")}>
+        <Toggle size="sm" pressed={ui.alignCenter} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className={iconBtn} aria-label={t("Align center")}>
           <AlignCenter className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className={iconBtn} aria-label={t("Align right")}>
+        <Toggle size="sm" pressed={ui.alignRight} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className={iconBtn} aria-label={t("Align right")}>
           <AlignRight className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className={iconBtn} aria-label={t("Justify")}>
+        <Toggle size="sm" pressed={ui.alignJustify} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className={iconBtn} aria-label={t("Justify")}>
           <AlignJustify className="h-3.5 w-3.5" />
         </Toggle>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className={iconBtn} aria-label={t("Bullet list")}>
+        <Toggle size="sm" pressed={ui.bulletList} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className={iconBtn} aria-label={t("Bullet list")}>
           <List className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className={iconBtn} aria-label={t("Numbered list")}>
+        <Toggle size="sm" pressed={ui.orderedList} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className={iconBtn} aria-label={t("Numbered list")}>
           <ListOrdered className="h-3.5 w-3.5" />
         </Toggle>
         {/* Nest / un-nest the current list item (also bound to Tab / Shift+Tab).
             Disabled outside a list, or when nesting further isn't possible. */}
-        <Button type="button" variant="ghost" size="sm" title={t("Outdent (Shift+Tab)")} className={iconBtn} disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Outdent (Shift+Tab)")} className={iconBtn} disabled={!ui.canLift} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
           <IndentDecrease className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" title={t("Indent (Tab)")} className={iconBtn} disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title={t("Indent (Tab)")} className={iconBtn} disabled={!ui.canSink} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
           <IndentIncrease className="h-3.5 w-3.5" />
         </Button>
         {/* Insert a soft line break (hardBreak / <br>) — drops to a new line
@@ -331,7 +401,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           <WrapText className="h-3.5 w-3.5" />
         </Button>
         <span aria-hidden className={sep} />
-        <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className={iconBtn} aria-label={t("Quote")}>
+        <Toggle size="sm" pressed={ui.blockquote} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className={iconBtn} aria-label={t("Quote")}>
           <Quote className="h-3.5 w-3.5" />
         </Toggle>
         <Button type="button" variant="ghost" size="sm" title={t("Horizontal rule")} className={iconBtn} onClick={() => { editor.chain().focus().setHorizontalRule().run(); }}>
@@ -340,7 +410,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         <Popover open={linkPopoverOpen} onOpenChange={setLinkPopoverOpen}>
           <PopoverTrigger
             render={
-              <Toggle size="sm" pressed={editor.isActive("link")} onPressedChange={openLinkPopover} className={iconBtn} aria-label={t("Link")} title={t("Add link — Markdown supported")}>
+              <Toggle size="sm" pressed={ui.link} onPressedChange={openLinkPopover} className={iconBtn} aria-label={t("Link")} title={t("Add link — Markdown supported")}>
                 <LinkIcon className="h-3.5 w-3.5" />
               </Toggle>
             }
@@ -356,7 +426,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
               />
               <div className="flex gap-2">
                 <Button type="button" size="sm" className="h-8 flex-1" onClick={applyLink}>{t("Apply")}</Button>
-                {editor.isActive("link") && (
+                {ui.link && (
                   <Button
                     type="button"
                     variant="destructive"
@@ -392,7 +462,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           aria-label={t("Upload image")}
         />
         <ColorPickerPopover
-          value={(editor.getAttributes("textStyle").color as string | undefined) || undefined}
+          value={ui.color ?? undefined}
           defaultColor={themeTextColor ?? "#000000"}
           onChange={(color) => { editor.chain().focus().setColor(color).run(); }}
           onReset={() => {

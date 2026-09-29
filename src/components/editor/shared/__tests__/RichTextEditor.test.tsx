@@ -24,6 +24,7 @@ import {
 } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
@@ -571,6 +572,63 @@ describe("Undo / Redo (headless)", () => {
   });
 });
 
+// ── Helper for the render-storm regression tests below ──────────────────────
+//
+// Captures the live tiptap Editor instance backing a mounted <RichTextEditor>
+// by spying on Editor.prototype.on: every Editor calls `this.on(...)`
+// synchronously inside its own constructor (see @tiptap/core's Editor class),
+// so the instance is captured before any transaction can run — no need to
+// wait for an effect or expose a ref from the component under test.
+//
+// Also counts every dispatched transaction via dispatchTransaction, which
+// tiptap calls on ANY dispatch regardless of whether the transaction changes
+// the document (see @tiptap/core: `emit('update', ...)` is gated on
+// `transaction.docChanged`, but `emit('transaction', ...)` — and therefore
+// this spy — is not). The theme-color/reverse-sync regressions below hinge on
+// "was a transaction dispatched at all", which `onChange` alone can't reveal
+// since a no-doc-change transaction (e.g. a stored-mark-only setColor) never
+// fires onUpdate/onChange.
+function spyOnEditorLifecycle() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let instance: any = null;
+  // eslint-disable-next-line @typescript-eslint/unbound-method
+  const originalOn = Editor.prototype.on;
+  // `dispatchTransaction` is a private method on Editor — reach it through an
+  // untyped alias so spying on it doesn't trip the visibility check. It fires on
+  // EVERY dispatch (unlike `emit('update')`, which is gated on docChanged), so
+  // spying it is how we count "was any transaction dispatched at all".
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const proto = Editor.prototype as any;
+  const originalDispatch = proto.dispatchTransaction;
+
+  const onSpy = vi
+    .spyOn(Editor.prototype, "on")
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .mockImplementation(function (this: any, ...args: any[]) {
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      instance ??= this;
+      return originalOn.apply(this, args as never);
+    });
+
+  const dispatchSpy = vi
+    .spyOn(proto, "dispatchTransaction")
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .mockImplementation(function (this: any, ...args: any[]) {
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      instance ??= this;
+      return originalDispatch.apply(this, args as never);
+    });
+
+  return {
+    getEditor: (): Editor | null => instance,
+    dispatchSpy,
+    restore: () => {
+      onSpy.mockRestore();
+      dispatchSpy.mockRestore();
+    },
+  };
+}
+
 // ── B. Component render tests ─────────────────────────────────────────────────
 
 describe("RichTextEditor component", () => {
@@ -1026,5 +1084,186 @@ describe("RichTextEditor component", () => {
     await waitFor(() => {
       expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
     });
+  });
+
+  // ── Regression tests: "Maximum update depth exceeded" render-storm fix ────
+  // (shouldRerenderOnTransaction: false + a single useEditorState selector +
+  // guarded theme-color / reverse-sync effects). See RichTextEditor.tsx for
+  // the full writeup of the bug and fix.
+
+  it("R-1: survives a burst of rapid transactions plus a rich-HTML paste without a 'Maximum update depth exceeded' render storm", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { getEditor, restore } = spyOnEditorLifecycle();
+    try {
+      render(
+        <RichTextEditor content="<p>Start</p>" onChange={vi.fn()} />,
+      );
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+      });
+      const editable = document.querySelector("[contenteditable]") as HTMLElement;
+
+      // A burst of rapid transactions — mirrors a fast typing/undo burst,
+      // which used to amplify into a render storm via shouldRerenderOnTransaction.
+      await act(async () => {
+        const editorInstance = getEditor();
+        for (let i = 0; i < 50; i++) {
+          editorInstance?.commands.insertContent("x");
+        }
+      });
+
+      // A paste carrying rich HTML (a link + a colored span) on top of the burst.
+      await act(async () => {
+        fireEvent.paste(editable, {
+          clipboardData: {
+            types: ["text/html", "text/plain"],
+            getData: (type: string) => {
+              if (type === "text/html") {
+                return '<p>pasted <a href="https://example.com">link</a> <span style="color: #ff0000">red</span></p>';
+              }
+              if (type === "text/plain") return "pasted link red";
+              return "";
+            },
+            files: [],
+          },
+        });
+      });
+
+      // The key assertion: none of the above threw (a real render storm trips
+      // React's invariant, which surfaces as a thrown error out of act()), and
+      // React never logged its "Maximum update depth exceeded" guard either.
+      const maxDepthErrors = errorSpy.mock.calls.filter((args) =>
+        args.some((a) => typeof a === "string" && a.includes("Maximum update depth exceeded")),
+      );
+      expect(maxDepthErrors).toHaveLength(0);
+      expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+    } finally {
+      restore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("R-2: Bold toggle stays live via useEditorState even though the component itself doesn't re-render per transaction", async () => {
+    const { getEditor, restore } = spyOnEditorLifecycle();
+    try {
+      render(
+        <RichTextEditor content="<p>hello</p>" onChange={vi.fn()} />,
+      );
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+      });
+
+      const boldBtn = screen.getByRole("button", { name: "Bold" });
+      expect(boldBtn).toHaveAttribute("aria-pressed", "false");
+
+      // Select all + toggle bold, driven through the real editor instance —
+      // this is exactly the transaction useEditorState's selector must react
+      // to even though shouldRerenderOnTransaction: false stops the component
+      // itself from re-rendering on every transaction.
+      await act(async () => {
+        getEditor()?.chain().focus().selectAll().toggleBold().run();
+      });
+
+      await waitFor(() => {
+        expect(boldBtn).toHaveAttribute("aria-pressed", "true");
+      });
+    } finally {
+      restore();
+    }
+  });
+
+  it("R-3: theme-color effect dispatches nothing on mount or an unchanged re-render, but dispatches when the color actually changes", async () => {
+    const { dispatchSpy, restore } = spyOnEditorLifecycle();
+    try {
+      const onChange = vi.fn();
+      const { rerender } = render(
+        <RichTextEditor content="<p>Recolor me</p>" onChange={onChange} themeTextColor="#111827" />,
+      );
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+      });
+
+      // Clear whatever transactions mounting itself produced (e.g. initial
+      // autofocus) — from here on we only care about the theme-color effect.
+      dispatchSpy.mockClear();
+
+      // Unchanged re-render: identical themeTextColor value. Before the fix
+      // this still walked the whole document and could dispatch a gratuitous
+      // transaction on every render; now the effect must stay fully quiet.
+      rerender(
+        <RichTextEditor content="<p>Recolor me</p>" onChange={onChange} themeTextColor="#111827" />,
+      );
+      expect(dispatchSpy).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+
+      // An actual color change: the guard opens and the effect dispatches at
+      // least the "set the new theme color as the stored mark" command.
+      rerender(
+        <RichTextEditor content="<p>Recolor me</p>" onChange={onChange} themeTextColor="#374151" />,
+      );
+      await waitFor(() => {
+        expect(dispatchSpy).toHaveBeenCalled();
+      });
+    } finally {
+      restore();
+    }
+  });
+
+  it("R-4: reverse-sync effect does not re-apply an echo of its own emitted HTML", async () => {
+    const { getEditor, dispatchSpy, restore } = spyOnEditorLifecycle();
+    try {
+      const onChange = vi.fn();
+
+      function ControlledWrapper({ initial }: { initial: string }) {
+        const [content, setContent] = useState(initial);
+        return (
+          <RichTextEditor
+            content={content}
+            onChange={(html) => {
+              onChange(html);
+              setContent(html);
+            }}
+          />
+        );
+      }
+
+      render(<ControlledWrapper initial="<p>Hello</p>" />);
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
+      });
+
+      // A real edit, driven through the actual editor instance rather than a
+      // raw DOM "input" event — jsdom's synthetic input events aren't
+      // reliably observed by ProseMirror's own DOM-mutation path (see the
+      // flakiness note on the "calls onChange when the editor content is
+      // updated programmatically" test above). This fires onUpdate, which
+      // calls onChange -> the wrapper's setState -> a re-render that passes
+      // the SAME html back down as `content`: an echo of what we just emitted.
+      await act(async () => {
+        getEditor()?.chain().focus("end").insertContent(" world").run();
+      });
+
+      await waitFor(() => {
+        expect(onChange).toHaveBeenCalled();
+        expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
+      });
+
+      dispatchSpy.mockClear();
+
+      // Give the echoed `content` prop a chance to flow through and settle.
+      await waitFor(() => {
+        expect(document.querySelector("[contenteditable]")?.textContent).toContain("Hello world");
+      });
+
+      // No further transaction should have been dispatched by the
+      // reverse-sync effect re-applying the echo — that's exactly the
+      // `content === lastEmittedHtmlRef.current` guard under test. Without
+      // it, this is the feedback loop (onChange -> setState -> setContent ->
+      // onChange -> …) that caused the original "Maximum update depth
+      // exceeded" crash.
+      expect(dispatchSpy).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
   });
 });

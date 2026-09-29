@@ -22,6 +22,9 @@ export function initSentryClient(): void {
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE,
+    // Git short SHA, injected at build time (vite.config.ts define) and shared
+    // with @sentry/vite-plugin's release.name so uploaded sourcemaps match.
+    release: import.meta.env.VITE_SENTRY_RELEASE,
     // Errors-only by default; opt into performance tracing via env, no code change.
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? "0"),
     sendDefaultPii: false,
