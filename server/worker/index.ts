@@ -171,6 +171,14 @@ if (!envResult.success) {
   // stops flooding Sentry. Shared across reconnects (module-scope).
   const transientPgBossErrors = createTransientErrorRateLimiter();
 
+  // Set by startWorker once handlers are registered. When transient DB errors go
+  // SUSTAINED (the DB is down/recovering, not a lone pooler blip), this stops
+  // every poller for a cooldown so the worker's 1–2s-per-poller fetch queries
+  // stop hammering the recovering pooler (the "connection storm"). Undefined
+  // until registration completes — errors before that are absorbed by
+  // connectWithRetry's startup backoff instead.
+  let onSustainedTransientErrors: (() => void) | undefined;
+
   /**
    * Build a FRESH pg-boss instance. One instance owns one pg.Pool, and an
    * instance whose start() failed is unusable forever (pg-boss leaves it in a
@@ -234,6 +242,9 @@ if (!envResult.success) {
         if (escalate) {
           getLogger().error({ err: error, count }, "pg-boss transient errors sustained — escalating");
           Sentry.captureException(error, { tags: { source: "pg-boss", transient: "sustained" } });
+          // Sustained transient errors mean the DB/pooler is down, not a blip:
+          // back off polling so we stop hammering it while it recovers.
+          onSustainedTransientErrors?.();
         } else {
           getLogger().warn({ err: error }, "transient pg-boss error (self-recovering)");
         }
@@ -315,7 +326,10 @@ if (!envResult.success) {
     });
     getLogger().info("pg-boss connected and started");
 
-    try {
+    // Every work() registration in one place so the circuit breaker below can
+    // re-run it after a pause. Re-invoking boss.work() after boss.offWork()
+    // creates fresh subscriptions (pg-boss v10), so this is safe to call again.
+    const registerWorkers = async (): Promise<void> => {
       const { updateJobStatus } = await import("./services/job-status.js");
       await boss.work(DEAD_LETTER_QUEUE, async (jobs) => {
         for (const job of jobs) {
@@ -466,6 +480,10 @@ if (!envResult.success) {
         );
       }
       getLogger().info({ variantConcurrency }, "generate-image-variants concurrency set");
+    };
+
+    try {
+      await registerWorkers();
     } catch (err) {
       // A half-registered worker must not keep its pool open while the
       // process exits — release before the outer catch reports + exits.
@@ -473,6 +491,52 @@ if (!envResult.success) {
       await releasePgBoss(boss, logRelease);
       throw err;
     }
+
+    // Circuit breaker for a DB outage. When transient DB errors go SUSTAINED
+    // (boss.on("error") escalation above), stop every poller for a cooldown then
+    // re-register — turning a continuous 1–2s-per-poller connection storm against
+    // the recovering pooler into a brief-poll / long-pause cycle. It is
+    // self-healing: if the DB is still down after the pause, the fresh pollers
+    // re-escalate and pause again. workerReady is deliberately left true — a 503
+    // here would make the platform RESTART the replica, which reopens all
+    // connections at once (the very storm we are damping). Re-entry is guarded by
+    // workPaused, and the 30s pause comfortably outlasts offWork's async drain so
+    // re-registration never stacks duplicate workers.
+    const CIRCUIT_PAUSE_MS = 30_000;
+    let workPaused = false;
+    onSustainedTransientErrors = () => {
+      if (workPaused) return;
+      workPaused = true;
+      getLogger().warn(
+        { pauseMs: CIRCUIT_PAUSE_MS },
+        "sustained DB errors — pausing job polling to let the database recover",
+      );
+      void (async () => {
+        try {
+          await Promise.allSettled(
+            [DEAD_LETTER_QUEUE, ...WORKER_QUEUES].map((q) => boss.offWork(q)),
+          );
+        } catch (err) {
+          getLogger().warn({ err }, "offWork during DB-error pause failed — continuing");
+        }
+        const timer = setTimeout(() => {
+          void (async () => {
+            try {
+              await registerWorkers();
+              getLogger().info("resumed job polling after DB-error pause");
+            } catch (err) {
+              getLogger().error({ err }, "failed to resume job polling after pause");
+              Sentry.captureException(err, { tags: { source: "worker-resume" } });
+            } finally {
+              // Always clear the gate: even if resume failed, the next sustained
+              // burst must be able to pause again rather than wedge open.
+              workPaused = false;
+            }
+          })();
+        }, CIRCUIT_PAUSE_MS);
+        timer.unref();
+      })();
+    };
 
     getLogger().info(
       { queues: WORKER_QUEUES },

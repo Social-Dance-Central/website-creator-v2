@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "7cfc36a5d646",
+  "reviewed_hash": "018084d84fa1",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="7cfc36a5d646" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="018084d84fa1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -116,6 +116,8 @@ Retain bounded connection pools, fresh-instance startup retries and release on s
 - Shutdown races `boss.stop()` against a hard deadline; a wedged in-flight query must not hold the process open until SIGKILL.
 - `VARIANT_WORKER_CONCURRENCY` is read via `env.VARIANT_WORKER_CONCURRENCY` (declared as a raw optional string on `workerEnvSchema`, not coerced) so an unset/invalid value still falls back to `1` through the existing `Number(...) || 1` parsing, matching pre-existing behavior exactly.
 - `startHealthServer()`'s PORT read is INTENTIONALLY `process.env.PORT` directly, not `env.PORT` — it runs (and must keep working) before `workerEnvSchema` is parsed, including in stub mode. PORT is also declared on `workerEnvSchema` purely so it's documented/validated when parsing does succeed; do not "fix" this call site to use the parsed `env`.
+- All `boss.work()` registrations live in a single `registerWorkers()` closure so the circuit breaker can re-invoke them after a pause; initial startup calls it once inside the release-on-throw try/catch. Re-invoking `boss.work()` after `boss.offWork()` creates fresh subscriptions (pg-boss v10).
+- Circuit breaker: when `boss.on("error")` escalates SUSTAINED transient errors (the rate limiter firing), `onSustainedTransientErrors` `offWork()`s every queue then re-registers after `CIRCUIT_PAUSE_MS` (30s), converting the 1–2s-per-poller connection storm against a recovering DB into a poll/pause cycle. Re-entry is guarded by `workPaused`; the pause outlasts offWork's async drain so re-registration never stacks duplicate workers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -128,6 +130,7 @@ Old inline export payloads remain readable; old media jobs without authorization
 - The `jobs` array passed to each `work()` callback is processed in a sequential `for` loop with individual try/catch. A slow job blocks the next job in the same batch; consider this when increasing batch sizes.
 - The SIGTERM/SIGINT handlers registered at the end of `startWorker()` call `process.exit(0)` after `boss.stop()`. Tests must snapshot and restore process listeners (as the test files do) or these handlers leak and kill the test runner.
 - `startWorker().catch` at the bottom exits 1 and expects the pool to ALREADY be released by the inner try/catch blocks; do not add pool-owning code between `connectWithRetry` and `workerReady = true` without wrapping it in the same release-on-throw pattern.
+- The circuit breaker MUST always resume: the `setTimeout` re-registration clears `workPaused` in a `finally`, and `workerReady` is deliberately left `true` during the pause — flipping it to 503 would make the platform restart the replica, reopening every connection at once (the exact storm being damped). Do not add a health-flip or an early return that could leave polling permanently off.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
