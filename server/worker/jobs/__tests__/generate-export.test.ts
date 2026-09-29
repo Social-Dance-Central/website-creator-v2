@@ -564,6 +564,30 @@ describe("handleGenerateExport: data-plane timeout wiring", () => {
     }
   });
 
+  // The full-page assembly RPC gets a larger budget (PAGE_ASSEMBLY_TIMEOUT_MS,
+  // 90s) than the cheap calls (DATA_PLANE_TIMEOUT_MS, 30s), so a genuinely large
+  // site no longer aborts at 30s → burns 3 retries → dead-letters (Sentry
+  // 150140134). AbortSignal is opaque, so assert the durations passed to
+  // AbortSignal.timeout rather than inspecting the signals.
+  it("gives the get_full_page_service assembly call a larger timeout than the other data-plane calls", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    try {
+      const supabase = makeDefaultSupabase();
+      createClientMock.mockReturnValue(supabase);
+      generateWebappMock.mockResolvedValue(makeWebappResult());
+
+      await handleGenerateExport("job-assembly-timeout");
+
+      const durations = timeoutSpy.mock.calls.map((c) => c[0]);
+      // The heavy assembly call → 90s; the cheap calls → 30s.
+      expect(durations).toContain(90_000);
+      expect(durations).toContain(30_000);
+      expect(durations.filter((d) => d === 90_000)).toHaveLength(1);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
   it("treats a stalled get_full_page_service call as retryable (queued), not permanent", async () => {
     const supabase = makeDefaultSupabase();
     // Simulate a stalled RPC: it never resolves on its own, only once its
