@@ -282,7 +282,15 @@ if (!envResult.success) {
           const data = job.data as { jobId?: string };
           const error = new Error("Background job exhausted retries");
           getLogger().error({ jobId: data.jobId, queueJobId: job.id }, error.message);
-          Sentry.captureException(error, { tags: { queue: DEAD_LETTER_QUEUE } });
+          // Tag with the originating jobId (not just the dead-letter queue) and
+          // attach the dead-lettered payload + queue-job id as extra, so this
+          // generic capture links directly to the export_jobs row / the real
+          // per-queue failure event (e.g. the "get_full_page_service failed …"
+          // generate-export issue) instead of requiring a manual cross-reference.
+          Sentry.captureException(error, {
+            tags: { queue: DEAD_LETTER_QUEUE, jobId: data.jobId },
+            extra: { queueJobId: job.id, deadLetterData: job.data },
+          });
           if (data.jobId) {
             try {
               await updateJobStatus(data.jobId, "failed", { error: "Publishing failed after automatic retries. Please retry publishing." });
