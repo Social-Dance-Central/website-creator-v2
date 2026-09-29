@@ -221,6 +221,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "show_home_nav_link", "home_nav_label",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
+  "nav_layout",
   "nav_sticky", "nav_background_opacity", "nav_height", "nav_logo_height",
   "nav_show_border", "nav_width",
   "nav_show_cta", "nav_cta_label", "nav_cta_target", "nav_cta_type", "nav_cta_style",

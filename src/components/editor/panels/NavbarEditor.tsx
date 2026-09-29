@@ -11,6 +11,13 @@
  * navbar-specific knobs, it doesn't relocate those.
  */
 import { useTranslation } from "react-i18next";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
@@ -40,6 +47,23 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
     <div className="space-y-4">
       {/* ── Layout & sizing ─────────────────────────────────────────────── */}
       <PanelEyebrow>{t("Layout & sizing")}</PanelEyebrow>
+
+      <FieldRow label={t("Layout")} htmlFor="nav_layout">
+        <Select
+          value={page.nav_layout ?? "left"}
+          onValueChange={(v) => { up({ nav_layout: v as Page["nav_layout"] }); }}
+        >
+          <SelectTrigger id="nav_layout">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="left">{t("Logo left, links right")}</SelectItem>
+            <SelectItem value="centered">{t("Logo left, links centered")}</SelectItem>
+            <SelectItem value="split">{t("Logo centered, links split")}</SelectItem>
+            <SelectItem value="stacked">{t("Logo stacked on top of links")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FieldRow>
 
       <ChromeSwitchRow
         label={t("Sticky navbar")}
