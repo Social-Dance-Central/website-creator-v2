@@ -35,19 +35,14 @@ function getSupabaseServiceClient() {
 // it as transient and requeues rather than dead-lettering.
 const DATA_PLANE_TIMEOUT_MS = 30_000;
 
-// The full-page assembly RPC (get_full_page_service → _build_full_page) is by far
-// the heaviest read in this job: for large media-heavy / bilingual sites it
-// aggregates every section + translation + blog row into one JSONB blob and can
-// exceed the 30s ceiling above. When it does, the AbortSignal fires, supabase-js
-// surfaces it as a plain (retryable) Error, and pg-boss burns all 3 retries before
-// dead-lettering — the user then sees "Publishing failed after automatic retries"
-// for what is really just a slow assembly (Sentry 150140134). Give ONLY that call
-// a larger budget; the cheap calls (job-row fetch, authz, blog select) stay at 30s.
-// The DB side is pinned to a slightly-lower statement_timeout (migration
-// 20260929000000_full_page_assembly_statement_timeout.sql) so a genuinely runaway
-// assembly fails fast/clean instead of hanging to this deadline. Still far below
-// pg-boss's 3600s expireInSeconds, so it cannot trigger a second concurrent run.
-const PAGE_ASSEMBLY_TIMEOUT_MS = 120_000;
+// The full-page assembly (get_full_page_service) is heavier than the small
+// job-row/authz/blog reads above, and export is a background job (pg-boss
+// expireInSeconds is 3600s), so it gets a longer ceiling. The RPC itself carries a
+// server-side statement_timeout of 85s (see
+// 20260929000000_full_page_service_skip_blog.sql) — kept just under this — so a
+// genuinely slow assembly returns a clean server error before this AbortSignal
+// fires, rather than orphaning a query on the DB.
+const PAGE_ASSEMBLY_TIMEOUT_MS = 90_000;
 
 // ── Media handling ────────────────────────────────────────────────────────────
 // The R2/media single source of truth lives in webapp-generator.ts

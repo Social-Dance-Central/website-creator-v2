@@ -6,7 +6,7 @@
   "path": "server/shared/pg-boss-lifecycle.ts",
   "purpose": "Provide pure pg-boss lifecycle helpers shared by the worker and web service: classify transient DB/pooler errors, compute jittered backoff, release a PgBoss instance's pool in any state, and run a bounded connect-with-retry loop.",
   "confidence": "verified",
-  "reviewed_hash": "59c179d6d461",
+  "reviewed_hash": "815da2396989",
   "symbols": {
     "backoffDelayMs": {
       "purpose": "Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" blast_radius="high" current_hash="59c179d6d461" review_status="verified">
+<file_context path="server/shared/pg-boss-lifecycle.ts" language="ts" blast_radius="high" current_hash="815da2396989" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isTransientDbError (exported) — True when the error (or its cause chain, ≤5 deep) matches a transient connection/capacity pattern by message regex (incl. Supavisor 'max clients reached') or SQLSTATE/syscall code; false for auth/unknown errors and non-objects. [verified]
+- [fn] createTransientErrorRateLimiter (exported) — Sliding-window counter that decides when a stream of transient DB errors has become a SUSTAINED problem worth surfacing. [docstring]
 - [fn] backoffDelayMs (exported) — Equal-jitter exponential backoff: floor(cap × (0.5 + 0.5·random)) with cap = min(maxDelayMs, baseDelayMs·2^(attempt−1)); never 0 so a retry cannot instantly re-hit the pooler. [verified]
 - [fn] withDeadline — Race a promise against an unref'd timer; rejects with a labelled Error on timeout. Used to bound pg-boss stop()/pool.end(), which have no bounds of their own. [verified]
 - [fn] releasePgBoss (exported) — Never-throwing, never-hanging pool release: stop({graceful:false}) for a started instance, then getDb().close() when db.opened is true (a failed start() leaves stop() a no-op); each step bounded by RELEASE_STEP_TIMEOUT_MS (2 s) via withDeadline; errors/timeouts go to the optional log callback. [verified]
@@ -73,11 +74,13 @@ Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is 
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
+- <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/export-local.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/services/job-queue.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
+- <- server/worker/services/job-status.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -565,7 +565,7 @@ describe("handleGenerateExport: data-plane timeout wiring", () => {
   });
 
   // The full-page assembly RPC gets a larger budget (PAGE_ASSEMBLY_TIMEOUT_MS,
-  // 120s) than the cheap calls (DATA_PLANE_TIMEOUT_MS, 30s), so a genuinely large
+  // 90s) than the cheap calls (DATA_PLANE_TIMEOUT_MS, 30s), so a genuinely large
   // site no longer aborts at 30s → burns 3 retries → dead-letters (Sentry
   // 150140134). AbortSignal is opaque, so assert the durations passed to
   // AbortSignal.timeout rather than inspecting the signals.
@@ -579,10 +579,10 @@ describe("handleGenerateExport: data-plane timeout wiring", () => {
       await handleGenerateExport("job-assembly-timeout");
 
       const durations = timeoutSpy.mock.calls.map((c) => c[0]);
-      // The heavy assembly call → 120s; the cheap calls → 30s.
-      expect(durations).toContain(120_000);
+      // The heavy assembly call → 90s; the cheap calls → 30s.
+      expect(durations).toContain(90_000);
       expect(durations).toContain(30_000);
-      expect(durations.filter((d) => d === 120_000)).toHaveLength(1);
+      expect(durations.filter((d) => d === 90_000)).toHaveLength(1);
     } finally {
       timeoutSpy.mockRestore();
     }
