@@ -74,6 +74,61 @@ export function isTransientDbError(err: unknown, depth = 0): boolean {
   return isTransientDbError(cause, depth + 1);
 }
 
+export interface TransientErrorRateLimiterOptions {
+  /** Trailing window over which transient errors are counted. Default 5 min. */
+  windowMs?: number;
+  /** Escalate once the window count reaches this many. Default 10. */
+  threshold?: number;
+  /** Injectable clock for tests. */
+  now?: () => number;
+}
+
+export interface TransientErrorRateLimiter {
+  /**
+   * Record one transient error at `now()`. Returns the number of transient
+   * errors within the trailing `windowMs` and whether this one should
+   * ESCALATE (the window count reached `threshold`). Escalation is
+   * edge-triggered: it clears the window when it fires, so a sustained burst
+   * escalates ONCE rather than on every subsequent error.
+   */
+  record: () => { escalate: boolean; count: number };
+}
+
+/**
+ * Sliding-window counter that decides when a stream of transient DB errors has
+ * become a SUSTAINED problem worth surfacing.
+ *
+ * A lone connect-timeout blip from the session pooler is self-recovering noise
+ * (pg-boss retries on its next poll/maintenance sweep), but a genuine pooler
+ * exhaustion produces a rapid burst. Callers log every transient error at warn
+ * level and escalate to Sentry only when `record()` returns `escalate: true`,
+ * so the routine blip stays quiet while a real regression still pages. Pure +
+ * injectable clock so it is unit-testable, matching the rest of this module.
+ */
+export function createTransientErrorRateLimiter(
+  opts: TransientErrorRateLimiterOptions = {},
+): TransientErrorRateLimiter {
+  const windowMs = opts.windowMs ?? 300_000;
+  const threshold = opts.threshold ?? 10;
+  const now = opts.now ?? Date.now;
+  let timestamps: number[] = [];
+  return {
+    record() {
+      const t = now();
+      const cutoff = t - windowMs;
+      timestamps = timestamps.filter((ts) => ts > cutoff);
+      timestamps.push(t);
+      const count = timestamps.length;
+      if (count >= threshold) {
+        // Edge-trigger: clear so the next escalation needs a fresh burst.
+        timestamps = [];
+        return { escalate: true, count };
+      }
+      return { escalate: false, count };
+    },
+  };
+}
+
 export interface BackoffPolicy {
   /** Delay ceiling for attempt 1 (doubles per attempt, capped at maxDelayMs). */
   baseDelayMs: number;

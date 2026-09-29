@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
-import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
+import { connectWithRetry, createTransientErrorRateLimiter, isTransientDbError, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
 import { isNonRetryableJobError } from "../shared/job-errors.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
@@ -162,6 +162,15 @@ if (!envResult.success) {
 
   const logRelease = (err: unknown, msg: string) => { getLogger().warn({ err }, msg); };
 
+  // A lone transient pg-boss error (e.g. the maintenance sweep failing to check
+  // out one of the 2 pool clients within connectionTimeoutMillis when the
+  // session pooler is momentarily saturated) is self-recovering noise — pg-boss
+  // retries on its next poll/sweep. We log it at warn + a Sentry breadcrumb but
+  // only escalate to captureException when such errors become SUSTAINED, so a
+  // genuine pooler-exhaustion regression still pages while the routine blip
+  // stops flooding Sentry. Shared across reconnects (module-scope).
+  const transientPgBossErrors = createTransientErrorRateLimiter();
+
   /**
    * Build a FRESH pg-boss instance. One instance owns one pg.Pool, and an
    * instance whose start() failed is unusable forever (pg-boss leaves it in a
@@ -196,9 +205,40 @@ if (!envResult.success) {
       // future worker-side send at a 10-minute expiry. The real policy lives on
       // the queue rows and in the send options (server/shared/queue-policy.ts).
       archiveCompletedAfterSeconds: 86400,
+      // Run pg-boss's supervise/maintenance sweep every 10 min instead of the
+      // 120 s default: 5× fewer checkouts on the 2-client pool, so far less
+      // chance a sweep collides with a transient pooler blip. This changes the
+      // CADENCE at which expire/archive/drop run — the retention WINDOWS are
+      // still governed by archiveCompletedAfterSeconds + the queue policy
+      // (server/shared/queue-policy.ts), but enforcement is now coarser: a
+      // silently-dead active job is expired/requeued on ≤10 min granularity
+      // instead of ≤2 min (worst-case recovery ~25 min vs ~17 min at the
+      // default 15-min expireInSeconds). Acceptable for export/publish/
+      // transcode jobs; revisit if a queue needs tighter stuck-job recovery.
+      maintenanceIntervalSeconds: 600,
     };
     const boss = new PgBossCtor(options);
     boss.on("error", (error) => {
+      if (isTransientDbError(error)) {
+        const detail =
+          error instanceof Error ? error.message
+          : typeof error === "string" ? error
+          : "non-Error pg-boss error";
+        Sentry.addBreadcrumb({
+          category: "pg-boss",
+          level: "warning",
+          message: "transient pg-boss error",
+          data: { message: detail },
+        });
+        const { escalate, count } = transientPgBossErrors.record();
+        if (escalate) {
+          getLogger().error({ err: error, count }, "pg-boss transient errors sustained — escalating");
+          Sentry.captureException(error, { tags: { source: "pg-boss", transient: "sustained" } });
+        } else {
+          getLogger().warn({ err: error }, "transient pg-boss error (self-recovering)");
+        }
+        return;
+      }
       getLogger().error({ err: error }, "pg-boss error");
       Sentry.captureException(error, { tags: { source: "pg-boss" } });
     });
