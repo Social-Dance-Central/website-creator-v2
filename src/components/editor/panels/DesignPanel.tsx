@@ -103,6 +103,13 @@ function footbarSummary(page: Page): string {
 /** e.g. "Sticky · CTA" — the headline navbar choices at a glance. */
 function navbarSummary(page: Page): string {
   const parts = [page.nav_sticky === false ? i18nextEditor.t("Static") : i18nextEditor.t("Sticky")];
+  const layoutLabel: Record<string, string> = {
+    split: i18nextEditor.t("Split"),
+    centered: i18nextEditor.t("Centered"),
+    stacked: i18nextEditor.t("Stacked"),
+  };
+  const layoutPart = page.nav_layout ? layoutLabel[page.nav_layout] : undefined;
+  if (layoutPart) parts.push(layoutPart);
   if (page.nav_show_cta === true) parts.push(i18nextEditor.t("CTA"));
   if (page.nav_show_progress === false) parts.push(i18nextEditor.t("no progress"));
   return parts.join(" · ");

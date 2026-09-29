@@ -6,10 +6,10 @@
   "path": "src/lib/public/navbar-config.ts",
   "purpose": "Maps a page's flat nav_* personalization fields into the resolved NavbarStyleProps consumed by NavigationHeader; single home for the navbar defaults shared across the three mount sites.",
   "confidence": "verified",
-  "reviewed_hash": "0476ec8d7130",
+  "reviewed_hash": "f7316b90ab95",
   "symbols": {
     "buildNavbarProps": {
-      "purpose": "Resolve nav_* fields (enums→px/weight, blank→unset) into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults.",
+      "purpose": "Resolve nav_* fields (enums→px/weight, blank→unset, nav_layout→navLayout defaulting to \"left\") into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="0476ec8d7130" review_status="verified">
+<file_context path="src/lib/public/navbar-config.ts" language="ts" blast_radius="medium" current_hash="f7316b90ab95" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +32,7 @@ mount site (PageChrome, Blog, BlogPost) so navbar defaults can't drift between t
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] nonEmpty — A blank/whitespace string counts as "unset" so it falls back cleanly. [docstring]
-- [fn] buildNavbarProps (exported) — Resolve nav_* fields (enums→px/weight, blank→unset) into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults. [verified]
+- [fn] buildNavbarProps (exported) — Resolve nav_* fields (enums→px/weight, blank→unset, nav_layout→navLayout defaulting to "left") into NavbarStyleProps; accepts a nullable page and returns the pre-personalization defaults. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,6 +82,7 @@ mount site (PageChrome, Blog, BlogPost) so navbar defaults can't drift between t
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx
+- src/lib/public/__tests__/navbar-config.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

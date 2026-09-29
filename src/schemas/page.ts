@@ -285,6 +285,10 @@ export const pageSchema = z.object({
   // hex fields here are navbar-only extras (hover / CTA / progress) kept out of the
   // registry to stay purely additive.
   // Layout & sizing
+  // Desktop arrangement of logo / links / CTA. Defaults to "left" (logo left,
+  // links + CTA right) in buildNavbarProps so unset pages render as before.
+  // Mobile always collapses to the logo-left + hamburger row regardless of this.
+  nav_layout: z.enum(["left", "split", "centered", "stacked"]).optional(),
   nav_sticky: z.boolean().optional(),
   nav_background_opacity: z.number().min(0).max(100).optional(),
   nav_height: z.enum(["compact", "normal", "tall"]).optional(),

@@ -16,6 +16,11 @@ import type { Page } from "@/types";
 
 /** Resolved, render-ready navbar style props (all concrete — no enums/strings). */
 export interface NavbarStyleProps {
+  /**
+   * Desktop arrangement of logo / links / CTA. Mobile is unaffected (always the
+   * logo-left + hamburger row). "left" reproduces the pre-personalisation navbar.
+   */
+  navLayout?: "left" | "split" | "centered" | "stacked";
   /** Sticky-to-top vs. static in the document flow. */
   navSticky?: boolean;
   /** Background alpha 0–100 applied over the nav background colour. */
@@ -78,6 +83,7 @@ function nonEmpty(v: string | undefined): string | undefined {
  */
 export function buildNavbarProps(page: Page | null | undefined): NavbarStyleProps {
   return {
+    navLayout: page?.nav_layout ?? "left",
     navSticky: page?.nav_sticky !== false,
     navBackgroundOpacity: page?.nav_background_opacity ?? 90,
     navHeight: HEIGHT_PX[page?.nav_height ?? "normal"] ?? 64,

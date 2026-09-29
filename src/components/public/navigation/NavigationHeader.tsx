@@ -121,6 +121,7 @@ export function NavigationHeader({
   languageSwitcherBgColor,
   // Navbar personalisation — defaults reproduce the pre-personalisation look, so
   // callers that don't spread buildNavbarProps() still get today's navbar.
+  navLayout = "left",
   navSticky = true,
   navBackgroundOpacity = 90,
   navHeight = 64,
@@ -551,6 +552,119 @@ export function NavigationHeader({
       />
     ) : null;
 
+  // Logo (shared by the desktop bar and the constant mobile bar). Inner image /
+  // fallback is identical; only the click behaviour differs in preview.
+  const logoInner = logo ? (
+    <img
+      src={cdnImage(logo, { width: 400, profile: "nearLossless" })}
+      alt={logoAlt ?? "Logo"}
+      decoding="async"
+      onError={handleImgVariantError(logo)}
+      className="w-auto object-contain"
+      style={{ height: `${String(navLogoHeight)}px` }}
+    />
+  ) : (
+    <span className="text-xl font-bold">Logo</span>
+  );
+  const logoNode =
+    isPreview && onPreviewNavigate ? (
+      <button
+        onClick={() => {
+          onPreviewNavigate(null);
+          requestAnimationFrame(() => { requestAnimationFrame(() => { scrollToTop(); }); });
+        }}
+        className="flex-shrink-0"
+      >
+        {logoInner}
+      </button>
+    ) : (
+      <Link
+        to="/"
+        className="flex-shrink-0"
+        onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+          if (window.location.pathname === "/") {
+            e.preventDefault();
+            scrollToTop();
+          }
+        }}
+      >
+        {logoInner}
+      </Link>
+    );
+
+  // Nav links wrapped in the data-nav-links scope — REQUIRED so the optional
+  // hover-colour <style> (which targets `[data-nav-links] a`) can't recolour the
+  // CTA / language switcher.
+  const renderLinksGroup = (items: NavItem[], className = "flex items-center gap-4") => (
+    <div data-nav-links className={className}>
+      {items.map((item) => renderDesktopNavItem(item))}
+    </div>
+  );
+  const trailingNode = (
+    <>
+      {langSwitcherNode}
+      {ctaNode}
+    </>
+  );
+
+  // Desktop bar (hidden on mobile), arranged by navLayout. The mobile bar below is
+  // constant across every layout: logo left, hamburger right.
+  const barHeightStyle = { height: `${String(navHeight)}px` };
+  let desktopBar: React.ReactNode;
+  if (navLayout === "stacked") {
+    // Logo on top, centred links on a second row. Auto height (min = navHeight) so
+    // the two rows are never clipped.
+    desktopBar = (
+      <div
+        className="hidden md:flex flex-col items-center justify-center gap-2 py-3"
+        style={{ minHeight: `${String(navHeight)}px` }}
+      >
+        {logoNode}
+        <div className="flex items-center gap-4">
+          {renderLinksGroup(navItems)}
+          {trailingNode}
+        </div>
+      </div>
+    );
+  } else if (navLayout === "centered") {
+    // Logo left, links centred, trailing (CTA / language) right.
+    desktopBar = (
+      <div className="hidden md:flex items-center justify-between" style={barHeightStyle}>
+        {logoNode}
+        <div className="flex flex-1 items-center justify-center">
+          {renderLinksGroup(navItems)}
+        </div>
+        <div className="flex items-center gap-4">{trailingNode}</div>
+      </div>
+    );
+  } else if (navLayout === "split") {
+    // Logo centred, links split evenly to its left and right; trailing on the far right.
+    const mid = Math.ceil(navItems.length / 2);
+    const leftItems = navItems.slice(0, mid);
+    const rightItems = navItems.slice(mid);
+    desktopBar = (
+      <div className="hidden md:flex items-center justify-between" style={barHeightStyle}>
+        {renderLinksGroup(leftItems, "flex flex-1 items-center gap-4")}
+        {logoNode}
+        <div className="flex flex-1 items-center justify-end gap-4">
+          {renderLinksGroup(rightItems)}
+          {trailingNode}
+        </div>
+      </div>
+    );
+  } else {
+    // "left" (default) — logo left, links + CTA right (the pre-personalisation navbar).
+    desktopBar = (
+      <div className="hidden md:flex items-center justify-between" style={barHeightStyle}>
+        {logoNode}
+        <div className="flex items-center gap-4">
+          {renderLinksGroup(navItems)}
+          {trailingNode}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <nav
       ref={navRef}
@@ -571,53 +685,12 @@ export function NavigationHeader({
         <style>{`[data-nav-scope="${hoverScopeId}"] [data-nav-links] a:hover,[data-nav-scope="${hoverScopeId}"] [data-nav-links] button:hover{color:${navLinkHoverColor} !important;opacity:1 !important}`}</style>
       )}
       <div className={navFullWidth ? "px-4" : "container mx-auto px-4"}>
-        <div className="flex items-center justify-between" style={{ height: `${String(navHeight)}px` }}>
-          {/* Logo */}
-          {isPreview && onPreviewNavigate ? (
-            <button
-              onClick={() => {
-                onPreviewNavigate(null);
-                requestAnimationFrame(() => { requestAnimationFrame(() => { scrollToTop(); }); });
-              }}
-              className="flex-shrink-0"
-            >
-              {logo ? (
-                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="w-auto object-contain" style={{ height: `${String(navLogoHeight)}px` }} />
-              ) : (
-                <span className="text-xl font-bold">Logo</span>
-              )}
-            </button>
-          ) : (
-            <Link
-              to="/"
-              className="flex-shrink-0"
-              onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                if (window.location.pathname === "/") {
-                  e.preventDefault();
-                  scrollToTop();
-                }
-              }}
-            >
-              {logo ? (
-                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="w-auto object-contain" style={{ height: `${String(navLogoHeight)}px` }} />
-              ) : (
-                <span className="text-xl font-bold">Logo</span>
-              )}
-            </Link>
-          )}
+        {desktopBar}
 
-          {/* Desktop menu. data-nav-links wraps ONLY the nav links so the custom
-              hover-colour rule can't recolour the CTA / language switcher. */}
-          <div className="hidden md:flex items-center gap-4">
-            <div data-nav-links className="flex items-center gap-4">
-              {navItems.map((item) => renderDesktopNavItem(item))}
-            </div>
-            {langSwitcherNode}
-            {ctaNode}
-          </div>
-
-          {/* Mobile controls */}
-          <div className="md:hidden flex items-center gap-2">
+        {/* Mobile bar — constant across layouts: logo left, hamburger right. */}
+        <div className="flex md:hidden items-center justify-between" style={barHeightStyle}>
+          {logoNode}
+          <div className="flex items-center gap-2">
             {ctaNode}
             {langSwitcherNode}
             <Button

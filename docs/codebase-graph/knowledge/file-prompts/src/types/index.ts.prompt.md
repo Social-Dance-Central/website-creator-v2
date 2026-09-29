@@ -202,6 +202,7 @@
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/navbar-config.test.ts
 - src/lib/public/__tests__/page-h1.test.ts
 - src/lib/public/__tests__/route-head.test.ts
 - src/lib/public/__tests__/schema-org.test.ts

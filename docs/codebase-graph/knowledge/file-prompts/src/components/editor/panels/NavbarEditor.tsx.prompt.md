@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/NavbarEditor.tsx",
   "purpose": "Branding→Navbar sub-editor: writes the flat nav_* personalization fields (layout/sizing, CTA button, link typography, colours) to the page via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "3d4caba17d67",
+  "reviewed_hash": "78537c25eed4",
   "symbols": {
     "NavbarEditor": {
       "purpose": "The Navbar PanelGroup body — renders every nav_* control grouped under PanelEyebrow headings and commits each change through storeApi.getState().updatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="3d4caba17d67" review_status="verified">
+<file_context path="src/components/editor/panels/NavbarEditor.tsx" language="tsx" blast_radius="medium" current_hash="78537c25eed4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,11 @@ resolves these fields into concrete style props.
 - -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
@@ -55,6 +60,7 @@ resolves these fields into concrete style props.
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/components/ui/select.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
