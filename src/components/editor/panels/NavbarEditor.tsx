@@ -105,11 +105,11 @@ export function NavbarEditor({ page, storeApi }: NavbarEditorProps) {
       </FieldRow>
 
       <ChromeSlider
-        label={t("Logo height")}
+        label={t("Logo size")}
         value={page.nav_logo_height ?? 40}
         onChange={(v) => { up({ nav_logo_height: v }); }}
         min={16}
-        max={96}
+        max={128}
         step={2}
         unit="px"
       />
