@@ -6,10 +6,10 @@
   "path": "src/install-lock-rejection-suppressor.ts",
   "purpose": "Suppress the benign Supabase auth Web Locks 'steal' AbortError; exports the shared patterns, a narrow predicate, and an idempotent unhandledrejection suppressor.",
   "confidence": "verified",
-  "reviewed_hash": "0a5d957c8b0b",
+  "reviewed_hash": "b9f56df7ebe2",
   "symbols": {
     "BENIGN_LOCK_ERROR_PATTERNS": {
-      "purpose": "Single source of truth: tight regexes for the benign auth lock-contention rejection family (native steal AbortError + auth-js NavigatorLockAcquireTimeout/null-lock). Reused by sentry.client.ts ignoreErrors.",
+      "purpose": "Single source of truth: tight regexes for the benign auth lock-contention rejection family (native steal AbortError + 'stolen'/'stole it' variants + auth-js NavigatorLockAcquireTimeoutError type/message + null-lock). Reused by sentry.client.ts ignoreErrors.",
       "confidence": "verified"
     },
     "installLockRejectionSuppressor": {
@@ -17,11 +17,11 @@
       "confidence": "verified"
     },
     "isBenignLockRejection": {
-      "purpose": "True only when the reason's message matches BENIGN_LOCK_ERROR_PATTERNS; deliberately narrow so genuine AbortErrors are not suppressed.",
+      "purpose": "True only when the reason text matches BENIGN_LOCK_ERROR_PATTERNS; deliberately narrow so genuine AbortErrors are not suppressed.",
       "confidence": "verified"
     },
-    "reasonMessage": {
-      "purpose": "Extract a comparable message string from an unknown rejection reason (string / Error / DOMException / object with message).",
+    "reasonText": {
+      "purpose": "Build a comparable string from an unknown rejection reason; for Errors returns '<name>: <message>' so patterns can match message text or error type.",
       "confidence": "verified"
     }
   },
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/install-lock-rejection-suppressor.ts" language="ts" blast_radius="medium" current_hash="0a5d957c8b0b" review_status="verified">
+<file_context path="src/install-lock-rejection-suppressor.ts" language="ts" blast_radius="medium" current_hash="b9f56df7ebe2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,8 +41,8 @@ Editor-only noise suppression for a well-known @supabase/auth-js artifact. Its i
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] reasonMessage — Extract a comparable message string from an unknown rejection reason (string / Error / DOMException / object with message). [verified]
-- [fn] isBenignLockRejection (exported) — True only when the reason's message matches BENIGN_LOCK_ERROR_PATTERNS; deliberately narrow so genuine AbortErrors are not suppressed. [verified]
+- [fn] reasonText — Build a comparable string from an unknown rejection reason; for Errors returns '<name>: <message>' so patterns can match message text or error type. [verified]
+- [fn] isBenignLockRejection (exported) — True only when the reason text matches BENIGN_LOCK_ERROR_PATTERNS; deliberately narrow so genuine AbortErrors are not suppressed. [verified]
 - [fn] installLockRejectionSuppressor (exported) — Idempotent; adds a window 'unhandledrejection' listener that preventDefault()s only benign lock rejections to kill their console noise. [verified]
 <!-- AUTO:END owns -->
 </owns>

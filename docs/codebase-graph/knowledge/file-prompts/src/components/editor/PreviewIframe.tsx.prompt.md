@@ -6,7 +6,7 @@
   "path": "src/components/editor/PreviewIframe.tsx",
   "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
   "confidence": "verified",
-  "reviewed_hash": "bf9c32f1daf8",
+  "reviewed_hash": "5cbd08b3f0d3",
   "symbols": {
     "IframePortal": {
       "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="bf9c32f1daf8" review_status="verified">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="5cbd08b3f0d3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,6 +80,8 @@
 - IS_JSDOM guard (module-level, used in PreviewIframe at line ~160): in JSDOM test environments, renders a plain div instead of the iframe so tests can assert on content without dealing with iframe DOM lifecycle.
 - syncHead uses a keyed deduplication scheme (CLONE_MARKER attribute) to avoid duplicating style nodes across re-renders.
 - IframePortal is wrapped in `/* v8 ignore start/stop */`: vitest's jsdom VM always reports a jsdom UA, so the portal branch can never execute under coverage — keep the pragma when editing, and keep syncHead/keyForNode OUTSIDE the ignored range.
+- LOAD-BEARING: the iframe uses `srcDoc` (a minimal same-origin document), NOT `src="about:blank"`. A srcDoc document inherits the editor's real URL as its referrer, so nested third-party embeds (e.g. VideoSection's youtube-nocookie iframe with referrerPolicy="strict-origin-when-cross-origin") send a usable Referer and render in preview as they do on the exported site. Reverting to about:blank reintroduces YouTube "Error 153" (blank embeds in preview only).
+- LOAD-BEARING: setIframeRef mounts the portal on the iframe `load` event (listener left attached, no { once }), because the srcDoc navigation discards the transient initial document body. Mounting eagerly into the pre-parse body (the old about:blank behaviour) leaves the portal attached to a replaced document → the whole preview renders blank.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -88,7 +90,7 @@
 - lines 140-150: createPortal call — the portal target is iframe body; if mountNode becomes stale (iframe remounted) while the portal still exists, React will throw. The callback ref pattern (setIframeRef) mitigates this by resetting mountNode to null on unmount.
 - lines 120-132: MutationObserver — observes document.head with subtree+characterData; high-frequency style changes (e.g., Tailwind JIT) will trigger many syncHead calls. Currently acceptable but could become a perf issue with large style sheets.
 - lines 32-42: keyForNode — style nodes without an id are keyed by content length + 64-char prefix; if two different style blocks share the same prefix and length, one will be skipped (hash collision risk, low probability in practice).
-- lines 96-118: setIframeRef callback — uses a cast to write innerRef.current directly; this bypasses React's ref write protection and is intentional but must not be changed without understanding the dual-ref (internal + external via useImperativeHandle) pattern.
+- setIframeRef callback — uses a cast to write innerRef.current directly; this bypasses React's ref write protection and is intentional but must not be changed without understanding the dual-ref (internal + external via useImperativeHandle) pattern. It also owns the srcDoc load-mount timing (mount on `load`; eager init only when readyState === "complete").
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

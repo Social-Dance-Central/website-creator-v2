@@ -29,21 +29,32 @@
 /**
  * Tight patterns for the benign Supabase auth lock-contention rejections. Kept
  * narrow so genuine `AbortError`s (e.g. a fetch "The user aborted a request.")
- * are never suppressed.
- * - native Web Locks steal rejection (DOMException AbortError)
- * - auth-js `NavigatorLockAcquireTimeoutError` (`ifAvailable` immediate failure)
- * - auth-js null-lock path
+ * are never suppressed. Matched against a `"<name>: <message>"` haystack (see
+ * `reasonText`), so a pattern can target either the message text or the error
+ * type. Covers every variant seen across browsers / auth-js versions:
+ * - native Web Locks steal rejection (DOMException AbortError) — the "steal
+ *   option" wording and the older "Lock was stolen by another request" wording
+ * - auth-js `NavigatorLockAcquireTimeoutError` (message + type)
+ * - auth-js `ifAvailable` immediate-failure and null-lock paths
  */
 export const BENIGN_LOCK_ERROR_PATTERNS: RegExp[] = [
   /Lock broken by another request with the 'steal' option/,
+  /Lock was stolen by another request/,
+  /another request stole it/,
+  /NavigatorLockAcquireTimeoutError/,
   /Acquiring an exclusive Navigator ?LockManager lock .* immediately failed/,
   /Navigator ?LockManager returned a null lock/,
 ];
 
-/** Extract a comparable message string from an unknown rejection reason. */
-function reasonMessage(reason: unknown): string {
+/**
+ * Build a comparable string from an unknown rejection reason. For `Error`s
+ * (including `DOMException`) it returns `"<name>: <message>"` — mirroring how
+ * Sentry composes `ignoreErrors` haystacks — so a pattern can match either the
+ * message text or the error type (e.g. `NavigatorLockAcquireTimeoutError`).
+ */
+function reasonText(reason: unknown): string {
   if (typeof reason === "string") return reason;
-  if (reason instanceof Error) return reason.message; // DOMException is an Error subclass
+  if (reason instanceof Error) return `${reason.name}: ${reason.message}`; // DOMException is an Error subclass
   if (reason && typeof reason === "object" && "message" in reason) {
     return String((reason as { message: unknown }).message);
   }
@@ -52,9 +63,9 @@ function reasonMessage(reason: unknown): string {
 
 /** True only for the benign Supabase auth lock-contention rejection family. */
 export function isBenignLockRejection(reason: unknown): boolean {
-  const message = reasonMessage(reason);
-  if (!message) return false;
-  return BENIGN_LOCK_ERROR_PATTERNS.some((pattern) => pattern.test(message));
+  const text = reasonText(reason);
+  if (!text) return false;
+  return BENIGN_LOCK_ERROR_PATTERNS.some((pattern) => pattern.test(text));
 }
 
 let installed = false;

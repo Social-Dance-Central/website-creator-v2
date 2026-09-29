@@ -19,7 +19,7 @@ import { queueRowPolicy, deadLetterQueueRowPolicy } from "../../shared/queue-pol
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
-const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueueMock, pgBossSendMock, pgBossWorkMock, pgBossDbCloseMock } =
+const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueueMock, pgBossSendMock, pgBossWorkMock, pgBossOnMock, pgBossDbCloseMock } =
   vi.hoisted(() => ({
     pgBossStartMock: vi.fn().mockResolvedValue(undefined),
     pgBossStopMock: vi.fn().mockResolvedValue(undefined),
@@ -27,6 +27,8 @@ const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueu
     pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
     pgBossSendMock: vi.fn().mockResolvedValue("queued-job-id"),
     pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
+    // Shared so tests can retrieve the registered "error" listener and drive it.
+    pgBossOnMock: vi.fn(),
     // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
     pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
   }));
@@ -80,7 +82,7 @@ function callHealth(url = "/api/v1/health"): { statusCode: number; body: unknown
 
 vi.mock("pg-boss", () => ({
   default: class PgBossMock {
-    on = vi.fn();
+    on = pgBossOnMock;
     start = pgBossStartMock;
     stop = pgBossStopMock;
     createQueue = pgBossCreateQueueMock;
@@ -94,12 +96,14 @@ vi.mock("pg-boss", () => ({
 // @sentry/node — capture the exception tags so the dead-letter swallow test can
 // assert the DISTINCT source tag. initSentry no-ops without a DSN, so init is
 // never called here; only captureException/flush are exercised.
-const { sentryCaptureExceptionMock } = vi.hoisted(() => ({
+const { sentryCaptureExceptionMock, sentryAddBreadcrumbMock } = vi.hoisted(() => ({
   sentryCaptureExceptionMock: vi.fn(),
+  sentryAddBreadcrumbMock: vi.fn(),
 }));
 vi.mock("@sentry/node", () => ({
   init: vi.fn(),
   captureException: sentryCaptureExceptionMock,
+  addBreadcrumb: sentryAddBreadcrumbMock,
   flush: vi.fn().mockResolvedValue(true),
 }));
 
@@ -400,6 +404,53 @@ describe("worker/index: full mode (valid env)", () => {
       expect.objectContaining({
         tags: expect.objectContaining({ source: "dead-letter-status-update-failed" }),
       }),
+    );
+  });
+
+  // The boss.on("error") handler classifies transient pooler blips (e.g. the
+  // maintenance sweep's "timeout exceeded when trying to connect") as
+  // self-recovering noise: warn + breadcrumb, no Sentry error — unless they
+  // become sustained. Real errors keep the generic captureException path.
+  function getBossErrorHandler(): (error: unknown) => void {
+    const call = pgBossOnMock.mock.calls.find((c) => c[0] === "error");
+    if (!call) throw new Error("boss error handler not registered");
+    return call[1] as (error: unknown) => void;
+  }
+
+  it("does not send a lone transient pg-boss error to Sentry, but drops a breadcrumb", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    getBossErrorHandler()(new Error("timeout exceeded when trying to connect"));
+
+    expect(sentryCaptureExceptionMock).not.toHaveBeenCalled();
+    expect(sentryAddBreadcrumbMock).toHaveBeenCalledWith(
+      expect.objectContaining({ category: "pg-boss", level: "warning" }),
+    );
+  });
+
+  it("captures a non-transient pg-boss error under the generic source tag", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    const err = new Error("boom");
+    getBossErrorHandler()(err);
+
+    expect(sentryCaptureExceptionMock).toHaveBeenCalledWith(err, { tags: { source: "pg-boss" } });
+  });
+
+  it("escalates SUSTAINED transient pg-boss errors to Sentry with a distinct tag", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    const handler = getBossErrorHandler();
+    // Default limiter escalates at 10 within the window.
+    for (let i = 0; i < 10; i++) handler(new Error("timeout exceeded when trying to connect"));
+
+    expect(sentryCaptureExceptionMock).toHaveBeenCalledTimes(1);
+    expect(sentryCaptureExceptionMock).toHaveBeenCalledWith(
+      expect.any(Error),
+      { tags: { source: "pg-boss", transient: "sustained" } },
     );
   });
 

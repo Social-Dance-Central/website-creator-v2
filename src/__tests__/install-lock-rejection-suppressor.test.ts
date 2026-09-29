@@ -4,6 +4,9 @@ import {
 } from "@/install-lock-rejection-suppressor";
 
 const STEAL_MESSAGE = "Lock broken by another request with the 'steal' option.";
+const STOLEN_MESSAGE = "Lock was stolen by another request";
+const STOLE_IT_MESSAGE =
+  "Acquiring an exclusive Navigator LockManager lock \"lock:sb-abc-auth-token\" was aborted because another request stole it";
 const ACQUIRE_TIMEOUT_MESSAGE =
   "Acquiring an exclusive Navigator LockManager lock \"lock:sb-abc-auth-token\" immediately failed";
 const NULL_LOCK_MESSAGE =
@@ -15,11 +18,23 @@ describe("isBenignLockRejection", () => {
   });
 
   it("matches every auth-js lock message in BENIGN_LOCK_ERROR_PATTERNS", () => {
-    for (const message of [STEAL_MESSAGE, ACQUIRE_TIMEOUT_MESSAGE, NULL_LOCK_MESSAGE]) {
+    for (const message of [
+      STEAL_MESSAGE,
+      STOLEN_MESSAGE,
+      STOLE_IT_MESSAGE,
+      ACQUIRE_TIMEOUT_MESSAGE,
+      NULL_LOCK_MESSAGE,
+    ]) {
       expect(isBenignLockRejection(new Error(message))).toBe(true);
     }
-    // Every pattern is exercised by at least one representative message above.
-    expect(BENIGN_LOCK_ERROR_PATTERNS.length).toBe(3);
+    // Six patterns; the sixth (type match) is exercised by the name-based test below.
+    expect(BENIGN_LOCK_ERROR_PATTERNS.length).toBe(6);
+  });
+
+  it("matches NavigatorLockAcquireTimeoutError by error type even without a matching message", () => {
+    const err = new Error("gotrue lock timed out");
+    err.name = "NavigatorLockAcquireTimeoutError";
+    expect(isBenignLockRejection(err)).toBe(true);
   });
 
   it("accepts plain strings as reasons", () => {

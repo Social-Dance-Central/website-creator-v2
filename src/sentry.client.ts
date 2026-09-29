@@ -27,11 +27,14 @@ export function initSentryClient(): void {
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? "0"),
     sendDefaultPii: false,
     initialScope: { tags: { component: "editor" } },
-    // Drop the benign Supabase auth Web Locks "steal" rejections — background
-    // token-refresh lock contention (StrictMode double-mount / multi-tab), not a
-    // real error. Shared with the unhandledrejection suppressor so the two never
-    // drift; needed here independently because Sentry's own global handler fires
-    // regardless of that listener's preventDefault(). See
+    // Drop the benign Supabase auth (navigator.locks) token-refresh contention
+    // rejections. StrictMode double-mount / multiple editor tabs let a newer
+    // context "steal" the auth-token lock from an in-flight one; the stealing
+    // context still completes the refresh, so the user is never signed out — it
+    // is pure noise (Sentry WEBSITECREATOR-WWW-4). BENIGN_LOCK_ERROR_PATTERNS is
+    // the single source of truth, shared with the unhandledrejection suppressor
+    // so the two never drift; needed here independently because Sentry's own
+    // global handler fires regardless of that listener's preventDefault(). See
     // install-lock-rejection-suppressor.ts.
     ignoreErrors: BENIGN_LOCK_ERROR_PATTERNS,
   });
