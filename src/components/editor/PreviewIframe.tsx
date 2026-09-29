@@ -92,7 +92,7 @@ function IframePortal({
         ? "w-[820px]"
         : "w-full";
 
-  // Callback ref — more reliable than onLoad for about:blank iframes.
+  // Callback ref — more reliable than onLoad for programmatically-mounted iframes.
   // We cast innerRef to allow writing since useImperativeHandle already
   // manages the external ref; the internal ref just needs to track the node.
   const setIframeRef = useCallback(
@@ -110,10 +110,19 @@ function IframePortal({
         doc.body.style.minHeight = "100vh";
         setMountNode(doc.body);
       };
-      if (iframe.contentDocument?.body) {
+      // The srcDoc document is parsed via a navigation that throws away the
+      // iframe's initial (pre-parse) document, so we must mount the portal into
+      // the *final* body on load — not the transient initial body. The listener
+      // is left attached (no { once }) so the srcDoc load always re-mounts even
+      // if we also init eagerly below. load fires reliably for srcdoc docs.
+      iframe.addEventListener("load", initDoc);
+      // Cover the race where the srcDoc document is already fully parsed by the
+      // time this ref callback runs (no further load event would arrive).
+      if (
+        iframe.contentDocument?.body &&
+        iframe.contentDocument.readyState === "complete"
+      ) {
         initDoc();
-      } else {
-        iframe.addEventListener("load", initDoc, { once: true });
       }
     },
     [],
@@ -137,7 +146,14 @@ function IframePortal({
       <iframe
         ref={setIframeRef}
         title={t("Page preview")}
-        src="about:blank"
+        // Use srcDoc (a real same-origin document that inherits the editor's
+        // URL) instead of about:blank. about:blank has no document URL, so
+        // nested third-party iframes (e.g. the YouTube embed in VideoSection,
+        // which uses referrerPolicy="strict-origin-when-cross-origin") can't
+        // send a usable Referer and hit YouTube "Error 153". A srcDoc document
+        // inherits the parent origin/URL as its referrer, so embeds render in
+        // preview the same way they do on the exported site.
+        srcDoc="<!doctype html><html><head></head><body></body></html>"
         className={`${widthClass} max-w-full h-full border-0 bg-background mx-auto block`}
       />
       {mountNode &&

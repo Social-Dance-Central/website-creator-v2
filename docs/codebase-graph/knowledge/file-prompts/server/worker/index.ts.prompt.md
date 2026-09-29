@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Run worker queues with retry propagation, dead-letter reporting, and media authorization rechecks.",
   "confidence": "verified",
-  "reviewed_hash": "0131b2d2cfa1",
+  "reviewed_hash": "018084d84fa1",
   "symbols": {
     "job:generate-export": {
       "purpose": "Run generate-export inline (generation + GitHub push in one job, no queued hand-off) at a 1s poll interval; acknowledge permanent failures and rethrow retryable ones.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="0131b2d2cfa1" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" blast_radius="high" current_hash="018084d84fa1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

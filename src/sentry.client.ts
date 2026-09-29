@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/react";
+import { BENIGN_LOCK_ERROR_PATTERNS } from "./install-lock-rejection-suppressor.ts";
 
 /**
  * Editor-only Sentry initializer for the React SPA.
@@ -22,19 +23,22 @@ export function initSentryClient(): void {
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE,
+    // Git short SHA, injected at build time (vite.config.ts define) and shared
+    // with @sentry/vite-plugin's release.name so uploaded sourcemaps match.
+    release: import.meta.env.VITE_SENTRY_RELEASE,
     // Errors-only by default; opt into performance tracing via env, no code change.
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? "0"),
     sendDefaultPii: false,
     initialScope: { tags: { component: "editor" } },
-    // Benign Supabase auth (navigator.locks) token-refresh contention across tabs: opening the
-    // editor in multiple tabs lets a newer context "steal" the auth-token lock from an in-flight
-    // one. The stealing context still completes the refresh, so the user is never signed out. It
-    // fires from auth-js's auto-refresh timer (no app-level catch seam), so the Sentry init is the
-    // only place to drop it. See Sentry WEBSITECREATOR-WWW-4.
-    ignoreErrors: [
-      "Lock was stolen by another request", // raw Web Locks AbortError (older auth-js)
-      /another request stole it/, // auth-js NavigatorLockAcquireTimeoutError message
-      "NavigatorLockAcquireTimeoutError", // also match by exception type
-    ],
+    // Drop the benign Supabase auth (navigator.locks) token-refresh contention
+    // rejections. StrictMode double-mount / multiple editor tabs let a newer
+    // context "steal" the auth-token lock from an in-flight one; the stealing
+    // context still completes the refresh, so the user is never signed out — it
+    // is pure noise (Sentry WEBSITECREATOR-WWW-4). BENIGN_LOCK_ERROR_PATTERNS is
+    // the single source of truth, shared with the unhandledrejection suppressor
+    // so the two never drift; needed here independently because Sentry's own
+    // global handler fires regardless of that listener's preventDefault(). See
+    // install-lock-rejection-suppressor.ts.
+    ignoreErrors: BENIGN_LOCK_ERROR_PATTERNS,
   });
 }
