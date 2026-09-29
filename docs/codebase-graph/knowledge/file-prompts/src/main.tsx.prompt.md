@@ -6,7 +6,7 @@
   "path": "src/main.tsx",
   "purpose": "Vite entry: run the canonical-host guard, then mount the React app root into the DOM under StrictMode wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
   "confidence": "verified",
-  "reviewed_hash": "87f923bdb95e",
+  "reviewed_hash": "355392056a08",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="87f923bdb95e" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" blast_radius="low" current_hash="355392056a08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,10 +31,12 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/App.tsx::App (calls, medium)
+- -> src/install-lock-rejection-suppressor.ts::installLockRejectionSuppressor (calls, medium)
 - -> src/lib/editor/canonical-origin.ts::getEditorCanonicalOrigin (calls, medium)
 - -> src/lib/lazy-with-reload.ts::installChunkReloadListener (calls, medium)
 - -> src/sentry.client.ts::initSentryClient (calls, medium)
 - -> src/App.tsx (imports, medium)
+- -> src/install-lock-rejection-suppressor.ts (imports, medium)
 - -> src/lib/editor/canonical-origin.ts (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
 - -> src/sentry.client.ts (imports, medium)
@@ -62,6 +64,7 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 - `initSentryClient()` (from `./sentry.client`) runs before render; it is a no-op unless `VITE_SENTRY_DSN` is set. `@sentry/react` here is EDITOR-ONLY — this file is the Vite entry and is never collected into exported customer sites. Do not move Sentry init into any export-collected module.
 - The app is wrapped in `<Sentry.ErrorBoundary>` — the only app-wide React error boundary; it both renders a fallback and reports the crash. The pre-existing `PanelErrorBoundary` remains editor-panel-scoped and silent.
 - Calls `installChunkReloadListener()` (from `./lib/lazy-with-reload`) right after Sentry init: registers a `vite:preloadError` listener that reloads once (sessionStorage-cooldown-guarded) when a modulepreload/dynamic import fails on a stale post-deploy chunk, instead of surfacing an unhandled error. Belt-and-suspenders alongside the per-section `lazyWithReload` wrappers.
+- Calls `installLockRejectionSuppressor()` (from `./install-lock-rejection-suppressor`) before mount: `preventDefault()`s the benign Supabase auth Web Locks "steal" `unhandledrejection` (background token-refresh lock contention, aggravated by the StrictMode double-mount here) so it stops polluting the console. The paired Sentry-side filter lives in `sentry.client.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

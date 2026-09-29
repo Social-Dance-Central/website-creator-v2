@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/sentry.client.ts",
-  "purpose": "Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN and no-opping without it; never exported.",
-  "confidence": "heuristic",
-  "reviewed_hash": "cd29fc00415f",
+  "purpose": "Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN and no-opping without it; filters benign auth lock rejections; never exported.",
+  "confidence": "verified",
+  "reviewed_hash": "3f5ec9006ccd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="cd29fc00415f" review_status="verified">
+<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="3f5ec9006ccd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/install-lock-rejection-suppressor.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -49,6 +49,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `ignoreErrors` is set to `BENIGN_LOCK_ERROR_PATTERNS` imported from `./install-lock-rejection-suppressor` — the single source of truth for the benign Supabase auth Web Locks "steal" rejection family. Do not inline a copy here; edit the array in that module so the config and the runtime `unhandledrejection` suppressor never drift. This Sentry-side filter is required independently: Sentry's global handler captures the rejection regardless of that listener's `preventDefault()`.
+- EDITOR-ONLY: this file lives at the src/ root and is never export-collected; `@sentry/react` is absent from the export package manifest. Do not import it from any export-collected module.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
