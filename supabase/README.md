@@ -79,6 +79,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | Function | Owning (latest) migration | Also defined in |
 |---|---|---|
 | `_build_full_page` | `20260601120000_full_page_service_rpc.sql` | — |
+| `_build_full_page_no_blog` | `20260929000000_full_page_service_skip_blog.sql` | — |
 | `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
@@ -86,7 +87,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `deactivate_page_collaboration` | `20260917070000_deactivate_collab_require_match.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
-| `get_full_page_service` | `20260601120000_full_page_service_rpc.sql` | — |
+| `get_full_page_service` | `20260929000000_full_page_service_skip_blog.sql` | `20260601120000` |
 | `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `has_role` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
@@ -116,7 +117,12 @@ Notes:
   so the four-argument form no longer exists.
 - Execute grants are narrowed in `20260910000001_restrict_service_page_rpcs.sql`:
   `_build_full_page` and `get_full_page_service` are `REVOKE ALL` from `PUBLIC` and granted to
-  `service_role` only.
+  `service_role` only. `_build_full_page_no_blog` (`20260929000000`) is locked down the same way.
+- `20260929000000_full_page_service_skip_blog.sql`: `get_full_page_service` now delegates to
+  `_build_full_page_no_blog` (blog-free assembly) and carries `SET statement_timeout = '85s'`.
+  Every service caller (export worker, collab projection/document-persistence) discards
+  `blog_posts`, so the service wrapper returns it as a constant `[]`; the editor RPC
+  `get_full_page` keeps the full `_build_full_page` assembly, including `blog_posts`, unchanged.
 - `20260915130000_authz_definer_execute_hardening.sql` audits every remaining definer grant. Because
   Supabase grants `EXECUTE` on public functions **directly** to `anon`/`authenticated`/`service_role`
   (via `ALTER DEFAULT PRIVILEGES`), `REVOKE ... FROM PUBLIC` alone is a no-op — revokes name the
