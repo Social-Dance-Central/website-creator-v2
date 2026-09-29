@@ -74,11 +74,13 @@ Exists because the Supabase SESSION-mode pooler's client cap (pool_size ~15) is 
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - <- server/worker/index.ts (calls, medium)
+- <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/export-local.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/services/job-queue.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
+- <- server/worker/services/job-status.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -54,14 +54,18 @@ describe("updateJobStatus", () => {
     expect(updateArg).not.toHaveProperty("metadata");
   });
 
-  it("does not throw when supabase returns an error", async () => {
+  it("throws an enriched, cause-naming error when supabase returns an error", async () => {
     createClientMock.mockReturnValue(
       makeSupabaseClient({
         tableResults: { export_jobs: { data: null, error: { message: "x" } } },
       }),
     );
 
-    await expect(updateJobStatus("job-3", "failed")).rejects.toThrow();
+    // The message names the failing transition and the underlying cause so Sentry
+    // groups distinct failure modes instead of one generic issue.
+    await expect(updateJobStatus("job-3", "failed")).rejects.toThrow(
+      /Failed to persist job status \(failed\): x/,
+    );
   });
 
   it("swallows client-construction failures and resolves", async () => {
@@ -91,5 +95,51 @@ describe("updateJobStatus", () => {
 
     await expect(updateJobStatus("job-5", "failed")).rejects.toThrow(/aborted/);
     expect(builder.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+  });
+
+  // A momentary Supabase REST blip (connection reset, capacity, fast 5xx) must be
+  // absorbed in-process so it never propagates and forces pg-boss to re-run the
+  // whole generate job. isTransientDbError matches ECONNRESET, so the write is
+  // retried and the later attempt lands.
+  it("retries a transient status-write failure and succeeds on a later attempt", async () => {
+    const client = makeSupabaseClient();
+    const failBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: "ECONNRESET", message: "socket hang up" },
+    });
+    const okBuilder = makeQueryBuilder({ data: null, error: null });
+    client.from.mockReturnValueOnce(failBuilder).mockReturnValueOnce(okBuilder);
+    createClientMock.mockReturnValue(client);
+
+    await expect(updateJobStatus("job-6", "generating")).resolves.toBeUndefined();
+
+    // Two attempts: the transient failure, then the successful retry.
+    expect(client.from).toHaveBeenCalledTimes(2);
+    expect(failBuilder.update).toHaveBeenCalledTimes(1);
+    expect(okBuilder.update).toHaveBeenCalledTimes(1);
+
+    // A fresh AbortSignal.timeout is built per attempt — a signal is single-use.
+    const sig1 = failBuilder.abortSignal.mock.calls[0]![0] as AbortSignal;
+    const sig2 = okBuilder.abortSignal.mock.calls[0]![0] as AbortSignal;
+    expect(sig1).toBeInstanceOf(AbortSignal);
+    expect(sig2).toBeInstanceOf(AbortSignal);
+    expect(sig1).not.toBe(sig2);
+  });
+
+  // A non-transient failure (e.g. RLS/permission) must fail fast — retrying only
+  // burns the job handler's slot and delays the terminal status.
+  it("does not retry a non-transient status-write failure (fails after one attempt)", async () => {
+    const client = makeSupabaseClient();
+    const builder = makeQueryBuilder({
+      data: null,
+      error: { code: "42501", message: "permission denied for table export_jobs" },
+    });
+    client.from.mockReturnValue(builder);
+    createClientMock.mockReturnValue(client);
+
+    await expect(updateJobStatus("job-7", "failed")).rejects.toThrow(
+      /Failed to persist job status \(failed\): \[42501\] permission denied/,
+    );
+    expect(client.from).toHaveBeenCalledTimes(1);
   });
 });

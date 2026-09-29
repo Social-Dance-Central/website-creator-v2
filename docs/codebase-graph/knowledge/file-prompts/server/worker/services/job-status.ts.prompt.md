@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/job-status.ts",
-  "purpose": "Persist export job state, timestamps, result metadata, and errors with visible failures.",
+  "purpose": "Persist export job state, timestamps, result metadata, and errors with visible, diagnosable failures that retry transient DB blips.",
   "confidence": "verified",
-  "reviewed_hash": "0233e995a64c",
+  "reviewed_hash": "fe037ca74559",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -16,8 +16,12 @@
       "purpose": "Union type: 'queued' | 'generating' | 'generated' | 'pushing' | 'done' | 'failed'",
       "confidence": "verified"
     },
+    "summarizeStatusError": {
+      "purpose": "Render a Supabase/PostgREST error (or any thrown shape) as one compact line — code, message, details, hint — so the thrown Error message names the real cause instead of a generic string, keeping Sentry groups distinct. Mirrors the push path's summarizeGitError.",
+      "confidence": "verified"
+    },
     "updateJobStatus": {
-      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), bounded by a 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open indefinitely; logs the DB error but still rethrows so callers can't falsely believe a status change was persisted.",
+      "purpose": "Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), each attempt bounded by a fresh 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open. Retries only TRANSIENT failures via connectWithRetry + isTransientDbError under a short STATUS_WRITE_BACKOFF budget; throws an enriched (cause-naming) error on non-transient failure or exhaustion and rethrows so callers can't falsely believe a status change was persisted.",
       "confidence": "verified"
     }
   },
@@ -40,7 +44,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="0233e995a64c" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" blast_radius="high" current_hash="fe037ca74559" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,14 +54,17 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getSupabaseServiceClient — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), bounded by a 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open indefinitely; logs the DB error but still rethrows so callers can't falsely believe a status change was persisted. [verified]
+- [fn] summarizeStatusError — Render a Supabase/PostgREST error (or any thrown shape) as one compact line — code, message, details, hint — so the thrown Error message names the real cause instead of a generic string, keeping Sentry groups distinct. Mirrors the push path's summarizeGitError. [verified]
+- [fn] updateJobStatus (exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result), each attempt bounded by a fresh 30s abortSignal (DATA_PLANE_TIMEOUT_MS) so a stalled write can't hold a job handler's pg-boss slot open. Retries only TRANSIENT failures via connectWithRetry + isTransientDbError under a short STATUS_WRITE_BACKOFF budget; throws an enriched (cause-naming) error on non-transient failure or exhaustion and rethrows so callers can't falsely believe a status change was persisted. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts::connectWithRetry (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -88,7 +95,9 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Generating/pushing set start time; done/failed set completion time. Clear stale errors when advancing successfully. Database failures reject instead of falsely acknowledging status changes.
-- The `export_jobs` update chains `.abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))` (30s), the same ceiling used by `server/collab/document-persistence.ts` and `server/worker/jobs/generate-export.ts`'s own data-plane calls, so a stalled write can't hold a caller's pg-boss job slot open indefinitely.
+- The `export_jobs` update chains `.abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS))` (30s), the same ceiling used by `server/collab/document-persistence.ts` and `server/worker/jobs/generate-export.ts`'s own data-plane calls, so a stalled write can't hold a caller's pg-boss job slot open indefinitely. A fresh signal is built per retry attempt (signals are single-use).
+- Only TRANSIENT failures retry, via `connectWithRetry` + `isTransientDbError` (from `server/shared/pg-boss-lifecycle.ts`) under a short local `STATUS_WRITE_BACKOFF` (base 300ms / max 2s / maxElapsed 7s / 4 attempts). Because the elapsed budget is checked before sleeping, a genuine 30s stall fails fast after one attempt while quick blips get 2–3 jittered retries — absorbing momentary Supabase REST failures in-process instead of forcing pg-boss to re-run the whole job.
+- On failure the thrown Error message is enriched via `summarizeStatusError` (status + underlying code/message/details/hint) with the original attached as `cause`, so Sentry groups distinct failure modes and shows the real reason.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

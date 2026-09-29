@@ -1,6 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { getLogger } from "../../shared/logger.js";
+import {
+  connectWithRetry,
+  isTransientDbError,
+  type BackoffPolicy,
+} from "../../shared/pg-boss-lifecycle.js";
 
 // State machine (see generate-export.ts + push-to-github.ts for the transitions):
 //   "queued"     intermediate — waiting to run, or requeued after a transient/retryable error.
@@ -24,6 +29,39 @@ function getSupabaseServiceClient() {
 // handler (and its pg-boss slot) open indefinitely.
 const DATA_PLANE_TIMEOUT_MS = 30_000;
 
+// Short in-process budget for retrying a TRANSIENT status write (a momentary
+// Supabase REST blip: connection reset, capacity, a fast 5xx). Without it, the
+// pre-try "generating" write in generate-export.ts would propagate on a single
+// blip and make pg-boss re-run the whole (expensive) generate job. Because
+// connectWithRetry checks `elapsed + nextDelay > maxElapsedMs` BEFORE sleeping,
+// a genuine 30s stall (one aborted attempt) already exceeds this 7s budget and
+// fails fast after one attempt; only fast failures get 2–3 jittered retries. The
+// ceiling stays well under the job handler's own timeouts so it is safe to hold
+// a pg-boss slot for.
+const STATUS_WRITE_BACKOFF: BackoffPolicy = {
+  baseDelayMs: 300,
+  maxDelayMs: 2_000,
+  maxElapsedMs: 7_000,
+  maxAttempts: 4,
+};
+
+// Render a Supabase/PostgREST error (or any thrown shape) as one compact line so
+// the message Sentry groups on names the real cause — code, message, details,
+// hint — instead of a generic "Failed to persist job status". Mirrors the push
+// path's summarizeGitError diagnosability pattern.
+function summarizeStatusError(error: unknown): string {
+  if (error && typeof error === "object") {
+    const e = error as { code?: unknown; message?: unknown; details?: unknown; hint?: unknown };
+    const parts: string[] = [];
+    if (typeof e.code === "string" && e.code) parts.push(`[${e.code}]`);
+    if (typeof e.message === "string" && e.message) parts.push(e.message);
+    if (typeof e.details === "string" && e.details) parts.push(e.details);
+    if (typeof e.hint === "string" && e.hint) parts.push(`hint: ${e.hint}`);
+    if (parts.length > 0) return parts.join(" ");
+  }
+  return String(error);
+}
+
 export async function updateJobStatus(
   jobId: string,
   status: JobStatus,
@@ -42,15 +80,33 @@ export async function updateJobStatus(
     if (extra?.error !== undefined) update.error_message = extra.error;
     if (extra?.result !== undefined) update.metadata = extra.result;
 
-    const { error } = await supabase
-      .from("export_jobs")
-      .update(update)
-      .eq("id", jobId)
-      .abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS));
+    // Retry only TRANSIENT failures (isTransientDbError walks the cause chain, so
+    // it sees the underlying PostgREST code / socket error even through the
+    // wrapped Error below). connectWithRetry rethrows the ORIGINAL (enriched)
+    // error once retries are exhausted or the failure is non-transient, so the
+    // real cause still reaches the logs and Sentry. A fresh AbortSignal.timeout
+    // is built per attempt — a signal is single-use.
+    await connectWithRetry({
+      policy: STATUS_WRITE_BACKOFF,
+      isRetryable: isTransientDbError,
+      onRetry: ({ attempt, delayMs, err }) => {
+        getLogger().warn({ jobId, status, attempt, delayMs, err }, "job status write retry");
+      },
+      attempt: async () => {
+        const { error } = await supabase
+          .from("export_jobs")
+          .update(update)
+          .eq("id", jobId)
+          .abortSignal(AbortSignal.timeout(DATA_PLANE_TIMEOUT_MS));
 
-    if (error) {
-      throw new Error("Failed to persist job status", { cause: error });
-    }
+        if (error) {
+          throw new Error(
+            `Failed to persist job status (${status}): ${summarizeStatusError(error)}`,
+            { cause: error },
+          );
+        }
+      },
+    });
   } catch (err) {
     getLogger().error({ jobId, err }, "unexpected error updating job");
     throw err;

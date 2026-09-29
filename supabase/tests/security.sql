@@ -60,12 +60,16 @@ INSERT INTO public.sections(id, page_id, type, label) VALUES
 INSERT INTO public.page_collaborators(page_id, user_id, role, accepted_at) VALUES
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'editor', now()),
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000005', 'viewer', now());
+-- Blog post on page-b so the service/editor blog_posts split is observable.
+INSERT INTO public.blog_posts(page_id, slug, title, content, published) VALUES
+  ('20000000-0000-4000-8000-000000000002', 'hello', 'Hello', 'body', true);
 
 DO $$
 DECLARE fn regprocedure;
 BEGIN
   FOREACH fn IN ARRAY ARRAY[
     'public._build_full_page(uuid)'::regprocedure,
+    'public._build_full_page_no_blog(uuid)'::regprocedure,
     'public.get_full_page_service(uuid)'::regprocedure
   ] LOOP
     PERFORM test_support.assert_true(NOT has_function_privilege('anon', fn, 'EXECUTE'), 'anon RPC ACL');
@@ -168,6 +172,14 @@ RESET ROLE;
 SET ROLE service_role;
 SELECT test_support.assert_true(public.get_full_page_service('20000000-0000-4000-8000-000000000002') IS NOT NULL, 'service wrapper still works');
 SELECT test_support.assert_true(public._build_full_page('20000000-0000-4000-8000-000000000002') IS NOT NULL, 'service builder still works');
+-- The service wrapper omits blog_posts (all callers discard them); the editor
+-- builder still assembles them. See 20260929000000_full_page_service_skip_blog.sql.
+SELECT test_support.assert_true(
+  public.get_full_page_service('20000000-0000-4000-8000-000000000002')->'blog_posts' = '[]'::jsonb,
+  'service wrapper omits blog_posts');
+SELECT test_support.assert_true(
+  jsonb_array_length(public._build_full_page('20000000-0000-4000-8000-000000000002')->'blog_posts') = 1,
+  'editor builder still includes blog_posts');
 SELECT test_support.assert_true(
   (SELECT label = 'B original' FROM sections WHERE id = '30000000-0000-4000-8000-000000000002'),
   'foreign section survived every attack unchanged'
