@@ -26,5 +26,15 @@ export function initSentryClient(): void {
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? "0"),
     sendDefaultPii: false,
     initialScope: { tags: { component: "editor" } },
+    // Benign Supabase auth (navigator.locks) token-refresh contention across tabs: opening the
+    // editor in multiple tabs lets a newer context "steal" the auth-token lock from an in-flight
+    // one. The stealing context still completes the refresh, so the user is never signed out. It
+    // fires from auth-js's auto-refresh timer (no app-level catch seam), so the Sentry init is the
+    // only place to drop it. See Sentry WEBSITECREATOR-WWW-4.
+    ignoreErrors: [
+      "Lock was stolen by another request", // raw Web Locks AbortError (older auth-js)
+      /another request stole it/, // auth-js NavigatorLockAcquireTimeoutError message
+      "NavigatorLockAcquireTimeoutError", // also match by exception type
+    ],
   });
 }
