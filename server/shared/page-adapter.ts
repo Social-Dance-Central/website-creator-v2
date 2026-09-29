@@ -174,6 +174,7 @@ export const HERO_CONTENT_FIELDS = [
   "hero_image_mobile", "hero_image_mobile_focal", "hero_video",
   "hero_image_alt", "hero_background_type", "hero_height",
   "show_hero_scroll_indicator", "hero_scroll_icon",
+  "show_hero_section",
   "show_media_card", "show_hero_logo", "show_hero_title", "show_hero_tagline",
   "show_hero_location", "show_hero_dates", "hero_blur", "hero_overlay_opacity",
   "hero_shadow_enabled", "hero_shadow_intensity",
