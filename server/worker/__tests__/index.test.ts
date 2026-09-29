@@ -19,7 +19,7 @@ import { queueRowPolicy, deadLetterQueueRowPolicy } from "../../shared/queue-pol
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
-const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueueMock, pgBossSendMock, pgBossWorkMock, pgBossOnMock, pgBossDbCloseMock } =
+const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueueMock, pgBossSendMock, pgBossWorkMock, pgBossOffWorkMock, pgBossOnMock, pgBossDbCloseMock } =
   vi.hoisted(() => ({
     pgBossStartMock: vi.fn().mockResolvedValue(undefined),
     pgBossStopMock: vi.fn().mockResolvedValue(undefined),
@@ -27,6 +27,8 @@ const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossUpdateQueu
     pgBossUpdateQueueMock: vi.fn().mockResolvedValue(undefined),
     pgBossSendMock: vi.fn().mockResolvedValue("queued-job-id"),
     pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
+    // The circuit breaker calls offWork(name) to pause polling on sustained DB errors.
+    pgBossOffWorkMock: vi.fn().mockResolvedValue(undefined),
     // Shared so tests can retrieve the registered "error" listener and drive it.
     pgBossOnMock: vi.fn(),
     // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
@@ -89,6 +91,7 @@ vi.mock("pg-boss", () => ({
     updateQueue = pgBossUpdateQueueMock;
     send = pgBossSendMock;
     work = pgBossWorkMock;
+    offWork = pgBossOffWorkMock;
     getDb = () => ({ opened: true, close: pgBossDbCloseMock });
   },
 }));
@@ -452,6 +455,68 @@ describe("worker/index: full mode (valid env)", () => {
       expect.any(Error),
       { tags: { source: "pg-boss", transient: "sustained" } },
     );
+  });
+
+  // Circuit breaker: sustained transient errors mean the DB/pooler is down, so
+  // the worker stops polling (offWork) for a cooldown instead of hammering the
+  // recovering database every 1–2s per poller (the connection storm). The
+  // offWork calls are issued synchronously while building the Promise.allSettled
+  // array, so no await is needed to observe them. Fake timers are enabled after
+  // startup so the deferred 30s re-registration timer is discarded on teardown.
+  it("pauses every poller (offWork) when transient errors go sustained", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    vi.useFakeTimers();
+    try {
+      const handler = getBossErrorHandler();
+      for (let i = 0; i < 10; i++) handler(new Error("timeout exceeded when trying to connect"));
+
+      for (const q of ["failed-jobs", "generate-export", "push-to-github", "transcode-video", "generate-image-variants"]) {
+        expect(pgBossOffWorkMock).toHaveBeenCalledWith(q);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("re-registers workers after the pause cooldown (self-healing)", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+    const initialWorkCalls = pgBossWorkMock.mock.calls.length;
+
+    vi.useFakeTimers();
+    try {
+      const handler = getBossErrorHandler();
+      for (let i = 0; i < 10; i++) handler(new Error("timeout exceeded when trying to connect"));
+      // Advance past the 30s pause so the deferred re-registration runs;
+      // advanceTimersByTimeAsync also drains the awaited work() calls.
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(pgBossWorkMock.mock.calls.length).toBeGreaterThan(initialWorkCalls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not pause again while already paused (single-flight)", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(callHealth().statusCode).toBe(200); });
+
+    vi.useFakeTimers();
+    try {
+      const handler = getBossErrorHandler();
+      // First sustained burst pauses.
+      for (let i = 0; i < 10; i++) handler(new Error("timeout exceeded when trying to connect"));
+      const offWorkCallsAfterFirstBurst = pgBossOffWorkMock.mock.calls.length;
+      expect(offWorkCallsAfterFirstBurst).toBeGreaterThan(0);
+
+      // A second burst DURING the pause (before the 30s cooldown) must not issue
+      // another round of offWork.
+      for (let i = 0; i < 10; i++) handler(new Error("timeout exceeded when trying to connect"));
+      expect(pgBossOffWorkMock.mock.calls.length).toBe(offWorkCallsAfterFirstBurst);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("calls boss.stop with graceful:true when SIGTERM handler is triggered", async () => {
