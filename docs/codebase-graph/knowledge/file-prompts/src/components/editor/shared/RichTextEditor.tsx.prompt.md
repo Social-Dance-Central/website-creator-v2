@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color), built from the shared createRichTextExtensions() schema, whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "be3d3555c874",
+  "reviewed_hash": "fc7bb56a7af5",
   "symbols": {
     "RichTextEditor": {
       "purpose": "Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="be3d3555c874" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="fc7bb56a7af5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -98,7 +98,8 @@
 - The editor's `editorProps.attributes.class` must include `rich-text` — this class in `index.css` restores Tailwind v4 Preflight-stripped `ul`/`ol` list markers so bullets in the editor match published output (WYSIWYG contract).
 - `parseOptions: { preserveWhitespace: "full" }` must be set on both `useEditor` and `setContent` calls; removing it silently collapses multi-space runs and newlines on load/reload.
 - `InlineImage` renders sizing via an inline `style` attribute (`max-width: ...`) — not CSS classes — so the markup renders identically in the editor and via public `dangerouslySetInnerHTML` with no external CSS required.
-- `themeTextColor` re-color logic (lines 241–263) only swaps text runs whose stored color equals the OLD theme color; user-picked custom colors are not touched. The effect must guard `from === to` before calling `setColor` so it never clobbers a highlighted selection.
+- `useEditor` MUST pass `shouldRerenderOnTransaction: false`, and every render-time editor read (toolbar `pressed`/`disabled`, current font size / color / image size) MUST come from the single `useEditorState` selector (the `ui` object), NOT direct `editor.isActive(...)`/`editor.can(...)`/`editor.getAttributes(...)` in the render body. This decouples React renders from ProseMirror transactions; without it, a paste (or any transaction burst) amplifies into a `useSyncExternalStore` render storm that throws React "Maximum update depth exceeded" (Sentry 149472109). Direct editor reads are allowed only inside event handlers.
+- `themeTextColor` re-color logic only swaps text runs whose stored color equals the OLD theme color; user-picked custom colors are not touched. The effect must only run when the color actually changed (`oldColor && oldColor !== themeTextColor`), must dispatch the recolor transaction only when `tr.steps.length > 0`, and must guard `from === to` before calling `setColor` so it never clobbers a highlighted selection or dispatches a gratuitous transaction that feeds the render loop.
 - Image uploads in `handleImageUpload` enforce file type (`image/*`) and size (≤5 MB) before calling `uploadImage`; do not remove these guards.
 - The extension set (StarterKit, TextAlign, Link, Underline, TextStyle, Color, FontSize, InlineImage, and `sizeToMaxWidth`) is single-sourced in `createRichTextExtensions()` (src/components/editor/shared/richtext-extensions.ts) — this file no longer builds the ProseMirror schema itself. Any consumer needing the same schema (e.g. a future server-side HTML (de)serializer) should import that factory rather than duplicating extensions here.
 <!-- SEMANTIC:END invariants -->
@@ -106,9 +107,9 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 227–234: the `content` sync `useEffect` compares `content !== editor.getHTML()` to avoid loops. If the serialized HTML differs from the stored value only in attribute ordering, this will thrash on every render. Do not change the comparison to `===` without testing round-trip stability.
-- Lines 241–263: `themeTextColor` effect walks every text node via `doc.descendants` and dispatches a transaction on each theme change. In a large document with many text nodes this is O(n) per prop change — avoid triggering rapid color changes.
-- Lines 284–310: `handleImageUpload` is declared inside the render (not `useCallback`), so it gets a new reference each render; `fileInputRef` is used to avoid stale closure issues. The hidden `<input type="file">` is not reset on `pageId` change — a stale pageId could route to the wrong upload path if the component is reused across pages without unmounting.
+- The reverse-sync `content` `useEffect` pushes the `content` prop into the editor via `setContent(..., false, …)` (emit disabled). It is guarded by `lastEmittedHtmlRef` (the HTML we last emitted through `onChange`) and `lastAppliedContentRef` (the last value we applied), plus a `content !== editor.getHTML()` check, so it never re-applies an echo of our own output or the same value twice — this keeps store→editor idempotent, including for async Yjs remote updates. Do not remove these ref guards or the emit=`false` flag; either would risk reintroducing the render loop.
+- `themeTextColor` effect walks every text node via `doc.descendants` and dispatches a transaction on each real theme change. In a large document with many text nodes this is O(n) per change — avoid triggering rapid color changes.
+- `handleImageUpload` is declared inside the render (not `useCallback`), so it gets a new reference each render; `fileInputRef` is used to avoid stale closure issues. The hidden `<input type="file">` is not reset on `pageId` change — a stale pageId could route to the wrong upload path if the component is reused across pages without unmounting.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

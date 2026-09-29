@@ -6,6 +6,12 @@ interface ImportMetaEnv {
   /** Client performance-tracing sample rate (0–1). Defaults to 0 (errors only). */
   readonly VITE_SENTRY_TRACES_SAMPLE_RATE?: string;
   /**
+   * Git short SHA identifying this build, injected at build time via
+   * vite.config.ts `define`. Shared with @sentry/vite-plugin's
+   * `release.name` so uploaded sourcemaps match the reported release.
+   */
+  readonly VITE_SENTRY_RELEASE?: string;
+  /**
    * Canonical editor origin (e.g. https://websitecreator.socialdancecentral.com).
    * Pins the magic-link auth flow to one host so the per-origin Supabase session
    * is not split across hostnames. Unset in local dev (falls back to
