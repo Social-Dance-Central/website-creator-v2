@@ -49,9 +49,14 @@ export interface BuildSectionBlocksDeps {
   childOverrides?: Partial<Section>;
   /** Collapse the FIRST block's top padding so it sits flush with whatever is
    *  above `<main>` (the navbar). Used by the home page when the main hero is
-   *  hidden (`show_hero_section === false`), otherwise the first section's default
-   *  top padding reads as an empty band under the navbar. */
+   *  hidden/effectively empty, and by every sub-page, otherwise the first section's
+   *  default top padding reads as an empty band under the navbar. */
   collapseFirstTop?: boolean;
+  /** Whether the FIRST block should additionally render full-bleed (edge-to-edge,
+   *  no card inset/padding/radius) as a hero replacement. Defaults to
+   *  `collapseFirstTop`. Sub-pages pass `false` so the first section only loses its
+   *  top padding but keeps its card chrome (there is no hero to replace). */
+  flushFirstToNav?: boolean;
 }
 
 /** Pack `sections` (already ordered/filtered by the caller) into the body blocks. */
@@ -75,6 +80,7 @@ export function buildSectionBlocks(
     onCardSpanChange,
     childOverrides,
     collapseFirstTop,
+    flushFirstToNav,
   } = deps;
 
   const elements: ReactNode[] = [];
@@ -111,12 +117,15 @@ export function buildSectionBlocks(
     const collapseTop =
       (prevControlling === null && collapseFirstTop === true) ||
       prevControlling?.spacing_to_next === "minimal";
-    // Stronger signal than `collapseTop`: only the FIRST block, and only when the
-    // main hero is hidden. Renders that block full-bleed (edge-to-edge, no card
-    // inset/padding/radius) so it acts as the hero replacement flush under the
-    // navbar. Deliberately narrower than `collapseTop`, which also fires after any
+    // Stronger signal than `collapseTop`: only the FIRST block, and only when it
+    // replaces a hidden main hero. Renders that block full-bleed (edge-to-edge, no
+    // card inset/padding/radius) flush under the navbar. Decoupled from
+    // `collapseFirstTop` via `flushFirstToNav` (defaults to it) so sub-pages can
+    // collapse the top padding WITHOUT stripping the first section's card chrome.
+    // Deliberately narrower than `collapseTop`, which also fires after any
     // "minimal"-spacing section and must keep its padding-only behavior.
-    const flushToNav = prevControlling === null && collapseFirstTop === true;
+    const flushToNav =
+      prevControlling === null && (flushFirstToNav ?? collapseFirstTop) === true;
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];

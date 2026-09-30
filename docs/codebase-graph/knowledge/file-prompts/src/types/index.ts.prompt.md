@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
-- …and 117 more — query the graph parts for the full list
+- …and 118 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -202,6 +202,7 @@
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/hero-visibility.test.ts
 - src/lib/public/__tests__/navbar-config.test.ts
 - src/lib/public/__tests__/page-h1.test.ts
 - src/lib/public/__tests__/route-head.test.ts

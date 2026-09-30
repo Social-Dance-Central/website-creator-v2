@@ -25,6 +25,7 @@ import { HeroSection } from "./hero/HeroSection";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
+import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import type { Page, Section } from "@/types";
 
 
@@ -181,8 +182,9 @@ export function PublicLanding({
       onBlogNavigate,
       onAddSectionAfter,
       onCardSpanChange,
-      // Hero hidden → first section sits flush under the navbar (no empty band).
-      collapseFirstTop: page.show_hero_section === false,
+      // Hero hidden OR effectively empty (all content flags off) → first section
+      // sits flush under the navbar (no empty band).
+      collapseFirstTop: !isHeroEffectivelyVisible(page),
     });
   }, [
     page,
@@ -232,8 +234,9 @@ export function PublicLanding({
       getShadowValue={getShadowValue}
       mainChildren={
         <>
-          {page.show_hero_section === false ? (
-            // Main hero hidden (e.g. a custom hero is built as a content section).
+          {!isHeroEffectivelyVisible(page) ? (
+            // Main hero hidden or effectively empty (all content flags off, e.g. a
+            // custom hero is built as a content section, or nothing is enabled).
             // Keep the canonical page <h1> for SEO — visually hidden (sr-only) — but
             // skip it when a content section already renders a visible h1, so the page
             // never ends up with two H1s. JSON-LD and meta tags are page-level and

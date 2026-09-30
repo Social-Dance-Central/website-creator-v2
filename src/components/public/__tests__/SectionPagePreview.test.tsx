@@ -148,6 +148,52 @@ describe("SectionPagePreview — with matching section", () => {
   });
 });
 
+describe("SectionPagePreview — first section flush under the navbar", () => {
+  // Metadata-anchored sub-page (mirrors the reported /venue page): the metadata
+  // anchor is structural-only and dropped, so the first CHILD section renders
+  // directly under the navbar. It must not leave an empty ~64px top-padding band.
+  const anchor = makeSection({
+    id: "venue",
+    type: "metadata",
+    label: "Venue",
+    navigation_mode: "hidden",
+    hidden_location: "page",
+    page_slug: "venue",
+    sort_order: 0,
+  });
+  const child = makeSection({
+    id: "venue-child",
+    label: "",
+    layout: "card",
+    navigation_mode: "hidden",
+    hidden_location: "parent",
+    hidden_parent_id: "venue",
+    sort_order: 1,
+  });
+  const subPage = { ...MINIMAL_PAGE, sections: [anchor, child] } as unknown as Page;
+
+  it("collapses the first section's top padding on every sub-page", () => {
+    const { container } = wrap(<SectionPagePreview page={subPage} slug="venue" />);
+    const firstSection = container.querySelector("#section-venue-child");
+    expect(firstSection?.className).toContain("pt-0");
+    expect(firstSection?.className).not.toContain("pt-8");
+  });
+
+  it("keeps the first card section's chrome (not full-bleed — flushToNav did not fire)", () => {
+    const { container } = wrap(<SectionPagePreview page={subPage} slug="venue" />);
+    const firstSection = container.querySelector("#section-venue-child");
+    // A flush-to-nav (hero replacement) first block drops the card container for a
+    // bare `w-full`; a sub-page keeps `container mx-auto` so the card chrome stays.
+    expect(firstSection?.querySelector(".container.mx-auto")).not.toBeNull();
+  });
+
+  it("drops the navbar bottom border so there is no seam over the flush section", () => {
+    const { container } = wrap(<SectionPagePreview page={subPage} slug="venue" />);
+    const nav = container.querySelector("nav");
+    expect(nav?.className ?? "").not.toContain("border-b");
+  });
+});
+
 describe("SectionPagePreview — BottomCTA suppressed by default", () => {
   it("does not render BottomCTA when no CTA labels are set", () => {
     const { queryByText } = wrap(

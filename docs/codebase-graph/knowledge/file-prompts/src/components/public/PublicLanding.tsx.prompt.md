@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "963deb1b76fa",
+  "reviewed_hash": "cf351908e1d9",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="963deb1b76fa" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="cf351908e1d9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,6 +54,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
+- -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
@@ -74,8 +75,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/hooks/public/use-theme-fonts.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-props.ts (imports, medium)
-- -> src/lib/public/page-h1.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -97,7 +97,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `show_hero_section === false` hides the entire main hero (used when the site builds a custom hero as a content section). In that case the visible `HeroSection` is NOT rendered, but a canonical page `<h1>` (from `page.title`, via `SafeHtml`+`parseSimpleMarkdown`, `sr-only`) is emitted in its place as an SEO fallback — and only when `pageHasVisibleH1(sortedSections)` is false, so the page never ends up with two H1s. JSON-LD (`useSchemaOrg`) and meta/OG tags are page-level and therefore unaffected by hiding the hero. Mirrors the sr-only-`<h1>` fallback in `SectionPagePreview`. When the hero is hidden, `buildSectionBlocks` is called with `collapseFirstTop: true` so the first content section collapses its top padding (`pt-0`) and sits flush under the navbar instead of leaving an empty band.
+- The main hero is skipped when `!isHeroEffectivelyVisible(page)` — i.e. `show_hero_section === false` OR every hero content flag is off/empty so the hero would render as a full-height empty band (used when the site builds a custom hero as a content section, or turns off all display items). In that case the visible `HeroSection` is NOT rendered, but a canonical page `<h1>` (from `page.title`, via `SafeHtml`+`parseSimpleMarkdown`, `sr-only`) is emitted in its place as an SEO fallback — and only when `pageHasVisibleH1(sortedSections)` is false, so the page never ends up with two H1s. JSON-LD (`useSchemaOrg`) and meta/OG tags are page-level and therefore unaffected by hiding the hero. Mirrors the sr-only-`<h1>` fallback in `SectionPagePreview`. When the hero is not effectively visible, `buildSectionBlocks` is called with `collapseFirstTop: true` so the first content section collapses its top padding (`pt-0`) and sits flush under the navbar instead of leaving an empty band.
 - Sections with `navigation_mode === "page"` are excluded from the main page render (line 146). They are rendered by `SectionPagePreview` / `SectionPage` on their own route. Sections with `navigation_mode === "hidden"` and `hidden_location === "main"` (or no `hidden_location`) are shown on the main page.
 - Card-grid sections (those whose `layout` returns a non-null column count from `getCardGridColumns`) are grouped into `CardGridRow` spans — consecutive same-layout sections are packed until the row is full by span units. Non-grid sections are wrapped individually in `SectionWrapper`.
 - `PreviewNavProvider` and `PublicLanguageProvider` are both wrapped at the root of the JSX. Consumers of either context anywhere in the tree rely on these providers being present. Do not remove either wrapper.

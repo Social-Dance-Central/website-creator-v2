@@ -193,6 +193,32 @@ describe("PublicLanding — main hero visibility toggle", () => {
     expect(firstSection?.className).toContain("pt-8");
     expect(firstSection?.className).not.toContain("pt-0");
   });
+
+  it("treats an effectively-empty hero (all content flags off) like a hidden hero", () => {
+    // show_hero_section is ABSENT but every content flag is off → the hero would
+    // render as a full-height empty band. Mirrors the reported Dance For Charity
+    // page: no visible hero, first section flush, canonical sr-only <h1> kept.
+    const emptyHeroPage = {
+      ...MINIMAL_PAGE,
+      show_hero_logo: false,
+      show_hero_title: false,
+      show_hero_tagline: false,
+      show_hero_location: false,
+      show_hero_dates: false,
+      show_hero_buttons: false,
+      show_media_card: false,
+      hero_image: "https://example.com/hero.jpg",
+      hero_background_type: "image",
+    } as unknown as Page;
+    const { queryByTestId, container } = wrap(<PublicLanding page={emptyHeroPage} />);
+    expect(queryByTestId("hero-section")).toBeNull();
+    const firstSection = container.querySelector("#section-about");
+    expect(firstSection?.className).toContain("pt-0");
+    expect(firstSection?.className).not.toContain("pt-8");
+    const h1s = container.querySelectorAll("h1");
+    expect(h1s.length).toBe(1);
+    expect(h1s[0]?.className).toContain("sr-only");
+  });
 });
 
 describe("PublicLanding — first section full-bleed when the hero is hidden", () => {
