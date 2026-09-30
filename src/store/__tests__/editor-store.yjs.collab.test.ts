@@ -87,7 +87,13 @@ import {
   COLLAB_INITIAL_CONNECT_TIMEOUT_MS,
   createYjsEditorStore,
 } from "@/store/editor-store.yjs";
-import { loadOfflineUpdate, saveOfflineUpdate } from "@/lib/editor/yjs/offline-update-store";
+import {
+  clearOfflineUpdate,
+  clearQuarantinedOfflineUpdate,
+  loadOfflineUpdate,
+  offlineDocumentKey,
+  saveOfflineUpdate,
+} from "@/lib/editor/yjs/offline-update-store";
 import { getCollabStore } from "@/store/editor-store.shared";
 import { COLLAB_YDOC_SCHEMA_VERSION, pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
 import type { Page } from "@/types";
@@ -1039,5 +1045,143 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
       synced: false,
       error: "Authorization revoked",
     });
+  });
+});
+
+describe("collab slice — discardUnsyncedChanges escape hatch", () => {
+  // These tests replace `window.location` to observe reload(); capture the
+  // original descriptor so we can restore it and avoid leaking a broken
+  // location into any later test.
+  let originalLocation: PropertyDescriptor | undefined;
+  beforeEach(() => {
+    originalLocation = Object.getOwnPropertyDescriptor(window, "location");
+    vi.clearAllMocks();
+    mocks.authorityEpoch = 1;
+    mocks.quarantineFailure = null;
+    mocks.liveLoadFailure = null;
+    mocks.quarantineLoadFailure = null;
+    mocks.quarantineNeverSettles = false;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        authorityEpoch: mocks.authorityEpoch,
+        schemaVersion: COLLAB_YDOC_SCHEMA_VERSION,
+      }),
+    }));
+    mocks.providers.length = 0;
+    mocks.snapshots.clear();
+    mocks.quarantined.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    if (originalLocation) Object.defineProperty(window, "location", originalLocation);
+  });
+
+  it("clears this page's live + quarantined offline records, then reloads", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    // Connect so the slice adopts this page's offline key (set once the offline
+    // reads settle, before the provider is created).
+    void collab.getState().connect({ pageId: "page-A", token: "t", user: { id: "user-1" } });
+    await waitForProviderCount(1);
+
+    // Seed a bad live draft + a quarantined sibling for this page — the wedged
+    // edits an escape-hatch discard must delete.
+    const key = offlineDocumentKey("user-1", "page-A");
+    mocks.snapshots.set(key, { update: new Uint8Array([1]), authorityEpoch: 1 });
+    const quarantineKey = `quarantine:${key}:test`;
+    mocks.quarantined.set(quarantineKey, {
+      update: new Uint8Array([2]),
+      authorityEpoch: 1,
+      quarantineKey,
+      documentKey: key,
+      quarantinedAt: 1,
+    });
+
+    // Only observe the clears attributable to the discard itself.
+    vi.mocked(clearOfflineUpdate).mockClear();
+    vi.mocked(clearQuarantinedOfflineUpdate).mockClear();
+
+    // Reload must not run during connect (URL resolution needs the real
+    // location), so stub it only now, right before the discard.
+    const reload = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { reload } });
+
+    await collab.getState().discardUnsyncedChanges();
+
+    expect(clearOfflineUpdate).toHaveBeenCalledWith(key);
+    expect(clearQuarantinedOfflineUpdate).toHaveBeenCalledWith(quarantineKey);
+    expect(mocks.snapshots.has(key)).toBe(false);
+    expect(mocks.quarantined.has(quarantineKey)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+    // The reload happens only AFTER the offline record is durably cleared —
+    // otherwise the bad edits would be replayed back into the doc on reload.
+    expect(vi.mocked(clearOfflineUpdate).mock.invocationCallOrder[0]!)
+      .toBeLessThan(reload.mock.invocationCallOrder[0]!);
+  });
+
+  it("still reloads when there is no offline key (nothing to clear)", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    // No connect → offlineKey stays null.
+    const reload = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { reload } });
+
+    await collab.getState().discardUnsyncedChanges();
+
+    expect(clearOfflineUpdate).not.toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not resurrect the record when an offline write was in flight at discard time", async () => {
+    const store = createYjsEditorStore();
+    const collab = getCollabStore(store)!;
+    const user = { id: "user-1" };
+    const connection = collab.getState().connect({ pageId: "page-A", token: "t", user });
+    await waitForProviderCount(1);
+    const provider = mocks.providers[0]!.configuration as {
+      onSynced: (p: { state: boolean }) => void;
+      onUnsyncedChanges: (p: { number: number }) => void;
+    };
+    provider.onSynced({ state: true });
+    await connection;
+
+    const key = offlineDocumentKey("user-1", "page-A");
+    mocks.snapshots.delete(key);
+
+    // Make the offline write triggered by the next edit hang until we release
+    // it, simulating a write already in flight when the user hits discard.
+    let releaseWrite!: () => void;
+    const gate = new Promise<void>((r) => { releaseWrite = r; });
+    vi.mocked(saveOfflineUpdate).mockImplementation(
+      async (k: string, update: Uint8Array, authorityEpoch: number) => {
+        await gate;
+        mocks.snapshots.set(k, { update: update.slice(), authorityEpoch });
+      },
+    );
+
+    store.getState().updatePage({ title: "edit while save is wedged" });
+    provider.onUnsyncedChanges({ number: 1 });
+    await vi.waitFor(() => { expect(saveOfflineUpdate).toHaveBeenCalled(); });
+
+    const reload = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { reload } });
+
+    // Kick off the discard but don't await it yet — it must block on the
+    // in-flight write before clearing.
+    const discardPromise = collab.getState().discardUnsyncedChanges();
+    // The write hasn't landed, so there's nothing on disk yet.
+    expect(mocks.snapshots.has(key)).toBe(false);
+
+    // Now the in-flight write lands — without the TOCTOU guard this would write
+    // the record back AFTER the clear, resurrecting the bad edits.
+    releaseWrite();
+    await discardPromise;
+
+    // The clear ran AFTER the write landed → the record is gone, not resurrected.
+    expect(mocks.snapshots.has(key)).toBe(false);
+    expect(clearOfflineUpdate).toHaveBeenCalledWith(key);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });
