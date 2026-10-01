@@ -239,6 +239,18 @@ export interface CollabState {
   }) => Promise<void>;
   /** Tear down the active provider and reset to `idle` (clears `presence`). */
   disconnect: () => void;
+  /**
+   * Escape hatch for a wedged save (`saveHealth === "error"` that will not
+   * clear): durably remove THIS page's offline recovery record(s) — the live
+   * per-page draft plus any quarantined sibling — and then reload so the server
+   * re-hydrates the last saved authoritative state. The unsaved local edits are
+   * permanently discarded. Clearing the offline record BEFORE reload is required:
+   * a plain reload would otherwise replay it back into the doc. The clears are
+   * awaited, then `window.location.reload()` is requested and the promise
+   * resolves; in a browser the reload then supersedes this context. No-op on the
+   * Immer store (no `.collab` slice).
+   */
+  discardUnsyncedChanges: () => Promise<void>;
 }
 
 export type CollabStoreApi = StoreApi<CollabState>;

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "27733aba5e63",
+  "reviewed_hash": "09314f054855",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="27733aba5e63" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="09314f054855" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

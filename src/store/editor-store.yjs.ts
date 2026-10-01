@@ -722,7 +722,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   let offlineWritesBlocked = false;
   let offlineWriteDeferred = false;
   let retryOfflineFence: (() => Promise<void>) | null = null;
-  const persistCurrentDocOffline = async (): Promise<void> => {
+  // Tracks the most recent offline write still in flight, so a discard can wait
+  // it out before clearing the record (see `discardUnsyncedChanges`).
+  let inFlightOfflineWrite: Promise<void> | null = null;
+  const runOfflinePersist = async (): Promise<void> => {
     if (offlineWritesBlocked && retryOfflineFence) await retryOfflineFence();
     if (offlineWritesBlocked) {
       throw new Error("Offline recovery must be resolved before this draft can be replaced");
@@ -730,6 +733,17 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     if (offlineKey) {
       await saveOfflineUpdate(offlineKey, Y.encodeStateAsUpdate(doc), authorityEpoch(doc));
     }
+  };
+  // Every offline write goes through here, so tracking the in-flight promise at
+  // this single choke point lets `discardUnsyncedChanges` drain any write still
+  // running before it clears the record (TOCTOU guard). Callers get the original
+  // promise so rejection/timeout semantics are unchanged.
+  const persistCurrentDocOffline = (): Promise<void> => {
+    const write = runOfflinePersist();
+    const tracked = write.catch(() => undefined);
+    inFlightOfflineWrite = tracked;
+    void tracked.finally(() => { if (inFlightOfflineWrite === tracked) inFlightOfflineWrite = null; });
+    return write;
   };
   const handleDocUpdate = (_update: Uint8Array, origin: unknown): void => {
     if (origin === LOCAL_ORIGIN || origin === undoManager) {
@@ -1362,6 +1376,32 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         return;
       }
       finishDisconnect();
+    },
+
+    discardUnsyncedChanges: async () => {
+      // Block any further offline writes FIRST so a racing `handleDocUpdate`
+      // can't re-persist the still-dirty in-memory doc while we clear (the
+      // safety interlock that keeps the bad edits from resurrecting).
+      offlineWritesBlocked = true;
+      // Drain any offline write already in flight (across every persist path) so
+      // it can't re-persist the record after we clear it below (TOCTOU guard).
+      // New writes are refused now that writes are blocked, so this terminates.
+      while (inFlightOfflineWrite) await inFlightOfflineWrite;
+      const liveKey = offlineKey;
+      if (liveKey) {
+        // Clear the live per-page draft. A rejection still proceeds to reload —
+        // a leftover stale record is exactly the wedge we're escaping.
+        await clearOfflineUpdate(liveKey).catch(() => undefined);
+        // Also drop any quarantined stale-generation sibling for this page,
+        // which is the other source a reconnect could replay/surface.
+        const quarantined = await loadLatestQuarantinedOfflineUpdate(liveKey).catch(() => null);
+        if (quarantined) {
+          await clearQuarantinedOfflineUpdate(quarantined.quarantineKey).catch(() => undefined);
+        }
+      }
+      // Reload: the post-reload connect() finds nothing to replay, so the
+      // server's onLoadDocument hydrates the authoritative last-saved doc.
+      if (typeof window !== "undefined") window.location.reload();
     },
   }));
 
