@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "328622b330be",
+  "reviewed_hash": "191786e5466a",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="328622b330be" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="191786e5466a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

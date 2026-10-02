@@ -276,6 +276,12 @@ export function SectionPagePreview({
     onAddSectionAfter,
     onCardSpanChange,
     childOverrides,
+    // Sub-pages have no built-in hero, so the first section would otherwise leave
+    // an empty top band under the navbar. Collapse that top padding on every
+    // sub-page, but keep `flushFirstToNav` false so a card-layout first section
+    // keeps its card chrome (there is no hero for it to replace).
+    collapseFirstTop: true,
+    flushFirstToNav: false,
   });
 
   return (
@@ -293,6 +299,7 @@ export function SectionPagePreview({
       getShadowValue={getShadowValue}
       hideNav={hideNav}
       hideFooter={hideFooter}
+      firstSectionFlush
       mainChildren={
         <>
           {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node

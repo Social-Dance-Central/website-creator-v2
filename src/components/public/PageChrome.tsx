@@ -32,6 +32,7 @@ import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
+import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
@@ -62,6 +63,11 @@ export interface PageChromeProps {
   afterMain?: ReactNode;
   /** The floating CTA element (or a falsy value to render nothing). */
   floatingCta?: ReactNode;
+  /** Whether the first content section renders flush under the navbar (no top
+   *  band). When true the navbar's bottom border is dropped to avoid a seam line.
+   *  Defaults to "the built-in hero is not effectively visible" (home page);
+   *  sub-pages pass `true` explicitly (their first section is always flush). */
+  firstSectionFlush?: boolean;
 }
 
 export function PageChrome({
@@ -81,6 +87,7 @@ export function PageChrome({
   mainChildren,
   afterMain,
   floatingCta,
+  firstSectionFlush = !isHeroEffectivelyVisible(page),
 }: PageChromeProps) {
   return (
     <PreviewNavProvider value={previewNavValue}>
@@ -114,9 +121,9 @@ export function PageChrome({
           homeNavLabel={page.home_nav_label}
           {...buildNavbarProps(page)}
           {...(langSlots.navbarProps ?? {})}
-          {/* Hero hidden → first section is flush under the navbar, so drop the
-              navbar's bottom border to avoid a seam line between them. */
-          ...(page.show_hero_section === false ? { navShowBorder: false } : {})}
+          {/* First section flush under the navbar → drop the navbar's bottom
+              border to avoid a seam line between them. */
+          ...(firstSectionFlush ? { navShowBorder: false } : {})}
           isPreview={isPreview}
           onPreviewNavigate={onPreviewNavigate}
         />

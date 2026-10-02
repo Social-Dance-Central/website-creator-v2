@@ -6,7 +6,7 @@
   "path": "src/components/public/build-section-blocks.tsx",
   "purpose": "Pack ordered public sections into span-aware card rows and full-width blocks with preview insertion gaps and collapsed minimal spacing.",
   "confidence": "verified",
-  "reviewed_hash": "999c71ec3fb6",
+  "reviewed_hash": "be2c0e4a05b8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="999c71ec3fb6" review_status="verified">
+<file_context path="src/components/public/build-section-blocks.tsx" language="tsx" blast_radius="medium" current_hash="be2c0e4a05b8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,7 +63,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- A block's `collapseTop` (→ `pt-0`, sits flush with what's above) is set when either the previous block chose `spacing_to_next === "minimal"` OR it is the FIRST emitted block and the caller passed `collapseFirstTop: true`. `PublicLanding` passes `collapseFirstTop` only when the main hero is hidden (`show_hero_section === false`), so the first section butts up against the navbar instead of leaving an empty top-padding band. `SectionPagePreview` does not pass it (sub-pages keep their default first-section top padding).
+- A block's `collapseTop` (→ `pt-0`, sits flush with what's above) is set when either the previous block chose `spacing_to_next === "minimal"` OR it is the FIRST emitted block and the caller passed `collapseFirstTop: true`. `PublicLanding` passes `collapseFirstTop: !isHeroEffectivelyVisible(page)` (hidden OR effectively-empty hero). `SectionPagePreview` always passes `collapseFirstTop: true` (sub-pages have no hero, so the first section must not leave an empty top-padding band under the navbar).
+- `flushToNav` (FIRST block only → full-bleed edge-to-edge, drops card inset/padding/radius as a hero replacement) is decoupled from `collapseTop` via the optional `flushFirstToNav` dep, which DEFAULTS to `collapseFirstTop`. The home page leaves it unset (first section full-bleeds as the hidden-hero replacement); `SectionPagePreview` passes `flushFirstToNav: false` so sub-page first sections collapse their top padding but KEEP their card chrome.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
