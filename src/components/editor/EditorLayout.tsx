@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Loader2, Menu, X } from "lucide-react";
+import { AlertTriangle, Loader2, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
@@ -32,6 +32,8 @@ import { EditorErrorBoundary } from "./EditorErrorBoundary";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
+import { DiscardChangesDialog } from "./DiscardChangesDialog";
+import { useDiscardEscapeHatch } from "./useDiscardEscapeHatch";
 import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { EditorI18nProvider } from "@/i18n/EditorI18nProvider";
@@ -226,6 +228,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     return collabStore.subscribe((s) => { setPresence(s.presence); });
   }, [inCollab, collabStore]);
 
+  // Escape hatch for a wedged save (C4e): when the server has been failing to
+  // persist for >60s the bad local edits are trapped in the offline cache with
+  // no way out, so offer a discard-and-reload banner (gated by a confirmation).
+  const showDiscardEscapeHatch = useDiscardEscapeHatch(saveHealth);
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
+
   // Reflect the page being edited in the browser tab title. Falls back to the
   // branded default when no page is loaded yet. Restores the default on unmount
   // (e.g. when navigating away from the editor).
@@ -396,6 +404,15 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
           </Button>
         </div>
       )}
+      {inCollab && showDiscardEscapeHatch && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-chrome-danger bg-chrome-surface-2 px-4 py-2 text-sm text-chrome-danger">
+          <AlertTriangle aria-hidden className="size-4 shrink-0" />
+          <span>{t("Your recent changes couldn't be saved after repeated attempts.")}</span>
+          <Button variant="destructive" size="sm" onClick={() => { setDiscardDialogOpen(true); }}>
+            {t("Discard changes & reload")}
+          </Button>
+        </div>
+      )}
       <SaveRecovery store={storeApi} />
       <EditorToolbar
         pageTitle={page?.title ?? ""}
@@ -527,6 +544,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         currentSections={page?.sections}
         onRestore={handleRestoreBackup}
         onDiscard={handleDiscardBackup}
+      />
+
+      {/* Discard-unsynced-changes escape hatch (confirmation for the banner) */}
+      <DiscardChangesDialog
+        open={discardDialogOpen}
+        onOpenChange={setDiscardDialogOpen}
+        onConfirm={() => { void collabStore?.getState().discardUnsyncedChanges(); }}
       />
 
       {/* Fullscreen preview overlay */}

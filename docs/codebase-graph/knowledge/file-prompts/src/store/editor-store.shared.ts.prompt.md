@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (SaveStatus, EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi, getCollabStore, isCollabEditor) — shared by BOTH editor-store.ts (Immer+Zundo factory) and editor-store.yjs.ts (Y.Doc-backed factory). Neither store file imports the other; both import their shared types from here, so there is no import cycle between the two store implementations.",
   "confidence": "verified",
-  "reviewed_hash": "451f5381de54",
+  "reviewed_hash": "079390bcf527",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="451f5381de54" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="079390bcf527" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -80,7 +80,7 @@
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
 - <- src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
-- …and 25 more — query the graph parts for the full list
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -111,6 +111,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/PresenceStack.test.tsx
 - src/components/editor/__tests__/SaveRecovery.test.tsx
+- src/components/editor/__tests__/useDiscardEscapeHatch.test.ts
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-editor-publish.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
