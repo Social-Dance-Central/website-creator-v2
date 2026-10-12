@@ -174,6 +174,42 @@ describe("LivePreview", () => {
     });
   });
 
+  describe("app mode", () => {
+    const tree = (page: Page) => (
+      <EditorLanguageProvider>
+        <LivePreview page={page} />
+      </EditorLanguageProvider>
+    );
+
+    it("locks the preview to the phone viewport and replaces the switcher with a badge", () => {
+      renderPreview(makePage({ app_mode: true }));
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "mobile");
+      expect(
+        screen.queryByRole("button", { name: /click for (mobile|tablet|desktop)/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("App mode — phone preview only")).toBeInTheDocument();
+    });
+
+    it("keeps the phone viewport in fullscreen", () => {
+      renderPreview(makePage({ app_mode: true }), { isFullScreen: true });
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "mobile");
+    });
+
+    it("restores the previously chosen size when app mode is turned off", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(tree(makePage()));
+      await user.click(screen.getByRole("button", { name: /Desktop — click for mobile/i }));
+      await user.click(screen.getByRole("button", { name: /Mobile — click for tablet/i }));
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "tablet");
+
+      rerender(tree(makePage({ app_mode: true })));
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "mobile");
+
+      rerender(tree(makePage({ app_mode: false })));
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "tablet");
+    });
+  });
+
   describe("scroll-to-section button", () => {
     it("shows the Scroll-to button when an active section is set and no previewSlug", () => {
       const section = makeSection({ id: "sec-1", label: "About Us" });

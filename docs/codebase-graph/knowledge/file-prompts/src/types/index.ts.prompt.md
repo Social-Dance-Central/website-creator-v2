@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
-- …and 118 more — query the graph parts for the full list
+- …and 120 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -147,6 +147,7 @@
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/FooterSection.test.tsx
+- src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx
@@ -167,6 +168,7 @@
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.personalization.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
+- src/components/public/navigation/__tests__/build-nav-items.test.ts
 - src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/ButtonSection.test.tsx

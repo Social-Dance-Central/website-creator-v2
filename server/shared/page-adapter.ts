@@ -219,6 +219,8 @@ export const SETTINGS_JSONB_FIELDS = [
   "language_switcher_position", "language_switcher_style",
   "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label",
+  // App mode (home page = menu of pages; editor preview locked to phone).
+  "app_mode",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.
   "nav_layout",

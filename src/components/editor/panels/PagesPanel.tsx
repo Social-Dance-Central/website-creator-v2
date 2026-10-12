@@ -103,7 +103,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
       </p>
 
       {/* Main (home) page — virtual root, always present, never deletable.
-          Also hosts the optional "Home" navbar-link toggle for this page. */}
+          Also hosts the App mode switch and the optional "Home" navbar-link toggle. */}
       <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface">
         <div className="flex items-center gap-2.5 px-2.5 py-2">
           <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
@@ -134,6 +134,12 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         <div className="h-px bg-chrome-line" />
 
         <div className="px-2.5 py-1">
+          <ChromeSwitchRow
+            label={t("App mode")}
+            help={t("Show the site as a phone app: the main page becomes a menu of your pages, and the preview stays in phone view.")}
+            checked={page.app_mode === true}
+            onChange={(v) => { storeApi.getState().updatePage({ app_mode: v }); }}
+          />
           <ChromeSwitchRow
             label={t("Show Home link in menu")}
             help={t("Adds a navigation item that links back to the main page.")}

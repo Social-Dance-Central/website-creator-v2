@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "cf351908e1d9",
+  "reviewed_hash": "74be4ea69b5b",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,11 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="cf351908e1d9" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="74be4ea69b5b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed into a data-lifecycle wrapper, only two public shells remain: this one and `src/components/public/SectionPagePreview.tsx` (sub-page / exported `/:slug`). They already share `PageChrome` (chrome + providers), `build-section-blocks` (body packing) and `src/lib/public/cta-props.ts` (CTA prop bags).
+
+App mode (`page.app_mode === true`): the home body is replaced by the hero (no scroll indicator) + `AppMenu` (a menu of the site pages), the bottom CTA and section blocks are skipped, and `hideNav` is passed to PageChrome. Sub-pages (SectionPagePreview) are unaffected.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -35,6 +37,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
@@ -57,6 +60,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/components/public/AppMenu.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
@@ -73,9 +77,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 - -> src/hooks/public/use-schema-org.ts (imports, medium)
 - -> src/hooks/public/use-style-settings.ts (imports, medium)
 - -> src/hooks/public/use-theme-fonts.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- -> src/lib/public/cta-props.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -120,6 +122,7 @@ PublicLanding is the HOME shell. Since `src/pages/SectionPage.tsx` was collapsed
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx

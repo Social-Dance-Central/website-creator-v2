@@ -22,6 +22,7 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { HeroSection } from "./hero/HeroSection";
+import { AppMenu } from "./AppMenu";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
@@ -218,6 +219,36 @@ export function PublicLanding({
   const bottomCtaProps = buildBottomCtaProps(page, colors, styleSettings);
   const floatingCtaProps = buildFloatingCtaProps(page, colors, styleSettings);
 
+  // App mode: the home page is the app's main screen — the hero followed by a menu
+  // of the site's pages. Sections, the bottom CTA and the navbar (the menu IS the
+  // navigation here) are not rendered on home; sub-pages render as usual.
+  const appMode = page.app_mode === true;
+
+  const appModeMain = (
+    <>
+      {isHeroEffectivelyVisible(page) ? (
+        <HeroSection
+          page={page}
+          effectiveColors={colors}
+          styleSettings={styleSettings}
+          sortedSections={[]}
+          showScrollIndicator={false}
+          isPreview={isPreview}
+          languageSwitcher={langSlots.heroNode}
+        />
+      ) : (
+        page.title && (
+          <SafeHtml as="h1" html={parseSimpleMarkdown(page.title)} className="sr-only" />
+        )
+      )}
+      <AppMenu
+        page={page}
+        sections={allVisibleSections}
+        effectiveColors={colors}
+        styleSettings={styleSettings}
+      />
+    </>
+  );
 
   return (
     <PageChrome
@@ -232,7 +263,8 @@ export function PublicLanding({
       langSlots={langSlots}
       getBorderRadiusValue={getBorderRadiusValue}
       getShadowValue={getShadowValue}
-      mainChildren={
+      hideNav={appMode}
+      mainChildren={appMode ? appModeMain : (
         <>
           {!isHeroEffectivelyVisible(page) ? (
             // Main hero hidden or effectively empty (all content flags off, e.g. a
@@ -267,7 +299,7 @@ export function PublicLanding({
             <BottomCTA {...bottomCtaProps} onCTAClick={handleBottomCTA} />
           )}
         </>
-      }
+      )}
       floatingCta={
         page.show_floating_cta && floatingCtaProps.label && (
           <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
