@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/type-layout-group.tsx",
   "purpose": "Builds DetailView's Type & layout PanelGroup (type select + layout/spacing/inset pickers).",
   "confidence": "verified",
-  "reviewed_hash": "de8e8ba5612f",
+  "reviewed_hash": "d076ccb52cf0",
   "symbols": {
     "buildTypeLayoutGroup": {
       "purpose": "Builds DetailView's Type & layout PanelGroup: section-type select + the layout/spacing/inset pickers.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="de8e8ba5612f" review_status="verified">
+<file_context path="src/components/editor/panels/sections/type-layout-group.tsx" language="tsx" blast_radius="medium" current_hash="d076ccb52cf0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +47,7 @@
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/constants/section-types.ts::sectionTypesByCategory (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::sectionTypeSummary (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/panels/sections/layout-pickers.tsx (imports, medium)
@@ -78,6 +79,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The type picker lists `sectionTypesByCategory(appMode)`; DetailView passes `page.app_mode === true`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -112,7 +112,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         className="hidden"
         onChange={handleImportFile}
       />
-      <AddSectionDialog open={addOpen} onOpenChange={setAddOpen} onAdd={handleAdd} />
+      <AddSectionDialog open={addOpen} onOpenChange={setAddOpen} onAdd={handleAdd} appMode={page.app_mode === true} />
     </div>
   );
 }
