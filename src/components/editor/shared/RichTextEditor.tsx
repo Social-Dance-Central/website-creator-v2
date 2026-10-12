@@ -164,6 +164,11 @@ export function RichTextEditor({ content, onChange, placeholder, minHeight = "20
   });
 
   useEffect(() => {
+    // Tiptap 3: when React re-runs effects after a remount (StrictMode / effect
+    // reconnection), `editor` can be the instance useEditor just destroyed (its
+    // schema is gone) until the replacement arrives with the next render, which
+    // re-runs this effect. Touching it would throw, so wait for the live one.
+    if (editor.isDestroyed) return;
     // Ignore an echo of our own emitted HTML, and never re-apply the same string:
     // this keeps store→editor idempotent (incl. async Yjs remote updates) and
     // stops us re-parsing our own onChange output on every content change.
@@ -183,7 +188,7 @@ export function RichTextEditor({ content, onChange, placeholder, minHeight = "20
   // — but only when there is no active selection, so we never overwrite a
   // highlighted run the user is about to recolor.
   useEffect(() => {
-    if (!themeTextColor) return;
+    if (!themeTextColor || editor.isDestroyed) return;
     const oldColor = prevThemeColorRef.current;
     // Only touch the document when the theme color ACTUALLY changed. On mount
     // prevThemeColorRef already equals themeTextColor, and re-renders that don't

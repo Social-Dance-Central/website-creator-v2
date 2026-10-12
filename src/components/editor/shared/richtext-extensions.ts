@@ -153,8 +153,10 @@ export const InlineImage = Image.extend({
 export function createRichTextExtensions(): Extensions {
   return [
     // Tiptap 3's StarterKit bundles Link + Underline; they are registered below
-    // with our own config, so StarterKit must not add a second copy.
-    StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false, underline: false }),
+    // with our own config, so StarterKit must not add a second copy. It also adds a
+    // TrailingNode (an always-present empty <p> at the end) — off, so stored markup
+    // stays exactly as Tiptap 2 produced it (no extra blank line on public pages).
+    StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false, underline: false, trailingNode: false }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent-ink underline" } }),
     Underline,

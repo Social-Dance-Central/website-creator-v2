@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color), built from the shared createRichTextExtensions() schema, whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "33ff22329f9a",
+  "reviewed_hash": "99964251ce29",
   "symbols": {
     "RichTextEditor": {
       "purpose": "Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="33ff22329f9a" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="99964251ce29" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

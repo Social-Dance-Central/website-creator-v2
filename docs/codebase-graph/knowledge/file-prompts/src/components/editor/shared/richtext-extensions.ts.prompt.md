@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/richtext-extensions.ts",
   "purpose": "Single source of truth for the shared rich-text ProseMirror schema (StarterKit headings 1-3, TextAlign, Link, Underline, TextStyle, Color, a custom FontSize mark, and a custom inline InlineImage). RichTextEditor.tsx builds its useEditor extension set from createRichTextExtensions() so any future consumer of the same schema (e.g. server-side HTML (de)serialization) can't silently drift.",
   "confidence": "verified",
-  "reviewed_hash": "c94e6f1aeece",
+  "reviewed_hash": "77c56bab9f54",
   "symbols": {
     "createRichTextExtensions": {
       "purpose": "Return the exact, FRESH extension array (StarterKit, TextAlign, Link, Underline, TextStyle, Color, FontSize, InlineImage) used by the shared rich-text editor. Fresh per call because TipTap extensions carry per-editor state, so the live editor and any harness must not share instances.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/richtext-extensions.ts" language="ts" blast_radius="medium" current_hash="c94e6f1aeece" review_status="verified">
+<file_context path="src/components/editor/shared/richtext-extensions.ts" language="ts" blast_radius="medium" current_hash="77c56bab9f54" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
