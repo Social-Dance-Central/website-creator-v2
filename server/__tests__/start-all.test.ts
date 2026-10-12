@@ -1,5 +1,8 @@
 // @vitest-environment node
 import { execFile } from "node:child_process";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { gunzipSync } from "node:zlib";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -30,21 +33,60 @@ beforeAll(() => {
 
 afterAll(() => { if (compiledRoot) rmSync(compiledRoot, { recursive: true, force: true }); });
 
+// Fake Sentry ingest: collects every envelope the SDK posts, keyed by the DSN
+// project id (one per check) so parallel/sequential checks never mix.
+let ingest: Server;
+let ingestPort = 0;
+const envelopes = new Map<string, string[]>();
+beforeAll(async () => {
+  ingest = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on("data", (chunk: Buffer) => chunks.push(chunk));
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks);
+      const body = req.headers["content-encoding"] === "gzip" ? gunzipSync(raw).toString("utf8") : raw.toString("utf8");
+      const project = /\/api\/([^/]+)\//.exec(req.url ?? "")?.[1] ?? "unknown";
+      envelopes.set(project, [...(envelopes.get(project) ?? []), body]);
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+  });
+  await new Promise<void>((resolve) => ingest.listen(0, "127.0.0.1", resolve));
+  ingestPort = (ingest.address() as AddressInfo).port;
+});
+afterAll(() => { ingest.close(); });
+
+const SECRET = "probe-origin-secret-value";
+
 // A real ESM process is essential: Vitest's transformed imports hide the loader
-// ordering bug. The fixture loads Express statically, just like the app.
+// ordering bug. The fixture loads Express statically, just like the app, throws
+// from a route that received the Cloudflare origin-secret header, and flushes.
+// What it proves for the real start commands: the preload initialised Sentry
+// before the app graph, Express errors reach Sentry through
+// setupExpressErrorHandler with the right component tag, and the origin secret
+// never leaves the process (errors or spans — tracing is enabled here on purpose).
 const fixture = `
   import express from 'express';
   import * as Sentry from '@sentry/node';
   const app = express();
+  app.get('/boom', () => { throw new Error('preload-probe-error'); });
   Sentry.setupExpressErrorHandler(app);
+  app.use((_err, _req, res, _next) => { res.status(500).end(); });
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  await fetch('http://127.0.0.1:' + server.address().port + '/boom', {
+    headers: { 'x-sdc-origin-verify': '${SECRET}' },
+  });
+  await Sentry.flush(2000);
+  server.close();
   process.stdout.write(JSON.stringify({
-    wrapped: !!app.use.__wrapped,
     component: Sentry.getCurrentScope().getScopeData().tags.component,
   }));
   await Sentry.close(100);
 `;
 
+let probeId = 0;
 async function checkPreload(args: string[], cwd: string, component: string) {
+  const project = String(++probeId);
   const { stdout, stderr } = await exec(process.execPath, [
     ...args, "--input-type=module", "--eval", fixture,
   ], {
@@ -53,12 +95,18 @@ async function checkPreload(args: string[], cwd: string, component: string) {
     env: {
       ...process.env,
       NODE_OPTIONS: "",
-      SENTRY_DSN: "http://public@127.0.0.1:1/1",
+      SENTRY_DSN: `http://public@127.0.0.1:${String(ingestPort)}/${project}`,
       SENTRY_TRACES_SAMPLE_RATE: "1",
     },
   });
   expect(stderr).not.toContain("not instrumented");
-  expect(JSON.parse(stdout)).toEqual({ wrapped: true, component });
+  expect(JSON.parse(stdout)).toEqual({ component });
+  const received = (envelopes.get(project) ?? []).join("\n");
+  // The Express route error was captured and tagged with this service.
+  expect(received).toContain("preload-probe-error");
+  expect(received).toContain(`"component":"${component}"`);
+  // The origin credential is never sent — not in errors, not in spans.
+  expect(received).not.toContain(SECRET);
 }
 
 describe("Sentry startup preloads", () => {

@@ -6,7 +6,7 @@
   "path": "server/shared/sentry.ts",
   "purpose": "Initialize Node Sentry for web, worker, or collab, removing the editor origin secret from web telemetry and no-opping without a DSN.",
   "confidence": "verified",
-  "reviewed_hash": "bb87fbc2c63c",
+  "reviewed_hash": "7b99c27ce33d",
   "symbols": {
     "stripEditorOriginSecret": {
       "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="bb87fbc2c63c" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="7b99c27ce33d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] stripEditorOriginSecret — Remove the case-insensitive editor origin-secret header from outgoing error and transaction events. [verified]
-- [fn] initSentry (exported) — Shared Sentry initializer for the Node services (web + worker). [docstring]
+- [fn] stripOriginSecretFromSpan — Span-side twin of {@link stripEditorOriginSecret}. [docstring]
+- [fn] initSentry (exported) — Shared Sentry initializer for the Node services (web + worker + collab). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

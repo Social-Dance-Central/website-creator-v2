@@ -1,25 +1,5 @@
 [
   {
-    "advisory": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
-    "package": "@opentelemetry/core",
-    "range": "<2.8.0",
-    "directory": ".",
-    "severity": "moderate",
-    "expires": "2026-11-12T00:00:00Z",
-    "reason": "Fixed only by Sentry 11 (OpenTelemetry 2.x). A trial upgrade showed Sentry 11 defaults to span streaming, which silently ignores beforeSendTransaction (our editor-origin-secret scrubber) and replaces the Express instrumentation the startup-preload tests verify, so it needs its own PR with scrubbing moved to beforeSendSpan and staging smoke tests. Exposure: the W3C baggage header is bounded by Node's default 16 KiB max header size (not raised anywhere).",
-    "owner": "Repository maintainers"
-  },
-  {
-    "advisory": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
-    "package": "@opentelemetry/instrumentation-knex",
-    "range": "<0.65.0",
-    "directory": ".",
-    "severity": "moderate",
-    "expires": "2026-11-12T00:00:00Z",
-    "reason": "Bundled by Sentry 9's default integrations; fixed by the same Sentry 11 upgrade as GHSA-8988-4f7v-96qf. Not exploitable here: the app does not use knex, so the instrumentation never emits the db.user attribute.",
-    "owner": "Repository maintainers"
-  },
-  {
     "advisory": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
     "package": "braces",
     "range": "<=3.0.3",
