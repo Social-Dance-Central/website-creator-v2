@@ -144,9 +144,9 @@ export const scheduleCategorySchema = z.object({
   hideInLegend: z.boolean().optional(),
 }).passthrough();
 
-/** Schedule: a faction / team / house. `emblem` (badge), `logo` (wordmark) and
+/** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and
  *  `background` (artwork behind its cards) are image URLs. */
-export const scheduleFactionSchema = z.object({
+export const scheduleTeamSchema = z.object({
   id: z.string().optional(),
   name: z.string(),
   fullName: z.string().optional(),
@@ -157,11 +157,11 @@ export const scheduleFactionSchema = z.object({
   background: z.string().optional(),
 }).passthrough();
 
-/** Session list entry: a schedule session as a box (`session`) or as a faction
- *  row (`faction`), or a `heading` line. `detail` replaces a box's second line. */
+/** Session list entry: a schedule session as a box (`session`) or as a team
+ *  row (`team`), or a `heading` line. `detail` replaces a box's second line. */
 export const sessionListItemSchema = z.object({
   id: z.string().optional(),
-  kind: z.enum(["session", "faction", "heading"]),
+  kind: z.enum(["session", "team", "heading"]),
   sessionId: z.string().optional(),
   text: z.string().optional(),
   detail: z.string().optional(),
@@ -179,8 +179,8 @@ export const scheduleSessionSchema = z.object({
   timeLabel: z.string().optional(),
   roomId: z.string().optional(),
   categoryId: z.string().optional(),
-  /** A faction's own session: styled with the faction and listed on its card. */
-  factionId: z.string().optional(),
+  /** A team's own session: styled with the team and listed on its card. */
+  teamId: z.string().optional(),
   track: z.string().optional(),
   location: z.string().optional(),
   description: z.string().optional(),

@@ -8,35 +8,35 @@ import { ALL_ROOMS, toSchedule, toSessionListItems } from "@/lib/public/schedule
 const schedule = toSchedule({
   days: [{ id: "sat", label: "Saturday" }],
   rooms: [{ id: "r1", name: "Room 1" }, { id: "r2", name: "Room 2" }],
-  factions: [
+  teams: [
     { id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", emblem: "https://cdn.test/pir.webp" },
     { id: "spin", name: "Spinvokers", fullName: "Spinvokers Syndicate", color: "#A558B7" },
   ],
   sessions: [
     { id: "intro", dayId: "sat", title: "Intro to battles", artists: "Bachata Beyond", start: "15:30", end: "16:00", roomId: ALL_ROOMS },
-    { id: "pir-styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", factionId: "pir" },
-    { id: "spin-styling", dayId: "sat", title: "Spinvokers Styling", artists: "Vicky", start: "16:15", roomId: "r2", factionId: "spin" },
+    { id: "pir-styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", teamId: "pir" },
+    { id: "spin-styling", dayId: "sat", title: "Spinvokers Styling", artists: "Vicky", start: "16:15", roomId: "r2", teamId: "spin" },
     { id: "battles", dayId: "sat", title: "Styling Battles in each Room", timeLabel: "After shows", roomId: ALL_ROOMS },
   ],
 });
 
 const entries = toSessionListItems([
   { id: "1", kind: "session", sessionId: "intro" },
-  { id: "2", kind: "heading", text: "Faction attitude & styling · 16:15–17:00" },
-  { id: "3", kind: "faction", sessionId: "pir-styling" },
-  { id: "4", kind: "faction", sessionId: "spin-styling" },
+  { id: "2", kind: "heading", text: "Team attitude & styling · 16:15–17:00" },
+  { id: "3", kind: "team", sessionId: "pir-styling" },
+  { id: "4", kind: "team", sessionId: "spin-styling" },
   { id: "5", kind: "session", sessionId: "battles", detail: "After the shows, Saturday night." },
   { id: "6", kind: "session", sessionId: "deleted-session" },
   { id: "7", kind: "bogus" },
 ]);
 
 describe("SessionListSection", () => {
-  it("renders boxes, headings and grouped faction rows in order", () => {
+  it("renders boxes, headings and grouped team rows in order", () => {
     const { container } = render(<SessionListSection schedule={schedule} items={entries} />);
     expect(screen.getByText("Intro to battles")).toBeInTheDocument();
     expect(screen.getByText("Bachata Beyond · 15:30-16:00 · Main Room")).toBeInTheDocument();
-    expect(screen.getByText("Faction attitude & styling · 16:15–17:00")).toBeInTheDocument();
-    // Consecutive faction entries share one list.
+    expect(screen.getByText("Team attitude & styling · 16:15–17:00")).toBeInTheDocument();
+    // Consecutive team entries share one list.
     expect(container.querySelectorAll("ul")).toHaveLength(1);
     const rows = screen.getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual([

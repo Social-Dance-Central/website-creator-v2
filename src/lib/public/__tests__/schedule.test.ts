@@ -12,7 +12,7 @@ import {
   sessionPlace,
   sessionTime,
   sessionsForDay,
-  sessionsForFaction,
+  sessionsForTeam,
   sortMinutes,
   toSchedule,
   toSessionListItems,
@@ -157,29 +157,29 @@ describe("initialDayId", () => {
   });
 });
 
-describe("factions", () => {
+describe("teams", () => {
   const content = {
     ...base,
-    factions: [{ id: "pir", name: "Piroufae", color: "#1FAF7B" }, { name: "No id" }, "junk"],
+    teams: [{ id: "pir", name: "Piroufae", color: "#1FAF7B" }, { name: "No id" }, "junk"],
     sessions: [
-      session({ id: "b", dayId: "sat", start: "18:00", factionId: "pir" }),
-      session({ id: "a", dayId: "fri", start: "20:00", factionId: "pir" }),
-      session({ id: "c", dayId: "sat", start: "10:00", factionId: "gone" }),
+      session({ id: "b", dayId: "sat", start: "18:00", teamId: "pir" }),
+      session({ id: "a", dayId: "fri", start: "20:00", teamId: "pir" }),
+      session({ id: "c", dayId: "sat", start: "10:00", teamId: "gone" }),
     ],
   };
 
-  it("normalizes factions and drops links to missing ones", () => {
+  it("normalizes teams and drops links to missing ones", () => {
     const schedule = toSchedule(content);
-    expect(schedule.factions).toEqual([
+    expect(schedule.teams).toEqual([
       { id: "pir", name: "Piroufae", fullName: "Piroufae", tagline: undefined, color: "#1FAF7B", emblem: undefined, logo: undefined, background: undefined },
-      expect.objectContaining({ id: "faction-1", name: "No id", fullName: "No id" }),
+      expect.objectContaining({ id: "team-1", name: "No id", fullName: "No id" }),
     ]);
-    expect(schedule.sessions.find((s) => s.id === "c")?.factionId).toBeUndefined();
+    expect(schedule.sessions.find((s) => s.id === "c")?.teamId).toBeUndefined();
   });
 
-  it("lists a faction's sessions in day then time order", () => {
+  it("lists a team's sessions in day then time order", () => {
     const schedule = toSchedule(content);
-    expect(sessionsForFaction(schedule, "pir").map((s) => s.id)).toEqual(["a", "b"]);
+    expect(sessionsForTeam(schedule, "pir").map((s) => s.id)).toEqual(["a", "b"]);
     expect(sessionDayLabel(schedule.sessions[0]!, schedule)).toBe("Saturday");
   });
 
@@ -189,7 +189,7 @@ describe("factions", () => {
       { type: "schedule", sort_order: 9, content: { days: [{ id: "late", label: "Late" }] } },
       { type: "schedule", sort_order: 3, content },
     ];
-    expect(scheduleFromSections(sections).factions[0]?.id).toBe("pir");
+    expect(scheduleFromSections(sections).teams[0]?.id).toBe("pir");
     expect(scheduleFromSections(undefined).days).toEqual([]);
   });
 });
@@ -198,12 +198,12 @@ describe("toSessionListItems", () => {
   it("keeps known kinds with ids", () => {
     expect(toSessionListItems([
       { id: "x", kind: "heading", text: " Battles " },
-      { kind: "faction", sessionId: "s1" },
+      { kind: "team", sessionId: "s1" },
       { kind: "nope" },
       null,
     ])).toEqual([
       { id: "x", kind: "heading", sessionId: undefined, text: "Battles", detail: undefined },
-      { id: "item-1", kind: "faction", sessionId: "s1", text: undefined, detail: undefined },
+      { id: "item-1", kind: "team", sessionId: "s1", text: undefined, detail: undefined },
     ]);
   });
 });

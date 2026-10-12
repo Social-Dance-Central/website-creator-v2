@@ -6,7 +6,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
-  removeFactionPatch,
+  removeTeamPatch,
   scheduleSections,
   sessionRowMeta,
   starterScheduleContent,
@@ -47,7 +47,7 @@ describe("schedule editing", () => {
       rooms: [],
       categories: [],
       sessions: [],
-      factions: [],
+      teams: [],
     });
   });
 
@@ -86,16 +86,16 @@ describe("schedule editing", () => {
     expect(patch.sessions.map((s) => s.id)).toEqual(["b"]);
   });
 
-  it("removes a faction and unlinks its sessions", () => {
-    const withFaction = readScheduleContent({
-      factions: [{ id: "pir", name: "Piroufae" }],
-      sessions: [{ id: "s", dayId: "fri", title: "S", factionId: "pir" }],
+  it("removes a team and unlinks its sessions", () => {
+    const withTeam = readScheduleContent({
+      teams: [{ id: "pir", name: "Piroufae" }],
+      sessions: [{ id: "s", dayId: "fri", title: "S", teamId: "pir" }],
     });
-    expect(removeFactionPatch(withFaction, "pir")).toEqual({
-      factions: [],
-      sessions: [{ id: "s", dayId: "fri", title: "S", factionId: "" }],
+    expect(removeTeamPatch(withTeam, "pir")).toEqual({
+      teams: [],
+      sessions: [{ id: "s", dayId: "fri", title: "S", teamId: "" }],
     });
-    expect(sessionRowMeta({ id: "s", dayId: "fri", title: "S", start: "10:00", factionId: "pir" }, withFaction, "Main"))
+    expect(sessionRowMeta({ id: "s", dayId: "fri", title: "S", start: "10:00", teamId: "pir" }, withTeam, "Main"))
       .toBe("10:00 · Main · Piroufae");
   });
 

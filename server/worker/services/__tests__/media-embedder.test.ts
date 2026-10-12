@@ -223,14 +223,14 @@ describe("extractMediaUrls", () => {
     expect(urls).toContain("https://cdn.test/ai.png");
   });
 
-  it("extracts schedule faction images, including extensionless URLs", () => {
+  it("extracts schedule team images, including extensionless URLs", () => {
     const result = extractMediaUrls({
       page: {
         sections: [
           {
             type: "schedule",
             content: {
-              factions: [
+              teams: [
                 {
                   name: "Piroufae",
                   emblem: "https://cdn.test/emblem",

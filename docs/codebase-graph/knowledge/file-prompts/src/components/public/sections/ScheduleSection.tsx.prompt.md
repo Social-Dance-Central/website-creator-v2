@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ScheduleSection.tsx",
   "purpose": "Public festival-app Schedule section: day tabs, room grid of category-coloured session cards, session popup, my-schedule bookmarks and a sticky category legend.",
   "confidence": "heuristic",
-  "reviewed_hash": "39ab64227b6b",
+  "reviewed_hash": "bdf518a4f9cc",
   "symbols": {
     "categoryColor": {
       "purpose": "Card colour of a category, falling back to the theme primary.",
@@ -35,11 +35,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="39ab64227b6b" review_status="verified">
+<file_context path="src/components/public/sections/ScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="bdf518a4f9cc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Reproduces the Bachata Beyond app's Workshops screen with the page theme: heading font via var(--font-heading), accent/glow/card/muted theme tokens. Data rules live in src/lib/public/schedule.ts.
+A generic festival timetable styled from the page theme: heading font via var(--font-heading), accent/glow/card/muted theme tokens. Data rules live in src/lib/public/schedule.ts.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -62,9 +62,9 @@ Reproduces the Bachata Beyond app's Workshops screen with the page theme: headin
 - -> src/components/ui/dialog.tsx::DialogDescription (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/hooks/public/use-schedule-bookmarks.ts::useScheduleBookmarks (calls, medium)
-- -> src/lib/public/festival-style.ts::factionColor (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
+- -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule.ts::columnCount (calls, medium)
 - -> src/lib/public/schedule.ts::dayTabParts (calls, medium)
 - -> src/lib/public/schedule.ts::groupRows (calls, medium)
@@ -105,7 +105,7 @@ Reproduces the Bachata Beyond app's Workshops screen with the page theme: headin
 - The popup portals into the closest `[data-theme-root]` (PageChrome's themed root), resolved in the click handler — not on mount, so hydration stays one render. That root carries the theme CSS variables and fonts and lives in the right document (the preview iframe in the editor). Portalling to document.body loses the theme.
 - Day-tab numbers and the bookmark button use the BODY font, headings (h2/h3, dialog title) the heading font — matching the reference app, where only h1–h6 use the display font.
 - Cards show their own time only below 3 columns; at 3+ columns they are compact (mirrors the app).
-- A session with a faction renders faction-styled: card background + 2px border + halo in the faction colour, its artwork at 35% opacity and its emblem in the image area; the popup hero shows the artwork with the pulsing emblem and the faction's full name as eyebrow.
+- A session with a team renders team-styled: card background + 2px border in the team colour (+ halo only when the schedule's `team_glow` is on), its artwork at 35% opacity and its emblem in the image area; the popup hero shows the artwork with the pulsing emblem and the team's full name as eyebrow.
 - The card image area (h-20/h-24) is always reserved, like the reference app.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

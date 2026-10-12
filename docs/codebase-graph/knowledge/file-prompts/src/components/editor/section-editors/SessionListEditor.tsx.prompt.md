@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/SessionListEditor.tsx",
-  "purpose": "Sections-tab body for a Session list section: ordered entries (session box, faction row, heading) picking sessions from the page's schedule.",
+  "purpose": "Sections-tab body for a Session list section: ordered entries (session box, team row, heading) picking sessions from the page's schedule.",
   "confidence": "heuristic",
-  "reviewed_hash": "0cdfaaa07ac2",
+  "reviewed_hash": "696576a92d3c",
   "symbols": {
     "readEntries": {
       "purpose": "Read the stored entries list (object items only).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="0cdfaaa07ac2" review_status="verified">
+<file_context path="src/components/editor/section-editors/SessionListEditor.tsx" language="tsx" blast_radius="medium" current_hash="696576a92d3c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] readEntries — Read the stored entries list (object items only). [verified]
-- [fn] sessionOptionLabel — "Sat 16:15-17:00 · Piroufae Attitude & Styling" for the session picker. [docstring]
+- [fn] sessionOptionLabel — "Sat 16:15-17:00 · Session title" for the session picker. [docstring]
 - [fn] SessionListEditor (exported) — Edit entries: kind, picked session, heading text and optional second line. [verified]
 <!-- AUTO:END owns -->
 </owns>

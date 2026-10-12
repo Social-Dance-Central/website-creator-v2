@@ -11,7 +11,7 @@ import type {
   Page,
   ScheduleCategory,
   ScheduleDay,
-  ScheduleFaction,
+  ScheduleTeam,
   ScheduleRoom,
   ScheduleSession,
   Section,
@@ -22,7 +22,7 @@ export interface ScheduleContent {
   rooms: ScheduleRoom[];
   categories: ScheduleCategory[];
   sessions: ScheduleSession[];
-  factions: ScheduleFaction[];
+  teams: ScheduleTeam[];
 }
 
 function records<T>(value: unknown): T[] {
@@ -43,7 +43,7 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
     rooms: records<ScheduleRoom>(content.rooms),
     categories: records<ScheduleCategory>(content.categories),
     sessions: records<ScheduleSession>(content.sessions),
-    factions: records<ScheduleFaction>(content.factions),
+    teams: records<ScheduleTeam>(content.teams),
   };
 }
 
@@ -72,7 +72,7 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
     rooms: [{ id: newId(), name: "Room 1" }],
     categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
     sessions: [],
-    factions: [],
+    teams: [],
   };
 }
 
@@ -106,11 +106,11 @@ export function removeDayPatch(content: ScheduleContent, dayId: string): Pick<Sc
   };
 }
 
-/** Patch removing a faction and unlinking its sessions (they stay in the schedule). */
-export function removeFactionPatch(content: ScheduleContent, factionId: string): Pick<ScheduleContent, "factions" | "sessions"> {
+/** Patch removing a team and unlinking its sessions (they stay in the schedule). */
+export function removeTeamPatch(content: ScheduleContent, teamId: string): Pick<ScheduleContent, "teams" | "sessions"> {
   return {
-    factions: content.factions.filter((f) => f.id !== factionId),
-    sessions: content.sessions.map((s) => (s.factionId === factionId ? { ...s, factionId: "" } : s)),
+    teams: content.teams.filter((f) => f.id !== teamId),
+    sessions: content.sessions.map((s) => (s.teamId === teamId ? { ...s, teamId: "" } : s)),
   };
 }
 
@@ -122,6 +122,6 @@ export function sessionRowMeta(session: ScheduleSession, content: ScheduleConten
     ? content.rooms.find((r) => r.id === session.roomId)?.name
     : allRoomsLabel;
   const category = content.categories.find((c) => c.id === session.categoryId)?.label;
-  const faction = content.factions.find((f) => f.id === session.factionId)?.name;
-  return [time, room, faction ?? category].filter(Boolean).join(" · ");
+  const team = content.teams.find((f) => f.id === session.teamId)?.name;
+  return [time, room, team ?? category].filter(Boolean).join(" · ");
 }

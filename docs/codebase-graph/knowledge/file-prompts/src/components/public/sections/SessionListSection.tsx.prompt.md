@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/sections/SessionListSection.tsx",
-  "purpose": "Public festival Session list section: ordered session boxes, faction rows and heading lines resolved from the page's schedule (e.g. a Battles page).",
+  "purpose": "Public festival Session list section: ordered session boxes, team rows and heading lines resolved from the page's schedule (e.g. a Battles page).",
   "confidence": "heuristic",
-  "reviewed_hash": "5357ea2b00d0",
+  "reviewed_hash": "21aa6d25e321",
   "symbols": {
     "SessionListSection": {
-      "purpose": "Resolve entries against the schedule and render boxes, headings and grouped faction rows.",
+      "purpose": "Resolve entries against the schedule and render boxes, headings and grouped team rows.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="5357ea2b00d0" review_status="verified">
+<file_context path="src/components/public/sections/SessionListSection.tsx" language="tsx" blast_radius="medium" current_hash="21aa6d25e321" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +28,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toBlocks — Resolve entries against the schedule and group consecutive faction rows into one list. [docstring]
-- [fn] SessionListSection (exported) — Resolve entries against the schedule and render boxes, headings and grouped faction rows. [verified]
+- [fn] toBlocks — Resolve entries against the schedule and group consecutive team rows into one list. [docstring]
+- [fn] SessionListSection (exported) — Resolve entries against the schedule and render boxes, headings and grouped team rows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/festival-style.ts::factionColor (calls, medium)
+- -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
@@ -59,7 +59,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Entries whose session no longer exists are skipped (never crash on deleted sessions).
-- Consecutive faction entries render as one list.
+- Consecutive team entries render as one list.
 - A box's second line is `detail` when set, else artists · time · place.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

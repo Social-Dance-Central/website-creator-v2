@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-editing.ts",
   "purpose": "Pure helpers for the editor Schedule tab: find schedule sections, starter content, new-session defaults, day deletion patch and session row meta.",
   "confidence": "heuristic",
-  "reviewed_hash": "c2a0c4dd713c",
+  "reviewed_hash": "b79cb1fcb2a7",
   "symbols": {
     "records": {
       "purpose": "Keep only object items of a stored list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="c2a0c4dd713c" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="b79cb1fcb2a7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,7 @@ Every helper returns new values; callers write them via updateSectionContent (co
 - [fn] starterScheduleContent (exported) — Content for a brand-new schedule: one day, one room, the starter categories. [docstring]
 - [fn] newSession (exported) — A new session for `dayId`: starts when the day's last session ends, in the first room, with the first category — the common "next slot" case. [docstring]
 - [fn] removeDayPatch (exported) — Patch removing a day and every session on it (orphans would never render). [docstring]
-- [fn] removeFactionPatch (exported) — Patch removing a faction and unlinking its sessions (they stay in the schedule). [docstring]
+- [fn] removeTeamPatch (exported) — Patch removing a team and unlinking its sessions (they stay in the schedule). [docstring]
 - [fn] sessionRowMeta (exported) — Row meta for the session list: "10:00-11:00 · Room 1 · Workshop". [docstring]
 <!-- AUTO:END owns -->
 </owns>

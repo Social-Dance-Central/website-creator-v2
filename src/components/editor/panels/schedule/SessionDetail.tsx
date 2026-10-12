@@ -17,7 +17,7 @@ import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-edit
 import type { ScheduleSession } from "@/types";
 
 const NO_CATEGORY = "__none__";
-const NO_FACTION = "__none__";
+const NO_TEAM = "__none__";
 
 interface SessionDetailProps {
   session: ScheduleSession;
@@ -35,9 +35,9 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
   const categoryValue = session.categoryId && content.categories.some((c) => c.id === session.categoryId)
     ? session.categoryId
     : NO_CATEGORY;
-  const factionValue = session.factionId && content.factions.some((f) => f.id === session.factionId)
-    ? session.factionId
-    : NO_FACTION;
+  const teamValue = session.teamId && content.teams.some((f) => f.id === session.teamId)
+    ? session.teamId
+    : NO_TEAM;
 
   return (
     <div className="flex flex-col">
@@ -143,24 +143,24 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             </SelectContent>
           </Select>
         </FieldRow>
-        {content.factions.length > 0 && (
-          <FieldRow label={t("Faction (optional)")} help={t("A faction's own session: shown with its colours and listed on its card.")}>
+        {content.teams.length > 0 && (
+          <FieldRow label={t("Team (optional)")} help={t("A team's own session: shown with its colours and listed on its card.")}>
             <Select
-              value={factionValue}
-              onValueChange={(v) => { onChange({ factionId: v && v !== NO_FACTION ? v : "" }); }}
+              value={teamValue}
+              onValueChange={(v) => { onChange({ teamId: v && v !== NO_TEAM ? v : "" }); }}
             >
               <SelectTrigger className="h-9 w-full">
                 <SelectValue>
-                  {(value) => content.factions.find((f) => f.id === value)?.name ?? t("None")}
+                  {(value) => content.teams.find((f) => f.id === value)?.name ?? t("None")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_FACTION}>{t("None")}</SelectItem>
-                {content.factions.map((f, i) => (
+                <SelectItem value={NO_TEAM}>{t("None")}</SelectItem>
+                {content.teams.map((f, i) => (
                   <SelectItem key={f.id ?? String(i)} value={f.id ?? ""}>
                     <span className="flex items-center gap-2">
                       <span className="h-3 w-3 rounded-full" style={{ backgroundColor: f.color }} aria-hidden />
-                      {f.name || t("Faction {{n}}", { n: i + 1 })}
+                      {f.name || t("Team {{n}}", { n: i + 1 })}
                     </span>
                   </SelectItem>
                 ))}

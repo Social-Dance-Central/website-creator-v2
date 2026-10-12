@@ -3,8 +3,8 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/__tests__/FactionsSection.test.tsx",
-  "purpose": "Tests the Factions section: faction cards (colour, logo vs name, tagline), sessions in day order, hidden sessions, empty state, axe.",
+  "path": "src/components/public/sections/__tests__/TeamsSection.test.tsx",
+  "purpose": "Tests the Teams section: team cards (colour, logo vs name, tagline), sessions in day order, hidden sessions, empty state, axe.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -13,11 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FactionsSection.test.tsx" language="tsx" template="light">
+<file_context path="src/components/public/sections/__tests__/TeamsSection.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/components/public/sections/FactionsSection.tsx
+- src/components/public/sections/TeamsSection.tsx
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -252,14 +252,14 @@ describe("SectionRenderer — BUTTON", () => {
 });
 
 // ---------------------------------------------------------------------------
-// FESTIVAL: SCHEDULE / FACTIONS / SESSION_LIST (read through the real wiring)
+// FESTIVAL: SCHEDULE / TEAMS / SESSION_LIST (read through the real wiring)
 // ---------------------------------------------------------------------------
 
 const FESTIVAL_CONTENT = {
   days: [{ id: "sat", label: "Saturday" }],
   rooms: [{ id: "r1", name: "Room 1" }],
-  factions: [{ id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B" }],
-  sessions: [{ id: "styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", factionId: "pir" }],
+  teams: [{ id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B" }],
+  sessions: [{ id: "styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", teamId: "pir" }],
 };
 
 async function renderWithPage(section: Section) {
@@ -282,22 +282,22 @@ async function renderWithPage(section: Section) {
 }
 
 describe("SectionRenderer — festival sections", () => {
-  it("passes factions to the schedule so faction sessions are styled", async () => {
+  it("passes teams to the schedule so team sessions are styled", async () => {
     const { container } = await renderSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT);
     await waitFor(() => {
-      expect(container.querySelector('[data-schedule-session="styling"]')).toHaveAttribute("data-faction", "pir");
+      expect(container.querySelector('[data-schedule-session="styling"]')).toHaveAttribute("data-team", "pir");
     });
   });
 
-  it("renders factions from the page's schedule", async () => {
-    const { container } = await renderWithPage(makeSection(SECTION_TYPE.FACTIONS, {}, { id: "fac" }));
+  it("renders teams from the page's schedule", async () => {
+    const { container } = await renderWithPage(makeSection(SECTION_TYPE.TEAMS, {}, { id: "fac" }));
     await waitFor(() => {
-      expect(container.querySelector('[data-faction="pir"]')).toHaveTextContent("Piroufae Styling");
+      expect(container.querySelector('[data-team="pir"]')).toHaveTextContent("Piroufae Styling");
     });
   });
 
   it("renders a session list from the page's schedule", async () => {
-    const section = makeSection(SECTION_TYPE.SESSION_LIST, { entries: [{ id: "e", kind: "faction", sessionId: "styling" }] }, { id: "list" });
+    const section = makeSection(SECTION_TYPE.SESSION_LIST, { entries: [{ id: "e", kind: "team", sessionId: "styling" }] }, { id: "list" });
     const { container } = await renderWithPage(section);
     await waitFor(() => {
       expect(container).toHaveTextContent("The Piroufae Collective");

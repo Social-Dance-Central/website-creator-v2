@@ -293,7 +293,7 @@
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.85; transform: scale(1.08); }
 }
-/* Festival faction emblems: a breathing neon halo in the faction's colour,
+/* Festival team emblems: a breathing neon halo in the team's colour,
    published per element as `--neon-glow` (falls back to the theme glow). */
 @keyframes neonPulse {
   0%, 100% { filter: drop-shadow(0 0 10px var(--neon-glow, var(--glow-color))) drop-shadow(0 0 22px var(--neon-glow, var(--glow-color))); }

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useScheduleBookmarks } from "@/hooks/public/use-schedule-bookmarks";
 import { cn } from "@/lib/utils";
-import { factionColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
+import { teamColor, glow, neonGlowStyle } from "@/lib/public/festival-style";
 import {
   ALL_ROOMS,
   columnCount,
@@ -28,7 +28,7 @@ import {
   sessionsForDay,
   type PublicSchedule,
   type PublicScheduleCategory,
-  type PublicScheduleFaction,
+  type PublicScheduleTeam,
   type PublicScheduleSession,
 } from "@/lib/public/schedule";
 
@@ -56,14 +56,16 @@ function categoryColor(category: PublicScheduleCategory | undefined): string {
 interface SessionCardProps {
   session: PublicScheduleSession;
   category: PublicScheduleCategory | undefined;
-  faction: PublicScheduleFaction | undefined;
+  team: PublicScheduleTeam | undefined;
+  /** Halo in the team colour (schedule's team glow setting). */
+  teamGlow: boolean;
   compact: boolean;
   showTime: boolean;
   bookmarked: boolean;
   onOpen: () => void;
 }
 
-function SessionCard({ session, category, faction, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
+function SessionCard({ session, category, team, teamGlow, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
   const time = sessionTime(session);
   const heading = session.artists || session.title;
   const subtitle = session.artists ? session.title : "";
@@ -74,21 +76,21 @@ function SessionCard({ session, category, faction, compact, showTime, bookmarked
       onClick={onOpen}
       aria-label={[session.title, session.artists && `with ${session.artists}`, time].filter(Boolean).join(", ")}
       data-schedule-session={session.id}
-      data-faction={faction?.id}
+      data-team={team?.id}
       className={cn(
         "relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl p-2.5 text-left shadow-card transition-all hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100",
-        faction ? "border-2 bg-card" : "border border-white/10",
+        team ? "border-2 bg-card" : "border border-white/10",
       )}
       style={
-        faction
-          ? { borderColor: factionColor(faction), boxShadow: glow(factionColor(faction), 16, 33) }
+        team
+          ? { borderColor: teamColor(team), boxShadow: teamGlow ? glow(teamColor(team), 16, 33) : undefined }
           : { backgroundColor: categoryColor(category) }
       }
     >
-      {faction?.background && (
+      {team?.background && (
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
-          style={{ backgroundImage: `url(${faction.background})` }}
+          style={{ backgroundImage: `url(${team.background})` }}
           aria-hidden
         />
       )}
@@ -112,10 +114,10 @@ function SessionCard({ session, category, faction, compact, showTime, bookmarked
         )}
         {showTime && !isWide && time && <p className="mt-0.5 text-[11px] text-white/70">{time}</p>}
       </div>
-      {/* Image area, always reserved like the reference app (artists land here in a later phase). */}
+      {/* Image area, always reserved so cards in a row line up (artist images land here in a later phase). */}
       <div className={cn("relative z-10 mt-auto flex items-end justify-center gap-0.5", compact ? "h-20" : "h-24")}>
-        {faction?.emblem && (
-          <img src={faction.emblem} alt={`${faction.fullName} emblem`} className="max-h-full w-auto object-contain" loading="lazy" />
+        {team?.emblem && (
+          <img src={team.emblem} alt={`${team.fullName} emblem`} className="max-h-full w-auto object-contain" loading="lazy" />
         )}
       </div>
     </button>
@@ -128,7 +130,7 @@ interface SessionDialogProps {
   container: HTMLElement | undefined;
   schedule: PublicSchedule;
   category: PublicScheduleCategory | undefined;
-  faction: PublicScheduleFaction | undefined;
+  team: PublicScheduleTeam | undefined;
   bookmarked: boolean;
   enableBookmarks: boolean;
   onClose: () => void;
@@ -140,14 +142,14 @@ function SessionDialog({
   container,
   schedule,
   category,
-  faction,
+  team,
   bookmarked,
   enableBookmarks,
   onClose,
   onToggleBookmark,
 }: SessionDialogProps) {
   if (!session) return null;
-  const eyebrow = [faction ? faction.fullName : category?.label, session.track].filter(Boolean).join(" · ");
+  const eyebrow = [team ? team.fullName : category?.label, session.track].filter(Boolean).join(" · ");
   const time = sessionTime(session);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -159,19 +161,19 @@ function SessionDialog({
         <div
           className="relative bg-cover bg-center px-6 pb-4 pt-8"
           style={
-            faction
-              ? { backgroundImage: faction.background ? `url(${faction.background})` : undefined }
+            team
+              ? { backgroundImage: team.background ? `url(${team.background})` : undefined }
               : { backgroundColor: categoryColor(category) }
           }
         >
-          {faction && <div className="absolute inset-0 bg-black/45" aria-hidden />}
+          {team && <div className="absolute inset-0 bg-black/45" aria-hidden />}
           <div className="relative z-10 flex h-56 items-end justify-center gap-1">
-            {faction?.emblem && (
+            {team?.emblem && (
               <img
-                src={faction.emblem}
-                alt={`${faction.fullName} emblem`}
-                className="max-h-full w-auto object-contain animate-neon-pulse"
-                style={neonGlowStyle(factionColor(faction))}
+                src={team.emblem}
+                alt={`${team.fullName} emblem`}
+                className={cn("max-h-full w-auto object-contain", schedule.teamGlow && "animate-neon-pulse")}
+                style={schedule.teamGlow ? neonGlowStyle(teamColor(team)) : undefined}
               />
             )}
           </div>
@@ -247,7 +249,7 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
   );
   const rows = useMemo(() => groupRows(daySessions, rooms), [daySessions, rooms]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
-  const factionById = useMemo(() => new Map(schedule.factions.map((f) => [f.id, f])), [schedule.factions]);
+  const teamById = useMemo(() => new Map(schedule.teams.map((f) => [f.id, f])), [schedule.teams]);
 
   if (!day) {
     return <p className="text-muted-foreground">No schedule added yet</p>;
@@ -260,8 +262,8 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
   const myDaySessions = daySessions.filter((s) => bookmarked.has(s.id));
   const categoryOf = (session: PublicScheduleSession) =>
     session.categoryId ? categoryById.get(session.categoryId) : undefined;
-  const factionOf = (session: PublicScheduleSession) =>
-    session.factionId ? factionById.get(session.factionId) : undefined;
+  const teamOf = (session: PublicScheduleSession) =>
+    session.teamId ? teamById.get(session.teamId) : undefined;
 
   return (
     <div ref={rootRef} data-schedule className="relative">
@@ -303,7 +305,7 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
                 )}
                 style={active ? { boxShadow: GLOW_SHADOW } : undefined}
               >
-                {/* Body font, like the reference app (only h1–h6 use the heading font). */}
+                {/* Body font: only headings (h1–h6) use the heading font. */}
                 <span className="text-2xl font-bold">{big}</span>
                 {small && <span className="text-xs font-semibold">{small}</span>}
               </button>
@@ -333,7 +335,8 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
                 <SessionCard
                   session={session}
                   category={categoryOf(session)}
-                  faction={factionOf(session)}
+                  team={teamOf(session)}
+                  teamGlow={schedule.teamGlow}
                   compact={false}
                   showTime={false}
                   bookmarked
@@ -398,7 +401,8 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
                           <SessionCard
                             session={session}
                             category={categoryOf(session)}
-                            faction={factionOf(session)}
+                            team={teamOf(session)}
+                            teamGlow={schedule.teamGlow}
                             compact={cols >= 3 && !spansAll}
                             showTime={cols < 3 && !spansAll}
                             bookmarked={enableBookmarks && bookmarked.has(session.id)}
@@ -436,7 +440,7 @@ export default function ScheduleSection({ schedule, sectionId }: ScheduleSection
         container={popupContainer}
         schedule={schedule}
         category={openedSession ? categoryOf(openedSession) : undefined}
-        faction={openedSession ? factionOf(openedSession) : undefined}
+        team={openedSession ? teamOf(openedSession) : undefined}
         bookmarked={openedSession ? bookmarked.has(openedSession.id) : false}
         enableBookmarks={enableBookmarks}
         onClose={() => { setOpenSessionId(null); }}

@@ -71,7 +71,7 @@ import {
   VideoSection,
   warmSectionChunks,
   ScheduleSection,
-  FactionsSection,
+  TeamsSection,
   SessionListSection,
   // section-scaffold:public-import
 } from "./section-loaders";
@@ -436,19 +436,20 @@ export function SectionRenderer({
               rooms: readArr(c, "rooms"),
               categories: readArr(c, "categories"),
               sessions: readArr(c, "sessions"),
-              factions: readArr(c, "factions"),
+              teams: readArr(c, "teams"),
               all_rooms_label: readStr(c, "all_rooms_label"),
               show_legend: readBool(c, "show_legend"),
               enable_bookmarks: readBool(c, "enable_bookmarks"),
+              team_glow: readBool(c, "team_glow"),
             })}
           />
         );
       }
 
-      case SECTION_TYPE.FACTIONS: {
+      case SECTION_TYPE.TEAMS: {
         const c = sectionFields(section, type);
         return (
-          <FactionsSection
+          <TeamsSection
             schedule={scheduleFromSections(page?.sections)}
             showSessions={readBool(c, "show_sessions") !== false}
           />

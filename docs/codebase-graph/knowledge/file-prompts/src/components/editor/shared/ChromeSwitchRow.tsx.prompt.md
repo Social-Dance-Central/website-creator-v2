@@ -58,12 +58,12 @@
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/FactionsEditor.tsx::FactionsEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/TeamsEditor.tsx::TeamsEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
@@ -80,8 +80,8 @@
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/FactionsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

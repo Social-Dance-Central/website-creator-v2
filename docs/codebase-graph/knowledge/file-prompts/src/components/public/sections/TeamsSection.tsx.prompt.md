@@ -3,13 +3,13 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/public/sections/FactionsSection.tsx",
-  "purpose": "Public festival Factions section: one card per faction of the page's schedule (artwork, pulsing emblem, wordmark or name, tagline, optional session list).",
+  "path": "src/components/public/sections/TeamsSection.tsx",
+  "purpose": "Public festival Teams section: one card per team of the page's schedule (artwork, emblem — pulsing only with team glow —, wordmark or name, tagline, optional session list).",
   "confidence": "heuristic",
-  "reviewed_hash": "08f88f7c88d1",
+  "reviewed_hash": "4f34aad2a6d0",
   "symbols": {
-    "FactionsSection": {
-      "purpose": "Render faction cards from the page's schedule; showSessions lists each faction's sessions (day, time, place).",
+    "TeamsSection": {
+      "purpose": "Render team cards from the page's schedule; showSessions lists each team's sessions (day, time, place).",
       "confidence": "verified"
     }
   },
@@ -19,28 +19,28 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FactionsSection.tsx" language="tsx" blast_radius="medium" current_hash="08f88f7c88d1" review_status="verified">
+<file_context path="src/components/public/sections/TeamsSection.tsx" language="tsx" blast_radius="medium" current_hash="4f34aad2a6d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Mirrors the Bachata Beyond app's Factions screen. Reads factions/sessions via scheduleFromSections(page.sections) at the SectionRenderer boundary.
+Generic: everything shown is entered in the editor. Reads teams/sessions via scheduleFromSections(page.sections) at the SectionRenderer boundary.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FactionsSection (exported) — Render faction cards from the page's schedule; showSessions lists each faction's sessions (day, time, place). [verified]
+- [fn] TeamsSection (exported) — Render team cards from the page's schedule; showSessions lists each team's sessions (day, time, place). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/festival-style.ts::factionColor (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::neonGlowStyle (calls, medium)
+- -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule.ts::sessionDayLabel (calls, medium)
 - -> src/lib/public/schedule.ts::sessionPlace (calls, medium)
-- -> src/lib/public/schedule.ts::sessionsForFaction (calls, medium)
+- -> src/lib/public/schedule.ts::sessionsForTeam (calls, medium)
 - -> src/lib/public/schedule.ts::sessionTime (calls, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
@@ -63,8 +63,9 @@ Mirrors the Bachata Beyond app's Factions screen. Reads factions/sessions via sc
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Export-safe, site theme tokens only.
-- With a logo the faction name is an sr-only h2 (the logo alt carries it); without one the name is a visible heading in the faction colour.
-- Sessions are listed in day then display order (sessionsForFaction).
+- With a logo the team name is an sr-only h2 (the logo alt carries it); without one the name is a visible heading in the team colour.
+- Sessions are listed in day then display order (sessionsForTeam).
+- Glow effects (card halo, `.animate-neon-pulse` emblem) only when `schedule.teamGlow` is on — never a default look.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -75,10 +76,10 @@ Mirrors the Bachata Beyond app's Factions screen. Reads factions/sessions via sc
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/public/sections/__tests__/FactionsSection.test.tsx
+- src/components/public/sections/__tests__/TeamsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-src/components/public/sections/__tests__/FactionsSection.test.tsx (incl. axe).
+src/components/public/sections/__tests__/TeamsSection.test.tsx (incl. axe).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

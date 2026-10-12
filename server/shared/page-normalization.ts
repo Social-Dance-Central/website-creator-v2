@@ -23,7 +23,7 @@ const ITEM_ARRAY_KEYS = new Set([
   "rooms",
   "categories",
   "sessions",
-  "factions",
+  "teams",
   // Session list section entries
   "entries",
 ]);

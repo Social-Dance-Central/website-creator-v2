@@ -3,12 +3,12 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/section-editors/FactionsEditor.tsx",
-  "purpose": "Sections-tab body for a Factions section: toggle listing each faction's sessions; factions themselves are edited in the Schedule tab.",
+  "path": "src/components/editor/section-editors/TeamsEditor.tsx",
+  "purpose": "Sections-tab body for a Teams section: toggle listing each team's sessions; teams themselves are edited in the Schedule tab.",
   "confidence": "heuristic",
-  "reviewed_hash": "b68db8a9e54c",
+  "reviewed_hash": "d632376da7ff",
   "symbols": {
-    "FactionsEditor": {
+    "TeamsEditor": {
       "purpose": "Show the show_sessions switch and a link to the Schedule tab.",
       "confidence": "verified"
     }
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FactionsEditor.tsx" language="tsx" blast_radius="medium" current_hash="b68db8a9e54c" review_status="verified">
+<file_context path="src/components/editor/section-editors/TeamsEditor.tsx" language="tsx" blast_radius="medium" current_hash="d632376da7ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FactionsEditor (exported) — Show the show_sessions switch and a link to the Schedule tab. [verified]
+- [fn] TeamsEditor (exported) — Show the show_sessions switch and a link to the Schedule tab. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

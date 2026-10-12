@@ -38,13 +38,13 @@ export interface PublicScheduleCategory {
   hideInLegend: boolean;
 }
 
-export interface PublicScheduleFaction {
+export interface PublicScheduleTeam {
   id: string;
   name: string;
   /** Display name; falls back to `name`. */
   fullName: string;
   tagline?: string;
-  /** Faction colour; falls back to the theme accent. */
+  /** Team colour; falls back to the theme accent. */
   color?: string;
   emblem?: string;
   logo?: string;
@@ -62,8 +62,8 @@ export interface PublicScheduleSession {
   /** A room id, or {@link ALL_ROOMS}. Unknown/missing rooms resolve to ALL_ROOMS. */
   roomId: string;
   categoryId?: string;
-  /** Set only when the faction exists. */
-  factionId?: string;
+  /** Set only when the team exists. */
+  teamId?: string;
   track?: string;
   location?: string;
   /** Rich-text HTML. */
@@ -75,10 +75,12 @@ export interface PublicSchedule {
   rooms: PublicScheduleRoom[];
   categories: PublicScheduleCategory[];
   sessions: PublicScheduleSession[];
-  factions: PublicScheduleFaction[];
+  teams: PublicScheduleTeam[];
   allRoomsLabel: string;
   showLegend: boolean;
   enableBookmarks: boolean;
+  /** Halos and pulsing emblems in team colours (opt-in look). */
+  teamGlow: boolean;
 }
 
 export interface ScheduleContentInput {
@@ -86,10 +88,11 @@ export interface ScheduleContentInput {
   rooms?: unknown[];
   categories?: unknown[];
   sessions?: unknown[];
-  factions?: unknown[];
+  teams?: unknown[];
   all_rooms_label?: string;
   show_legend?: boolean;
   enable_bookmarks?: boolean;
+  team_glow?: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -130,11 +133,11 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
         }]
       : [],
   );
-  const factions = (content.factions ?? []).flatMap((item, i) => {
+  const teams = (content.teams ?? []).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const name = str(item.name) ?? "";
     return [{
-      id: itemId(item, "faction", i),
+      id: itemId(item, "team", i),
       name,
       fullName: nonEmpty(item.fullName) ?? name,
       tagline: nonEmpty(item.tagline),
@@ -145,7 +148,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));
-  const factionIds = new Set(factions.map((f) => f.id));
+  const teamIds = new Set(teams.map((f) => f.id));
   const sessions = (content.sessions ?? []).flatMap((item, i) => {
     if (!isRecord(item)) return [];
     const roomId = str(item.roomId);
@@ -159,7 +162,7 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
       timeLabel: nonEmpty(item.timeLabel),
       roomId: roomId && roomIds.has(roomId) ? roomId : ALL_ROOMS,
       categoryId: nonEmpty(item.categoryId),
-      factionId: factionIds.has(str(item.factionId) ?? "") ? str(item.factionId) : undefined,
+      teamId: teamIds.has(str(item.teamId) ?? "") ? str(item.teamId) : undefined,
       track: nonEmpty(item.track),
       location: nonEmpty(item.location),
       description: nonEmpty(item.description),
@@ -170,10 +173,11 @@ export function toSchedule(content: ScheduleContentInput): PublicSchedule {
     rooms,
     categories,
     sessions,
-    factions,
+    teams,
     allRoomsLabel: nonEmpty(content.all_rooms_label) ?? "Main Room",
     showLegend: content.show_legend !== false,
     enableBookmarks: content.enable_bookmarks !== false,
+    teamGlow: content.team_glow === true,
   };
 }
 
@@ -296,7 +300,7 @@ interface SectionLike {
 
 /**
  * The page's festival data: the first Schedule section (page order), normalized.
- * Factions and session lists read it from here, so the schedule stays the single
+ * Teams and session lists read it from here, so the schedule stays the single
  * source of truth. Returns an empty schedule when the page has none.
  */
 export function scheduleFromSections(sections: readonly SectionLike[] | undefined): PublicSchedule {
@@ -306,10 +310,10 @@ export function scheduleFromSections(sections: readonly SectionLike[] | undefine
   return toSchedule(isRecord(section?.content) ? (section.content as ScheduleContentInput) : {});
 }
 
-/** A faction's sessions across the festival, in day then display order. */
-export function sessionsForFaction(schedule: PublicSchedule, factionId: string): PublicScheduleSession[] {
+/** A team's sessions across the festival, in day then display order. */
+export function sessionsForTeam(schedule: PublicSchedule, teamId: string): PublicScheduleSession[] {
   return schedule.days.flatMap((day) =>
-    sessionsForDay(schedule.sessions, day.id).filter((s) => s.factionId === factionId),
+    sessionsForDay(schedule.sessions, day.id).filter((s) => s.teamId === teamId),
   );
 }
 
@@ -320,13 +324,13 @@ export function sessionDayLabel(session: PublicScheduleSession, schedule: Public
 
 export interface PublicSessionListItem {
   id: string;
-  kind: "session" | "faction" | "heading";
+  kind: "session" | "team" | "heading";
   sessionId?: string;
   text?: string;
   detail?: string;
 }
 
-const SESSION_LIST_KINDS = new Set(["session", "faction", "heading"]);
+const SESSION_LIST_KINDS = new Set(["session", "team", "heading"]);
 
 /** Normalize a Session list section's entries; unknown kinds are dropped. */
 export function toSessionListItems(items: unknown[] | undefined): PublicSessionListItem[] {

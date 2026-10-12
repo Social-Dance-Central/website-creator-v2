@@ -1,11 +1,11 @@
 /**
  * @file SessionListSection.tsx
  * @description Festival app: an ordered list built from the page's schedule —
- * session boxes ("title / artists · time · place", or a custom line), faction
- * rows (emblem, faction name, artists, place) and heading lines. Composes pages
- * like the Bachata Beyond app's Battles & Challenges. Export-safe.
+ * session boxes ("title / artists · time · place", or a custom line), team
+ * rows (emblem, team name, artists, place) and heading lines. Composes pages
+ * such as a battles or competitions overview. Export-safe.
  */
-import { factionColor } from "@/lib/public/festival-style";
+import { teamColor } from "@/lib/public/festival-style";
 import {
   sessionPlace,
   sessionTime,
@@ -22,9 +22,9 @@ interface SessionListSectionProps {
 type Block =
   | { kind: "heading"; id: string; text: string }
   | { kind: "session"; id: string; session: PublicScheduleSession; detail?: string }
-  | { kind: "factions"; id: string; sessions: PublicScheduleSession[] };
+  | { kind: "teams"; id: string; sessions: PublicScheduleSession[] };
 
-/** Resolve entries against the schedule and group consecutive faction rows into one list. */
+/** Resolve entries against the schedule and group consecutive team rows into one list. */
 function toBlocks(items: PublicSessionListItem[], schedule: PublicSchedule): Block[] {
   const byId = new Map(schedule.sessions.map((s) => [s.id, s]));
   const blocks: Block[] = [];
@@ -40,8 +40,8 @@ function toBlocks(items: PublicSessionListItem[], schedule: PublicSchedule): Blo
       continue;
     }
     const last = blocks.at(-1);
-    if (last?.kind === "factions") last.sessions.push(session);
-    else blocks.push({ kind: "factions", id: item.id, sessions: [session] });
+    if (last?.kind === "teams") last.sessions.push(session);
+    else blocks.push({ kind: "teams", id: item.id, sessions: [session] });
   }
   return blocks;
 }
@@ -51,7 +51,7 @@ export default function SessionListSection({ schedule, items }: SessionListSecti
   if (blocks.length === 0) {
     return <p className="text-muted-foreground">No sessions listed yet</p>;
   }
-  const factionById = new Map(schedule.factions.map((f) => [f.id, f]));
+  const teamById = new Map(schedule.teams.map((f) => [f.id, f]));
   return (
     <div className="space-y-4">
       {blocks.map((block) => {
@@ -76,17 +76,17 @@ export default function SessionListSection({ schedule, items }: SessionListSecti
         return (
           <ul key={block.id} className="space-y-2">
             {block.sessions.map((session) => {
-              const faction = session.factionId ? factionById.get(session.factionId) : undefined;
-              const color = faction ? factionColor(faction) : "var(--border)";
+              const team = session.teamId ? teamById.get(session.teamId) : undefined;
+              const color = team ? teamColor(team) : "var(--border)";
               return (
                 <li key={session.id} className="flex items-center gap-3 rounded-2xl border-2 bg-card p-3" style={{ borderColor: color }}>
-                  {faction?.emblem && <img src={faction.emblem} alt="" className="h-14 w-auto shrink-0" />}
+                  {team?.emblem && <img src={team.emblem} alt="" className="h-14 w-auto shrink-0" />}
                   <div className="min-w-0">
                     <p
                       className="text-sm font-bold uppercase"
-                      style={{ color: faction ? color : undefined, fontFamily: "var(--font-heading)" }}
+                      style={{ color: team ? color : undefined, fontFamily: "var(--font-heading)" }}
                     >
-                      {faction?.fullName ?? session.title}
+                      {team?.fullName ?? session.title}
                     </p>
                     {session.artists && <p className="text-sm text-foreground">{session.artists}</p>}
                     <p className="text-xs text-muted-foreground">{sessionPlace(session, schedule)}</p>

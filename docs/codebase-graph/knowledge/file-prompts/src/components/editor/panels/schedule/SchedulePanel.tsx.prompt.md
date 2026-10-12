@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories and display options — or create a Schedule page.",
   "confidence": "heuristic",
-  "reviewed_hash": "af8d986901ac",
+  "reviewed_hash": "82cb603e1e52",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="af8d986901ac" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="82cb603e1e52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,7 +65,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
-- -> src/lib/editor/schedule-editing.ts::removeFactionPatch (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::scheduleSections (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::starterScheduleContent (calls, medium)
@@ -109,7 +109,8 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - All hooks run before early returns.
 - The session list is shown in display order (sessionsForDay) but edits address sessions by id in the stored flat list.
 - createSchedulePage locates the new page node by its unique slug (addSection does not return ids).
-- Factions group: deleting a faction unlinks (does not delete) its sessions (removeFactionPatch).
+- Teams group: deleting a team unlinks (does not delete) its sessions (removeTeamPatch).
+- Teams are optional and generic (teams, houses, crews…); new teams take a neutral palette colour (nextPaletteColor), never an event's branding. Display group owns the `team_glow` switch.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/festival-style.ts",
-  "purpose": "Shared inline-style helpers for the festival sections: faction colour, colour halos and the --neon-glow variable for .animate-neon-pulse.",
+  "purpose": "Shared inline-style helpers for the festival sections: team colour, colour halos and the --neon-glow variable for .animate-neon-pulse.",
   "confidence": "heuristic",
-  "reviewed_hash": "cff33c30fbfa",
+  "reviewed_hash": "05f39dfe6aed",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="medium" current_hash="cff33c30fbfa" review_status="verified">
+<file_context path="src/lib/public/festival-style.ts" language="ts" blast_radius="medium" current_hash="05f39dfe6aed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,8 +23,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] factionColor (exported) — A faction's colour, or the theme accent. [docstring]
-- [fn] glow (exported) — Soft halo in a colour; `percent` mirrors the reference app's hex alpha (55 ≈ 33%, 40 = 25%). [docstring]
+- [fn] teamColor (exported) — A team's colour, or the theme accent. [docstring]
+- [fn] glow (exported) — Soft halo in a colour at `percent` opacity. [docstring]
 - [fn] neonGlowStyle (exported) — Inline style that tints `.animate-neon-pulse` with a colour. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -38,13 +38,13 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/FactionsSection.tsx::FactionsSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
-- <- src/components/public/sections/FactionsSection.tsx (imports, medium)
+- <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
+- <- src/components/public/sections/TeamsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -71,7 +71,7 @@
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered through ScheduleSection/FactionsSection/SessionListSection tests.
+Covered through ScheduleSection/TeamsSection/SessionListSection tests.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -53,7 +53,7 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.SHORTCODE]: "Shortcode",
   [SECTION_TYPE.HERO]: "Hero",
   [SECTION_TYPE.SCHEDULE]: "Schedule",
-  [SECTION_TYPE.FACTIONS]: "Factions",
+  [SECTION_TYPE.TEAMS]: "Teams",
   [SECTION_TYPE.SESSION_LIST]: "Session list",
   // section-scaffold:default-label
   [SECTION_TYPE.EMPTY]: "Empty Card",

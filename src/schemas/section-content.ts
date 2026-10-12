@@ -18,7 +18,7 @@ import {
   scheduleRoomSchema,
   scheduleCategorySchema,
   scheduleSessionSchema,
-  scheduleFactionSchema,
+  scheduleTeamSchema,
   sessionListItemSchema,
 } from "./common";
 
@@ -263,7 +263,7 @@ export const heroContentSchema = z.object({
 
 /**
  * Festival-app schedule. Edited in the editor's Schedule tab (app mode); also
- * the shared festival data later sections (factions, session lists) read from.
+ * the shared festival data later sections (teams, session lists) read from.
  * Sessions are a flat list keyed to a day by `dayId` so each one merges
  * independently in the collaborative doc.
  */
@@ -272,22 +272,24 @@ export const scheduleContentSchema = z.object({
   rooms: z.array(scheduleRoomSchema).optional(),
   categories: z.array(scheduleCategorySchema).optional(),
   sessions: z.array(scheduleSessionSchema).optional(),
-  factions: z.array(scheduleFactionSchema).optional(),
+  teams: z.array(scheduleTeamSchema).optional(),
   /** Room label for sessions spanning every room (default "Main Room"). */
   all_rooms_label: z.string().optional(),
   /** Category legend pinned to the bottom (default on). */
   show_legend: z.boolean().optional(),
   /** "My schedule" bookmarks, stored on the visitor's device (default on). */
   enable_bookmarks: z.boolean().optional(),
+  /** Glowing team colours: halos on team cards and a pulsing emblem (default off). */
+  team_glow: z.boolean().optional(),
 }).passthrough();
 
-/** Festival app: one card per faction of the page's schedule (see scheduleContentSchema). */
-export const factionsContentSchema = z.object({
-  /** List each faction's own sessions on its card (default on). */
+/** Festival app: one card per team of the page's schedule (see scheduleContentSchema). */
+export const teamsContentSchema = z.object({
+  /** List each team's own sessions on its card (default on). */
   show_sessions: z.boolean().optional(),
 }).passthrough();
 
-/** Festival app: an ordered list of schedule sessions, faction rows and headings
+/** Festival app: an ordered list of schedule sessions, team rows and headings
  *  (e.g. a Battles page), read from the page's schedule. */
 export const sessionListContentSchema = z.object({
   entries: z.array(sessionListItemSchema).optional(),
@@ -398,7 +400,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   shortcode: shortcodeContentSchema,
   hero: heroContentSchema,
   schedule: scheduleContentSchema,
-  factions: factionsContentSchema,
+  teams: teamsContentSchema,
   session_list: sessionListContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,

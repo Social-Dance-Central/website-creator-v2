@@ -1,7 +1,7 @@
 /**
  * @file SessionListEditor.tsx
  * @description Sections-tab body for a Session list section: an ordered list of
- * entries — a schedule session shown as a box or as a faction row, or a heading
+ * entries — a schedule session shown as a box or as a team row, or a heading
  * line. Sessions are picked from the page's schedule (`schedule` prop).
  */
 import { useTranslation } from "react-i18next";
@@ -35,13 +35,13 @@ function readEntries(content: Record<string, unknown>): SessionListItem[] {
     : [];
 }
 
-/** "Sat 16:15-17:00 · Piroufae Attitude & Styling" for the session picker. */
+/** "Sat 16:15-17:00 · Session title" for the session picker. */
 function sessionOptionLabel(session: PublicScheduleSession, schedule: PublicSchedule): string {
   const when = [sessionDayLabel(session, schedule).slice(0, 3), sessionTime(session)].filter(Boolean).join(" ");
   return [when, session.title || session.artists].filter(Boolean).join(" · ");
 }
 
-const KIND_ICONS = { session: <ListChecks />, faction: <Shield />, heading: <Heading /> } as const;
+const KIND_ICONS = { session: <ListChecks />, team: <Shield />, heading: <Heading /> } as const;
 
 export default function SessionListEditor({ content, onContentChange, schedule }: SessionListEditorProps) {
   const { t } = useTranslation("editor");
@@ -59,7 +59,7 @@ export default function SessionListEditor({ content, onContentChange, schedule }
     save(next);
   };
   const kindLabel = (kind: Kind) =>
-    kind === "session" ? t("Session box") : kind === "faction" ? t("Faction row") : t("Heading");
+    kind === "session" ? t("Session box") : kind === "team" ? t("Team row") : t("Heading");
 
   if (!schedule || schedule.days.length === 0) {
     return (
@@ -88,7 +88,7 @@ export default function SessionListEditor({ content, onContentChange, schedule }
               <InlineTitleInput
                 value={entry.text ?? ""}
                 onChange={(e) => { patch(index, { text: e.target.value }); }}
-                placeholder={t("Faction attitude & styling · 16:15–17:00")}
+                placeholder={t("Heading text")}
                 aria-label={t("Entry {{n}} heading", { n: index + 1 })}
               />
             ) : (
@@ -114,14 +114,14 @@ export default function SessionListEditor({ content, onContentChange, schedule }
                 ariaLabel={t("Entry {{n}} type", { n: index + 1 })}
                 value={entry.kind}
                 onChange={(kind) => { patch(index, { kind }); }}
-                options={(["session", "faction", "heading"] as const).map((k) => ({ value: k, label: kindLabel(k) }))}
+                options={(["session", "team", "heading"] as const).map((k) => ({ value: k, label: kindLabel(k) }))}
               />
               {entry.kind === "session" && (
                 <FieldRow label={t("Second line (optional)")} help={t("Replaces “artists · time · place”.")}>
                   <Input
                     value={entry.detail ?? ""}
                     onChange={(e) => { patch(index, { detail: e.target.value }); }}
-                    placeholder={t("After the shows, Saturday night.")}
+                    placeholder={t("Custom text")}
                   />
                 </FieldRow>
               )}

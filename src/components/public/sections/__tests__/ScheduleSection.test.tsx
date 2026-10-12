@@ -111,32 +111,44 @@ describe("ScheduleSection", () => {
     expect(document.querySelector("[data-schedule-legend]")).toBeNull();
   });
 
-  it("styles a faction's session with the faction and shows it in the popup", async () => {
+  const teamContent = {
+    days: [{ id: "sat", label: "Saturday" }],
+    rooms: [{ id: "r1", name: "Room 1" }],
+    categories: [{ id: "tc", label: "Team class", color: "#B5410F" }],
+    teams: [{
+      id: "red",
+      name: "Red",
+      fullName: "Red Team",
+      color: "#B91C1C",
+      emblem: "https://cdn.test/red.webp",
+      background: "https://cdn.test/red-bg.webp",
+    }],
+    sessions: [{ id: "s", dayId: "sat", title: "Team practice", artists: "Ana", start: "16:15", roomId: "r1", categoryId: "tc", teamId: "red" }],
+  };
+
+  it("styles a team's session with the team and shows it in the popup (no glow by default)", async () => {
     const user = userEvent.setup();
-    const withFaction = toSchedule({
-      days: [{ id: "sat", label: "Saturday" }],
-      rooms: [{ id: "r1", name: "Room 1" }],
-      categories: [{ id: "fa", label: "Faction", color: "#B5410F" }],
-      factions: [{
-        id: "pir",
-        name: "Piroufae",
-        fullName: "The Piroufae Collective",
-        color: "#1FAF7B",
-        emblem: "https://cdn.test/pir.webp",
-        background: "https://cdn.test/q.webp",
-      }],
-      sessions: [{ id: "s", dayId: "sat", title: "Attitude & Styling", artists: "Ola", start: "16:15", roomId: "r1", categoryId: "fa", factionId: "pir" }],
-    });
-    render(<ScheduleSection schedule={withFaction} sectionId="s1" />);
-    const card = screen.getByRole("button", { name: /Attitude & Styling/ });
-    expect(card).toHaveAttribute("data-faction", "pir");
-    expect(card).toHaveStyle({ borderColor: "#1FAF7B" });
+    render(<ScheduleSection schedule={toSchedule(teamContent)} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Team practice/ });
+    expect(card).toHaveAttribute("data-team", "red");
+    expect(card).toHaveStyle({ borderColor: "#B91C1C" });
     expect(card.style.backgroundColor).toBe("");
-    expect(within(card).getByAltText("The Piroufae Collective emblem")).toBeInTheDocument();
+    expect(card.style.boxShadow).toBe("");
+    expect(within(card).getByAltText("Red Team emblem")).toBeInTheDocument();
     await user.click(card);
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("The Piroufae Collective")).toBeInTheDocument();
-    expect(within(dialog).getByAltText("The Piroufae Collective emblem")).toHaveClass("animate-neon-pulse");
+    expect(within(dialog).getByText("Red Team")).toBeInTheDocument();
+    expect(within(dialog).getByAltText("Red Team emblem")).not.toHaveClass("animate-neon-pulse");
+  });
+
+  it("adds halos and a pulsing emblem when team glow is on", async () => {
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={toSchedule({ ...teamContent, team_glow: true })} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Team practice/ });
+    expect(card.style.boxShadow).toContain("color-mix");
+    await user.click(card);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByAltText("Red Team emblem")).toHaveClass("animate-neon-pulse");
   });
 
   it("renders an empty state without days", () => {

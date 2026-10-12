@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/SessionListSection.test.tsx",
-  "purpose": "Tests the Session list section: boxes, headings, grouped faction rows, custom second line, skipped missing sessions, axe.",
+  "purpose": "Tests the Session list section: boxes, headings, grouped team rows, custom second line, skipped missing sessions, axe.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

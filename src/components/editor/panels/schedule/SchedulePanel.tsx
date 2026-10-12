@@ -31,7 +31,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
-  removeFactionPatch,
+  removeTeamPatch,
   scheduleSections,
   SCHEDULE_PALETTE,
   sessionRowMeta,
@@ -351,33 +351,38 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         </PanelGroup>
 
         <PanelGroup
-          title={t("Factions")}
+          title={t("Teams")}
           icon={Shield}
-          summary={t("{{count}} factions", { count: content.factions.length })}
+          summary={content.teams.length > 0 ? t("{{count}} teams", { count: content.teams.length }) : t("Optional")}
         >
           <ChromeItemList
-            items={content.factions}
+            items={content.teams}
             getKey={(f, i) => f.id ?? String(i)}
-            onReorder={(from, to) => { update({ factions: reorder(content.factions, from, to) }); }}
+            onReorder={(from, to) => { update({ teams: reorder(content.teams, from, to) }); }}
             onAdd={() => {
-              update({ factions: [...content.factions, { id: crypto.randomUUID(), name: "", color: "#21B7B7" }] });
+              update({
+                teams: [
+                  ...content.teams,
+                  { id: crypto.randomUUID(), name: "", color: nextPaletteColor(content.teams.map((x) => x.color)) },
+                ],
+              });
             }}
-            addLabel={t("Add faction")}
-            emptyLabel={t("No factions yet")}
+            addLabel={t("Add team")}
+            emptyLabel={t("No teams yet")}
             renderItem={(f, index) => {
               const patch = (p: Record<string, unknown>) => {
-                update({ factions: content.factions.map((x, i) => (i === index ? { ...x, ...p } : x)) });
+                update({ teams: content.teams.map((x, i) => (i === index ? { ...x, ...p } : x)) });
               };
               return {
                 icon: <Shield />,
-                label: f.name || t("Faction {{n}}", { n: index + 1 }),
-                onDelete: () => { update({ ...removeFactionPatch(content, f.id ?? "") }); },
+                label: f.name || t("Team {{n}}", { n: index + 1 }),
+                onDelete: () => { update({ ...removeTeamPatch(content, f.id ?? "") }); },
                 name: (
                   <InlineTitleInput
                     value={f.name}
                     onChange={(e) => { patch({ name: e.target.value }); }}
-                    placeholder={t("Piroufae")}
-                    aria-label={t("Faction {{n}} name", { n: index + 1 })}
+                    placeholder={t("Team name")}
+                    aria-label={t("Team {{n}} name", { n: index + 1 })}
                   />
                 ),
                 control: (
@@ -386,20 +391,20 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                       <Input
                         value={f.fullName ?? ""}
                         onChange={(e) => { patch({ fullName: e.target.value }); }}
-                        placeholder={t("The Piroufae Collective")}
+                        placeholder={t("Optional")}
                       />
                     </FieldRow>
                     <FieldRow label={t("Tagline")}>
                       <Input
                         value={f.tagline ?? ""}
                         onChange={(e) => { patch({ tagline: e.target.value }); }}
-                        placeholder={t("Growing the future. Rooted in rhythm.")}
+                        placeholder={t("Optional")}
                       />
                     </FieldRow>
                     <ColorField
-                      label={t("Faction colour")}
+                      label={t("Team colour")}
                       value={f.color}
-                      defaultValue="#21B7B7"
+                      defaultValue={SCHEDULE_PALETTE[0] ?? "#4F46E5"}
                       onChange={(color) => { patch({ color }); }}
                     />
                     <ImageUpload
@@ -426,7 +431,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             }}
           />
           <p className="mt-2 text-[11.5px] text-chrome-ink-3">
-            {t("Pick a faction on a session to style it with the faction's colours. Deleting a faction keeps its sessions.")}
+            {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
           </p>
         </PanelGroup>
 
@@ -450,6 +455,12 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               help={t("Pinned to the bottom of the schedule.")}
               checked={schedule.showLegend}
               onChange={(on) => { update({ show_legend: on }); }}
+            />
+            <ChromeSwitchRow
+              label={t("Team glow effects")}
+              help={t("Halos in team colours and a pulsing team emblem.")}
+              checked={schedule.teamGlow}
+              onChange={(on) => { update({ team_glow: on }); }}
             />
             <ChromeSwitchRow
               label={t("My schedule bookmarks")}
