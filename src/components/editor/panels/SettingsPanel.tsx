@@ -1,6 +1,7 @@
 /**
  * @file SettingsPanel.tsx
- * @description Settings tab — three flat <PanelGroup>s: Languages (enabled/default
+ * @description Settings tab — app-mode groups (App layout / App install, only in
+ * app mode) plus three flat <PanelGroup>s: Languages (enabled/default
  * language management), Branding (footer badge), and Language Switcher (appearance).
  * Footer information now lives in the Personalise tab.
  */
@@ -11,6 +12,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageEditor } from "./LanguageEditor";
 import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
+import { buildAppSettingsGroups } from "./settings/app-settings-groups";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/types";
 
@@ -51,6 +53,7 @@ export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
 
   return (
     <PanelList scope="settings" toolbar>
+      {page.app_mode === true && buildAppSettingsGroups(page, updatePage)}
       <PanelGroup id="languages" title={t("Languages")} summary={languagesSummary} icon={Languages}>
         <LanguageEditor page={page} updatePage={updatePage} />
       </PanelGroup>

@@ -128,3 +128,39 @@ describe("PublicLanding — app mode", () => {
     expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
   });
 });
+
+describe("PublicLanding — app mode look options", () => {
+  it("renders glass pills (heading font, caps) when app_menu_style is glass", () => {
+    wrap(<PublicLanding page={makePage({ app_menu_style: "glass" } as Partial<Page>)} />);
+    const menu = screen.getByRole("navigation", { name: "App menu" });
+    expect(menu).toHaveAttribute("data-app-menu-style", "glass");
+    const link = screen.getByRole("link", { name: "Workshops" });
+    expect(link.className).toContain("uppercase");
+    expect(link.style.fontFamily).toBe("var(--font-heading)");
+  });
+
+  it("puts menu and compact footer inside a full-screen overlay home", () => {
+    wrap(
+      <PublicLanding
+        page={makePage({
+          app_home_layout: "overlay",
+          hero_image: "https://cdn.example/bg.jpg",
+          social_links: [{ platform: "whatsapp", url: "https://chat.whatsapp.com/x" }],
+        } as Partial<Page>)}
+      />,
+    );
+    const overlay = document.querySelector("[data-app-home='overlay']");
+    expect(overlay).not.toBeNull();
+    expect(overlay?.querySelector("[data-app-menu]")).not.toBeNull();
+    expect(overlay?.querySelector("[data-app-footer]")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "whatsapp" })).toHaveAttribute("href", "https://chat.whatsapp.com/x");
+    // The compact footer replaces the full one.
+    expect(document.querySelectorAll("footer")).toHaveLength(1);
+  });
+
+  it("uses the full footer when app_footer_style is full", () => {
+    wrap(<PublicLanding page={makePage({ app_footer_style: "full" } as Partial<Page>)} />);
+    expect(document.querySelector("[data-app-footer]")).toBeNull();
+    expect(document.querySelector("footer")).not.toBeNull();
+  });
+});

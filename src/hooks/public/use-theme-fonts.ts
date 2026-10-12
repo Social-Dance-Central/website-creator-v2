@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { googleFontsHref, themeFontsToLoad } from "@/lib/public/google-fonts";
 
 interface ThemeFontsOptions {
   /**
@@ -28,16 +29,7 @@ export const useThemeFonts = (options: ThemeFontsOptions) => {
   useEffect(() => {
     if (options.enabled === false) return;
 
-    let fontsToLoad: string[] = [];
-
-    if (options.fontHeading && options.fontHeading !== 'Outfit') {
-      fontsToLoad.push(options.fontHeading);
-    }
-    if (options.fontBody && options.fontBody !== 'Inter' && options.fontBody !== options.fontHeading) {
-      fontsToLoad.push(options.fontBody);
-    }
-
-    fontsToLoad = Array.from(new Set(fontsToLoad));
+    const fontsToLoad = themeFontsToLoad(options.fontHeading, options.fontBody);
 
     document.querySelector('link[data-dynamic-font="typography"]')?.remove();
     document.querySelectorAll('link[data-dynamic-font="preconnect"]').forEach(el => { el.remove(); });
@@ -57,16 +49,9 @@ export const useThemeFonts = (options: ThemeFontsOptions) => {
       preconnects.push(pc);
     }
 
-    const fontFamilies = fontsToLoad
-      .map(font => {
-        const gfName = font.trim().replace(/\s+/g, "+");
-        return `family=${gfName}:wght@400;500;600;700`;
-      })
-      .join('&');
-
     const fontLink = document.createElement('link');
     fontLink.rel = 'stylesheet';
-    fontLink.href = `https://fonts.googleapis.com/css2?${fontFamilies}&display=swap`;
+    fontLink.href = googleFontsHref(fontsToLoad) ?? '';
     fontLink.setAttribute('data-dynamic-font', 'typography');
     document.head.appendChild(fontLink);
 

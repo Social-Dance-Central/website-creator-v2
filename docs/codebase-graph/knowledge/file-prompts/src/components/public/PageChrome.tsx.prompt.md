@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "167a49777cc5",
+  "reviewed_hash": "19d1019d1427",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="167a49777cc5" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="19d1019d1427" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,26 +35,32 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- -> src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
+- -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
+- -> src/components/public/navigation/AppHeader.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/hero-visibility.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/theme-vars.ts (imports, medium)

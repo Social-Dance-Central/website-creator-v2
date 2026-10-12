@@ -25,6 +25,7 @@ import { ArrowLeft, Focus, Globe, Laptop, Smartphone, Tablet } from "lucide-reac
 import { useTranslation } from "react-i18next";
 import { useUIStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
+import { googleFontsHref, themeFontsToLoad } from "@/lib/public/google-fonts";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section } from "@/types";
@@ -90,6 +91,7 @@ export function LivePreview({
   const PreviewSizeIcon = SIZE_ICON[previewSize];
   const previewSizeLabel = t(SIZE_LABEL[previewSize]);
   const appModeLabel = t("App mode — phone preview only");
+  const previewFontsHref = googleFontsHref(themeFontsToLoad(page?.font_heading, page?.font_body));
 
   // Address shown in the preview's browser-chrome bar (mirrors the mock).
   const previewPath = previewSlug
@@ -268,6 +270,10 @@ export function LivePreview({
               className="min-h-screen"
               style={{ isolation: "isolate" }}
             >
+              {/* The site's brand fonts, loaded INSIDE the preview iframe (the
+                  published site injects the same stylesheet via useThemeFonts, which
+                  is disabled in preview so it can't touch the editor's <head>). */}
+              {previewFontsHref && <link rel="stylesheet" href={previewFontsHref} data-preview-fonts />}
               <BlogPostsProvider value={blogPosts}>
                 {blogLoadFailed && <p role="status">{t("Could not load blog posts. Please refresh to try again.")}</p>}
                 {previewSlug ? (

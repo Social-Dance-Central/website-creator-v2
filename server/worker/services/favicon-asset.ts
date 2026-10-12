@@ -115,7 +115,19 @@ async function resolveFaviconBytes(input: BuildFaviconIcoInput): Promise<Buffer>
   const raw = resolveRawFavicon(input.pageData, input.siteConfig ?? {});
   // Empty → normalizeFaviconPath yields the SDC default path; treat as "use default".
   if (!raw) return readDefaultFavicon(input.projectRoot);
+  return resolveImageRefBytes(raw, input);
+}
 
+/** Where an image reference may be read from during an export (see file header). */
+export type ImageRefContext = Pick<BuildFaviconIcoInput, "projectRoot" | "exportDir" | "mediaFiles">;
+
+/**
+ * Resolve an owner-provided image reference (http(s) URL, data: URI, /media/… or a
+ * rooted public path) into bytes, with the same allowlist, size cap and path
+ * containment as the favicon. Shared with the app-mode PWA icon builder. Throws on
+ * any failure so callers decide their own fallback.
+ */
+export async function resolveImageRefBytes(raw: string, input: ImageRefContext): Promise<Buffer> {
   const resolved = normalizeFaviconPath(raw);
 
   if (resolved.startsWith("data:")) {

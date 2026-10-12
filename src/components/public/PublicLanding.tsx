@@ -23,6 +23,9 @@ import { FloatingCTA } from "./FloatingCTA";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { HeroSection } from "./hero/HeroSection";
 import { AppMenu } from "./AppMenu";
+import { AppFooter } from "./AppFooter";
+import { HeroBackground } from "./hero/HeroBackground";
+import { resolveAppConfig } from "@/lib/public/app-config";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { pageHasVisibleH1 } from "@/lib/public/page-h1";
@@ -113,6 +116,7 @@ export function PublicLanding({
     getSectionAnimationClass,
     getBorderRadiusValue,
     getShadowValue,
+    getGradientStyle,
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
@@ -222,31 +226,71 @@ export function PublicLanding({
   // App mode: the home page is the app's main screen — the hero followed by a menu
   // of the site's pages. Sections, the bottom CTA and the navbar (the menu IS the
   // navigation here) are not rendered on home; sub-pages render as usual.
-  const appMode = page.app_mode === true;
+  const app = resolveAppConfig(page);
+  const appMode = app.enabled;
+  const heroVisible = isHeroEffectivelyVisible(page);
+  // "overlay": one full-screen screen — the hero background fills it, hero text on
+  // top, menu (and the compact footer) at the bottom. Needs a visible hero.
+  const appOverlay = appMode && app.homeLayout === "overlay" && heroVisible;
+  const compactFooterInOverlay = appOverlay && app.footerStyle === "compact";
 
-  const appModeMain = (
-    <>
-      {isHeroEffectivelyVisible(page) ? (
-        <HeroSection
+  const appHero = heroVisible ? (
+    <HeroSection
+      // Overlay: the whole screen fades into the background (below), so the hero's
+      // own bottom shadow divider would draw a hard band mid-screen — drop it.
+      page={appOverlay ? { ...page, hero_shadow_enabled: false } : page}
+      effectiveColors={colors}
+      styleSettings={styleSettings}
+      sortedSections={[]}
+      showScrollIndicator={false}
+      isPreview={isPreview}
+      languageSwitcher={langSlots.heroNode}
+      {...(appOverlay ? { showBackground: false, heightClassName: "min-h-0" } : {})}
+    />
+  ) : (
+    page.title && (
+      <SafeHtml as="h1" html={parseSimpleMarkdown(page.title)} className="sr-only" />
+    )
+  );
+  const appMenu = (
+    <AppMenu
+      page={page}
+      sections={allVisibleSections}
+      effectiveColors={colors}
+      styleSettings={styleSettings}
+      menuStyle={app.menuStyle}
+      className={appOverlay ? "mt-auto pb-4" : undefined}
+    />
+  );
+
+  const appModeMain = appOverlay ? (
+    <div data-app-home="overlay" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+      <div className="absolute inset-0" aria-hidden="true">
+        <HeroBackground
           page={page}
-          effectiveColors={colors}
-          styleSettings={styleSettings}
-          sortedSections={[]}
-          showScrollIndicator={false}
-          isPreview={isPreview}
-          languageSwitcher={langSlots.heroNode}
+          effectiveHeroImage={colors.heroImage}
+          effectiveHeroImageMobile={colors.heroImageMobile}
+          effectiveColorHeroOverlay={toCSS(colors.heroOverlay)}
+          effectiveColorPrimary={colors.primary}
+          effectiveColorGradientEnd={colors.gradientEnd}
+          getGradientStyle={getGradientStyle}
         />
-      ) : (
-        page.title && (
-          <SafeHtml as="h1" html={parseSimpleMarkdown(page.title)} className="sr-only" />
-        )
-      )}
-      <AppMenu
-        page={page}
-        sections={allVisibleSections}
-        effectiveColors={colors}
-        styleSettings={styleSettings}
-      />
+        {/* Fade into the page background so the menu + footer stay readable. */}
+        <div
+          className="absolute inset-0"
+          style={{ background: `linear-gradient(to bottom, transparent 35%, ${toCSS(colors.background)} 100%)` }}
+        />
+      </div>
+      <div className="relative z-10 flex flex-1 flex-col">
+        {appHero}
+        {appMenu}
+        {compactFooterInOverlay && <AppFooter page={page} />}
+      </div>
+    </div>
+  ) : (
+    <>
+      {appHero}
+      {appMenu}
     </>
   );
 
@@ -264,6 +308,8 @@ export function PublicLanding({
       getBorderRadiusValue={getBorderRadiusValue}
       getShadowValue={getShadowValue}
       hideNav={appMode}
+      hideFooter={compactFooterInOverlay}
+      appScreen={appMode ? "home" : undefined}
       mainChildren={appMode ? appModeMain : (
         <>
           {!isHeroEffectivelyVisible(page) ? (

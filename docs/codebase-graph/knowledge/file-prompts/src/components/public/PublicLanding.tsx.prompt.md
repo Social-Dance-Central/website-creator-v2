@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "74be4ea69b5b",
+  "reviewed_hash": "e557b45b0c48",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="74be4ea69b5b" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="e557b45b0c48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,10 +37,12 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - -> src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
+- -> src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - -> src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/PageChrome.tsx::PageChrome (calls, medium)
@@ -55,15 +57,18 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/hero-visibility.ts::isHeroEffectivelyVisible (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/components/public/AppFooter.tsx (imports, medium)
 - -> src/components/public/AppMenu.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
+- -> src/components/public/hero/HeroBackground.tsx (imports, medium)
 - -> src/components/public/hero/HeroSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/PageChrome.tsx (imports, medium)
@@ -72,12 +77,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/hooks/public/use-cta-handlers.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/hooks/public/use-hash-scroll.ts (imports, medium)
-- -> src/hooks/public/use-public-language.ts (imports, medium)
-- -> src/hooks/public/use-public-styles.ts (imports, medium)
-- -> src/hooks/public/use-schema-org.ts (imports, medium)
-- -> src/hooks/public/use-style-settings.ts (imports, medium)
-- -> src/hooks/public/use-theme-fonts.ts (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

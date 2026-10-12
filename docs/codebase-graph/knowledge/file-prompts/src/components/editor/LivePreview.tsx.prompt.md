@@ -6,7 +6,7 @@
   "path": "src/components/editor/LivePreview.tsx",
   "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls.",
   "confidence": "verified",
-  "reviewed_hash": "94b6089a439b",
+  "reviewed_hash": "36aac0c6e5f0",
   "symbols": {
     "LivePreview": {
       "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="94b6089a439b" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="36aac0c6e5f0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,8 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/editor/server-state.ts::editorQueryKey (calls, medium)
+- -> src/lib/public/google-fonts.ts::googleFontsHref (calls, medium)
+- -> src/lib/public/google-fonts.ts::themeFontsToLoad (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
@@ -58,6 +60,7 @@
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/editor/server-state.ts (imports, medium)
+- -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
 - -> src/lib/query-client.ts (imports, medium)

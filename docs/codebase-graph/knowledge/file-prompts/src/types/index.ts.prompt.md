@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/sections/background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
-- …and 121 more — query the graph parts for the full list
+- …and 124 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -140,8 +140,10 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
+- src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
@@ -151,6 +153,7 @@
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx
+- src/components/public/__tests__/SectionPagePreview.app-mode.test.tsx
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx
@@ -201,6 +204,7 @@
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
+- src/lib/public/__tests__/app-config.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts

@@ -24,6 +24,7 @@ import { KIND_META } from "./page-node-presentation";
 import { PageDeleteDialog } from "./PageDeleteDialog";
 import { buildPageSettingsGroup } from "./page-settings-group";
 import { buildAdvancedSeoGroup } from "./advanced-seo-group";
+import { buildAppTitleGroup } from "./app-title-group";
 import { buildFloatingCtaGroup } from "./floating-cta-group";
 import { buildSectionsOnPageGroup } from "./sections-on-page-group";
 
@@ -183,6 +184,8 @@ export function PageDetail({
             update,
             updateContent,
           })}
+
+          {hasUrl && page?.app_mode === true && buildAppTitleGroup({ content, updateContent })}
 
           {hasUrl &&
             buildAdvancedSeoGroup({

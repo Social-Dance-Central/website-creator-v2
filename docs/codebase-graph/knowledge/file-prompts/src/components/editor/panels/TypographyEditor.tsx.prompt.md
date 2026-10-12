@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/TypographyEditor.tsx",
   "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "95e3623d5007",
+  "reviewed_hash": "7993c9b5b118",
   "symbols": {
     "TypographyEditor": {
       "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" blast_radius="medium" current_hash="95e3623d5007" review_status="verified">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" blast_radius="medium" current_hash="7993c9b5b118" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] withCurrent — The picker's options plus the current font when it is a custom (typed) one, so the Select trigger can still display it. [docstring]
+- [fn] CustomFontField — Free-text Google Font picker under each Select: any family on fonts.google.com (e.g. [docstring]
 - [fn] TypographyEditor (exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -35,14 +37,18 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/public/google-fonts.ts::sanitizeFontFamily (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/public/google-fonts.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

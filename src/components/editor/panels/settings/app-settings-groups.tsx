@@ -1,0 +1,138 @@
+/**
+ * @file app-settings-groups.tsx
+ * @description Settings tab's app-mode groups (only shown when `page.app_mode`):
+ *  - "App layout"  — home layout, menu button style, sub-page header, footer, title glow
+ *  - "App install" — name, home-screen name, icon and theme colour used to make the
+ *    exported site installable on phones (manifest + icons + offline worker).
+ * Defaults come from resolveAppConfig so the panel shows exactly what renders.
+ * Returned as plain `<PanelGroup>` elements (PanelList needs direct children).
+ */
+import { LayoutGrid, Smartphone } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ColorField } from "@/components/editor/shared/ColorField";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { i18nextEditor } from "@/i18n/i18n";
+import {
+  resolveAppConfig,
+  type AppFooterStyle,
+  type AppHeaderStyle,
+  type AppHomeLayout,
+  type AppMenuStyle,
+} from "@/lib/public/app-config";
+import type { Page } from "@/types";
+
+export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial<Page>) => void) {
+  const t = (key: string) => i18nextEditor.t(key);
+  const app = resolveAppConfig(page);
+
+  const layoutLabel: Record<AppHomeLayout, string> = { stacked: t("Stacked"), overlay: t("Overlay") };
+  const menuLabel: Record<AppMenuStyle, string> = { theme: t("Theme"), glass: t("Glass"), outline: t("Outline") };
+
+  return [
+    <PanelGroup
+      key="app-layout"
+      id="app-layout"
+      title={t("App layout")}
+      summary={`${layoutLabel[app.homeLayout]} · ${menuLabel[app.menuStyle]}`}
+      icon={LayoutGrid}
+    >
+      <FieldRow label={t("Home screen")} help={t("Overlay puts the menu over a full-screen hero background.")}>
+        <ChromeSegmented<AppHomeLayout>
+          ariaLabel={t("Home screen")}
+          value={app.homeLayout}
+          onChange={(v) => { updatePage({ app_home_layout: v }); }}
+          options={[
+            { value: "stacked", label: layoutLabel.stacked },
+            { value: "overlay", label: layoutLabel.overlay },
+          ]}
+        />
+      </FieldRow>
+      <FieldRow label={t("Menu buttons")} help={t("Theme uses your button style; Glass and Outline use the heading font in capitals.")}>
+        <ChromeSegmented<AppMenuStyle>
+          ariaLabel={t("Menu buttons")}
+          value={app.menuStyle}
+          onChange={(v) => { updatePage({ app_menu_style: v }); }}
+          options={[
+            { value: "theme", label: menuLabel.theme },
+            { value: "glass", label: menuLabel.glass },
+            { value: "outline", label: menuLabel.outline },
+          ]}
+        />
+      </FieldRow>
+      <FieldRow label={t("Page header")} help={t("App shows a back button and your logo centred on every page.")}>
+        <ChromeSegmented<AppHeaderStyle>
+          ariaLabel={t("Page header")}
+          value={app.headerStyle}
+          onChange={(v) => { updatePage({ app_header_style: v }); }}
+          options={[
+            { value: "app", label: t("App") },
+            { value: "site", label: t("Menu bar") },
+          ]}
+        />
+      </FieldRow>
+      <FieldRow label={t("Footer")} help={t("Compact shows the badge and social icons on the home screen only.")}>
+        <ChromeSegmented<AppFooterStyle>
+          ariaLabel={t("Footer")}
+          value={app.footerStyle}
+          onChange={(v) => { updatePage({ app_footer_style: v }); }}
+          options={[
+            { value: "compact", label: t("Compact") },
+            { value: "full", label: t("Full") },
+          ]}
+        />
+      </FieldRow>
+      <ChromeSwitchRow
+        label={t("Page title glow")}
+        help={t("Adds a neon glow to page titles, tinted with your glow colour.")}
+        checked={app.titleGlow}
+        onChange={(v) => { updatePage({ app_title_glow: v }); }}
+      />
+    </PanelGroup>,
+
+    <PanelGroup
+      key="app-install"
+      id="app-install"
+      title={t("App install")}
+      summary={app.icon ? app.shortName : t("No icon yet")}
+      icon={Smartphone}
+    >
+      <p className="text-[11px] text-chrome-ink-3">
+        {t("Published app sites can be installed on phones (Add to Home Screen) and work offline.")}
+      </p>
+      <FieldRow label={t("App name")} htmlFor="app_name" help={t("Shown when installing. Defaults to the site title.")}>
+        <Input
+          id="app_name"
+          value={page.app_name ?? ""}
+          placeholder={app.name}
+          onChange={(e) => { updatePage({ app_name: e.target.value }); }}
+        />
+      </FieldRow>
+      <FieldRow label={t("Home-screen name")} htmlFor="app_short_name" help={t("Label under the icon. Keep it to 12 characters.")}>
+        <Input
+          id="app_short_name"
+          value={page.app_short_name ?? ""}
+          placeholder={app.shortName}
+          maxLength={30}
+          onChange={(e) => { updatePage({ app_short_name: e.target.value }); }}
+        />
+      </FieldRow>
+      <ImageUpload
+        label={t("App icon (square, at least 512 × 512 px)")}
+        value={page.app_icon ?? ""}
+        onChange={(url) => { updatePage({ app_icon: url }); }}
+        pageId={page.id}
+      />
+      <ColorField
+        label={t("Theme colour")}
+        value={page.app_theme_color}
+        defaultValue={app.themeColor ?? "#000000"}
+        onChange={(v) => { updatePage({ app_theme_color: v }); }}
+        size="md"
+      />
+    </PanelGroup>,
+  ];
+}

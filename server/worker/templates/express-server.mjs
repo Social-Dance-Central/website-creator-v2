@@ -248,7 +248,9 @@ const distPath = path.join(__dirname, "dist");
 const ONE_YEAR = 60 * 60 * 24 * 365;
 app.use(express.static(distPath, {
   setHeaders(res, filePath) {
-    if (filePath.endsWith(".html")) {
+    // HTML, the app-mode service worker and its manifest must always revalidate so an
+    // installed app picks up a new deploy (the SW itself versions the cached assets).
+    if (filePath.endsWith(".html") || filePath.endsWith("sw.js") || filePath.endsWith(".webmanifest")) {
       res.setHeader("Cache-Control", "no-cache");
     } else if (filePath.includes(path.sep + "assets" + path.sep)) {
       res.setHeader("Cache-Control", "public, max-age=" + ONE_YEAR + ", immutable");

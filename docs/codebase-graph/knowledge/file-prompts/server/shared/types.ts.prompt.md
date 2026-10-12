@@ -46,6 +46,7 @@
 - <- server/worker/services/file-collector.ts (imports, medium)
 - <- server/worker/services/local-fs-sink.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)
+- <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

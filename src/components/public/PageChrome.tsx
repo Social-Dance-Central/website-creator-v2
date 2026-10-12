@@ -34,6 +34,9 @@ import { NavigationHeader } from "./navigation/NavigationHeader";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { isHeroEffectivelyVisible } from "@/lib/public/hero-visibility";
 import { FooterSection } from "./FooterSection";
+import { AppFooter } from "./AppFooter";
+import { AppHeader } from "./navigation/AppHeader";
+import { resolveAppConfig } from "@/lib/public/app-config";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { PreviewNavProvider, type PreviewNavigate } from "./PreviewNavContext";
@@ -68,6 +71,10 @@ export interface PageChromeProps {
    *  Defaults to "the built-in hero is not effectively visible" (home page);
    *  sub-pages pass `true` explicitly (their first section is always flush). */
   firstSectionFlush?: boolean;
+  /** Which app screen this is when the site is in app mode (ignored otherwise):
+   *  "home" (the pages menu) or "subpage". Selects the app header / compact footer
+   *  per Settings → App (resolveAppConfig). */
+  appScreen?: "home" | "subpage";
 }
 
 export function PageChrome({
@@ -88,7 +95,15 @@ export function PageChrome({
   afterMain,
   floatingCta,
   firstSectionFlush = !isHeroEffectivelyVisible(page),
+  appScreen,
 }: PageChromeProps) {
+  // App mode: sub-pages get the app header (back + centred logo) instead of the
+  // navbar, and the compact footer replaces the full one (home only — app
+  // sub-pages show no footer). Websites are unaffected.
+  const app = resolveAppConfig(page);
+  const isApp = app.enabled && appScreen !== undefined;
+  const useAppHeader = isApp && appScreen === "subpage" && app.headerStyle === "app";
+  const useCompactFooter = isApp && app.footerStyle === "compact";
   return (
     <PreviewNavProvider value={previewNavValue}>
     <SiteBaseUrlProvider value={page.canonical_url ?? null}>
@@ -109,7 +124,18 @@ export function PageChrome({
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
-      {!hideNav && (
+      {!hideNav && useAppHeader && (
+        <AppHeader
+          logo={colors.logo}
+          logoAlt={page.logo_alt}
+          title={app.name}
+          backgroundColor={toCSS(colors.nav)}
+          textColor={toCSS(colors.navText)}
+          isPreview={isPreview}
+          onPreviewNavigate={onPreviewNavigate}
+        />
+      )}
+      {!hideNav && !useAppHeader && (
         <NavigationHeader
           logo={colors.logo}
           logoAlt={page.logo_alt}
@@ -137,7 +163,8 @@ export function PageChrome({
 
       {langSlots.floatingNode}
 
-      {!hideFooter && (
+      {!hideFooter && useCompactFooter && appScreen === "home" && <AppFooter page={page} />}
+      {!hideFooter && !useCompactFooter && (
         <FooterSection
           page={page}
           languageSwitcher={langSlots.footerNode}

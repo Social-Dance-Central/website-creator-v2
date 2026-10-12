@@ -182,6 +182,12 @@ export function getCardFillStyle(opts: {
   }
 }
 
+/** "Neon panel" card effect (app-mode neon look): deep soft shadow + a faint diagonal
+ *  tint of the theme glow colour layered over the normal card fill. */
+export const NEON_PANEL_SHADOW = "0 6px 20px rgba(2,4,12,0.5)";
+export const NEON_PANEL_TINT =
+  "linear-gradient(135deg, transparent 0%, color-mix(in srgb, var(--glow-color) 14%, transparent) 100%)";
+
 function resolveEffectShadow(cardEffectStyle: string, boxShadow?: string): string | undefined {
   if (cardEffectStyle.startsWith("glow-")) return undefined; // handled by CSS class
   switch (cardEffectStyle) {
@@ -193,6 +199,8 @@ function resolveEffectShadow(cardEffectStyle: string, boxShadow?: string): strin
       return "0 4px 16px rgba(0,0,0,0.12)";
     case "shadow-strong":
       return "0 8px 32px rgba(0,0,0,0.2)";
+    case "neon-panel":
+      return NEON_PANEL_SHADOW;
     default:
       return boxShadow ?? "0 4px 16px rgba(0,0,0,0.12)";
   }
@@ -284,6 +292,11 @@ export function SectionWrapper({
     cardOverlayOpacity,
     cardColor,
   });
+  // Neon panel: tint the theme card fill (only the default fill — a custom card
+  // background keeps exactly what the owner chose).
+  if (effectStyle === "neon-panel" && !isBorderless && (cardBackgroundType ?? "default") === "default") {
+    cardFillStyle.backgroundImage = NEON_PANEL_TINT;
+  }
   const cardHasImageBg =
     (cardBackgroundType === "image" && !!cardBackgroundImage) || cardBackgroundType === "video";
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/AppMenu.tsx",
   "purpose": "Render the app-mode home menu: one full-width CTA button per site page / external link, in nav order, in place of the home sections when page.app_mode is on.",
   "confidence": "verified",
-  "reviewed_hash": "b4680cdaf6c8",
+  "reviewed_hash": "70bbd4bf312c",
   "symbols": {
     "AppMenu": {
       "purpose": "App-mode home menu component; builds items via buildAppMenuItems(buildNavItems(sections)) and renders each as a CtaButtonView with an anchor from buildCtaAnchorProps.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppMenu.tsx" language="tsx" blast_radius="medium" current_hash="b4680cdaf6c8" review_status="verified">
+<file_context path="src/components/public/AppMenu.tsx" language="tsx" blast_radius="medium" current_hash="70bbd4bf312c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,12 +42,15 @@ Mounted only by PublicLanding when `page.app_mode === true` (editor preview, hos
 - -> src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/shared/CtaButton.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

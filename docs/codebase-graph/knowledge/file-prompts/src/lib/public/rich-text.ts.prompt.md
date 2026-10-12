@@ -55,6 +55,7 @@
 - <- src/components/public/hero/layouts/MinimalLayout.tsx::MinimalLayout (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
+- <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
@@ -65,6 +66,7 @@
 - <- src/components/public/hero/layouts/MinimalLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
+- <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 - <- src/lib/public/subpage-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
