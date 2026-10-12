@@ -53,6 +53,7 @@
 - <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
@@ -73,6 +74,7 @@
 - <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx (imports, medium)
@@ -80,8 +82,7 @@
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
-- <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

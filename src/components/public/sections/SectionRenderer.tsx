@@ -44,6 +44,7 @@ import {
   toSpamProtection,
   toTestimonialItems,
 } from "@/lib/public/section-items";
+import { toSchedule } from "@/lib/public/schedule";
 import { SECTION_TYPE } from "@/constants/section-types";
 import {
   AboutSection,
@@ -69,6 +70,7 @@ import {
   TicketTailorSection,
   VideoSection,
   warmSectionChunks,
+  ScheduleSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -420,6 +422,24 @@ export function SectionRenderer({
             isPreview={isPreview}
           />
         ) : null;
+      }
+
+      case SECTION_TYPE.SCHEDULE: {
+        const c = sectionFields(section, type);
+        return (
+          <ScheduleSection
+            sectionId={section.id}
+            schedule={toSchedule({
+              days: readArr(c, "days"),
+              rooms: readArr(c, "rooms"),
+              categories: readArr(c, "categories"),
+              sessions: readArr(c, "sessions"),
+              all_rooms_label: readStr(c, "all_rooms_label"),
+              show_legend: readBool(c, "show_legend"),
+              enable_bookmarks: readBool(c, "enable_bookmarks"),
+            })}
+          />
+        );
       }
 
       // section-scaffold:render-case

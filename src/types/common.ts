@@ -12,6 +12,10 @@ import type {
   linkItemSchema,
   testimonialItemSchema,
   pricingTierSchema,
+  scheduleDaySchema,
+  scheduleRoomSchema,
+  scheduleCategorySchema,
+  scheduleSessionSchema,
   customDetailSchema,
 } from "@/schemas/common";
 
@@ -27,4 +31,8 @@ export type AttributeItem = z.infer<typeof attributeItemSchema>;
 export type LinkItem = z.infer<typeof linkItemSchema>;
 export type TestimonialItem = z.infer<typeof testimonialItemSchema>;
 export type PricingTier = z.infer<typeof pricingTierSchema>;
+export type ScheduleDay = z.infer<typeof scheduleDaySchema>;
+export type ScheduleRoom = z.infer<typeof scheduleRoomSchema>;
+export type ScheduleCategory = z.infer<typeof scheduleCategorySchema>;
+export type ScheduleSession = z.infer<typeof scheduleSessionSchema>;
 export type CustomDetail = z.infer<typeof customDetailSchema>;

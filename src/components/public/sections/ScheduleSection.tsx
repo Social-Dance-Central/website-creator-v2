@@ -1,0 +1,394 @@
+/**
+ * @file ScheduleSection.tsx
+ * @description Festival-app schedule: day tabs (opening on today during the
+ * festival), a room grid of session cards coloured by category, a session popup,
+ * "my schedule" bookmarks kept on the visitor's device, and a category legend
+ * pinned to the bottom. Mirrors the Bachata Beyond app's Workshops screen, styled
+ * from the page theme (heading font, accent, glow, card colours). The data model
+ * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
+ */
+import { useMemo, useRef, useState } from "react";
+import { Bookmark, Clock, MapPin } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { useScheduleBookmarks } from "@/hooks/public/use-schedule-bookmarks";
+import { cn } from "@/lib/utils";
+import {
+  ALL_ROOMS,
+  columnCount,
+  dayTabParts,
+  groupRows,
+  initialDayId,
+  roomColumn,
+  rowTime,
+  sessionPlace,
+  sessionTime,
+  sessionsForDay,
+  type PublicSchedule,
+  type PublicScheduleCategory,
+  type PublicScheduleSession,
+} from "@/lib/public/schedule";
+
+interface ScheduleSectionProps {
+  /** Normalized by `toSchedule` at the SectionRenderer boundary. */
+  schedule: PublicSchedule;
+  /** Scopes the visitor's bookmarks to this schedule. */
+  sectionId: string;
+}
+
+const HEADING_FONT = { fontFamily: "var(--font-heading)" } as const;
+const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.55)";
+const GLOW_SHADOW = "0 0 24px color-mix(in srgb, var(--glow-color) 35%, transparent)";
+const FALLBACK_CATEGORY_COLOR = "var(--primary)";
+
+function gridColumns(count: number) {
+  return { gridTemplateColumns: `repeat(${String(count)}, minmax(0, 1fr))` };
+}
+
+function categoryColor(category: PublicScheduleCategory | undefined): string {
+  return category?.color ?? FALLBACK_CATEGORY_COLOR;
+}
+
+interface SessionCardProps {
+  session: PublicScheduleSession;
+  category: PublicScheduleCategory | undefined;
+  compact: boolean;
+  showTime: boolean;
+  bookmarked: boolean;
+  onOpen: () => void;
+}
+
+function SessionCard({ session, category, compact, showTime, bookmarked, onOpen }: SessionCardProps) {
+  const time = sessionTime(session);
+  const heading = session.artists || session.title;
+  const subtitle = session.artists ? session.title : "";
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={[session.title, session.artists && `with ${session.artists}`, time].filter(Boolean).join(", ")}
+      data-schedule-session={session.id}
+      className="relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-white/10 p-2.5 text-left shadow-card transition-all hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100"
+      style={{ backgroundColor: categoryColor(category) }}
+    >
+      {bookmarked && (
+        <Bookmark className="absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-white text-white" aria-hidden />
+      )}
+      <div className={cn("relative z-10", compact ? "min-h-[3.75rem]" : "min-h-[4rem]")}>
+        <h3
+          className={cn(
+            "line-clamp-2 pr-4 font-bold uppercase leading-tight tracking-wide text-white",
+            compact ? "text-[11px]" : "text-sm",
+          )}
+          style={{ ...HEADING_FONT, textShadow: READABLE_SHADOW }}
+        >
+          {heading}
+        </h3>
+        {subtitle && (
+          <p className={cn("mt-0.5 line-clamp-3 leading-tight text-white/90", compact ? "text-[11px]" : "text-sm")}>
+            {subtitle}
+          </p>
+        )}
+        {showTime && time && <p className="mt-0.5 text-[11px] text-white/70">{time}</p>}
+      </div>
+    </button>
+  );
+}
+
+interface SessionDialogProps {
+  session: PublicScheduleSession | null;
+  /** The page's themed root, so the popup inherits theme variables and fonts. */
+  container: HTMLElement | undefined;
+  schedule: PublicSchedule;
+  category: PublicScheduleCategory | undefined;
+  bookmarked: boolean;
+  enableBookmarks: boolean;
+  onClose: () => void;
+  onToggleBookmark: () => void;
+}
+
+function SessionDialog({
+  session,
+  container,
+  schedule,
+  category,
+  bookmarked,
+  enableBookmarks,
+  onClose,
+  onToggleBookmark,
+}: SessionDialogProps) {
+  if (!session) return null;
+  const eyebrow = [category?.label, session.track].filter(Boolean).join(" · ");
+  const time = sessionTime(session);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        container={container}
+        overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-none"
+        className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-2xl border border-white/10 bg-card p-0 text-foreground sm:max-w-md"
+      >
+        <div className="h-20" style={{ backgroundColor: categoryColor(category) }} aria-hidden />
+        <div className="space-y-4 px-6 pb-6 pt-4">
+          <div>
+            {eyebrow && (
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
+            )}
+            <DialogTitle className="mt-1 text-xl font-bold uppercase leading-tight" style={HEADING_FONT}>
+              {session.title}
+            </DialogTitle>
+            {session.artists && <p className="mt-1 text-lg font-semibold text-accent">{session.artists}</p>}
+          </div>
+
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {time && (
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" aria-hidden />
+                {time}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" aria-hidden />
+              {sessionPlace(session, schedule)}
+            </span>
+          </div>
+
+          <DialogDescription render={<div />} className="text-sm leading-relaxed text-foreground/90">
+            {session.description ? (
+              <SafeHtml html={session.description} mode="permissive" className="rich-text [&_p]:mb-2" />
+            ) : (
+              "More details coming soon."
+            )}
+          </DialogDescription>
+
+          {enableBookmarks && (
+            <Button
+              onClick={onToggleBookmark}
+              variant={bookmarked ? "secondary" : "default"}
+              className="h-auto w-full rounded-full py-4 font-bold uppercase tracking-wide"
+            >
+              <Bookmark className={cn("mr-2 h-5 w-5", bookmarked && "fill-current")} aria-hidden />
+              {bookmarked ? "Remove from my schedule" : "Add to my schedule"}
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function ScheduleSection({ schedule, sectionId }: ScheduleSectionProps) {
+  const { days, rooms, categories, enableBookmarks } = schedule;
+  const [selectedDayId, setSelectedDayId] = useState(() => initialDayId(days, new Date()));
+  const [mySchedule, setMySchedule] = useState(false);
+  const [openSessionId, setOpenSessionId] = useState<string | null>(null);
+  const [popupContainer, setPopupContainer] = useState<HTMLElement | undefined>(undefined);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Resolved on open (not on mount): the themed root carries the theme CSS
+  // variables; document.body (the portal default) does not — and in the editor
+  // preview it is also the right document (the preview iframe's).
+  const openSession = (id: string) => {
+    setPopupContainer(rootRef.current?.closest<HTMLElement>("[data-theme-root]") ?? undefined);
+    setOpenSessionId(id);
+  };
+  const { bookmarked, toggle } = useScheduleBookmarks(sectionId);
+
+  const day = days.find((d) => d.id === selectedDayId) ?? days[0];
+  const daySessions = useMemo(
+    () => (day ? sessionsForDay(schedule.sessions, day.id) : []),
+    [schedule.sessions, day],
+  );
+  const rows = useMemo(() => groupRows(daySessions, rooms), [daySessions, rooms]);
+  const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+
+  if (!day) {
+    return <p className="text-muted-foreground">No schedule added yet</p>;
+  }
+
+  const cols = columnCount(daySessions, rooms);
+  const openedSession = schedule.sessions.find((s) => s.id === openSessionId) ?? null;
+  const legend = categories.filter((c) => !c.hideInLegend && c.label.trim());
+  const showMySchedule = enableBookmarks && mySchedule;
+  const myDaySessions = daySessions.filter((s) => bookmarked.has(s.id));
+  const categoryOf = (session: PublicScheduleSession) =>
+    session.categoryId ? categoryById.get(session.categoryId) : undefined;
+
+  return (
+    <div ref={rootRef} data-schedule className="relative">
+      {enableBookmarks && (
+        <div className="mb-2 flex justify-end">
+          <button
+            type="button"
+            onClick={() => { setMySchedule((v) => !v); }}
+            aria-pressed={mySchedule}
+            aria-label={mySchedule ? "Show full schedule" : "Show only my bookmarked sessions"}
+            className={cn(
+              "rounded-full p-2 transition-colors",
+              mySchedule ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-white/10",
+            )}
+          >
+            <Bookmark className={cn("h-5 w-5", mySchedule && "fill-current")} aria-hidden />
+          </button>
+        </div>
+      )}
+
+      {days.length > 1 && (
+        <div role="tablist" aria-label="Festival day" className="mb-6 flex flex-wrap justify-center gap-3">
+          {days.map((d) => {
+            const { big, small } = dayTabParts(d);
+            const active = d.id === day.id;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={d.label}
+                onClick={() => { setSelectedDayId(d.id); }}
+                className={cn(
+                  "flex min-w-16 flex-col items-center rounded-2xl border px-5 py-2.5 transition-all hover:scale-105 motion-reduce:transition-none",
+                  active
+                    ? "border-accent bg-accent/15 text-foreground"
+                    : "border-white/10 bg-muted text-muted-foreground",
+                )}
+                style={active ? { boxShadow: GLOW_SHADOW } : undefined}
+              >
+                {/* Body font, like the reference app (only h1–h6 use the heading font). */}
+                <span className="text-2xl font-bold">{big}</span>
+                {small && <span className="text-xs font-semibold">{small}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showMySchedule ? (
+        <div className="mx-auto max-w-md space-y-3">
+          <h2
+            className="text-center text-sm uppercase tracking-widest text-muted-foreground"
+            style={HEADING_FONT}
+          >
+            My {day.label}
+          </h2>
+          {myDaySessions.length === 0 ? (
+            <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
+              No bookmarks for {day.label} yet. Tap any session and choose “Add to my schedule”.
+            </p>
+          ) : (
+            myDaySessions.map((session) => (
+              <div key={session.id}>
+                <p className="mb-1 text-sm font-semibold text-muted-foreground">
+                  {[sessionTime(session), sessionPlace(session, schedule)].filter(Boolean).join(" · ")}
+                </p>
+                <SessionCard
+                  session={session}
+                  category={categoryOf(session)}
+                  compact={false}
+                  showTime={false}
+                  bookmarked
+                  onOpen={() => { openSession(session.id); }}
+                />
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        <>
+          {cols > 1 && (
+            <div className="mb-3 grid gap-2" style={gridColumns(cols)}>
+              {rooms.slice(0, cols).map((room) => (
+                <h2
+                  key={room.id}
+                  className="text-center text-xs font-bold uppercase tracking-wider text-foreground"
+                  style={HEADING_FONT}
+                >
+                  {room.name}
+                </h2>
+              ))}
+            </div>
+          )}
+
+          {daySessions.length === 0 && (
+            <p className="rounded-2xl bg-muted p-6 text-center text-sm text-muted-foreground">
+              No sessions on {day.label} yet.
+            </p>
+          )}
+
+          <div className="space-y-4">
+            {rows.map((row, i) => {
+              const startsTrackBlock =
+                row.items.some((s) => s.track) && !rows[i - 1]?.items.some((s) => s.track);
+              return (
+                <section key={`${row.start}-${row.items[0]?.id ?? String(i)}`}>
+                  {startsTrackBlock && (
+                    <div className="mb-2 mt-2 grid gap-2" style={gridColumns(cols)}>
+                      {row.items.map((s) =>
+                        s.track ? (
+                          <h3
+                            key={s.id}
+                            style={{ gridColumnStart: Math.max(1, roomColumn(s, rooms)) }}
+                            className="rounded-lg border border-accent/40 bg-accent/10 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-accent"
+                          >
+                            {s.track}
+                          </h3>
+                        ) : null,
+                      )}
+                    </div>
+                  )}
+                  <p className="mb-1 text-sm font-semibold text-muted-foreground">{rowTime(row)}</p>
+                  <div className="grid gap-2" style={gridColumns(cols)}>
+                    {row.items.map((session) => {
+                      const spansAll = session.roomId === ALL_ROOMS;
+                      return (
+                        <div
+                          key={session.id}
+                          style={spansAll ? { gridColumn: "1 / -1" } : { gridColumnStart: roomColumn(session, rooms) }}
+                        >
+                          <SessionCard
+                            session={session}
+                            category={categoryOf(session)}
+                            compact={cols >= 3 && !spansAll}
+                            showTime={cols < 3 && !spansAll}
+                            bookmarked={enableBookmarks && bookmarked.has(session.id)}
+                            onOpen={() => { openSession(session.id); }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {schedule.showLegend && legend.length > 0 && (
+        <div
+          data-schedule-legend
+          className="sticky bottom-0 z-10 -mx-3 mt-6 border-t border-white/10 bg-background/95 px-3 py-3 backdrop-blur-md"
+        >
+          <ul className="mx-auto grid max-w-md grid-cols-3 gap-x-3 gap-y-2 text-[10px]">
+            {legend.map((c) => (
+              <li key={c.id} className="flex items-center gap-1.5">
+                <span className="h-3 w-6 shrink-0 rounded" style={{ backgroundColor: categoryColor(c) }} aria-hidden />
+                <span className="uppercase text-muted-foreground">{c.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <SessionDialog
+        session={openedSession}
+        container={popupContainer}
+        schedule={schedule}
+        category={openedSession ? categoryOf(openedSession) : undefined}
+        bookmarked={openedSession ? bookmarked.has(openedSession.id) : false}
+        enableBookmarks={enableBookmarks}
+        onClose={() => { setOpenSessionId(null); }}
+        onToggleBookmark={() => { if (openedSession) toggle(openedSession.id); }}
+      />
+    </div>
+  );
+}

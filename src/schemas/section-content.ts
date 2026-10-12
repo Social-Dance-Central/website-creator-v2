@@ -14,6 +14,10 @@ import {
   pricingTierSchema,
   spamProtectionSchema,
   testimonialItemSchema,
+  scheduleDaySchema,
+  scheduleRoomSchema,
+  scheduleCategorySchema,
+  scheduleSessionSchema,
 } from "./common";
 
 export const aboutContentSchema = z.object({
@@ -255,6 +259,25 @@ export const heroContentSchema = z.object({
   cta4_style: z.string().optional(),
 }).passthrough();
 
+/**
+ * Festival-app schedule. Edited in the editor's Schedule tab (app mode); also
+ * the shared festival data later sections (factions, session lists) read from.
+ * Sessions are a flat list keyed to a day by `dayId` so each one merges
+ * independently in the collaborative doc.
+ */
+export const scheduleContentSchema = z.object({
+  days: z.array(scheduleDaySchema).optional(),
+  rooms: z.array(scheduleRoomSchema).optional(),
+  categories: z.array(scheduleCategorySchema).optional(),
+  sessions: z.array(scheduleSessionSchema).optional(),
+  /** Room label for sessions spanning every room (default "Main Room"). */
+  all_rooms_label: z.string().optional(),
+  /** Category legend pinned to the bottom (default on). */
+  show_legend: z.boolean().optional(),
+  /** "My schedule" bookmarks, stored on the visitor's device (default on). */
+  enable_bookmarks: z.boolean().optional(),
+}).passthrough();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -359,6 +382,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   script: scriptContentSchema,
   shortcode: shortcodeContentSchema,
   hero: heroContentSchema,
+  schedule: scheduleContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

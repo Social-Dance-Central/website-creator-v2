@@ -6,7 +6,7 @@
   "path": "server/shared/section-enums.ts",
   "purpose": "Client-free VALUE lists (SECTION_TYPE_VALUES, SECTION_LAYOUT_VALUES, SECTION_BG_TYPE_VALUES) mirroring the client Zod enum .options, so the server collab projection (which cannot import @/ client code) can enum-safety-filter sections the same way the client does.",
   "confidence": "verified",
-  "reviewed_hash": "ce5959bd2758",
+  "reviewed_hash": "de94fadc9461",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/section-enums.ts" language="ts" blast_radius="medium" current_hash="ce5959bd2758" review_status="verified">
+<file_context path="server/shared/section-enums.ts" language="ts" blast_radius="medium" current_hash="de94fadc9461" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

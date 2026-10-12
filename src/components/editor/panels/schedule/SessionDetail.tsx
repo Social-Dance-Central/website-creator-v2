@@ -1,0 +1,172 @@
+/**
+ * @file SessionDetail.tsx
+ * @description The Schedule tab's session form (detail view): who, what, when,
+ * where and the popup description of one session. Every change is written
+ * immediately through `onChange` (collaborative content path), like the other
+ * content editors — there is no separate save step.
+ */
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, Clock, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { ALL_ROOMS } from "@/lib/public/schedule";
+import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-editing";
+import type { ScheduleSession } from "@/types";
+
+const NO_CATEGORY = "__none__";
+
+interface SessionDetailProps {
+  session: ScheduleSession;
+  content: ScheduleContent;
+  allRoomsLabel: string;
+  pageId: string;
+  onBack: () => void;
+  onChange: (patch: Partial<ScheduleSession>) => void;
+  onDelete: () => void;
+}
+
+export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack, onChange, onDelete }: SessionDetailProps) {
+  const { t } = useTranslation("editor");
+  const roomValue = session.roomId && content.rooms.some((r) => r.id === session.roomId) ? session.roomId : ALL_ROOMS;
+  const categoryValue = session.categoryId && content.categories.some((c) => c.id === session.categoryId)
+    ? session.categoryId
+    : NO_CATEGORY;
+
+  return (
+    <div className="flex flex-col">
+      <div className="px-1 pt-1">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {t("All sessions")}
+        </button>
+        <div className="mt-2 flex items-center gap-2.5">
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+            <Clock className="size-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[14px] font-bold text-chrome-ink">
+              {session.title.trim() || <span className="font-medium text-chrome-ink-3">{t("Untitled session")}</span>}
+            </div>
+            <div className="truncate text-[11.5px] text-chrome-ink-3">{sessionRowMeta(session, content, allRoomsLabel)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3 px-1">
+        <FieldRow label={t("Title")}>
+          <Input
+            value={session.title}
+            onChange={(e) => { onChange({ title: e.target.value }); }}
+            placeholder={t("Musicality & Timing")}
+            autoFocus={!session.title}
+          />
+        </FieldRow>
+        <FieldRow label={t("Artists")} help={t("As shown on the card, e.g. “Lisa & Annika”.")}>
+          <Input
+            value={session.artists ?? ""}
+            onChange={(e) => { onChange({ artists: e.target.value }); }}
+            placeholder={t("Lisa & Annika")}
+          />
+        </FieldRow>
+        <div className="grid grid-cols-2 gap-2">
+          <FieldRow label={t("Starts")}>
+            <Input type="time" value={session.start ?? ""} onChange={(e) => { onChange({ start: e.target.value }); }} />
+          </FieldRow>
+          <FieldRow label={t("Ends")}>
+            <Input type="time" value={session.end ?? ""} onChange={(e) => { onChange({ end: e.target.value }); }} />
+          </FieldRow>
+        </div>
+        <FieldRow
+          label={t("Time text (optional)")}
+          help={t("Replaces the shown time, e.g. “After shows”. Times before 06:00 count as after midnight.")}
+        >
+          <Input
+            value={session.timeLabel ?? ""}
+            onChange={(e) => { onChange({ timeLabel: e.target.value }); }}
+            placeholder={t("After shows")}
+          />
+        </FieldRow>
+        <FieldRow label={t("Room")}>
+          <Select value={roomValue} onValueChange={(v) => { onChange({ roomId: v ?? ALL_ROOMS }); }}>
+            <SelectTrigger className="h-9 w-full">
+              <SelectValue>
+                {(value) => content.rooms.find((r) => r.id === value)?.name ?? t("All rooms ({{label}})", { label: allRoomsLabel })}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_ROOMS}>{t("All rooms ({{label}})", { label: allRoomsLabel })}</SelectItem>
+              {content.rooms.map((r, i) => (
+                <SelectItem key={r.id ?? String(i)} value={r.id ?? ""}>{r.name || t("Room {{n}}", { n: i + 1 })}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldRow>
+        <FieldRow label={t("Category")}>
+          <Select
+            value={categoryValue}
+            onValueChange={(v) => { onChange({ categoryId: v && v !== NO_CATEGORY ? v : "" }); }}
+          >
+            <SelectTrigger className="h-9 w-full">
+              <SelectValue>
+                {(value) => {
+                  const category = content.categories.find((c) => c.id === value);
+                  return category ? (
+                    <span className="flex items-center gap-2">
+                      <span className="h-3 w-5 rounded-sm" style={{ backgroundColor: category.color }} aria-hidden />
+                      {category.label}
+                    </span>
+                  ) : t("None");
+                }}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_CATEGORY}>{t("None")}</SelectItem>
+              {content.categories.map((c, i) => (
+                <SelectItem key={c.id ?? String(i)} value={c.id ?? ""}>
+                  <span className="flex items-center gap-2">
+                    <span className="h-3 w-5 rounded-sm" style={{ backgroundColor: c.color }} aria-hidden />
+                    {c.label || t("Category {{n}}", { n: i + 1 })}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldRow>
+        <FieldRow label={t("Track (optional)")} help={t("A heading shown above a block of sessions in the same column.")}>
+          <Input
+            value={session.track ?? ""}
+            onChange={(e) => { onChange({ track: e.target.value }); }}
+            placeholder={t("Musicality & Creativity")}
+          />
+        </FieldRow>
+        <FieldRow label={t("Place (optional)")} help={t("Overrides the room name, e.g. an off-site meeting point.")}>
+          <Input
+            value={session.location ?? ""}
+            onChange={(e) => { onChange({ location: e.target.value }); }}
+            placeholder={t("City Center")}
+          />
+        </FieldRow>
+        <FieldRow label={t("Description")} help={t("Shown in the session popup.")}>
+          <RichTextEditor
+            content={session.description ?? ""}
+            onChange={(description) => { onChange({ description }); }}
+            minHeight="100px"
+            pageId={pageId}
+            ariaLabel={t("Session description")}
+          />
+        </FieldRow>
+        <Button variant="destructive" size="sm" className="self-start" onClick={onDelete}>
+          <Trash2 className="mr-1 h-4 w-4" />
+          {t("Delete session")}
+        </Button>
+      </div>
+    </div>
+  );
+}

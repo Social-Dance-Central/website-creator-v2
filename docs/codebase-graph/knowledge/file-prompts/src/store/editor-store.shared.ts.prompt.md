@@ -63,6 +63,8 @@
 - <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
 - <- src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::createSchedulePage (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
@@ -78,9 +80,7 @@
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::NavigationGuard (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
-- <- src/hooks/editor/use-autosave.ts::useAutosave (calls, medium)
-- …and 26 more — query the graph parts for the full list
+- …and 28 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

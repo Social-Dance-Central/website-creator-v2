@@ -118,7 +118,7 @@ describe("EditorSidebar", () => {
       renderSidebar(makePage({ app_mode: true }));
       expect(screen.getByRole("tab", { name: "Schedule" })).toHaveAttribute("aria-selected", "true");
       expect(screen.queryByTestId("blog-panel")).not.toBeInTheDocument();
-      expect(screen.getByText(/Manage your festival schedule here/)).toBeInTheDocument();
+      expect(screen.getByText("No schedule yet")).toBeInTheDocument();
     });
 
     it("falls back to the Blog panel when app mode is off but Schedule was persisted", () => {

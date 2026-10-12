@@ -122,6 +122,45 @@ export const testimonialItemSchema = z.object({
   rating: z.number().optional(),
 }).passthrough();
 
+/** Schedule (festival app): one festival day. `date` is ISO `YYYY-MM-DD`; the
+ *  public schedule opens on the day matching today's date. */
+export const scheduleDaySchema = z.object({
+  id: z.string().optional(),
+  label: z.string(),
+  date: z.string().optional(),
+}).passthrough();
+
+/** Schedule: one room (a column of the room grid, in list order). */
+export const scheduleRoomSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+}).passthrough();
+
+/** Schedule: a session category — colours its cards and appears in the legend. */
+export const scheduleCategorySchema = z.object({
+  id: z.string().optional(),
+  label: z.string(),
+  color: z.string().optional(),
+  hideInLegend: z.boolean().optional(),
+}).passthrough();
+
+/** Schedule: one session. `roomId` "all" (or empty) spans every room;
+ *  `start`/`end` are `HH:MM`; `timeLabel` replaces the shown time (e.g. "After shows"). */
+export const scheduleSessionSchema = z.object({
+  id: z.string().optional(),
+  dayId: z.string().optional(),
+  title: z.string(),
+  artists: z.string().optional(),
+  start: z.string().optional(),
+  end: z.string().optional(),
+  timeLabel: z.string().optional(),
+  roomId: z.string().optional(),
+  categoryId: z.string().optional(),
+  track: z.string().optional(),
+  location: z.string().optional(),
+  description: z.string().optional(),
+}).passthrough();
+
 export const pricingTierSchema = z.object({
   /** Stable identity for CRDT-safe reordering/editing (Slice 2). Optional — legacy
    *  content predates this field and is lazily backfilled at load (stableItemIds

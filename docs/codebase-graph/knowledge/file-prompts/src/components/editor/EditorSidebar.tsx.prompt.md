@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "6790483343dd",
+  "reviewed_hash": "0a9b95d938d4",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="6790483343dd" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="0a9b95d938d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,6 +75,7 @@
 - -> src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - -> src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- -> src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - -> src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
@@ -103,8 +104,7 @@
 - -> src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - -> src/components/editor/panels/PagesPanel.tsx (imports, medium)
-- -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- …and 14 more — query the graph parts for the full list
+- …and 16 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -132,6 +132,7 @@
 - The active tab state lives in ui-store (activeTab / setActiveTab), not local component state, so it survives sidebar remounts.
 - The "analytics" tab value renders SEOPanel — the label/value mismatch ("Analytics" label, "analytics" value, SEOPanel content) is intentional UX naming; do not rename the value without updating ui-store consumers.
 - The `updatePage` passed down is typed `UpdatePage` (from @/store), so panels can hand it either a literal patch or a read-modify-write recipe. Do not narrow it back to `(u: Partial<Page>) => void` — that silently forces panels into the stale-snapshot pattern.
+- The `schedule` tab (app mode only, swapped for `blog` by editorTabsFor) renders SchedulePanel inside PanelErrorBoundary, with the PlaceholderPanel when there is no page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

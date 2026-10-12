@@ -24,6 +24,7 @@ import {
   testimonialsContentSchema,
   ticketTailorContentSchema,
   videoContentSchema,
+  scheduleContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
 import { focalPointSchema } from "./common";
@@ -51,6 +52,7 @@ export const sectionTypeSchema = z.enum([
   "script",
   "shortcode",
   "hero",
+  "schedule",
   // section-scaffold:type-enum
   "empty",
   "metadata",
@@ -173,6 +175,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("script"), content: scriptContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("shortcode"), content: shortcodeContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("hero"), content: heroContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("schedule"), content: scheduleContentSchema }),
   // section-scaffold:section-union
   z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("metadata"), content: metadataContentSchema }),

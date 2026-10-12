@@ -17,6 +17,7 @@ import { EDITOR_ADMIN_TAB, editorTabsFor, resolveEditorTab } from "@/constants/e
 import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
+import { SchedulePanel } from "./panels/schedule/SchedulePanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
 import {
@@ -308,12 +309,15 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="schedule" className="m-0 px-3 py-4">
-            {/* App mode only. The festival schedule editor (days, rooms, sessions,
-                artists, factions) lands here when the schedule is ported. */}
-            <EmptyState
-              title={t("Schedule")}
-              description={t("Manage your festival schedule here: days, rooms, workshops, artists and teams. Coming soon.")}
-            />
+            {/* App mode only: the festival schedule (days, rooms, categories,
+                sessions) stored in the page's Schedule section. */}
+            <PanelErrorBoundary key={activeTab}>
+              {page ? (
+                <SchedulePanel page={page} storeApi={storeApi} />
+              ) : (
+                <PlaceholderPanel name={t("Schedule")} />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="design" className="m-0 px-3 py-4">
             {/* Keyed on the active tab so switching context (which already
