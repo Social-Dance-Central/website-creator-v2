@@ -1267,3 +1267,48 @@ describe("RichTextEditor component", () => {
     }
   });
 });
+
+// ── Tiptap 3 regressions (found in manual testing of the v2 → v3 upgrade) ──
+describe("RichTextEditor — Tiptap 3 regressions", () => {
+  it("keeps syncing content after the panel is hidden and shown", async () => {
+    // React disconnects effects while an <Activity> subtree is hidden and reconnects
+    // them when shown. In the real editor Tiptap 3 could hand the reconnected effect
+    // an already-destroyed instance (crash "reading 'cached'"); jsdom does not
+    // reproduce that timing window, so the editor.isDestroyed guard was verified in
+    // the browser. This test pins the observable behaviour: content still syncs.
+    const { Activity } = await import("react");
+    const onChange = vi.fn();
+    const view = (mode: "visible" | "hidden", content: string) => (
+      <Activity mode={mode}>
+        <RichTextEditor content={content} onChange={onChange} />
+      </Activity>
+    );
+    const { rerender } = render(view("visible", "<p>First</p>"));
+    rerender(view("hidden", "<p>First</p>"));
+    rerender(view("visible", "<p>Second</p>"));
+    await waitFor(() => {
+      expect(document.querySelector(".ProseMirror")?.innerHTML).toBe("<p>Second</p>");
+    });
+  });
+
+  it("does not append Tiptap 3's trailing empty paragraph to stored markup", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<RichTextEditor content="<ul><li><p>Item</p></li></ul>" onChange={onChange} />);
+    const editable = document.querySelector(".ProseMirror") as HTMLElement;
+    expect(editable.innerHTML).toBe("<ul><li><p>Item</p></li></ul>");
+    await user.click(editable);
+    await user.keyboard("!");
+    await waitFor(() => { expect(onChange).toHaveBeenCalled(); });
+    const lastHtml = onChange.mock.calls.at(-1)?.[0] as string;
+    expect(lastHtml).not.toMatch(/<p><\/p>$/);
+  });
+
+  it("gives the editing area an accessible name (Tiptap 3 sets role=textbox)", () => {
+    render(<RichTextEditor content="" onChange={vi.fn()} placeholder="Tell your story..." />);
+    const editable = document.querySelector(".ProseMirror") as HTMLElement;
+    expect(editable).toHaveAttribute("role", "textbox");
+    expect(editable).toHaveAttribute("aria-label", "Tell your story...");
+    expect(editable).toHaveAttribute("aria-multiline", "true");
+  });
+});
