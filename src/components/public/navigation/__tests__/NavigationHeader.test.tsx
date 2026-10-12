@@ -200,8 +200,9 @@ describe("NavigationHeader — Home link", () => {
     for (const a of homeLinks) {
       expect(a.getAttribute("href")).toBe("/");
     }
-    // First desktop nav item is the Home link (leftmost).
-    const nav = document.querySelector(".hidden.md\\:flex");
+    // First desktop nav item is the Home link (leftmost). Since the navbar layouts
+    // (#545) the desktop bar also holds the logo, so scope to the links list.
+    const nav = document.querySelector(".hidden.md\\:flex [data-nav-links]");
     const firstLink = nav?.querySelector("a, button");
     expect(firstLink?.textContent).toBe("Home");
   });
