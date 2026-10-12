@@ -24,17 +24,42 @@ export const EDITOR_TABS = [
  */
 export const EDITOR_ADMIN_TAB = { value: "advanced", label: "Admin" } as const;
 
-/** Every value the sidebar can select, admin tab included. */
+/**
+ * App-mode only: replaces the Blog tab (same strip position). App-mode sites are
+ * festival-style phone apps whose content is a schedule, not a blog.
+ */
+export const EDITOR_SCHEDULE_TAB = { value: "schedule", label: "Schedule" } as const;
+
+/** Every value the sidebar can select, admin and app-mode tabs included. */
 export type EditorTab =
   | (typeof EDITOR_TABS)[number]["value"]
-  | typeof EDITOR_ADMIN_TAB.value;
+  | typeof EDITOR_ADMIN_TAB.value
+  | typeof EDITOR_SCHEDULE_TAB.value;
 
 const EDITOR_TAB_VALUES = new Set<string>([
   ...EDITOR_TABS.map((t) => t.value),
   EDITOR_ADMIN_TAB.value,
+  EDITOR_SCHEDULE_TAB.value,
 ]);
 
 /** Narrow an untyped tab value (persisted state, base-ui callbacks) to a known tab. */
 export function isEditorTab(value: unknown): value is EditorTab {
   return typeof value === "string" && EDITOR_TAB_VALUES.has(value);
+}
+
+/** The strip's tabs for a site: in app mode the Blog tab becomes the Schedule tab. */
+export function editorTabsFor(appMode: boolean): readonly { value: EditorTab; label: string }[] {
+  return appMode
+    ? EDITOR_TABS.map((tab) => (tab.value === "blog" ? EDITOR_SCHEDULE_TAB : tab))
+    : EDITOR_TABS;
+}
+
+/**
+ * Map a (possibly persisted) active tab onto the tabs this site actually shows,
+ * so switching app mode on/off never leaves the sidebar on a hidden tab.
+ */
+export function resolveEditorTab(tab: EditorTab, appMode: boolean): EditorTab {
+  if (appMode && tab === "blog") return EDITOR_SCHEDULE_TAB.value;
+  if (!appMode && tab === EDITOR_SCHEDULE_TAB.value) return "blog";
+  return tab;
 }

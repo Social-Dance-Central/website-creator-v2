@@ -100,6 +100,34 @@ describe("EditorSidebar", () => {
     useAuthStore.setState({ isAdmin: false });
   });
 
+  describe("app mode", () => {
+    it("replaces the Blog tab with a Schedule tab", () => {
+      renderSidebar(makePage({ app_mode: true }));
+      expect(screen.getByRole("tab", { name: "Schedule" })).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Blog" })).not.toBeInTheDocument();
+    });
+
+    it("keeps the Blog tab (and no Schedule tab) for regular websites", () => {
+      renderSidebar(makePage());
+      expect(screen.getByRole("tab", { name: "Blog" })).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Schedule" })).not.toBeInTheDocument();
+    });
+
+    it("lands on the Schedule panel when the persisted tab was Blog", () => {
+      useUIStore.setState({ activeTab: "blog" });
+      renderSidebar(makePage({ app_mode: true }));
+      expect(screen.getByRole("tab", { name: "Schedule" })).toHaveAttribute("aria-selected", "true");
+      expect(screen.queryByTestId("blog-panel")).not.toBeInTheDocument();
+      expect(screen.getByText(/Manage your festival schedule here/)).toBeInTheDocument();
+    });
+
+    it("falls back to the Blog panel when app mode is off but Schedule was persisted", () => {
+      useUIStore.setState({ activeTab: "schedule" });
+      renderSidebar(makePage());
+      expect(screen.getByTestId("blog-panel")).toBeInTheDocument();
+    });
+  });
+
   describe("tab list", () => {
     it("renders Personalise tab", () => {
       renderSidebar();

@@ -42,6 +42,7 @@ Only `EmptyState` remains after the Editor Panel System refactor; the old headin
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::PlaceholderPanel (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
