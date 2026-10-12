@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories and display options — or create a Schedule page.",
   "confidence": "heuristic",
-  "reviewed_hash": "ddb7bf8f680b",
+  "reviewed_hash": "af8d986901ac",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="ddb7bf8f680b" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="af8d986901ac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -64,6 +65,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::removeFactionPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::scheduleSections (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::sessionRowMeta (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::starterScheduleContent (calls, medium)
@@ -80,13 +82,11 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- -> src/components/editor/shared/PanelList.tsx (imports, medium)
-- -> src/components/editor/shared/PanelSection.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -109,6 +109,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - All hooks run before early returns.
 - The session list is shown in display order (sessionsForDay) but edits address sessions by id in the stored flat list.
 - createSchedulePage locates the new page node by its unique slug (addSection does not return ids).
+- Factions group: deleting a faction unlinks (does not delete) its sessions (removeFactionPatch).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

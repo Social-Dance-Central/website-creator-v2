@@ -44,7 +44,7 @@ import {
   toSpamProtection,
   toTestimonialItems,
 } from "@/lib/public/section-items";
-import { toSchedule } from "@/lib/public/schedule";
+import { scheduleFromSections, toSchedule, toSessionListItems } from "@/lib/public/schedule";
 import { SECTION_TYPE } from "@/constants/section-types";
 import {
   AboutSection,
@@ -71,6 +71,8 @@ import {
   VideoSection,
   warmSectionChunks,
   ScheduleSection,
+  FactionsSection,
+  SessionListSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -434,10 +436,31 @@ export function SectionRenderer({
               rooms: readArr(c, "rooms"),
               categories: readArr(c, "categories"),
               sessions: readArr(c, "sessions"),
+              factions: readArr(c, "factions"),
               all_rooms_label: readStr(c, "all_rooms_label"),
               show_legend: readBool(c, "show_legend"),
               enable_bookmarks: readBool(c, "enable_bookmarks"),
             })}
+          />
+        );
+      }
+
+      case SECTION_TYPE.FACTIONS: {
+        const c = sectionFields(section, type);
+        return (
+          <FactionsSection
+            schedule={scheduleFromSections(page?.sections)}
+            showSessions={readBool(c, "show_sessions") !== false}
+          />
+        );
+      }
+
+      case SECTION_TYPE.SESSION_LIST: {
+        const c = sectionFields(section, type);
+        return (
+          <SessionListSection
+            schedule={scheduleFromSections(page?.sections)}
+            items={toSessionListItems(readArr(c, "entries"))}
           />
         );
       }

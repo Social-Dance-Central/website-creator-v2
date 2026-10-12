@@ -250,3 +250,57 @@ describe("SectionRenderer — BUTTON", () => {
     await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
+
+// ---------------------------------------------------------------------------
+// FESTIVAL: SCHEDULE / FACTIONS / SESSION_LIST (read through the real wiring)
+// ---------------------------------------------------------------------------
+
+const FESTIVAL_CONTENT = {
+  days: [{ id: "sat", label: "Saturday" }],
+  rooms: [{ id: "r1", name: "Room 1" }],
+  factions: [{ id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B" }],
+  sessions: [{ id: "styling", dayId: "sat", title: "Piroufae Styling", artists: "Ola", start: "16:15", roomId: "r1", factionId: "pir" }],
+};
+
+async function renderWithPage(section: Section) {
+  const page = { id: "p1", sections: [makeSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT, { id: "sched" }), section] };
+  let result!: ReturnType<typeof render>;
+  await act(async () => {
+    result = render(
+      <SectionRenderer
+        section={section}
+        page={page as never}
+        effectiveColors={EFFECTIVE_COLORS}
+        styleSettings={STYLE_SETTINGS}
+      />,
+    );
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  return result;
+}
+
+describe("SectionRenderer — festival sections", () => {
+  it("passes factions to the schedule so faction sessions are styled", async () => {
+    const { container } = await renderSection(SECTION_TYPE.SCHEDULE, FESTIVAL_CONTENT);
+    await waitFor(() => {
+      expect(container.querySelector('[data-schedule-session="styling"]')).toHaveAttribute("data-faction", "pir");
+    });
+  });
+
+  it("renders factions from the page's schedule", async () => {
+    const { container } = await renderWithPage(makeSection(SECTION_TYPE.FACTIONS, {}, { id: "fac" }));
+    await waitFor(() => {
+      expect(container.querySelector('[data-faction="pir"]')).toHaveTextContent("Piroufae Styling");
+    });
+  });
+
+  it("renders a session list from the page's schedule", async () => {
+    const section = makeSection(SECTION_TYPE.SESSION_LIST, { entries: [{ id: "e", kind: "faction", sessionId: "styling" }] }, { id: "list" });
+    const { container } = await renderWithPage(section);
+    await waitFor(() => {
+      expect(container).toHaveTextContent("The Piroufae Collective");
+    });
+  });
+});

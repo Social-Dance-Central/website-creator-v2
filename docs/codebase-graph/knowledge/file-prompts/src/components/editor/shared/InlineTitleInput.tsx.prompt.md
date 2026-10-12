@@ -50,12 +50,14 @@
 - <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

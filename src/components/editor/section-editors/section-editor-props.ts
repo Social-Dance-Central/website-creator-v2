@@ -1,5 +1,6 @@
 import type { SECTION_TYPE, SectionTypeValue } from "@/constants/section-types";
 import type { SectionContentPatch } from "@/lib/public/section-write";
+import type { PublicSchedule } from "@/lib/public/schedule";
 
 type NonEditableSectionType = typeof SECTION_TYPE.EMPTY | typeof SECTION_TYPE.METADATA;
 export type EditableSectionType = Exclude<SectionTypeValue, NonEditableSectionType>;
@@ -30,4 +31,7 @@ export interface EditorProps<T extends EditableSectionType = EditableSectionType
   pageId?: string;
   /** All sections — `navigation_mode`/`page_slug` let the link picker group pages vs sections. */
   sections?: { id: string; label: string; navigation_mode?: string; page_slug?: string; show?: boolean }[];
+  /** The page's festival schedule (first Schedule section), for editors that pick
+   *  sessions from it. Only computed for those section types. */
+  schedule?: PublicSchedule;
 }

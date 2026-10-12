@@ -43,6 +43,8 @@ export const SECTION_TYPE_VALUES = [
   "shortcode",
   "hero",
   "schedule",
+  "factions",
+  "session_list",
   "empty",
   "metadata",
 ] as const;

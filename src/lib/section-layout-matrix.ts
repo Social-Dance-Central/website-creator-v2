@@ -124,6 +124,8 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   empty: NARROW_OK, // Blank spacer works at any card width
   metadata: WIDE_ONLY,
   schedule: WIDE_ONLY,
+  factions: WIDE_ONLY,
+  session_list: WIDE_ONLY,
   // section-scaffold:allowed-layout
 };
 

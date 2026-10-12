@@ -11,6 +11,7 @@ import type {
   Page,
   ScheduleCategory,
   ScheduleDay,
+  ScheduleFaction,
   ScheduleRoom,
   ScheduleSession,
   Section,
@@ -21,6 +22,7 @@ export interface ScheduleContent {
   rooms: ScheduleRoom[];
   categories: ScheduleCategory[];
   sessions: ScheduleSession[];
+  factions: ScheduleFaction[];
 }
 
 function records<T>(value: unknown): T[] {
@@ -41,6 +43,7 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
     rooms: records<ScheduleRoom>(content.rooms),
     categories: records<ScheduleCategory>(content.categories),
     sessions: records<ScheduleSession>(content.sessions),
+    factions: records<ScheduleFaction>(content.factions),
   };
 }
 
@@ -69,6 +72,7 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
     rooms: [{ id: newId(), name: "Room 1" }],
     categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
     sessions: [],
+    factions: [],
   };
 }
 
@@ -102,6 +106,14 @@ export function removeDayPatch(content: ScheduleContent, dayId: string): Pick<Sc
   };
 }
 
+/** Patch removing a faction and unlinking its sessions (they stay in the schedule). */
+export function removeFactionPatch(content: ScheduleContent, factionId: string): Pick<ScheduleContent, "factions" | "sessions"> {
+  return {
+    factions: content.factions.filter((f) => f.id !== factionId),
+    sessions: content.sessions.map((s) => (s.factionId === factionId ? { ...s, factionId: "" } : s)),
+  };
+}
+
 /** Row meta for the session list: "10:00-11:00 · Room 1 · Workshop". */
 export function sessionRowMeta(session: ScheduleSession, content: ScheduleContent, allRoomsLabel: string): string {
   const time = session.timeLabel?.trim()
@@ -110,5 +122,6 @@ export function sessionRowMeta(session: ScheduleSession, content: ScheduleConten
     ? content.rooms.find((r) => r.id === session.roomId)?.name
     : allRoomsLabel;
   const category = content.categories.find((c) => c.id === session.categoryId)?.label;
-  return [time, room, category].filter(Boolean).join(" · ");
+  const faction = content.factions.find((f) => f.id === session.factionId)?.name;
+  return [time, room, faction ?? category].filter(Boolean).join(" · ");
 }

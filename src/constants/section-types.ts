@@ -31,6 +31,8 @@ export const SECTION_TYPE = {
   SHORTCODE: "shortcode",
   HERO: "hero",
   SCHEDULE: "schedule",
+  FACTIONS: "factions",
+  SESSION_LIST: "session_list",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -98,6 +100,8 @@ export const SECTION_TYPES = [
   { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
   { value: "schedule", label: "Schedule", icon: "CalendarDays", description: "Schedule content", category: "content" },
+  { value: "factions", label: "Factions", icon: "Shield", description: "Factions content", category: "content" },
+  { value: "session_list", label: "Session list", icon: "ListChecks", description: "Session list content", category: "content" },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

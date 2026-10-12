@@ -182,6 +182,19 @@ function extractSectionImageUrls(
       }
     }
   }
+
+  // Festival-app factions (Schedule section): emblem, wordmark and artwork.
+  const factions = content.factions;
+  if (Array.isArray(factions)) {
+    for (const f of factions) {
+      if (f && typeof f === "object") {
+        const fObj = f as Record<string, unknown>;
+        for (const key of ["emblem", "logo", "background"] as const) {
+          if (isHttpsUrl(fObj[key])) addUrlToMap(fObj[key], urls);
+        }
+      }
+    }
+  }
 }
 
 // ── Extension-based generic walk ──────────────────────────────────────────────

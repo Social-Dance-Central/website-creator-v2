@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content and derive day order, grid rows, columns, labels and the initial day.",
   "confidence": "heuristic",
-  "reviewed_hash": "c2bd80993efb",
+  "reviewed_hash": "c94f3c074f23",
   "symbols": {
     "isRecord": {
       "purpose": "True for a plain (non-array) object.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="c2bd80993efb" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="c94f3c074f23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,10 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - [fn] localIsoDate (exported) — Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). [docstring]
 - [fn] initialDayId (exported) — The day to open on: today's festival day if there is one, else the first day. [docstring]
 - [fn] dayTabParts (exported) — Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). [docstring]
+- [fn] scheduleFromSections (exported) — The page's festival data: the first Schedule section (page order), normalized. [docstring]
+- [fn] sessionsForFaction (exported) — A faction's sessions across the festival, in day then display order. [docstring]
+- [fn] sessionDayLabel (exported) — The day label a session belongs to ("" when its day is gone). [docstring]
+- [fn] toSessionListItems (exported) — Normalize a Session list section's entries; unknown kinds are dropped. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,15 +70,25 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
+- <- src/components/public/sections/FactionsSection.tsx::FactionsSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
+- <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
+- <- src/components/public/sections/FactionsSection.tsx (imports, medium)
 - <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/sections/SessionListSection.tsx (imports, medium)
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
+- <- src/lib/public/festival-style.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -91,6 +105,9 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 - A session whose roomId is unknown/missing resolves to ALL_ROOMS (spans every column) instead of disappearing.
 - groupRows never puts two cards in one room column and never shares a row with an all-rooms session.
 - initialDayId compares LOCAL dates (localIsoDate), not UTC.
+- Factions: `factions` normalize with fullName falling back to name; a session's factionId is kept only when that faction exists.
+- scheduleFromSections picks the FIRST schedule section by sort_order — the page's single festival data source for the Factions and Session list sections.
+- toSessionListItems drops unknown kinds.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -103,7 +120,10 @@ Shared by the public ScheduleSection (via SectionRenderer's toSchedule call) and
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
+- src/components/public/sections/__tests__/FactionsSection.test.tsx
 - src/components/public/sections/__tests__/ScheduleSection.test.tsx
+- src/components/public/sections/__tests__/SessionListSection.test.tsx
 - src/lib/editor/__tests__/schedule-editing.test.ts
 - src/lib/public/__tests__/schedule.test.ts
 <!-- AUTO:END test-files -->

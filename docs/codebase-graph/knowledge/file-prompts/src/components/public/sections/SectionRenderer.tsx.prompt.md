@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "43321a2b94e1",
+  "reviewed_hash": "7b2bcaf3af35",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="43321a2b94e1" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="7b2bcaf3af35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,9 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/schedule.ts::toSchedule (calls, medium)
+- -> src/lib/public/schedule.ts::toSessionListItems (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
 - -> src/lib/public/section-fields.ts::readBool (calls, medium)
 - -> src/lib/public/section-fields.ts::readNum (calls, medium)

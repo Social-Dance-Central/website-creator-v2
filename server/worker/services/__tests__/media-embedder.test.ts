@@ -223,6 +223,34 @@ describe("extractMediaUrls", () => {
     expect(urls).toContain("https://cdn.test/ai.png");
   });
 
+  it("extracts schedule faction images, including extensionless URLs", () => {
+    const result = extractMediaUrls({
+      page: {
+        sections: [
+          {
+            type: "schedule",
+            content: {
+              factions: [
+                {
+                  name: "Piroufae",
+                  emblem: "https://cdn.test/emblem",
+                  logo: "https://cdn.test/logo",
+                  background: "https://cdn.test/quarters",
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    const urls = result.map((m) => m.originalUrl);
+    expect(urls).toEqual(expect.arrayContaining([
+      "https://cdn.test/emblem",
+      "https://cdn.test/logo",
+      "https://cdn.test/quarters",
+    ]));
+  });
+
   it("extracts blog featured_image", () => {
     const result = extractMediaUrls({
       page: {},

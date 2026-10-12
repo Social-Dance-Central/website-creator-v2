@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionTypeIcon.ts",
   "purpose": "Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.",
   "confidence": "verified",
-  "reviewed_hash": "1e8ea3b379cb",
+  "reviewed_hash": "65c82cd567ba",
   "symbols": {
     "getSectionTypeIcon": {
       "purpose": "Return the LucideIcon for a section type value; falls back to FileText when the type is unknown.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" blast_radius="high" current_hash="1e8ea3b379cb" review_status="verified">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" blast_radius="high" current_hash="65c82cd567ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

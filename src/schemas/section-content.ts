@@ -18,6 +18,8 @@ import {
   scheduleRoomSchema,
   scheduleCategorySchema,
   scheduleSessionSchema,
+  scheduleFactionSchema,
+  sessionListItemSchema,
 } from "./common";
 
 export const aboutContentSchema = z.object({
@@ -270,12 +272,25 @@ export const scheduleContentSchema = z.object({
   rooms: z.array(scheduleRoomSchema).optional(),
   categories: z.array(scheduleCategorySchema).optional(),
   sessions: z.array(scheduleSessionSchema).optional(),
+  factions: z.array(scheduleFactionSchema).optional(),
   /** Room label for sessions spanning every room (default "Main Room"). */
   all_rooms_label: z.string().optional(),
   /** Category legend pinned to the bottom (default on). */
   show_legend: z.boolean().optional(),
   /** "My schedule" bookmarks, stored on the visitor's device (default on). */
   enable_bookmarks: z.boolean().optional(),
+}).passthrough();
+
+/** Festival app: one card per faction of the page's schedule (see scheduleContentSchema). */
+export const factionsContentSchema = z.object({
+  /** List each faction's own sessions on its card (default on). */
+  show_sessions: z.boolean().optional(),
+}).passthrough();
+
+/** Festival app: an ordered list of schedule sessions, faction rows and headings
+ *  (e.g. a Battles page), read from the page's schedule. */
+export const sessionListContentSchema = z.object({
+  entries: z.array(sessionListItemSchema).optional(),
 }).passthrough();
 
 // section-scaffold:content-schema
@@ -383,6 +398,8 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   shortcode: shortcodeContentSchema,
   hero: heroContentSchema,
   schedule: scheduleContentSchema,
+  factions: factionsContentSchema,
+  session_list: sessionListContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

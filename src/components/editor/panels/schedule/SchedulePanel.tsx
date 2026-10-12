@@ -9,7 +9,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -22,6 +22,7 @@ import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { DateBox } from "@/components/editor/shared/DatePair";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
 import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
@@ -30,6 +31,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
+  removeFactionPatch,
   scheduleSections,
   SCHEDULE_PALETTE,
   sessionRowMeta,
@@ -346,6 +348,86 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               };
             }}
           />
+        </PanelGroup>
+
+        <PanelGroup
+          title={t("Factions")}
+          icon={Shield}
+          summary={t("{{count}} factions", { count: content.factions.length })}
+        >
+          <ChromeItemList
+            items={content.factions}
+            getKey={(f, i) => f.id ?? String(i)}
+            onReorder={(from, to) => { update({ factions: reorder(content.factions, from, to) }); }}
+            onAdd={() => {
+              update({ factions: [...content.factions, { id: crypto.randomUUID(), name: "", color: "#21B7B7" }] });
+            }}
+            addLabel={t("Add faction")}
+            emptyLabel={t("No factions yet")}
+            renderItem={(f, index) => {
+              const patch = (p: Record<string, unknown>) => {
+                update({ factions: content.factions.map((x, i) => (i === index ? { ...x, ...p } : x)) });
+              };
+              return {
+                icon: <Shield />,
+                label: f.name || t("Faction {{n}}", { n: index + 1 }),
+                onDelete: () => { update({ ...removeFactionPatch(content, f.id ?? "") }); },
+                name: (
+                  <InlineTitleInput
+                    value={f.name}
+                    onChange={(e) => { patch({ name: e.target.value }); }}
+                    placeholder={t("Piroufae")}
+                    aria-label={t("Faction {{n}} name", { n: index + 1 })}
+                  />
+                ),
+                control: (
+                  <div className="space-y-2">
+                    <FieldRow label={t("Full name")}>
+                      <Input
+                        value={f.fullName ?? ""}
+                        onChange={(e) => { patch({ fullName: e.target.value }); }}
+                        placeholder={t("The Piroufae Collective")}
+                      />
+                    </FieldRow>
+                    <FieldRow label={t("Tagline")}>
+                      <Input
+                        value={f.tagline ?? ""}
+                        onChange={(e) => { patch({ tagline: e.target.value }); }}
+                        placeholder={t("Growing the future. Rooted in rhythm.")}
+                      />
+                    </FieldRow>
+                    <ColorField
+                      label={t("Faction colour")}
+                      value={f.color}
+                      defaultValue="#21B7B7"
+                      onChange={(color) => { patch({ color }); }}
+                    />
+                    <ImageUpload
+                      label={t("Emblem")}
+                      value={f.emblem ?? ""}
+                      onChange={(url) => { patch({ emblem: url }); }}
+                      pageId={page.id}
+                    />
+                    <ImageUpload
+                      label={t("Logo (wordmark)")}
+                      value={f.logo ?? ""}
+                      onChange={(url) => { patch({ logo: url }); }}
+                      pageId={page.id}
+                    />
+                    <ImageUpload
+                      label={t("Background artwork")}
+                      value={f.background ?? ""}
+                      onChange={(url) => { patch({ background: url }); }}
+                      pageId={page.id}
+                    />
+                  </div>
+                ),
+              };
+            }}
+          />
+          <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+            {t("Pick a faction on a session to style it with the faction's colours. Deleting a faction keeps its sessions.")}
+          </p>
         </PanelGroup>
 
         <PanelGroup
