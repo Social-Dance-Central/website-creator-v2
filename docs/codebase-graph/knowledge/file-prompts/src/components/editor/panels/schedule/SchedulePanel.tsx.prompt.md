@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SchedulePanel.tsx",
   "purpose": "Editor Schedule tab (app mode): edit the page's Schedule section — sessions (master/detail), days, rooms, categories and display options — or create a Schedule page.",
   "confidence": "heuristic",
-  "reviewed_hash": "9377e03f02f7",
+  "reviewed_hash": "ddb7bf8f680b",
   "symbols": {
     "createSchedulePage": {
       "purpose": "Add a 'Schedule' page node with a free slug plus a schedule section (starter content) under it, and preview it.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="9377e03f02f7" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SchedulePanel.tsx" language="tsx" blast_radius="medium" current_hash="ddb7bf8f680b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,6 +61,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::newSession (calls, medium)
+- -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::readScheduleContent (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeDayPatch (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::scheduleSections (calls, medium)
@@ -85,8 +86,7 @@ Writes go through storeApi.updateSectionContent (default language), the same col
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/editor/shared/PanelSection.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

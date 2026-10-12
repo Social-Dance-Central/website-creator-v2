@@ -27,9 +27,11 @@ import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
 import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
 import {
   newSession,
+  nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
   scheduleSections,
+  SCHEDULE_PALETTE,
   sessionRowMeta,
   starterScheduleContent,
 } from "@/lib/editor/schedule-editing";
@@ -235,7 +237,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                   onChange={(e) => {
                     update({ days: content.days.map((x, i) => (i === index ? { ...x, label: e.target.value } : x)) });
                   }}
-                  placeholder={t("Friday")}
+                  placeholder={t("Day name")}
                   aria-label={t("Day {{n}} name", { n: index + 1 })}
                 />
               ),
@@ -301,7 +303,12 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             getKey={(c, i) => c.id ?? String(i)}
             onReorder={(from, to) => { update({ categories: reorder(content.categories, from, to) }); }}
             onAdd={() => {
-              update({ categories: [...content.categories, { id: crypto.randomUUID(), label: "", color: "#4B36A0" }] });
+              update({
+                categories: [
+                  ...content.categories,
+                  { id: crypto.randomUUID(), label: "", color: nextPaletteColor(content.categories.map((c) => c.color)) },
+                ],
+              });
             }}
             addLabel={t("Add category")}
             emptyLabel={t("No categories yet")}
@@ -317,7 +324,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                   <InlineTitleInput
                     value={c.label}
                     onChange={(e) => { patch({ label: e.target.value }); }}
-                    placeholder={t("Workshop")}
+                    placeholder={t("Category name")}
                     aria-label={t("Category {{n}} name", { n: index + 1 })}
                   />
                 ),
@@ -326,7 +333,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
                     <ColorField
                       label={t("Card colour")}
                       value={c.color}
-                      defaultValue="#4B36A0"
+                      defaultValue={SCHEDULE_PALETTE[0] ?? "#4F46E5"}
                       onChange={(color) => { patch({ color }); }}
                     />
                     <ChromeSwitchRow

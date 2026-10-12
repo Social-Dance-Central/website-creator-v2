@@ -44,21 +44,30 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
   };
 }
 
-/** Starter categories: the festival-app colour set (editable afterwards). */
-export const STARTER_CATEGORIES: readonly { label: string; color: string; hideInLegend?: boolean }[] = [
-  { label: "Workshop", color: "#4B36A0" },
-  { label: "Partnerwork", color: "#175EA0" },
-  { label: "Wellness", color: "#176A75" },
-  { label: "Party", color: "#762D76" },
-  { label: "Special Event", color: "#363E63", hideInLegend: true },
+/**
+ * Neutral default colours for new categories (and other coloured schedule items),
+ * readable under white card text. Not tied to any event's branding — organisers
+ * set their own colours in the editor.
+ */
+export const SCHEDULE_PALETTE: readonly string[] = [
+  "#4F46E5", "#0E7490", "#B45309", "#BE185D", "#15803D", "#7C3AED", "#B91C1C", "#334155",
 ];
+
+/** The first palette colour not already used, cycling when all are taken. */
+export function nextPaletteColor(used: readonly (string | undefined)[]): string {
+  const taken = new Set(used.map((c) => c?.toUpperCase()));
+  return SCHEDULE_PALETTE.find((c) => !taken.has(c)) ?? SCHEDULE_PALETTE[used.length % SCHEDULE_PALETTE.length] ?? "#4F46E5";
+}
+
+/** Generic starter categories (renamed, recoloured or deleted in the editor). */
+export const STARTER_CATEGORIES: readonly string[] = ["Workshop", "Social", "Party"];
 
 /** Content for a brand-new schedule: one day, one room, the starter categories. */
 export function starterScheduleContent(newId: () => string = () => crypto.randomUUID()): ScheduleContent {
   return {
-    days: [{ id: newId(), label: "Friday", date: "" }],
+    days: [{ id: newId(), label: "Day 1", date: "" }],
     rooms: [{ id: newId(), name: "Room 1" }],
-    categories: STARTER_CATEGORIES.map((c) => ({ ...c, id: newId() })),
+    categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
     sessions: [],
   };
 }

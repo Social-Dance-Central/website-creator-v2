@@ -3,7 +3,7 @@
  * @description Festival-app schedule: day tabs (opening on today during the
  * festival), a room grid of session cards coloured by category, a session popup,
  * "my schedule" bookmarks kept on the visitor's device, and a category legend
- * pinned to the bottom. Mirrors the Bachata Beyond app's Workshops screen, styled
+ * pinned to the bottom. A generic festival-app schedule screen, styled
  * from the page theme (heading font, accent, glow, card colours). The data model
  * and all ordering rules live in `src/lib/public/schedule.ts`. Export-safe.
  */

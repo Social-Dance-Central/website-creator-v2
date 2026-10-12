@@ -64,15 +64,15 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
           <Input
             value={session.title}
             onChange={(e) => { onChange({ title: e.target.value }); }}
-            placeholder={t("Musicality & Timing")}
+            placeholder={t("Session title")}
             autoFocus={!session.title}
           />
         </FieldRow>
-        <FieldRow label={t("Artists")} help={t("As shown on the card, e.g. “Lisa & Annika”.")}>
+        <FieldRow label={t("Artists")} help={t("Names as shown on the card.")}>
           <Input
             value={session.artists ?? ""}
             onChange={(e) => { onChange({ artists: e.target.value }); }}
-            placeholder={t("Lisa & Annika")}
+            placeholder={t("Artist names")}
           />
         </FieldRow>
         <div className="grid grid-cols-2 gap-2">
@@ -85,12 +85,12 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
         </div>
         <FieldRow
           label={t("Time text (optional)")}
-          help={t("Replaces the shown time, e.g. “After shows”. Times before 06:00 count as after midnight.")}
+          help={t("Text shown instead of the time. Times before 06:00 count as after midnight.")}
         >
           <Input
             value={session.timeLabel ?? ""}
             onChange={(e) => { onChange({ timeLabel: e.target.value }); }}
-            placeholder={t("After shows")}
+            placeholder={t("Optional")}
           />
         </FieldRow>
         <FieldRow label={t("Room")}>
@@ -143,14 +143,14 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
           <Input
             value={session.track ?? ""}
             onChange={(e) => { onChange({ track: e.target.value }); }}
-            placeholder={t("Musicality & Creativity")}
+            placeholder={t("Track name")}
           />
         </FieldRow>
         <FieldRow label={t("Place (optional)")} help={t("Overrides the room name, e.g. an off-site meeting point.")}>
           <Input
             value={session.location ?? ""}
             onChange={(e) => { onChange({ location: e.target.value }); }}
-            placeholder={t("City Center")}
+            placeholder={t("Place name")}
           />
         </FieldRow>
         <FieldRow label={t("Description")} help={t("Shown in the session popup.")}>

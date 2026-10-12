@@ -6,7 +6,7 @@
   "path": "src/lib/editor/schedule-editing.ts",
   "purpose": "Pure helpers for the editor Schedule tab: find schedule sections, starter content, new-session defaults, day deletion patch and session row meta.",
   "confidence": "heuristic",
-  "reviewed_hash": "f0ccad9f70dc",
+  "reviewed_hash": "ca3b9effc1bb",
   "symbols": {
     "records": {
       "purpose": "Keep only object items of a stored list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="f0ccad9f70dc" review_status="verified">
+<file_context path="src/lib/editor/schedule-editing.ts" language="ts" blast_radius="medium" current_hash="ca3b9effc1bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@ Every helper returns new values; callers write them via updateSectionContent (co
 - [fn] records — Keep only object items of a stored list. [verified]
 - [fn] scheduleSections (exported) — The page's schedule sections, in page order. [docstring]
 - [fn] readScheduleContent (exported) — Read the editable lists out of a schedule section's content bag. [docstring]
+- [fn] nextPaletteColor (exported) — The first palette colour not already used, cycling when all are taken. [docstring]
 - [fn] starterScheduleContent (exported) — Content for a brand-new schedule: one day, one room, the starter categories. [docstring]
 - [fn] newSession (exported) — A new session for `dayId`: starts when the day's last session ends, in the first room, with the first category — the common "next slot" case. [docstring]
 - [fn] removeDayPatch (exported) — Patch removing a day and every session on it (orphans would never render). [docstring]
@@ -69,6 +70,7 @@ Every helper returns new values; callers write them via updateSectionContent (co
 <!-- SEMANTIC:BEGIN invariants -->
 - removeDayPatch removes the day's sessions too (orphans would never render).
 - newSession starts at the day's last session end, first room, first category.
+- Generic by design: the starter (Day 1, Room 1, Workshop/Social/Party) and SCHEDULE_PALETTE carry no event branding; organisers set names and colours in the editor. New categories take the first unused palette colour (nextPaletteColor).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

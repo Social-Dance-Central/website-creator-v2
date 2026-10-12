@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ALL_ROOMS } from "@/lib/public/schedule";
 import {
+  SCHEDULE_PALETTE,
   newSession,
+  nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
   scheduleSections,
@@ -49,10 +51,17 @@ describe("schedule editing", () => {
 
   it("starts a schedule with a day, a room and the starter categories", () => {
     const starter = starterScheduleContent(counter());
-    expect(starter.days).toEqual([{ id: "id-1", label: "Friday", date: "" }]);
+    expect(starter.days).toEqual([{ id: "id-1", label: "Day 1", date: "" }]);
     expect(starter.rooms).toEqual([{ id: "id-2", name: "Room 1" }]);
-    expect(starter.categories.map((c) => c.label)).toEqual(["Workshop", "Partnerwork", "Wellness", "Party", "Special Event"]);
-    expect(new Set([...starter.days, ...starter.rooms, ...starter.categories].map((i) => i.id)).size).toBe(7);
+    expect(starter.categories.map((c) => c.label)).toEqual(["Workshop", "Social", "Party"]);
+    expect(starter.categories.map((c) => c.color)).toEqual(SCHEDULE_PALETTE.slice(0, 3));
+    expect(new Set([...starter.days, ...starter.rooms, ...starter.categories].map((i) => i.id)).size).toBe(5);
+  });
+
+  it("picks the next unused neutral colour", () => {
+    expect(nextPaletteColor([])).toBe(SCHEDULE_PALETTE[0]);
+    expect(nextPaletteColor([SCHEDULE_PALETTE[0]?.toLowerCase(), undefined])).toBe(SCHEDULE_PALETTE[1]);
+    expect(nextPaletteColor(SCHEDULE_PALETTE)).toBe(SCHEDULE_PALETTE[0]);
   });
 
   it("adds a session in the day's next slot", () => {
