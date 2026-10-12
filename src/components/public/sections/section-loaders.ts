@@ -35,6 +35,7 @@ export const SECTION_LOADERS = {
   [SECTION_TYPE.SCRIPT]: () => import("./ScriptSection"),
   [SECTION_TYPE.SHORTCODE]: () => import("./ShortcodeSection"),
   [SECTION_TYPE.HERO]: () => import("./HeroBlockSection"),
+  [SECTION_TYPE.SCHEDULE]: () => import("./ScheduleSection"),
   // section-scaffold:public-loader
 } satisfies Record<RenderedSectionType, () => Promise<unknown>>;
 
@@ -60,6 +61,7 @@ export const HtmlBlockSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HTML
 export const ScriptSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SCRIPT]);
 export const ShortcodeSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SHORTCODE]);
 export const HeroBlockSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.HERO]);
+export const ScheduleSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SCHEDULE]);
 // section-scaffold:public-component
 
 let sectionChunksWarmed = false;

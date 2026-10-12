@@ -41,13 +41,21 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  container,
+  overlayClassName,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** Portal target; defaults to document.body. Public sections pass the page's
+   *  themed root so the dialog inherits the site theme (and, in the editor
+   *  preview, opens inside the preview iframe). */
+  container?: DialogPrimitive.Portal.Props["container"]
+  /** Extra classes for the backdrop. */
+  overlayClassName?: string
 }) {
   return (
-    <DialogPortal>
-      <DialogOverlay />
+    <DialogPortal container={container}>
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(

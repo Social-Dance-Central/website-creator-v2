@@ -76,6 +76,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/HtmlBlockSection.tsx::HtmlBlockSection (calls, medium)
 - <- src/components/public/sections/InfoSection.tsx::InfoSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/sections/ScheduleSection.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/ScriptSection.tsx::ScriptSection (calls, medium)
 - <- src/components/public/sections/ShortcodeSection.tsx::ShortcodeSection (calls, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
@@ -96,11 +97,11 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/HtmlBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/InfoSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
+- <- src/components/public/sections/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/ScriptSection.tsx (imports, medium)
 - <- src/components/public/sections/ShortcodeSection.tsx (imports, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx (imports, medium)
-- <- src/components/shared/RichButtonLabel.tsx (imports, medium)
-- <- src/components/shared/RichTextContent.tsx (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -1,0 +1,254 @@
+/**
+ * @file schedule.ts
+ * @description Pure model for the festival-app Schedule section: normalizes the
+ * stored content (tolerant of partial / pre-schema data, since exported sites
+ * render their page JSON raw) and derives what the room grid needs — per-day
+ * session order, time rows, column count, labels, and the day to open on.
+ *
+ * Ordering: sessions sort by start time where anything before 06:00 counts as
+ * after midnight (a party at 00:00 follows the 22:00 show). A session without a
+ * start time keeps its authored place after the session before it, so items like
+ * "After shows" stay where the organiser put them.
+ *
+ * Pure, type-only imports → export-safe (`src/lib/public`, auto-collected).
+ */
+
+/** `roomId` value for a session that spans every room (parties, shows). */
+export const ALL_ROOMS = "all";
+
+/** Times before this hour belong to the previous festival night. */
+const DAY_ROLLOVER_MINUTES = 6 * 60;
+
+export interface PublicScheduleDay {
+  id: string;
+  label: string;
+  /** ISO `YYYY-MM-DD`. */
+  date?: string;
+}
+
+export interface PublicScheduleRoom {
+  id: string;
+  name: string;
+}
+
+export interface PublicScheduleCategory {
+  id: string;
+  label: string;
+  color?: string;
+  hideInLegend: boolean;
+}
+
+export interface PublicScheduleSession {
+  id: string;
+  dayId: string;
+  title: string;
+  artists: string;
+  start?: string;
+  end?: string;
+  timeLabel?: string;
+  /** A room id, or {@link ALL_ROOMS}. Unknown/missing rooms resolve to ALL_ROOMS. */
+  roomId: string;
+  categoryId?: string;
+  track?: string;
+  location?: string;
+  /** Rich-text HTML. */
+  description?: string;
+}
+
+export interface PublicSchedule {
+  days: PublicScheduleDay[];
+  rooms: PublicScheduleRoom[];
+  categories: PublicScheduleCategory[];
+  sessions: PublicScheduleSession[];
+  allRoomsLabel: string;
+  showLegend: boolean;
+  enableBookmarks: boolean;
+}
+
+export interface ScheduleContentInput {
+  days?: unknown[];
+  rooms?: unknown[];
+  categories?: unknown[];
+  sessions?: unknown[];
+  all_rooms_label?: string;
+  show_legend?: boolean;
+  enable_bookmarks?: boolean;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function str(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function nonEmpty(value: unknown): string | undefined {
+  const s = str(value)?.trim();
+  return s ? s : undefined;
+}
+
+/** Item id, falling back to a positional id for legacy items without one. */
+function itemId(item: Record<string, unknown>, prefix: string, index: number): string {
+  return nonEmpty(item.id) ?? `${prefix}-${String(index)}`;
+}
+
+/** Normalize a schedule section's stored content. Never throws. */
+export function toSchedule(content: ScheduleContentInput): PublicSchedule {
+  const days = (content.days ?? []).flatMap((item, i) =>
+    isRecord(item)
+      ? [{ id: itemId(item, "day", i), label: str(item.label) ?? "", date: nonEmpty(item.date) }]
+      : [],
+  );
+  const rooms = (content.rooms ?? []).flatMap((item, i) =>
+    isRecord(item) ? [{ id: itemId(item, "room", i), name: str(item.name) ?? "" }] : [],
+  );
+  const categories = (content.categories ?? []).flatMap((item, i) =>
+    isRecord(item)
+      ? [{
+          id: itemId(item, "category", i),
+          label: str(item.label) ?? "",
+          color: nonEmpty(item.color),
+          hideInLegend: item.hideInLegend === true,
+        }]
+      : [],
+  );
+  const roomIds = new Set(rooms.map((r) => r.id));
+  const sessions = (content.sessions ?? []).flatMap((item, i) => {
+    if (!isRecord(item)) return [];
+    const roomId = str(item.roomId);
+    return [{
+      id: itemId(item, "session", i),
+      dayId: str(item.dayId) ?? "",
+      title: str(item.title) ?? "",
+      artists: str(item.artists) ?? "",
+      start: nonEmpty(item.start),
+      end: nonEmpty(item.end),
+      timeLabel: nonEmpty(item.timeLabel),
+      roomId: roomId && roomIds.has(roomId) ? roomId : ALL_ROOMS,
+      categoryId: nonEmpty(item.categoryId),
+      track: nonEmpty(item.track),
+      location: nonEmpty(item.location),
+      description: nonEmpty(item.description),
+    }];
+  });
+  return {
+    days,
+    rooms,
+    categories,
+    sessions,
+    allRoomsLabel: nonEmpty(content.all_rooms_label) ?? "Main Room",
+    showLegend: content.show_legend !== false,
+    enableBookmarks: content.enable_bookmarks !== false,
+  };
+}
+
+/** Minutes since midnight for `HH:MM`, with pre-06:00 times pushed past midnight. */
+export function sortMinutes(time: string | undefined): number | undefined {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time?.trim() ?? "");
+  if (!match) return undefined;
+  const minutes = Number(match[1]) * 60 + Number(match[2]);
+  return minutes < DAY_ROLLOVER_MINUTES ? minutes + 24 * 60 : minutes;
+}
+
+/** One day's sessions in display order (see file header for the rules). */
+export function sessionsForDay(
+  sessions: readonly PublicScheduleSession[],
+  dayId: string,
+): PublicScheduleSession[] {
+  let previousKey = -1;
+  return sessions
+    .filter((s) => s.dayId === dayId)
+    .map((session, index) => {
+      const key = sortMinutes(session.start) ?? previousKey;
+      previousKey = key;
+      return { session, key, index };
+    })
+    .sort((a, b) => a.key - b.key || a.index - b.index)
+    .map(({ session }) => session);
+}
+
+/** The time shown for a session: its label override, `start-end`, or `start`. */
+export function sessionTime(session: PublicScheduleSession): string {
+  if (session.timeLabel) return session.timeLabel;
+  if (session.start && session.end) return `${session.start}-${session.end}`;
+  return session.start ?? "";
+}
+
+/** 1-based grid column of a session's room (0 for an all-rooms session). */
+export function roomColumn(session: PublicScheduleSession, rooms: readonly PublicScheduleRoom[]): number {
+  if (session.roomId === ALL_ROOMS) return 0;
+  return rooms.findIndex((r) => r.id === session.roomId) + 1;
+}
+
+/** Number of room columns a day needs: the right-most room it uses (min 1). */
+export function columnCount(
+  sessions: readonly PublicScheduleSession[],
+  rooms: readonly PublicScheduleRoom[],
+): number {
+  return Math.max(1, ...sessions.map((s) => roomColumn(s, rooms)));
+}
+
+export interface ScheduleRow {
+  /** Start time shared by the row (or the first item's time when it has none). */
+  start: string;
+  items: PublicScheduleSession[];
+}
+
+/**
+ * Group consecutive sessions into grid rows: sessions sharing a start time sit
+ * side by side, an all-rooms session always gets its own row, and a room never
+ * holds two cards in one row.
+ */
+export function groupRows(
+  sessions: readonly PublicScheduleSession[],
+  rooms: readonly PublicScheduleRoom[],
+): ScheduleRow[] {
+  const rows: ScheduleRow[] = [];
+  for (const session of sessions) {
+    const start = session.start ?? sessionTime(session);
+    const last = rows.at(-1);
+    const fits = last
+      && session.roomId !== ALL_ROOMS
+      && last.items.every((item) => item.roomId !== ALL_ROOMS)
+      && last.start === start
+      && !last.items.some((item) => roomColumn(item, rooms) === roomColumn(session, rooms));
+    if (fits) last.items.push(session);
+    else rows.push({ start, items: [session] });
+  }
+  return rows;
+}
+
+/** A row's time label: the shared full time when every item agrees, else the start. */
+export function rowTime(row: ScheduleRow): string {
+  const times = row.items.map(sessionTime);
+  return times.every((t) => t === times[0]) ? (times[0] ?? row.start) : row.start;
+}
+
+/** Where a session happens: its location override, the all-rooms label, or its room. */
+export function sessionPlace(session: PublicScheduleSession, schedule: PublicSchedule): string {
+  if (session.location) return session.location;
+  if (session.roomId === ALL_ROOMS) return schedule.allRoomsLabel;
+  return schedule.rooms.find((r) => r.id === session.roomId)?.name ?? schedule.allRoomsLabel;
+}
+
+/** Local `YYYY-MM-DD` for a date (not UTC — the festival day is the visitor's day). */
+export function localIsoDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** The day to open on: today's festival day if there is one, else the first day. */
+export function initialDayId(days: readonly PublicScheduleDay[], now: Date): string | undefined {
+  const today = localIsoDate(now);
+  return (days.find((d) => d.date === today) ?? days[0])?.id;
+}
+
+/** Day-tab text: big day-of-month (from `date`) and a short weekday label ("FRI"). */
+export function dayTabParts(day: PublicScheduleDay): { big: string; small: string } {
+  const dayOfMonth = /^\d{4}-\d{2}-(\d{2})$/.exec(day.date ?? "")?.[1];
+  const short = day.label.trim().slice(0, 3).toUpperCase();
+  return dayOfMonth
+    ? { big: String(Number(dayOfMonth)), small: short }
+    : { big: day.label.trim() || "—", small: "" };
+}

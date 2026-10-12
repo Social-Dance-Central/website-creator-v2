@@ -1,0 +1,54 @@
+/**
+ * @file use-schedule-bookmarks.ts
+ * @description "My schedule" bookmarks for the public Schedule section: a set of
+ * session ids kept in the visitor's localStorage, one key per schedule section.
+ * Loaded after mount so the prerendered HTML and the first client render agree
+ * (no hydration mismatch); storage failures (private mode, quota) degrade to an
+ * in-memory set. Export-safe.
+ */
+import { useCallback, useEffect, useState } from "react";
+
+export function scheduleBookmarksKey(sectionId: string): string {
+  return `schedule-bookmarks:${sectionId}`;
+}
+
+function readBookmarks(key: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function useScheduleBookmarks(sectionId: string) {
+  const key = scheduleBookmarksKey(sectionId);
+  const [bookmarked, setBookmarked] = useState<ReadonlySet<string>>(() => new Set());
+
+  useEffect(() => {
+    const stored = readBookmarks(key);
+    // Nothing saved (the common case): skip the no-op update so hydration stays
+    // a single render. A section's id never changes while it is mounted.
+    if (stored.size > 0) setBookmarked(stored);
+  }, [key]);
+
+  const toggle = useCallback(
+    (id: string) => {
+      setBookmarked((current) => {
+        const next = new Set(current);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        try {
+          localStorage.setItem(key, JSON.stringify([...next]));
+        } catch {
+          // Storage unavailable: keep the in-memory state for this visit.
+        }
+        return next;
+      });
+    },
+    [key],
+  );
+
+  return { bookmarked, toggle };
+}

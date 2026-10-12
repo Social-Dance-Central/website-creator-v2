@@ -75,6 +75,7 @@
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -87,8 +88,7 @@
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
-- …and 60 more — query the graph parts for the full list
+- …and 62 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

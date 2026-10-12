@@ -18,6 +18,11 @@ const ITEM_ARRAY_KEYS = new Set([
   "enhancedGalleryImages",
   "customDetails",
   "fields",
+  // Schedule section (festival app)
+  "days",
+  "rooms",
+  "categories",
+  "sessions",
 ]);
 const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links"]);
 const SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);

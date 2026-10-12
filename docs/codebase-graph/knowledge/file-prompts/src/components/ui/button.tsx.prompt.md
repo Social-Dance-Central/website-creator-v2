@@ -66,6 +66,8 @@
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
+- <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
@@ -78,15 +80,13 @@
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/shared/IconPicker.tsx::IconPicker (calls, medium)
-- <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
-- <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
-- …and 69 more — query the graph parts for the full list
+- …and 77 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

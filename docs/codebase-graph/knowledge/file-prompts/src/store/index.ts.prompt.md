@@ -69,6 +69,7 @@
 - <- src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/navigation-group.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/sections/use-line-background.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-detail-fields.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
-- <- src/components/editor/panels/sections/use-section-selection.ts (imports, medium)
-- …and 11 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -132,6 +132,7 @@
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.app-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
+- src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.collab.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/pages/__tests__/DevEditorPreview.test.tsx

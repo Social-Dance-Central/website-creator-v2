@@ -123,6 +123,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   hero: WIDE_ONLY,
   empty: NARROW_OK, // Blank spacer works at any card width
   metadata: WIDE_ONLY,
+  schedule: WIDE_ONLY,
   // section-scaffold:allowed-layout
 };
 

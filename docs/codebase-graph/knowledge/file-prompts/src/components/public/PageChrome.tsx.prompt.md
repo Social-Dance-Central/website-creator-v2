@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "19d1019d1427",
+  "reviewed_hash": "7f6b931ba39d",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="19d1019d1427" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="7f6b931ba39d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,6 +88,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

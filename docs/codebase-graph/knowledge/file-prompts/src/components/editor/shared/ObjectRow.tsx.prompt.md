@@ -45,11 +45,13 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx::SchedulePanel (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx (imports, medium)
 - <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

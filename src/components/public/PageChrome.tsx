@@ -109,6 +109,9 @@ export function PageChrome({
     <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <PublicLanguageProvider value={currentLanguage}>
     <div
+      // Portalled UI (e.g. the Schedule session popup) mounts inside this element
+      // so it inherits the theme variables and fonts below.
+      data-theme-root
       className="min-h-screen"
       style={{
         overflowX: "clip",

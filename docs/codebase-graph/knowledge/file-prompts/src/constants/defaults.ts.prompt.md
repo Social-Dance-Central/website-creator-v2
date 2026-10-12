@@ -6,7 +6,7 @@
   "path": "src/constants/defaults.ts",
   "purpose": "Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.",
   "confidence": "verified",
-  "reviewed_hash": "3893c9791585",
+  "reviewed_hash": "27442b6c5138",
   "symbols": {
     "DEFAULT_ANIMATION_SPEED": {
       "purpose": "Default animation speed string ('normal').",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="3893c9791585" review_status="verified">
+<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="27442b6c5138" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

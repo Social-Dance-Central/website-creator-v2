@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "14d0e9149f51",
+  "reviewed_hash": "43321a2b94e1",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="14d0e9149f51" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="43321a2b94e1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/components/public/sections/section-loaders.ts (calls, medium)
 - -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/coerce.ts::toStringArray (calls, medium)
+- -> src/lib/public/schedule.ts::toSchedule (calls, medium)
 - -> src/lib/public/section-fields.ts::readArr (calls, medium)
 - -> src/lib/public/section-fields.ts::readBool (calls, medium)
 - -> src/lib/public/section-fields.ts::readNum (calls, medium)
@@ -69,6 +70,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/section-fields.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -109,6 +111,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
 - Typed lazy imports and warming are declared in `section-loaders.ts`; imported components keep their concrete prop types, so JSX here is checked against the real module contract.
 - `warmSectionChunks()` is invoked only for published rendering (`!isPreview`).
+- `SECTION_TYPE.SCHEDULE` normalizes content once with `toSchedule` (src/lib/public/schedule.ts) and passes `section.id`, which scopes visitor bookmarks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
