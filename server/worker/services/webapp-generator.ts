@@ -2,7 +2,7 @@
  * @file server/worker/services/webapp-generator.ts
  * @description Core logic for generating a complete Vite webapp from page data
  *
- * Ported from oldeditor/server/lib/webapp-generator.ts
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/webapp-generator.ts`).
  */
 
 import { join } from "node:path";

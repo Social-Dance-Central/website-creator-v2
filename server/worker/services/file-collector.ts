@@ -2,7 +2,7 @@
  * @file server/worker/services/file-collector.ts
  * @description Collects source files from the filesystem for static export
  *
- * Ported from oldeditor/server/lib/file-collector.ts.
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/file-collector.ts`).
  * KEY PRINCIPLE: Keep the same file paths in both editor and export.
  */
 

@@ -2,7 +2,7 @@
  * @file server/worker/templates/scaffold.ts
  * @description Static template files for the exported Vite project
  *
- * Ported from oldeditor/server/templates/scaffold.ts.
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/templates/scaffold.ts`).
  * Re-exports all template strings and generator functions needed by webapp-generator.
  */
 

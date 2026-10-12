@@ -1,7 +1,7 @@
 /**
  * @file DividerSelector.tsx
  * @description Visual radio-grid selector for section bottom dividers with live preview.
- * Restored from v1 oldeditor/src/components/editor/section-editors/DividerSelector.tsx.
+ * Restored from the v1 editor (`Social-Dance-Central/website-creator`, `src/components/editor/section-editors/DividerSelector.tsx`).
  */
 
 import { useTranslation } from "react-i18next";
