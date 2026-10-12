@@ -46,6 +46,7 @@
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/app-mode-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
@@ -79,8 +80,7 @@
 - <- src/components/editor/panels/sections/background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
-- <- src/components/editor/panels/sections/detail-defs.ts (imports, medium)
-- …and 120 more — query the graph parts for the full list
+- …and 121 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

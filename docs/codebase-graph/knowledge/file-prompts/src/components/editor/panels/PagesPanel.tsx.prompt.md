@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The Pages tab: a master -> detail editor over the page-node tree, assembling hooks + views from ./pages/* (store mirror, drag-and-drop, row actions, detail view).",
   "confidence": "verified",
-  "reviewed_hash": "736d32556b93",
+  "reviewed_hash": "43e4ef73f5a1",
   "symbols": {
     "PagesPanel": {
       "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="736d32556b93" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" blast_radius="medium" current_hash="43e4ef73f5a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
