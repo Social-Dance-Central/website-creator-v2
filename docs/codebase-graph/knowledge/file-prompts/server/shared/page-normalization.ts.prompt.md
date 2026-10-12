@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by both editor stores and initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "84557bc23da7",
+  "reviewed_hash": "13aa4aef7727",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="84557bc23da7" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="medium" current_hash="13aa4aef7727" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,6 +108,7 @@ Provides the one load-time migration path used in both feature-flag modes. It ha
 - Legacy page-anchor migration runs before content item-ID backfill and remaps both parent and hidden-parent references to the generated metadata node IDs.
 - Supported base-section and translated-section content arrays plus page-level `social_links`/`footer_links` receive IDs only when an item is a record and lacks a string ID; existing IDs and non-record entries are preserved. Coverage includes downloads, enhanced gallery images, custom details, form fields, and translated item lists.
 - ITEM_ARRAY_KEYS includes the Schedule section's `days`, `rooms`, `categories` and `sessions`, so every schedule item gets a stable id for CRDT-safe merges and bookmark ids.
+- Also `teams` (schedule) and `entries` (session list) get stable item ids.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -23,6 +23,9 @@ const ITEM_ARRAY_KEYS = new Set([
   "rooms",
   "categories",
   "sessions",
+  "teams",
+  // Session list section entries
+  "entries",
 ]);
 const PAGE_ITEM_ARRAY_KEYS = new Set(["social_links", "footer_links"]);
 const SECTION_LAYOUTS = new Set<string>(SECTION_LAYOUT_VALUES);

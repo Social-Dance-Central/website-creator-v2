@@ -182,6 +182,19 @@ function extractSectionImageUrls(
       }
     }
   }
+
+  // Festival-app teams (Schedule section): emblem, wordmark and artwork.
+  const teams = content.teams;
+  if (Array.isArray(teams)) {
+    for (const f of teams) {
+      if (f && typeof f === "object") {
+        const fObj = f as Record<string, unknown>;
+        for (const key of ["emblem", "logo", "background"] as const) {
+          if (isHttpsUrl(fObj[key])) addUrlToMap(fObj[key], urls);
+        }
+      }
+    }
+  }
 }
 
 // ── Extension-based generic walk ──────────────────────────────────────────────

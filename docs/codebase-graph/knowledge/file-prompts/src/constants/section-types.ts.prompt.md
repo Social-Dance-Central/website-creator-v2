@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "92df64bdf6ce",
+  "reviewed_hash": "a1d510b93a0a",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="92df64bdf6ce" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" blast_radius="high" current_hash="a1d510b93a0a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

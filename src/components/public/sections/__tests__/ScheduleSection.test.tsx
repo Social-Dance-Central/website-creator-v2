@@ -111,6 +111,46 @@ describe("ScheduleSection", () => {
     expect(document.querySelector("[data-schedule-legend]")).toBeNull();
   });
 
+  const teamContent = {
+    days: [{ id: "sat", label: "Saturday" }],
+    rooms: [{ id: "r1", name: "Room 1" }],
+    categories: [{ id: "tc", label: "Team class", color: "#B5410F" }],
+    teams: [{
+      id: "red",
+      name: "Red",
+      fullName: "Red Team",
+      color: "#B91C1C",
+      emblem: "https://cdn.test/red.webp",
+      background: "https://cdn.test/red-bg.webp",
+    }],
+    sessions: [{ id: "s", dayId: "sat", title: "Team practice", artists: "Ana", start: "16:15", roomId: "r1", categoryId: "tc", teamId: "red" }],
+  };
+
+  it("styles a team's session with the team and shows it in the popup (no glow by default)", async () => {
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={toSchedule(teamContent)} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Team practice/ });
+    expect(card).toHaveAttribute("data-team", "red");
+    expect(card).toHaveStyle({ borderColor: "#B91C1C" });
+    expect(card.style.backgroundColor).toBe("");
+    expect(card.style.boxShadow).toBe("");
+    expect(within(card).getByAltText("Red Team emblem")).toBeInTheDocument();
+    await user.click(card);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Red Team")).toBeInTheDocument();
+    expect(within(dialog).getByAltText("Red Team emblem")).not.toHaveClass("animate-neon-pulse");
+  });
+
+  it("adds halos and a pulsing emblem when team glow is on", async () => {
+    const user = userEvent.setup();
+    render(<ScheduleSection schedule={toSchedule({ ...teamContent, team_glow: true })} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Team practice/ });
+    expect(card.style.boxShadow).toContain("color-mix");
+    await user.click(card);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByAltText("Red Team emblem")).toHaveClass("animate-neon-pulse");
+  });
+
   it("renders an empty state without days", () => {
     render(<ScheduleSection schedule={toSchedule({})} sectionId="s1" />);
     expect(screen.getByText("No schedule added yet")).toBeInTheDocument();

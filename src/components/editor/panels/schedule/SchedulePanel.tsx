@@ -9,7 +9,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, DoorOpen, Eye, Palette, Plus, Settings2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/editor/shared/PanelSection";
@@ -22,6 +22,7 @@ import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { DateBox } from "@/components/editor/shared/DatePair";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
 import { sessionsForDay, toSchedule } from "@/lib/public/schedule";
@@ -30,6 +31,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
+  removeTeamPatch,
   scheduleSections,
   SCHEDULE_PALETTE,
   sessionRowMeta,
@@ -349,6 +351,91 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
         </PanelGroup>
 
         <PanelGroup
+          title={t("Teams")}
+          icon={Shield}
+          summary={content.teams.length > 0 ? t("{{count}} teams", { count: content.teams.length }) : t("Optional")}
+        >
+          <ChromeItemList
+            items={content.teams}
+            getKey={(f, i) => f.id ?? String(i)}
+            onReorder={(from, to) => { update({ teams: reorder(content.teams, from, to) }); }}
+            onAdd={() => {
+              update({
+                teams: [
+                  ...content.teams,
+                  { id: crypto.randomUUID(), name: "", color: nextPaletteColor(content.teams.map((x) => x.color)) },
+                ],
+              });
+            }}
+            addLabel={t("Add team")}
+            emptyLabel={t("No teams yet")}
+            renderItem={(f, index) => {
+              const patch = (p: Record<string, unknown>) => {
+                update({ teams: content.teams.map((x, i) => (i === index ? { ...x, ...p } : x)) });
+              };
+              return {
+                icon: <Shield />,
+                label: f.name || t("Team {{n}}", { n: index + 1 }),
+                onDelete: () => { update({ ...removeTeamPatch(content, f.id ?? "") }); },
+                name: (
+                  <InlineTitleInput
+                    value={f.name}
+                    onChange={(e) => { patch({ name: e.target.value }); }}
+                    placeholder={t("Team name")}
+                    aria-label={t("Team {{n}} name", { n: index + 1 })}
+                  />
+                ),
+                control: (
+                  <div className="space-y-2">
+                    <FieldRow label={t("Full name")}>
+                      <Input
+                        value={f.fullName ?? ""}
+                        onChange={(e) => { patch({ fullName: e.target.value }); }}
+                        placeholder={t("Optional")}
+                      />
+                    </FieldRow>
+                    <FieldRow label={t("Tagline")}>
+                      <Input
+                        value={f.tagline ?? ""}
+                        onChange={(e) => { patch({ tagline: e.target.value }); }}
+                        placeholder={t("Optional")}
+                      />
+                    </FieldRow>
+                    <ColorField
+                      label={t("Team colour")}
+                      value={f.color}
+                      defaultValue={SCHEDULE_PALETTE[0] ?? "#4F46E5"}
+                      onChange={(color) => { patch({ color }); }}
+                    />
+                    <ImageUpload
+                      label={t("Emblem")}
+                      value={f.emblem ?? ""}
+                      onChange={(url) => { patch({ emblem: url }); }}
+                      pageId={page.id}
+                    />
+                    <ImageUpload
+                      label={t("Logo (wordmark)")}
+                      value={f.logo ?? ""}
+                      onChange={(url) => { patch({ logo: url }); }}
+                      pageId={page.id}
+                    />
+                    <ImageUpload
+                      label={t("Background artwork")}
+                      value={f.background ?? ""}
+                      onChange={(url) => { patch({ background: url }); }}
+                      pageId={page.id}
+                    />
+                  </div>
+                ),
+              };
+            }}
+          />
+          <p className="mt-2 text-[11.5px] text-chrome-ink-3">
+            {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
+          </p>
+        </PanelGroup>
+
+        <PanelGroup
           title={t("Display")}
           icon={Settings2}
           summary={[schedule.showLegend ? t("Legend") : null, schedule.enableBookmarks ? t("Bookmarks") : null]
@@ -368,6 +455,12 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
               help={t("Pinned to the bottom of the schedule.")}
               checked={schedule.showLegend}
               onChange={(on) => { update({ show_legend: on }); }}
+            />
+            <ChromeSwitchRow
+              label={t("Team glow effects")}
+              help={t("Halos in team colours and a pulsing team emblem.")}
+              checked={schedule.teamGlow}
+              onChange={(on) => { update({ team_glow: on }); }}
             />
             <ChromeSwitchRow
               label={t("My schedule bookmarks")}

@@ -54,6 +54,7 @@
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
@@ -67,6 +68,7 @@
 - <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

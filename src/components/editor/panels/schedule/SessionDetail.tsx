@@ -17,6 +17,7 @@ import { sessionRowMeta, type ScheduleContent } from "@/lib/editor/schedule-edit
 import type { ScheduleSession } from "@/types";
 
 const NO_CATEGORY = "__none__";
+const NO_TEAM = "__none__";
 
 interface SessionDetailProps {
   session: ScheduleSession;
@@ -34,6 +35,9 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
   const categoryValue = session.categoryId && content.categories.some((c) => c.id === session.categoryId)
     ? session.categoryId
     : NO_CATEGORY;
+  const teamValue = session.teamId && content.teams.some((f) => f.id === session.teamId)
+    ? session.teamId
+    : NO_TEAM;
 
   return (
     <div className="flex flex-col">
@@ -139,6 +143,31 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             </SelectContent>
           </Select>
         </FieldRow>
+        {content.teams.length > 0 && (
+          <FieldRow label={t("Team (optional)")} help={t("A team's own session: shown with its colours and listed on its card.")}>
+            <Select
+              value={teamValue}
+              onValueChange={(v) => { onChange({ teamId: v && v !== NO_TEAM ? v : "" }); }}
+            >
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue>
+                  {(value) => content.teams.find((f) => f.id === value)?.name ?? t("None")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TEAM}>{t("None")}</SelectItem>
+                {content.teams.map((f, i) => (
+                  <SelectItem key={f.id ?? String(i)} value={f.id ?? ""}>
+                    <span className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full" style={{ backgroundColor: f.color }} aria-hidden />
+                      {f.name || t("Team {{n}}", { n: i + 1 })}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldRow>
+        )}
         <FieldRow label={t("Track (optional)")} help={t("A heading shown above a block of sessions in the same column.")}>
           <Input
             value={session.track ?? ""}

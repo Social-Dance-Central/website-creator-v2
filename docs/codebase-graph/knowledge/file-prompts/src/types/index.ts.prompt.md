@@ -80,7 +80,7 @@
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/background-group.tsx (imports, medium)
-- …and 127 more — query the graph parts for the full list
+- …and 128 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

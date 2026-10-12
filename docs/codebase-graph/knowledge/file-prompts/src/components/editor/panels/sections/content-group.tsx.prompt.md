@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/content-group.tsx",
   "purpose": "Builds DetailView's Content PanelGroup (language chip + SectionEditorRegistry).",
   "confidence": "verified",
-  "reviewed_hash": "ec2a3df24371",
+  "reviewed_hash": "ac31770a6877",
   "symbols": {
     "buildContentGroup": {
       "purpose": "Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="ec2a3df24371" review_status="verified">
+<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="ac31770a6877" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::sectionContentSummary (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
@@ -45,6 +46,7 @@
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)
 - -> src/lib/public/languages.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -66,6 +68,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Passes `schedule={scheduleFromSections(page.sections)}` to the registry only for `session_list`, so other section types pay no cost.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

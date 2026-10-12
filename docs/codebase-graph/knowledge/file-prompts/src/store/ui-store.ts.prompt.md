@@ -52,11 +52,13 @@
 - <- src/components/editor/panels/sections/DetailHeader.tsx::DetailHeader (calls, medium)
 - <- src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
+- <- src/components/editor/section-editors/TeamsEditor.tsx::TeamsEditor (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TeamsEditor.tsx (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -79,6 +81,7 @@
 - shares_data_with <- src/components/editor/panels/sections/DetailHeader.tsx (medium)
 - shares_data_with <- src/components/editor/panels/sections/use-section-selection.ts (medium)
 - shares_data_with <- src/components/editor/section-editors/ScheduleEditor.tsx (medium)
+- shares_data_with <- src/components/editor/section-editors/TeamsEditor.tsx (medium)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 <!-- AUTO:END shared_state -->

@@ -144,6 +144,29 @@ export const scheduleCategorySchema = z.object({
   hideInLegend: z.boolean().optional(),
 }).passthrough();
 
+/** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and
+ *  `background` (artwork behind its cards) are image URLs. */
+export const scheduleTeamSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+  fullName: z.string().optional(),
+  tagline: z.string().optional(),
+  color: z.string().optional(),
+  emblem: z.string().optional(),
+  logo: z.string().optional(),
+  background: z.string().optional(),
+}).passthrough();
+
+/** Session list entry: a schedule session as a box (`session`) or as a team
+ *  row (`team`), or a `heading` line. `detail` replaces a box's second line. */
+export const sessionListItemSchema = z.object({
+  id: z.string().optional(),
+  kind: z.enum(["session", "team", "heading"]),
+  sessionId: z.string().optional(),
+  text: z.string().optional(),
+  detail: z.string().optional(),
+}).passthrough();
+
 /** Schedule: one session. `roomId` "all" (or empty) spans every room;
  *  `start`/`end` are `HH:MM`; `timeLabel` replaces the shown time (e.g. "After shows"). */
 export const scheduleSessionSchema = z.object({
@@ -156,6 +179,8 @@ export const scheduleSessionSchema = z.object({
   timeLabel: z.string().optional(),
   roomId: z.string().optional(),
   categoryId: z.string().optional(),
+  /** A team's own session: styled with the team and listed on its card. */
+  teamId: z.string().optional(),
   track: z.string().optional(),
   location: z.string().optional(),
   description: z.string().optional(),

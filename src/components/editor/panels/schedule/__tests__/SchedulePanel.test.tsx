@@ -10,7 +10,7 @@ import "vitest-axe/extend-expect";
 import { SchedulePanel } from "../SchedulePanel";
 import { createEditorStore } from "@/store/editor-store";
 import { useUIStore } from "@/store";
-import { readScheduleContent, scheduleSections } from "@/lib/editor/schedule-editing";
+import { SCHEDULE_PALETTE, readScheduleContent, scheduleSections } from "@/lib/editor/schedule-editing";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 
@@ -148,6 +148,24 @@ describe("SchedulePanel", () => {
     await user.click(screen.getByRole("button", { name: /Display/ }));
     await user.click(screen.getByRole("switch", { name: "My schedule bookmarks" }));
     expect(scheduleSections(store.getState().page)[0]?.content).toMatchObject({ enable_bookmarks: false });
+  });
+
+  it("adds a team and assigns it to a session", async () => {
+    const user = userEvent.setup();
+    const store = makeStore(seeded());
+    renderPanel(store);
+    await user.click(screen.getByRole("button", { name: /^Teams/ }));
+    await user.click(screen.getByRole("button", { name: /Add team/ }));
+    await user.type(screen.getByLabelText("Team 1 name"), "Piroufae");
+    const team = scheduleContent(store).teams[0];
+    // New teams get a neutral palette colour, never an event's branding.
+    expect(team).toMatchObject({ name: "Piroufae", color: SCHEDULE_PALETTE[0] });
+
+    await user.click(screen.getByRole("button", { name: /^Sessions/ }));
+    await user.click(screen.getByText("All Artists · Opening"));
+    await user.click(screen.getByRole("combobox", { name: /Team/ }));
+    await user.click(await screen.findByRole("option", { name: "Piroufae" }));
+    expect(scheduleContent(store).sessions.find((s) => s.id === "a")?.teamId).toBe(team?.id);
   });
 
   it("has no axe violations", async () => {

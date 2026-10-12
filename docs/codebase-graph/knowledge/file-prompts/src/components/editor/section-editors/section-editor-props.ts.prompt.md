@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/section-editor-props.ts",
   "purpose": "Leaf module holding the `EditorProps<T>` interface + `EditableSectionType` for section-content editors. Extracted out of SectionEditorRegistry so editors can import the props type without a cyclic import back into the registry (which lazy-imports every editor). Imports only leaf constants/types.",
   "confidence": "verified",
-  "reviewed_hash": "22a0c4435b5a",
+  "reviewed_hash": "518f65d60bfb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="medium" current_hash="22a0c4435b5a" review_status="verified">
+<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="medium" current_hash="518f65d60bfb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@ incrementally (see AboutEditor.tsx / ButtonEditor.tsx).
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/section-write.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -60,6 +61,7 @@ incrementally (see AboutEditor.tsx / ButtonEditor.tsx).
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `schedule` (optional PublicSchedule) is computed by content-group only for section types that pick sessions (session_list); keep it optional so other editors are unaffected.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

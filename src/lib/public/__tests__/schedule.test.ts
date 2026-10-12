@@ -7,11 +7,15 @@ import {
   initialDayId,
   localIsoDate,
   rowTime,
+  scheduleFromSections,
+  sessionDayLabel,
   sessionPlace,
   sessionTime,
   sessionsForDay,
+  sessionsForTeam,
   sortMinutes,
   toSchedule,
+  toSessionListItems,
   type PublicScheduleSession,
 } from "../schedule";
 
@@ -150,5 +154,56 @@ describe("initialDayId", () => {
 
   it("uses the local calendar date", () => {
     expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+});
+
+describe("teams", () => {
+  const content = {
+    ...base,
+    teams: [{ id: "pir", name: "Piroufae", color: "#1FAF7B" }, { name: "No id" }, "junk"],
+    sessions: [
+      session({ id: "b", dayId: "sat", start: "18:00", teamId: "pir" }),
+      session({ id: "a", dayId: "fri", start: "20:00", teamId: "pir" }),
+      session({ id: "c", dayId: "sat", start: "10:00", teamId: "gone" }),
+    ],
+  };
+
+  it("normalizes teams and drops links to missing ones", () => {
+    const schedule = toSchedule(content);
+    expect(schedule.teams).toEqual([
+      { id: "pir", name: "Piroufae", fullName: "Piroufae", tagline: undefined, color: "#1FAF7B", emblem: undefined, logo: undefined, background: undefined },
+      expect.objectContaining({ id: "team-1", name: "No id", fullName: "No id" }),
+    ]);
+    expect(schedule.sessions.find((s) => s.id === "c")?.teamId).toBeUndefined();
+  });
+
+  it("lists a team's sessions in day then time order", () => {
+    const schedule = toSchedule(content);
+    expect(sessionsForTeam(schedule, "pir").map((s) => s.id)).toEqual(["a", "b"]);
+    expect(sessionDayLabel(schedule.sessions[0]!, schedule)).toBe("Saturday");
+  });
+
+  it("reads the page's first schedule section", () => {
+    const sections = [
+      { type: "about", sort_order: 0, content: {} },
+      { type: "schedule", sort_order: 9, content: { days: [{ id: "late", label: "Late" }] } },
+      { type: "schedule", sort_order: 3, content },
+    ];
+    expect(scheduleFromSections(sections).teams[0]?.id).toBe("pir");
+    expect(scheduleFromSections(undefined).days).toEqual([]);
+  });
+});
+
+describe("toSessionListItems", () => {
+  it("keeps known kinds with ids", () => {
+    expect(toSessionListItems([
+      { id: "x", kind: "heading", text: " Battles " },
+      { kind: "team", sessionId: "s1" },
+      { kind: "nope" },
+      null,
+    ])).toEqual([
+      { id: "x", kind: "heading", sessionId: undefined, text: "Battles", detail: undefined },
+      { id: "item-1", kind: "team", sessionId: "s1", text: undefined, detail: undefined },
+    ]);
   });
 });

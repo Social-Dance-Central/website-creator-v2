@@ -11,6 +11,7 @@ import type {
   Page,
   ScheduleCategory,
   ScheduleDay,
+  ScheduleTeam,
   ScheduleRoom,
   ScheduleSession,
   Section,
@@ -21,6 +22,7 @@ export interface ScheduleContent {
   rooms: ScheduleRoom[];
   categories: ScheduleCategory[];
   sessions: ScheduleSession[];
+  teams: ScheduleTeam[];
 }
 
 function records<T>(value: unknown): T[] {
@@ -41,6 +43,7 @@ export function readScheduleContent(content: Record<string, unknown>): ScheduleC
     rooms: records<ScheduleRoom>(content.rooms),
     categories: records<ScheduleCategory>(content.categories),
     sessions: records<ScheduleSession>(content.sessions),
+    teams: records<ScheduleTeam>(content.teams),
   };
 }
 
@@ -69,6 +72,7 @@ export function starterScheduleContent(newId: () => string = () => crypto.random
     rooms: [{ id: newId(), name: "Room 1" }],
     categories: STARTER_CATEGORIES.map((label, i) => ({ id: newId(), label, color: SCHEDULE_PALETTE[i] })),
     sessions: [],
+    teams: [],
   };
 }
 
@@ -102,6 +106,14 @@ export function removeDayPatch(content: ScheduleContent, dayId: string): Pick<Sc
   };
 }
 
+/** Patch removing a team and unlinking its sessions (they stay in the schedule). */
+export function removeTeamPatch(content: ScheduleContent, teamId: string): Pick<ScheduleContent, "teams" | "sessions"> {
+  return {
+    teams: content.teams.filter((f) => f.id !== teamId),
+    sessions: content.sessions.map((s) => (s.teamId === teamId ? { ...s, teamId: "" } : s)),
+  };
+}
+
 /** Row meta for the session list: "10:00-11:00 · Room 1 · Workshop". */
 export function sessionRowMeta(session: ScheduleSession, content: ScheduleContent, allRoomsLabel: string): string {
   const time = session.timeLabel?.trim()
@@ -110,5 +122,6 @@ export function sessionRowMeta(session: ScheduleSession, content: ScheduleConten
     ? content.rooms.find((r) => r.id === session.roomId)?.name
     : allRoomsLabel;
   const category = content.categories.find((c) => c.id === session.categoryId)?.label;
-  return [time, room, category].filter(Boolean).join(" · ");
+  const team = content.teams.find((f) => f.id === session.teamId)?.name;
+  return [time, room, team ?? category].filter(Boolean).join(" · ");
 }

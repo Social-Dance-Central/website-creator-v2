@@ -6,6 +6,7 @@ import {
   nextPaletteColor,
   readScheduleContent,
   removeDayPatch,
+  removeTeamPatch,
   scheduleSections,
   sessionRowMeta,
   starterScheduleContent,
@@ -46,6 +47,7 @@ describe("schedule editing", () => {
       rooms: [],
       categories: [],
       sessions: [],
+      teams: [],
     });
   });
 
@@ -82,6 +84,19 @@ describe("schedule editing", () => {
     const patch = removeDayPatch(content, "fri");
     expect(patch.days.map((d) => d.id)).toEqual(["sat"]);
     expect(patch.sessions.map((s) => s.id)).toEqual(["b"]);
+  });
+
+  it("removes a team and unlinks its sessions", () => {
+    const withTeam = readScheduleContent({
+      teams: [{ id: "pir", name: "Piroufae" }],
+      sessions: [{ id: "s", dayId: "fri", title: "S", teamId: "pir" }],
+    });
+    expect(removeTeamPatch(withTeam, "pir")).toEqual({
+      teams: [],
+      sessions: [{ id: "s", dayId: "fri", title: "S", teamId: "" }],
+    });
+    expect(sessionRowMeta({ id: "s", dayId: "fri", title: "S", start: "10:00", teamId: "pir" }, withTeam, "Main"))
+      .toBe("10:00 · Main · Piroufae");
   });
 
   it("describes a session row", () => {

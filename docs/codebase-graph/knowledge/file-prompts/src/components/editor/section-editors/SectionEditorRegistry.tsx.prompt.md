@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "e44946b592e6",
+  "reviewed_hash": "2d2c3c67adf8",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="e44946b592e6" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="2d2c3c67adf8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,7 +72,9 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 - -> src/components/editor/section-editors/ScheduleEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
+- -> src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
+- -> src/components/editor/section-editors/TeamsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/VideoEditor.tsx (imports, medium)

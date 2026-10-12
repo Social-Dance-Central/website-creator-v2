@@ -6,7 +6,7 @@
   "path": "server/worker/services/media-embedder.ts",
   "purpose": "Collect and embed remote site media through a bounded public-address downloader.",
   "confidence": "verified",
-  "reviewed_hash": "04c59a978650",
+  "reviewed_hash": "c87f62014440",
   "symbols": {
     "addUrlToMap": {
       "purpose": "Add a URL to the dedup map with its filename/localPath, skipping already-seen or excluded URLs",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="04c59a978650" review_status="verified">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" blast_radius="medium" current_hash="c87f62014440" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -124,6 +124,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Use safeFetch for both GET and HEAD with explicit deadlines; GET shares caller cancellation with the disk pipeline. Keep main's streamed disk byte limits and temporary-file cleanup. Failed/private-address downloads remain errors.
+- Schedule `teams[].emblem/logo/background` are extracted explicitly (like testimonial photos) so extensionless image URLs are embedded too.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
