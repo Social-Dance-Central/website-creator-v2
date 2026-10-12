@@ -6,7 +6,7 @@
   "path": "src/sentry.client.ts",
   "purpose": "Initialize @sentry/react for the editor SPA, reading the public VITE_SENTRY_DSN (no-opping without it) and tagging events with the VITE_SENTRY_RELEASE build id so uploaded source maps symbolicate; filters benign auth lock rejections; never exported.",
   "confidence": "verified",
-  "reviewed_hash": "85e22c423873",
+  "reviewed_hash": "1a27f9645ea4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="85e22c423873" review_status="verified">
+<file_context path="src/sentry.client.ts" language="ts" blast_radius="medium" current_hash="1a27f9645ea4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

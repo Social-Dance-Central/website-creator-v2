@@ -66,6 +66,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 - Route/middleware assembly lives in `server/web/app.ts` (`createApp()`); this file owns only what a listening process needs. Keep them separate — the factory is what lets tests drive the real chain with supertest.
 - `Sentry.setupExpressErrorHandler(app)` and `errorHandler` MUST be registered after the static/SPA handlers. Express only walks middleware registered after the one that failed, so a handler installed earlier can never see a failed `sendFile` or Vite asset.
 - Sentry is registered before `errorHandler`: it captures and falls through, and `errorHandler` owns the response body.
+- `setupExpressErrorHandler` is deprecated in Sentry 11 (the Express instrumentation auto-captures), but that hook does not attach under the `tsx` loader used by `npm run dev`, so the middleware stays as the fallback (lint exception inline). It skips errors already captured, so there are no duplicates. Revisit for Sentry 12.
 - Shutdown order is deliberate: drain HTTP first (bounded), then release the pg-boss pool and flush Sentry (bounded), then exit — a redeploy must not stack two replicas against the Supabase session pooler.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -28,7 +28,21 @@ export function initSentryClient(): void {
     release: import.meta.env.VITE_SENTRY_RELEASE,
     // Errors-only by default; opt into performance tracing via env, no code change.
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? "0"),
-    sendDefaultPii: false,
+    // Sentry 11 replaced `sendDefaultPii: false` with per-category data collection
+    // whose defaults collect MORE than before (user info, cookies, headers, bodies,
+    // query strings). Keep the previous privacy posture explicitly.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
     initialScope: { tags: { component: "editor" } },
     // Drop the benign Supabase auth (navigator.locks) token-refresh contention
     // rejections. StrictMode double-mount / multiple editor tabs let a newer

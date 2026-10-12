@@ -40,7 +40,12 @@ async function start() {
   // error page, bypassing both Sentry and our JSON shape).
   //
   // Sentry first: it captures and then falls through to our handler, which owns
-  // the response body.
+  // the response body. Sentry 11 deprecates this because its Express
+  // instrumentation captures errors itself — but that hook does not attach under
+  // the `tsx` loader (npm run dev), so keep the middleware as the fallback. It
+  // skips errors the instrumentation already captured, so nothing is reported
+  // twice. Revisit when upgrading to Sentry 12, which removes it.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   Sentry.setupExpressErrorHandler(app);
   app.use(errorHandler);
 
