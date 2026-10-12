@@ -301,6 +301,10 @@ export const metadataContentSchema = z.object({
   hide_nav: z.boolean().optional(),
   /** When true, the page hides the footer (campaign landings). */
   hide_footer: z.boolean().optional(),
+  /** App mode only: render the page's label as a visible title (default true). */
+  show_page_title: z.boolean().optional(),
+  /** App mode only: optional subtitle shown under the page title. */
+  page_subtitle: z.string().optional(),
   /** When true, this sub-page emits <meta name="robots" content="noindex"> (only on
    *  its own route) and is dropped from sitemap.xml (campaign/ads landings). */
   noindex: z.boolean().optional(),

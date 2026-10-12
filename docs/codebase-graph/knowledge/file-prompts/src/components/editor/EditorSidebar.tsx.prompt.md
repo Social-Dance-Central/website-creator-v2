@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "d24b9c620919",
+  "reviewed_hash": "6790483343dd",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="d24b9c620919" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="6790483343dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,6 +88,8 @@
 - -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsList (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
+- -> src/constants/editor-tabs.ts::editorTabsFor (calls, medium)
+- -> src/constants/editor-tabs.ts::resolveEditorTab (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
@@ -102,9 +104,7 @@
 - -> src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - -> src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- -> src/components/editor/panels/SettingsPanel.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="medium" current_hash="fbb19ac80ab6" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="fbb19ac80ab6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -78,10 +78,12 @@
 - <- src/components/public/BackgroundMedia.tsx::BackgroundImageLayer (calls, medium)
 - <- src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/BackgroundMedia.tsx (imports, medium)
 - <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- <- src/components/public/navigation/AppHeader.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

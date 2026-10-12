@@ -3,7 +3,7 @@
  * @description Defines allowed layout combinations for each section type.
  * This is the single source of truth for section type × layout validation.
  * Used by the editor to filter the layout dropdown options per section type.
- * Ported from v1 (`oldeditor/src/lib/sectionLayoutMatrix.ts`); keys match v2's
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `src/lib/sectionLayoutMatrix.ts`); keys match v2's
  * exact section `type` strings (see `src/constants/section-types.ts`).
  */
 

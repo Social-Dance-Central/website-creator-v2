@@ -1,9 +1,13 @@
 /**
  * @file TypographyEditor.tsx
- * @description Font selectors for heading and body fonts.
+ * @description Font selectors for heading and body fonts, plus a free-text field for
+ * any Google Font family.
  */
 
+import { useState } from "react";
 import { Type } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { sanitizeFontFamily } from "@/lib/public/google-fonts";
 import {
   Select,
   SelectContent,
@@ -48,6 +52,48 @@ const BODY_FONTS = [
   { value: "Cormorant Garamond", label: "Cormorant Garamond", style: "Elegant Serif" },
 ];
 
+type FontOption = { value: string; label: string; style: string };
+
+/** The picker's options plus the current font when it is a custom (typed) one, so
+ *  the Select trigger can still display it. */
+function withCurrent(options: FontOption[], current: string): FontOption[] {
+  return options.some((o) => o.value === current)
+    ? options
+    : [...options, { value: current, label: current, style: "Custom" }];
+}
+
+/**
+ * Free-text Google Font picker under each Select: any family on fonts.google.com
+ * (e.g. "Orbitron"). Commits on Enter/blur (not per keystroke, so the preview does
+ * not refetch fonts while typing); the name is sanitized to a family-safe string.
+ */
+function CustomFontField({ id, current, known, onCommit }: {
+  id: string;
+  current: string;
+  known: FontOption[];
+  onCommit: (family: string) => void;
+}) {
+  const { t } = useTranslation("editor");
+  const isCustom = !known.some((o) => o.value === current);
+  const [draft, setDraft] = useState(isCustom ? current : "");
+  const commit = () => {
+    const family = sanitizeFontFamily(draft);
+    if (family && family !== current) onCommit(family);
+  };
+  return (
+    <Input
+      id={id}
+      value={draft}
+      onChange={(e) => { setDraft(e.target.value); }}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") commit(); }}
+      placeholder={t("Or type any Google Font (e.g. Orbitron)")}
+      aria-label={t("Custom Google Font")}
+      className="mt-2 h-8 text-xs"
+    />
+  );
+}
+
 interface TypographyEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
@@ -83,7 +129,7 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {HEADING_FONTS.map((f) => (
+            {withCurrent(HEADING_FONTS, headingFont).map((f) => (
               <SelectItem key={f.value} value={f.value}>
                 {/* f.label is a font-family name — never translated. */}
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
@@ -92,6 +138,13 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
             ))}
           </SelectContent>
         </Select>
+        <CustomFontField
+          key={`h-${headingFont}`}
+          id="font_heading_custom"
+          current={headingFont}
+          known={HEADING_FONTS}
+          onCommit={(v) => { storeApi.getState().updatePage({ font_heading: v }); }}
+        />
       </FieldRow>
 
       <FieldRow
@@ -107,7 +160,7 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {BODY_FONTS.map((f) => (
+            {withCurrent(BODY_FONTS, bodyFont).map((f) => (
               <SelectItem key={f.value} value={f.value}>
                 {/* f.label is a font-family name — never translated. */}
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
@@ -116,6 +169,13 @@ export function TypographyEditor({ page, storeApi, hideHeading = false }: Typogr
             ))}
           </SelectContent>
         </Select>
+        <CustomFontField
+          key={`b-${bodyFont}`}
+          id="font_body_custom"
+          current={bodyFont}
+          known={BODY_FONTS}
+          onCommit={(v) => { storeApi.getState().updatePage({ font_body: v }); }}
+        />
       </FieldRow>
 
       <div className="p-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 space-y-2">

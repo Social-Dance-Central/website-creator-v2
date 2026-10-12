@@ -61,6 +61,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
@@ -80,6 +81,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
+- <- src/components/public/AppPageTitle.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)

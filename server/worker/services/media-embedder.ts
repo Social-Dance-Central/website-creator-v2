@@ -2,7 +2,7 @@
  * @file server/worker/services/media-embedder.ts
  * @description Downloads media from external URLs and embeds as local files
  *
- * Ported from oldeditor/server/lib/media-embedder.ts
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/media-embedder.ts`).
  */
 
 import { createWriteStream, mkdirSync, renameSync, statSync, unlinkSync } from "node:fs";

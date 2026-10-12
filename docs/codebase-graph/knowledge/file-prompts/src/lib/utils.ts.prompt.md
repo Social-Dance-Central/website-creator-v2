@@ -79,9 +79,9 @@
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
+- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
-- <- src/components/ui/accordion.tsx::Accordion (calls, medium)
-- …and 140 more — query the graph parts for the full list
+- …and 142 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

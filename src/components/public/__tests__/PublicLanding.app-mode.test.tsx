@@ -1,0 +1,166 @@
+import { describe, it, expect, vi, beforeAll } from "vitest";
+
+beforeAll(() => {
+  if (!window.matchMedia) {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
+});
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import type { Page, Section } from "@/types";
+
+vi.mock("@/components/public/sections/SectionRenderer", () => ({
+  SectionRenderer: ({ section }: { section: Section }) => (
+    <div data-testid={`section-renderer-${section.id}`} />
+  ),
+}));
+
+vi.mock("@/components/public/hero/HeroSection", () => ({
+  HeroSection: () => <div data-testid="hero-section" />,
+}));
+
+vi.mock("@/hooks/public/use-schema-org", () => ({ useSchemaOrg: vi.fn() }));
+vi.mock("@/hooks/public/use-hash-scroll", () => ({ useHashScroll: vi.fn() }));
+
+import { PublicLanding } from "@/components/public/PublicLanding";
+
+function makeSection(overrides: Partial<Section> & { id: string }): Section {
+  return {
+    type: "about",
+    label: overrides.label ?? "About",
+    show: true,
+    sort_order: 0,
+    layout: "card",
+    navigation_mode: "menu",
+    background_type: "default",
+    content: {},
+    ...overrides,
+  } as unknown as Section;
+}
+
+const SECTIONS: Section[] = [
+  makeSection({ id: "about", label: "About Us", sort_order: 0 }),
+  makeSection({ id: "workshops", label: "Workshops", navigation_mode: "page", page_slug: "workshops", sort_order: 1 }),
+  makeSection({ id: "venue", label: "Venue", navigation_mode: "page", page_slug: "venue", sort_order: 2 }),
+  makeSection({
+    id: "tickets",
+    type: "metadata",
+    label: "Tickets",
+    navigation_mode: "external",
+    content: { external_url: "tickets.example.com" },
+    sort_order: 3,
+  } as Partial<Section> & { id: string }),
+];
+
+function makePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "My Festival",
+    app_mode: true,
+    sections: SECTIONS,
+    ...overrides,
+  } as unknown as Page;
+}
+
+function wrap(ui: React.ReactNode) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
+describe("PublicLanding — app mode", () => {
+  it("renders the hero followed by a menu of the site's pages", () => {
+    wrap(<PublicLanding page={makePage()} />);
+    expect(screen.getByTestId("hero-section")).toBeTruthy();
+    const menu = screen.getByRole("navigation", { name: "App menu" });
+    const labels = Array.from(menu.querySelectorAll("a")).map((a) => a.textContent);
+    expect(labels).toEqual(["Workshops", "Venue", "Tickets"]);
+  });
+
+  it("links pages to their routes and external items to a new tab", () => {
+    wrap(<PublicLanding page={makePage()} />);
+    expect(screen.getByRole("link", { name: "Workshops" })).toHaveAttribute("href", "/workshops");
+    const tickets = screen.getByRole("link", { name: "Tickets" });
+    expect(tickets).toHaveAttribute("href", "https://tickets.example.com");
+    expect(tickets).toHaveAttribute("target", "_blank");
+  });
+
+  it("does not render home sections, the bottom CTA or the navbar", () => {
+    wrap(<PublicLanding page={makePage({ show_bottom_cta: true, bottom_cta_label: "Join now" } as Partial<Page>)} />);
+    expect(screen.queryByTestId("section-renderer-about")).toBeNull();
+    expect(screen.queryByText("About Us")).toBeNull();
+    expect(screen.queryByText("Join now")).toBeNull();
+    expect(document.querySelector("header nav")).toBeNull();
+  });
+
+  it("navigates the editor preview to the page on tap", () => {
+    const onPreviewNavigate = vi.fn();
+    wrap(<PublicLanding page={makePage()} isPreview onPreviewNavigate={onPreviewNavigate} />);
+    fireEvent.click(screen.getByRole("link", { name: "Venue" }));
+    expect(onPreviewNavigate).toHaveBeenCalledWith("venue");
+  });
+
+  it("explains an empty menu in the editor preview only", () => {
+    const noPages = makePage({ sections: SECTIONS.slice(0, 1) });
+    const { unmount } = wrap(<PublicLanding page={noPages} isPreview onPreviewNavigate={vi.fn()} />);
+    expect(screen.getByText(/Add pages in the Pages tab/)).toBeTruthy();
+    unmount();
+
+    wrap(<PublicLanding page={noPages} />);
+    expect(screen.queryByText(/Add pages in the Pages tab/)).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "App menu" })).toBeNull();
+  });
+
+  it("renders the regular landing page when app mode is off", () => {
+    wrap(<PublicLanding page={makePage({ app_mode: false })} />);
+    expect(screen.queryByRole("navigation", { name: "App menu" })).toBeNull();
+    expect(screen.getByTestId("section-renderer-about")).toBeTruthy();
+  });
+});
+
+describe("PublicLanding — app mode look options", () => {
+  it("renders glass pills (heading font, caps) when app_menu_style is glass", () => {
+    wrap(<PublicLanding page={makePage({ app_menu_style: "glass" } as Partial<Page>)} />);
+    const menu = screen.getByRole("navigation", { name: "App menu" });
+    expect(menu).toHaveAttribute("data-app-menu-style", "glass");
+    const link = screen.getByRole("link", { name: "Workshops" });
+    expect(link.className).toContain("uppercase");
+    expect(link.style.fontFamily).toBe("var(--font-heading)");
+  });
+
+  it("puts menu and compact footer inside a full-screen overlay home", () => {
+    wrap(
+      <PublicLanding
+        page={makePage({
+          app_home_layout: "overlay",
+          hero_image: "https://cdn.example/bg.jpg",
+          social_links: [{ platform: "whatsapp", url: "https://chat.whatsapp.com/x" }],
+        } as Partial<Page>)}
+      />,
+    );
+    const overlay = document.querySelector("[data-app-home='overlay']");
+    expect(overlay).not.toBeNull();
+    expect(overlay?.querySelector("[data-app-menu]")).not.toBeNull();
+    expect(overlay?.querySelector("[data-app-footer]")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "whatsapp" })).toHaveAttribute("href", "https://chat.whatsapp.com/x");
+    // The compact footer replaces the full one.
+    expect(document.querySelectorAll("footer")).toHaveLength(1);
+  });
+
+  it("uses the full footer when app_footer_style is full", () => {
+    wrap(<PublicLanding page={makePage({ app_footer_style: "full" } as Partial<Page>)} />);
+    expect(document.querySelector("[data-app-footer]")).toBeNull();
+    expect(document.querySelector("footer")).not.toBeNull();
+  });
+});

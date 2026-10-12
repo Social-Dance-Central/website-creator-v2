@@ -1,7 +1,7 @@
 /**
  * HTML utility functions for form-submission email formatting and XSS prevention.
  *
- * Ported from the v1 editor (`oldeditor/server/lib/htmlUtils.ts`) so that the v2
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/htmlUtils.ts`) so that the v2
  * `/api/v1/submit-form` route renders notification emails identically.
  */
 

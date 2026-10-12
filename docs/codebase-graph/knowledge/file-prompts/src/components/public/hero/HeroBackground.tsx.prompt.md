@@ -50,7 +50,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

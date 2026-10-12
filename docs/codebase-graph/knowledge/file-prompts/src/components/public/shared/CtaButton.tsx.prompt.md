@@ -46,9 +46,11 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/AppMenu.tsx::AppMenu (calls, medium)
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/AppMenu.tsx (imports, medium)
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)

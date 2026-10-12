@@ -1,0 +1,59 @@
+import { describe, it, expect } from "vitest";
+import { resolveAppConfig } from "../app-config";
+import type { Page } from "@/types";
+
+const page = (overrides: Partial<Page> = {}) => ({ title: "Bachata Beyond 2026", ...overrides }) as Partial<Page>;
+
+describe("resolveAppConfig", () => {
+  it("is disabled unless app_mode is exactly true", () => {
+    expect(resolveAppConfig(page()).enabled).toBe(false);
+    expect(resolveAppConfig(page({ app_mode: true })).enabled).toBe(true);
+  });
+
+  it("applies app-like defaults", () => {
+    const app = resolveAppConfig(page({ app_mode: true, color_background: "#080B17" }));
+    expect(app).toMatchObject({
+      homeLayout: "stacked",
+      menuStyle: "theme",
+      headerStyle: "app",
+      footerStyle: "compact",
+      titleGlow: false,
+      name: "Bachata Beyond 2026",
+      shortName: "Bachata Beyo",
+      themeColor: "#080B17",
+    });
+    expect(app.icon).toBeUndefined();
+  });
+
+  it("uses stored values and ignores unknown enum values", () => {
+    const app = resolveAppConfig(
+      page({
+        app_mode: true,
+        app_home_layout: "overlay",
+        app_menu_style: "bogus" as never,
+        app_header_style: "site",
+        app_footer_style: "full",
+        app_title_glow: true,
+        app_name: "  BB26  ",
+        app_short_name: "BB 2026",
+        app_icon: "https://cdn.example/icon.png",
+        app_theme_color: "#000000",
+      }),
+    );
+    expect(app).toMatchObject({
+      homeLayout: "overlay",
+      menuStyle: "theme",
+      headerStyle: "site",
+      footerStyle: "full",
+      titleGlow: true,
+      name: "BB26",
+      shortName: "BB 2026",
+      icon: "https://cdn.example/icon.png",
+      themeColor: "#000000",
+    });
+  });
+
+  it("strips markup from the title for the app name", () => {
+    expect(resolveAppConfig(page({ title: "<strong>Neon</strong> Fest" })).name).toBe("Neon Fest");
+  });
+});

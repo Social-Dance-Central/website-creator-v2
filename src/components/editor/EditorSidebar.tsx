@@ -13,7 +13,7 @@ import { pluralize } from "@/lib/editor/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUIStore } from "@/store";
-import { EDITOR_TABS, EDITOR_ADMIN_TAB } from "@/constants/editor-tabs";
+import { EDITOR_ADMIN_TAB, editorTabsFor, resolveEditorTab } from "@/constants/editor-tabs";
 import { useAuthStore } from "@/store";
 import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
@@ -133,9 +133,14 @@ export function EditorSidebar({
   onFocusHandled,
 }: EditorSidebarProps) {
   const { t } = useTranslation("editor");
-  const { activeTab, setActiveTab } = useUIStore();
+  const { activeTab: storedTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
   const viewportRef = useRef<HTMLDivElement>(null);
+  // App-mode sites swap the Blog tab for the Schedule tab; a persisted tab that
+  // this site doesn't show is mapped onto its counterpart.
+  const appMode = page?.app_mode === true;
+  const tabs = editorTabsFor(appMode);
+  const activeTab = resolveEditorTab(storedTab, appMode);
 
   // Forwards both patch forms; panels that derive values from the page must use
   // the recipe form so they read-modify-write against the live page, not a
@@ -181,7 +186,7 @@ export function EditorSidebar({
         <div className="shrink-0">
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
-              {EDITOR_TABS.map((tab) => (
+              {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
@@ -301,6 +306,14 @@ export function EditorSidebar({
                 <PlaceholderPanel name={t("Blog")} />
               )}
             </PanelErrorBoundary>
+          </TabsContent>
+          <TabsContent value="schedule" className="m-0 px-3 py-4">
+            {/* App mode only. The festival schedule editor (days, rooms, sessions,
+                artists, factions) lands here when the schedule is ported. */}
+            <EmptyState
+              title={t("Schedule")}
+              description={t("Manage your festival schedule here: days, rooms, workshops, artists and teams. Coming soon.")}
+            />
           </TabsContent>
           <TabsContent value="design" className="m-0 px-3 py-4">
             {/* Keyed on the active tab so switching context (which already

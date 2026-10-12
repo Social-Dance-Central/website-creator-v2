@@ -44,6 +44,9 @@ interface HeroSectionProps {
    *  false, the hero is transparent so the surrounding container's background
    *  shows through (used by the in-page "hero" section). */
   showBackground?: boolean;
+  /** Overrides the `hero_height`-derived min-height class (e.g. "min-h-0" for the
+   *  app-mode overlay home, where the surrounding screen owns the height). */
+  heightClassName?: string;
 }
 
 function getHeightClass(heroHeight: string | undefined): string {
@@ -66,6 +69,7 @@ export function HeroSection({
   showScrollIndicator = true,
   scrollIcon = "chevron",
   showBackground = true,
+  heightClassName,
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
@@ -115,7 +119,7 @@ export function HeroSection({
   const showLocation = page.show_hero_location ?? true;
   const showDates = page.show_hero_dates ?? true;
 
-  const heightClass = getHeightClass(heroHeight);
+  const heightClass = heightClassName ?? getHeightClass(heroHeight);
   const animClass = styleSettings.animationStyle !== "none" ? "animate-fade-in-up" : "";
   const animSpeedClass = getAnimationSpeedClass();
 

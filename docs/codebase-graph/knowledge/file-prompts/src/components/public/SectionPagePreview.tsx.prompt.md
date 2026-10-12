@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "191786e5466a",
+  "reviewed_hash": "9695f0db4f19",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="191786e5466a" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="9695f0db4f19" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx::useBlogPosts (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
@@ -53,6 +54,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - -> src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
 - -> src/lib/public/page-h1.ts::pageHasVisibleH1 (calls, medium)
@@ -61,6 +63,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
+- -> src/components/public/AppPageTitle.tsx (imports, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
 - -> src/components/public/blog/BlogPostsContext.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
@@ -72,10 +75,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/hooks/public/use-cta-handlers.ts (imports, medium)
 - -> src/hooks/public/use-document-head.ts (imports, medium)
-- -> src/hooks/public/use-effective-colors.ts (imports, medium)
-- -> src/hooks/public/use-hash-scroll.ts (imports, medium)
-- -> src/hooks/public/use-public-language.ts (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -124,6 +124,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/SectionPagePreview.app-mode.test.tsx
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.floating-override.test.tsx

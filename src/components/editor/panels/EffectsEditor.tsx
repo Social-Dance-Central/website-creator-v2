@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
+import { NEON_PANEL_SHADOW, NEON_PANEL_TINT } from "@/components/public/SectionWrapper";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -37,6 +38,7 @@ function getPreviewShadow(style: string): string {
     case "shadow-subtle": return "0 2px 8px rgba(0,0,0,0.08)";
     case "shadow-medium": return "0 4px 16px rgba(0,0,0,0.12)";
     case "shadow-strong": return "0 8px 32px rgba(0,0,0,0.2)";
+    case "neon-panel": return NEON_PANEL_SHADOW;
     // Glow styles are rendered via CSS class; no inline shadow for them
     default: return "none";
   }
@@ -96,6 +98,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectItem value="glow-subtle">{t("Glow — Subtle")}</SelectItem>
             <SelectItem value="glow-medium">{t("Glow — Medium")}</SelectItem>
             <SelectItem value="glow-strong">{t("Glow — Strong")}</SelectItem>
+            <SelectItem value="neon-panel">{t("Neon panel")}</SelectItem>
           </SelectContent>
         </Select>
       </FieldRow>
@@ -108,6 +111,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
           style={{
             borderRadius: getBorderRadiusValue(page.card_border_radius ?? "large"),
             boxShadow: isGlowStyle(effectStyle) ? undefined : getPreviewShadow(effectStyle),
+            ...(effectStyle === "neon-panel" ? { backgroundImage: NEON_PANEL_TINT } : {}),
             ["--glow-color" as string]: page.color_glow ?? page.color_primary ?? "#6366f1",
           }}
         >

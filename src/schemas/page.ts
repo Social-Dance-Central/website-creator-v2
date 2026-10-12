@@ -277,6 +277,21 @@ export const pageSchema = z.object({
   // `home_nav_label` is the editable text (falls back to "Home" when blank).
   show_home_nav_link: z.boolean().optional(),
   home_nav_label: z.string().optional(),
+  // App mode: the site behaves like a phone app. The home page renders as a menu
+  // of the site's pages (AppMenu) instead of its sections, and the editor preview
+  // is locked to the phone viewport. Read sites use the `=== true` convention.
+  app_mode: z.boolean().optional(),
+  // App-mode look & install settings (Settings tab → App). All optional; defaults
+  // live in resolveAppConfig (src/lib/public/app-config.ts). Only read in app mode.
+  app_home_layout: z.enum(["stacked", "overlay"]).optional(),
+  app_menu_style: z.enum(["theme", "glass", "outline"]).optional(),
+  app_header_style: z.enum(["app", "site"]).optional(),
+  app_footer_style: z.enum(["compact", "full"]).optional(),
+  app_title_glow: z.boolean().optional(),
+  app_name: z.string().optional(),
+  app_short_name: z.string().optional(),
+  app_icon: z.string().optional(),
+  app_theme_color: z.string().optional(),
 
   // Navbar personalisation (Branding → Navbar). All optional; every field has a
   // back-compatible default in buildNavbarProps (src/lib/public/navbar-config.ts)

@@ -6,13 +6,9 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "f04a8fa6e939",
+  "reviewed_hash": "604689896e74",
   "symbols": {
     "FooterSection": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
-    "getSocialIcon": {
       "purpose": "verified",
       "confidence": "verified"
     }
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="f04a8fa6e939" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" blast_radius="medium" current_hash="604689896e74" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,7 +28,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSocialIcon — verified [verified]
 - [fn] FooterSection (exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -40,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
+- -> src/components/public/social-icons.tsx::getSocialIcon (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)
@@ -56,6 +52,7 @@
 - -> src/lib/public/footer-style.ts::getFooterTextAlignClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx (imports, medium)
+- -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/footer-style.ts (imports, medium)
@@ -108,7 +105,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 130–150 (social links): `getSocialIcon` returns `null` for unknown platforms and the map skips them. Adding a new platform requires a new case in `getSocialIcon`; failing to do so silently drops the link without error.
+- Lines 130–150 (social links): `getSocialIcon` returns `null` for unknown platforms and the map skips them. Adding a new platform requires a new case in `getSocialIcon` (now in ./social-icons.tsx, shared with AppFooter); failing to do so silently drops the link without error.
 - Lines 160–193 (footer links): the `internal` branch's click handler only calls `onPreviewNavigate` when both `isPreview` and `onPreviewNavigate` are truthy. On the published site these are both absent, so native browser navigation happens — do not add an `e.preventDefault()` outside the guard.
 - Line 207 (`© {new Date().getFullYear()}`): the copyright year is evaluated at render time, not build time, so it updates automatically but requires JS to be running (SSR safe since it's client-rendered).
 - `footer_overlay_opacity` is stored on `Page` as 0–1 but is multiplied by 100 here (`(page.footer_overlay_opacity ?? 0) * 100`) before being passed to `BackgroundMedia`'s `overlayOpacity` prop, which expects 0–100. `FootbarEditor.tsx` separately does the inverse ×100/÷100 conversion for its slider — all conversions must stay in sync or the overlay darkness silently drifts by a factor of 100.

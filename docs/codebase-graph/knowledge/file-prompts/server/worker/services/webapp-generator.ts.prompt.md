@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "ee2d16e0a1fb",
+  "reviewed_hash": "510694ecb0c4",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="ee2d16e0a1fb" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="510694ecb0c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -97,6 +97,7 @@
 - -> server/worker/services/file-collector.ts::collectTypeFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
+- -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - -> server/worker/templates/scaffold.ts::canonicalHostFromUrl (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateAppTsx (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
@@ -111,6 +112,7 @@
 - -> server/worker/services/favicon-asset.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
+- -> server/worker/services/pwa-assets.ts (imports, medium)
 - -> server/worker/templates/scaffold.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

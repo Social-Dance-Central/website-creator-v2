@@ -250,6 +250,31 @@ describe("AdvancedPanel", () => {
     });
   });
 
+  describe("app mode", () => {
+    it("shows the site as a website by default", () => {
+      renderPanel();
+      expect(screen.getByRole("switch", { name: "Enable app mode" })).not.toBeChecked();
+      expect(screen.getByText("Website")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with app_mode=true when switched on", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage(), updatePage);
+      await user.click(screen.getByRole("switch", { name: "Enable app mode" }));
+      expect(updatePage).toHaveBeenCalledWith({ app_mode: true });
+    });
+
+    it("calls updatePage with app_mode=false when switched off", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ app_mode: true }), updatePage);
+      expect(screen.getByRole("switch", { name: "Enable app mode" })).toBeChecked();
+      await user.click(screen.getByRole("switch", { name: "Enable app mode" }));
+      expect(updatePage).toHaveBeenCalledWith({ app_mode: false });
+    });
+  });
+
   describe("cookie consent", () => {
     it("renders an Enable cookie banner switch", () => {
       renderPanel();

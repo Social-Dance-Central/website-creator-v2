@@ -25,6 +25,7 @@ import { ArrowLeft, Focus, Globe, Laptop, Smartphone, Tablet } from "lucide-reac
 import { useTranslation } from "react-i18next";
 import { useUIStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
+import { googleFontsHref, themeFontsToLoad } from "@/lib/public/google-fonts";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section } from "@/types";
@@ -77,12 +78,20 @@ export function LivePreview({
   // the toolbar Select below is a synced override that drives the same state.
   const { currentLanguage: previewLanguage, setLanguage: setPreviewLanguage } =
     useEditorLanguage();
-  const [previewSize, setPreviewSize] = useState<PreviewSize>("desktop");
+  const [chosenSize, setPreviewSize] = useState<PreviewSize>("desktop");
   const [previewBlogSlug, setPreviewBlogSlug] = useState<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
+  // App mode sites are phone apps: the preview is locked to the mobile viewport
+  // (incl. fullscreen) and the device switcher is replaced by a static badge.
+  // The user's last chosen size is kept and comes back if app mode is turned off.
+  const appMode = page?.app_mode === true;
+  const previewSize: PreviewSize = appMode ? "mobile" : chosenSize;
+
   const PreviewSizeIcon = SIZE_ICON[previewSize];
   const previewSizeLabel = t(SIZE_LABEL[previewSize]);
+  const appModeLabel = t("App mode — phone preview only");
+  const previewFontsHref = googleFontsHref(themeFontsToLoad(page?.font_heading, page?.font_body));
 
   // Address shown in the preview's browser-chrome bar (mirrors the mock).
   const previewPath = previewSlug
@@ -165,16 +174,28 @@ export function LivePreview({
               bar and language / navigation controls. */}
           {!isFullScreen && (
             <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 shrink-0">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 shrink-0 rounded-full text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
-                title={previewSizeLabel}
-                aria-label={previewSizeLabel}
-                onClick={() => { setPreviewSize(NEXT_SIZE[previewSize]); }}
-              >
-                <PreviewSizeIcon className="h-4 w-4" />
-              </Button>
+              {appMode ? (
+                <span
+                  data-app-mode-badge
+                  title={appModeLabel}
+                  className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-chrome-accent-bg px-2 text-[11px] font-semibold text-chrome-accent"
+                >
+                  <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("App")}
+                  <span className="sr-only">{appModeLabel}</span>
+                </span>
+              ) : (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7 shrink-0 rounded-full text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
+                  title={previewSizeLabel}
+                  aria-label={previewSizeLabel}
+                  onClick={() => { setPreviewSize(NEXT_SIZE[previewSize]); }}
+                >
+                  <PreviewSizeIcon className="h-4 w-4" />
+                </Button>
+              )}
               <div className="flex gap-1.5 shrink-0">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
@@ -249,6 +270,10 @@ export function LivePreview({
               className="min-h-screen"
               style={{ isolation: "isolate" }}
             >
+              {/* The site's brand fonts, loaded INSIDE the preview iframe (the
+                  published site injects the same stylesheet via useThemeFonts, which
+                  is disabled in preview so it can't touch the editor's <head>). */}
+              {previewFontsHref && <link rel="stylesheet" href={previewFontsHref} data-preview-fonts />}
               <BlogPostsProvider value={blogPosts}>
                 {blogLoadFailed && <p role="status">{t("Could not load blog posts. Please refresh to try again.")}</p>}
                 {previewSlug ? (

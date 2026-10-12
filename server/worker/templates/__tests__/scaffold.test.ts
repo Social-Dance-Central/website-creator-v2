@@ -1568,3 +1568,34 @@ describe("generateLlmsTxt", () => {
     expect(txt).not.toContain("hello");
   });
 });
+
+describe("generateIndexHtml — app mode (installable app)", () => {
+  it("emits no app tags for regular websites", () => {
+    const html = generateIndexHtml({ title: "T" });
+    expect(html).not.toContain("manifest.webmanifest");
+    expect(html).not.toContain("serviceWorker");
+  });
+
+  it("links the manifest, iOS standalone meta and SW registration outside ROUTE_HEAD", () => {
+    const html = generateIndexHtml({
+      title: "Bachata Beyond 2026",
+      app_mode: true,
+      app_short_name: "BB <26>",
+      app_theme_color: "#080B17",
+      color_background: "#ffffff",
+    });
+    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
+    expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="BB &lt;26&gt;" />');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />');
+    expect(html).toContain('<meta name="theme-color" content="#080B17" />');
+    expect(html).toContain('navigator.serviceWorker.register("/sw.js")');
+    // Outside the per-route region the prerender rewrites.
+    expect(html.indexOf("manifest.webmanifest")).toBeLessThan(html.indexOf("<!--ROUTE_HEAD:START-->"));
+  });
+
+  it("falls back to the background colour for theme-color and rejects unsafe values", () => {
+    const html = generateIndexHtml({ title: "T", app_mode: true, app_theme_color: "red;}x{", color_background: "#123456" });
+    expect(html).toContain('<meta name="theme-color" content="#123456" />');
+  });
+});

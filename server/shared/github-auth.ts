@@ -1,7 +1,7 @@
 /**
  * @file server/shared/github-auth.ts
  * @description GitHub App authentication utilities (shared by web + worker).
- * Ported from oldeditor/server/lib/github-auth.ts.
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/github-auth.ts`).
  */
 
 import { createHash } from "node:crypto";

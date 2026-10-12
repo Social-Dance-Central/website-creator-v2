@@ -6,10 +6,10 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "99e97f03551e",
+  "reviewed_hash": "e1ceaac2d2b4",
   "symbols": {
     "NavigationHeader": {
-      "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
+      "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
       "confidence": "verified"
     },
     "NavItem": {
@@ -23,23 +23,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="99e97f03551e" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="e1ceaac2d2b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-navItems is built via useMemo purely from sections — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. NavItem is defined in navigation-types.ts and re-exported here for compatibility.
+navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.ts), which the app-mode AppMenu shares — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. NavItem is defined in navigation-types.ts and re-exported here for compatibility.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] NavFlyoutGroup — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
-- [fn] NavigationHeader (exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
+- [fn] NavigationHeader (exported) — Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/navigation/build-nav-items.ts::buildNavItems (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
@@ -52,7 +53,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
-- -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
+- -> src/components/public/navigation/build-nav-items.ts (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - -> src/components/public/navigation/navigation-types.ts (imports, medium)
@@ -64,7 +65,6 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
-- -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

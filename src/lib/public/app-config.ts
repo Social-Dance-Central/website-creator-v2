@@ -1,0 +1,59 @@
+/**
+ * @file app-config.ts
+ * @description Resolves a page's app-mode settings (Settings tab → App) into one
+ * normalized object with defaults. Every public renderer (PublicLanding,
+ * SectionPagePreview, PageChrome, AppMenu) and the export reads app-mode look
+ * settings through here so the defaults can never drift between them.
+ * Export-safe: pure, no React / store / editor imports.
+ */
+
+import { toPlainText } from "@/lib/public/rich-text";
+import type { Page } from "@/types";
+
+export type AppHomeLayout = "stacked" | "overlay";
+export type AppMenuStyle = "theme" | "glass" | "outline";
+export type AppHeaderStyle = "app" | "site";
+export type AppFooterStyle = "compact" | "full";
+
+export interface AppConfig {
+  /** `page.app_mode === true`. When false every other field is irrelevant. */
+  enabled: boolean;
+  /** stacked = hero, then menu · overlay = menu over a full-screen hero background. */
+  homeLayout: AppHomeLayout;
+  /** theme = the site's button style · glass = translucent pills · outline. */
+  menuStyle: AppMenuStyle;
+  /** Sub-page header: app = back button + centered logo · site = the normal navbar. */
+  headerStyle: AppHeaderStyle;
+  /** compact = "Powered by" + round social icons on home, none on sub-pages · full = the normal footer. */
+  footerStyle: AppFooterStyle;
+  /** Neon glow on sub-page titles. */
+  titleGlow: boolean;
+  /** Installed-app name (manifest `name`). */
+  name: string;
+  /** Home-screen label (manifest `short_name`), ≤ 12 chars recommended. */
+  shortName: string;
+  /** Square app icon (≥ 512px) used for the home-screen / PWA icons. */
+  icon?: string;
+  /** Browser/OS chrome colour; defaults to the page background colour. */
+  themeColor?: string;
+}
+
+const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
+  typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+
+export function resolveAppConfig(page: Partial<Page>): AppConfig {
+  const title = toPlainText(page.title ?? "").trim();
+  const name = page.app_name?.trim() || title || "App";
+  return {
+    enabled: page.app_mode === true,
+    homeLayout: pick(page.app_home_layout, ["stacked", "overlay"], "stacked"),
+    menuStyle: pick(page.app_menu_style, ["theme", "glass", "outline"], "theme"),
+    headerStyle: pick(page.app_header_style, ["app", "site"], "app"),
+    footerStyle: pick(page.app_footer_style, ["compact", "full"], "compact"),
+    titleGlow: page.app_title_glow === true,
+    name,
+    shortName: page.app_short_name?.trim() || name.slice(0, 12),
+    icon: page.app_icon?.trim() || undefined,
+    themeColor: page.app_theme_color?.trim() || page.color_background || undefined,
+  };
+}

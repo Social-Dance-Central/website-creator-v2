@@ -6,10 +6,14 @@
   "path": "src/constants/editor-tabs.ts",
   "purpose": "Declare the editor sidebar's tab registry (EDITOR_TABS + the admin tab) and derive the EditorTab union and isEditorTab narrowing guard from it.",
   "confidence": "verified",
-  "reviewed_hash": "754ffcbee1e1",
+  "reviewed_hash": "090303ad303c",
   "symbols": {
     "EDITOR_ADMIN_TAB": {
       "purpose": "The admin-only tab, rendered after a divider but still a legal activeTab value.",
+      "confidence": "verified"
+    },
+    "EDITOR_SCHEDULE_TAB": {
+      "purpose": "App-mode-only Schedule tab that replaces Blog in the strip.",
       "confidence": "verified"
     },
     "EDITOR_TABS": {
@@ -20,8 +24,16 @@
       "purpose": "Union of every value the sidebar can select, admin tab included; the type of the UI store's activeTab.",
       "confidence": "verified"
     },
+    "editorTabsFor": {
+      "purpose": "Strip tabs for a site: Blog swapped for Schedule when app mode is on.",
+      "confidence": "verified"
+    },
     "isEditorTab": {
       "purpose": "Narrow an untyped tab value (untyped base-ui callback, stale persisted state) to a known EditorTab.",
+      "confidence": "verified"
+    },
+    "resolveEditorTab": {
+      "purpose": "Map a persisted active tab onto the tabs the site shows (blog<->schedule by app mode).",
       "confidence": "verified"
     }
   },
@@ -31,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/editor-tabs.ts" language="ts" blast_radius="medium" current_hash="754ffcbee1e1" review_status="verified">
+<file_context path="src/constants/editor-tabs.ts" language="ts" blast_radius="medium" current_hash="090303ad303c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +53,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isEditorTab (exported) — Narrow an untyped tab value (untyped base-ui callback, stale persisted state) to a known EditorTab. [verified]
+- [fn] editorTabsFor (exported) — Strip tabs for a site: Blog swapped for Schedule when app mode is on. [verified]
+- [fn] resolveEditorTab (exported) — Map a persisted active tab onto the tabs the site shows (blog<->schedule by app mode). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,6 +67,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/store/ui-store.ts (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/store/ui-store.ts (imports, medium)

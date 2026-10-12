@@ -2,7 +2,7 @@
  * @file server/worker/templates/scaffold.ts
  * @description Static template files for the exported Vite project
  *
- * Ported from oldeditor/server/templates/scaffold.ts.
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/templates/scaffold.ts`).
  * Re-exports all template strings and generator functions needed by webapp-generator.
  */
 
@@ -1139,15 +1139,39 @@ export function generateIndexHtml(
     siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
   );
 
+  // App mode: installable-app tags (manifest + iOS standalone meta) and the offline
+  // service worker registration. The files themselves come from pwa-assets.ts.
+  // Kept OUTSIDE the ROUTE_HEAD region so per-route prerendering never strips them.
+  const isApp = pageData.app_mode === true;
+  const appThemeColor = isApp && toStr(pageData.app_theme_color)
+    ? toCssColor(toStr(pageData.app_theme_color), cssBg)
+    : cssBg;
+  const appShortName = toStr(pageData.app_short_name) || toStr(pageData.app_name) || title;
+  const appHead = isApp
+    ? `
+    <!-- App mode: installable on phones -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="${escapeHtml(appShortName)}" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+      }
+    </script>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
-    <meta name="theme-color" content="${escapeHtml(cssBg)}" />
+    <meta name="theme-color" content="${escapeHtml(appThemeColor)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
-${ticketTailorHead}
+${ticketTailorHead}${appHead}
     <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
          (use-document-head.ts); warming these origins in the shell avoids a late
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->

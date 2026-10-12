@@ -6,7 +6,7 @@
   "path": "server/worker/services/favicon-asset.ts",
   "purpose": "Builds the exported root /favicon.ico from the site's REAL favicon (same source as the <link rel=icon>, via resolveRawFavicon), downloading absolute R2 URLs, reusing embedded /media files, or decoding data: URIs — falling back to the bundled SDC default so /favicon.ico always exists.",
   "confidence": "heuristic",
-  "reviewed_hash": "e8eca777c417",
+  "reviewed_hash": "e17aae105a48",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="e8eca777c417" review_status="verified">
+<file_context path="server/worker/services/favicon-asset.ts" language="ts" blast_radius="medium" current_hash="e17aae105a48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 - [fn] readContained — Read a file, asserting the resolved absolute path stays within `base`. [docstring]
 - [fn] decodeDataUri — Decode a `data:` URI's payload into bytes (base64 or percent-encoded). [docstring]
 - [fn] resolveFaviconBytes — Resolve the site's favicon into bytes. [docstring]
+- [fn] resolveImageRefBytes (exported) — Resolve an owner-provided image reference (http(s) URL, data: URI, /media/… or a rooted public path) into bytes, with the same allowlist, size cap and path containment as the favicon. [docstring]
 - [fn] buildFaviconIcoFile (exported) — Build the exported `/favicon.ico` from the site's real favicon, falling back to the bundled SDC default (never throws — `/favicon.ico` must always be emitted). [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -48,7 +49,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

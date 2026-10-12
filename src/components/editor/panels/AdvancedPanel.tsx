@@ -1,7 +1,7 @@
 /**
  * @file AdvancedPanel.tsx
- * @description Advanced tab panel (admin-only): full-page import, GitHub,
- * Cookie consent, Media, Export placeholder.
+ * @description Advanced tab panel (admin-only): App mode, full-page import,
+ * GitHub, Cookie consent, Media, Export placeholder.
  *
  * Responsibility split: this file only wires hooks (state + handlers) from
  * `./advanced/*` to their matching PanelGroup factories. See:
@@ -30,6 +30,7 @@ import { useCollaborators } from "./advanced/use-collaborators";
 import { useFullPageTransfer } from "./advanced/use-full-page-transfer";
 import { useThemeColorMaintenance } from "./advanced/color-maintenance";
 import { buildImportGroup } from "./advanced/import-group";
+import { buildAppModeGroup } from "./advanced/app-mode-group";
 import { ImportConfirmDialog } from "./advanced/ImportConfirmDialog";
 import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildClonePageGroup } from "./advanced/clone-page-group";
@@ -152,6 +153,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   return (
     <>
       <PanelList scope="advanced" toolbar>
+
+        {buildAppModeGroup(page, updatePage)}
 
         {buildImportGroup(fullPageTransfer)}
 

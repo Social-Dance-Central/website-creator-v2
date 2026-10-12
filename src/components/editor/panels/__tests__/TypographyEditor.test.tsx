@@ -128,3 +128,30 @@ describe("TypographyEditor", () => {
     });
   });
 });
+
+describe("TypographyEditor — any Google Font", () => {
+  it("commits a sanitized custom heading font on Enter", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    const { updatePage } = renderEditor();
+    const input = document.getElementById("font_heading_custom") as HTMLInputElement;
+    await user.type(input, "Orbitron;{enter}");
+    expect(updatePage).toHaveBeenCalledWith({ font_heading: "Orbitron" });
+  });
+
+  it("commits a custom body font on blur and shows it in the field", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    const { updatePage } = renderEditor();
+    const input = document.getElementById("font_body_custom") as HTMLInputElement;
+    await user.type(input, "Exo 2");
+    await user.tab();
+    expect(updatePage).toHaveBeenCalledWith({ font_body: "Exo 2" });
+  });
+
+  it("pre-fills the field when the current font is not in the list", () => {
+    renderEditor(makePage({ font_heading: "Orbitron" }));
+    expect((document.getElementById("font_heading_custom") as HTMLInputElement).value).toBe("Orbitron");
+    expect((document.getElementById("font_body_custom") as HTMLInputElement).value).toBe("");
+  });
+});

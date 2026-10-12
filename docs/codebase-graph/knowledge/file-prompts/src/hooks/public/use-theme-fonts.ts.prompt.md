@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-theme-fonts.ts",
   "purpose": "Runtime hook that appends the brand Google Fonts <link rel=stylesheet> (+ preconnect) for non-default heading/body fonts; the only client-side font injector for the published/exported site.",
   "confidence": "verified",
-  "reviewed_hash": "396962f351f3",
+  "reviewed_hash": "485433c8b458",
   "symbols": {
     "useThemeFonts": {
       "purpose": "Effect that skips Outfit/Inter defaults, dedupes families, removes stale data-dynamic-font links, then appends preconnect + a fonts.googleapis.com/css2 stylesheet; no-op when enabled===false or no non-default fonts.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-theme-fonts.ts" language="ts" blast_radius="medium" current_hash="396962f351f3" review_status="verified">
+<file_context path="src/hooks/public/use-theme-fonts.ts" language="ts" blast_radius="medium" current_hash="485433c8b458" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,9 @@ at runtime over the prerendered head. Called by both `useDocumentHead` (sub-page
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/google-fonts.ts::googleFontsHref (calls, medium)
+- -> src/lib/public/google-fonts.ts::themeFontsToLoad (calls, medium)
+- -> src/lib/public/google-fonts.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

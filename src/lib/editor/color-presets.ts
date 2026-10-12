@@ -258,6 +258,33 @@ export const COLOR_PRESETS: ColorPreset[] = [
     },
     preview: { bg: "#0C0A1D", card: "#1E1B4B", primary: "#6366F1", accent: "#818CF8" },
   },
+  {
+    id: "neon",
+    name: "Neon Night",
+    description: "Dark sci-fi with neon accents (app mode)",
+    colors: {
+      color_primary: "#FF6A29",
+      color_secondary: "#1B2140",
+      color_accent: "#00E1FF",
+      color_background: "#080B17",
+      color_text: "#E6EAF5",
+      color_border: "#262C48",
+      color_card: "#111527",
+      color_text_secondary: "#AAB3C8",
+      color_footer: "#05070F",
+      color_surface: "#111527",
+      color_heading: "#FFFFFF",
+      color_card_text: "#E6EAF5",
+      color_nav: "#080B17",
+      color_nav_text: "#FFFFFF",
+      color_gradient_end: "#A558B7",
+      color_hero_overlay: "#080B17",
+      color_button_text: "#080B17",
+      color_link: "#00E1FF",
+      color_glow: "#00E1FF",
+    },
+    preview: { bg: "#080B17", card: "#111527", primary: "#FF6A29", accent: "#00E1FF" },
+  },
 ];
 
 export const PRESET_COLOR_KEYS: (keyof PresetColors)[] = [

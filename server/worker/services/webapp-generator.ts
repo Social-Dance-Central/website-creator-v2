@@ -2,7 +2,7 @@
  * @file server/worker/services/webapp-generator.ts
  * @description Core logic for generating a complete Vite webapp from page data
  *
- * Ported from oldeditor/server/lib/webapp-generator.ts
+ * Ported from the v1 editor (`Social-Dance-Central/website-creator`, `server/lib/webapp-generator.ts`).
  */
 
 import { join } from "node:path";
@@ -27,6 +27,7 @@ import {
 } from "./file-collector.js";
 import { embedMedia } from "./media-embedder.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
+import { buildPwaFiles } from "./pwa-assets.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -469,6 +470,18 @@ export async function generateWebapp(
     });
     files.push(faviconResult.file);
     if (faviconResult.error) errors.push(faviconResult.error);
+
+    // App mode: make the site installable (manifest + offline service worker +
+    // home-screen icons). No-op for regular websites. Never fatal.
+    getLogger().info("step 4a2: building app-mode PWA assets");
+    const pwaResult = await buildPwaFiles({
+      projectRoot,
+      pageData: pageDataWithChildren,
+      exportDir,
+      mediaFiles,
+    });
+    files.push(...pwaResult.files);
+    if (pwaResult.error) errors.push(pwaResult.error);
 
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
     getLogger().info("step 4b: generating sitemap.xml and robots.txt");
