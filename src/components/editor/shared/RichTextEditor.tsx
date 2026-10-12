@@ -37,6 +37,9 @@ interface RichTextEditorProps {
   pageId?: string;
   /** Theme text color — used as the color "reset" target. */
   themeTextColor?: string;
+  /** Accessible name of the editing area (Tiptap 3 gives it role="textbox").
+   *  Defaults to the placeholder, then to "Rich text". */
+  ariaLabel?: string;
 }
 
 const FONT_SIZES = [
@@ -53,8 +56,9 @@ const IMAGE_SIZES: { value: string; label: string }[] = [
   { value: "full", label: "Full" },
 ];
 
-export function RichTextEditor({ content, onChange, minHeight = "200px", pageId, themeTextColor }: RichTextEditorProps) {
+export function RichTextEditor({ content, onChange, placeholder, minHeight = "200px", pageId, themeTextColor, ariaLabel }: RichTextEditorProps) {
   const { t } = useTranslation("editor");
+  const editorLabel = ariaLabel ?? placeholder ?? t("Rich text");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -105,6 +109,8 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         // published output — true WYSIWYG. See src/components/shared/RichTextContent.
         class: "rte-neutral-color rich-text prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
         style: `min-height: ${minHeight}`,
+        "aria-label": editorLabel,
+        "aria-multiline": "true",
       },
       // ProseMirror's own keymap (StarterKit's history extension) preventDefaults
       // Mod-Z/Mod-Y so it can own undo/redo, but doesn't stopPropagation — the
@@ -132,7 +138,6 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   const ui = useEditorState({
     editor,
     selector: ({ editor: e }) => {
-      if (!e) return null;
       return {
         bold: e.isActive("bold"),
         italic: e.isActive("italic"),
@@ -159,7 +164,6 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   });
 
   useEffect(() => {
-    if (!editor) return;
     // Ignore an echo of our own emitted HTML, and never re-apply the same string:
     // this keeps store→editor idempotent (incl. async Yjs remote updates) and
     // stops us re-parsing our own onChange output on every content change.
@@ -167,9 +171,9 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     if (content === lastAppliedContentRef.current) return;
     if (content === editor.getHTML()) return;
     // preserveWhitespace: "full" so reloading a stored value keeps its runs of
-    // spaces / newlines (matches the parseOptions on useEditor above). The
-    // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
-    editor.commands.setContent(content, false, { preserveWhitespace: "full" });
+    // spaces / newlines (matches the parseOptions on useEditor above).
+    // emitUpdate: false keeps the no-emit behaviour so this doesn't loop onChange.
+    editor.commands.setContent(content, { emitUpdate: false, parseOptions: { preserveWhitespace: "full" } });
     lastAppliedContentRef.current = content;
   }, [content, editor]);
 
@@ -179,7 +183,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   // — but only when there is no active selection, so we never overwrite a
   // highlighted run the user is about to recolor.
   useEffect(() => {
-    if (!editor || !themeTextColor) return;
+    if (!themeTextColor) return;
     const oldColor = prevThemeColorRef.current;
     // Only touch the document when the theme color ACTUALLY changed. On mount
     // prevThemeColorRef already equals themeTextColor, and re-renders that don't
@@ -223,7 +227,6 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     items.forEach((el, i) => { el.tabIndex = i === active ? 0 : -1; });
   });
 
-  if (!editor || !ui) return null;
 
   const rovingItems = () =>
     Array.from(

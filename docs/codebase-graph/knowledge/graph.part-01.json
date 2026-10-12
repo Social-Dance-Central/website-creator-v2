@@ -2947,7 +2947,6 @@
   {"source": "src/components/editor/shared/RichTextEditor.tsx", "target": "src/lib/editor/color-presets.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx", "target": "src/lib/media-upload.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor", "target": "src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover", "relationship": "calls", "criticality": "medium"},
-  {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor", "target": "src/components/editor/shared/richtext-extensions.ts", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor", "target": "src/components/editor/shared/richtext-extensions.ts::createRichTextExtensions", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor", "target": "src/components/ui/button.tsx::Button", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor", "target": "src/components/ui/dropdown-menu.tsx::DropdownMenu", "relationship": "calls", "criticality": "medium"},
